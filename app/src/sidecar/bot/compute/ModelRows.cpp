@@ -19,6 +19,7 @@ std::string FixWords(const std::string& fix) {
   if (fix == urnet::SidecarModelFixPlans || fix == urnet::SidecarModelFixGoogle) {
     return T_("plans_connect", "Connect");
   }
+  if (fix == urnet::SidecarModelFixKey) return T_("migration_bar_open", "Open");
   return {};
 }
 
@@ -97,7 +98,9 @@ void ModelCard::Show(const urnet::SidecarModelRow& model, const ModelActs& acts,
        Shown(model.reason)}));
   const std::string fix = model.can_pick ? std::string() : FixWords(model.fix);
   if (!fix.empty()) {
-    row_.SetAction({fix, [open = acts.fix, id = model.fix] { open(id); }});
+    row_.SetAction({fix, [open = acts.fix, id = model.fix, provider = model.provider] {
+                      open(id, provider);
+                    }});
   } else if (model.can_pick) {
     const bool tells = model.tag && !model.tag->detail.empty();
     row_.SetAction(

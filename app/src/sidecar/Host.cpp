@@ -8,6 +8,7 @@
 #include "ClientEvents.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
+#include "sidecar/EraseRules.hpp"
 #include "sidecar/StateWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -129,10 +130,12 @@ struct Host::Reading {
   std::string action;
   std::string busy;
   std::string actionError;
+  bool inApp = false;
 };
 
-// One sign-in's hold on `ur daemon`. The main loop keeps it and drops it; all it
-// does runs on the worker, where the controllers on its sidecar run too.
+// One sign-in's hold on the daemon, this app's own or the person's `ur daemon`. The
+// main loop keeps it and drops it; all it does runs on the worker, where the
+// controllers on its sidecar run too.
 class Host::Daemon : public std::enable_shared_from_this<Daemon> {
  public:
   Daemon(std::shared_ptr<OrderedWorker> worker, std::shared_ptr<Shell> shell)
@@ -165,6 +168,11 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
       } catch (const std::exception&) {
       }
     });
+  }
+
+  // The same at once, for what runs on the worker already.
+  void Use(const UseDaemon& use) const {
+    if (daemon_) use(daemon_);
   }
 
   // `act` on the open daemon, and not where there is none.
@@ -212,6 +220,7 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     reading.action = snapshot->action;
     reading.busy = snapshot->busy;
     reading.actionError = snapshot->action_error;
+    reading.inApp = snapshot->in_app;
     urnet::Sidecar sidecar = daemon_.getSidecar();
     if (!sidecar) {
       sidecarEvents_ = urnet::Sub();
@@ -308,6 +317,12 @@ std::function<urnet::Api()> Host::api() const {
   return [&sdk = sdk_] { return sdk.ApiInUse(); };
 }
 
+std::function<void(const Host::UseDaemon&)> Host::daemon() const {
+  return [held = std::weak_ptr<Daemon>(daemon_)](const UseDaemon& use) {
+    if (const auto daemon = held.lock()) daemon->Use(use);
+  };
+}
+
 std::function<std::optional<Host::Member>()> Host::member() const {
   return [&sdk = sdk_]() -> std::optional<Member> {
     const auto claims = sdk.ParseByJwt();
@@ -394,6 +409,37 @@ void Host::ReadShell(bool ask) {
   });
 }
 
+void Host::EraseDeletedNetwork(const std::string& networkId,
+                               std::function<void(const std::string& code)> then) {
+  const auto answer = [main = loops_.main, alive = std::weak_ptr<bool>(alive_),
+                       then = std::move(then)](std::string code) {
+    main([alive, then, code = std::move(code)] {
+      if (!alive.expired()) then(code);
+    });
+  };
+  const Erase erase = EraseOf(attached_.sidecar != nullptr, state_.open, state_.reason);
+  if (erase != Erase::Ask) {
+    answer(erase == Erase::Nothing ? "" : kEraseUnreachable);
+    return;
+  }
+  loops_.worker([attached = attached_, networkId, answer] {
+    try {
+      attached.sidecar->eraseDeletedNetwork(
+          *attached.api, networkId,
+          [answer](std::optional<urnet::SidecarResult> result, std::optional<std::string>) {
+            if (result && result->ok) {
+              answer("");
+            } else {
+              const std::string code = result ? result->code.value_or("") : "";
+              answer(code.empty() ? "failed" : code);
+            }
+          });
+    } catch (const std::exception&) {
+      answer("failed");
+    }
+  });
+}
+
 void Host::SetOpen(ShellState state, bool open) {
   if (!open) {
     const bool developer = state.developer;
@@ -440,6 +486,7 @@ void Host::OnRead(Reading reading) {
   state.action = std::move(reading.action);
   state.busy = std::move(reading.busy);
   state.actionError = std::move(reading.actionError);
+  state.inApp = reading.inApp;
   Publish(std::move(state));
   if (!another) return;
   if (attached_.sidecar) {

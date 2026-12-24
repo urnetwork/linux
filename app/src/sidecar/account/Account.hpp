@@ -30,6 +30,8 @@ inline constexpr const char* kDeviceApproval = "device_approval";
 inline constexpr const char* kSetUp = "set_up";
 // this device, until it was let in
 inline constexpr const char* kWaiting = "waiting";
+// this device, once it lost its keys for this network
+inline constexpr const char* kLostKeys = "lost_keys";
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in, by its port and name: "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
@@ -40,6 +42,7 @@ std::string BridgeAudience(const std::string& id);
 void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddWaiting(Areas& areas);
+void AddLostKeys(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);

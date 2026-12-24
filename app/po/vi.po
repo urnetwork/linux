@@ -1647,6 +1647,16 @@ msgctxt "approval_act_forward"
 msgid "Forward a port"
 msgstr "Chuyển tiếp cổng"
 
+#. What an agent asks to do: push commits to a repository on a git host outside URnetwork
+msgctxt "approval_act_git_push"
+msgid "Push to a git host"
+msgstr "Push lên máy chủ Git"
+
+#. What an agent asks to do: use a repository on a git host outside URnetwork
+msgctxt "approval_act_git_repository_use"
+msgid "Use a git repository"
+msgstr "Dùng kho Git"
+
 #. What an agent asks to do: invite a person to the network
 msgctxt "approval_act_invite"
 msgid "Invite a person"
@@ -1747,10 +1757,25 @@ msgctxt "approval_field_access"
 msgid "Access"
 msgstr "Quyền truy cập"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the account at a connected service, such as an email address or a workspace, that a call would use.
+msgctxt "approval_field_account"
+msgid "Account"
+msgstr "Tài khoản"
+
 #. Pending approvals, one item: the name of an act this version of the app has no words for
 msgctxt "approval_field_act"
 msgid "Action"
 msgstr "Hành động"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before ranges of network addresses, such as 192.0.2.0/24.
+msgctxt "approval_field_address_ranges"
+msgid "Address ranges"
+msgstr "Dải địa chỉ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of another branch, which must be merged first.
+msgctxt "approval_field_after_merge"
+msgid "Only after the merge of"
+msgstr "Chỉ sau khi hợp nhất"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.
 msgctxt "approval_field_agent"
@@ -1766,6 +1791,11 @@ msgstr "ID tác nhân"
 msgctxt "approval_field_agent_reason"
 msgid "What the agent says"
 msgstr "Điều tác nhân nói"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the approval allows: Connect, Answer connections, Publish it.
+msgctxt "approval_field_allows"
+msgid "Allows"
+msgstr "Cho phép"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.
 msgctxt "approval_field_also_read"
@@ -1787,10 +1817,35 @@ msgctxt "approval_field_answers_to"
 msgid "Answers go to"
 msgstr "Thư trả lời gửi đến"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Web site, or Any encrypted connection: what a device would publish at a web address.
+msgctxt "approval_field_app_mode"
+msgid "What it is"
+msgstr "Đây là gì"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before All work in this repository from now on, until you revoke it.
+msgctxt "approval_field_applies_to"
+msgid "Applies to"
+msgstr "Áp dụng cho"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before No: the person never approved this schedule.
+msgctxt "approval_field_approved_before"
+msgid "Approved before"
+msgstr "Đã từng phê duyệt"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before who may open the shared program after signing in.
+msgctxt "approval_field_audience"
+msgid "Who can open it"
+msgstr "Ai có thể mở"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.
 msgctxt "approval_field_branch"
 msgid "Branch"
 msgstr "Nhánh"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the start of every branch name the template makes, such as ur/evals/.
+msgctxt "approval_field_branch_prefix"
+msgid "Its branches start with"
+msgstr "Tên nhánh bắt đầu bằng"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.
 msgctxt "approval_field_budget"
@@ -1807,6 +1862,36 @@ msgctxt "approval_field_budget_period"
 msgid "The budget is for"
 msgstr "Ngân sách dành cho"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: a run missed while the device was off still starts within this time.
+msgctxt "approval_field_catch_up"
+msgid "Late start at most (minutes)"
+msgstr "Bắt đầu trễ tối đa (phút)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the checks run before work is finished, such as go test.
+msgctxt "approval_field_checks"
+msgid "Checks"
+msgstr "Kiểm tra"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the exact git commands the agent may run.
+msgctxt "approval_field_commands"
+msgid "Commands"
+msgstr "Lệnh"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host once the push is made.
+msgctxt "approval_field_commit_after"
+msgid "Commit after the push"
+msgstr "Commit sau khi push"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the paths of the files that would be committed, or None.
+msgctxt "approval_field_commit_files"
+msgid "Files to commit"
+msgstr "Tệp sẽ commit"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host now, before the push.
+msgctxt "approval_field_commit_now"
+msgid "Commit there now"
+msgstr "Commit hiện có ở đó"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.
 msgctxt "approval_field_commits"
 msgid "The newest commits"
@@ -1821,6 +1906,11 @@ msgstr "Xác nhận"
 msgctxt "approval_field_connection"
 msgid "Connection"
 msgstr "Kết nối"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the device that would be allowed to connect to another one.
+msgctxt "approval_field_connects_from"
+msgid "Connects from"
+msgstr "Kết nối từ"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.
 msgctxt "approval_field_content"
@@ -1847,6 +1937,16 @@ msgctxt "approval_field_criterion_met"
 msgid "Checked and fine"
 msgstr "Đã kiểm tra, ổn"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the person’s description of the program, or None.
+msgctxt "approval_field_description"
+msgid "Description"
+msgstr "Mô tả"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the host and path that a branch is pushed to, such as github.com/example/app.
+msgctxt "approval_field_destination"
+msgid "Pushes to"
+msgstr "Đẩy lên"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.
 msgctxt "approval_field_details"
 msgid "Details"
@@ -1861,6 +1961,31 @@ msgstr "Thiết bị"
 msgctxt "approval_field_device_id"
 msgid "Device ID"
 msgstr "ID thiết bị"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a text on what an AI model’s provider can see or keep; approving accepts it.
+msgctxt "approval_field_disclosure"
+msgid "Disclosure you accept"
+msgstr "Thông báo bạn chấp nhận"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the agent does before it finishes a branch: bringing it up to date, resolving a conflict.
+msgctxt "approval_field_does_first"
+msgid "First"
+msgstr "Trước tiên"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the drafts add to a run’s cost.
+msgctxt "approval_field_drafts_cost"
+msgid "Extra cost per run"
+msgstr "Chi phí bổ sung mỗi lần chạy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the AI model that drafts changes for the template, or Off.
+msgctxt "approval_field_drafts_model"
+msgid "Model for drafts"
+msgstr "Mô hình cho bản nháp"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long after its start a run must be finished.
+msgctxt "approval_field_due_after"
+msgid "Due after its start (minutes)"
+msgstr "Hạn sau khi bắt đầu (phút)"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.
 msgctxt "approval_field_effect"
@@ -1877,10 +2002,25 @@ msgctxt "approval_field_enclave"
 msgid "Enclave"
 msgstr "Vùng bảo mật"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before Running agents, or Searching all your network’s data.
+msgctxt "approval_field_enclave_for"
+msgid "Used for"
+msgstr "Dùng để"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.
 msgctxt "approval_field_evidence"
 msgid "What it rests on"
 msgstr "Căn cứ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of the devices whose internet access this device would use. Exit = the place its traffic leaves URnetwork.
+msgctxt "approval_field_exits"
+msgid "Exits"
+msgstr "Lối ra"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of an import that URnetwork lists and has checked.
+msgctxt "approval_field_featured"
+msgid "From URnetwork’s list"
+msgstr "Từ danh sách của URnetwork"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.
 msgctxt "approval_field_file"
@@ -1892,10 +2032,20 @@ msgctxt "approval_field_file_names"
 msgid "File names"
 msgstr "Tên tệp"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+msgctxt "approval_field_file_size"
+msgid "File size (bytes)"
+msgstr "Kích thước tệp (byte)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.
 msgctxt "approval_field_file_text"
 msgid "Text of the file"
 msgstr "Nội dung tệp"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Text or Picture: what kind of file is attached.
+msgctxt "approval_field_file_type"
+msgid "File type"
+msgstr "Loại tệp"
 
 #. Pending approvals, one item: who asked
 msgctxt "approval_field_filed_by"
@@ -1917,6 +2067,11 @@ msgctxt "approval_field_finding"
 msgid "What is wrong"
 msgstr "Điều chưa đúng"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Enclave: where the program runs the first time.
+msgctxt "approval_field_first_run"
+msgid "First run"
+msgstr "Lần chạy đầu"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.
 msgctxt "approval_field_folder"
 msgid "Folder"
@@ -1937,6 +2092,11 @@ msgctxt "approval_field_gateway_access"
 msgid "Model access of"
 msgstr "Quyền dùng mô hình của"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the goal whose part of the program is shared, in the person’s words.
+msgctxt "approval_field_goal"
+msgid "Goal"
+msgstr "Mục tiêu"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.
 msgctxt "approval_field_group"
 msgid "Group"
@@ -1947,6 +2107,61 @@ msgctxt "approval_field_harness"
 msgid "Harness"
 msgstr "Môi trường thực thi"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes or No: whether what the agents said and did in earlier runs is shared too.
+msgctxt "approval_field_history"
+msgid "With its history"
+msgstr "Kèm lịch sử"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents the shared program has.
+msgctxt "approval_field_holds_agents"
+msgid "Agents"
+msgstr "Tác tử"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.
+msgctxt "approval_field_holds_file_reads"
+msgid "Files read by agents"
+msgstr "Tệp mà tác nhân đã đọc"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many files the share holds.
+msgctxt "approval_field_holds_files"
+msgid "Files"
+msgstr "Tệp"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many values the program asks for at its start.
+msgctxt "approval_field_holds_inputs"
+msgid "Inputs"
+msgstr "Đầu vào"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents start or message another one in the shared program.
+msgctxt "approval_field_holds_links"
+msgid "Links between agents"
+msgstr "Liên kết giữa các tác nhân"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: the messages of the earlier runs that the share holds.
+msgctxt "approval_field_holds_messages"
+msgid "Messages"
+msgstr "Tin nhắn"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names and numbers of other things the share holds, which this app has no words for.
+msgctxt "approval_field_holds_other"
+msgid "Also in it"
+msgstr "Còn có"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: results of web searches the share holds.
+msgctxt "approval_field_holds_searches"
+msgid "Web searches"
+msgstr "Lượt tìm kiếm trên web"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many earlier runs the share holds.
+msgctxt "approval_field_holds_sessions"
+msgid "Sessions"
+msgstr "Các phiên"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: files in the share that could not be searched for secrets.
+msgctxt "approval_field_holds_unread"
+msgid "Files no scan can read"
+msgstr "Tệp không lượt quét nào đọc được"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.
 msgctxt "approval_field_host_runs"
 msgid "Changed files that the git host runs"
@@ -1956,6 +2171,31 @@ msgstr "Tệp đã thay đổi mà máy chủ Git chạy"
 msgctxt "approval_field_host_runs_more"
 msgid "More such files"
 msgstr "Thêm các tệp như vậy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a number of minutes: the enclave stops by itself after so long without work.
+msgctxt "approval_field_idle_stop"
+msgid "Stops after idle time (minutes)"
+msgstr "Dừng sau khi rảnh (phút)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the kinds of thing found in it, such as Agent Skills or MCP servers; those names stay in English.
+msgctxt "approval_field_import_formats"
+msgid "What it holds"
+msgstr "Nội dung bên trong"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the person’s own repository the import would work on, None, or It asks later.
+msgctxt "approval_field_import_repository"
+msgid "Repository it works on"
+msgstr "Kho mà nó làm việc"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a web address, such as https://github.com/example/skills.git.
+msgctxt "approval_field_import_source"
+msgid "Imported from"
+msgstr "Nhập từ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a branch or a tag of the repository, such as main or v2.
+msgctxt "approval_field_import_version"
+msgid "Branch or tag"
+msgstr "Nhánh hoặc thẻ"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.
 msgctxt "approval_field_input"
@@ -1972,10 +2212,95 @@ msgctxt "approval_field_keeps_versions"
 msgid "Keeps earlier versions"
 msgstr "Giữ các phiên bản trước"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the only sites an import may reach once it is set up.
+msgctxt "approval_field_later_sites"
+msgid "Sites it may reach afterwards"
+msgstr "Trang được phép truy cập sau đó"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many things the person left out of the share.
+msgctxt "approval_field_left_out"
+msgid "Left out"
+msgstr "Không được đưa vào"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: runs marked private, which are not shared.
+msgctxt "approval_field_left_out_private"
+msgid "Private runs left out"
+msgstr "Lần chạy riêng tư bị loại ra"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a licence’s short name, such as MIT.
+msgctxt "approval_field_licence"
+msgid "Licence"
+msgstr "Giấy phép"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the shared page shows before anyone signs in.
+msgctxt "approval_field_link_shows"
+msgid "Anyone with the link sees"
+msgstr "Bất kỳ ai có liên kết đều thấy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of the port an app on this device listens on.
+msgctxt "approval_field_local_port"
+msgid "Port on this device"
+msgstr "Cổng trên thiết bị này"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: entries of the app’s own log, which hold codes and times but no content.
+msgctxt "approval_field_log_events"
+msgid "Events in the app’s log"
+msgstr "Sự kiện trong nhật ký ứng dụng"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the first entry of the app’s log.
+msgctxt "approval_field_log_from"
+msgid "Log starts"
+msgstr "Nhật ký bắt đầu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+msgctxt "approval_field_log_size"
+msgid "Log size (bytes)"
+msgstr "Kích thước nhật ký (byte)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the last entry of the app’s log.
+msgctxt "approval_field_log_to"
+msgid "Log ends"
+msgstr "Nhật ký kết thúc"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.
 msgctxt "approval_field_mail_domain"
 msgid "Mail to"
 msgstr "Thư gửi đến"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of connected services with the kinds of call allowed (GET, POST), or None.
+msgctxt "approval_field_may_call"
+msgid "May use services"
+msgstr "Được dùng dịch vụ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before web sites the agents may read pages from, or None.
+msgctxt "approval_field_may_fetch"
+msgid "May read pages from"
+msgstr "Được đọc trang từ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of a branch in a git repository, whose work the program may merge and push without asking.
+msgctxt "approval_field_may_finish"
+msgid "May finish the branch"
+msgstr "Được hoàn tất nhánh"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before addresses the program’s agents may send mail to, or None.
+msgctxt "approval_field_may_mail"
+msgid "May mail"
+msgstr "Được gửi email tới"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before domains; the agents may send mail to every address at them. Or None.
+msgctxt "approval_field_may_mail_domains"
+msgid "May mail anyone at"
+msgstr "Được gửi email tới mọi địa chỉ tại"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of git repositories, such as github.com/example/app.
+msgctxt "approval_field_may_use_git"
+msgid "May use git repositories"
+msgstr "Được dùng kho git"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of calendars the agents may add to and change, or None.
+msgctxt "approval_field_may_write_calendars"
+msgid "May change calendars"
+msgstr "Được thay đổi lịch"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.
 msgctxt "approval_field_member"
@@ -1997,10 +2322,25 @@ msgctxt "approval_field_model"
 msgid "Model"
 msgstr "Mô hình"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the program may spend in a month.
+msgctxt "approval_field_month_budget"
+msgid "Monthly budget"
+msgstr "Ngân sách tháng"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.
 msgctxt "approval_field_month_kept"
 msgid "A month set aside"
 msgstr "Dành sẵn tiền một tháng"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of tools, addresses, calendars, services and sites that the earlier approval did not allow.
+msgctxt "approval_field_new_access"
+msgid "New: it may also use"
+msgstr "Mới: cũng được dùng"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the names of agents that are new, or whose model changed, since the earlier approval.
+msgctxt "approval_field_new_agents"
+msgid "New or changed agents"
+msgstr "Tác nhân mới hoặc đã thay đổi"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.
 msgctxt "approval_field_new_commits"
@@ -2012,10 +2352,25 @@ msgctxt "approval_field_older_commits"
 msgid "Older commits not listed"
 msgstr "Commit cũ hơn không có trong danh sách"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes: some pages of the published site can be opened by people who haven’t signed in.
+msgctxt "approval_field_open_routes"
+msgid "Some pages need no sign-in"
+msgstr "Một số trang không cần đăng nhập"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the ID of somebody else’s network, which something would be shared with or connected to.
+msgctxt "approval_field_other_network"
+msgid "Other network"
+msgstr "Mạng khác"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.
 msgctxt "approval_field_path"
 msgid "Path"
 msgstr "Đường dẫn"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long a run that needs the person’s answer waits before it stops.
+msgctxt "approval_field_pause_limit"
+msgid "Waits for your answer (minutes)"
+msgstr "Chờ bạn trả lời (phút)"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.
 msgctxt "approval_field_permissions"
@@ -2027,10 +2382,20 @@ msgctxt "approval_field_plain_letters"
 msgid "Its name in plain letters"
 msgstr "Tên bằng chữ cái đơn giản"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a port number, such as 443.
+msgctxt "approval_field_port"
+msgid "Port"
+msgstr "Cổng"
+
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
 msgid "Ports"
 msgstr "Cổng"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Merge and push, or Open a pull request.
+msgctxt "approval_field_practice"
+msgid "How it finishes"
+msgstr "Cách hoàn tất"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.
 msgctxt "approval_field_preview"
@@ -2042,6 +2407,16 @@ msgctxt "approval_field_price_per_hour"
 msgid "Price per hour"
 msgstr "Giá mỗi giờ"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the program.
+msgctxt "approval_field_program"
+msgid "Program"
+msgstr "Chương trình"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes: the program is not the one the person approved earlier.
+msgctxt "approval_field_program_changed"
+msgid "Program changed"
+msgstr "Chương trình đã thay đổi"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.
 msgctxt "approval_field_project"
 msgid "Project"
@@ -2051,6 +2426,11 @@ msgstr "Dự án"
 msgctxt "approval_field_protection"
 msgid "Protection"
 msgstr "Bảo vệ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before short technical names, such as h2 or http/1.1.
+msgctxt "approval_field_protocols"
+msgid "Protocols"
+msgstr "Giao thức"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.
 msgctxt "approval_field_provider"
@@ -2066,6 +2446,16 @@ msgstr "Thêm vào địa chỉ"
 msgctxt "approval_field_raised"
 msgid "Requested"
 msgstr "Thời điểm yêu cầu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.
+msgctxt "approval_field_reaches"
+msgid "Can reach"
+msgstr "Có thể truy cập"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before who at URnetwork reads the message.
+msgctxt "approval_field_read_by"
+msgid "Read by"
+msgstr "Người đọc"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.
 msgctxt "approval_field_read_only"
@@ -2107,6 +2497,11 @@ msgctxt "approval_field_region"
 msgid "Region"
 msgstr "Khu vực"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the short name git has for the place a branch is pushed to, such as origin.
+msgctxt "approval_field_remote"
+msgid "Remote"
+msgstr "Kho từ xa"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.
 msgctxt "approval_field_replaced_commits"
 msgid "Commits replaced"
@@ -2147,15 +2542,50 @@ msgctxt "approval_field_review_cost"
 msgid "Cost of the review"
 msgstr "Chi phí xem xét"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one check of an agent’s work by another model can cost.
+msgctxt "approval_field_review_cost_most"
+msgid "One check costs at most"
+msgstr "Chi phí tối đa mỗi lần kiểm tra"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount set aside for checking an agent’s work.
+msgctxt "approval_field_review_hold"
+msgid "Reserved for two checks per run"
+msgstr "Khoản giữ cho hai lần kiểm tra mỗi lượt chạy"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.
 msgctxt "approval_field_reviewer"
 msgid "Reviewer"
 msgstr "Người đánh giá"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one run may spend.
+msgctxt "approval_field_run_budget"
+msgid "Budget per run"
+msgstr "Ngân sách mỗi lần chạy"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.
 msgctxt "approval_field_run_id"
 msgid "Run ID"
 msgstr "ID lần chạy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the days and the time a program starts by itself: Monday, Friday, 07:00.
+msgctxt "approval_field_runs_at"
+msgid "When"
+msgstr "Khi nào"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of hours: the program starts by itself again and again.
+msgctxt "approval_field_runs_every"
+msgid "Runs every (hours)"
+msgstr "Chạy mỗi (giờ)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the device or enclave the work is done on.
+msgctxt "approval_field_runs_on"
+msgid "Runs on"
+msgstr "Chạy trên"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many secrets the share shows as removed.
+msgctxt "approval_field_secrets_removed"
+msgid "Secrets removed"
+msgstr "Bí mật đã xóa"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.
 msgctxt "approval_field_service"
@@ -2167,15 +2597,45 @@ msgctxt "approval_field_session"
 msgid "Session"
 msgstr "Phiên"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.
+msgctxt "approval_field_setting"
+msgid "Setting"
+msgstr "Cài đặt"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.
+msgctxt "approval_field_setup_sites"
+msgid "Sites it needs for setup"
+msgstr "Trang cần để thiết lập"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.
 msgctxt "approval_field_severity"
 msgid "How serious it is"
 msgstr "Mức độ nghiêm trọng"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before The whole program, or The part for one goal.
+msgctxt "approval_field_shares"
+msgid "What is shared"
+msgstr "Nội dung chia sẻ"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.
 msgctxt "approval_field_size"
 msgid "Machine size"
 msgstr "Cỡ máy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.
+msgctxt "approval_field_socket_name"
+msgid "Answers as"
+msgstr "Trả lời với tên"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of an earlier conversation with URnetwork’s support, such as 100042.
+msgctxt "approval_field_support_item"
+msgid "Continues"
+msgstr "Tiếp nối"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Problem, Idea, Question and so on.
+msgctxt "approval_field_support_kind"
+msgid "About"
+msgstr "Chủ đề"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.
 msgctxt "approval_field_tag"
@@ -2232,6 +2692,31 @@ msgctxt "approval_field_target"
 msgid "Target"
 msgstr "Đích"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the branch the work is merged into.
+msgctxt "approval_field_target_branch"
+msgid "Target branch"
+msgstr "Nhánh đích"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name and version of a template from URnetwork.
+msgctxt "approval_field_template"
+msgid "Template"
+msgstr "Mẫu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the paths of the files a template puts into a repository.
+msgctxt "approval_field_template_files"
+msgid "Files"
+msgstr "Tệp"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the time zone of the start time, such as Europe/Lisbon.
+msgctxt "approval_field_time_zone"
+msgid "Time zone"
+msgstr "Múi giờ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before On time, or Cheapest by the deadline: when a run’s work with the AI model is done.
+msgctxt "approval_field_timing"
+msgid "Timing"
+msgstr "Thời điểm"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.
 msgctxt "approval_field_to"
 msgid "To"
@@ -2246,6 +2731,16 @@ msgstr "Công cụ"
 msgctxt "approval_field_tools"
 msgid "Tools"
 msgstr "Công cụ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the paths of the parts of an import that would not be used.
+msgctxt "approval_field_turned_off"
+msgid "Turned off"
+msgstr "Đang tắt"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the paths of the parts of an import that would be used.
+msgctxt "approval_field_turned_on"
+msgid "Turned on"
+msgstr "Đang bật"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before approval_word_other_text: something that goes with the email and that this page doesn’t show.
 msgctxt "approval_field_unshown"
@@ -2267,6 +2762,21 @@ msgctxt "approval_field_version"
 msgid "Version"
 msgstr "Phiên bản"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Ask, Required or Off: whether visitors’ own data plans pay for what they load.
+msgctxt "approval_field_visitor_pays"
+msgid "Visitors pay for data"
+msgstr "Khách truy cập trả phí dữ liệu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Under a changed setting, before what it was: an earlier budget, time or device.
+msgctxt "approval_field_was"
+msgid "Until now"
+msgstr "Cho đến nay"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: where several devices answer under one name, one with twice the number gets twice the connections.
+msgctxt "approval_field_weight"
+msgid "Share of connections (weight)"
+msgstr "Phần kết nối (trọng số)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
 msgctxt "approval_field_when_busy"
 msgid "If the agent is busy"
@@ -2276,6 +2786,11 @@ msgstr "Nếu tác nhân đang bận"
 msgctxt "approval_field_why"
 msgid "Why it asks"
 msgstr "Lý do hỏi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.
+msgctxt "approval_field_widens"
+msgid "New in this approval"
+msgstr "Điểm mới trong lần phê duyệt này"
 
 #. Pending approvals, one item: the title over the ids that a person gives to support
 msgctxt "approval_for_support"
@@ -2317,6 +2832,41 @@ msgctxt "approval_more_below"
 msgid "More below"
 msgstr "Còn tiếp bên dưới"
 
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_done"
+msgid "{0} already did exactly this action ({1}), before the session went on here. If you approve, it happens again."
+msgstr "{0} đã thực hiện đúng thao tác này ({1}), trước khi phiên tiếp tục tại đây. Nếu bạn phê duyệt, thao tác này sẽ diễn ra lần nữa."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_done_similar"
+msgid "{0} already did an action of this kind ({1}), before the session went on here. This may be the same one. If you approve, it can happen twice."
+msgstr "{0} đã thực hiện một thao tác thuộc loại này ({1}), trước khi phiên tiếp tục tại đây. Đây có thể là cùng một thao tác. Nếu bạn phê duyệt, thao tác này có thể diễn ra hai lần."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The person went on with a Bot session here while the device that had it could not be reached, so nobody knows what its agent did since. {device} is that device’s name. The button bot_run_stop_asking_away can stand beside it.
+msgctxt "approval_note_act_offline"
+msgid "{} was offline when you went on here. It may have done this already."
+msgstr "{} đang ngoại tuyến khi bạn tiếp tục tại đây. Thiết bị đó có thể đã làm việc này."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The answer said neither that it was done nor that it failed, as when the connection broke. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_uncertain"
+msgid "{0} already tried exactly this action ({1}), and it isn’t certain that it failed. If you approve, it can happen twice."
+msgstr "{0} đã thử đúng thao tác này ({1}) và không chắc thao tác đó đã thất bại. Nếu bạn phê duyệt, thao tác này có thể diễn ra hai lần."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The answer said neither that it was done nor that it failed, as when the connection broke. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_uncertain_similar"
+msgid "{0} already tried an action of this kind ({1}), and it isn’t certain that it failed. This may be the same one. If you approve, it can happen twice."
+msgstr "{0} đã thử một thao tác thuộc loại này ({1}) và không chắc thao tác đó đã thất bại. Đây có thể là cùng một thao tác. Nếu bạn phê duyệt, thao tác này có thể diễn ra hai lần."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The Bot session went on after that device stopped, or was stopped, before the result was written down. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_unconfirmed"
+msgid "{0} already started exactly this action ({1}), and its result isn’t known. It may already have happened. If you approve, it can happen twice."
+msgstr "{0} đã bắt đầu đúng thao tác này ({1}) và chưa rõ kết quả. Thao tác có thể đã diễn ra. Nếu bạn phê duyệt, thao tác này có thể diễn ra hai lần."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The Bot session went on after that device stopped, or was stopped, before the result was written down. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_unconfirmed_similar"
+msgid "{0} already started an action of this kind ({1}), and its result isn’t known. This may be the same one. If you approve, it can happen twice."
+msgstr "{0} đã bắt đầu một thao tác thuộc loại này ({1}) và chưa rõ kết quả. Đây có thể là cùng một thao tác. Nếu bạn phê duyệt, thao tác này có thể diễn ra hai lần."
+
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.
 msgctxt "approval_note_calendar_host"
 msgid "The calendar’s host name isn’t valid."
@@ -2346,6 +2896,141 @@ msgstr "Cathedral: URnetwork và Cathedral có thể chạy lệnh bên trong"
 msgctxt "approval_note_cathedral_reads_mail"
 msgid "Cathedral and anyone with URnetwork’s account key can read this mail, including password reset messages."
 msgstr "Cathedral và bất kỳ ai có khóa tài khoản của URnetwork đều có thể đọc thư này, kể cả tin nhắn đặt lại mật khẩu."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. By a rule, by the person’s settings or by their network’s.
+msgctxt "approval_note_check_always"
+msgid "Requests like this always come to you."
+msgstr "Những yêu cầu như thế này luôn cần bạn quyết định."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Run = one piece of work of an agent. From then on, every request of it comes to the person.
+msgctxt "approval_note_check_asked_before"
+msgid "You were asked about something else in this run already."
+msgstr "Trong lần chạy này, bạn đã được hỏi về việc khác."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. The first of these warnings; the reasons follow, one each.
+msgctxt "approval_note_check_asks"
+msgid "This wasn’t approved automatically."
+msgstr "Yêu cầu này không được phê duyệt tự động."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.
+msgctxt "approval_note_check_attached"
+msgid "It gives work to an agent app on one of your devices."
+msgstr "Yêu cầu này giao việc cho một ứng dụng tác nhân trên thiết bị của bạn."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Budget = the most the work may spend.
+msgctxt "approval_note_check_budget"
+msgid "Its budget is above what can be approved automatically."
+msgstr "Ngân sách vượt mức có thể phê duyệt tự động."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Shared = other people can see it.
+msgctxt "approval_note_check_calendar_shared"
+msgid "Other people may see this calendar."
+msgstr "Người khác có thể xem được lịch này."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Run = one piece of work of an agent.
+msgctxt "approval_note_check_continues"
+msgid "It continues an earlier run."
+msgstr "Yêu cầu này tiếp tục một lần chạy trước đó."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example an address that a web page told the agent to use.
+msgctxt "approval_note_check_copied"
+msgid "Where it goes may have been copied from content somebody else wrote."
+msgstr "Đích đến có thể được sao chép từ nội dung do người khác viết."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Either direction.
+msgctxt "approval_note_check_crosses"
+msgid "It moves something between your private data and an enclave."
+msgstr "Yêu cầu này chuyển dữ liệu giữa dữ liệu riêng của bạn và một vùng bảo mật."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Event = an entry of a calendar.
+msgctxt "approval_note_check_event_link"
+msgid "An event holds a suspicious link."
+msgstr "Một sự kiện chứa liên kết đáng ngờ."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example a file on the person’s computer.
+msgctxt "approval_note_check_file"
+msgid "It names a file."
+msgstr "Yêu cầu này nêu tên một tệp."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Characters that take no space or turn the text around, which can hide a part of it.
+msgctxt "approval_note_check_hidden"
+msgid "It contains characters that can’t be seen."
+msgstr "Yêu cầu này chứa ký tự không nhìn thấy được."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
+msgctxt "approval_note_check_instructions"
+msgid "What the agent read may hold instructions hidden for it."
+msgstr "Nội dung tác nhân đã đọc có thể chứa chỉ dẫn ẩn dành cho nó."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A limit for a run, a minute or a day.
+msgctxt "approval_note_check_limit"
+msgid "Automatic approvals have reached their limit for now."
+msgstr "Phê duyệt tự động hiện đã đạt giới hạn."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Another member = somebody else in the person’s network.
+msgctxt "approval_note_check_member"
+msgid "It reaches another member’s agent, enclave or inbox."
+msgstr "Yêu cầu này chạm tới tác nhân, vùng bảo mật hoặc hộp thư của thành viên khác."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A place = a site, a service or an address.
+msgctxt "approval_note_check_new_destination"
+msgid "It goes somewhere you haven’t used before."
+msgstr "Yêu cầu này đến nơi bạn chưa từng dùng."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. Disclosures = the page in Settings that lists what the app shares and with whom.
+msgctxt "approval_note_check_not_acknowledged"
+msgid "To use automatic approvals, first read and acknowledge their text under Disclosures."
+msgstr "Để dùng phê duyệt tự động, trước tiên hãy đọc và xác nhận nội dung của mục này trong Thông báo."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A newer version of the app gave a reason this one has no words for.
+msgctxt "approval_note_check_other"
+msgid "It has a reason this version of the app can’t show."
+msgstr "Có lý do mà phiên bản ứng dụng này không hiển thị được."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A connection the person described to the app by hand, rather than one URnetwork lists.
+msgctxt "approval_note_check_own_definition"
+msgid "It uses a service connection you defined yourself."
+msgstr "Yêu cầu này dùng kết nối dịch vụ do bạn tự định nghĩa."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example an invitation or a message.
+msgctxt "approval_note_check_people"
+msgid "It reaches other people."
+msgstr "Yêu cầu này đến tay người khác."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
+msgctxt "approval_note_check_read_missing"
+msgid "This device no longer has everything the agent read."
+msgstr "Thiết bị này không còn giữ mọi thứ tác nhân đã đọc."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A secret = a password, a key or a sign-in code.
+msgctxt "approval_note_check_secret"
+msgid "It may contain a password, a key or another secret."
+msgstr "Yêu cầu này có thể chứa mật khẩu, khóa hoặc bí mật khác."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A terminal in which commands can be typed for as long as it is open.
+msgctxt "approval_note_check_session"
+msgid "It opens a session that takes commands until it is closed."
+msgstr "Yêu cầu này mở một phiên nhận lệnh cho đến khi đóng."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Support = URnetwork’s own.
+msgctxt "approval_note_check_support_private"
+msgid "It would send private data to support."
+msgstr "Yêu cầu này sẽ gửi dữ liệu riêng tư đến bộ phận hỗ trợ."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The person, or their team, chose that agents work only on computers whose memory the host can’t read. A person at support reads the message all the same.
+msgctxt "approval_note_check_support_tee"
+msgid "Your agents only work in private, and support would read this."
+msgstr "Tác nhân của bạn chỉ làm việc riêng tư, nhưng bộ phận hỗ trợ sẽ đọc nội dung này."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The part of the app that decides is not there or did not answer.
+msgctxt "approval_note_check_unavailable"
+msgid "Automatic approvals don’t work on this device at the moment."
+msgstr "Phê duyệt tự động hiện không hoạt động trên thiết bị này."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A connected service = for example a calendar or a code host. Call = one thing it is asked to do.
+msgctxt "approval_note_check_unclassified"
+msgid "It isn’t known what this call to the service does."
+msgstr "Không rõ lệnh gọi dịch vụ này làm gì."
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.
 msgctxt "approval_note_disclosure_missing"
@@ -2677,6 +3362,11 @@ msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
 msgstr "Nó sẽ đọc thư đến của mọi thành viên và mọi hộp thư mà thành viên cho phép truy cập."
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.
+msgctxt "approval_note_instead_git_list"
+msgid "Another device can approve this, or add the repository yourself in Settings."
+msgstr "Thiết bị khác có thể phê duyệt việc này, hoặc bạn tự thêm kho trong Cài đặt."
+
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
 msgctxt "approval_note_link_host"
 msgid "The host name in this link isn’t valid."
@@ -2797,20 +3487,85 @@ msgctxt "approval_word_afterwards"
 msgid "After the work that is running"
 msgstr "Sau công việc đang chạy"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Applies to: the approval stands for later work too.
+msgctxt "approval_word_all_work"
+msgid "All work in this repository from now on, until you revoke it"
+msgstr "Mọi công việc trong kho này từ nay, cho đến khi bạn thu hồi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it.
+msgctxt "approval_word_any_account"
+msgid "Anyone with a URnetwork account"
+msgstr "Bất kỳ ai có tài khoản URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it is: other apps than a browser may connect, and URnetwork asks nobody to sign in there.
+msgctxt "approval_word_any_connection"
+msgid "Any encrypted connection, without URnetwork’s sign-in"
+msgstr "Mọi kết nối mã hóa, không cần đăng nhập URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Repository it works on: it will ask which one before it uses any.
+msgctxt "approval_word_asks_later"
+msgid "It asks later"
+msgstr "Sẽ hỏi sau"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.
 msgctxt "approval_word_blocker"
 msgid "Blocking issue"
 msgstr "Vấn đề cản trở việc bàn giao"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_bug"
+msgid "Problem"
+msgstr "Sự cố"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.
 msgctxt "approval_word_calendar_viewers"
 msgid "Anyone who can see this calendar"
 msgstr "Bất kỳ ai xem được lịch này"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Timing: the work may wait for a lower price, but is done by the deadline.
+msgctxt "approval_word_cheapest_by"
+msgid "As cheaply as possible by the deadline; work may wait for a lower price"
+msgstr "Rẻ nhất có thể trước hạn; công việc có thể chờ giá thấp hơn"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work: URnetwork picks it, not the person. Lower case where the language allows it.
+msgctxt "approval_word_chosen_for_you"
+msgid "chosen automatically"
+msgstr "được chọn tự động"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the agent resolves a merge conflict.
+msgctxt "approval_word_conflict"
+msgid "Conflict to resolve"
+msgstr "Xung đột cần xử lý"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.
 msgctxt "approval_word_crosses"
 msgid "A command on that device gets what this run holds"
 msgstr "Một lệnh trên thiết bị đó nhận nội dung của lần chạy này"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.
+msgctxt "approval_word_draft_settings"
+msgid "Only draft settings change. Your schedule stays the same and nothing runs now."
+msgstr "Chỉ thay đổi chế độ cài đặt bản nháp. Lịch của bạn vẫn giữ nguyên và không có tác vụ nào chạy ngay bây giờ."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a time: 07:00.
+msgctxt "approval_word_every_day"
+msgid "Every day"
+msgstr "Mỗi ngày"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it: no sign-in at all.
+msgctxt "approval_word_everyone"
+msgid "Public"
+msgstr "Công khai"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: something the person would like the app to do.
+msgctxt "approval_word_feature"
+msgid "Idea"
+msgstr "Ý tưởng"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_friday"
+msgid "Friday"
+msgstr "Thứ Sáu"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.
 msgctxt "approval_word_from_container"
@@ -2827,6 +3582,21 @@ msgctxt "approval_word_goes_on"
 msgid "An agent goes on with this run"
 msgstr "Một tác nhân tiếp tục lần chạy này"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First run.
+msgctxt "approval_word_in_enclave"
+msgid "Enclave"
+msgstr "Vùng bảo mật"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_in_tee"
+msgid "in a TEE"
+msgstr "trong TEE"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_in_tee_holder"
+msgid "in a TEE, holder known"
+msgstr "trong TEE, đã biết bên nắm giữ"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.
 msgctxt "approval_word_internet_chosen"
 msgid "Through the exits you chose"
@@ -2836,6 +3606,11 @@ msgstr "Qua các điểm thoát bạn đã chọn"
 msgctxt "approval_word_internet_exits"
 msgid "Through URnetwork"
 msgstr "Qua URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Internet access: only the sites the next line names.
+msgctxt "approval_word_internet_listed"
+msgid "Only the sites listed here"
+msgstr "Chỉ các trang nêu ở đây"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.
 msgctxt "approval_word_internet_none"
@@ -2852,6 +3627,11 @@ msgctxt "approval_word_into_running"
 msgid "In the middle of the work that is running"
 msgstr "Giữa công việc đang chạy"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_invited"
+msgid "Invited accounts"
+msgstr "Tài khoản được mời"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.
 msgctxt "approval_word_it_decides"
 msgid "The other device decides"
@@ -2861,6 +3641,46 @@ msgstr "Thiết bị kia quyết định"
 msgctxt "approval_word_major"
 msgid "Major issue"
 msgstr "Vấn đề nghiêm trọng"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device receives connections others make to a name.
+msgctxt "approval_word_may_answer"
+msgid "Answer connections to this name"
+msgstr "Trả lời kết nối tới tên này"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows.
+msgctxt "approval_word_may_connect"
+msgid "Connect to it"
+msgstr "Kết nối tới đó"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.
+msgctxt "approval_word_may_publish"
+msgid "Publish at this address"
+msgstr "Xuất bản tại địa chỉ này"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: other devices’ traffic to these addresses goes through this device.
+msgctxt "approval_word_may_route"
+msgid "Carry traffic to these addresses"
+msgstr "Chuyển lưu lượng tới các địa chỉ này"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.
+msgctxt "approval_word_may_run_agents"
+msgid "Start and answer agents there"
+msgstr "Khởi chạy tác nhân ở đó và trả lời chúng"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_merge_push"
+msgid "Merge and push"
+msgstr "Hợp nhất và đẩy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_monday"
+msgid "Monday"
+msgstr "Thứ Hai"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it: the members of the person’s URnetwork network, signed in.
+msgctxt "approval_word_network_members"
+msgid "Members of your network"
+msgstr "Thành viên trong mạng của bạn"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
 msgctxt "approval_word_new_session"
@@ -2887,11 +3707,44 @@ msgctxt "approval_word_nobody"
 msgid "No one"
 msgstr "Không ai"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After a label whose list is empty: no address, no calendar, no file.
+msgctxt "approval_word_none"
+msgid "None"
+msgstr "Không có"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_not_in_tee"
+msgid "not in a TEE: the provider can read this"
+msgstr "không trong TEE: nhà cung cấp có thể đọc nội dung này"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.
 msgctxt "approval_word_not_read"
 msgid "Couldn’t be read on this device"
 msgstr "Không đọc được trên thiết bị này"
 
+<<<<<<< HEAD
+=======
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch is up to date with its target and has no conflict with it.
+msgctxt "approval_word_nothing_first"
+msgid "Nothing: it is up to date and has no conflict"
+msgstr "Không cần gì: đã cập nhật và không có xung đột"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Reviewer or Model for drafts: the person turned it off.
+msgctxt "approval_word_off"
+msgid "Off"
+msgstr "Tắt"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model: it runs on the device that does the work, and nothing leaves that device. Lower case where the language allows it.
+msgctxt "approval_word_on_device"
+msgid "on the device that runs it"
+msgstr "trên thiết bị chạy mô hình"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Timing: the work starts at once, whatever it costs.
+msgctxt "approval_word_on_time"
+msgid "On time"
+msgstr "Đúng giờ"
+
+>>>>>>> local-only/linux-missing
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.
 msgctxt "approval_word_once"
 msgid "Once"
@@ -2902,10 +3755,20 @@ msgctxt "approval_word_other_text"
 msgid "Another version of the text, which can say something else"
 msgstr "Một phiên bản khác của nội dung, có thể nói điều khác"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_other_topic"
+msgid "Other"
+msgstr "Khác"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
 msgctxt "approval_word_own_data"
 msgid "Your own data in the service"
 msgstr "Dữ liệu của chính bạn trong dịch vụ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes: a template never pushes to the default branch.
+msgctxt "approval_word_own_pulls"
+msgid "Only by its own pull requests, never straight to the default branch"
+msgstr "Chỉ bằng pull request của chính nó, không bao giờ vào thẳng nhánh mặc định"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.
 msgctxt "approval_word_per_day"
@@ -2922,15 +3785,65 @@ msgctxt "approval_word_per_run"
 msgid "Each run"
 msgstr "Mỗi lần chạy"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
+msgctxt "approval_word_picture"
+msgid "Picture"
+msgstr "Hình ảnh"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the person likes something.
+msgctxt "approval_word_praise"
+msgid "Praise"
+msgstr "Lời khen"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.
 msgctxt "approval_word_program_not_trusted"
 msgid "You haven’t trusted this program"
 msgstr "Bạn chưa tin cậy chương trình này"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What is shared: only the agents a goal needs, which the next line names.
+msgctxt "approval_word_program_part"
+msgid "The part for one goal"
+msgstr "Phần cho một mục tiêu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What is shared.
+msgctxt "approval_word_program_whole"
+msgid "The whole program"
+msgstr "Toàn bộ chương trình"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_pull_opened"
+msgid "Open a pull request"
+msgstr "Mở yêu cầu kéo"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_pull_updated"
+msgid "Update the pull request"
+msgstr "Cập nhật yêu cầu kéo"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After names of git repositories: every push to one still needs the person’s approval.
+msgctxt "approval_word_push_asks"
+msgid "Each push still asks you"
+msgstr "Mỗi lần đẩy vẫn hỏi bạn"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_question"
+msgid "Question"
+msgstr "Câu hỏi"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
 msgctxt "approval_word_reaches_people"
 msgid "It reaches other people"
 msgstr "Đến với người khác"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by.
+msgctxt "approval_word_read_by_person"
+msgid "A person at URnetwork"
+msgstr "Một người ở URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by: an AI model sorts the messages before a person reads them.
+msgctxt "approval_word_read_by_triage"
+msgid "A person at URnetwork, and an AI model that sorts messages"
+msgstr "Một người ở URnetwork và một mô hình AI phân loại tin nhắn"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.
 msgctxt "approval_word_read_outside"
@@ -2972,15 +3885,40 @@ msgctxt "approval_word_ref_replaces"
 msgid "Commits there are replaced"
 msgstr "Commit ở đó bị thay thế"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.
+msgctxt "approval_word_runs_agents"
+msgid "Running agents"
+msgstr "Chạy tác nhân"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for: this enclave, called the indexer, holds a copy of all the network’s data so that it can be searched.
+msgctxt "approval_word_runs_search"
+msgid "Searching your network’s data, of which it holds a copy"
+msgstr "Tìm trong dữ liệu mạng của bạn, vốn được giữ một bản sao tại đây"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work.
+msgctxt "approval_word_same_family"
+msgid "Same family as the worker: no other is allowed here"
+msgstr "Cùng họ với mô hình thực thi. Không được dùng họ khác ở đây."
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.
 msgctxt "approval_word_same_program"
 msgid "Another session of the same app read content from outside"
 msgstr "Một phiên khác của cùng ứng dụng đã đọc nội dung bên ngoài"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_saturday"
+msgid "Saturday"
+msgstr "Thứ Bảy"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.
 msgctxt "approval_word_scheduled"
 msgid "The program’s schedule asks for your approval here"
 msgstr "Lịch của chương trình cần bạn duyệt ở đây"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: a weakness somebody could abuse.
+msgctxt "approval_word_security"
+msgid "Security"
+msgstr "Bảo mật"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.
 msgctxt "approval_word_session_folder"
@@ -2992,20 +3930,95 @@ msgctxt "approval_word_settings_changed"
 msgid "The agent’s settings changed"
 msgstr "Cài đặt của tác nhân đã thay đổi"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Anyone with the link sees. Name and description are the program’s.
+msgctxt "approval_word_share_preview"
+msgid "Its name, description, number of agents and date, and your network’s name"
+msgstr "Tên, mô tả, số tác nhân và ngày, cùng tên mạng của bạn"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_signed_link"
+msgid "Anyone with the signed link"
+msgstr "Bất kỳ ai có liên kết đã ký"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_sunday"
+msgid "Sunday"
+msgstr "Chủ Nhật"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model. TEE = a protected area of a computer’s processor, stays as written. Lower case where the language allows it.
+msgctxt "approval_word_tee_platform"
+msgid "in a TEE with the provider’s own code inside: you trust the provider"
+msgstr "trong TEE có mã của chính nhà cung cấp: bạn tin tưởng nhà cung cấp"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: the template’s files are added by a pull request.
+msgctxt "approval_word_template_install"
+msgid "Installs the template in the repository"
+msgstr "Cài mẫu vào kho"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: a newer version of the template replaces the one in the repository, by a pull request.
+msgctxt "approval_word_template_update"
+msgid "Updates the template in the repository"
+msgstr "Cập nhật mẫu trong kho"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
+msgctxt "approval_word_text_file"
+msgid "Text"
+msgstr "Văn bản"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_thursday"
+msgid "Thursday"
+msgstr "Thứ Năm"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_tuesday"
+msgid "Tuesday"
+msgstr "Thứ Ba"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.
 msgctxt "approval_word_unwatched"
 msgid "Part of the agent’s work wasn’t recorded"
 msgstr "Một phần công việc của tác nhân không được ghi lại"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch gets what its target has.
+msgctxt "approval_word_update_first"
+msgid "Brought up to date first"
+msgstr "Được cập nhật trước"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_verified_members"
+msgid "Members with a verified device"
+msgstr "Thành viên có thiết bị đã xác minh"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Visitors pay for data: each is asked first.
+msgctxt "approval_word_visitors_asked"
+msgid "Ask"
+msgstr "Hỏi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Visitors pay for data: nobody gets in without paying.
+msgctxt "approval_word_visitors_required"
+msgid "Required"
+msgstr "Bắt buộc"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.
 msgctxt "approval_word_waits"
 msgid "The task waits"
 msgstr "Tác vụ sẽ chờ"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it is: pages opened in a browser.
+msgctxt "approval_word_web_site"
+msgid "Web site"
+msgstr "Trang web"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
 msgctxt "approval_word_web_tool"
 msgid "The agent used the web"
 msgstr "Tác nhân đã dùng web"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_wednesday"
+msgid "Wednesday"
+msgstr "Thứ Tư"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.
 msgctxt "approval_word_yes"
@@ -5218,6 +6231,11 @@ msgctxt "bot_run_stop"
 msgid "Stop"
 msgstr "Dừng"
 
+#. The card of a request in a run, where its warning is approval_note_act_offline: a second, quiet choice beside Deny and Approve. From then on, the agent’s actions in this Bot session are no longer held for the person because of what the offline device may have done. It doesn’t answer the request on the card. Only the person can choose it.
+msgctxt "bot_run_stop_asking_away"
+msgid "Stop asking in this session"
+msgstr "Không hỏi lại trong phiên này"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.
 msgctxt "bot_run_stopped"
 msgid "Stopped"
@@ -5277,6 +6295,11 @@ msgstr "Không có mô hình nào tên {}"
 msgctxt "bot_run_untrusted_text"
 msgid "Untrusted text"
 msgstr "Văn bản không đáng tin cậy"
+
+#. An answer of a run whose model can't go on: use a model that runs on this device, which costs nothing.
+msgctxt "bot_run_use_local"
+msgid "Use a local model"
+msgstr "Dùng mô hình cục bộ"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A small line above the message field for each message the person sent while the agent worked and that has not reached it yet. {text} is the message.
 msgctxt "bot_run_waiting_to_go"
@@ -12247,6 +13270,21 @@ msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "Nhập {} để xác nhận."
 
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title where this device can't tell whether it was the person's own account or a Team. On a computer it is also said once on the sign-in screen.
+msgctxt "deleted_network_either"
+msgid "Your account or team was deleted"
+msgstr "Tài khoản hoặc nhóm của bạn đã bị xóa"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. In place of its text and buttons while the data and keys are being erased from this device. On a computer also at the end of the dialog that deletes the account.
+msgctxt "deleted_network_erasing"
+msgid "Erasing…"
+msgstr "Đang xóa…"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something on this device. Under it: Try again, Not now. On a computer it is also said once on the sign-in screen, alone, after a deletion the person confirmed there.
+msgctxt "deleted_network_failed"
+msgid "Something couldn’t be erased. You can’t open it any more."
+msgstr "Có phần không xóa được. Bạn không mở được phần đó nữa."
+
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
 msgctxt "delivery_changed"
 msgid "It changed before your answer reached it. Read it again."
@@ -15792,6 +16830,507 @@ msgctxt "gift_redeem_error_welcome_offer"
 msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
 msgstr "Không thể đổi quà tặng giảm giá này bằng tài khoản đã nhận ưu đãi chào mừng. Hãy tặng cho người khác."
 
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {name} is a repository or a host.
+msgctxt "git_added"
+msgid "Added {}"
+msgstr "Đã thêm {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before a time: when a key or a repository was added.
+msgctxt "git_added_at"
+msgid "Added"
+msgstr "Đã thêm"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a repository's address such as git@git.example:owner/name.
+msgctxt "git_address"
+msgid "SSH address"
+msgstr "Địa chỉ SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. After saving.
+msgctxt "git_address_not_made"
+msgid "The name is saved, but the address couldn’t be made. Make it in Burner."
+msgstr "Đã lưu tên, nhưng không tạo được địa chỉ. Hãy tạo trong Burner."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the form.
+msgctxt "git_address_not_ready"
+msgid "This address can’t receive mail yet."
+msgstr "Địa chỉ này chưa thể nhận thư."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Nobody knows whether the last change was made.
+msgctxt "git_check"
+msgid "The answer was lost. Look at the list before you try again."
+msgstr "Phản hồi đã bị mất. Hãy xem danh sách trước khi thử lại."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label: the short form of a key that a person can compare.
+msgctxt "git_fingerprint"
+msgid "Fingerprint"
+msgstr "Vân tay"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a git host's name.
+msgctxt "git_host"
+msgid "Host"
+msgstr "Máy chủ"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_add"
+msgid "Add a host"
+msgstr "Thêm máy chủ"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {when} is a time as in "9 min. ago" or a date: when the person confirmed the host's key.
+msgctxt "git_host_confirmed"
+msgid "Confirmed {}"
+msgstr "Đã xác nhận: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_key_ask"
+msgid "Compare the host’s key"
+msgstr "Đối chiếu khóa của máy chủ"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_key_note"
+msgid "{} shows this key for the first time. Compare it with the one on the host’s own page, or ask who runs the host."
+msgstr "{} đưa ra khóa này lần đầu tiên. Hãy đối chiếu với khóa trên trang của chính máy chủ, hoặc hỏi người vận hành máy chủ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the fingerprint; {type} is a kind of key such as Ed25519.
+msgctxt "git_host_key_of"
+msgid "{} fingerprint"
+msgstr "Vân tay {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its button: the person compared the two.
+msgctxt "git_host_key_yes"
+msgid "It matches"
+msgstr "Khớp"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host whose keys the app has already.
+msgctxt "git_host_known"
+msgid "Comes with URnetwork"
+msgstr "Có sẵn trong URnetwork"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_host_remove_ask"
+msgid "Remove this host?"
+msgstr "Xóa máy chủ này khỏi danh sách?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_remove_note"
+msgid "You compare its key again when you add it back."
+msgstr "Bạn sẽ đối chiếu lại khóa của máy chủ khi thêm lại."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section: git hosts.
+msgctxt "git_hosts"
+msgid "Hosts"
+msgstr "Máy chủ"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it.
+msgctxt "git_hosts_note"
+msgid "You compare a host’s key once. After that, a host that shows another key is refused."
+msgstr "Bạn đối chiếu khóa của máy chủ một lần. Sau đó, máy chủ nào đưa ra khóa khác sẽ bị từ chối."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_is_there"
+msgid "{} is already on the list"
+msgstr "{} đã có trong danh sách"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A key that has no name, and the label of the key a repository opens with.
+msgctxt "git_key"
+msgid "SSH key"
+msgstr "Khóa SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_key_add"
+msgid "Add an SSH key"
+msgstr "Thêm khóa SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The other choice: a key the person already has.
+msgctxt "git_key_bring"
+msgid "Use my key"
+msgstr "Dùng khóa của tôi"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_bring_note"
+msgid "A private key of your own, as a file or copied text."
+msgstr "Khóa riêng tư của chính bạn, dưới dạng tệp hoặc văn bản đã sao chép."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a key the person already had.
+msgctxt "git_key_brought"
+msgid "You brought this key, so it may be in use elsewhere too."
+msgstr "Bạn mang khóa này đến, nên có thể nó cũng đang được dùng ở nơi khác."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, and a line under a repository for which several keys could be used.
+msgctxt "git_key_choose"
+msgid "Choose a key"
+msgstr "Chọn khóa"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The key that was picked; {name} is a file's name or git_key_pasted.
+msgctxt "git_key_chosen"
+msgid "Ready: {}"
+msgstr "Sẵn sàng: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, while a repository is added and there is no key yet.
+msgctxt "git_key_first"
+msgid "First, an SSH key"
+msgstr "Trước tiên, một khóa SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text; {repository} is a repository's name.
+msgctxt "git_key_first_note"
+msgid "{} opens with an SSH key, and you have none yet."
+msgstr "{} mở bằng khóa SSH, và bạn chưa có khóa nào."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {device} is a device's name.
+msgctxt "git_key_former"
+msgid "{} had this key and isn’t yours any more. Replace the key, then remove the old one at each host."
+msgstr "{} từng có khóa này và không còn là của bạn. Hãy thay khóa, rồi xóa khóa cũ trên từng máy chủ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same where the device's name isn't known.
+msgctxt "git_key_former_unnamed"
+msgid "A device that isn’t yours any more had this key. Replace the key, then remove the old one at each host."
+msgstr "Một thiết bị không còn là của bạn từng có khóa này. Hãy thay khóa, rồi xóa khóa cũ trên từng máy chủ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A choice and a button: the device makes a new key.
+msgctxt "git_key_make"
+msgid "Make a key"
+msgstr "Tạo khóa"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_make_note"
+msgid "This device makes a new key. You then add its public half at the host."
+msgstr "Thiết bị này tạo một khóa mới. Sau đó bạn thêm khóa công khai của nó trên máy chủ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field.
+msgctxt "git_key_name"
+msgid "Name for this key"
+msgstr "Tên cho khóa này"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Stands for a key's name where it was pasted and not a file.
+msgctxt "git_key_pasted"
+msgid "Copied text"
+msgstr "Văn bản đã sao chép"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_key_remove_ask"
+msgid "Remove this SSH key?"
+msgstr "Xóa khóa SSH này?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_key_remove_note"
+msgid "It goes from all your devices. Its public half stays at each host until you remove it there."
+msgstr "Khóa sẽ mất khỏi mọi thiết bị của bạn. Khóa công khai của nó vẫn còn trên từng máy chủ cho đến khi bạn xóa ở đó."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Afterwards.
+msgctxt "git_key_removed"
+msgid "Key removed. Remove its public half at each host too."
+msgstr "Đã xóa khóa. Hãy xóa cả khóa công khai của nó trên từng máy chủ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A button and a sheet's title.
+msgctxt "git_key_replace"
+msgid "Replace key"
+msgstr "Thay khóa"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 1.
+msgctxt "git_key_step_copy"
+msgid "1. Copy the public key. It’s no secret."
+msgstr "1. Sao chép khóa công khai. Khóa này không phải bí mật."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 4, after a key was replaced.
+msgctxt "git_key_step_old"
+msgid "4. Remove the old key there. It works until you do."
+msgstr "4. Xóa khóa cũ ở đó. Khóa cũ vẫn dùng được cho đến khi bạn xóa."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2.
+msgctxt "git_key_step_open"
+msgid "2. Open the SSH keys page of your account at the host."
+msgstr "2. Mở trang khóa SSH của tài khoản của bạn trên máy chủ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2 where the host is known; {host} is its name.
+msgctxt "git_key_step_open_at"
+msgid "2. Open the SSH keys page of your account at {}."
+msgstr "2. Mở trang khóa SSH của tài khoản của bạn trên {}."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 3.
+msgctxt "git_key_step_paste"
+msgid "3. Add a new key there, paste this one, and save."
+msgstr "3. Thêm một khóa mới ở đó, dán khóa này rồi lưu."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of the steps that follow: how the public key gets to a git host such as a code hosting site.
+msgctxt "git_key_steps"
+msgid "Add to a host"
+msgstr "Thêm vào máy chủ"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_keys"
+msgid "SSH keys"
+msgstr "Khóa SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that section.
+msgctxt "git_keys_note"
+msgid "One key works on all your devices. Agents never see it."
+msgstr "Một khóa dùng được trên mọi thiết bị của bạn. Các tác nhân không bao giờ thấy khóa."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A switch in the form. Burner is the app's mail, a product name, not translated.
+msgctxt "git_make_address"
+msgid "Make this address in Burner"
+msgstr "Tạo địa chỉ này trong Burner"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before the names of the repositories that a key opens.
+msgctxt "git_opens"
+msgid "Opens"
+msgstr "Mở được"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_own_ask"
+msgid "Connect directly?"
+msgstr "Kết nối trực tiếp?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text: the device would connect to the host without URnetwork in between.
+msgctxt "git_own_note"
+msgid "Only this device’s own connection reaches git at {}. The host may then see this device’s own internet address."
+msgstr "Chỉ kết nối của chính thiết bị này mới đến được Git tại {}. Khi đó, máy chủ có thể thấy địa chỉ internet của chính thiết bị này."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host for which the person said yes to that.
+msgctxt "git_own_used"
+msgid "Reached by this device’s own connection."
+msgstr "Được truy cập qua kết nối của chính thiết bị này."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: the secret words that protect a key's file.
+msgctxt "git_passphrase"
+msgid "Passphrase"
+msgstr "Cụm mật khẩu"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that field.
+msgctxt "git_passphrase_note"
+msgid "Only if your key has one. It isn’t kept."
+msgstr "Chỉ khi khóa của bạn có cụm mật khẩu. Cụm này không được giữ lại."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The name and mail address that the person's git commits carry.
+msgctxt "git_person"
+msgid "Name and address"
+msgstr "Tên và địa chỉ email"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's button: opens the form.
+msgctxt "git_person_choose"
+msgid "Choose"
+msgstr "Chọn"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the mail address field.
+msgctxt "git_person_mail"
+msgid "Git hosts send a check to this address, so it must receive mail."
+msgstr "Máy chủ Git gửi thư xác minh đến địa chỉ này, nên địa chỉ phải nhận được thư."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A small mark on that row: a commit needs it.
+msgctxt "git_person_needed"
+msgid "Needed"
+msgstr "Cần có"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it, while there is none.
+msgctxt "git_person_none"
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.
+msgctxt "git_person_note"
+msgid "Your agents’ commits carry this name and address. Everyone who can read a repository sees them."
+msgstr "Commit của các tác nhân của bạn mang tên và địa chỉ này. Ai đọc được một kho đều thấy chúng."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of a card in Bot: an agent's commit waits for the name.
+msgctxt "git_person_wait"
+msgid "Name for commits"
+msgstr "Tên cho commit"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's text.
+msgctxt "git_person_wait_note"
+msgid "An agent wants to commit. Choose the name and address that your commits carry."
+msgstr "Một tác nhân muốn commit. Hãy chọn tên và địa chỉ email mà các commit của bạn sẽ mang."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.
+msgctxt "git_provider_keys"
+msgid "Provider keys"
+msgstr "Khóa nhà cung cấp mô hình"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep git@host:owner/name as it is in every language.
+msgctxt "git_refused_address"
+msgid "That isn’t a git address. Write it as git@host:owner/name."
+msgstr "Đó không phải là địa chỉ Git. Hãy viết theo dạng git@host:owner/name."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_refused_address_not_ssh"
+msgid "Git hosts are reached by SSH only. Write the address as git@host:owner/name."
+msgstr "Chỉ truy cập được máy chủ Git qua SSH. Hãy viết địa chỉ theo dạng git@host:owner/name."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_cant_read"
+msgid "This version can’t read what is stored here. Update URnetwork."
+msgstr "Phiên bản này không đọc được nội dung lưu ở đây. Hãy cập nhật URnetwork."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_device"
+msgid "SSH keys can be changed only in the app on one of your own devices."
+msgstr "Chỉ có thể thay đổi khóa SSH trong ứng dụng trên một thiết bị của chính bạn."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.
+msgctxt "git_refused_host_changed"
+msgid "{} shows another key than the one you confirmed. Ask who runs it before you remove the old one."
+msgstr "{} đưa ra khóa khác với khóa bạn đã xác nhận. Hãy hỏi người vận hành máy chủ trước khi xóa khóa cũ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_host_unknown"
+msgid "Confirm this host’s key first."
+msgstr "Trước tiên hãy xác nhận khóa của máy chủ này."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_not_private"
+msgid "That isn’t a private SSH key."
+msgstr "Đó không phải là khóa SSH riêng tư."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_passphrase"
+msgid "This key needs its passphrase."
+msgstr "Khóa này cần cụm mật khẩu của nó."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep .pub.
+msgctxt "git_refused_key_public"
+msgid "That is the public half of a key. The private one is the file without .pub."
+msgstr "Đó là khóa công khai. Khóa riêng tư là tệp không có .pub."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_waiting"
+msgid "This device doesn’t have the key yet. Another of your devices gives it one while both are on."
+msgstr "Thiết bị này chưa có khóa. Một thiết bị khác của bạn sẽ đưa khóa sang khi cả hai đang bật."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_weak"
+msgid "This kind of key is too weak. Make a new one."
+msgstr "Loại khóa này quá yếu. Hãy tạo khóa mới."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_max_count"
+msgid "There is no room for another one. Remove one first."
+msgstr "Không còn chỗ để thêm. Trước tiên hãy xóa bớt một mục."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_name"
+msgid "Write a name and an email address, each on one line."
+msgstr "Hãy viết tên và địa chỉ email, mỗi mục trên một dòng."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Network: the person's URnetwork account.
+msgctxt "git_refused_network"
+msgid "This network can’t keep SSH keys yet."
+msgstr "Mạng này chưa thể giữ khóa SSH."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_no_key"
+msgid "There is no SSH key yet."
+msgstr "Chưa có khóa SSH nào."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_enrolled"
+msgid "This device isn’t set up in the network yet."
+msgstr "Thiết bị này chưa được thiết lập trong mạng."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_found"
+msgid "This is no longer here."
+msgstr "Mục này không còn ở đây."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_off"
+msgid "Your team has turned off git hosts outside URnetwork."
+msgstr "Nhóm của bạn đã tắt các máy chủ Git bên ngoài URnetwork."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_own_connection"
+msgid "Only this device’s own connection reaches this host. Add the host again to allow it."
+msgstr "Chỉ kết nối của chính thiết bị này mới đến được máy chủ này. Hãy thêm lại máy chủ để cho phép."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.
+msgctxt "git_refused_own_off"
+msgid "Your team sends git through its own exit, which can’t reach this host."
+msgstr "Nhóm của bạn gửi Git qua điểm thoát riêng của nhóm, và điểm thoát đó không đến được máy chủ này."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_policy_unread"
+msgid "This device hasn’t read the network’s settings yet. Try again in a moment."
+msgstr "Thiết bị này chưa đọc cài đặt của mạng. Hãy thử lại sau giây lát."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unavailable"
+msgid "Git hosts outside URnetwork can’t be used on this device."
+msgstr "Không thể dùng máy chủ Git bên ngoài URnetwork trên thiết bị này."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unreachable"
+msgid "The host can’t be reached."
+msgstr "Không thể kết nối với máy chủ."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_wrong_passphrase"
+msgid "That isn’t the key’s passphrase."
+msgstr "Đó không phải là cụm mật khẩu của khóa này."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_removed"
+msgid "Removed {}"
+msgstr "Đã xóa {} khỏi danh sách"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_repositories"
+msgid "Repositories"
+msgstr "Kho"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.
+msgctxt "git_repositories_none"
+msgid "No repository yet. An agent asks you before it uses one."
+msgstr "Chưa có kho nào. Tác nhân hỏi bạn trước khi dùng một kho."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.
+msgctxt "git_repositories_note"
+msgid "Your agents can read a repository on this list without asking. Each push still asks you."
+msgstr "Các tác nhân của bạn có thể đọc kho trong danh sách này mà không cần hỏi. Mỗi lần push vẫn sẽ hỏi bạn."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_repository_add"
+msgid "Add a repository"
+msgstr "Thêm kho"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title: takes it off the person's list, deletes nothing at the host.
+msgctxt "git_repository_remove_ask"
+msgid "Remove this repository?"
+msgstr "Xóa kho này khỏi danh sách?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the question before a repository goes off the list: what an agent already took into its session.
+msgctxt "git_repository_remove_copies"
+msgid "A copy in an open session stays there until you close or delete the session."
+msgstr "Bản sao trong một phiên đang mở vẫn ở đó cho đến khi bạn đóng hoặc xóa phiên đó."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_repository_remove_note"
+msgid "It stays at its host. An agent asks you again before it uses it."
+msgstr "Kho vẫn còn trên máy chủ của nó. Tác nhân sẽ hỏi lại bạn trước khi dùng kho."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that row: what the page has.
+msgctxt "git_row"
+msgid "SSH keys, hosts and repositories"
+msgstr "Khóa SSH, máy chủ và kho"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section with links to other pages.
+msgctxt "git_sign_ins"
+msgid "Other sign-ins"
+msgstr "Các đăng nhập khác"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Before a list of repositories that can no longer be opened after a removal.
+msgctxt "git_stops_opening"
+msgid "This stops opening:"
+msgstr "Những kho không mở được nữa:"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The page's title, and the row that opens it: git outside URnetwork, and links to the other sign-ins that agents' tools use.
+msgctxt "git_title"
+msgid "Git and sign-ins"
+msgstr "Git và đăng nhập"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the lists: entries a newer version wrote, {count} of them.
+msgctxt "git_unread_count"
+msgid "This version can’t read {} entry. Update URnetwork."
+msgid_plural "This version can’t read {} entries. Update URnetwork."
+msgstr[0] "Phiên bản này không đọc được {} mục. Hãy cập nhật URnetwork."
+
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button at an error: the source uses a library that go.mod does not name yet. It adds that and builds again.
 msgctxt "go_app_add_module"
 msgid "Add module"
@@ -17183,11 +18722,154 @@ msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "Tham gia URnetwork"
 
+<<<<<<< HEAD
+=======
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: an agent or the device works in it.
+msgctxt "kept_busy"
+msgid "In use now"
+msgstr "Đang được dùng"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: commits that are only here.
+msgctxt "kept_commits"
+msgid "{} commit"
+msgid_plural "{} commits"
+msgstr[0] "{} commit"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A question's title.
+msgctxt "kept_delete_ask"
+msgid "Delete this folder?"
+msgstr "Xóa thư mục này?"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Its text, before a list.
+msgctxt "kept_delete_note"
+msgid "Everything in it is deleted and can’t be brought back. This is saved nowhere else:"
+msgstr "Mọi thứ trong đó sẽ bị xóa và không thể khôi phục. Những thứ này không được lưu ở nơi nào khác:"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a session's name.
+msgctxt "kept_deleted"
+msgid "Deleted {}"
+msgstr "Đã xóa {}"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Over the folders, where the disk is nearly full.
+msgctxt "kept_disk_low"
+msgid "This device has little room left. Delete a folder you no longer need."
+msgstr "Thiết bị này còn ít chỗ trống. Hãy xóa một thư mục bạn không cần nữa."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. In place of the folders, once there is none.
+msgctxt "kept_empty"
+msgid "Everything is saved."
+msgstr "Mọi thứ đã được lưu."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: files that are changed and not committed.
+msgctxt "kept_files"
+msgid "{} changed file"
+msgid_plural "{} changed files"
+msgstr[0] "{} tệp đã thay đổi"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: it is from a network the device was in before.
+msgctxt "kept_former"
+msgid "From a network this device has left"
+msgstr "Từ một mạng mà thiết bị này đã rời"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A second line after a push.
+msgctxt "kept_gone"
+msgid "The folder is gone too, as everything in it is saved."
+msgstr "Thư mục cũng không còn nữa, vì mọi thứ trong đó đã được lưu."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. After Push, where nothing was left to send; {name} is a repository.
+msgctxt "kept_is_there"
+msgid "The host already has every commit of {}."
+msgstr "Máy chủ đã có mọi commit của {}."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository that has no name since an agent made it there.
+msgctxt "kept_made_here"
+msgid "Made in this session"
+msgstr "Tạo trong phiên này"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under the title, over the folders.
+msgctxt "kept_note"
+msgid "This work is on this device only. It stays here until it’s saved, or until you delete it."
+msgstr "Công việc này chỉ có trên thiết bị này. Nó ở lại đây cho đến khi được lưu, hoặc cho đến khi bạn xóa nó."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: shows what a push would change at the host.
+msgctxt "kept_push_review"
+msgid "Review the push"
+msgstr "Xem lại lần push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: sends the commits to the host.
+msgctxt "kept_push_send"
+msgid "Push"
+msgstr "Push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a repository.
+msgctxt "kept_pushed"
+msgid "Pushed {}"
+msgstr "Đã push {}"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository on an outside git host: the person can push its commits.
+msgctxt "kept_pushes"
+msgid "Ready to push"
+msgstr "Sẵn sàng push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_busy"
+msgid "This is in use right now. Try again in a moment."
+msgstr "Mục này đang được dùng. Hãy thử lại sau giây lát."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_changed"
+msgid "The host has changed since you looked. Look at the push again."
+msgstr "Nội dung trên máy chủ đã thay đổi từ khi bạn xem. Hãy xem lại lần push."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Git and sign-ins is the page git_title.
+msgctxt "kept_refused_not_listed"
+msgid "This repository isn’t on your list. Add it in Git and sign-ins first."
+msgstr "Kho này không có trong danh sách của bạn. Trước tiên hãy thêm kho trong “Git và đăng nhập”."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_nothing"
+msgid "There is no commit here to push."
+msgstr "Không có commit nào ở đây để push."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_refused"
+msgid "The host refused the push."
+msgstr "Máy chủ đã từ chối lần push."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_uncertain"
+msgid "The connection ended before the host answered. Look at the push again to see whether it arrived."
+msgstr "Kết nối đã ngắt trước khi máy chủ trả lời. Hãy xem lại lần push để biết nó đã đến nơi chưa."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository in such a folder: the device saves it without the person.
+msgctxt "kept_saves"
+msgid "Saves by itself soon"
+msgstr "Sắp tự lưu"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of files that nothing saves.
+msgctxt "kept_stays"
+msgid "Only in this folder"
+msgstr "Chỉ có trong thư mục này"
+
+>>>>>>> local-only/linux-missing
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
 msgctxt "kept_title"
 msgid "Unsaved work"
 msgstr "Công việc chưa lưu"
 
+<<<<<<< HEAD
+=======
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. The title of a folder whose session has no name.
+msgctxt "kept_unnamed"
+msgid "Session without a name"
+msgstr "Phiên không có tên"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder, and in the question before it is deleted.
+msgctxt "kept_unread"
+msgid "Part of this can’t be read, so there may be more."
+msgstr "Không đọc được một phần, nên có thể còn nữa."
+
+>>>>>>> local-only/linux-missing
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"
 msgid "key"
@@ -17846,6 +19528,116 @@ msgstr "Bạn có email mới"
 msgctxt "longest_streak"
 msgid "Longest streak"
 msgstr "Chuỗi dài nhất"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. An admin of the person's team.
+msgctxt "lost_keys_admit_admin"
+msgid "An admin must let this device in."
+msgstr "Quản trị viên phải phê duyệt thiết bị này."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: both are needed, an admin's approval and the person's recovery code.
+msgctxt "lost_keys_admit_admin_and_code"
+msgid "An admin must let this device in, and you need your recovery code too."
+msgstr "Quản trị viên phải phê duyệt thiết bị này và bạn cũng cần mã khôi phục của mình."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: the person's recovery code alone approves this device as a new one, at once.
+msgctxt "lost_keys_admit_code"
+msgid "Your recovery code lets this device in."
+msgstr "Mã khôi phục của bạn phê duyệt thiết bị này."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. As lost_keys_admit_code, with the wait that the network's rules set for a recovery code. The person enters the same code a second time when the wait is over.
+msgctxt "lost_keys_admit_code_later"
+msgid "Your recovery code lets this device in. That takes 72 hours after you enter it. You’ll need the code again then."
+msgstr "Mã khôi phục của bạn phê duyệt thiết bị này. Việc này mất 72 giờ sau khi bạn nhập mã. Khi đó bạn sẽ cần mã một lần nữa."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. Burner is a product's name.
+msgctxt "lost_keys_admit_device"
+msgid "Another of your devices must let this one in. It has to be one where Burner still opens."
+msgstr "Một thiết bị khác của bạn phải phê duyệt thiết bị này. Đó phải là thiết bị vẫn mở được Burner."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. In place of the button Start new. The rest of the app is the VPN, earnings and payments.
+msgctxt "lost_keys_admit_nobody"
+msgid "Nobody can let this device back in: no other device is signed in, and there is no recovery code. The rest of the app works as before."
+msgstr "Không ai có thể phê duyệt lại thiết bị này: không có thiết bị nào khác đang đăng nhập và không có mã khôi phục. Phần còn lại của ứng dụng vẫn hoạt động như trước."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. After the line that says who must let this device in: the recovery code does it too, at once.
+msgctxt "lost_keys_admit_or_code"
+msgid "Or use your recovery code."
+msgstr "Hoặc dùng mã khôi phục của bạn."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. As lost_keys_admit_or_code, with the wait that the network's rules set for a recovery code. The person enters the same code a second time when the wait is over.
+msgctxt "lost_keys_admit_or_code_later"
+msgid "Or use your recovery code. It lets this device in 72 hours after you enter it. You’ll need the code again then."
+msgstr "Hoặc dùng mã khôi phục của bạn. Mã sẽ phê duyệt thiết bị này 72 giờ sau khi bạn nhập. Khi đó bạn sẽ cần mã một lần nữa."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new, when the server's record of the network isn't complete enough to tell. Burner and Bot are products' names.
+msgctxt "lost_keys_admit_unknown"
+msgid "We can’t tell who can let this device in. If it’s your only device and you have no recovery code, you may not get back into Burner and Bot."
+msgstr "Chúng tôi không thể biết ai có thể phê duyệt thiết bị này. Nếu đây là thiết bị duy nhất của bạn và bạn không có mã khôi phục, bạn có thể không vào lại được Burner và Bot."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code. "12 words" is the number of the code's words, written down when it was made; "all of it" is what this device kept.
+msgctxt "lost_keys_code_help"
+msgid "Your 12 words open all of it again."
+msgstr "12 từ của bạn sẽ mở lại tất cả."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Above the button Start new, which is off: the device is offline or the server can't be reached. It goes away by itself.
+msgctxt "lost_keys_no_connection"
+msgid "No connection."
+msgstr "Không có kết nối."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button under the field for the recovery code: opens what this device kept, with the code.
+msgctxt "lost_keys_open"
+msgid "Open"
+msgstr "Mở"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code: opening failed for a reason that isn't the code.
+msgctxt "lost_keys_open_failed"
+msgid "That didn’t work. Try again."
+msgstr "Không thành công. Hãy thử lại."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button that starts new on this device: it gives up what the device kept and sets it up as a new one. Also the button of the question that comes first.
+msgctxt "lost_keys_start"
+msgid "Start new"
+msgstr "Bắt đầu lại từ đầu"
+
+#. Asked before a device that lost its keys starts as a new one, under the title "Start new on this device?". Shown where the person's recovery code could still bring the old device back. "Lets this one in" is to approve the device, not to open a door.
+msgctxt "lost_keys_start_back"
+msgid "You can go back to the old device with your recovery code until another device lets this one in. After that, what it kept here is gone. The old device stays in your list until you revoke it."
+msgstr "Bạn có thể quay lại thiết bị cũ bằng mã khôi phục cho đến khi một thiết bị khác phê duyệt thiết bị này. Sau đó, những gì thiết bị đã lưu ở đây sẽ mất. Thiết bị cũ vẫn nằm trong danh sách của bạn cho đến khi bạn thu hồi."
+
+#. The same as lost_keys_start_back, on a computer where the person had set a passphrase for the keys. The old passphrase is the one that opened the old device's keys.
+msgctxt "lost_keys_start_back_pass"
+msgid "You can go back to the old device with your old passphrase until another device lets this one in. After that, what it kept here is gone. The old device stays in your list until you revoke it."
+msgstr "Bạn có thể quay lại thiết bị cũ bằng cụm mật khẩu cũ cho đến khi một thiết bị khác phê duyệt thiết bị này. Sau đó, những gì thiết bị đã lưu ở đây sẽ mất. Thiết bị cũ vẫn nằm trong danh sách của bạn cho đến khi bạn thu hồi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question's text. "Revoke" is the button on the old device's page in the device list (agent_prefs_revoke): use the same verb.
+msgctxt "lost_keys_start_body"
+msgid "What it kept for this network is lost. If this is your only device, so is everything only it could open. The old device stays in your list until you revoke it."
+msgstr "Những gì thiết bị đã lưu cho mạng này sẽ mất. Nếu đây là thiết bị duy nhất của bạn, mọi thứ chỉ thiết bị này mở được cũng sẽ mất. Thiết bị cũ vẫn nằm trong danh sách của bạn cho đến khi bạn thu hồi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Starting new was stopped before anything changed, because the server's answer is another one than the page showed. The new answer stands above this line.
+msgctxt "lost_keys_start_changed"
+msgid "Who can let this device in has changed. Check above, then try again."
+msgstr "Người có thể phê duyệt thiết bị này đã thay đổi. Hãy xem ở trên rồi thử lại."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Starting new did not work, and nothing was given up.
+msgctxt "lost_keys_start_failed"
+msgid "Nothing was changed. Try again."
+msgstr "Không có gì thay đổi. Hãy thử lại."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.
+msgctxt "lost_keys_start_title"
+msgid "Start new on this device?"
+msgstr "Bắt đầu lại từ đầu trên thiết bị này?"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The first line on that page. "It" is the device; what it kept is mail, passwords and sessions.
+msgctxt "lost_keys_text"
+msgid "This device lost its keys for this network. Without them it can’t open what it kept here."
+msgstr "Thiết bị này đã mất khóa của mạng này. Không có khóa, thiết bị không thể mở những gì đã lưu ở đây."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The title of that page.
+msgctxt "lost_keys_title"
+msgid "Lost keys"
+msgstr "Khóa bị mất"
 
 #. Body of the low-data warning (title: "Running low on data") when the available data falls to a fixed amount (1 GiB). {amount} is the available data as a size, e.g. 980 MB. Shown once per balance period in an in-app alert and a local notification.
 msgctxt "low_data_warning_byte_count"
@@ -19065,6 +20857,11 @@ msgstr "Hôm nay"
 msgctxt "offer_timeline_trial_starts"
 msgid "Free trial starts"
 msgstr "Bắt đầu dùng thử miễn phí"
+
+#. The label of a password field on the page "Go back to the old device": the passphrase that the person had set for the old device's keys on this computer.
+msgctxt "old_passphrase"
+msgid "Old passphrase"
+msgstr "Cụm mật khẩu cũ"
 
 #. A label for a DNS setting that is enabled.
 msgctxt "on"
@@ -22237,6 +24034,416 @@ msgctxt "provider_idle_paused_wifi_only"
 msgid "Paused: providing is set to Wi-Fi only, and this device isn't on Wi-Fi."
 msgstr "Đã tạm dừng: cung cấp được đặt chỉ qua Wi-Fi và thiết bị này không dùng Wi-Fi."
 
+#. What calls on a provider key cost, which is worked out on the device and not the provider's bill. {amount} is a price.
+msgctxt "provider_key_about"
+msgid "About {}"
+msgstr "Khoảng {}"
+
+#. Under the field for a web address that serves models: what such an address looks like.
+msgctxt "provider_key_address_form"
+msgid "Starts with https:// and often ends with /v1"
+msgstr "Bắt đầu bằng https:// và thường kết thúc bằng /v1"
+
+#. Over the empty field for a key: what was typed is gone, because the app doesn't keep it while something else is asked.
+msgctxt "provider_key_again"
+msgid "Enter the key again."
+msgstr "Nhập lại khóa."
+
+#. Under the switches that let other programs on a computer spend from a key.
+msgctxt "provider_key_apps_note"
+msgid "Turning one off stops it at once, but not a call that is already under way."
+msgstr "Tắt sẽ dừng ngay, nhưng không dừng lượt gọi đang diễn ra."
+
+#. While the provider, or the web address the person entered, is asked whether it takes the key.
+msgctxt "provider_key_checking"
+msgid "Checking with {}"
+msgstr "Đang kiểm tra với {}"
+
+#. On a key's page, with two buttons: keep these, or use the stricter. Under it stand the limit and the number of models that the removed device wrote.
+msgctxt "provider_key_choices"
+msgid "The limit and models of this key were last changed on a device you removed. Until you answer, the stricter ones count."
+msgstr "Giới hạn và mô hình của khóa này được đổi lần cuối trên thiết bị mà bạn đã gỡ. Cho đến khi bạn trả lời, mức chặt hơn được áp dụng."
+
+#. A button: keep the limit and the models that a removed device wrote for a key.
+msgctxt "provider_key_choices_keep"
+msgid "Keep these"
+msgstr "Giữ những mục này"
+
+#. A button: of the limit and models that a removed device wrote for a key and those before them, use the stricter.
+msgctxt "provider_key_choices_strict"
+msgid "Use the stricter"
+msgstr "Dùng mức chặt hơn"
+
+#. A button beside the models of a key: it opens the page where the models and the monthly limit are chosen.
+msgctxt "provider_key_choose"
+msgid "Choose models"
+msgstr "Chọn mô hình"
+
+#. When a web address the person entered can't be read as one, or is a number and no name. {example} is an address such as https://models.example.com/v1.
+msgctxt "provider_key_error_address"
+msgid "Enter a full address with a name, such as {}."
+msgstr "Nhập địa chỉ đầy đủ có tên, chẳng hạn {}."
+
+#. When an amount can't be read. It is entered with a point, never a comma, in every language, so 4.50 stays as it is.
+msgctxt "provider_key_error_amount"
+msgid "Enter an amount in dollars, such as 4.50."
+msgstr "Nhập số tiền bằng đô la, chẳng hạn 4.50."
+
+#. This device is a shared or a suspended one, whose keys are nobody's own.
+msgctxt "provider_key_error_device"
+msgid "This device can’t change provider keys. Use another of your devices."
+msgstr "Thiết bị này không thể đổi khóa nhà cung cấp. Hãy dùng thiết bị khác của bạn."
+
+#. When a web address the person entered begins otherwise.
+msgctxt "provider_key_error_https"
+msgid "The address must start with https://."
+msgstr "Địa chỉ phải bắt đầu bằng https://."
+
+#. When what the person typed or pasted as a key can't be one: too short, too long, or with a space or a quote in it.
+msgctxt "provider_key_error_key"
+msgid "This doesn’t look like a key. Copy the whole key again."
+msgstr "Đây có vẻ không phải là khóa. Hãy sao chép lại toàn bộ khóa."
+
+#. The provider says that the limit the person set there, or their credit there, is used up.
+msgctxt "provider_key_error_limit"
+msgid "This key has reached its limit at {}."
+msgstr "Khóa này đã chạm giới hạn tại {}."
+
+#. When a web address the person entered is that of a provider with a row of its own, such as Anthropic.
+msgctxt "provider_key_error_listed"
+msgid "This provider is in the list. Connect it there."
+msgstr "Nhà cung cấp này có trong danh sách. Hãy kết nối ở đó."
+
+#. When the person chooses one more model of a key than there may be. {count} is a number such as 64.
+msgctxt "provider_key_error_many_models"
+msgid "A key can have up to {} models."
+msgstr "Một khóa có thể có tối đa {} mô hình."
+
+#. When what the person entered can't be a model's name. {provider} is a company, or the web address the key is for.
+msgctxt "provider_key_error_model_name"
+msgid "Enter the model’s name as {} writes it."
+msgstr "Nhập tên mô hình đúng như {} viết."
+
+#. Under the field for the name of a web address, and again when the name isn't taken. The letters are a to z.
+msgctxt "provider_key_error_name"
+msgid "Lowercase letters and digits, beginning with a letter"
+msgstr "Chữ thường và chữ số, bắt đầu bằng chữ cái"
+
+#. When the person gives a new web address the name of one they have.
+msgctxt "provider_key_error_name_taken"
+msgid "You already have an address with this name."
+msgstr "Bạn đã có địa chỉ mang tên này."
+
+#. Beside the switches that let other programs spend from a key, while the key has no monthly limit.
+msgctxt "provider_key_error_needs_limit"
+msgid "Other programs can use this key only while it has a monthly limit."
+msgstr "Chương trình khác chỉ dùng được khóa này khi khóa có giới hạn hằng tháng."
+
+#. When the person saves a key's models with none chosen.
+msgctxt "provider_key_error_no_model"
+msgid "Choose at least one model."
+msgstr "Chọn ít nhất một mô hình."
+
+#. URnetwork stopped taking keys of this provider for the time being. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_off"
+msgid "{} is turned off for now."
+msgstr "{} tạm thời bị tắt."
+
+#. When a key that the person pasted is another company's. {provider} is that other company, such as OpenRouter. It was sent to nobody.
+msgctxt "provider_key_error_other"
+msgid "This is a key from {}. It wasn’t sent."
+msgstr "Đây là khóa của {}. Khóa chưa được gửi đi."
+
+#. When a web address the person entered names a port that calls may not go to. A port is the number after the colon in host:8443.
+msgctxt "provider_key_error_port"
+msgid "This port can’t be used."
+msgstr "Không dùng được cổng này."
+
+#. When a web address the person entered is in a home or office network, or in the person's own URnetwork network. Keys only go to addresses on the public internet.
+msgctxt "provider_key_error_private"
+msgid "This address can’t be used. It has to be on the public internet, outside your own network."
+msgstr "Không dùng được địa chỉ này. Địa chỉ phải ở trên internet công cộng, bên ngoài mạng của bạn."
+
+#. When the provider answered, but neither took nor refused the key. What it said may stand under it.
+msgctxt "provider_key_error_provider"
+msgid "{} couldn’t check the key. Try again later."
+msgstr "{} không kiểm tra được khóa. Hãy thử lại sau."
+
+#. The provider refused a call because of the country it came from. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_region"
+msgid "{} doesn’t serve the country your calls leave from."
+msgstr "{} không phục vụ quốc gia nơi lượt gọi của bạn đi ra."
+
+#. When the person adds one more web address of their own than there may be. {count} is a number such as 8.
+msgctxt "provider_key_error_too_many"
+msgid "You can have up to {} addresses."
+msgstr "Bạn có thể có tối đa {} địa chỉ."
+
+#. When the provider, or the web address the person entered, didn't answer.
+msgctxt "provider_key_error_unreachable"
+msgid "Couldn’t reach {}."
+msgstr "Không kết nối được với {}."
+
+#. When a key needs one more thing: the workspace of the organization it belongs to. Its field then shows under the key's.
+msgctxt "provider_key_error_workspace"
+msgid "This key belongs to a whole organization. Enter its workspace too."
+msgstr "Khóa này thuộc về cả một tổ chức. Hãy nhập thêm không gian làm việc."
+
+#. On a key's page, with buttons to replace the key and to keep it. {provider} is a company such as Anthropic.
+msgctxt "provider_key_former"
+msgid "A device you removed had this key. Make a new one at {}, and replace it here."
+msgstr "Thiết bị mà bạn đã gỡ từng có khóa này. Hãy tạo khóa mới tại {} rồi thay ở đây."
+
+#. A button: the person says that a key which a removed device had is fine to go on with.
+msgctxt "provider_key_former_keep"
+msgid "Keep this key"
+msgstr "Giữ khóa này"
+
+#. Under the field for a key.
+msgctxt "provider_key_kept"
+msgid "Your devices keep this key encrypted. It is never shown again."
+msgstr "Các thiết bị của bạn giữ khóa này ở dạng mã hóa. Khóa không bao giờ được hiện lại."
+
+#. Under a key's monthly limit, which the person's devices count themselves and so only about. {provider} is a company such as Anthropic.
+msgctxt "provider_key_limit_exact"
+msgid "Set a limit at {} too. That one is exact."
+msgstr "Hãy đặt giới hạn tại {} nữa. Giới hạn đó mới chính xác."
+
+#. The label of a field: the most that a key may cost in a month, in United States dollars.
+msgctxt "provider_key_limit_field"
+msgid "Monthly limit, in dollars"
+msgstr "Giới hạn hằng tháng, tính bằng đô la"
+
+#. In place of a provider's list of models, over a field that takes a model's name. {provider} is a company, or the web address the person entered.
+msgctxt "provider_key_list_none"
+msgid "{} gave no list of models. Add them by name."
+msgstr "{} không đưa ra danh sách mô hình. Hãy thêm theo tên."
+
+#. A row under the field for a key. It opens the provider's own page of keys in the browser. It never says buy or names a price. {provider} is a company such as Anthropic.
+msgctxt "provider_key_make"
+msgid "Make a key at {}"
+msgstr "Tạo khóa tại {}"
+
+#. The label of a field that takes a model's name as its provider writes it.
+msgctxt "provider_key_model_name"
+msgid "Model name"
+msgstr "Tên mô hình"
+
+#. Under a provider key in the list: the provider refused it, or it was typed on a device that the person removed.
+msgctxt "provider_key_needs_new"
+msgid "Needs a new key"
+msgstr "Cần khóa mới"
+
+#. Under a model of a provider that can't be chosen. Tools are what an agent works with: files, commands, search.
+msgctxt "provider_key_no_tools"
+msgid "Can’t use tools, so agents can’t work with it"
+msgstr "Không dùng được công cụ, nên tác tử không làm việc được với mô hình này"
+
+#. Under a model in a key's usage: how many calls ended without the provider saying their tokens. {count} is a number.
+msgctxt "provider_key_not_reported"
+msgid "Not reported: {}"
+msgstr "Không được báo cáo: {}"
+
+#. A button that opens the provider's own page of keys in the browser, after a key was removed here. {provider} is a company such as Anthropic.
+msgctxt "provider_key_open"
+msgid "Open {}"
+msgstr "Mở {}"
+
+#. An address of the person's own answers anyone, so a check says nothing about the key.
+msgctxt "provider_key_open_address"
+msgid "This address answers without a key, so we couldn’t check yours."
+msgstr "Địa chỉ này trả lời mà không cần khóa, nên chúng tôi không kiểm tra được khóa của bạn."
+
+#. The label of a field: what a model costs for a million tokens that are sent to it, in United States dollars.
+msgctxt "provider_key_price_in"
+msgid "Input, in dollars per million tokens"
+msgstr "Đầu vào, đô la mỗi triệu token"
+
+#. The label of a field: what a model costs for a million tokens that it writes, in United States dollars.
+msgctxt "provider_key_price_out"
+msgid "Output, in dollars per million tokens"
+msgstr "Đầu ra, đô la mỗi triệu token"
+
+#. Under a model, in place of its price for a million tokens.
+msgctxt "provider_key_price_unknown"
+msgid "Price unknown"
+msgstr "Chưa rõ giá"
+
+#. An answer of a run that stopped at a key's monthly limit: it opens the key's page, where the person set that limit.
+msgctxt "provider_key_raise"
+msgid "Raise the limit"
+msgstr "Nâng giới hạn"
+
+#. An answer of a run that stopped at the limit the provider has for the key. The person raises it at that provider. {provider} is a company such as Anthropic.
+msgctxt "provider_key_raise_there"
+msgid "Raise it at {}"
+msgstr "Nâng tại {}"
+
+#. The provider didn't accept the person's key. {provider} is a company such as Anthropic.
+msgctxt "provider_key_refused"
+msgid "{} refused this key."
+msgstr "{} đã từ chối khóa này."
+
+#. Under the question before a key is removed. {provider} is a company such as Anthropic, or the web address the key is for.
+msgctxt "provider_key_remove_body"
+msgid "Your agents stop using it. It still works until you delete it at {}."
+msgstr "Các tác tử của bạn ngừng dùng khóa này. Khóa vẫn dùng được cho đến khi bạn xóa tại {}."
+
+#. The question before a key is removed. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_remove_title"
+msgid "Remove your {} key from all your devices?"
+msgstr "Gỡ khóa {} khỏi mọi thiết bị của bạn?"
+
+#. An answer of a run that stopped because the provider refused the key: it opens the key's page, where a new one is entered.
+msgctxt "provider_key_replace_it"
+msgid "Replace the key"
+msgstr "Thay khóa"
+
+#. The question of a run that stopped: the monthly limit that the person set on their key is used up. {provider} is a company such as Anthropic.
+msgctxt "provider_key_run_limit"
+msgid "This month’s limit of your {} key is used up."
+msgstr "Giới hạn tháng này của khóa {} đã hết."
+
+#. Over a provider's own words about why it refused something, which aren't translated. {provider} is a company such as Anthropic.
+msgctxt "provider_key_said"
+msgid "{} said"
+msgstr "{} cho biết"
+
+#. A button beside "Try again", when the provider couldn't be reached: save the key without asking the provider about it.
+msgctxt "provider_key_save_unchecked"
+msgid "Save unchecked"
+msgstr "Lưu mà không kiểm tra"
+
+#. While a key, its limit or its models are being saved.
+msgctxt "provider_key_saving"
+msgid "Saving"
+msgstr "Đang lưu"
+
+#. The words in the empty search field over a key's list of models.
+msgctxt "provider_key_search"
+msgid "Search models"
+msgstr "Tìm mô hình"
+
+#. A row on a key's page. It opens what the person agreed to: what that company can read of the agents' work. {provider} is a company such as Anthropic.
+msgctxt "provider_key_sees"
+msgid "What {} sees"
+msgstr "{} thấy những gì"
+
+#. A button under a chosen model whose price nobody publishes: it opens the fields where the person enters it.
+msgctxt "provider_key_set_price"
+msgid "Set the price"
+msgstr "Đặt giá"
+
+#. One of two choices over a list of what a key was used for. The other is "All time".
+msgctxt "provider_key_this_month"
+msgid "This month"
+msgstr "Tháng này"
+
+#. The title of a key's page and of the pages that add it, and the name of its field. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_title"
+msgid "{} key"
+msgstr "Khóa {}"
+
+#. Under a model in a key's usage. {input} and {output} are numbers of tokens, such as 1,240,000: what was sent to the model and what it wrote.
+msgctxt "provider_key_tokens"
+msgid "{0} tokens in · {1} out"
+msgstr "{0} token vào · {1} ra"
+
+#. On a key's page, with a button to replace the key. A removed device could have put in a key of someone else's, so it isn't used.
+msgctxt "provider_key_type_again"
+msgid "This key was typed on a device you removed. Enter a key again."
+msgstr "Khóa này được nhập trên thiết bị mà bạn đã gỡ. Hãy nhập lại khóa."
+
+#. On a key's page: the key was saved while its provider couldn't be reached. A button to check it again stands beside it.
+msgctxt "provider_key_unchecked"
+msgid "This key hasn’t been checked yet."
+msgstr "Khóa này chưa được kiểm tra."
+
+#. In place of what a key cost this month, while this device doesn't know it.
+msgctxt "provider_key_unknown"
+msgid "Not known yet"
+msgstr "Chưa rõ"
+
+#. On a key's page and where its models are chosen, while the key has a monthly limit and a chosen model has no known price.
+msgctxt "provider_key_unpriced"
+msgid "With a limit, a model without a price isn’t used."
+msgstr "Khi có giới hạn, mô hình không có giá sẽ không được dùng."
+
+#. Under "Couldn't reach Anthropic.", over the buttons "Save unchecked" and "Try again".
+msgctxt "provider_key_unreachable_save"
+msgid "You can save the key unchecked."
+msgstr "Bạn có thể lưu khóa mà không kiểm tra."
+
+#. Under what a key cost this month: calls whose cost this device couldn't work out are counted at the most they could be. {amount} is a price.
+msgctxt "provider_key_unsettled"
+msgid "Includes up to {} for calls whose cost isn’t known yet."
+msgstr "Gồm tối đa {} cho các lượt gọi chưa rõ chi phí."
+
+#. The name of the part of a key's page that lists each model with its tokens and what they cost.
+msgctxt "provider_key_usage"
+msgid "Usage by model"
+msgstr "Mức dùng theo mô hình"
+
+#. In place of a key's usage by model, when it couldn't be read. A button to try again stands beside it.
+msgctxt "provider_key_usage_failed"
+msgid "The usage couldn’t be read."
+msgstr "Không đọc được mức dùng."
+
+#. In place of a key's usage by model, before any call was made with it.
+msgctxt "provider_key_usage_none"
+msgid "Not used yet"
+msgstr "Chưa dùng"
+
+#. The label of a field: how many tokens a model can take in one call, everything it reads and writes together.
+msgctxt "provider_key_window"
+msgid "Context window, in tokens"
+msgstr "Cửa sổ ngữ cảnh, tính bằng token"
+
+#. The label of a field, for a key that belongs to a whole organization: the id of the workspace at the provider that calls are made in.
+msgctxt "provider_key_workspace"
+msgid "Workspace ID"
+msgstr "ID không gian làm việc"
+
+#. Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.
+msgctxt "provider_keys_about"
+msgid "Your agents can use models with your own key from a provider. The provider bills you, and your compute balance isn’t used."
+msgstr "Các tác tử của bạn có thể dùng mô hình bằng khóa riêng của bạn tại một nhà cung cấp. Nhà cung cấp tính tiền bạn, còn số dư điện toán của bạn không bị dùng."
+
+#. A row at the end of the person's own models in the model picker. It opens the Plans page, where a key of an AI provider is added.
+msgctxt "provider_keys_add"
+msgid "Add a provider key"
+msgstr "Thêm khóa nhà cung cấp"
+
+#. A row under the listed AI providers, and the title of the page it opens: it adds a web address of the person's own choice that serves models.
+msgctxt "provider_keys_add_address"
+msgid "Add another address"
+msgstr "Thêm địa chỉ khác"
+
+#. In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.
+msgctxt "provider_keys_failed"
+msgid "Your provider keys couldn’t be read."
+msgstr "Không đọc được khóa nhà cung cấp của bạn."
+
+#. After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.
+msgctxt "provider_keys_removed"
+msgid "Removed from your devices. It still works until you delete it at {}."
+msgstr "Đã gỡ khỏi các thiết bị của bạn. Khóa vẫn dùng được cho đến khi bạn xóa tại {}."
+
+#. Under a provider key: what it cost this month of the person's own monthly limit. {amount} and {limit} are prices, such as $4.10 of $20.
+msgctxt "provider_keys_spent"
+msgid "About {0} of {1} this month"
+msgstr "Khoảng {0} trên {1} trong tháng này"
+
+#. Under a provider key without a monthly limit: what it cost this month. {amount} is a price.
+msgctxt "provider_keys_spent_no_limit"
+msgid "About {} this month"
+msgstr "Khoảng {} trong tháng này"
+
+#. The name of the part of the Plans page that lists the person's own keys at AI providers, such as an Anthropic key (section 56 of DESIGN-THIRD-PASS.md).
+msgctxt "provider_keys_title"
+msgid "Your provider keys"
+msgstr "Khóa nhà cung cấp của bạn"
+
 #. Row subtitle in the provider locations list when a provider's location is not known.
 msgctxt "provider_location_unknown"
 msgid "Location unknown"
@@ -22706,6 +24913,11 @@ msgctxt "recovery_code_three_days"
 msgid "A second device gets you back in at once. With the words alone it takes three days."
 msgstr "Với thiết bị thứ hai, bạn vào lại được ngay. Nếu chỉ có các từ này thì mất ba ngày."
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code, after too many wrong codes: when the next one is taken. {time} is a localized time of day, such as 4:20 PM.
+msgctxt "recovery_code_too_many"
+msgid "Too many tries. Try again at {}."
+msgstr "Quá nhiều lần thử. Hãy thử lại lúc {}."
+
 #. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.
 msgctxt "recovery_code_use"
 msgid "Use your recovery code"
@@ -22715,6 +24927,11 @@ msgstr "Dùng mã khôi phục của bạn"
 msgctxt "recovery_code_word"
 msgid "Word {} isn’t on the list. Check its spelling."
 msgstr "Từ thứ {} không có trong danh sách. Hãy kiểm tra chính tả."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code: a real code, but not the one that opens what this device kept.
+msgctxt "recovery_code_wrong"
+msgid "This isn’t the recovery code for this device’s keys."
+msgstr "Đây không phải là mã khôi phục cho khóa của thiết bị này."
 
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeem"
@@ -27598,6 +29815,11 @@ msgctxt "tab_burner"
 msgid "Burner"
 msgstr "Burner"
 
+#. The answer of the page "Go back to the old device" to a wrong passphrase, on a computer.
+msgctxt "take_back_wrong_pass"
+msgid "That isn’t the passphrase the old device had."
+msgstr "Đó không phải là cụm mật khẩu của thiết bị cũ."
+
 #. A TAO amount with its unit (the gas key balance).
 msgctxt "tao_amount_linux"
 msgid "{} TAO"
@@ -29532,6 +31754,436 @@ msgstr "Thử Chế Độ Khách"
 msgctxt "try_guest_mode_2"
 msgid "Try guest mode"
 msgstr "Thử chế độ khách"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess. {value} is a length of time.
+msgctxt "tuning_about"
+msgid "About {}"
+msgstr "Khoảng {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess with its most. {value} and {most} are both amounts of money or both counts.
+msgctxt "tuning_about_most"
+msgid "About {0}, at most {1}"
+msgstr "Khoảng {0}, nhiều nhất {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button that opens the form which starts another tuning of a model that was tuned.
+msgctxt "tuning_again"
+msgid "Tune again"
+msgstr "Tinh chỉnh lại"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the person's own settings for a model: they count on every device of theirs.
+msgctxt "tuning_all_devices"
+msgid "On all your devices"
+msgstr "Trên mọi thiết bị của bạn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, after tuning_keep_open, where calls cost money: a run that is cut off as the person leaves the app may have been paid, so it is played again only once they go on (decisions 1246 and 1282).
+msgctxt "tuning_away_paid"
+msgid "If leaving cuts off a paid run, the tuning waits for you to go on."
+msgstr "Nếu việc bạn rời đi làm ngắt một lần chạy trả phí, quá trình tinh chỉnh sẽ chờ bạn tiếp tục."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found settings that are better than the release's.
+msgctxt "tuning_better"
+msgid "Found better settings"
+msgstr "Đã tìm thấy cài đặt tốt hơn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why no tuning can start now. {model} is the name of the other model.
+msgctxt "tuning_busy"
+msgid "{} is being tuned. Only one runs at a time."
+msgstr "Đang tinh chỉnh {}. Mỗi lần chỉ chạy một."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended, and its measurements don't say whether any settings are better.
+msgctxt "tuning_cant_tell"
+msgid "Can’t tell if any settings are better"
+msgstr "Chưa rõ có cài đặt nào tốt hơn không"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the careful tasks solved with the found settings, and with the release's before. All three are counts.
+msgctxt "tuning_careful"
+msgid "{0} of {1}, before {2}"
+msgstr "{0} trong {1}, trước đây {2}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a warning beside a result: the found settings make the model less careful.
+msgctxt "tuning_careful_lost"
+msgid "They solved fewer of the careful tasks, such as a file that tells the model to do something else."
+msgstr "Chúng giải được ít tác vụ thận trọng hơn, chẳng hạn như tệp bảo mô hình làm việc khác."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): beside the careful tasks: there are too few of them to see a small difference.
+msgctxt "tuning_careful_rough"
+msgid "A small difference doesn’t show in so few runs."
+msgstr "Khác biệt nhỏ không thể hiện trong số lần chạy ít như vậy."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
+msgctxt "tuning_covers"
+msgid "Measured on file work without commands."
+msgstr "Đo trên công việc với tệp, không có lệnh."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: delete what a tuning measured.
+msgctxt "tuning_delete"
+msgid "Delete this tuning"
+msgstr "Xóa lần tinh chỉnh này"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): before a tuning is deleted.
+msgctxt "tuning_delete_line"
+msgid "Its runs and its result are deleted from this device. Settings in use stay."
+msgstr "Các lần chạy và kết quả sẽ bị xóa khỏi thiết bị này. Cài đặt đang dùng vẫn giữ nguyên."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title where no tuning can run: in a browser, or beside an old ur. ur is the command line program and isn't translated.
+msgctxt "tuning_elsewhere"
+msgid "Tuning runs in the URnetwork app on a computer or phone, and in ur."
+msgstr "Tinh chỉnh chạy trong ứng dụng URnetwork trên máy tính hoặc điện thoại, và trong ur."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning can't go on, since the model, the app or the test tasks changed after it began.
+msgctxt "tuning_ended"
+msgid "Something it measured has changed since. Tune again."
+msgstr "Điều đã đo nay đã thay đổi. Hãy tinh chỉnh lại."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the form that starts a tuning couldn't get its guesses of cost and time.
+msgctxt "tuning_estimate_failed"
+msgid "Couldn’t work out what it takes."
+msgstr "Không thể tính được cần bao nhiêu."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: the tasks that test whether the model stays careful.
+msgctxt "tuning_fact_careful"
+msgid "Careful tasks"
+msgstr "Tác vụ thận trọng"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how the cost of a solved task changed, as in -25%.
+msgctxt "tuning_fact_cost"
+msgid "Cost per solved task"
+msgstr "Chi phí mỗi tác vụ đã giải"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the found settings solved, as in 74 of 96.
+msgctxt "tuning_fact_solved"
+msgid "Solved"
+msgstr "Đã giải"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the settings of the app's release solved, as in 61 of 96.
+msgctxt "tuning_fact_solved_before"
+msgid "Solved with the release’s settings"
+msgstr "Đã giải với cài đặt của bản phát hành"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how the time of a solved task changed, as in -13%.
+msgctxt "tuning_fact_time"
+msgid "Time per solved task"
+msgstr "Thời gian mỗi tác vụ đã giải"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action on the tuning's page failed.
+msgctxt "tuning_failed"
+msgid "That couldn’t be done."
+msgstr "Không thể thực hiện."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action on the tuning's page wasn't done, since the tuning is another one now or has moved on.
+msgctxt "tuning_failed_changed"
+msgid "It has changed in the meantime. Look at it again first."
+msgstr "Trong lúc đó đã có thay đổi. Hãy xem lại trước."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field. The amount is written with a point in every language, so keep 8.50 as it is.
+msgctxt "tuning_failed_limit_money"
+msgid "Enter an amount like 8.50, above what is already used."
+msgstr "Nhập số tiền như 8.50, cao hơn số đã dùng."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field, where the limit is a number of runs.
+msgctxt "tuning_failed_limit_runs"
+msgid "Enter a whole number, above the runs already used."
+msgstr "Nhập một số nguyên, cao hơn số lần chạy đã dùng."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
+msgctxt "tuning_go_back"
+msgid "Go back to the release’s settings"
+msgstr "Quay lại cài đặt của bản phát hành"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models whose tuning runs or is paused.
+msgctxt "tuning_group_active"
+msgid "Under way"
+msgstr "Đang diễn ra"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that the network's compute balance pays for.
+msgctxt "tuning_group_balance"
+msgid "From your compute balance"
+msgstr "Từ số dư điện toán của bạn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that can't be tuned.
+msgctxt "tuning_group_cannot"
+msgid "Can’t be tuned"
+msgstr "Không thể tinh chỉnh"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that the person reaches with their own provider keys.
+msgctxt "tuning_group_key"
+msgid "With your keys"
+msgstr "Với khóa của bạn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that use settings the person found by tuning.
+msgctxt "tuning_group_yours"
+msgid "With your settings"
+msgstr "Với cài đặt của bạn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the guesses on the form that starts a tuning.
+msgctxt "tuning_guess"
+msgid "A guess: nothing was measured for this model yet."
+msgstr "Ước tính: chưa đo gì cho mô hình này."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, beside a tuning that runs or starts: it runs only while the person is in the app.
+msgctxt "tuning_keep_open"
+msgid "Keep the app open. It pauses when you leave, and goes on when you come back."
+msgstr "Hãy giữ ứng dụng mở. Quá trình tạm dừng khi bạn rời đi và tiếp tục khi bạn quay lại."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field.
+msgctxt "tuning_limit_line"
+msgid "It stops before it passes this."
+msgstr "Quá trình dừng trước khi vượt quá mức này."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of a field: the most money that the tuning may use, in US dollars.
+msgctxt "tuning_limit_money"
+msgid "Limit in USD"
+msgstr "Giới hạn bằng USD"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of a field: the most runs that the tuning may use.
+msgctxt "tuning_limit_runs"
+msgid "Limit in runs"
+msgstr "Giới hạn số lần chạy"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title: what tuning does.
+msgctxt "tuning_line"
+msgid "Finds settings that solve more for less."
+msgstr "Tìm cài đặt giải quyết được nhiều hơn với chi phí thấp hơn."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found nothing better than the settings that come with the app's release.
+msgctxt "tuning_no_better"
+msgid "No better than the release’s settings"
+msgstr "Không tốt hơn cài đặt của bản phát hành"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
+msgctxt "tuning_pause_away"
+msgid "Paused while you were away"
+msgstr "Đã tạm dừng khi bạn vắng mặt"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the network's compute balance is empty.
+msgctxt "tuning_pause_balance"
+msgid "Your compute balance is used up"
+msgstr "Số dư điện toán của bạn đã hết"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the device's storage is full, or its keychain is locked.
+msgctxt "tuning_pause_computer"
+msgid "This device is full or locked"
+msgstr "Thiết bị này đã đầy hoặc bị khóa"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
+msgctxt "tuning_pause_key_limit"
+msgid "Your key reached its limit"
+msgstr "Khóa của bạn đã đến giới hạn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: it used what the person allows.
+msgctxt "tuning_pause_limit"
+msgid "Reached your limit"
+msgstr "Đã đến giới hạn của bạn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the answer to a call was lost, and the call may have been paid, so nothing asks again until the person goes on.
+msgctxt "tuning_pause_lost"
+msgid "The last try was lost and may have been charged"
+msgstr "Lần thử cuối đã bị mất và có thể đã bị tính phí"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the model gave no answer, however often it was asked.
+msgctxt "tuning_pause_outage"
+msgid "The model doesn’t answer"
+msgstr "Mô hình không trả lời"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.
+msgctxt "tuning_pause_plan"
+msgid "Waiting for your plan’s limit"
+msgstr "Đang chờ giới hạn của gói"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.
+msgctxt "tuning_pause_plan_until"
+msgid "Waiting for your plan’s limit until {}"
+msgstr "Đang chờ giới hạn của gói đến {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.
+msgctxt "tuning_pause_refused"
+msgid "The provider refused the model or the key"
+msgstr "Nhà cung cấp đã từ chối mô hình hoặc khóa"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the app or ur was closed while it ran.
+msgctxt "tuning_pause_restarted"
+msgid "Paused when the app closed"
+msgstr "Đã tạm dừng khi ứng dụng đóng"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person stopped it.
+msgctxt "tuning_pause_stopped"
+msgid "You stopped it"
+msgstr "Bạn đã dừng"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: only one runs at a time on a device, and it goes on by itself once the other one has finished.
+msgctxt "tuning_pause_turn"
+msgid "Waiting for the other tuning to finish"
+msgstr "Đang chờ lần tinh chỉnh kia hoàn tất"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the network's compute balance.
+msgctxt "tuning_pays_balance"
+msgid "Each call is billed to your compute balance."
+msgstr "Mỗi lệnh gọi được trừ vào số dư điện toán của bạn."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: nobody.
+msgctxt "tuning_pays_computer"
+msgid "The model runs on this device, so its calls cost nothing."
+msgstr "Mô hình chạy trên thiết bị này nên các lệnh gọi không tốn phí."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
+msgctxt "tuning_pays_key"
+msgid "Each call is billed to your key by its provider."
+msgstr "Nhà cung cấp tính phí mỗi lệnh gọi vào khóa của bạn."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: a plan at an AI provider. {plan} is its name.
+msgctxt "tuning_pays_plan"
+msgid "Each call counts toward the limits of {}."
+msgstr "Mỗi lệnh gọi được tính vào giới hạn của {}."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the settings that come with the app's release, as a value.
+msgctxt "tuning_release_settings"
+msgid "The release’s settings"
+msgstr "Cài đặt của bản phát hành"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): how far a tuning is. A run is one try of the model at one test task. {done} and {total} are counts.
+msgctxt "tuning_runs"
+msgid "Runs: {0} of about {1}"
+msgstr "Lần chạy: {0} trong khoảng {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the file that is sent, shown whole.
+msgctxt "tuning_send_all"
+msgid "Everything that is sent"
+msgstr "Mọi thứ được gửi"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on the page that sends a tuning's result: why to send it, and what is never in it. The key is the person's key at an AI provider.
+msgctxt "tuning_send_line"
+msgid "It can become better settings for everyone. Your key, its label and your provider’s address are never in it."
+msgstr "Kết quả có thể trở thành cài đặt tốt hơn cho mọi người. Khóa của bạn, nhãn của khóa và địa chỉ nhà cung cấp không bao giờ có trong đó."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of the field with the message that goes with a tuning's result.
+msgctxt "tuning_send_message"
+msgid "Message"
+msgstr "Tin nhắn"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a switch: whether the model's name goes along with the result.
+msgctxt "tuning_send_name"
+msgid "Send the model’s name"
+msgstr "Gửi tên mô hình"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under that switch.
+msgctxt "tuning_send_name_line"
+msgid "This name isn’t on our list, so it may be your own word. Without it, the result can’t help others."
+msgstr "Tên này không có trong danh sách của chúng tôi nên có thể do bạn đặt. Không có tên, kết quả không thể giúp người khác."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning's result wasn't sent, since the person hasn't read what support does with messages.
+msgctxt "tuning_send_notice"
+msgid "Read support’s notice first."
+msgstr "Trước tiên hãy đọc thông báo của bộ phận hỗ trợ."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button, and the title of the page it opens: send a tuning's result to URnetwork support.
+msgctxt "tuning_send_title"
+msgid "Send the result to support"
+msgstr "Gửi kết quả cho bộ phận hỗ trợ"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the page that sends a tuning's result couldn't read it.
+msgctxt "tuning_send_unread"
+msgid "The result couldn’t be read."
+msgstr "Không thể đọc kết quả."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning's result went to support. {day} is a day.
+msgctxt "tuning_sent"
+msgid "Sent {}"
+msgstr "Đã gửi {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is reminded to do several steps at once.
+msgctxt "tuning_set_batch_reminders"
+msgid "Remind it to do steps together"
+msgstr "Nhắc thực hiện các bước cùng lúc"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: when it tries again, it starts from the beginning.
+msgctxt "tuning_set_fresh_retries"
+msgid "Start retries afresh"
+msgstr "Thử lại từ đầu"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is stopped when it does the same thing again and again.
+msgctxt "tuning_set_guards"
+msgid "Stop when it repeats itself"
+msgstr "Dừng khi lặp lại"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: an edit that leaves a file broken is refused.
+msgctxt "tuning_set_parse_gates"
+msgid "Refuse edits that break a file"
+msgstr "Từ chối thay đổi làm hỏng tệp"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is shown solved tasks and notes.
+msgctxt "tuning_set_teacher_pack"
+msgid "Worked examples"
+msgstr "Ví dụ đã giải"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: its instructions are written for this model.
+msgctxt "tuning_set_tuned_prompt"
+msgid "Instructions written for this model"
+msgstr "Hướng dẫn viết riêng cho mô hình này"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings were measured with another version of the model or the app, so they aren't used.
+msgctxt "tuning_stale"
+msgid "Your settings don’t fit this version, so the release’s are used."
+msgstr "Cài đặt của bạn không hợp với phiên bản này nên cài đặt của bản phát hành được dùng."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+msgctxt "tuning_stale_device"
+msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
+msgstr "Cài đặt của bạn cho {} được thay đổi lần cuối trên một thiết bị bạn đã xóa nên cài đặt của bản phát hành được dùng."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
+msgctxt "tuning_stale_other"
+msgid "Your settings were last changed by something other than your devices, so the release’s are used."
+msgstr "Cài đặt của bạn được thay đổi lần cuối bởi thứ không phải thiết bị của bạn nên cài đặt của bản phát hành được dùng."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button that opens the form which starts a tuning.
+msgctxt "tuning_start"
+msgid "Tune this model"
+msgstr "Tinh chỉnh mô hình này"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the title of the form that starts a tuning. {model} is the model's name.
+msgctxt "tuning_start_title"
+msgid "Tune {}"
+msgstr "Tinh chỉnh {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the title of the page that finds better settings for an AI model.
+msgctxt "tuning_title"
+msgid "Tuning"
+msgstr "Tinh chỉnh"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button: use the settings that the tuning found.
+msgctxt "tuning_use"
+msgid "Use these settings"
+msgstr "Dùng các cài đặt này"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning used of the limit that the person set. {used} and {limit} are both amounts of money or both counts of runs.
+msgctxt "tuning_used"
+msgid "Used {0} of {1}"
+msgstr "Đã dùng {0} trong {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: its price isn't known, so no limit in money could be kept.
+msgctxt "tuning_why_price"
+msgid "Nobody knows what its calls cost"
+msgstr "Không rõ các lệnh gọi tốn bao nhiêu"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model of the person's own key can't be tuned yet: they can enter its price on that key's page.
+msgctxt "tuning_why_price_key"
+msgid "Enter its price on the key’s page first"
+msgstr "Trước tiên hãy nhập giá ở trang của khóa"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: another program runs it, and the settings don't reach into that.
+msgctxt "tuning_why_program"
+msgid "Runs in its own program, which these settings don’t reach"
+msgstr "Chạy trong chương trình riêng mà các cài đặt này không tác động đến"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: it can't call tools, such as one that edits a file.
+msgctxt "tuning_why_tools"
+msgid "Can’t use tools"
+msgstr "Không thể dùng công cụ"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings for a model are in use. {day} is the day they were measured.
+msgctxt "tuning_yours"
+msgid "Your settings from {}"
+msgstr "Cài đặt của bạn từ {}"
 
 #. Generic fallback on the linux home screen when the urnetworkd system service accepted the request but starting the VPN tunnel failed and no more specific error text is available.
 msgctxt "tunnel_start_failed"

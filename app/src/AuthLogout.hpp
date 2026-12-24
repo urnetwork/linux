@@ -33,6 +33,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -40,6 +41,9 @@ namespace urnw::auth_logout {
 
 // The sdk's AuthLogoutCauseSessionRevoked; SdkHost.cpp asserts the two equal.
 inline constexpr const char* kSessionRevoked = "session_revoked";
+// The sdk's AuthLogoutCauseNetworkDeleted, asserted there too: the account or the team is gone,
+// deleted from another device or by somebody else.
+inline constexpr const char* kNetworkDeleted = "network_deleted";
 
 // One sign-out the sdk reported: the cause its listener read, and the sign-in
 // it was heard in (Tracker; 0 when heard while signed out).
@@ -126,6 +130,12 @@ inline constexpr Text kSignedOutRemotelyText{"sessions_signed_out_remotely",
 inline constexpr Text kSignInRequiredText{"sessions_sign_in_required",
                                           "Sign in again to manage sessions."};
 
+inline constexpr Text kNetworkDeletedText{"deleted_network_either",
+                                          "Your account or team was deleted"};
+// After a deletion confirmed on this computer, where something of it stayed here.
+inline constexpr Text kEraseFailedText{
+    "deleted_network_failed", "Something couldn’t be erased. You can’t open it any more."};
+
 // The Notice step's words (REVOKE-UI-FINAL.md §5): "Sign in again to manage
 // sessions.", after "This session was signed out from another device." only
 // for the trusted cause (SignedOutRemotely); any other cause, "" included,
@@ -143,16 +153,24 @@ inline std::string AccountSignInNotice(const Report& report,
 // sign-in before then. Main loop only.
 class SignInNotice {
  public:
-  void Arm(const std::string& cause) { signedOutRemotely_ = SignedOutRemotely(cause); }
+  void Arm(const std::string& cause) {
+    text_ = SignedOutRemotely(cause) ? &kSignedOutRemotelyText
+            : cause == kNetworkDeleted ? &kNetworkDeletedText
+                                       : nullptr;
+  }
+  // The deletion was confirmed here, and not all of it could be erased.
+  void ArmEraseFailed() { text_ = &kEraseFailedText; }
 
-  // Whether to say the session was signed out from another device, now; never
-  // again for the same sign-out.
-  bool Take() { return std::exchange(signedOutRemotely_, false); }
+  // What to say now, or none; never again for the same sign-out.
+  std::optional<Text> Take() {
+    const Text* text = std::exchange(text_, nullptr);
+    return text ? std::optional<Text>(*text) : std::nullopt;
+  }
 
-  void Drop() { signedOutRemotely_ = false; }
+  void Drop() { text_ = nullptr; }
 
  private:
-  bool signedOutRemotely_ = false;
+  const Text* text_ = nullptr;
 };
 
 }  // namespace urnw::auth_logout

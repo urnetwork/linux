@@ -24,7 +24,8 @@ namespace urnw::sidecar::account {
 // person's from its first letter on: what a controller makes of it never moves the cursor.
 class LineField : public Gtk::Box {
  public:
-  enum class Kind { Text, Address, Email, Number, Secret };
+  // Exact is a name or an amount that goes on as it is typed, left to right.
+  enum class Kind { Text, Address, Email, Number, Exact, Secret };
   explicit LineField(const Glib::ustring& label, Kind kind = Kind::Text);
 
   std::function<void(const std::string& text)> onEdit;
@@ -34,6 +35,8 @@ class LineField : public Gtk::Box {
   std::string text() const { return entry_.get_text(); }
   void Clear();
   void Fill(const std::string& text);
+  // What counts while nothing is typed.
+  void SetPlaceholder(const Glib::ustring& text) { entry_.set_placeholder_text(text); }
   // Marked as wrong, with why where there are words for it.
   void SetWrong(bool wrong, const Glib::ustring& why = {});
 
@@ -45,6 +48,10 @@ class LineField : public Gtk::Box {
   const Kind kind_;
   bool filling_ = false;
 };
+
+// A secret to type in, dots until the person looks: in GTK's own password buffer, which
+// overwrites what it drops, written left to right, and nothing for an input method to learn.
+Gtk::PasswordEntry* MakeSecretEntry(const Glib::ustring& name);
 
 // Dark on light for a camera, in either look. Hidden where the text is too long for a code.
 class CodePicture : public Gtk::DrawingArea {

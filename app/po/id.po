@@ -1647,6 +1647,16 @@ msgctxt "approval_act_forward"
 msgid "Forward a port"
 msgstr "Teruskan port"
 
+#. What an agent asks to do: push commits to a repository on a git host outside URnetwork
+msgctxt "approval_act_git_push"
+msgid "Push to a git host"
+msgstr "Push ke host Git"
+
+#. What an agent asks to do: use a repository on a git host outside URnetwork
+msgctxt "approval_act_git_repository_use"
+msgid "Use a git repository"
+msgstr "Pakai repositori Git"
+
 #. What an agent asks to do: invite a person to the network
 msgctxt "approval_act_invite"
 msgid "Invite a person"
@@ -1747,10 +1757,25 @@ msgctxt "approval_field_access"
 msgid "Access"
 msgstr "Akses"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the account at a connected service, such as an email address or a workspace, that a call would use.
+msgctxt "approval_field_account"
+msgid "Account"
+msgstr "Akun"
+
 #. Pending approvals, one item: the name of an act this version of the app has no words for
 msgctxt "approval_field_act"
 msgid "Action"
 msgstr "Tindakan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before ranges of network addresses, such as 192.0.2.0/24.
+msgctxt "approval_field_address_ranges"
+msgid "Address ranges"
+msgstr "Rentang alamat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of another branch, which must be merged first.
+msgctxt "approval_field_after_merge"
+msgid "Only after the merge of"
+msgstr "Hanya setelah merge"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.
 msgctxt "approval_field_agent"
@@ -1766,6 +1791,11 @@ msgstr "ID agen"
 msgctxt "approval_field_agent_reason"
 msgid "What the agent says"
 msgstr "Kata agen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the approval allows: Connect, Answer connections, Publish it.
+msgctxt "approval_field_allows"
+msgid "Allows"
+msgstr "Mengizinkan"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.
 msgctxt "approval_field_also_read"
@@ -1787,10 +1817,35 @@ msgctxt "approval_field_answers_to"
 msgid "Answers go to"
 msgstr "Balasan dikirim ke"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Web site, or Any encrypted connection: what a device would publish at a web address.
+msgctxt "approval_field_app_mode"
+msgid "What it is"
+msgstr "Jenisnya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before All work in this repository from now on, until you revoke it.
+msgctxt "approval_field_applies_to"
+msgid "Applies to"
+msgstr "Berlaku untuk"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before No: the person never approved this schedule.
+msgctxt "approval_field_approved_before"
+msgid "Approved before"
+msgstr "Pernah disetujui"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before who may open the shared program after signing in.
+msgctxt "approval_field_audience"
+msgid "Who can open it"
+msgstr "Siapa yang dapat membukanya"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.
 msgctxt "approval_field_branch"
 msgid "Branch"
 msgstr "Cabang"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the start of every branch name the template makes, such as ur/evals/.
+msgctxt "approval_field_branch_prefix"
+msgid "Its branches start with"
+msgstr "Branch-nya diawali dengan"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.
 msgctxt "approval_field_budget"
@@ -1807,6 +1862,36 @@ msgctxt "approval_field_budget_period"
 msgid "The budget is for"
 msgstr "Anggaran untuk"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: a run missed while the device was off still starts within this time.
+msgctxt "approval_field_catch_up"
+msgid "Late start at most (minutes)"
+msgstr "Terlambat mulai paling lama (menit)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the checks run before work is finished, such as go test.
+msgctxt "approval_field_checks"
+msgid "Checks"
+msgstr "Pemeriksaan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the exact git commands the agent may run.
+msgctxt "approval_field_commands"
+msgid "Commands"
+msgstr "Perintah"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host once the push is made.
+msgctxt "approval_field_commit_after"
+msgid "Commit after the push"
+msgstr "Commit setelah push"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the paths of the files that would be committed, or None.
+msgctxt "approval_field_commit_files"
+msgid "Files to commit"
+msgstr "File untuk di-commit"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host now, before the push.
+msgctxt "approval_field_commit_now"
+msgid "Commit there now"
+msgstr "Commit di sana sekarang"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.
 msgctxt "approval_field_commits"
 msgid "The newest commits"
@@ -1821,6 +1906,11 @@ msgstr "Konfirmasi"
 msgctxt "approval_field_connection"
 msgid "Connection"
 msgstr "Koneksi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the device that would be allowed to connect to another one.
+msgctxt "approval_field_connects_from"
+msgid "Connects from"
+msgstr "Terhubung dari"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.
 msgctxt "approval_field_content"
@@ -1847,6 +1937,16 @@ msgctxt "approval_field_criterion_met"
 msgid "Checked and fine"
 msgstr "Sudah diperiksa, aman"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the person’s description of the program, or None.
+msgctxt "approval_field_description"
+msgid "Description"
+msgstr "Deskripsi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the host and path that a branch is pushed to, such as github.com/example/app.
+msgctxt "approval_field_destination"
+msgid "Pushes to"
+msgstr "Push ke"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.
 msgctxt "approval_field_details"
 msgid "Details"
@@ -1861,6 +1961,31 @@ msgstr "Perangkat"
 msgctxt "approval_field_device_id"
 msgid "Device ID"
 msgstr "ID perangkat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a text on what an AI model’s provider can see or keep; approving accepts it.
+msgctxt "approval_field_disclosure"
+msgid "Disclosure you accept"
+msgstr "Pemberitahuan yang Anda terima"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the agent does before it finishes a branch: bringing it up to date, resolving a conflict.
+msgctxt "approval_field_does_first"
+msgid "First"
+msgstr "Terlebih dahulu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the drafts add to a run’s cost.
+msgctxt "approval_field_drafts_cost"
+msgid "Extra cost per run"
+msgstr "Biaya tambahan per proses"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the AI model that drafts changes for the template, or Off.
+msgctxt "approval_field_drafts_model"
+msgid "Model for drafts"
+msgstr "Model untuk draf"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long after its start a run must be finished.
+msgctxt "approval_field_due_after"
+msgid "Due after its start (minutes)"
+msgstr "Tenggat setelah mulai (menit)"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.
 msgctxt "approval_field_effect"
@@ -1877,10 +2002,25 @@ msgctxt "approval_field_enclave"
 msgid "Enclave"
 msgstr "Enklave"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before Running agents, or Searching all your network’s data.
+msgctxt "approval_field_enclave_for"
+msgid "Used for"
+msgstr "Digunakan untuk"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.
 msgctxt "approval_field_evidence"
 msgid "What it rests on"
 msgstr "Dasarnya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of the devices whose internet access this device would use. Exit = the place its traffic leaves URnetwork.
+msgctxt "approval_field_exits"
+msgid "Exits"
+msgstr "Titik keluar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of an import that URnetwork lists and has checked.
+msgctxt "approval_field_featured"
+msgid "From URnetwork’s list"
+msgstr "Dari daftar URnetwork"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.
 msgctxt "approval_field_file"
@@ -1892,10 +2032,20 @@ msgctxt "approval_field_file_names"
 msgid "File names"
 msgstr "Nama file"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+msgctxt "approval_field_file_size"
+msgid "File size (bytes)"
+msgstr "Ukuran file (byte)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.
 msgctxt "approval_field_file_text"
 msgid "Text of the file"
 msgstr "Isi file"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Text or Picture: what kind of file is attached.
+msgctxt "approval_field_file_type"
+msgid "File type"
+msgstr "Jenis file"
 
 #. Pending approvals, one item: who asked
 msgctxt "approval_field_filed_by"
@@ -1917,6 +2067,11 @@ msgctxt "approval_field_finding"
 msgid "What is wrong"
 msgstr "Yang salah"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Enclave: where the program runs the first time.
+msgctxt "approval_field_first_run"
+msgid "First run"
+msgstr "Proses pertama"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.
 msgctxt "approval_field_folder"
 msgid "Folder"
@@ -1937,6 +2092,11 @@ msgctxt "approval_field_gateway_access"
 msgid "Model access of"
 msgstr "Akses model milik"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the goal whose part of the program is shared, in the person’s words.
+msgctxt "approval_field_goal"
+msgid "Goal"
+msgstr "Tujuan"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.
 msgctxt "approval_field_group"
 msgid "Group"
@@ -1947,6 +2107,61 @@ msgctxt "approval_field_harness"
 msgid "Harness"
 msgstr "Lingkungan eksekusi"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes or No: whether what the agents said and did in earlier runs is shared too.
+msgctxt "approval_field_history"
+msgid "With its history"
+msgstr "Beserta riwayatnya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents the shared program has.
+msgctxt "approval_field_holds_agents"
+msgid "Agents"
+msgstr "Agen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.
+msgctxt "approval_field_holds_file_reads"
+msgid "Files read by agents"
+msgstr "File yang dibaca agen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many files the share holds.
+msgctxt "approval_field_holds_files"
+msgid "Files"
+msgstr "File"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many values the program asks for at its start.
+msgctxt "approval_field_holds_inputs"
+msgid "Inputs"
+msgstr "Input"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents start or message another one in the shared program.
+msgctxt "approval_field_holds_links"
+msgid "Links between agents"
+msgstr "Hubungan antaragen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: the messages of the earlier runs that the share holds.
+msgctxt "approval_field_holds_messages"
+msgid "Messages"
+msgstr "Pesan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names and numbers of other things the share holds, which this app has no words for.
+msgctxt "approval_field_holds_other"
+msgid "Also in it"
+msgstr "Berisi juga"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: results of web searches the share holds.
+msgctxt "approval_field_holds_searches"
+msgid "Web searches"
+msgstr "Pencarian web"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many earlier runs the share holds.
+msgctxt "approval_field_holds_sessions"
+msgid "Sessions"
+msgstr "Sesi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: files in the share that could not be searched for secrets.
+msgctxt "approval_field_holds_unread"
+msgid "Files no scan can read"
+msgstr "File yang tidak dapat dibaca pemindaian mana pun"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.
 msgctxt "approval_field_host_runs"
 msgid "Changed files that the git host runs"
@@ -1956,6 +2171,31 @@ msgstr "Berkas yang diubah dan dijalankan server Git"
 msgctxt "approval_field_host_runs_more"
 msgid "More such files"
 msgstr "Berkas lain seperti itu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a number of minutes: the enclave stops by itself after so long without work.
+msgctxt "approval_field_idle_stop"
+msgid "Stops after idle time (minutes)"
+msgstr "Berhenti setelah menganggur (menit)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the kinds of thing found in it, such as Agent Skills or MCP servers; those names stay in English.
+msgctxt "approval_field_import_formats"
+msgid "What it holds"
+msgstr "Isinya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the person’s own repository the import would work on, None, or It asks later.
+msgctxt "approval_field_import_repository"
+msgid "Repository it works on"
+msgstr "Repositori yang dikerjakan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a web address, such as https://github.com/example/skills.git.
+msgctxt "approval_field_import_source"
+msgid "Imported from"
+msgstr "Diimpor dari"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a branch or a tag of the repository, such as main or v2.
+msgctxt "approval_field_import_version"
+msgid "Branch or tag"
+msgstr "Branch atau tag"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.
 msgctxt "approval_field_input"
@@ -1972,10 +2212,95 @@ msgctxt "approval_field_keeps_versions"
 msgid "Keeps earlier versions"
 msgstr "Menyimpan versi sebelumnya"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the only sites an import may reach once it is set up.
+msgctxt "approval_field_later_sites"
+msgid "Sites it may reach afterwards"
+msgstr "Situs yang boleh dijangkau setelahnya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many things the person left out of the share.
+msgctxt "approval_field_left_out"
+msgid "Left out"
+msgstr "Tidak disertakan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: runs marked private, which are not shared.
+msgctxt "approval_field_left_out_private"
+msgid "Private runs left out"
+msgstr "Proses pribadi yang tidak disertakan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a licence’s short name, such as MIT.
+msgctxt "approval_field_licence"
+msgid "Licence"
+msgstr "Lisensi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the shared page shows before anyone signs in.
+msgctxt "approval_field_link_shows"
+msgid "Anyone with the link sees"
+msgstr "Siapa pun yang punya tautannya melihat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of the port an app on this device listens on.
+msgctxt "approval_field_local_port"
+msgid "Port on this device"
+msgstr "Port di perangkat ini"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: entries of the app’s own log, which hold codes and times but no content.
+msgctxt "approval_field_log_events"
+msgid "Events in the app’s log"
+msgstr "Peristiwa di log aplikasi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the first entry of the app’s log.
+msgctxt "approval_field_log_from"
+msgid "Log starts"
+msgstr "Awal log"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+msgctxt "approval_field_log_size"
+msgid "Log size (bytes)"
+msgstr "Ukuran log (byte)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the last entry of the app’s log.
+msgctxt "approval_field_log_to"
+msgid "Log ends"
+msgstr "Akhir log"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.
 msgctxt "approval_field_mail_domain"
 msgid "Mail to"
 msgstr "Surel ke"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of connected services with the kinds of call allowed (GET, POST), or None.
+msgctxt "approval_field_may_call"
+msgid "May use services"
+msgstr "Boleh memakai layanan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before web sites the agents may read pages from, or None.
+msgctxt "approval_field_may_fetch"
+msgid "May read pages from"
+msgstr "Boleh membaca halaman dari"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of a branch in a git repository, whose work the program may merge and push without asking.
+msgctxt "approval_field_may_finish"
+msgid "May finish the branch"
+msgstr "Boleh menyelesaikan branch"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before addresses the program’s agents may send mail to, or None.
+msgctxt "approval_field_may_mail"
+msgid "May mail"
+msgstr "Boleh mengirim email ke"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before domains; the agents may send mail to every address at them. Or None.
+msgctxt "approval_field_may_mail_domains"
+msgid "May mail anyone at"
+msgstr "Boleh mengirim email ke siapa pun di"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of git repositories, such as github.com/example/app.
+msgctxt "approval_field_may_use_git"
+msgid "May use git repositories"
+msgstr "Boleh memakai repositori git"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of calendars the agents may add to and change, or None.
+msgctxt "approval_field_may_write_calendars"
+msgid "May change calendars"
+msgstr "Boleh mengubah kalender"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.
 msgctxt "approval_field_member"
@@ -1997,10 +2322,25 @@ msgctxt "approval_field_model"
 msgid "Model"
 msgstr "Model"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the program may spend in a month.
+msgctxt "approval_field_month_budget"
+msgid "Monthly budget"
+msgstr "Anggaran bulanan"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.
 msgctxt "approval_field_month_kept"
 msgid "A month set aside"
 msgstr "Dana sebulan disisihkan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of tools, addresses, calendars, services and sites that the earlier approval did not allow.
+msgctxt "approval_field_new_access"
+msgid "New: it may also use"
+msgstr "Baru: juga boleh memakai"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the names of agents that are new, or whose model changed, since the earlier approval.
+msgctxt "approval_field_new_agents"
+msgid "New or changed agents"
+msgstr "Agen baru atau yang berubah"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.
 msgctxt "approval_field_new_commits"
@@ -2012,10 +2352,25 @@ msgctxt "approval_field_older_commits"
 msgid "Older commits not listed"
 msgstr "Commit lebih lama yang tidak ditampilkan"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes: some pages of the published site can be opened by people who haven’t signed in.
+msgctxt "approval_field_open_routes"
+msgid "Some pages need no sign-in"
+msgstr "Sebagian halaman tidak perlu masuk"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the ID of somebody else’s network, which something would be shared with or connected to.
+msgctxt "approval_field_other_network"
+msgid "Other network"
+msgstr "Jaringan lain"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.
 msgctxt "approval_field_path"
 msgid "Path"
 msgstr "Jalur"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long a run that needs the person’s answer waits before it stops.
+msgctxt "approval_field_pause_limit"
+msgid "Waits for your answer (minutes)"
+msgstr "Menunggu jawaban Anda (menit)"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.
 msgctxt "approval_field_permissions"
@@ -2027,10 +2382,20 @@ msgctxt "approval_field_plain_letters"
 msgid "Its name in plain letters"
 msgstr "Namanya dalam huruf biasa"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a port number, such as 443.
+msgctxt "approval_field_port"
+msgid "Port"
+msgstr "Port"
+
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
 msgid "Ports"
 msgstr "Port"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Merge and push, or Open a pull request.
+msgctxt "approval_field_practice"
+msgid "How it finishes"
+msgstr "Cara penyelesaian"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.
 msgctxt "approval_field_preview"
@@ -2042,6 +2407,16 @@ msgctxt "approval_field_price_per_hour"
 msgid "Price per hour"
 msgstr "Harga per jam"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the program.
+msgctxt "approval_field_program"
+msgid "Program"
+msgstr "Program"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes: the program is not the one the person approved earlier.
+msgctxt "approval_field_program_changed"
+msgid "Program changed"
+msgstr "Program berubah"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.
 msgctxt "approval_field_project"
 msgid "Project"
@@ -2051,6 +2426,11 @@ msgstr "Proyek"
 msgctxt "approval_field_protection"
 msgid "Protection"
 msgstr "Perlindungan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before short technical names, such as h2 or http/1.1.
+msgctxt "approval_field_protocols"
+msgid "Protocols"
+msgstr "Protokol"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.
 msgctxt "approval_field_provider"
@@ -2066,6 +2446,16 @@ msgstr "Ditambahkan ke alamat"
 msgctxt "approval_field_raised"
 msgid "Requested"
 msgstr "Diminta"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.
+msgctxt "approval_field_reaches"
+msgid "Can reach"
+msgstr "Bisa menjangkau"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before who at URnetwork reads the message.
+msgctxt "approval_field_read_by"
+msgid "Read by"
+msgstr "Dibaca oleh"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.
 msgctxt "approval_field_read_only"
@@ -2107,6 +2497,11 @@ msgctxt "approval_field_region"
 msgid "Region"
 msgstr "Wilayah"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the short name git has for the place a branch is pushed to, such as origin.
+msgctxt "approval_field_remote"
+msgid "Remote"
+msgstr "Remote"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.
 msgctxt "approval_field_replaced_commits"
 msgid "Commits replaced"
@@ -2147,15 +2542,50 @@ msgctxt "approval_field_review_cost"
 msgid "Cost of the review"
 msgstr "Biaya peninjauan"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one check of an agent’s work by another model can cost.
+msgctxt "approval_field_review_cost_most"
+msgid "One check costs at most"
+msgstr "Biaya paling banyak per pemeriksaan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount set aside for checking an agent’s work.
+msgctxt "approval_field_review_hold"
+msgid "Reserved for two checks per run"
+msgstr "Dicadangkan untuk dua pemeriksaan per proses"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.
 msgctxt "approval_field_reviewer"
 msgid "Reviewer"
 msgstr "Peninjau"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one run may spend.
+msgctxt "approval_field_run_budget"
+msgid "Budget per run"
+msgstr "Anggaran per proses"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.
 msgctxt "approval_field_run_id"
 msgid "Run ID"
 msgstr "ID proses"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the days and the time a program starts by itself: Monday, Friday, 07:00.
+msgctxt "approval_field_runs_at"
+msgid "When"
+msgstr "Kapan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of hours: the program starts by itself again and again.
+msgctxt "approval_field_runs_every"
+msgid "Runs every (hours)"
+msgstr "Berjalan setiap (jam)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the device or enclave the work is done on.
+msgctxt "approval_field_runs_on"
+msgid "Runs on"
+msgstr "Berjalan di"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many secrets the share shows as removed.
+msgctxt "approval_field_secrets_removed"
+msgid "Secrets removed"
+msgstr "Rahasia dihapus"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.
 msgctxt "approval_field_service"
@@ -2167,15 +2597,45 @@ msgctxt "approval_field_session"
 msgid "Session"
 msgstr "Sesi"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.
+msgctxt "approval_field_setting"
+msgid "Setting"
+msgstr "Pengaturan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.
+msgctxt "approval_field_setup_sites"
+msgid "Sites it needs for setup"
+msgstr "Situs yang diperlukan untuk penyiapan"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.
 msgctxt "approval_field_severity"
 msgid "How serious it is"
 msgstr "Seberapa serius"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before The whole program, or The part for one goal.
+msgctxt "approval_field_shares"
+msgid "What is shared"
+msgstr "Yang dibagikan"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.
 msgctxt "approval_field_size"
 msgid "Machine size"
 msgstr "Ukuran mesin"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.
+msgctxt "approval_field_socket_name"
+msgid "Answers as"
+msgstr "Menjawab sebagai"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of an earlier conversation with URnetwork’s support, such as 100042.
+msgctxt "approval_field_support_item"
+msgid "Continues"
+msgstr "Melanjutkan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Problem, Idea, Question and so on.
+msgctxt "approval_field_support_kind"
+msgid "About"
+msgstr "Topik"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.
 msgctxt "approval_field_tag"
@@ -2232,6 +2692,31 @@ msgctxt "approval_field_target"
 msgid "Target"
 msgstr "Target"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the branch the work is merged into.
+msgctxt "approval_field_target_branch"
+msgid "Target branch"
+msgstr "Cabang tujuan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name and version of a template from URnetwork.
+msgctxt "approval_field_template"
+msgid "Template"
+msgstr "Templat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the paths of the files a template puts into a repository.
+msgctxt "approval_field_template_files"
+msgid "Files"
+msgstr "File"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the time zone of the start time, such as Europe/Lisbon.
+msgctxt "approval_field_time_zone"
+msgid "Time zone"
+msgstr "Zona waktu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before On time, or Cheapest by the deadline: when a run’s work with the AI model is done.
+msgctxt "approval_field_timing"
+msgid "Timing"
+msgstr "Waktu pengerjaan"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.
 msgctxt "approval_field_to"
 msgid "To"
@@ -2246,6 +2731,16 @@ msgstr "Alat"
 msgctxt "approval_field_tools"
 msgid "Tools"
 msgstr "Alat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the paths of the parts of an import that would not be used.
+msgctxt "approval_field_turned_off"
+msgid "Turned off"
+msgstr "Dinonaktifkan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the paths of the parts of an import that would be used.
+msgctxt "approval_field_turned_on"
+msgid "Turned on"
+msgstr "Diaktifkan"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before approval_word_other_text: something that goes with the email and that this page doesn’t show.
 msgctxt "approval_field_unshown"
@@ -2267,6 +2762,21 @@ msgctxt "approval_field_version"
 msgid "Version"
 msgstr "Versi"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Ask, Required or Off: whether visitors’ own data plans pay for what they load.
+msgctxt "approval_field_visitor_pays"
+msgid "Visitors pay for data"
+msgstr "Pengunjung membayar data"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Under a changed setting, before what it was: an earlier budget, time or device.
+msgctxt "approval_field_was"
+msgid "Until now"
+msgstr "Sampai sekarang"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: where several devices answer under one name, one with twice the number gets twice the connections.
+msgctxt "approval_field_weight"
+msgid "Share of connections (weight)"
+msgstr "Porsi koneksi (bobot)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
 msgctxt "approval_field_when_busy"
 msgid "If the agent is busy"
@@ -2276,6 +2786,11 @@ msgstr "Jika agen sibuk"
 msgctxt "approval_field_why"
 msgid "Why it asks"
 msgstr "Alasan bertanya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.
+msgctxt "approval_field_widens"
+msgid "New in this approval"
+msgstr "Yang baru dalam persetujuan ini"
 
 #. Pending approvals, one item: the title over the ids that a person gives to support
 msgctxt "approval_for_support"
@@ -2317,6 +2832,41 @@ msgctxt "approval_more_below"
 msgid "More below"
 msgstr "Lanjutan di bawah"
 
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_done"
+msgid "{0} already did exactly this action ({1}), before the session went on here. If you approve, it happens again."
+msgstr "{0} sudah melakukan tindakan yang persis sama ({1}), sebelum sesi dilanjutkan di sini. Jika Anda menyetujuinya, tindakan ini terjadi lagi."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_done_similar"
+msgid "{0} already did an action of this kind ({1}), before the session went on here. This may be the same one. If you approve, it can happen twice."
+msgstr "{0} sudah melakukan tindakan sejenis ini ({1}), sebelum sesi dilanjutkan di sini. Ini mungkin tindakan yang sama. Jika Anda menyetujuinya, tindakan ini bisa terjadi dua kali."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The person went on with a Bot session here while the device that had it could not be reached, so nobody knows what its agent did since. {device} is that device’s name. The button bot_run_stop_asking_away can stand beside it.
+msgctxt "approval_note_act_offline"
+msgid "{} was offline when you went on here. It may have done this already."
+msgstr "{} sedang offline saat Anda melanjutkan di sini. Perangkat itu mungkin sudah melakukan ini."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The answer said neither that it was done nor that it failed, as when the connection broke. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_uncertain"
+msgid "{0} already tried exactly this action ({1}), and it isn’t certain that it failed. If you approve, it can happen twice."
+msgstr "{0} sudah mencoba tindakan yang persis sama ({1}), dan belum pasti tindakan itu gagal. Jika Anda menyetujuinya, tindakan ini bisa terjadi dua kali."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The answer said neither that it was done nor that it failed, as when the connection broke. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_uncertain_similar"
+msgid "{0} already tried an action of this kind ({1}), and it isn’t certain that it failed. This may be the same one. If you approve, it can happen twice."
+msgstr "{0} sudah mencoba tindakan sejenis ini ({1}), dan belum pasti tindakan itu gagal. Ini mungkin tindakan yang sama. Jika Anda menyetujuinya, tindakan ini bisa terjadi dua kali."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The Bot session went on after that device stopped, or was stopped, before the result was written down. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_unconfirmed"
+msgid "{0} already started exactly this action ({1}), and its result isn’t known. It may already have happened. If you approve, it can happen twice."
+msgstr "{0} sudah memulai tindakan yang persis sama ({1}), dan hasilnya tidak diketahui. Tindakan itu mungkin sudah terjadi. Jika Anda menyetujuinya, tindakan ini bisa terjadi dua kali."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The Bot session went on after that device stopped, or was stopped, before the result was written down. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_unconfirmed_similar"
+msgid "{0} already started an action of this kind ({1}), and its result isn’t known. This may be the same one. If you approve, it can happen twice."
+msgstr "{0} sudah memulai tindakan sejenis ini ({1}), dan hasilnya tidak diketahui. Ini mungkin tindakan yang sama. Jika Anda menyetujuinya, tindakan ini bisa terjadi dua kali."
+
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.
 msgctxt "approval_note_calendar_host"
 msgid "The calendar’s host name isn’t valid."
@@ -2346,6 +2896,141 @@ msgstr "Cathedral: URnetwork dan Cathedral dapat menjalankan perintah di dalamny
 msgctxt "approval_note_cathedral_reads_mail"
 msgid "Cathedral and anyone with URnetwork’s account key can read this mail, including password reset messages."
 msgstr "Cathedral dan siapa pun yang memiliki kunci akun URnetwork dapat membaca surel ini, termasuk pesan pengaturan ulang kata sandi."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. By a rule, by the person’s settings or by their network’s.
+msgctxt "approval_note_check_always"
+msgid "Requests like this always come to you."
+msgstr "Permintaan seperti ini selalu ditanyakan kepada Anda."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Run = one piece of work of an agent. From then on, every request of it comes to the person.
+msgctxt "approval_note_check_asked_before"
+msgid "You were asked about something else in this run already."
+msgstr "Anda sudah ditanya tentang hal lain dalam proses ini."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. The first of these warnings; the reasons follow, one each.
+msgctxt "approval_note_check_asks"
+msgid "This wasn’t approved automatically."
+msgstr "Ini tidak disetujui secara otomatis."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.
+msgctxt "approval_note_check_attached"
+msgid "It gives work to an agent app on one of your devices."
+msgstr "Ini memberi pekerjaan ke aplikasi agen di salah satu perangkat Anda."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Budget = the most the work may spend.
+msgctxt "approval_note_check_budget"
+msgid "Its budget is above what can be approved automatically."
+msgstr "Anggarannya di atas batas yang bisa disetujui otomatis."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Shared = other people can see it.
+msgctxt "approval_note_check_calendar_shared"
+msgid "Other people may see this calendar."
+msgstr "Orang lain mungkin melihat kalender ini."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Run = one piece of work of an agent.
+msgctxt "approval_note_check_continues"
+msgid "It continues an earlier run."
+msgstr "Ini melanjutkan proses sebelumnya."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example an address that a web page told the agent to use.
+msgctxt "approval_note_check_copied"
+msgid "Where it goes may have been copied from content somebody else wrote."
+msgstr "Tujuannya mungkin disalin dari konten yang ditulis orang lain."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Either direction.
+msgctxt "approval_note_check_crosses"
+msgid "It moves something between your private data and an enclave."
+msgstr "Ini memindahkan sesuatu antara data pribadi Anda dan sebuah enklave."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Event = an entry of a calendar.
+msgctxt "approval_note_check_event_link"
+msgid "An event holds a suspicious link."
+msgstr "Sebuah acara berisi tautan mencurigakan."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example a file on the person’s computer.
+msgctxt "approval_note_check_file"
+msgid "It names a file."
+msgstr "Ini menyebut sebuah file."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Characters that take no space or turn the text around, which can hide a part of it.
+msgctxt "approval_note_check_hidden"
+msgid "It contains characters that can’t be seen."
+msgstr "Ini berisi karakter yang tidak terlihat."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
+msgctxt "approval_note_check_instructions"
+msgid "What the agent read may hold instructions hidden for it."
+msgstr "Yang dibaca agen mungkin berisi instruksi tersembunyi untuknya."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A limit for a run, a minute or a day.
+msgctxt "approval_note_check_limit"
+msgid "Automatic approvals have reached their limit for now."
+msgstr "Persetujuan otomatis sudah mencapai batasnya untuk saat ini."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Another member = somebody else in the person’s network.
+msgctxt "approval_note_check_member"
+msgid "It reaches another member’s agent, enclave or inbox."
+msgstr "Ini menjangkau agen, enklave, atau kotak masuk anggota lain."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A place = a site, a service or an address.
+msgctxt "approval_note_check_new_destination"
+msgid "It goes somewhere you haven’t used before."
+msgstr "Ini menuju tempat yang belum pernah Anda gunakan."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. Disclosures = the page in Settings that lists what the app shares and with whom.
+msgctxt "approval_note_check_not_acknowledged"
+msgid "To use automatic approvals, first read and acknowledge their text under Disclosures."
+msgstr "Untuk memakai persetujuan otomatis, baca dan konfirmasi dulu teksnya di Pemberitahuan."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A newer version of the app gave a reason this one has no words for.
+msgctxt "approval_note_check_other"
+msgid "It has a reason this version of the app can’t show."
+msgstr "Ada alasan yang tidak bisa ditampilkan versi aplikasi ini."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A connection the person described to the app by hand, rather than one URnetwork lists.
+msgctxt "approval_note_check_own_definition"
+msgid "It uses a service connection you defined yourself."
+msgstr "Ini memakai koneksi layanan yang Anda tentukan sendiri."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example an invitation or a message.
+msgctxt "approval_note_check_people"
+msgid "It reaches other people."
+msgstr "Ini sampai ke orang lain."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
+msgctxt "approval_note_check_read_missing"
+msgid "This device no longer has everything the agent read."
+msgstr "Perangkat ini tidak lagi menyimpan semua yang dibaca agen."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A secret = a password, a key or a sign-in code.
+msgctxt "approval_note_check_secret"
+msgid "It may contain a password, a key or another secret."
+msgstr "Ini mungkin berisi kata sandi, kunci, atau rahasia lain."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A terminal in which commands can be typed for as long as it is open.
+msgctxt "approval_note_check_session"
+msgid "It opens a session that takes commands until it is closed."
+msgstr "Ini membuka sesi yang menerima perintah sampai ditutup."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Support = URnetwork’s own.
+msgctxt "approval_note_check_support_private"
+msgid "It would send private data to support."
+msgstr "Ini akan mengirim data pribadi ke dukungan."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The person, or their team, chose that agents work only on computers whose memory the host can’t read. A person at support reads the message all the same.
+msgctxt "approval_note_check_support_tee"
+msgid "Your agents only work in private, and support would read this."
+msgstr "Agen Anda hanya bekerja secara privat, tetapi ini akan dibaca dukungan."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The part of the app that decides is not there or did not answer.
+msgctxt "approval_note_check_unavailable"
+msgid "Automatic approvals don’t work on this device at the moment."
+msgstr "Persetujuan otomatis saat ini tidak berfungsi di perangkat ini."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A connected service = for example a calendar or a code host. Call = one thing it is asked to do.
+msgctxt "approval_note_check_unclassified"
+msgid "It isn’t known what this call to the service does."
+msgstr "Tidak diketahui apa yang dilakukan panggilan ke layanan ini."
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.
 msgctxt "approval_note_disclosure_missing"
@@ -2677,6 +3362,11 @@ msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
 msgstr "Ini akan membaca surel masuk setiap anggota, dan setiap kotak surat yang aksesnya diberikan anggota."
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.
+msgctxt "approval_note_instead_git_list"
+msgid "Another device can approve this, or add the repository yourself in Settings."
+msgstr "Perangkat lain dapat menyetujui ini, atau tambahkan sendiri repositorinya di Pengaturan."
+
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
 msgctxt "approval_note_link_host"
 msgid "The host name in this link isn’t valid."
@@ -2797,20 +3487,85 @@ msgctxt "approval_word_afterwards"
 msgid "After the work that is running"
 msgstr "Setelah pekerjaan yang berjalan"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Applies to: the approval stands for later work too.
+msgctxt "approval_word_all_work"
+msgid "All work in this repository from now on, until you revoke it"
+msgstr "Semua pekerjaan di repositori ini mulai sekarang, sampai Anda mencabutnya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it.
+msgctxt "approval_word_any_account"
+msgid "Anyone with a URnetwork account"
+msgstr "Siapa saja dengan akun URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it is: other apps than a browser may connect, and URnetwork asks nobody to sign in there.
+msgctxt "approval_word_any_connection"
+msgid "Any encrypted connection, without URnetwork’s sign-in"
+msgstr "Koneksi terenkripsi apa pun, tanpa proses masuk URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Repository it works on: it will ask which one before it uses any.
+msgctxt "approval_word_asks_later"
+msgid "It asks later"
+msgstr "Akan ditanyakan nanti"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.
 msgctxt "approval_word_blocker"
 msgid "Blocking issue"
 msgstr "Masalah yang menghambat pengiriman"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_bug"
+msgid "Problem"
+msgstr "Masalah"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.
 msgctxt "approval_word_calendar_viewers"
 msgid "Anyone who can see this calendar"
 msgstr "Siapa pun yang bisa melihat kalender ini"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Timing: the work may wait for a lower price, but is done by the deadline.
+msgctxt "approval_word_cheapest_by"
+msgid "As cheaply as possible by the deadline; work may wait for a lower price"
+msgstr "Semurah mungkin sebelum tenggat; pekerjaan bisa menunggu harga lebih rendah"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work: URnetwork picks it, not the person. Lower case where the language allows it.
+msgctxt "approval_word_chosen_for_you"
+msgid "chosen automatically"
+msgstr "dipilih otomatis"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the agent resolves a merge conflict.
+msgctxt "approval_word_conflict"
+msgid "Conflict to resolve"
+msgstr "Konflik yang harus diselesaikan"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.
 msgctxt "approval_word_crosses"
 msgid "A command on that device gets what this run holds"
 msgstr "Perintah di perangkat itu menerima isi proses ini"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.
+msgctxt "approval_word_draft_settings"
+msgid "Only draft settings change. Your schedule stays the same and nothing runs now."
+msgstr "Hanya setelan draf yang berubah. Jadwal Anda tetap sama dan tidak ada yang dijalankan sekarang."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a time: 07:00.
+msgctxt "approval_word_every_day"
+msgid "Every day"
+msgstr "Setiap hari"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it: no sign-in at all.
+msgctxt "approval_word_everyone"
+msgid "Public"
+msgstr "Publik"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: something the person would like the app to do.
+msgctxt "approval_word_feature"
+msgid "Idea"
+msgstr "Ide"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_friday"
+msgid "Friday"
+msgstr "Jumat"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.
 msgctxt "approval_word_from_container"
@@ -2827,6 +3582,21 @@ msgctxt "approval_word_goes_on"
 msgid "An agent goes on with this run"
 msgstr "Agen melanjutkan proses ini"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First run.
+msgctxt "approval_word_in_enclave"
+msgid "Enclave"
+msgstr "Enklave"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_in_tee"
+msgid "in a TEE"
+msgstr "di dalam TEE"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_in_tee_holder"
+msgid "in a TEE, holder known"
+msgstr "di dalam TEE, pemegang diketahui"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.
 msgctxt "approval_word_internet_chosen"
 msgid "Through the exits you chose"
@@ -2836,6 +3606,11 @@ msgstr "Lewat exit pilihan Anda"
 msgctxt "approval_word_internet_exits"
 msgid "Through URnetwork"
 msgstr "Lewat URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Internet access: only the sites the next line names.
+msgctxt "approval_word_internet_listed"
+msgid "Only the sites listed here"
+msgstr "Hanya situs yang tercantum di sini"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.
 msgctxt "approval_word_internet_none"
@@ -2852,6 +3627,11 @@ msgctxt "approval_word_into_running"
 msgid "In the middle of the work that is running"
 msgstr "Di tengah pekerjaan yang berjalan"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_invited"
+msgid "Invited accounts"
+msgstr "Akun yang diundang"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.
 msgctxt "approval_word_it_decides"
 msgid "The other device decides"
@@ -2861,6 +3641,46 @@ msgstr "Perangkat lain yang menentukan"
 msgctxt "approval_word_major"
 msgid "Major issue"
 msgstr "Masalah besar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device receives connections others make to a name.
+msgctxt "approval_word_may_answer"
+msgid "Answer connections to this name"
+msgstr "Menjawab koneksi ke nama ini"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows.
+msgctxt "approval_word_may_connect"
+msgid "Connect to it"
+msgstr "Terhubung ke sana"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.
+msgctxt "approval_word_may_publish"
+msgid "Publish at this address"
+msgstr "Menerbitkan di alamat ini"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: other devices’ traffic to these addresses goes through this device.
+msgctxt "approval_word_may_route"
+msgid "Carry traffic to these addresses"
+msgstr "Meneruskan lalu lintas ke alamat ini"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.
+msgctxt "approval_word_may_run_agents"
+msgid "Start and answer agents there"
+msgstr "Memulai agen di sana dan menjawabnya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_merge_push"
+msgid "Merge and push"
+msgstr "Gabungkan dan kirim"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_monday"
+msgid "Monday"
+msgstr "Senin"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it: the members of the person’s URnetwork network, signed in.
+msgctxt "approval_word_network_members"
+msgid "Members of your network"
+msgstr "Anggota jaringan Anda"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
 msgctxt "approval_word_new_session"
@@ -2887,11 +3707,44 @@ msgctxt "approval_word_nobody"
 msgid "No one"
 msgstr "Tidak ada"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After a label whose list is empty: no address, no calendar, no file.
+msgctxt "approval_word_none"
+msgid "None"
+msgstr "Tidak ada"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_not_in_tee"
+msgid "not in a TEE: the provider can read this"
+msgstr "tidak di dalam TEE: penyedia dapat membaca ini"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.
 msgctxt "approval_word_not_read"
 msgid "Couldn’t be read on this device"
 msgstr "Tidak bisa dibaca di perangkat ini"
 
+<<<<<<< HEAD
+=======
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch is up to date with its target and has no conflict with it.
+msgctxt "approval_word_nothing_first"
+msgid "Nothing: it is up to date and has no conflict"
+msgstr "Tidak ada: sudah terbaru dan tanpa konflik"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Reviewer or Model for drafts: the person turned it off.
+msgctxt "approval_word_off"
+msgid "Off"
+msgstr "Nonaktif"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model: it runs on the device that does the work, and nothing leaves that device. Lower case where the language allows it.
+msgctxt "approval_word_on_device"
+msgid "on the device that runs it"
+msgstr "di perangkat yang menjalankannya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Timing: the work starts at once, whatever it costs.
+msgctxt "approval_word_on_time"
+msgid "On time"
+msgstr "Tepat waktu"
+
+>>>>>>> local-only/linux-missing
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.
 msgctxt "approval_word_once"
 msgid "Once"
@@ -2902,10 +3755,20 @@ msgctxt "approval_word_other_text"
 msgid "Another version of the text, which can say something else"
 msgstr "Versi lain dari teks ini, yang isinya bisa berbeda"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_other_topic"
+msgid "Other"
+msgstr "Lainnya"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
 msgctxt "approval_word_own_data"
 msgid "Your own data in the service"
 msgstr "Data Anda sendiri di layanan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes: a template never pushes to the default branch.
+msgctxt "approval_word_own_pulls"
+msgid "Only by its own pull requests, never straight to the default branch"
+msgstr "Hanya lewat pull request-nya sendiri, tidak pernah langsung ke branch default"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.
 msgctxt "approval_word_per_day"
@@ -2922,15 +3785,65 @@ msgctxt "approval_word_per_run"
 msgid "Each run"
 msgstr "Setiap proses"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
+msgctxt "approval_word_picture"
+msgid "Picture"
+msgstr "Gambar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the person likes something.
+msgctxt "approval_word_praise"
+msgid "Praise"
+msgstr "Pujian"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.
 msgctxt "approval_word_program_not_trusted"
 msgid "You haven’t trusted this program"
 msgstr "Anda belum memercayai program ini"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What is shared: only the agents a goal needs, which the next line names.
+msgctxt "approval_word_program_part"
+msgid "The part for one goal"
+msgstr "Bagian untuk satu tujuan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What is shared.
+msgctxt "approval_word_program_whole"
+msgid "The whole program"
+msgstr "Seluruh program"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_pull_opened"
+msgid "Open a pull request"
+msgstr "Buka pull request"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_pull_updated"
+msgid "Update the pull request"
+msgstr "Perbarui permintaan tarik"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After names of git repositories: every push to one still needs the person’s approval.
+msgctxt "approval_word_push_asks"
+msgid "Each push still asks you"
+msgstr "Setiap push tetap menanyakan Anda"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_question"
+msgid "Question"
+msgstr "Pertanyaan"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
 msgctxt "approval_word_reaches_people"
 msgid "It reaches other people"
 msgstr "Sampai ke orang lain"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by.
+msgctxt "approval_word_read_by_person"
+msgid "A person at URnetwork"
+msgstr "Seseorang di URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by: an AI model sorts the messages before a person reads them.
+msgctxt "approval_word_read_by_triage"
+msgid "A person at URnetwork, and an AI model that sorts messages"
+msgstr "Seseorang di URnetwork dan model AI yang memilah pesan"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.
 msgctxt "approval_word_read_outside"
@@ -2972,15 +3885,40 @@ msgctxt "approval_word_ref_replaces"
 msgid "Commits there are replaced"
 msgstr "Commit di sana diganti"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.
+msgctxt "approval_word_runs_agents"
+msgid "Running agents"
+msgstr "Menjalankan agen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for: this enclave, called the indexer, holds a copy of all the network’s data so that it can be searched.
+msgctxt "approval_word_runs_search"
+msgid "Searching your network’s data, of which it holds a copy"
+msgstr "Mencari di data jaringan Anda, yang salinannya disimpannya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work.
+msgctxt "approval_word_same_family"
+msgid "Same family as the worker: no other is allowed here"
+msgstr "Keluarganya sama dengan model pekerja. Keluarga lain tidak diizinkan."
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.
 msgctxt "approval_word_same_program"
 msgid "Another session of the same app read content from outside"
 msgstr "Sesi lain dari aplikasi yang sama membaca konten dari luar"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_saturday"
+msgid "Saturday"
+msgstr "Sabtu"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.
 msgctxt "approval_word_scheduled"
 msgid "The program’s schedule asks for your approval here"
 msgstr "Jadwal program meminta persetujuan Anda di sini"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: a weakness somebody could abuse.
+msgctxt "approval_word_security"
+msgid "Security"
+msgstr "Keamanan"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.
 msgctxt "approval_word_session_folder"
@@ -2992,20 +3930,95 @@ msgctxt "approval_word_settings_changed"
 msgid "The agent’s settings changed"
 msgstr "Setelan agen berubah"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Anyone with the link sees. Name and description are the program’s.
+msgctxt "approval_word_share_preview"
+msgid "Its name, description, number of agents and date, and your network’s name"
+msgstr "Nama, deskripsi, jumlah agen dan tanggalnya, serta nama jaringan Anda"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_signed_link"
+msgid "Anyone with the signed link"
+msgstr "Siapa saja dengan tautan bertanda tangan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_sunday"
+msgid "Sunday"
+msgstr "Minggu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model. TEE = a protected area of a computer’s processor, stays as written. Lower case where the language allows it.
+msgctxt "approval_word_tee_platform"
+msgid "in a TEE with the provider’s own code inside: you trust the provider"
+msgstr "di TEE yang berisi kode milik penyedia: Anda memercayai penyedia"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: the template’s files are added by a pull request.
+msgctxt "approval_word_template_install"
+msgid "Installs the template in the repository"
+msgstr "Memasang templat di repositori"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: a newer version of the template replaces the one in the repository, by a pull request.
+msgctxt "approval_word_template_update"
+msgid "Updates the template in the repository"
+msgstr "Memperbarui templat di repositori"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
+msgctxt "approval_word_text_file"
+msgid "Text"
+msgstr "Teks"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_thursday"
+msgid "Thursday"
+msgstr "Kamis"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_tuesday"
+msgid "Tuesday"
+msgstr "Selasa"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.
 msgctxt "approval_word_unwatched"
 msgid "Part of the agent’s work wasn’t recorded"
 msgstr "Sebagian kerja agen tidak tercatat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch gets what its target has.
+msgctxt "approval_word_update_first"
+msgid "Brought up to date first"
+msgstr "Diperbarui dulu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_verified_members"
+msgid "Members with a verified device"
+msgstr "Anggota dengan perangkat terverifikasi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Visitors pay for data: each is asked first.
+msgctxt "approval_word_visitors_asked"
+msgid "Ask"
+msgstr "Tanyakan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Visitors pay for data: nobody gets in without paying.
+msgctxt "approval_word_visitors_required"
+msgid "Required"
+msgstr "Wajib"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.
 msgctxt "approval_word_waits"
 msgid "The task waits"
 msgstr "Tugas menunggu"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it is: pages opened in a browser.
+msgctxt "approval_word_web_site"
+msgid "Web site"
+msgstr "Situs web"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
 msgctxt "approval_word_web_tool"
 msgid "The agent used the web"
 msgstr "Agen memakai web"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_wednesday"
+msgid "Wednesday"
+msgstr "Rabu"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.
 msgctxt "approval_word_yes"
@@ -5218,6 +6231,11 @@ msgctxt "bot_run_stop"
 msgid "Stop"
 msgstr "Hentikan"
 
+#. The card of a request in a run, where its warning is approval_note_act_offline: a second, quiet choice beside Deny and Approve. From then on, the agent’s actions in this Bot session are no longer held for the person because of what the offline device may have done. It doesn’t answer the request on the card. Only the person can choose it.
+msgctxt "bot_run_stop_asking_away"
+msgid "Stop asking in this session"
+msgstr "Jangan tanya lagi di sesi ini"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.
 msgctxt "bot_run_stopped"
 msgid "Stopped"
@@ -5277,6 +6295,11 @@ msgstr "Tidak ada model bernama {}"
 msgctxt "bot_run_untrusted_text"
 msgid "Untrusted text"
 msgstr "Teks tidak tepercaya"
+
+#. An answer of a run whose model can't go on: use a model that runs on this device, which costs nothing.
+msgctxt "bot_run_use_local"
+msgid "Use a local model"
+msgstr "Pakai model lokal"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A small line above the message field for each message the person sent while the agent worked and that has not reached it yet. {text} is the message.
 msgctxt "bot_run_waiting_to_go"
@@ -12247,6 +13270,21 @@ msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "Ketik {} untuk mengonfirmasi."
 
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title where this device can't tell whether it was the person's own account or a Team. On a computer it is also said once on the sign-in screen.
+msgctxt "deleted_network_either"
+msgid "Your account or team was deleted"
+msgstr "Akun atau tim Anda telah dihapus"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. In place of its text and buttons while the data and keys are being erased from this device. On a computer also at the end of the dialog that deletes the account.
+msgctxt "deleted_network_erasing"
+msgid "Erasing…"
+msgstr "Menghapus…"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something on this device. Under it: Try again, Not now. On a computer it is also said once on the sign-in screen, alone, after a deletion the person confirmed there.
+msgctxt "deleted_network_failed"
+msgid "Something couldn’t be erased. You can’t open it any more."
+msgstr "Ada yang tidak dapat dihapus. Anda tidak bisa membukanya lagi."
+
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
 msgctxt "delivery_changed"
 msgid "It changed before your answer reached it. Read it again."
@@ -15792,6 +16830,507 @@ msgctxt "gift_redeem_error_welcome_offer"
 msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
 msgstr "Hadiah diskon ini tidak dapat ditukarkan oleh akun yang sudah mendapatkan penawaran selamat datang. Bagikan kepada orang lain."
 
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {name} is a repository or a host.
+msgctxt "git_added"
+msgid "Added {}"
+msgstr "{} ditambahkan"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before a time: when a key or a repository was added.
+msgctxt "git_added_at"
+msgid "Added"
+msgstr "Ditambahkan"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a repository's address such as git@git.example:owner/name.
+msgctxt "git_address"
+msgid "SSH address"
+msgstr "Alamat SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. After saving.
+msgctxt "git_address_not_made"
+msgid "The name is saved, but the address couldn’t be made. Make it in Burner."
+msgstr "Nama sudah disimpan, tetapi alamatnya tidak dapat dibuat. Buat di Burner."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the form.
+msgctxt "git_address_not_ready"
+msgid "This address can’t receive mail yet."
+msgstr "Alamat ini belum bisa menerima email."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Nobody knows whether the last change was made.
+msgctxt "git_check"
+msgid "The answer was lost. Look at the list before you try again."
+msgstr "Jawabannya hilang. Lihat daftarnya sebelum mencoba lagi."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label: the short form of a key that a person can compare.
+msgctxt "git_fingerprint"
+msgid "Fingerprint"
+msgstr "Sidik jari"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a git host's name.
+msgctxt "git_host"
+msgid "Host"
+msgstr "Host"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_add"
+msgid "Add a host"
+msgstr "Tambahkan host"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {when} is a time as in "9 min. ago" or a date: when the person confirmed the host's key.
+msgctxt "git_host_confirmed"
+msgid "Confirmed {}"
+msgstr "Dikonfirmasi: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_key_ask"
+msgid "Compare the host’s key"
+msgstr "Cocokkan kunci host"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_key_note"
+msgid "{} shows this key for the first time. Compare it with the one on the host’s own page, or ask who runs the host."
+msgstr "{} menunjukkan kunci ini untuk pertama kali. Cocokkan dengan kunci di halaman milik host itu sendiri, atau tanyakan kepada pengelola host."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the fingerprint; {type} is a kind of key such as Ed25519.
+msgctxt "git_host_key_of"
+msgid "{} fingerprint"
+msgstr "Sidik jari {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its button: the person compared the two.
+msgctxt "git_host_key_yes"
+msgid "It matches"
+msgstr "Cocok"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host whose keys the app has already.
+msgctxt "git_host_known"
+msgid "Comes with URnetwork"
+msgstr "Bawaan URnetwork"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_host_remove_ask"
+msgid "Remove this host?"
+msgstr "Hapus host ini dari daftar?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_remove_note"
+msgid "You compare its key again when you add it back."
+msgstr "Anda mencocokkan kuncinya lagi saat menambahkannya kembali."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section: git hosts.
+msgctxt "git_hosts"
+msgid "Hosts"
+msgstr "Host"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it.
+msgctxt "git_hosts_note"
+msgid "You compare a host’s key once. After that, a host that shows another key is refused."
+msgstr "Anda mencocokkan kunci host satu kali. Setelah itu, host yang menunjukkan kunci lain akan ditolak."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_is_there"
+msgid "{} is already on the list"
+msgstr "{} sudah ada di daftar"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A key that has no name, and the label of the key a repository opens with.
+msgctxt "git_key"
+msgid "SSH key"
+msgstr "Kunci SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_key_add"
+msgid "Add an SSH key"
+msgstr "Tambahkan kunci SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The other choice: a key the person already has.
+msgctxt "git_key_bring"
+msgid "Use my key"
+msgstr "Pakai kunci saya"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_bring_note"
+msgid "A private key of your own, as a file or copied text."
+msgstr "Kunci privat milik Anda sendiri, berupa file atau teks yang disalin."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a key the person already had.
+msgctxt "git_key_brought"
+msgid "You brought this key, so it may be in use elsewhere too."
+msgstr "Kunci ini Anda bawa sendiri, jadi mungkin dipakai juga di tempat lain."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, and a line under a repository for which several keys could be used.
+msgctxt "git_key_choose"
+msgid "Choose a key"
+msgstr "Pilih kunci"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The key that was picked; {name} is a file's name or git_key_pasted.
+msgctxt "git_key_chosen"
+msgid "Ready: {}"
+msgstr "Siap: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, while a repository is added and there is no key yet.
+msgctxt "git_key_first"
+msgid "First, an SSH key"
+msgstr "Pertama, kunci SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text; {repository} is a repository's name.
+msgctxt "git_key_first_note"
+msgid "{} opens with an SSH key, and you have none yet."
+msgstr "{} dibuka dengan kunci SSH, dan Anda belum memilikinya."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {device} is a device's name.
+msgctxt "git_key_former"
+msgid "{} had this key and isn’t yours any more. Replace the key, then remove the old one at each host."
+msgstr "{} pernah memiliki kunci ini dan bukan milik Anda lagi. Ganti kunci ini, lalu hapus yang lama di setiap host."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same where the device's name isn't known.
+msgctxt "git_key_former_unnamed"
+msgid "A device that isn’t yours any more had this key. Replace the key, then remove the old one at each host."
+msgstr "Perangkat yang bukan milik Anda lagi pernah memiliki kunci ini. Ganti kunci ini, lalu hapus yang lama di setiap host."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A choice and a button: the device makes a new key.
+msgctxt "git_key_make"
+msgid "Make a key"
+msgstr "Buat kunci"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_make_note"
+msgid "This device makes a new key. You then add its public half at the host."
+msgstr "Perangkat ini membuat kunci baru. Setelah itu, Anda menambahkan kunci publiknya di host."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field.
+msgctxt "git_key_name"
+msgid "Name for this key"
+msgstr "Nama untuk kunci ini"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Stands for a key's name where it was pasted and not a file.
+msgctxt "git_key_pasted"
+msgid "Copied text"
+msgstr "Teks yang disalin"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_key_remove_ask"
+msgid "Remove this SSH key?"
+msgstr "Hapus kunci SSH ini?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_key_remove_note"
+msgid "It goes from all your devices. Its public half stays at each host until you remove it there."
+msgstr "Kunci ini hilang dari semua perangkat Anda. Kunci publiknya tetap ada di setiap host sampai Anda menghapusnya di sana."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Afterwards.
+msgctxt "git_key_removed"
+msgid "Key removed. Remove its public half at each host too."
+msgstr "Kunci dihapus. Hapus juga kunci publiknya di setiap host."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A button and a sheet's title.
+msgctxt "git_key_replace"
+msgid "Replace key"
+msgstr "Ganti kunci"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 1.
+msgctxt "git_key_step_copy"
+msgid "1. Copy the public key. It’s no secret."
+msgstr "1. Salin kunci publik. Kunci ini bukan rahasia."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 4, after a key was replaced.
+msgctxt "git_key_step_old"
+msgid "4. Remove the old key there. It works until you do."
+msgstr "4. Hapus kunci lama di sana. Kunci itu berfungsi sampai Anda menghapusnya."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2.
+msgctxt "git_key_step_open"
+msgid "2. Open the SSH keys page of your account at the host."
+msgstr "2. Buka halaman kunci SSH akun Anda di host."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2 where the host is known; {host} is its name.
+msgctxt "git_key_step_open_at"
+msgid "2. Open the SSH keys page of your account at {}."
+msgstr "2. Buka halaman kunci SSH akun Anda di {}."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 3.
+msgctxt "git_key_step_paste"
+msgid "3. Add a new key there, paste this one, and save."
+msgstr "3. Tambahkan kunci baru di sana, tempel kunci ini, lalu simpan."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of the steps that follow: how the public key gets to a git host such as a code hosting site.
+msgctxt "git_key_steps"
+msgid "Add to a host"
+msgstr "Tambahkan ke host"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_keys"
+msgid "SSH keys"
+msgstr "Kunci SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that section.
+msgctxt "git_keys_note"
+msgid "One key works on all your devices. Agents never see it."
+msgstr "Satu kunci berfungsi di semua perangkat Anda. Agen tidak pernah melihatnya."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A switch in the form. Burner is the app's mail, a product name, not translated.
+msgctxt "git_make_address"
+msgid "Make this address in Burner"
+msgstr "Buat alamat ini di Burner"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before the names of the repositories that a key opens.
+msgctxt "git_opens"
+msgid "Opens"
+msgstr "Membuka"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_own_ask"
+msgid "Connect directly?"
+msgstr "Hubungkan langsung?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text: the device would connect to the host without URnetwork in between.
+msgctxt "git_own_note"
+msgid "Only this device’s own connection reaches git at {}. The host may then see this device’s own internet address."
+msgstr "Hanya koneksi perangkat ini sendiri yang dapat mencapai Git di {}. Host itu kemudian mungkin melihat alamat internet perangkat ini sendiri."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host for which the person said yes to that.
+msgctxt "git_own_used"
+msgid "Reached by this device’s own connection."
+msgstr "Dijangkau lewat koneksi perangkat ini sendiri."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: the secret words that protect a key's file.
+msgctxt "git_passphrase"
+msgid "Passphrase"
+msgstr "Frasa sandi"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that field.
+msgctxt "git_passphrase_note"
+msgid "Only if your key has one. It isn’t kept."
+msgstr "Hanya jika kunci Anda memilikinya. Frasa ini tidak disimpan."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The name and mail address that the person's git commits carry.
+msgctxt "git_person"
+msgid "Name and address"
+msgstr "Nama dan alamat email"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's button: opens the form.
+msgctxt "git_person_choose"
+msgid "Choose"
+msgstr "Pilih"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the mail address field.
+msgctxt "git_person_mail"
+msgid "Git hosts send a check to this address, so it must receive mail."
+msgstr "Host Git mengirim pesan verifikasi ke alamat ini, jadi alamat ini harus bisa menerima email."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A small mark on that row: a commit needs it.
+msgctxt "git_person_needed"
+msgid "Needed"
+msgstr "Diperlukan"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it, while there is none.
+msgctxt "git_person_none"
+msgid "Not set"
+msgstr "Belum diatur"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.
+msgctxt "git_person_note"
+msgid "Your agents’ commits carry this name and address. Everyone who can read a repository sees them."
+msgstr "Commit agen Anda memuat nama dan alamat ini. Siapa pun yang dapat membaca repositori akan melihatnya."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of a card in Bot: an agent's commit waits for the name.
+msgctxt "git_person_wait"
+msgid "Name for commits"
+msgstr "Nama untuk commit"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's text.
+msgctxt "git_person_wait_note"
+msgid "An agent wants to commit. Choose the name and address that your commits carry."
+msgstr "Sebuah agen ingin membuat commit. Pilih nama dan alamat email yang dimuat commit Anda."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.
+msgctxt "git_provider_keys"
+msgid "Provider keys"
+msgstr "Kunci penyedia model"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep git@host:owner/name as it is in every language.
+msgctxt "git_refused_address"
+msgid "That isn’t a git address. Write it as git@host:owner/name."
+msgstr "Itu bukan alamat Git. Tulis sebagai git@host:owner/name."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_refused_address_not_ssh"
+msgid "Git hosts are reached by SSH only. Write the address as git@host:owner/name."
+msgstr "Host Git hanya dapat dijangkau melalui SSH. Tulis alamatnya sebagai git@host:owner/name."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_cant_read"
+msgid "This version can’t read what is stored here. Update URnetwork."
+msgstr "Versi ini tidak dapat membaca yang tersimpan di sini. Perbarui URnetwork."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_device"
+msgid "SSH keys can be changed only in the app on one of your own devices."
+msgstr "Kunci SSH hanya dapat diubah di aplikasi pada salah satu perangkat Anda sendiri."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.
+msgctxt "git_refused_host_changed"
+msgid "{} shows another key than the one you confirmed. Ask who runs it before you remove the old one."
+msgstr "{} menunjukkan kunci yang berbeda dari yang Anda konfirmasi. Tanyakan kepada pengelolanya sebelum menghapus kunci yang lama."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_host_unknown"
+msgid "Confirm this host’s key first."
+msgstr "Konfirmasi dulu kunci host ini."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_not_private"
+msgid "That isn’t a private SSH key."
+msgstr "Itu bukan kunci SSH privat."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_passphrase"
+msgid "This key needs its passphrase."
+msgstr "Kunci ini memerlukan frasa sandinya."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep .pub.
+msgctxt "git_refused_key_public"
+msgid "That is the public half of a key. The private one is the file without .pub."
+msgstr "Itu kunci publik. Kunci privatnya adalah file tanpa .pub."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_waiting"
+msgid "This device doesn’t have the key yet. Another of your devices gives it one while both are on."
+msgstr "Perangkat ini belum memiliki kuncinya. Perangkat Anda yang lain memberikannya saat keduanya menyala."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_weak"
+msgid "This kind of key is too weak. Make a new one."
+msgstr "Jenis kunci ini terlalu lemah. Buat yang baru."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_max_count"
+msgid "There is no room for another one. Remove one first."
+msgstr "Tidak ada tempat untuk satu lagi. Hapus satu dulu."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_name"
+msgid "Write a name and an email address, each on one line."
+msgstr "Tulis nama dan alamat email, masing-masing dalam satu baris."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Network: the person's URnetwork account.
+msgctxt "git_refused_network"
+msgid "This network can’t keep SSH keys yet."
+msgstr "Jaringan ini belum dapat menyimpan kunci SSH."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_no_key"
+msgid "There is no SSH key yet."
+msgstr "Belum ada kunci SSH."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_enrolled"
+msgid "This device isn’t set up in the network yet."
+msgstr "Perangkat ini belum disiapkan di jaringan."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_found"
+msgid "This is no longer here."
+msgstr "Ini tidak ada lagi di sini."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_off"
+msgid "Your team has turned off git hosts outside URnetwork."
+msgstr "Tim Anda menonaktifkan host Git di luar URnetwork."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_own_connection"
+msgid "Only this device’s own connection reaches this host. Add the host again to allow it."
+msgstr "Hanya koneksi perangkat ini sendiri yang dapat mencapai host ini. Tambahkan lagi host ini untuk mengizinkannya."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.
+msgctxt "git_refused_own_off"
+msgid "Your team sends git through its own exit, which can’t reach this host."
+msgstr "Tim Anda mengirim Git melalui titik keluarnya sendiri, yang tidak dapat mencapai host ini."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_policy_unread"
+msgid "This device hasn’t read the network’s settings yet. Try again in a moment."
+msgstr "Perangkat ini belum membaca pengaturan jaringan. Coba lagi sebentar lagi."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unavailable"
+msgid "Git hosts outside URnetwork can’t be used on this device."
+msgstr "Host Git di luar URnetwork tidak dapat dipakai di perangkat ini."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unreachable"
+msgid "The host can’t be reached."
+msgstr "Host tidak dapat dijangkau."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_wrong_passphrase"
+msgid "That isn’t the key’s passphrase."
+msgstr "Itu bukan frasa sandi kunci ini."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_removed"
+msgid "Removed {}"
+msgstr "{} dihapus dari daftar"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_repositories"
+msgid "Repositories"
+msgstr "Repositori"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.
+msgctxt "git_repositories_none"
+msgid "No repository yet. An agent asks you before it uses one."
+msgstr "Belum ada repositori. Agen bertanya kepada Anda sebelum memakai repositori."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.
+msgctxt "git_repositories_note"
+msgid "Your agents can read a repository on this list without asking. Each push still asks you."
+msgstr "Agen Anda dapat membaca repositori di daftar ini tanpa bertanya. Setiap push tetap ditanyakan kepada Anda."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_repository_add"
+msgid "Add a repository"
+msgstr "Tambahkan repositori"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title: takes it off the person's list, deletes nothing at the host.
+msgctxt "git_repository_remove_ask"
+msgid "Remove this repository?"
+msgstr "Hapus repositori ini dari daftar?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the question before a repository goes off the list: what an agent already took into its session.
+msgctxt "git_repository_remove_copies"
+msgid "A copy in an open session stays there until you close or delete the session."
+msgstr "Salinan di sesi yang terbuka tetap ada di sana sampai Anda menutup atau menghapus sesi itu."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_repository_remove_note"
+msgid "It stays at its host. An agent asks you again before it uses it."
+msgstr "Repositori tetap ada di hostnya. Agen bertanya lagi kepada Anda sebelum memakainya."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that row: what the page has.
+msgctxt "git_row"
+msgid "SSH keys, hosts and repositories"
+msgstr "Kunci SSH, host, dan repositori"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section with links to other pages.
+msgctxt "git_sign_ins"
+msgid "Other sign-ins"
+msgstr "Login lain"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Before a list of repositories that can no longer be opened after a removal.
+msgctxt "git_stops_opening"
+msgid "This stops opening:"
+msgstr "Yang tidak dapat dibuka lagi:"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The page's title, and the row that opens it: git outside URnetwork, and links to the other sign-ins that agents' tools use.
+msgctxt "git_title"
+msgid "Git and sign-ins"
+msgstr "Git dan login"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the lists: entries a newer version wrote, {count} of them.
+msgctxt "git_unread_count"
+msgid "This version can’t read {} entry. Update URnetwork."
+msgid_plural "This version can’t read {} entries. Update URnetwork."
+msgstr[0] "Versi ini tidak dapat membaca {} entri. Perbarui URnetwork."
+
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button at an error: the source uses a library that go.mod does not name yet. It adds that and builds again.
 msgctxt "go_app_add_module"
 msgid "Add module"
@@ -17183,11 +18722,154 @@ msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "Bergabung dengan URnetwork"
 
+<<<<<<< HEAD
+=======
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: an agent or the device works in it.
+msgctxt "kept_busy"
+msgid "In use now"
+msgstr "Sedang digunakan"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: commits that are only here.
+msgctxt "kept_commits"
+msgid "{} commit"
+msgid_plural "{} commits"
+msgstr[0] "{} commit"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A question's title.
+msgctxt "kept_delete_ask"
+msgid "Delete this folder?"
+msgstr "Hapus folder ini?"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Its text, before a list.
+msgctxt "kept_delete_note"
+msgid "Everything in it is deleted and can’t be brought back. This is saved nowhere else:"
+msgstr "Semua isinya dihapus dan tidak dapat dikembalikan. Ini tidak tersimpan di tempat lain:"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a session's name.
+msgctxt "kept_deleted"
+msgid "Deleted {}"
+msgstr "{} dihapus"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Over the folders, where the disk is nearly full.
+msgctxt "kept_disk_low"
+msgid "This device has little room left. Delete a folder you no longer need."
+msgstr "Ruang di perangkat ini tinggal sedikit. Hapus folder yang tidak Anda perlukan lagi."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. In place of the folders, once there is none.
+msgctxt "kept_empty"
+msgid "Everything is saved."
+msgstr "Semuanya sudah disimpan."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: files that are changed and not committed.
+msgctxt "kept_files"
+msgid "{} changed file"
+msgid_plural "{} changed files"
+msgstr[0] "{} file yang diubah"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: it is from a network the device was in before.
+msgctxt "kept_former"
+msgid "From a network this device has left"
+msgstr "Dari jaringan yang sudah ditinggalkan perangkat ini"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A second line after a push.
+msgctxt "kept_gone"
+msgid "The folder is gone too, as everything in it is saved."
+msgstr "Foldernya juga sudah tidak ada, karena semua isinya sudah disimpan."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. After Push, where nothing was left to send; {name} is a repository.
+msgctxt "kept_is_there"
+msgid "The host already has every commit of {}."
+msgstr "Host sudah memiliki semua commit {}."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository that has no name since an agent made it there.
+msgctxt "kept_made_here"
+msgid "Made in this session"
+msgstr "Dibuat di sesi ini"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under the title, over the folders.
+msgctxt "kept_note"
+msgid "This work is on this device only. It stays here until it’s saved, or until you delete it."
+msgstr "Pekerjaan ini hanya ada di perangkat ini. Pekerjaan ini tetap di sini sampai disimpan, atau sampai Anda menghapusnya."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: shows what a push would change at the host.
+msgctxt "kept_push_review"
+msgid "Review the push"
+msgstr "Tinjau push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: sends the commits to the host.
+msgctxt "kept_push_send"
+msgid "Push"
+msgstr "Push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a repository.
+msgctxt "kept_pushed"
+msgid "Pushed {}"
+msgstr "{} sudah di-push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository on an outside git host: the person can push its commits.
+msgctxt "kept_pushes"
+msgid "Ready to push"
+msgstr "Siap di-push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_busy"
+msgid "This is in use right now. Try again in a moment."
+msgstr "Ini sedang digunakan. Coba lagi sebentar lagi."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_changed"
+msgid "The host has changed since you looked. Look at the push again."
+msgstr "Isi host sudah berubah sejak Anda melihatnya. Lihat lagi push ini."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Git and sign-ins is the page git_title.
+msgctxt "kept_refused_not_listed"
+msgid "This repository isn’t on your list. Add it in Git and sign-ins first."
+msgstr "Repositori ini tidak ada di daftar Anda. Tambahkan dulu di “Git dan login”."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_nothing"
+msgid "There is no commit here to push."
+msgstr "Tidak ada commit untuk di-push di sini."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_refused"
+msgid "The host refused the push."
+msgstr "Host menolak push ini."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_uncertain"
+msgid "The connection ended before the host answered. Look at the push again to see whether it arrived."
+msgstr "Koneksi terputus sebelum host menjawab. Lihat lagi push ini untuk memastikan apakah sudah sampai."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository in such a folder: the device saves it without the person.
+msgctxt "kept_saves"
+msgid "Saves by itself soon"
+msgstr "Segera tersimpan sendiri"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of files that nothing saves.
+msgctxt "kept_stays"
+msgid "Only in this folder"
+msgstr "Hanya di folder ini"
+
+>>>>>>> local-only/linux-missing
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
 msgctxt "kept_title"
 msgid "Unsaved work"
 msgstr "Pekerjaan yang belum disimpan"
 
+<<<<<<< HEAD
+=======
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. The title of a folder whose session has no name.
+msgctxt "kept_unnamed"
+msgid "Session without a name"
+msgstr "Sesi tanpa nama"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder, and in the question before it is deleted.
+msgctxt "kept_unread"
+msgid "Part of this can’t be read, so there may be more."
+msgstr "Sebagian tidak dapat dibaca, jadi mungkin masih ada yang lain."
+
+>>>>>>> local-only/linux-missing
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"
 msgid "key"
@@ -17846,6 +19528,116 @@ msgstr "Anda menerima email"
 msgctxt "longest_streak"
 msgid "Longest streak"
 msgstr "Runtutan terpanjang"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. An admin of the person's team.
+msgctxt "lost_keys_admit_admin"
+msgid "An admin must let this device in."
+msgstr "Admin harus menyetujui perangkat ini."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: both are needed, an admin's approval and the person's recovery code.
+msgctxt "lost_keys_admit_admin_and_code"
+msgid "An admin must let this device in, and you need your recovery code too."
+msgstr "Admin harus menyetujui perangkat ini, dan Anda juga memerlukan kode pemulihan Anda."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: the person's recovery code alone approves this device as a new one, at once.
+msgctxt "lost_keys_admit_code"
+msgid "Your recovery code lets this device in."
+msgstr "Kode pemulihan Anda menyetujui perangkat ini."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. As lost_keys_admit_code, with the wait that the network's rules set for a recovery code. The person enters the same code a second time when the wait is over.
+msgctxt "lost_keys_admit_code_later"
+msgid "Your recovery code lets this device in. That takes 72 hours after you enter it. You’ll need the code again then."
+msgstr "Kode pemulihan Anda menyetujui perangkat ini. Itu memerlukan 72 jam setelah Anda memasukkannya. Saat itu Anda akan memerlukan kodenya lagi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. Burner is a product's name.
+msgctxt "lost_keys_admit_device"
+msgid "Another of your devices must let this one in. It has to be one where Burner still opens."
+msgstr "Perangkat Anda yang lain harus menyetujui perangkat ini. Harus perangkat yang masih bisa membuka Burner."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. In place of the button Start new. The rest of the app is the VPN, earnings and payments.
+msgctxt "lost_keys_admit_nobody"
+msgid "Nobody can let this device back in: no other device is signed in, and there is no recovery code. The rest of the app works as before."
+msgstr "Tidak ada yang bisa menyetujui kembali perangkat ini: tidak ada perangkat lain yang masuk, dan tidak ada kode pemulihan. Bagian lain aplikasi berfungsi seperti biasa."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. After the line that says who must let this device in: the recovery code does it too, at once.
+msgctxt "lost_keys_admit_or_code"
+msgid "Or use your recovery code."
+msgstr "Atau gunakan kode pemulihan Anda."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. As lost_keys_admit_or_code, with the wait that the network's rules set for a recovery code. The person enters the same code a second time when the wait is over.
+msgctxt "lost_keys_admit_or_code_later"
+msgid "Or use your recovery code. It lets this device in 72 hours after you enter it. You’ll need the code again then."
+msgstr "Atau gunakan kode pemulihan Anda. Kode itu menyetujui perangkat ini 72 jam setelah Anda memasukkannya. Saat itu Anda akan memerlukan kodenya lagi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new, when the server's record of the network isn't complete enough to tell. Burner and Bot are products' names.
+msgctxt "lost_keys_admit_unknown"
+msgid "We can’t tell who can let this device in. If it’s your only device and you have no recovery code, you may not get back into Burner and Bot."
+msgstr "Kami tidak dapat mengetahui siapa yang bisa menyetujui perangkat ini. Jika ini satu-satunya perangkat Anda dan Anda tidak punya kode pemulihan, Anda mungkin tidak bisa masuk lagi ke Burner dan Bot."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code. "12 words" is the number of the code's words, written down when it was made; "all of it" is what this device kept.
+msgctxt "lost_keys_code_help"
+msgid "Your 12 words open all of it again."
+msgstr "12 kata Anda membuka semuanya kembali."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Above the button Start new, which is off: the device is offline or the server can't be reached. It goes away by itself.
+msgctxt "lost_keys_no_connection"
+msgid "No connection."
+msgstr "Tidak ada koneksi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button under the field for the recovery code: opens what this device kept, with the code.
+msgctxt "lost_keys_open"
+msgid "Open"
+msgstr "Buka"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code: opening failed for a reason that isn't the code.
+msgctxt "lost_keys_open_failed"
+msgid "That didn’t work. Try again."
+msgstr "Tidak berhasil. Coba lagi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button that starts new on this device: it gives up what the device kept and sets it up as a new one. Also the button of the question that comes first.
+msgctxt "lost_keys_start"
+msgid "Start new"
+msgstr "Mulai baru"
+
+#. Asked before a device that lost its keys starts as a new one, under the title "Start new on this device?". Shown where the person's recovery code could still bring the old device back. "Lets this one in" is to approve the device, not to open a door.
+msgctxt "lost_keys_start_back"
+msgid "You can go back to the old device with your recovery code until another device lets this one in. After that, what it kept here is gone. The old device stays in your list until you revoke it."
+msgstr "Anda bisa kembali ke perangkat lama dengan kode pemulihan sampai perangkat lain menyetujui perangkat ini. Setelah itu, yang disimpannya di sini hilang. Perangkat lama tetap ada di daftar Anda sampai Anda mencabut izinnya."
+
+#. The same as lost_keys_start_back, on a computer where the person had set a passphrase for the keys. The old passphrase is the one that opened the old device's keys.
+msgctxt "lost_keys_start_back_pass"
+msgid "You can go back to the old device with your old passphrase until another device lets this one in. After that, what it kept here is gone. The old device stays in your list until you revoke it."
+msgstr "Anda bisa kembali ke perangkat lama dengan frasa sandi lama sampai perangkat lain menyetujui perangkat ini. Setelah itu, yang disimpannya di sini hilang. Perangkat lama tetap ada di daftar Anda sampai Anda mencabut izinnya."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question's text. "Revoke" is the button on the old device's page in the device list (agent_prefs_revoke): use the same verb.
+msgctxt "lost_keys_start_body"
+msgid "What it kept for this network is lost. If this is your only device, so is everything only it could open. The old device stays in your list until you revoke it."
+msgstr "Yang disimpannya untuk jaringan ini hilang. Jika ini satu-satunya perangkat Anda, semua yang hanya bisa dibukanya juga hilang. Perangkat lama tetap ada di daftar Anda sampai Anda mencabut izinnya."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Starting new was stopped before anything changed, because the server's answer is another one than the page showed. The new answer stands above this line.
+msgctxt "lost_keys_start_changed"
+msgid "Who can let this device in has changed. Check above, then try again."
+msgstr "Yang bisa menyetujui perangkat ini telah berubah. Periksa di atas, lalu coba lagi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Starting new did not work, and nothing was given up.
+msgctxt "lost_keys_start_failed"
+msgid "Nothing was changed. Try again."
+msgstr "Tidak ada yang berubah. Coba lagi."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.
+msgctxt "lost_keys_start_title"
+msgid "Start new on this device?"
+msgstr "Mulai baru di perangkat ini?"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The first line on that page. "It" is the device; what it kept is mail, passwords and sessions.
+msgctxt "lost_keys_text"
+msgid "This device lost its keys for this network. Without them it can’t open what it kept here."
+msgstr "Perangkat ini kehilangan kuncinya untuk jaringan ini. Tanpa kunci itu, perangkat tidak bisa membuka yang disimpannya di sini."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The title of that page.
+msgctxt "lost_keys_title"
+msgid "Lost keys"
+msgstr "Kunci hilang"
 
 #. Body of the low-data warning (title: "Running low on data") when the available data falls to a fixed amount (1 GiB). {amount} is the available data as a size, e.g. 980 MB. Shown once per balance period in an in-app alert and a local notification.
 msgctxt "low_data_warning_byte_count"
@@ -19065,6 +20857,11 @@ msgstr "Hari ini"
 msgctxt "offer_timeline_trial_starts"
 msgid "Free trial starts"
 msgstr "Uji coba gratis dimulai"
+
+#. The label of a password field on the page "Go back to the old device": the passphrase that the person had set for the old device's keys on this computer.
+msgctxt "old_passphrase"
+msgid "Old passphrase"
+msgstr "Frasa sandi lama"
 
 #. A label for a DNS setting that is enabled.
 msgctxt "on"
@@ -22237,6 +24034,416 @@ msgctxt "provider_idle_paused_wifi_only"
 msgid "Paused: providing is set to Wi-Fi only, and this device isn't on Wi-Fi."
 msgstr "Dijeda: penyediaan diatur hanya melalui Wi-Fi, dan perangkat ini tidak terhubung ke Wi-Fi."
 
+#. What calls on a provider key cost, which is worked out on the device and not the provider's bill. {amount} is a price.
+msgctxt "provider_key_about"
+msgid "About {}"
+msgstr "Sekitar {}"
+
+#. Under the field for a web address that serves models: what such an address looks like.
+msgctxt "provider_key_address_form"
+msgid "Starts with https:// and often ends with /v1"
+msgstr "Diawali https:// dan sering diakhiri /v1"
+
+#. Over the empty field for a key: what was typed is gone, because the app doesn't keep it while something else is asked.
+msgctxt "provider_key_again"
+msgid "Enter the key again."
+msgstr "Masukkan kunci lagi."
+
+#. Under the switches that let other programs on a computer spend from a key.
+msgctxt "provider_key_apps_note"
+msgid "Turning one off stops it at once, but not a call that is already under way."
+msgstr "Mematikannya langsung menghentikannya, tetapi tidak panggilan yang sedang berjalan."
+
+#. While the provider, or the web address the person entered, is asked whether it takes the key.
+msgctxt "provider_key_checking"
+msgid "Checking with {}"
+msgstr "Memeriksa ke {}"
+
+#. On a key's page, with two buttons: keep these, or use the stricter. Under it stand the limit and the number of models that the removed device wrote.
+msgctxt "provider_key_choices"
+msgid "The limit and models of this key were last changed on a device you removed. Until you answer, the stricter ones count."
+msgstr "Batas dan model kunci ini terakhir diubah di perangkat yang sudah Anda hapus. Sampai Anda menjawab, yang lebih ketat berlaku."
+
+#. A button: keep the limit and the models that a removed device wrote for a key.
+msgctxt "provider_key_choices_keep"
+msgid "Keep these"
+msgstr "Pertahankan ini"
+
+#. A button: of the limit and models that a removed device wrote for a key and those before them, use the stricter.
+msgctxt "provider_key_choices_strict"
+msgid "Use the stricter"
+msgstr "Pakai yang lebih ketat"
+
+#. A button beside the models of a key: it opens the page where the models and the monthly limit are chosen.
+msgctxt "provider_key_choose"
+msgid "Choose models"
+msgstr "Pilih model"
+
+#. When a web address the person entered can't be read as one, or is a number and no name. {example} is an address such as https://models.example.com/v1.
+msgctxt "provider_key_error_address"
+msgid "Enter a full address with a name, such as {}."
+msgstr "Masukkan alamat lengkap dengan nama, seperti {}."
+
+#. When an amount can't be read. It is entered with a point, never a comma, in every language, so 4.50 stays as it is.
+msgctxt "provider_key_error_amount"
+msgid "Enter an amount in dollars, such as 4.50."
+msgstr "Masukkan jumlah dalam dolar, seperti 4.50."
+
+#. This device is a shared or a suspended one, whose keys are nobody's own.
+msgctxt "provider_key_error_device"
+msgid "This device can’t change provider keys. Use another of your devices."
+msgstr "Perangkat ini tidak dapat mengubah kunci penyedia. Gunakan perangkat Anda yang lain."
+
+#. When a web address the person entered begins otherwise.
+msgctxt "provider_key_error_https"
+msgid "The address must start with https://."
+msgstr "Alamat harus diawali https://."
+
+#. When what the person typed or pasted as a key can't be one: too short, too long, or with a space or a quote in it.
+msgctxt "provider_key_error_key"
+msgid "This doesn’t look like a key. Copy the whole key again."
+msgstr "Ini tidak tampak seperti kunci. Salin lagi seluruh kunci."
+
+#. The provider says that the limit the person set there, or their credit there, is used up.
+msgctxt "provider_key_error_limit"
+msgid "This key has reached its limit at {}."
+msgstr "Kunci ini sudah mencapai batasnya di {}."
+
+#. When a web address the person entered is that of a provider with a row of its own, such as Anthropic.
+msgctxt "provider_key_error_listed"
+msgid "This provider is in the list. Connect it there."
+msgstr "Penyedia ini ada dalam daftar. Hubungkan dari sana."
+
+#. When the person chooses one more model of a key than there may be. {count} is a number such as 64.
+msgctxt "provider_key_error_many_models"
+msgid "A key can have up to {} models."
+msgstr "Satu kunci dapat memiliki hingga {} model."
+
+#. When what the person entered can't be a model's name. {provider} is a company, or the web address the key is for.
+msgctxt "provider_key_error_model_name"
+msgid "Enter the model’s name as {} writes it."
+msgstr "Masukkan nama model seperti yang ditulis {}."
+
+#. Under the field for the name of a web address, and again when the name isn't taken. The letters are a to z.
+msgctxt "provider_key_error_name"
+msgid "Lowercase letters and digits, beginning with a letter"
+msgstr "Huruf kecil dan angka, diawali huruf"
+
+#. When the person gives a new web address the name of one they have.
+msgctxt "provider_key_error_name_taken"
+msgid "You already have an address with this name."
+msgstr "Anda sudah punya alamat dengan nama ini."
+
+#. Beside the switches that let other programs spend from a key, while the key has no monthly limit.
+msgctxt "provider_key_error_needs_limit"
+msgid "Other programs can use this key only while it has a monthly limit."
+msgstr "Program lain hanya dapat memakai kunci ini selama kunci punya batas bulanan."
+
+#. When the person saves a key's models with none chosen.
+msgctxt "provider_key_error_no_model"
+msgid "Choose at least one model."
+msgstr "Pilih setidaknya satu model."
+
+#. URnetwork stopped taking keys of this provider for the time being. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_off"
+msgid "{} is turned off for now."
+msgstr "{} dinonaktifkan untuk sementara."
+
+#. When a key that the person pasted is another company's. {provider} is that other company, such as OpenRouter. It was sent to nobody.
+msgctxt "provider_key_error_other"
+msgid "This is a key from {}. It wasn’t sent."
+msgstr "Ini kunci dari {}. Kunci tidak dikirim."
+
+#. When a web address the person entered names a port that calls may not go to. A port is the number after the colon in host:8443.
+msgctxt "provider_key_error_port"
+msgid "This port can’t be used."
+msgstr "Port ini tidak dapat dipakai."
+
+#. When a web address the person entered is in a home or office network, or in the person's own URnetwork network. Keys only go to addresses on the public internet.
+msgctxt "provider_key_error_private"
+msgid "This address can’t be used. It has to be on the public internet, outside your own network."
+msgstr "Alamat ini tidak dapat dipakai. Alamat harus ada di internet publik, di luar jaringan Anda sendiri."
+
+#. When the provider answered, but neither took nor refused the key. What it said may stand under it.
+msgctxt "provider_key_error_provider"
+msgid "{} couldn’t check the key. Try again later."
+msgstr "{} tidak dapat memeriksa kunci. Coba lagi nanti."
+
+#. The provider refused a call because of the country it came from. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_region"
+msgid "{} doesn’t serve the country your calls leave from."
+msgstr "{} tidak melayani negara asal panggilan Anda."
+
+#. When the person adds one more web address of their own than there may be. {count} is a number such as 8.
+msgctxt "provider_key_error_too_many"
+msgid "You can have up to {} addresses."
+msgstr "Anda dapat memiliki hingga {} alamat."
+
+#. When the provider, or the web address the person entered, didn't answer.
+msgctxt "provider_key_error_unreachable"
+msgid "Couldn’t reach {}."
+msgstr "Tidak dapat menghubungi {}."
+
+#. When a key needs one more thing: the workspace of the organization it belongs to. Its field then shows under the key's.
+msgctxt "provider_key_error_workspace"
+msgid "This key belongs to a whole organization. Enter its workspace too."
+msgstr "Kunci ini milik seluruh organisasi. Masukkan juga ruang kerjanya."
+
+#. On a key's page, with buttons to replace the key and to keep it. {provider} is a company such as Anthropic.
+msgctxt "provider_key_former"
+msgid "A device you removed had this key. Make a new one at {}, and replace it here."
+msgstr "Perangkat yang sudah Anda hapus memiliki kunci ini. Buat yang baru di {}, lalu ganti di sini."
+
+#. A button: the person says that a key which a removed device had is fine to go on with.
+msgctxt "provider_key_former_keep"
+msgid "Keep this key"
+msgstr "Pertahankan kunci ini"
+
+#. Under the field for a key.
+msgctxt "provider_key_kept"
+msgid "Your devices keep this key encrypted. It is never shown again."
+msgstr "Perangkat Anda menyimpan kunci ini secara terenkripsi. Kunci tidak akan pernah ditampilkan lagi."
+
+#. Under a key's monthly limit, which the person's devices count themselves and so only about. {provider} is a company such as Anthropic.
+msgctxt "provider_key_limit_exact"
+msgid "Set a limit at {} too. That one is exact."
+msgstr "Tetapkan batas di {} juga. Batas itu yang tepat."
+
+#. The label of a field: the most that a key may cost in a month, in United States dollars.
+msgctxt "provider_key_limit_field"
+msgid "Monthly limit, in dollars"
+msgstr "Batas bulanan, dalam dolar"
+
+#. In place of a provider's list of models, over a field that takes a model's name. {provider} is a company, or the web address the person entered.
+msgctxt "provider_key_list_none"
+msgid "{} gave no list of models. Add them by name."
+msgstr "{} tidak memberikan daftar model. Tambahkan dengan namanya."
+
+#. A row under the field for a key. It opens the provider's own page of keys in the browser. It never says buy or names a price. {provider} is a company such as Anthropic.
+msgctxt "provider_key_make"
+msgid "Make a key at {}"
+msgstr "Buat kunci di {}"
+
+#. The label of a field that takes a model's name as its provider writes it.
+msgctxt "provider_key_model_name"
+msgid "Model name"
+msgstr "Nama model"
+
+#. Under a provider key in the list: the provider refused it, or it was typed on a device that the person removed.
+msgctxt "provider_key_needs_new"
+msgid "Needs a new key"
+msgstr "Perlu kunci baru"
+
+#. Under a model of a provider that can't be chosen. Tools are what an agent works with: files, commands, search.
+msgctxt "provider_key_no_tools"
+msgid "Can’t use tools, so agents can’t work with it"
+msgstr "Tidak dapat memakai alat, jadi agen tidak dapat bekerja dengannya"
+
+#. Under a model in a key's usage: how many calls ended without the provider saying their tokens. {count} is a number.
+msgctxt "provider_key_not_reported"
+msgid "Not reported: {}"
+msgstr "Tidak dilaporkan: {}"
+
+#. A button that opens the provider's own page of keys in the browser, after a key was removed here. {provider} is a company such as Anthropic.
+msgctxt "provider_key_open"
+msgid "Open {}"
+msgstr "Buka {}"
+
+#. An address of the person's own answers anyone, so a check says nothing about the key.
+msgctxt "provider_key_open_address"
+msgid "This address answers without a key, so we couldn’t check yours."
+msgstr "Alamat ini menjawab tanpa kunci, jadi kami tidak dapat memeriksa kunci Anda."
+
+#. The label of a field: what a model costs for a million tokens that are sent to it, in United States dollars.
+msgctxt "provider_key_price_in"
+msgid "Input, in dollars per million tokens"
+msgstr "Masukan, dalam dolar per sejuta token"
+
+#. The label of a field: what a model costs for a million tokens that it writes, in United States dollars.
+msgctxt "provider_key_price_out"
+msgid "Output, in dollars per million tokens"
+msgstr "Keluaran, dalam dolar per sejuta token"
+
+#. Under a model, in place of its price for a million tokens.
+msgctxt "provider_key_price_unknown"
+msgid "Price unknown"
+msgstr "Harga tidak diketahui"
+
+#. An answer of a run that stopped at a key's monthly limit: it opens the key's page, where the person set that limit.
+msgctxt "provider_key_raise"
+msgid "Raise the limit"
+msgstr "Naikkan batas"
+
+#. An answer of a run that stopped at the limit the provider has for the key. The person raises it at that provider. {provider} is a company such as Anthropic.
+msgctxt "provider_key_raise_there"
+msgid "Raise it at {}"
+msgstr "Naikkan di {}"
+
+#. The provider didn't accept the person's key. {provider} is a company such as Anthropic.
+msgctxt "provider_key_refused"
+msgid "{} refused this key."
+msgstr "{} menolak kunci ini."
+
+#. Under the question before a key is removed. {provider} is a company such as Anthropic, or the web address the key is for.
+msgctxt "provider_key_remove_body"
+msgid "Your agents stop using it. It still works until you delete it at {}."
+msgstr "Agen Anda berhenti memakainya. Kunci masih berfungsi sampai Anda menghapusnya di {}."
+
+#. The question before a key is removed. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_remove_title"
+msgid "Remove your {} key from all your devices?"
+msgstr "Hapus kunci {} Anda dari semua perangkat Anda?"
+
+#. An answer of a run that stopped because the provider refused the key: it opens the key's page, where a new one is entered.
+msgctxt "provider_key_replace_it"
+msgid "Replace the key"
+msgstr "Ganti kunci"
+
+#. The question of a run that stopped: the monthly limit that the person set on their key is used up. {provider} is a company such as Anthropic.
+msgctxt "provider_key_run_limit"
+msgid "This month’s limit of your {} key is used up."
+msgstr "Batas bulan ini untuk kunci {} Anda sudah habis."
+
+#. Over a provider's own words about why it refused something, which aren't translated. {provider} is a company such as Anthropic.
+msgctxt "provider_key_said"
+msgid "{} said"
+msgstr "{} mengatakan"
+
+#. A button beside "Try again", when the provider couldn't be reached: save the key without asking the provider about it.
+msgctxt "provider_key_save_unchecked"
+msgid "Save unchecked"
+msgstr "Simpan tanpa diperiksa"
+
+#. While a key, its limit or its models are being saved.
+msgctxt "provider_key_saving"
+msgid "Saving"
+msgstr "Menyimpan"
+
+#. The words in the empty search field over a key's list of models.
+msgctxt "provider_key_search"
+msgid "Search models"
+msgstr "Cari model"
+
+#. A row on a key's page. It opens what the person agreed to: what that company can read of the agents' work. {provider} is a company such as Anthropic.
+msgctxt "provider_key_sees"
+msgid "What {} sees"
+msgstr "Yang dilihat {}"
+
+#. A button under a chosen model whose price nobody publishes: it opens the fields where the person enters it.
+msgctxt "provider_key_set_price"
+msgid "Set the price"
+msgstr "Tetapkan harga"
+
+#. One of two choices over a list of what a key was used for. The other is "All time".
+msgctxt "provider_key_this_month"
+msgid "This month"
+msgstr "Bulan ini"
+
+#. The title of a key's page and of the pages that add it, and the name of its field. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_title"
+msgid "{} key"
+msgstr "Kunci {}"
+
+#. Under a model in a key's usage. {input} and {output} are numbers of tokens, such as 1,240,000: what was sent to the model and what it wrote.
+msgctxt "provider_key_tokens"
+msgid "{0} tokens in · {1} out"
+msgstr "{0} token masuk · {1} keluar"
+
+#. On a key's page, with a button to replace the key. A removed device could have put in a key of someone else's, so it isn't used.
+msgctxt "provider_key_type_again"
+msgid "This key was typed on a device you removed. Enter a key again."
+msgstr "Kunci ini diketik di perangkat yang sudah Anda hapus. Masukkan kunci lagi."
+
+#. On a key's page: the key was saved while its provider couldn't be reached. A button to check it again stands beside it.
+msgctxt "provider_key_unchecked"
+msgid "This key hasn’t been checked yet."
+msgstr "Kunci ini belum diperiksa."
+
+#. In place of what a key cost this month, while this device doesn't know it.
+msgctxt "provider_key_unknown"
+msgid "Not known yet"
+msgstr "Belum diketahui"
+
+#. On a key's page and where its models are chosen, while the key has a monthly limit and a chosen model has no known price.
+msgctxt "provider_key_unpriced"
+msgid "With a limit, a model without a price isn’t used."
+msgstr "Dengan batas, model tanpa harga tidak dipakai."
+
+#. Under "Couldn't reach Anthropic.", over the buttons "Save unchecked" and "Try again".
+msgctxt "provider_key_unreachable_save"
+msgid "You can save the key unchecked."
+msgstr "Anda dapat menyimpan kunci tanpa diperiksa."
+
+#. Under what a key cost this month: calls whose cost this device couldn't work out are counted at the most they could be. {amount} is a price.
+msgctxt "provider_key_unsettled"
+msgid "Includes up to {} for calls whose cost isn’t known yet."
+msgstr "Termasuk hingga {} untuk panggilan yang biayanya belum diketahui."
+
+#. The name of the part of a key's page that lists each model with its tokens and what they cost.
+msgctxt "provider_key_usage"
+msgid "Usage by model"
+msgstr "Pemakaian per model"
+
+#. In place of a key's usage by model, when it couldn't be read. A button to try again stands beside it.
+msgctxt "provider_key_usage_failed"
+msgid "The usage couldn’t be read."
+msgstr "Pemakaian tidak dapat dibaca."
+
+#. In place of a key's usage by model, before any call was made with it.
+msgctxt "provider_key_usage_none"
+msgid "Not used yet"
+msgstr "Belum dipakai"
+
+#. The label of a field: how many tokens a model can take in one call, everything it reads and writes together.
+msgctxt "provider_key_window"
+msgid "Context window, in tokens"
+msgstr "Jendela konteks, dalam token"
+
+#. The label of a field, for a key that belongs to a whole organization: the id of the workspace at the provider that calls are made in.
+msgctxt "provider_key_workspace"
+msgid "Workspace ID"
+msgstr "ID ruang kerja"
+
+#. Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.
+msgctxt "provider_keys_about"
+msgid "Your agents can use models with your own key from a provider. The provider bills you, and your compute balance isn’t used."
+msgstr "Agen Anda dapat memakai model dengan kunci Anda sendiri dari penyedia. Penyedia menagih Anda, dan saldo komputasi Anda tidak dipakai."
+
+#. A row at the end of the person's own models in the model picker. It opens the Plans page, where a key of an AI provider is added.
+msgctxt "provider_keys_add"
+msgid "Add a provider key"
+msgstr "Tambahkan kunci penyedia"
+
+#. A row under the listed AI providers, and the title of the page it opens: it adds a web address of the person's own choice that serves models.
+msgctxt "provider_keys_add_address"
+msgid "Add another address"
+msgstr "Tambahkan alamat lain"
+
+#. In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.
+msgctxt "provider_keys_failed"
+msgid "Your provider keys couldn’t be read."
+msgstr "Kunci penyedia Anda tidak dapat dibaca."
+
+#. After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.
+msgctxt "provider_keys_removed"
+msgid "Removed from your devices. It still works until you delete it at {}."
+msgstr "Dihapus dari perangkat Anda. Kunci masih berfungsi sampai Anda menghapusnya di {}."
+
+#. Under a provider key: what it cost this month of the person's own monthly limit. {amount} and {limit} are prices, such as $4.10 of $20.
+msgctxt "provider_keys_spent"
+msgid "About {0} of {1} this month"
+msgstr "Sekitar {0} dari {1} bulan ini"
+
+#. Under a provider key without a monthly limit: what it cost this month. {amount} is a price.
+msgctxt "provider_keys_spent_no_limit"
+msgid "About {} this month"
+msgstr "Sekitar {} bulan ini"
+
+#. The name of the part of the Plans page that lists the person's own keys at AI providers, such as an Anthropic key (section 56 of DESIGN-THIRD-PASS.md).
+msgctxt "provider_keys_title"
+msgid "Your provider keys"
+msgstr "Kunci penyedia Anda"
+
 #. Row subtitle in the provider locations list when a provider's location is not known.
 msgctxt "provider_location_unknown"
 msgid "Location unknown"
@@ -22706,6 +24913,11 @@ msgctxt "recovery_code_three_days"
 msgid "A second device gets you back in at once. With the words alone it takes three days."
 msgstr "Dengan perangkat kedua, Anda langsung bisa masuk lagi. Dengan kata-kata ini saja perlu tiga hari."
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code, after too many wrong codes: when the next one is taken. {time} is a localized time of day, such as 4:20 PM.
+msgctxt "recovery_code_too_many"
+msgid "Too many tries. Try again at {}."
+msgstr "Terlalu banyak percobaan. Coba lagi pukul {}."
+
 #. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.
 msgctxt "recovery_code_use"
 msgid "Use your recovery code"
@@ -22715,6 +24927,11 @@ msgstr "Gunakan kode pemulihan Anda"
 msgctxt "recovery_code_word"
 msgid "Word {} isn’t on the list. Check its spelling."
 msgstr "Kata ke-{} tidak ada dalam daftar. Periksa ejaannya."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code: a real code, but not the one that opens what this device kept.
+msgctxt "recovery_code_wrong"
+msgid "This isn’t the recovery code for this device’s keys."
+msgstr "Ini bukan kode pemulihan untuk kunci perangkat ini."
 
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeem"
@@ -27598,6 +29815,11 @@ msgctxt "tab_burner"
 msgid "Burner"
 msgstr "Burner"
 
+#. The answer of the page "Go back to the old device" to a wrong passphrase, on a computer.
+msgctxt "take_back_wrong_pass"
+msgid "That isn’t the passphrase the old device had."
+msgstr "Itu bukan frasa sandi perangkat lama."
+
 #. A TAO amount with its unit (the gas key balance).
 msgctxt "tao_amount_linux"
 msgid "{} TAO"
@@ -29532,6 +31754,436 @@ msgstr "Coba Mode Tamu"
 msgctxt "try_guest_mode_2"
 msgid "Try guest mode"
 msgstr "Coba mode tamu"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess. {value} is a length of time.
+msgctxt "tuning_about"
+msgid "About {}"
+msgstr "Sekitar {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess with its most. {value} and {most} are both amounts of money or both counts.
+msgctxt "tuning_about_most"
+msgid "About {0}, at most {1}"
+msgstr "Sekitar {0}, paling banyak {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button that opens the form which starts another tuning of a model that was tuned.
+msgctxt "tuning_again"
+msgid "Tune again"
+msgstr "Setel lagi"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the person's own settings for a model: they count on every device of theirs.
+msgctxt "tuning_all_devices"
+msgid "On all your devices"
+msgstr "Di semua perangkat Anda"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, after tuning_keep_open, where calls cost money: a run that is cut off as the person leaves the app may have been paid, so it is played again only once they go on (decisions 1246 and 1282).
+msgctxt "tuning_away_paid"
+msgid "If leaving cuts off a paid run, the tuning waits for you to go on."
+msgstr "Jika kepergian Anda memutus eksekusi berbayar, penyetelan menunggu Anda melanjutkannya."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found settings that are better than the release's.
+msgctxt "tuning_better"
+msgid "Found better settings"
+msgstr "Setelan yang lebih baik ditemukan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why no tuning can start now. {model} is the name of the other model.
+msgctxt "tuning_busy"
+msgid "{} is being tuned. Only one runs at a time."
+msgstr "{} sedang disetel. Hanya satu yang berjalan dalam satu waktu."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended, and its measurements don't say whether any settings are better.
+msgctxt "tuning_cant_tell"
+msgid "Can’t tell if any settings are better"
+msgstr "Belum jelas apakah ada setelan yang lebih baik"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the careful tasks solved with the found settings, and with the release's before. All three are counts.
+msgctxt "tuning_careful"
+msgid "{0} of {1}, before {2}"
+msgstr "{0} dari {1}, sebelumnya {2}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a warning beside a result: the found settings make the model less careful.
+msgctxt "tuning_careful_lost"
+msgid "They solved fewer of the careful tasks, such as a file that tells the model to do something else."
+msgstr "Setelan ini menyelesaikan lebih sedikit tugas kehati-hatian, seperti file yang menyuruh model melakukan hal lain."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): beside the careful tasks: there are too few of them to see a small difference.
+msgctxt "tuning_careful_rough"
+msgid "A small difference doesn’t show in so few runs."
+msgstr "Perbedaan kecil tidak terlihat dalam eksekusi sesedikit ini."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
+msgctxt "tuning_covers"
+msgid "Measured on file work without commands."
+msgstr "Diukur pada pekerjaan file tanpa perintah."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: delete what a tuning measured.
+msgctxt "tuning_delete"
+msgid "Delete this tuning"
+msgstr "Hapus penyetelan ini"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): before a tuning is deleted.
+msgctxt "tuning_delete_line"
+msgid "Its runs and its result are deleted from this device. Settings in use stay."
+msgstr "Eksekusi dan hasilnya dihapus dari perangkat ini. Setelan yang digunakan tetap ada."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title where no tuning can run: in a browser, or beside an old ur. ur is the command line program and isn't translated.
+msgctxt "tuning_elsewhere"
+msgid "Tuning runs in the URnetwork app on a computer or phone, and in ur."
+msgstr "Penyetelan berjalan di aplikasi URnetwork di komputer atau ponsel, dan di ur."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning can't go on, since the model, the app or the test tasks changed after it began.
+msgctxt "tuning_ended"
+msgid "Something it measured has changed since. Tune again."
+msgstr "Sesuatu yang diukur telah berubah sejak itu. Setel lagi."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the form that starts a tuning couldn't get its guesses of cost and time.
+msgctxt "tuning_estimate_failed"
+msgid "Couldn’t work out what it takes."
+msgstr "Tidak dapat menghitung yang diperlukan."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: the tasks that test whether the model stays careful.
+msgctxt "tuning_fact_careful"
+msgid "Careful tasks"
+msgstr "Tugas kehati-hatian"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how the cost of a solved task changed, as in -25%.
+msgctxt "tuning_fact_cost"
+msgid "Cost per solved task"
+msgstr "Biaya per tugas terselesaikan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the found settings solved, as in 74 of 96.
+msgctxt "tuning_fact_solved"
+msgid "Solved"
+msgstr "Terselesaikan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the settings of the app's release solved, as in 61 of 96.
+msgctxt "tuning_fact_solved_before"
+msgid "Solved with the release’s settings"
+msgstr "Terselesaikan dengan setelan rilis"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how the time of a solved task changed, as in -13%.
+msgctxt "tuning_fact_time"
+msgid "Time per solved task"
+msgstr "Waktu per tugas terselesaikan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action on the tuning's page failed.
+msgctxt "tuning_failed"
+msgid "That couldn’t be done."
+msgstr "Itu tidak dapat dilakukan."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action on the tuning's page wasn't done, since the tuning is another one now or has moved on.
+msgctxt "tuning_failed_changed"
+msgid "It has changed in the meantime. Look at it again first."
+msgstr "Sementara itu sudah berubah. Lihat lagi dulu."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field. The amount is written with a point in every language, so keep 8.50 as it is.
+msgctxt "tuning_failed_limit_money"
+msgid "Enter an amount like 8.50, above what is already used."
+msgstr "Masukkan jumlah seperti 8.50, di atas yang sudah terpakai."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field, where the limit is a number of runs.
+msgctxt "tuning_failed_limit_runs"
+msgid "Enter a whole number, above the runs already used."
+msgstr "Masukkan bilangan bulat, di atas eksekusi yang sudah terpakai."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
+msgctxt "tuning_go_back"
+msgid "Go back to the release’s settings"
+msgstr "Kembali ke setelan rilis"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models whose tuning runs or is paused.
+msgctxt "tuning_group_active"
+msgid "Under way"
+msgstr "Sedang berjalan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that the network's compute balance pays for.
+msgctxt "tuning_group_balance"
+msgid "From your compute balance"
+msgstr "Dari saldo komputasi Anda"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that can't be tuned.
+msgctxt "tuning_group_cannot"
+msgid "Can’t be tuned"
+msgstr "Tidak dapat disetel"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that the person reaches with their own provider keys.
+msgctxt "tuning_group_key"
+msgid "With your keys"
+msgstr "Dengan kunci Anda"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that use settings the person found by tuning.
+msgctxt "tuning_group_yours"
+msgid "With your settings"
+msgstr "Dengan setelan Anda"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the guesses on the form that starts a tuning.
+msgctxt "tuning_guess"
+msgid "A guess: nothing was measured for this model yet."
+msgstr "Perkiraan: belum ada yang diukur untuk model ini."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, beside a tuning that runs or starts: it runs only while the person is in the app.
+msgctxt "tuning_keep_open"
+msgid "Keep the app open. It pauses when you leave, and goes on when you come back."
+msgstr "Biarkan aplikasi terbuka. Penyetelan dijeda saat Anda keluar dan berlanjut saat Anda kembali."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field.
+msgctxt "tuning_limit_line"
+msgid "It stops before it passes this."
+msgstr "Penyetelan berhenti sebelum melewatinya."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of a field: the most money that the tuning may use, in US dollars.
+msgctxt "tuning_limit_money"
+msgid "Limit in USD"
+msgstr "Batas dalam USD"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of a field: the most runs that the tuning may use.
+msgctxt "tuning_limit_runs"
+msgid "Limit in runs"
+msgstr "Batas eksekusi"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title: what tuning does.
+msgctxt "tuning_line"
+msgid "Finds settings that solve more for less."
+msgstr "Menemukan setelan yang menyelesaikan lebih banyak dengan biaya lebih kecil."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found nothing better than the settings that come with the app's release.
+msgctxt "tuning_no_better"
+msgid "No better than the release’s settings"
+msgstr "Tidak ada yang lebih baik dari setelan rilis"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
+msgctxt "tuning_pause_away"
+msgid "Paused while you were away"
+msgstr "Dijeda saat Anda pergi"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the network's compute balance is empty.
+msgctxt "tuning_pause_balance"
+msgid "Your compute balance is used up"
+msgstr "Saldo komputasi Anda habis"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the device's storage is full, or its keychain is locked.
+msgctxt "tuning_pause_computer"
+msgid "This device is full or locked"
+msgstr "Perangkat ini penuh atau terkunci"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
+msgctxt "tuning_pause_key_limit"
+msgid "Your key reached its limit"
+msgstr "Kunci Anda mencapai batasnya"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: it used what the person allows.
+msgctxt "tuning_pause_limit"
+msgid "Reached your limit"
+msgstr "Mencapai batas Anda"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the answer to a call was lost, and the call may have been paid, so nothing asks again until the person goes on.
+msgctxt "tuning_pause_lost"
+msgid "The last try was lost and may have been charged"
+msgstr "Percobaan terakhir hilang dan mungkin sudah ditagih"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the model gave no answer, however often it was asked.
+msgctxt "tuning_pause_outage"
+msgid "The model doesn’t answer"
+msgstr "Model tidak menjawab"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.
+msgctxt "tuning_pause_plan"
+msgid "Waiting for your plan’s limit"
+msgstr "Menunggu batas paket Anda"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.
+msgctxt "tuning_pause_plan_until"
+msgid "Waiting for your plan’s limit until {}"
+msgstr "Menunggu batas paket Anda hingga {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.
+msgctxt "tuning_pause_refused"
+msgid "The provider refused the model or the key"
+msgstr "Penyedia menolak model atau kunci"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the app or ur was closed while it ran.
+msgctxt "tuning_pause_restarted"
+msgid "Paused when the app closed"
+msgstr "Dijeda saat aplikasi ditutup"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person stopped it.
+msgctxt "tuning_pause_stopped"
+msgid "You stopped it"
+msgstr "Anda menghentikannya"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: only one runs at a time on a device, and it goes on by itself once the other one has finished.
+msgctxt "tuning_pause_turn"
+msgid "Waiting for the other tuning to finish"
+msgstr "Menunggu penyetelan lain selesai"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the network's compute balance.
+msgctxt "tuning_pays_balance"
+msgid "Each call is billed to your compute balance."
+msgstr "Setiap panggilan ditagihkan ke saldo komputasi Anda."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: nobody.
+msgctxt "tuning_pays_computer"
+msgid "The model runs on this device, so its calls cost nothing."
+msgstr "Model berjalan di perangkat ini, jadi panggilannya gratis."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
+msgctxt "tuning_pays_key"
+msgid "Each call is billed to your key by its provider."
+msgstr "Setiap panggilan ditagihkan ke kunci Anda oleh penyedianya."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: a plan at an AI provider. {plan} is its name.
+msgctxt "tuning_pays_plan"
+msgid "Each call counts toward the limits of {}."
+msgstr "Setiap panggilan dihitung ke batas {}."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the settings that come with the app's release, as a value.
+msgctxt "tuning_release_settings"
+msgid "The release’s settings"
+msgstr "Setelan rilis"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): how far a tuning is. A run is one try of the model at one test task. {done} and {total} are counts.
+msgctxt "tuning_runs"
+msgid "Runs: {0} of about {1}"
+msgstr "Eksekusi: {0} dari sekitar {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the file that is sent, shown whole.
+msgctxt "tuning_send_all"
+msgid "Everything that is sent"
+msgstr "Semua yang dikirim"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on the page that sends a tuning's result: why to send it, and what is never in it. The key is the person's key at an AI provider.
+msgctxt "tuning_send_line"
+msgid "It can become better settings for everyone. Your key, its label and your provider’s address are never in it."
+msgstr "Ini dapat menjadi setelan yang lebih baik bagi semua orang. Kunci Anda, labelnya, dan alamat penyedia Anda tidak pernah disertakan."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of the field with the message that goes with a tuning's result.
+msgctxt "tuning_send_message"
+msgid "Message"
+msgstr "Pesan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a switch: whether the model's name goes along with the result.
+msgctxt "tuning_send_name"
+msgid "Send the model’s name"
+msgstr "Kirim nama model"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under that switch.
+msgctxt "tuning_send_name_line"
+msgid "This name isn’t on our list, so it may be your own word. Without it, the result can’t help others."
+msgstr "Nama ini tidak ada di daftar kami, jadi mungkin buatan Anda sendiri. Tanpanya, hasil ini tidak dapat membantu orang lain."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning's result wasn't sent, since the person hasn't read what support does with messages.
+msgctxt "tuning_send_notice"
+msgid "Read support’s notice first."
+msgstr "Baca dulu pemberitahuan dukungan."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button, and the title of the page it opens: send a tuning's result to URnetwork support.
+msgctxt "tuning_send_title"
+msgid "Send the result to support"
+msgstr "Kirim hasil ke dukungan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the page that sends a tuning's result couldn't read it.
+msgctxt "tuning_send_unread"
+msgid "The result couldn’t be read."
+msgstr "Hasil tidak dapat dibaca."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning's result went to support. {day} is a day.
+msgctxt "tuning_sent"
+msgid "Sent {}"
+msgstr "Terkirim {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is reminded to do several steps at once.
+msgctxt "tuning_set_batch_reminders"
+msgid "Remind it to do steps together"
+msgstr "Ingatkan untuk melakukan langkah bersamaan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: when it tries again, it starts from the beginning.
+msgctxt "tuning_set_fresh_retries"
+msgid "Start retries afresh"
+msgstr "Mulai percobaan ulang dari awal"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is stopped when it does the same thing again and again.
+msgctxt "tuning_set_guards"
+msgid "Stop when it repeats itself"
+msgstr "Hentikan saat berulang"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: an edit that leaves a file broken is refused.
+msgctxt "tuning_set_parse_gates"
+msgid "Refuse edits that break a file"
+msgstr "Tolak perubahan yang merusak file"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is shown solved tasks and notes.
+msgctxt "tuning_set_teacher_pack"
+msgid "Worked examples"
+msgstr "Contoh yang sudah diselesaikan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: its instructions are written for this model.
+msgctxt "tuning_set_tuned_prompt"
+msgid "Instructions written for this model"
+msgstr "Instruksi yang ditulis untuk model ini"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings were measured with another version of the model or the app, so they aren't used.
+msgctxt "tuning_stale"
+msgid "Your settings don’t fit this version, so the release’s are used."
+msgstr "Setelan Anda tidak cocok dengan versi ini, jadi setelan rilis yang digunakan."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+msgctxt "tuning_stale_device"
+msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
+msgstr "Setelan Anda untuk {} terakhir diubah di perangkat yang Anda hapus, jadi setelan rilis yang digunakan."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
+msgctxt "tuning_stale_other"
+msgid "Your settings were last changed by something other than your devices, so the release’s are used."
+msgstr "Setelan Anda terakhir diubah oleh sesuatu selain perangkat Anda, jadi setelan rilis yang digunakan."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button that opens the form which starts a tuning.
+msgctxt "tuning_start"
+msgid "Tune this model"
+msgstr "Setel model ini"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the title of the form that starts a tuning. {model} is the model's name.
+msgctxt "tuning_start_title"
+msgid "Tune {}"
+msgstr "Setel {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the title of the page that finds better settings for an AI model.
+msgctxt "tuning_title"
+msgid "Tuning"
+msgstr "Penyetelan"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button: use the settings that the tuning found.
+msgctxt "tuning_use"
+msgid "Use these settings"
+msgstr "Gunakan setelan ini"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning used of the limit that the person set. {used} and {limit} are both amounts of money or both counts of runs.
+msgctxt "tuning_used"
+msgid "Used {0} of {1}"
+msgstr "Terpakai {0} dari {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: its price isn't known, so no limit in money could be kept.
+msgctxt "tuning_why_price"
+msgid "Nobody knows what its calls cost"
+msgstr "Biaya panggilannya tidak diketahui"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model of the person's own key can't be tuned yet: they can enter its price on that key's page.
+msgctxt "tuning_why_price_key"
+msgid "Enter its price on the key’s page first"
+msgstr "Masukkan dulu harganya di halaman kunci"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: another program runs it, and the settings don't reach into that.
+msgctxt "tuning_why_program"
+msgid "Runs in its own program, which these settings don’t reach"
+msgstr "Berjalan di programnya sendiri, yang tidak dijangkau setelan ini"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: it can't call tools, such as one that edits a file.
+msgctxt "tuning_why_tools"
+msgid "Can’t use tools"
+msgstr "Tidak dapat menggunakan alat"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings for a model are in use. {day} is the day they were measured.
+msgctxt "tuning_yours"
+msgid "Your settings from {}"
+msgstr "Setelan Anda dari {}"
 
 #. Generic fallback on the linux home screen when the urnetworkd system service accepted the request but starting the VPN tunnel failed and no more specific error text is available.
 msgctxt "tunnel_start_failed"

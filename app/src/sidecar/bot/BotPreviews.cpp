@@ -374,6 +374,31 @@ urnet::SidecarRunRequest ChargedRequest() {
   return request;
 }
 
+// A run that stopped at one of the person's own provider keys.
+urnet::SidecarRunRequest KeyRequest() {
+  urnet::SidecarRunRequest request = LimitRequest();
+  request.key = "key";
+  request.purpose = urnet::SidecarRunPurposeProviderKey;
+  request.plan.clear();
+  request.reset_millis = 0;
+  request.can_always_wait = false;
+  request.provider_key = "anthropic";
+  request.provider_key_name = "Anthropic";
+  request.provider_key_stop = urnet::SidecarRunKeyStopProviderLimit;
+  request.provider_text = "Your credit balance is too low to access this model.";
+  urnet::SidecarRunRequestOption retry;
+  retry.option = "retry";
+  retry.choice = urnet::SidecarRunChoiceRetry;
+  urnet::SidecarRunRequestOption local;
+  local.option = "local";
+  local.choice = urnet::SidecarRunChoiceLocalModel;
+  urnet::SidecarRunRequestOption paid;
+  paid.option = "paid";
+  paid.choice = urnet::SidecarRunChoicePaidModel;
+  request.options = urnet::SidecarRunRequestOptionList{retry, local, paid};
+  return request;
+}
+
 urnet::SidecarRunRequest NoticeRequest() {
   urnet::SidecarRunRequest request;
   request.key = "notice";
@@ -863,6 +888,11 @@ void AddBotPreviews(Areas& areas) {
   run("bot-limit", [] {
     Sample sample = Running(ShortThread());
     sample.requests = RequestsOf({LimitRequest()});
+    return sample;
+  });
+  run("bot-key-stop", [] {
+    Sample sample = Running(ShortThread());
+    sample.requests = RequestsOf({KeyRequest()});
     return sample;
   });
   run("bot-question", [] {

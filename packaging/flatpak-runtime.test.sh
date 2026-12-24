@@ -7,6 +7,10 @@
 # a RUNTIME_VERSION of its own (build/all/linux/build-flatpak.sh), which must
 # not decide what is installed: the manifest can be ahead of it.
 #
+# It also gives the build ur-engine and go-apps (lib/common.sh
+# stage_app_helpers), which the manifest's cleanup must leave whole, and leaves
+# nothing of its own in the tree.
+#
 # No network and nothing installed: flatpak and flatpak-builder are fakes on
 # PATH, and the script runs from a copy of packaging/ in a scratch directory.
 # The fake flatpak-builder refuses as the real one does, when the SDK its
@@ -41,6 +45,11 @@ cat >"$bin/flatpak-builder" <<'EOF'
 for manifest in "$@"; do :; done
 version="$(sed -n 's/^runtime-version: *//p' "$manifest" | tr -d "'\" ")"
 printf 'flatpak-builder %s\n' "$version" >>"$FAKE_LOG"
+cp "$manifest" "$FAKE_LOG.manifest"
+rm -rf "$FAKE_LOG.helpers"
+if [ -d "$(dirname "$manifest")/.app-helpers" ]; then
+    cp -pR "$(dirname "$manifest")/.app-helpers" "$FAKE_LOG.helpers"
+fi
 if ! grep -q "^flatpak install .* org.gnome.Sdk//$version\$" "$FAKE_LOG"; then
     echo "error: Failed to init: Unable to find sdk org.gnome.Sdk version $version" >&2
     exit 1
@@ -57,6 +66,7 @@ version="$(sed -n "s/^runtime-version: '\([0-9][0-9.]*\)'\$/\1/p" "$committed")"
 repo="$run_dir/repo"
 mkdir -p "$repo/packaging/flatpak"
 cp "$here/make-flatpak.sh" "$repo/packaging/make-flatpak.sh"
+cp -R "$here/lib" "$repo/packaging/lib"
 manifest="$repo/packaging/flatpak/com.bringyour.network.yml"
 
 # make_flatpak [env...]: the script over $manifest, with only that environment
@@ -104,6 +114,62 @@ if make_flatpak RUNTIME_VERSION="$version"; then
     fail "a manifest without a runtime-version was built"
 fi
 [ ! -s "$log" ] || fail "a manifest without a runtime-version reached flatpak: $(cat "$log")"
+
+# 5. Without helpers the build is the committed manifest's, and the release
+#    refuses that. With them the manifest gets their module, last.
+cp "$committed" "$manifest"
+expect_build no-helpers "$version" VERSION=
+grep -q 'no ur-engine' "$run_dir/out" || fail "a Flatpak without its helpers did not say so"
+cmp -s "$log.manifest" "$committed" || fail "a build without helpers changed the manifest"
+! make_flatpak UR_REQUIRE_HELPERS=true || fail "a Flatpak without helpers passed where they are required"
+
+helpers="$run_dir/helpers"
+mkdir -p "$helpers/go-apps/lib/net"
+case "$(uname -m)" in
+    x86_64) arch=amd64; printf '\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0\076\0engine' >"$helpers/ur-engine" ;;
+    *)      arch=arm64; printf '\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0\267\0engine' >"$helpers/ur-engine" ;;
+esac
+for name in manifest.json go-tool.wasm LICENSE lib/fmt.a lib/net/http.a; do
+    echo "$name" >"$helpers/go-apps/$name"
+done
+expect_build helpers "$version" VERSION=1.2.3-4 ARCH="$arch" UR_HELPER_DIR="$helpers" UR_REQUIRE_HELPERS=true
+grep -qxF '      - -Dapp_version=1.2.3-4' "$log.manifest" || fail "the version is not stamped beside the helpers"
+[ "$(grep -c '^  - name: ' "$log.manifest")" = "$(($(grep -c '^  - name: ' "$committed") + 1))" ] ||
+    fail "the helpers did not get one module"
+[ "$(grep '^  - name: ' "$log.manifest" | tail -n 1)" = '  - name: urnetwork-helpers' ] || fail "the helpers' module is not the last"
+grep -qxF '        path: .app-helpers' "$log.manifest" || fail "the module does not name the helpers' folder"
+diff -r "$helpers" "$log.helpers" >/dev/null || fail "the build got other helpers than the ones given"
+[ -x "$log.helpers/ur-engine" ] || fail "ur-engine is not runnable"
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' 2>/dev/null; then
+    # what flatpak-builder's cleanup would take from the helpers, by its rule: a pattern with a slash in front is a
+    # path below /app, whose * stops at a slash, and any other is a file's name anywhere
+    cat >"$run_dir/cleanup.py" <<'EOF'
+import fnmatch, os, sys, yaml
+manifest = yaml.safe_load(open(sys.argv[1]))
+patterns = list(manifest.get("cleanup", []))
+module = manifest["modules"][-1]
+assert module["build-options"] == {"strip": False, "no-debuginfo": True}, module
+patterns += module.get("cleanup", [])
+for folder, _, names in os.walk(sys.argv[2]):
+    for name in names:
+        path = "/lib/urnetwork/" + os.path.relpath(os.path.join(folder, name), sys.argv[2])
+        parts = path.split("/")
+        for pattern in patterns:
+            wanted = pattern.split("/")
+            if pattern.startswith("/"):
+                hit = len(wanted) <= len(parts) and all(fnmatch.fnmatchcase(p, w) for p, w in zip(parts, wanted))
+            else:
+                hit = fnmatch.fnmatchcase(name, pattern)
+            if hit:
+                print(path, pattern)
+EOF
+    taken="$(python3 "$run_dir/cleanup.py" "$log.manifest" "$log.helpers" 2>&1)" || fail "the stamped manifest does not read"
+    [ -z "$taken" ] || fail "the manifest's cleanup takes from the helpers: $taken"
+else
+    echo "flatpak-runtime: no PyYAML here, so the cleanup was not checked" >&2
+fi
+[ -z "$(find "$repo/packaging/flatpak" -mindepth 1 ! -name com.bringyour.network.yml)" ] ||
+    fail "the build left something beside the manifest: $(ls -A "$repo/packaging/flatpak")"
 
 if [ "$failures" -ne 0 ]; then
     echo "flatpak-runtime: $failures failure(s)" >&2

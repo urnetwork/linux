@@ -385,9 +385,15 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Label passwordUserAuth_;           // the discovered auth the password belongs to
   Gtk::Label passwordError_;
   Gtk::Label loginError_;
-  // "This session was signed out from another device.", owed to the sign-in
-  // page by the sign-out OnAuthLogout made, until ApplyAuthState shows it
+  // Why the sign-in page shows, or what stayed here of a network deleted here,
+  // owed to it by the sign-out that brings it, until ApplyAuthState shows it
   auth_logout::SignInNotice signInNotice_;
+  // The account is being deleted here, from the request until what this computer
+  // keeps of it is erased. The deletion ends the session too, so a sign-out the
+  // server asks for waits in heldSignOut_ and runs only where the deletion failed.
+  bool deletingHere_ = false;
+  std::optional<auth_logout::Report> heldSignOut_;
+  AccountFlow eraseFlow_;
   // The sign-in in which this app confirmed signing its own session out from
   // Sessions (SdkHost::SignInNow as it was sent); signIn 0 until then. A later
   // sign-in is another, so it never carries over (OnAccountSignInRequired).

@@ -160,6 +160,8 @@ map_path() {
         /usr/bin)               printf '/usr/local/bin' ;;
         /usr/lib/urnetwork)     printf '/usr/local/lib/urnetwork' ;;
         /usr/share)             printf '/usr/local/share' ;;
+        # the system bus reads a policy in /etc and /usr/share, and none in /usr/local/share
+        /usr/share/dbus-1/system.d/*) printf '/etc/dbus-1/system.d/%s' "${1#/usr/share/dbus-1/system.d/}" ;;
         /usr/bin/*)             printf '/usr/local/bin/%s'   "${1#/usr/bin/}" ;;
         /usr/lib/urnetwork/*)   printf '/usr/local/lib/urnetwork/%s' "${1#/usr/lib/urnetwork/}" ;;
         /usr/share/*)           printf '/usr/local/share/%s' "${1#/usr/share/}" ;;
@@ -1587,8 +1589,8 @@ INSTALL_LIST="$(cd "${PAYLOAD_DIR}" && find . -type f | sed 's|^\.||' | LC_ALL=C
 file_mode() {
     case "$1" in
         /usr/bin/urnetwork|/usr/bin/urnetwork-exclude|/usr/lib/urnetwork/urnetworkd) printf '0755' ;;
-        # the app's own ur and its engine (packaging/lib/common.sh stage_ur)
-        /usr/lib/urnetwork/ur|/usr/lib/urnetwork/ur-engine) printf '0755' ;;
+        # the unlock prompt's helper (packaging/lib/common.sh stage_ur_unlock)
+        /usr/lib/urnetwork/ur-unlock) printf '0755' ;;
         *) printf '0644' ;;
     esac
 }
@@ -1635,7 +1637,7 @@ if [ "${DRY_RUN}" = 1 ]; then
         note "rewrite ExecStart in the unit to $(map_path '/usr/lib/urnetwork/urnetworkd')"
     note "install ${PREFIX}${LIB_DIR}/uninstall.sh, ${PREFIX}${MANIFEST_REL}, ${PREFIX}${VERSION_REL}"
     if [ -z "${PREFIX}" ]; then
-        note "systemctl daemon-reload; reload udev rules and NetworkManager config"
+        note "systemctl daemon-reload; reload the system bus, udev rules and NetworkManager config"
         if [ "${MODE}" = 'install' ]; then
             note "systemctl enable ${UNIT} && start it (the daemon STARTS IDLE -- no tunnel until a client authenticates)"
         else
@@ -1829,10 +1831,11 @@ install_one() {
     # immutable host the daemon is not there, and systemd would fail the unit
     # with status=203/EXEC — a failure that looks like a broken build rather
     # than a misplaced file. Rewrite every /usr/lib/urnetwork path in the unit
-    # to where the binary actually landed.
+    # to where the binary actually landed. The unlock helper's name on the
+    # system bus says where it lies, too.
     if [ "${LAYOUT}" = 'immutable' ]; then
         case "${rel}" in
-            */systemd/system/*.service)
+            */systemd/system/*.service|*/dbus-1/system-services/*.service)
                 sed -i "s|/usr/lib/urnetwork/|$(map_path '/usr/lib/urnetwork')/|g" "${dst}"
                 ;;
         esac
@@ -1888,7 +1891,7 @@ if [ -n "${OLD_MANIFEST}" ]; then
     }
     while IFS= read -r rel; do
         [ -n "${rel}" ] || continue
-        case "${rel}" in /etc/systemd/system/*) ;; /etc/*|/var/lib/*) continue ;; esac
+        case "${rel}" in /etc/systemd/system/*|/etc/dbus-1/system.d/network.ur.*) ;; /etc/*|/var/lib/*) continue ;; esac
         if ! printf '%s\n' "${MAPPED_LIST}" | grep -Fxq "${rel}" \
             && [ "${rel}" != "${LIB_DIR}/uninstall.sh" ] \
             && [ -f "${PREFIX}${rel}" ] \
@@ -2012,6 +2015,9 @@ if [ -z "${PREFIX}" ]; then
 
     if [ -d /run/systemd/system ]; then
         run systemctl daemon-reload
+        # The unlock helper's (ur-unlock) policy and name for the system bus: dbus-broker reads them only when told. The bus starts
+        # the helper, never this script.
+        systemctl reload dbus.service >/dev/null 2>&1 || true
     fi
     if command -v udevadm >/dev/null 2>&1; then
         udevadm control --reload >/dev/null 2>&1 || true

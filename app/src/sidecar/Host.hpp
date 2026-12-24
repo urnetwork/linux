@@ -1,10 +1,11 @@
 // The app's one sidecar, for the shell and every screen: which sign-in it belongs
 // to, whether the shell is open, the attached Sidecar, and the thread its
-// controllers run on. A desktop attaches to `ur daemon` (DESIGN.md §18.4,
-// sidecar plan/DESKTOP-DAEMON.md) through the sdk's SidecarDaemon, which finds,
-// starts and follows it: the app holds no key, no token and no state of its own,
-// so it needs no key store, and nothing to do at a wake or a clock change, which
-// the daemon follows itself.
+// controllers run on. The daemon runs in this app's own process (DESIGN.md §18.4,
+// sidecar plan/INAPP.md): the sdk's SidecarDaemon starts it where none runs, and
+// attaches to it over its socket as it does to the person's own `ur daemon`, which
+// it uses where that runs already. So this file holds no key and no state, and has
+// nothing to do at a wake or a clock change, which the daemon follows itself. It is
+// the process's and not a sign-in's: it ends with the app (SdkHost::EndSidecar).
 //
 // One Host for the app's life, on SdkHost's session, and one SidecarDaemon for
 // each sign-in. A sign-in, a sign-out or another server closes what belonged to
@@ -38,6 +39,7 @@
 namespace urnet {
 class Api;
 class Sidecar;
+class SidecarDaemon;
 }  // namespace urnet
 
 namespace urnw {
@@ -70,6 +72,11 @@ class Host {
   // Each answers in the state.
   void Restart();
   void Pair();
+  // Erases what this computer keeps of a network whose deletion the person confirmed here,
+  // before they are signed out. `then` hears once, on the main loop, the refusal's code: ""
+  // where nothing is left, and see EraseRules.hpp.
+  void EraseDeletedNetwork(const std::string& networkId,
+                           std::function<void(const std::string& code)> then);
   // The app's own tunnel may have another device, which forwards for the sidecar.
   void DeviceChanged();
   // Whether the window shows. The shell's icons are followed only while it does.
@@ -86,6 +93,10 @@ class Host {
   // The Api in use, or none: for a controller that opens before there is a sidecar,
   // on loops().worker.
   std::function<urnet::Api()> api() const;
+  // `ur daemon` itself, for a controller that opens while no sidecar is attached, as with
+  // lost keys: `use` gets it, and is not called where there is none. On loops().worker.
+  using UseDaemon = std::function<void(const urnet::SidecarDaemon&)>;
+  std::function<void(const UseDaemon& use)> daemon() const;
   // Who is signed in, for a controller that has to be told (its SetMember): the network,
   // and the member of it, or its own user. On loops().worker, as api().
   struct Member {

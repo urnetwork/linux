@@ -211,6 +211,14 @@ class ControllerScreen : public Screen {
         std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
         std::move(beforeStart));
   }
+  // The same on `ur daemon` itself (Screen::HoldByDaemon).
+  void OpenByDaemon(std::function<Controller(const urnet::SidecarDaemon&)> open,
+                    std::function<void(const Controller&)> beforeStart = {}) {
+    ShowsWithoutSidecar();
+    holder_ = &HoldByDaemon<Controller, Snapshot>(
+        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
+        std::move(beforeStart));
+  }
   void Act(std::function<void(const Controller&)> action) {
     if (holder_) holder_->Act(std::move(action));
   }

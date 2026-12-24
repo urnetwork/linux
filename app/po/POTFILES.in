@@ -171,11 +171,21 @@ src/sidecar/bot/compute/PickerScreen.cpp
 src/sidecar/bot/compute/PlanParts.cpp
 src/sidecar/bot/compute/PlanSheet.cpp
 src/sidecar/bot/compute/PlanWords.cpp
+src/sidecar/bot/compute/ProviderKeyScreen.cpp
+src/sidecar/bot/compute/ProviderKeySheet.cpp
+src/sidecar/bot/compute/ProviderKeyWords.cpp
+src/sidecar/bot/compute/ProviderKeysPart.cpp
 src/sidecar/bot/compute/ProviderParts.cpp
 src/sidecar/bot/compute/ProvidersScreen.cpp
 src/sidecar/bot/compute/WaysView.cpp
 src/sidecar/bot/files/FileCard.cpp
 src/sidecar/bot/files/FileScreen.cpp
+# the Bot's git and other sign-ins
+src/sidecar/bot/git/GitScreen.cpp
+src/sidecar/bot/git/GitSheet.cpp
+src/sidecar/bot/git/GitWords.cpp
+src/sidecar/bot/git/KeyForm.cpp
+src/sidecar/bot/git/PersonWait.hpp
 # the Bot's Go apps
 src/sidecar/bot/goapps/GoAppAsks.cpp
 src/sidecar/bot/goapps/GoAppBuildScreen.cpp
@@ -187,6 +197,8 @@ src/sidecar/bot/goapps/GoAppsGroup.cpp
 src/sidecar/bot/goapps/GoAppSheets.cpp
 src/sidecar/bot/goapps/GoAppsScreen.cpp
 src/sidecar/bot/goapps/GoAppWords.cpp
+# the Bot's unsaved work
+src/sidecar/bot/kept/KeptScreen.cpp
 # the Bot's programs, templates and skills
 src/sidecar/bot/programs/ArchiveScreen.cpp
 src/sidecar/bot/programs/FormParts.cpp
@@ -210,6 +222,10 @@ src/sidecar/bot/programs/SkillParts.cpp
 src/sidecar/bot/programs/SkillsScreen.cpp
 src/sidecar/bot/programs/TemplateResultsScreen.cpp
 src/sidecar/bot/programs/TemplatesScreen.cpp
+# which settings of a model solve more for less
+src/sidecar/bot/tuning/ModelTuningScreen.cpp
+src/sidecar/bot/tuning/TuningScreen.cpp
+src/sidecar/bot/tuning/TuningWords.cpp
 # the sidecar's Support
 src/sidecar/support/MessageRow.cpp
 src/sidecar/support/SupportComposer.cpp
@@ -221,6 +237,7 @@ src/sidecar/account/AccountParts.cpp
 src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
+src/sidecar/account/LostKeysScreen.cpp
 src/sidecar/account/SetUpScreen.cpp
 src/sidecar/account/SignOutAsk.cpp
 src/sidecar/account/TeamAccessScreen.cpp

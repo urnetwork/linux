@@ -3,6 +3,7 @@
 // its strings in the block of po/POTFILES.in with its name.
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/Areas.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/bot/AgentScreen.hpp"
 #include "sidecar/bot/AttachedScreen.hpp"
 #include "sidecar/bot/BotLink.hpp"
@@ -19,8 +20,13 @@
 #include "sidecar/bot/compute/ComputePreviews.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/files/FileArea.hpp"
+#include "sidecar/bot/git/GitArea.hpp"
 #include "sidecar/bot/goapps/GoAppsArea.hpp"
+#include "sidecar/bot/kept/KeptPreviews.hpp"
+#include "sidecar/bot/kept/KeptScreen.hpp"
 #include "sidecar/bot/programs/ProgramsArea.hpp"
+#include "sidecar/bot/tuning/TuningPreviews.hpp"
+#include "sidecar/bot/tuning/TuningScreen.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -49,12 +55,15 @@ void AddBot(Areas& areas) {
   // the list, and one thing of it over the list
   areas.AddScreen("T35", Linked<bot::LeftOpenScreen>(link));
   areas.AddScreen("T36", Linked<bot::LeftOpenScreen>(link));
+  areas.AddScreen("T85", Linked<bot::KeptScreen>(link));
+  areas.AddScreen("B9", MakesScreen<bot::TuningScreen>());
   bot::AddCompute(areas, link);
   // what a member asks an admin to buy (T66), over the approvals that wait
   areas.AddPart("plan_requests", [link](Gtk::Widget& over, const ScreenContext& context) {
     return Gtk::make_managed<bot::PlanRequests>(over, context, link);
   });
   bot::AddFiles(areas);
+  bot::AddGit(areas, link);
   bot::AddPrograms(areas, link);
   bot::AddGoApps(areas, link);
 #ifdef UR_DEVELOPER_SHELL
@@ -63,6 +72,10 @@ void AddBot(Areas& areas) {
   bot::AddComputePreviews(areas);
   bot::AddCloudPreviews(areas);
   bot::AddOwnPlanPreviews(areas);
+  bot::AddProviderKeyPreviews(areas);
+  bot::AddGitPreviews(areas);
+  bot::AddKeptPreviews(areas);
+  bot::AddTuningPreviews(areas);
 #endif
 }
 

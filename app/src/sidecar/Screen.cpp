@@ -12,6 +12,7 @@
 #include "sidecar/MoreBelow.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/StateWords.hpp"
+#include "sidecar/account/Account.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -506,7 +507,7 @@ void Screen::ShowsWithoutSidecar() {
 void Screen::ShowHostState() {
   ShowPanes();
   const ShellState& state = context_.host.state();
-  const Words words = WordsForState(state.state, state.reason, state.action);
+  const Words words = WordsForState(state.state, state.reason, state.action, state.inApp);
   const Glib::ustring line = T_(words.key, words.english);
   const bool attached = context_.host.attached().sidecar != nullptr;
   // Over content only what stands in the way of all of it. A controller says for
@@ -516,19 +517,22 @@ void Screen::ShowHostState() {
   std::optional<Action> action;
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
+  } else if (state.reason == "keystore_lost") {
+    // what opens them, or starting new
+    action = Action{T_("continue_txt", "Continue"), [this] { context_.open({account::kLostKeys}); }};
   }
   // and beside its list the list says it for both
   const bool over = needsSidecar_ && attached && !said && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || attached) {
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
-  } else if (const auto busy = WordsForBusy(state.busy)) {
+  } else if (const auto busy = WordsForBusy(state.busy, state.inApp)) {
     page_.ShowMessage(T_(busy->key, busy->english), std::nullopt);
   } else if (state.state == "starting") {
     page_.Show(ReadView{});
   } else {
     Glib::ustring sentence = line;
-    if (const auto error = WordsForActionError(state.actionError)) {
+    if (const auto error = WordsForActionError(state.actionError, state.inApp)) {
       sentence += Glib::ustring("\n") + T_(error->key, error->english);
     }
     page_.ShowMessage(sentence, action);

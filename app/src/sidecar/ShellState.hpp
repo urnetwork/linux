@@ -74,6 +74,7 @@ struct ShellState {
   std::string action;
   std::string busy;
   std::string actionError;
+  bool inApp = false;  // the daemon is this app's own, not the person's ur
   std::vector<Badge> badges;
   std::vector<std::string> working;  // the ids of the sections whose icon moves
   std::vector<ShellRow> settingsRows;
@@ -84,7 +85,7 @@ struct ShellState {
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
            action == other.action && busy == other.busy && actionError == other.actionError &&
-           badges == other.badges && working == other.working &&
+           inApp == other.inApp && badges == other.badges && working == other.working &&
            settingsRows == other.settingsRows && bar == other.bar && developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
