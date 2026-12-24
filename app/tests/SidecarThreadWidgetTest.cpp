@@ -96,20 +96,20 @@ void Frames(int frames) {
 }
 
 // Until everything stands still: nothing scrolled, measured or drawn for some frames.
+// Counted in frames: a page of 5000 rows needs about seven, and a busy machine may take
+// seconds for each.
 void Settle() {
-  const gint64 end = g_get_monotonic_time() + 20 * G_USEC_PER_SEC;
+  constexpr int kMostFrames = 120;
   int still = 0;
   auto stood = Standing(OpenWindows());
-  while (still < 6) {
+  for (int frame = 0; frame < kMostFrames; ++frame) {
     Frames(1);
     auto stands = Standing(OpenWindows());
     still = stands == stood ? still + 1 : 0;
     stood = std::move(stands);
-    if (g_get_monotonic_time() > end) {
-      Expect(false, "the page comes to rest");
-      return;
-    }
+    if (still == 6) return;
   }
+  Expect(false, "the page comes to rest");
 }
 
 // What the controller hands over: rows by the edits that bring them, texts beside them.
