@@ -210,6 +210,13 @@ inline constexpr IdRow kErrors[] = {
     {"restart_failed", {"ur_restart_failed", "Couldn't restart ur"}},
     {"daemon_lost", {"ur_ended", "ur stopped before this was done"}},
 };
+inline constexpr IdRow kInAppBusy[] = {
+    {"start", {"sidecar_state_starting", "Starting…"}},
+};
+inline constexpr IdRow kInAppErrors[] = {
+    {"pair_unready", {"sidecar_state_starting", "Starting…"}},
+    {"daemon_lost", {"sidecar_state_unavailable", "Not available right now"}},
+};
 // why the person's storage can't be used now (SidecarVault*, SidecarStorageSwitching*)
 inline constexpr IdRow kStorage[] = {
     {"vault_not_ready",
@@ -232,13 +239,6 @@ inline constexpr IdRow kStorage[] = {
     {"storage_switching_waits",
      {"storage_moving_waits_unnamed",
       "Your storage is still moving. It continues when the device that holds it is online."}},
-};
-inline constexpr IdRow kInAppBusy[] = {
-    {"start", {"sidecar_state_starting", "Starting…"}},
-};
-inline constexpr IdRow kInAppErrors[] = {
-    {"pair_unready", {"sidecar_state_starting", "Starting…"}},
-    {"daemon_lost", {"sidecar_state_unavailable", "Not available right now"}},
 };
 
 }  // namespace state_words

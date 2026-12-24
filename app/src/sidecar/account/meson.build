@@ -4,16 +4,22 @@ sidecar_sources += files(
   'BridgeScreen.cpp',
   'BridgeSignInScreen.cpp',
   'ConnectedAppsScreen.cpp',
+  'DeletedNetwork.cpp',
   'LostKeysScreen.cpp',
   'SetUpScreen.cpp',
   'SignOutAsk.cpp',
   'TakeBackScreen.cpp',
   'TeamAccessScreen.cpp',
+  'TeamAccessWords.cpp',
+  'TeamAskScreen.cpp',
   'TeamAuditScreen.cpp',
+  'TeamCheckPart.cpp',
   'TeamDomainsScreen.cpp',
   'TeamJoinScreen.cpp',
   'TeamPeopleScreen.cpp',
   'TeamPlanScreen.cpp',
+  'TeamRolesScreen.cpp',
+  'TeamRulesScreen.cpp',
   'TeamScreen.cpp',
   'TeamSignInScreen.cpp',
   'TeamWaitingScreen.cpp',
@@ -21,4 +27,9 @@ sidecar_sources += files(
   'WaitingScreen.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
-sidecar_test_sources += files('../../../tests/SidecarLostKeysTest.cpp')
+sidecar_test_sources += files(
+  '../../../tests/SidecarDeletedNetworkTest.cpp',
+  '../../../tests/SidecarLostKeysTest.cpp',
+  '../../../tests/SidecarTeamAskTest.cpp',
+  '../../../tests/SidecarTeamRulesTest.cpp',
+)

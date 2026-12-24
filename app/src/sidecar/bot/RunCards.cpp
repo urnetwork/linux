@@ -269,6 +269,30 @@ std::string LimitWords(const urnet::SidecarRunRequest& request) {
          T_("plan_limit_nothing_yet", "Nothing runs and nothing is charged until you choose.");
 }
 
+// Why the run stopped at one of the person's own provider keys.
+std::string KeyStopWords(const urnet::SidecarRunRequest& request) {
+  const std::string name = InSentence(Shown(request.provider_key_name));
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) {
+    return Format(T_("provider_key_run_limit", "This month’s limit of your {} key is used up."),
+                  name);
+  }
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Format(T_("provider_key_error_limit", "This key has reached its limit at {}."), name);
+  }
+  return Format(T_("provider_key_refused", "{} refused this key."), name);
+}
+
+// What makes that key work again, on its page.
+std::string KeyMendWords(const urnet::SidecarRunRequest& request) {
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit)
+    return T_("provider_key_raise", "Raise the limit");
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Format(T_("provider_key_raise_there", "Raise it at {}"),
+                  InSentence(Shown(request.provider_key_name)));
+  }
+  return T_("provider_key_replace_it", "Replace the key");
+}
+
 // The title of a question that a model's failure brings, or of the lists it leads to. ""
 // for any other question.
 std::string ModelTitle(const urnet::SidecarRunRequest& request) {
@@ -298,30 +322,6 @@ std::string FailureWords(const urnet::SidecarRunRequest& request) {
                          ? std::string()
                          : Format(T_("bot_run_credit_from", "{} can add credit."),
                                   InSentence(Shown(request.buyer)))});
-}
-
-// Why the run stopped at one of the person's own provider keys.
-std::string KeyStopWords(const urnet::SidecarRunRequest& request) {
-  const std::string name = InSentence(Shown(request.provider_key_name));
-  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) {
-    return Format(T_("provider_key_run_limit", "This month’s limit of your {} key is used up."),
-                  name);
-  }
-  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
-    return Format(T_("provider_key_error_limit", "This key has reached its limit at {}."), name);
-  }
-  return Format(T_("provider_key_refused", "{} refused this key."), name);
-}
-
-// What makes that key work again, on its page.
-std::string KeyMendWords(const urnet::SidecarRunRequest& request) {
-  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit)
-    return T_("provider_key_raise", "Raise the limit");
-  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
-    return Format(T_("provider_key_raise_there", "Raise it at {}"),
-                  InSentence(Shown(request.provider_key_name)));
-  }
-  return T_("provider_key_replace_it", "Replace the key");
 }
 
 // An answer the app has words for; else the program's own.
@@ -470,9 +470,9 @@ class RequestCard : public Card {
     const std::string& kind = request.kind;
     const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
     const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
+    const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
     const bool failed = request.purpose == urnet::SidecarRunPurposeModelFailure;
     const std::string ofModel = ModelTitle(request);
-    const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
     title_ = review  ? T_("delivery_review_failed", "Didn’t pass review")
              : !ofModel.empty() ? ofModel
              : limit ? Format(T_("plan_limit_title", "Your {} plan reached its limit"),
@@ -494,9 +494,9 @@ class RequestCard : public Card {
             ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
                           // of a key the title says it, in the person's language
-                          failed  ? FailureWords(request)
-                          : ofKey ? std::string()
-                                  : Shown(request.message),
+                          ofKey    ? std::string()
+                          : failed ? FailureWords(request)
+                                   : Shown(request.message),
                           limit ? LimitWords(request) : "",
                           ofKey && !request.provider_text.empty()
                               ? Format(T_("provider_key_said", "{} said"),

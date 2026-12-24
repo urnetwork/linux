@@ -147,7 +147,9 @@ UR_TEST(InstanceHandoverWiring_TheInstanceOpensOnlyOnceItsWindowAndTrayExist) {
 // false).
 UR_TEST(InstanceHandoverWiring_QuitAndEveryEndOfTheLoopBeginExitingFirst) {
   const std::string main = MainBody();
-  UR_EXPECT_TRUE(HandoverHas(main, "tray->on_quit = [&] { endApp("));
+  UR_EXPECT_TRUE(HandoverHas(main, "tray->on_quit = personQuits;"));
+  UR_EXPECT_TRUE(HandoverHas(HandoverBetween(main, "const auto personQuits = [&] {", "\n  };\n"),
+                             "endApp("));
   const std::string quit = HandoverBetween(main, "const auto endApp = [&](bool teardown) {", "\n  };\n");
   UR_EXPECT_TRUE(HandoverInOrder(quit, {"if (!quit.Begin(teardown)) return;",
                                         "urnw::instance::BeginExiting();",

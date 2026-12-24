@@ -31,7 +31,8 @@ std::string RowTitle(const std::string& id) {
   if (id == urnet::SidecarTeamRowWaiting) return T_("waiting_for_approval", "Waiting for approval");
   if (id == urnet::SidecarTeamRowAuthKeys) return T_("team_auth_keys", "Auth keys");
   if (id == urnet::SidecarTeamRowOauthClients) return T_("team_oauth_clients", "OAuth clients");
-  if (id == urnet::SidecarTeamRowRoles) return T_("team_roles_rules", "Roles and access rules");
+  if (id == urnet::SidecarTeamRowRoles) return T_("team_roles", "Roles");
+  if (id == urnet::SidecarTeamRowAccessRules) return T_("team_scope_policy", "Access rules");
   if (id == urnet::SidecarTeamRowIdentityProvider)
     return T_("team_identity_provider", "Identity provider");
   if (id == urnet::SidecarTeamRowCustomDomain) return T_("team_custom_domain", "Custom domain");
@@ -46,6 +47,8 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowWaiting) return kTeamWaiting;
   if (id == urnet::SidecarTeamRowAuthKeys) return kTeamAuthKeys;
   if (id == urnet::SidecarTeamRowOauthClients) return kTeamOauthClients;
+  if (id == urnet::SidecarTeamRowRoles) return kTeamRoles;
+  if (id == urnet::SidecarTeamRowAccessRules) return kTeamRules;
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
@@ -72,6 +75,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(waits_);
+    column().AddCard(ask_);
     column().AddCard(join_);
     column().AddCard(standing_);
     plan_ = MakeParagraph(
@@ -94,6 +98,24 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamViewController(api);
     });
+    // whether this device is in the Team's network at all
+    Hold<urnet::SidecarTeamAskViewController, urnet::SidecarTeamAskSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openTeamAskViewController(api);
+        },
+        [this](const urnet::SidecarTeamAskSnapshot* ask) {
+          askDevice_ = ask ? ask->device_id : std::string();
+          ShowAsk();
+        });
+    // and who lets it in
+    Hold<urnet::SidecarWaitingViewController, urnet::SidecarWaitingSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openWaitingViewController(api);
+        },
+        [this](const urnet::SidecarWaitingSnapshot* waiting) {
+          letInBy_ = waiting ? waiting->by_id : std::string();
+          ShowAsk();
+        });
   }
 
  protected:
@@ -106,6 +128,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     const bool member = now.account_id == urnet::SidecarTeamAccountMember;
     const bool personal = now.account_id == urnet::SidecarTeamAccountPersonal;
     ShowWaits(now);
+    member_ = member;
+    ShowAsk();
     join_.Show(now.show_join ? std::vector<std::string>{"join"} : std::vector<std::string>{},
                [this](Row& row, size_t) {
                  row.SetTitle(T_("team_join", "Join a Team"));
@@ -144,17 +168,39 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     KeyedGroup* rows = nullptr;
   };
 
+  // The way to be let in, for a member's device that waits outside the Team's network until
+  // an admin lets it in, whether it asked already or not.
+  void ShowAsk() {
+    const bool waits = askDevice_ == urnet::SidecarTeamAskWaits;
+    const bool asks = member_ && letInBy_ == urnet::SidecarWaitingByAdmin &&
+                      (waits || askDevice_ == urnet::SidecarTeamAskNone);
+    ask_.Show(asks ? std::vector<std::string>{"ask"} : std::vector<std::string>{},
+              [this, waits](Row& row, size_t) {
+                row.SetTitle(T_("team_ask", "Ask to be let in"));
+                row.SetNote(waits ? T_("team_ask_waits", "Waiting for somebody to let this device in")
+                                  : "");
+                row.SetGo();
+                row.OnPress([this] { this->context().open(Route{kTeamAsk}); });
+              });
+  }
+
   // The most urgent first. A person removed at the server keeps their devices' access
   // until this one signs it, and a device waits for someone to look at it.
   void ShowWaits(const Snapshot& now) {
+    // one that a later sdk adds has no words or page here
+    std::vector<urnet::SidecarTeamAttention> known;
     std::string shown;
     for (const auto& waits : ValuesOf(now.attention)) {
+      if (waits.id != urnet::SidecarTeamAttentionRemovals &&
+          waits.id != urnet::SidecarTeamAttentionWaiting)
+        continue;
+      known.push_back(waits);
       shown += waits.id + " " + std::to_string(waits.count) + "\n";
     }
     if (shown == shownWaits_) return;
     shownWaits_ = shown;
     while (Gtk::Widget* child = waits_.get_first_child()) waits_.remove(*child);
-    for (const auto& waits : ValuesOf(now.attention)) {
+    for (const auto& waits : known) {
       const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
       AttentionParts parts;
       parts.title = JoinFacts({removals ? T_("team_removals_owed", "Removals to sign")
@@ -311,6 +357,10 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
   std::string shownWaits_ = "?";
+  KeyedGroup ask_;
+  std::string askDevice_;  // where this device stands, "" until it was read
+  std::string letInBy_;    // who lets it in, "" while that isn't known
+  bool member_ = false;
   KeyedGroup join_;
   MessageCard standing_;
   Gtk::Label* plan_ = nullptr;
@@ -344,10 +394,14 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
     if (!change) went_ = false;
     if (change && !change->by_jwt.empty() && !went_) {
       went_ = true;
-      if (const auto& go = context().host.window().switchNetwork)
-        go(change->by_jwt, [this, alive = alive()] {
-          if (!alive.expired()) Act([](const Controller& c) { c.stayHere(); });
-        });
+      if (const auto& go = context().host.window().switchNetwork) {
+        go(
+            change->by_jwt,
+            [this, alive = alive()] {
+              if (!alive.expired()) Act([](const Controller& c) { c.stayHere(); });
+            },
+            {});
+      }
     }
     ReadView view = UnavailableView({});
     if (snapshot) {

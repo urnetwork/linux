@@ -13,9 +13,12 @@
 #include "I18n.hpp"
 #include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/NetworkWatch.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/support/MessageRow.hpp"
 #include "sidecar/support/SupportComposer.hpp"
+#include "sidecar/support/SupportForm.hpp"
+#include "sidecar/support/SupportFormRules.hpp"
 #include "sidecar/support/SupportImages.hpp"
 #include "sidecar/support/SupportSheets.hpp"
 #include "sidecar/support/SupportWords.hpp"
@@ -26,6 +29,12 @@ namespace support {
 namespace {
 
 using Message = urnet::SidecarSupportRow;
+using FormController = urnet::SidecarSupportFormViewController;
+using FormSnapshot = urnet::SidecarSupportFormSnapshot;
+
+#ifndef UR_APP_VERSION
+#define UR_APP_VERSION "0.0.0"
+#endif
 
 constexpr int kReadableWidth = 720;  // as the list's
 // how long after a key the message is put by, for the next controller
@@ -78,6 +87,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     list_.MakeGroups([](const Message& message) { return DayWords(message.at_millis); });
     SetBody(page_);
     ConnectComposer();
+    ConnectForm();
 
     // the message being written outlives its controller, for the same person alone:
     // the sdk's own `restore` refuses it for another
@@ -91,11 +101,35 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       ++*opened;
       return controller;
     });
-    signal_map().connect([this] { Later(); });
-    signal_unmap().connect([this] { Keep(); });
+    signal_map().connect([this] {
+      formHolder_.SetShown(true);
+      Later();
+    });
+    signal_unmap().connect([this] {
+      Keep();
+      formHolder_.SetShown(false);
+    });
+    hostState_ = context.host.signal_state().connect([this] { FollowReason(); });
+    hostSidecar_ = context.host.signal_sidecar().connect([this] {
+      // its field would send nothing any more
+      if (!this->context().host.attached().sidecar) takes_ = false;
+      ShowField();
+    });
+    FollowReason();
   }
 
-  ~SupportScreen() override { keeping_.disconnect(); }
+  ~SupportScreen() override {
+    keeping_.disconnect();
+    hostState_.disconnect();
+    hostSidecar_.disconnect();
+  }
+
+#ifdef UR_DEVELOPER_SHELL
+  void ShowFormSample(const FormSnapshot& sample) {
+    formHolder_.Close();
+    DrawForm(&sample);
+  }
+#endif
 
  protected:
   void Draw(const Snapshot* snapshot) override {
@@ -103,8 +137,8 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       shown_.reset();
       read_.Show(UnavailableView(
           {"", T_("load_failed", "Couldn't load. Check your connection and try again.")}));
-      if (hasComposer_) SetFoot(nullptr);
-      hasComposer_ = false;
+      takes_ = false;
+      ShowField();
       ShowAgentsMenu(false);
       CloseSheets();
       return;
@@ -335,13 +369,10 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   void ShowComposer(const Snapshot& snapshot) {
-    const bool shows = !snapshot.composer_id.empty() &&
-                       snapshot.composer_id != urnet::SidecarSupportComposerHidden;
-    if (shows != hasComposer_) {
-      hasComposer_ = shows;
-      SetFoot(shows ? &composer_ : nullptr);
-    }
-    if (!shows) return;
+    takes_ = !snapshot.composer_id.empty() &&
+             snapshot.composer_id != urnet::SidecarSupportComposerHidden;
+    ShowField();
+    if (!takes_) return;
     // a draft of another controller, or of a newer version, is the sdk's to say
     const int opened = *opened_;
     if (opened != draftOf_ || snapshot.draft_version > draftVersion_) {
@@ -353,6 +384,66 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   // Puts the message by, on the worker, where alone it is read.
+  void ShowField() {
+    const Field field = FieldFor(takes_, reason_, hasForm_);
+    if (field == field_) return;
+    field_ = field;
+    SetFoot(field == Field::Conversation ? &composer_
+            : field == Field::Form       ? static_cast<Gtk::Widget*>(&form_)
+                                         : nullptr);
+  }
+
+  // ---- without a sidecar ----
+
+  void ConnectForm() {
+    form_.onDraft = [this](const std::string& draft) {
+      formHolder_.Act([draft, kept = kept_](const FormController& c) {
+        c.setDraft(draft);
+        *kept = c.save();
+      });
+    };
+    form_.onSend = [this] { formHolder_.Act([](const FormController& c) { c.send(); }); };
+  }
+
+  // The form is there while the host names a reason why there is no sidecar. What was being
+  // written moves with the person, to the form and back: the worker closes the one before it
+  // opens the other.
+  void FollowReason() {
+    const std::string reason = context().host.state().helpReason;
+    if (reason == reason_) return;
+    const bool had = !reason_.empty();
+    reason_ = reason;
+    if (reason.empty()) {
+      formHolder_.Close();
+      hasForm_ = false;
+    } else if (had) {
+      formHolder_.Act([reason](const FormController& c) { c.setReason(reason); });
+    } else {
+      form_.Clear();
+      formHolder_.Open([api = context().host.api(), kept = kept_, reason] {
+        const urnet::Api now = api();
+        FormController c = now ? now.openSidecarSupportFormViewController(UR_APP_VERSION)
+                               : FormController();
+        if (c) {
+          c.setReason(reason);
+          if (!kept->empty()) c.restore(*kept);
+        }
+        return c;
+      });
+    }
+    ShowField();
+  }
+
+  void DrawForm(const FormSnapshot* form) {
+    hasForm_ = form != nullptr;
+    if (form) {
+      form_.Show(*form);
+      // sent, or its answer lost, as the next one has to know it
+      formHolder_.Act([kept = kept_](const FormController& c) { *kept = c.save(); });
+    }
+    ShowField();
+  }
+
   void Keep() {
     Act([kept = kept_](const Controller& c) { *kept = c.save(); });
   }
@@ -553,7 +644,8 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   WindowedList<Message> list_;
 
   SupportComposer composer_;
-  bool hasComposer_ = false;
+  bool takes_ = false;  // the conversation takes what is written
+  Field field_ = Field::None;
   bool hasMenu_ = false;
   // read and written on the worker alone
   const std::shared_ptr<std::string> kept_ = std::make_shared<std::string>();
@@ -565,6 +657,8 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   int draftOf_ = 0;
   int64_t draftVersion_ = 0;
   sigc::connection keeping_;
+  sigc::connection hostState_;
+  sigc::connection hostSidecar_;
 
   const std::shared_ptr<SupportImages> images_;
   bool picking_ = false;
@@ -580,6 +674,17 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   std::unique_ptr<AgentsSheet> agents_;
   std::unique_ptr<ErasureSheet> erasure_;
   std::unique_ptr<LiveSheet> secret_;
+
+  std::string reason_;  // why there is no sidecar, "" with one
+  bool hasForm_ = false;
+  SupportForm form_;
+  const NetworkWatch network_{[this](bool none) {
+    formHolder_.Act([none](const FormController& c) { c.setOffline(none); });
+  }};
+  // last, so it closes while what it draws still stands
+  ControllerHolder<FormController, FormSnapshot> formHolder_{
+      context().host.loops(), [this](const auto& snapshot) { DrawForm(snapshot.get()); },
+      [none = network_.reader()](const FormController& c) { c.setOffline(none()); }};
 };
 
 #ifdef UR_DEVELOPER_SHELL
@@ -713,6 +818,38 @@ void AddPreviews(Areas& areas) {
   secret.asks_secret = true;
   secret.secret_file_name = "settings.txt";
   add("support-secret", secret);
+
+  // why there is no sidecar, and the form under it
+  ShellState without;
+  without.state = "unavailable";
+  without.reason = "failed";
+  without.action = "retry";
+  without.helpReason = "failed";
+  const auto addForm = [&areas, &without](const std::string& name, const FormSnapshot& sample) {
+    areas.AddPreview(name, {Section::Support, {}, [sample](const ScreenContext& context) -> Screen* {
+                              auto* screen = Gtk::make_managed<SupportScreen>(context);
+                              screen->ShowFormSample(sample);
+                              return screen;
+                            }, without});
+  };
+  FormSnapshot form;
+  form.state_id = urnet::SidecarSupportFormWriting;
+  form.attached = "start: failed, app: Linux 0.0.0";
+  addForm("support-form", form);
+  FormSnapshot lost = form;
+  lost.error_id = urnet::SidecarSupportFormErrorUnknown;
+  lost.can_send = true;
+  lost.draft = "Bot says that it can’t start since this morning.";
+  lost.draft_version = 1;
+  addForm("support-form-unknown", lost);
+  FormSnapshot offline = lost;
+  offline.error_id = {};
+  offline.offline = true;
+  offline.can_send = false;
+  addForm("support-form-offline", offline);
+  FormSnapshot sent = form;
+  sent.state_id = urnet::SidecarSupportFormSent;
+  addForm("support-form-sent", sent);
 }
 #endif
 

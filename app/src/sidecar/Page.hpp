@@ -177,6 +177,9 @@ template <typename Controller>
 auto LoadNewer(const Controller& c, long) -> decltype(c.loadEarlier()) {
   c.loadEarlier();
 }
+// A list that is always read from its first row has none before it.
+template <typename Controller>
+void LoadNewer(const Controller&, ...) {}
 
 template <typename Controller, typename Snapshot>
 class ControllerScreen : public Screen {

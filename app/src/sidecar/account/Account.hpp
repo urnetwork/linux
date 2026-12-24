@@ -15,8 +15,13 @@ inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
 inline constexpr const char* kTeamAdd = "TM2";
 inline constexpr const char* kTeamJoin = "team_join";
+// this device, which waits outside the Team's network
+inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 inline constexpr const char* kTeamAuthKeys = "TM4";
+inline constexpr const char* kTeamRoles = "TM5";
+// with a role's key as its argument, for the rules of that role alone
+inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
 inline constexpr const char* kTeamSignIn = "TM8";
 inline constexpr const char* kTeamDomains = "TM9";
@@ -46,6 +51,8 @@ void AddSetUp(Areas& areas);
 void AddWaiting(Areas& areas);
 void AddLostKeys(Areas& areas);
 void AddTakeBack(Areas& areas);
+// its previews: the page stands outside the shell (DeletedNetwork.hpp)
+void AddDeletedNetwork(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);
@@ -54,6 +61,9 @@ void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
+void AddTeamAsk(Areas& areas);
+void AddTeamRoles(Areas& areas);
+void AddTeamRules(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);

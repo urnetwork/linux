@@ -213,6 +213,7 @@ gui = executable('urnetwork-gui',
   sources : [
     'src/main.cpp',
     'src/StartupFailure.cpp',
+    'src/QuitQuestion.cpp',
     'src/SingleInstance.cpp',
     'src/ControlClient.cpp',
     'src/RpcSessionStore.cpp',

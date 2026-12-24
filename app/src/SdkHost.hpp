@@ -1052,6 +1052,9 @@ class SdkHost {
   // files, within the sdk's bound (urnet::SidecarInAppCloseMillis). At once where none
   // runs. For good, and once only. Joined in ~SdkHost. Main loop.
   void EndSidecar(std::function<void()> done);
+  // Whether quitting now loses an enclave that is being made in the person's cloud. False
+  // while the person's own `ur daemon` runs, which goes on.
+  bool QuitLosesEnclave();
 
   // Daemon session: connect → hello (protocol enforced both ways) →
   // start_tunnel → bind the DeviceRemote to the daemon's device RPC. The

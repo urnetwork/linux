@@ -37,6 +37,7 @@
 #include "NetworkMenuPresentation.hpp"
 #include "NetworkMenuProgress.hpp"
 #include "TrayDestination.hpp"
+#include "QuitQuestion.hpp"
 #include "QuitSequence.hpp"
 #include "ReengageHost.hpp"
 #include "RuntimePaths.hpp"
@@ -234,9 +235,22 @@ int main(int argc, char** argv) {
                                         urnw::QuitSequence::kDrainMillis);
     host->WhenCommandsDrained([&] { applyQuitStep(quit.OnDrained()); });
   };
+  // The person's Quit, from the tray or a page: at once, but for an enclave being
+  // made, which it would lose (QuitQuestion.hpp).
+  urnw::QuitQuestion quitQuestion;
+  const auto personQuits = [&] {
+    if (!quit.Begun() && window && host->QuitLosesEnclave()) {
+      quitQuestion.Ask(*window, [&] { endApp(/*teardown=*/true); });
+      return;
+    }
+    endApp(/*teardown=*/true);
+  };
   // A logout or a shutdown sends SIGTERM: it used to kill the app at once,
   // with a disconnect the user had just tapped still queued.
-  std::function<void()> onSessionEnd = [&] { endApp(/*teardown=*/false); };
+  std::function<void()> onSessionEnd = [&] {
+    quitQuestion.Close();
+    endApp(/*teardown=*/false);
+  };
   bool startFailed = false;  // main's exit status says so (StartupFailure.hpp)
   // This process's own launch is the first activation; every later one is a
   // launch handed to this instance.
@@ -371,7 +385,7 @@ int main(int argc, char** argv) {
         [&](const Glib::VariantBase& target) {
           if (window) window->OpenFromReengageReminder(target);
         });
-    tray->on_quit = [&] { endApp(/*teardown=*/true); };
+    tray->on_quit = personQuits;
     // the session ending, as an ending of its own (onSessionEnd)
     for (const int signum : {SIGTERM, SIGINT, SIGHUP}) {
       g_unix_signal_add(
@@ -382,7 +396,7 @@ int main(int argc, char** argv) {
           },
           &onSessionEnd);
     }
-    window->on_quit = [&] { endApp(/*teardown=*/true); };
+    window->on_quit = personQuits;
     window->on_tray_state = [&](bool sessionUp, bool proven, const std::string& status,
                                 bool hasStatus) {
       if (tray) tray->SetState(sessionUp, proven, status, hasStatus);

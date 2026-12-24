@@ -342,6 +342,31 @@ urnet::SidecarRunRequest LimitRequest() {
   return request;
 }
 
+// A run that stopped at one of the person's own provider keys.
+urnet::SidecarRunRequest KeyRequest() {
+  urnet::SidecarRunRequest request = LimitRequest();
+  request.key = "key";
+  request.purpose = urnet::SidecarRunPurposeProviderKey;
+  request.plan.clear();
+  request.reset_millis = 0;
+  request.can_always_wait = false;
+  request.provider_key = "anthropic";
+  request.provider_key_name = "Anthropic";
+  request.provider_key_stop = urnet::SidecarRunKeyStopProviderLimit;
+  request.provider_text = "Your credit balance is too low to access this model.";
+  urnet::SidecarRunRequestOption retry;
+  retry.option = "retry";
+  retry.choice = urnet::SidecarRunChoiceRetry;
+  urnet::SidecarRunRequestOption local;
+  local.option = "local";
+  local.choice = urnet::SidecarRunChoiceLocalModel;
+  urnet::SidecarRunRequestOption paid;
+  paid.option = "paid";
+  paid.choice = urnet::SidecarRunChoicePaidModel;
+  request.options = urnet::SidecarRunRequestOptionList{retry, local, paid};
+  return request;
+}
+
 // A call to the model whose answer was lost: it may have been paid for already.
 urnet::SidecarRunRequest ChargedRequest() {
   urnet::SidecarRunRequest request;
@@ -371,31 +396,6 @@ urnet::SidecarRunRequest ChargedRequest() {
   stop.option = "stop";
   stop.choice = urnet::SidecarRunChoiceStop;
   request.options = urnet::SidecarRunRequestOptionList{retry, other, budget, stop};
-  return request;
-}
-
-// A run that stopped at one of the person's own provider keys.
-urnet::SidecarRunRequest KeyRequest() {
-  urnet::SidecarRunRequest request = LimitRequest();
-  request.key = "key";
-  request.purpose = urnet::SidecarRunPurposeProviderKey;
-  request.plan.clear();
-  request.reset_millis = 0;
-  request.can_always_wait = false;
-  request.provider_key = "anthropic";
-  request.provider_key_name = "Anthropic";
-  request.provider_key_stop = urnet::SidecarRunKeyStopProviderLimit;
-  request.provider_text = "Your credit balance is too low to access this model.";
-  urnet::SidecarRunRequestOption retry;
-  retry.option = "retry";
-  retry.choice = urnet::SidecarRunChoiceRetry;
-  urnet::SidecarRunRequestOption local;
-  local.option = "local";
-  local.choice = urnet::SidecarRunChoiceLocalModel;
-  urnet::SidecarRunRequestOption paid;
-  paid.option = "paid";
-  paid.choice = urnet::SidecarRunChoicePaidModel;
-  request.options = urnet::SidecarRunRequestOptionList{retry, local, paid};
   return request;
 }
 

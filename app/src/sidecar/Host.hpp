@@ -29,11 +29,13 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <sigc++/sigc++.h>
 
 #include "OrderedWorker.hpp"
 #include "sidecar/ControllerHolder.hpp"
+#include "sidecar/Navigation.hpp"
 #include "sidecar/ShellState.hpp"
 
 namespace urnet {
@@ -145,9 +147,13 @@ class Host {
   // What the app's window does for a screen: it shows the list of the network's devices,
   // and signs this app in to another of the person's networks, in place of the one now.
   // The person is asked first about what this computer would lose, and may have `stayed`.
+  // Where the sign-in went through, `arrive` says which page of Account opens there. It
+  // runs after the screen that gave it is gone.
   struct Window {
     std::function<void()> showDevices;
-    std::function<void(const std::string& byJwt, std::function<void()> stayed)> switchNetwork;
+    std::function<void(const std::string& byJwt, std::function<void()> stayed,
+                       std::function<std::vector<Route>()> arrive)>
+        switchNetwork;
     // Whether an act that asks for this computer's password can go on. False brings the
     // dialog that sets it up in its place (ServiceSetup.hpp).
     std::function<bool()> passwordWindow;

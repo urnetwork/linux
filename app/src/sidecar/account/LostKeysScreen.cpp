@@ -142,8 +142,8 @@ std::string QuestionText(const Snapshot& now) {
     // the storage is the exception to "what it kept here is gone" (owner decision 1245)
     text += "\n\n";
     text += T_("lost_keys_start_kept",
-               "Storage that was only on this device stays here until you delete it. If you go "
-               "back, what this device has stored by then stays here too.");
+               "The exception is storage that was only on this device: it stays here until you "
+               "delete it. If you go back, what this device has stored by then stays here too.");
   }
   const std::string who = AdmitterText(now);
   return who.empty() ? text : text + "\n\n" + who;
@@ -183,9 +183,10 @@ class LostKeysScreen : public ControllerScreen<Controller, Snapshot> {
     pass_.onEdit = code_.onEdit = [this](const std::string&) { DrawButtons(); };
     pass_.onEnter = [this] { OpenWith(pass_, &Controller::unlockWithPass); };
     code_.onEnter = [this] { OpenWith(code_, &Controller::unlock); };
-    OpenByDaemon(
-        [](const urnet::SidecarDaemon& daemon) {
-          return daemon.openLostKeysViewController(kHasCodePage);
+    // sdk 71ee1932f opens it on the sidecar alone; by the daemon from sdk 35142a80c on
+    Open(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openLostKeysViewController(api, kHasCodePage);
         },
         [none = network_.reader()](const Controller& c) { c.setOffline(none()); });
   }

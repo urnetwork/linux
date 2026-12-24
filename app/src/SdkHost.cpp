@@ -9435,6 +9435,15 @@ void SdkHost::EndSidecar(std::function<void()> done) {
   });
 }
 
+bool SdkHost::QuitLosesEnclave() {
+  try {
+    return urnet::quitLosesEnclave();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: whether quitting loses an enclave threw: %s", e.what());
+  }
+  return false;
+}
+
 urnet::DeviceRemote* SdkHost::LockedDevice(std::unique_lock<std::mutex>& lock) {
   lock = std::unique_lock<std::mutex>(mutex_);
   if (!device_ || deviceControlGeneration_ != control_.SessionGeneration()) {
