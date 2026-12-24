@@ -86,6 +86,37 @@ void SetAccessibleLabel(Gtk::Widget& widget, const Glib::ustring& label) {
                                  GTK_ACCESSIBLE_PROPERTY_LABEL, label.c_str(), -1);
 }
 
+Gtk::ToggleButton* MakeSegment(const Glib::ustring& text) {
+  auto* label = Gtk::make_managed<Gtk::Label>(text);
+  label->set_ellipsize(Pango::EllipsizeMode::END);
+  auto* segment = Gtk::make_managed<Gtk::ToggleButton>();
+  segment->set_child(*label);
+  segment->set_hexpand(true);
+  segment->set_tooltip_text(text);
+  SetAccessibleLabel(*segment, text);
+  return segment;
+}
+
+// both roles are construct-only, so the widgets come from the C constructor
+Gtk::FlowBox* MakeChoiceFlow(const Glib::ustring& label) {
+  Gtk::FlowBox* flow = Gtk::manage(Glib::wrap(GTK_FLOW_BOX(
+      g_object_new(GTK_TYPE_FLOW_BOX, "selection-mode", GTK_SELECTION_NONE, "accessible-role",
+                   GTK_ACCESSIBLE_ROLE_GROUP, nullptr))));
+  flow->add_css_class("ur-choice-flow");
+  SetAccessibleLabel(*flow, label);
+  return flow;
+}
+
+Gtk::FlowBoxChild* AppendChoice(Gtk::FlowBox& flow, Gtk::Widget& choice) {
+  // the wrapper is no stop of the keyboard's and nothing to a screen reader
+  Gtk::FlowBoxChild* place = Gtk::manage(Glib::wrap(GTK_FLOW_BOX_CHILD(
+      g_object_new(GTK_TYPE_FLOW_BOX_CHILD, "focusable", FALSE, "accessible-role",
+                   GTK_ACCESSIBLE_ROLE_GENERIC, nullptr))));
+  place->set_child(choice);
+  flow.append(*place);
+  return place;
+}
+
 Gtk::Widget* MakeDivider() {
   auto* rule = Gtk::make_managed<Gtk::Box>();
   rule->add_css_class("ur-vrule");

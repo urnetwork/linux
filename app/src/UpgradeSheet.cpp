@@ -150,7 +150,8 @@ UpgradeSheet::UpgradeSheet(Gtk::Window& parent, SdkHost& host, SubscriptionBalan
   set_title("UR Pro");
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(440, -1);
+  // the onboarding's width: the payment tabs stand on one line in most languages
+  set_default_size(560, -1);
   set_resizable(false);
   set_hide_on_close(true);
   AddEscapeToClose(*this);

@@ -1,16 +1,16 @@
 // The payment-method row: Card · USDC on Solana · Zcash · Monero · More coins
-// as linked toggle buttons (mmm/ZCASH-CONTRACT.md §6.1, §6.3 Linux: no
+// as plain tabs (mmm/ZCASH-CONTRACT.md §6.1, §6.3 Linux: toggle buttons, no
 // AdwToggleGroup, which the AppImage's libadwaita 1.5 lacks), labelled "Pay
-// with" for a screen reader. It sits directly above the buy button, after the
+// with" for a screen reader. The tabs that do not fit one line go on on the
+// next, so no way to pay is cut. It sits directly above the buy button, after the
 // plan cards, on the upgrade sheet's options and on the onboarding's welcome
 // and offer pages.
 //
-// The segments are Card, then the SDK's coin selector
+// The tabs are Card, then the SDK's coin selector
 // (SubscriptionBalanceStore::PaymentTabs over urnet::cryptoPaymentTabs, in its
 // order and with its labels): a tab of one coin is that coin, and More coins
-// (mmm/BTCPAY.md §17.6) shows the TAO, Bitcoin, ETH and SOL marks, each its
-// own with space between them, and opens a list of those coins under the row,
-// each with its network. With no tab the row hides itself and the surface looks
+// (mmm/BTCPAY.md §17.6) opens a list of TAO, Bitcoin, ETH and SOL under the
+// row, each with its mark and its network. With no tab the row hides itself and the surface looks
 // exactly as before. A coin or tab that cannot be paid with now stays in its
 // place and cannot be chosen: its label greys with "Temporarily unavailable"
 // under it, and its mark stays at full contrast (no insensitive state, whose
@@ -113,7 +113,7 @@ class PaymentMethodRow : public Gtk::Box {
   // on_select
   void Pick(const std::string& method);
 
-  Gtk::Box* toggles_ = nullptr;
+  Gtk::FlowBox* toggles_ = nullptr;
   Gtk::Box* coins_ = nullptr;  // the More coins list, titled with its name
   Gtk::Label* unavailable_ = nullptr;
   std::vector<TabChoice> tabChoices_;

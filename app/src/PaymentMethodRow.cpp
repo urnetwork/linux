@@ -14,8 +14,7 @@
 namespace urnw {
 namespace {
 
-// a mark on the More coins tab, and beside a coin in its list
-constexpr int kTabMarkPx = 16;
+// a mark beside its coin in the More coins list
 constexpr int kCoinMarkPx = 20;
 
 // The tab a method sits in (urnet::cryptoPaymentTabId): the asset itself for
@@ -143,17 +142,11 @@ std::string PaymentMethodEventProduct(const std::string& method) {
 PaymentMethodRow::PaymentMethodRow()
     : Gtk::Box(Gtk::Orientation::VERTICAL, 6), selected_(crypto_pay::kMethodCard) {
   EnsureDrawerCss();
-  // a group to assistive tech, named "Pay with"; each segment is named by its
-  // method. The role is construct-only, so the box comes from the C
-  // constructor (PlanPicker's monthly card does the same).
-  toggles_ = Gtk::manage(Glib::wrap(GTK_BOX(g_object_new(
-      GTK_TYPE_BOX, "orientation", GTK_ORIENTATION_HORIZONTAL, "accessible-role",
-      GTK_ACCESSIBLE_ROLE_GROUP, nullptr))));
-  toggles_->add_css_class("linked");
-  kit::SetAccessibleLabel(*toggles_, T_("pay_method_label", "Pay with"));
+  // a group to assistive tech, named "Pay with"; each tab is named by its method
+  toggles_ = kit::MakeChoiceFlow(T_("pay_method_label", "Pay with"));
   append(*toggles_);
 
-  // More coins' list, under the toggles while that tab is chosen
+  // More coins' list, under the tabs while that one is chosen
   coins_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   coins_->set_margin_start(4);
   coins_->set_visible(false);
@@ -214,21 +207,22 @@ void PaymentMethodRow::Rebuild() {
   syncing_ = true;
   tabChoices_.clear();
   coinChoices_.clear();
-  RemoveAllChildren(*toggles_);  // managed: removing destroys them
+  // managed: removing destroys them
+  while (Gtk::Widget* child = toggles_->get_first_child()) toggles_->remove(*child);
   RemoveAllChildren(*coins_);
   Gtk::ToggleButton* group = nullptr;
   const auto addTab = [this, &group](const std::string& id, Gtk::Widget& content, Gtk::Label* label,
                                      bool available) {
     auto* toggle = Gtk::make_managed<Gtk::ToggleButton>();
+    toggle->add_css_class("ur-tab");
     toggle->set_child(content);
-    toggle->set_hexpand(true);
     if (group) {
       toggle->set_group(*group);
     } else {
       group = toggle;
     }
     toggle->signal_toggled().connect([this, toggle, id] {
-      // one report per pick, not per segment toggling off; none for Sync
+      // one report per pick, not per tab toggling off; none for Sync
       if (syncing_ || !toggle->get_active()) return;
       if (id.empty()) {
         Pick(crypto_pay::kMethodCard);
@@ -248,7 +242,7 @@ void PaymentMethodRow::Rebuild() {
         return;
       }
     });
-    toggles_->append(*toggle);
+    kit::AppendChoice(*toggles_, *toggle);
     tabChoices_.push_back(TabChoice{id, toggle, label, available});
   };
 
@@ -264,27 +258,12 @@ void PaymentMethodRow::Rebuild() {
     const Glib::ustring tabName = LabelText(tab.labelKey, tab.label);
     Gtk::Label* label = nullptr;
     Gtk::Box* text = MakeChoiceText(label, tabName, tab.available);
-    auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
-    content->set_halign(Gtk::Align::CENTER);
-    const bool opensCoins = crypto_pay::TabOpensCoins(tab);
-    if (opensCoins) {
-      // its coins' marks ahead of its name, each its own with space between
-      // them, never merged into one badge (Solana's brand rules)
-      auto* marks = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-      marks->set_valign(Gtk::Align::CENTER);
-      for (const std::string& iconKey : tab.iconKeys) {
-        auto* mark = Gtk::make_managed<CoinMark>(iconKey, kTabMarkPx);
-        mark->set_visible(mark->Drawn());
-        marks->append(*mark);
-      }
-      content->append(*marks);
-    }
-    content->append(*text);
-    addTab(tab.id, *content, label, tab.available);
-    if (!opensCoins) continue;
+    text->set_halign(Gtk::Align::CENTER);
+    addTab(tab.id, *text, label, tab.available);
+    if (!crypto_pay::TabOpensCoins(tab)) continue;
 
-    // the marks stand for coins the name does not list: a screen reader hears
-    // them
+    // the coins its name does not list: a screen reader hears them, and the
+    // list shows each with its mark
     std::vector<std::string> names;
     for (const crypto_pay::PaymentCoinView& coin : tab.coins) {
       names.push_back(LabelText(coin.labelKey, coin.label).raw());
@@ -365,7 +344,7 @@ void PaymentMethodRow::ApplyChoosable() {
 
 void PaymentMethodRow::Sync() {
   syncing_ = true;
-  // the selection's segment: Card's, or the tab its coin sits in (the SDK's
+  // the selection's tab: Card's, or the one its coin sits in (the SDK's
   // tab id), and More coins' list while that is the one; the group turns the
   // others off
   const std::string tabId = PaymentTabIdFor(selected_);

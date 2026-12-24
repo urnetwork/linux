@@ -161,7 +161,14 @@ UR_TEST(AddSignInWiring_TheSsoOptionsFollowTheStack) {
   const std::string apply = wiring::FunctionBody(
       sheet, "void ApplySignInStack(const std::vector<std::string>& stack) {");
   UR_EXPECT_TRUE(wiring::Contains(apply, "sso::StackShows(stack, *provider)"));
-  UR_EXPECT_TRUE(wiring::Contains(apply, "entry.second->set_visible(shown);"));
+  // its place in the flow goes with it, so no gap is left
+  UR_EXPECT_TRUE(wiring::Contains(apply, "entry.second->get_parent()->set_visible(shown);"));
+  // six names in one row were wider than the sheet: two columns of radios, as
+  // Windows
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "\"linked\""));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "kit::MakeChoiceFlow(T_(\"method\", \"Method\"));"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "methods->set_max_children_per_line(2);"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "kit::AppendChoice(*methods, *toggle);"));
   // an X add answers in X's words (sso::BrowserFailureTextFor by the method's provider)
   const std::string answer =
       wiring::FunctionBody(sheet, "std::function<void(SdkHost::AddSignInResult)> Answer(");
