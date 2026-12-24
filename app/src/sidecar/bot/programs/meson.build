@@ -6,6 +6,7 @@ sidecar_sources += files(
   'PlanScreen.cpp',
   'ProgramFile.cpp',
   'ProgramGraph.cpp',
+  'ProgramNotices.cpp',
   'ProgramPage.cpp',
   'ProgramPreviews.cpp',
   'ProgramRows.cpp',

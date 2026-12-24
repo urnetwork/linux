@@ -141,7 +141,7 @@ void AddFacts(Column& into, const std::string& title,
 // Each licence with what it asks to be shown, whole.
 void AddLicences(Column& into, const std::vector<urnet::SidecarSkillLicence>& licences) {
   if (licences.empty()) return;
-  into.AddTitle(T_("skills_licence", "Licence"));
+  into.AddTitle(T_("skills_licence", "License"));
   auto* card = into.AddGroup();
   for (const auto& licence : licences) {
     AddRow(*card, Shown(licence.licence),

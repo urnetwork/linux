@@ -4,6 +4,7 @@
 #include "sidecar/bot/programs/ArchiveScreen.hpp"
 #include "sidecar/bot/programs/ImportScreen.hpp"
 #include "sidecar/bot/programs/PlanScreen.hpp"
+#include "sidecar/bot/programs/ProgramNotices.hpp"
 #include "sidecar/bot/programs/ProgramsScreen.hpp"
 #include "sidecar/bot/programs/ReviewerScreen.hpp"
 #include "sidecar/bot/programs/ScheduleScreen.hpp"
@@ -49,6 +50,9 @@ void AddPrograms(Areas& areas, const BotLinkPtr& link) {
     areas.AddScreen(screen, Linked<SkillsScreen>(link));
   }
   areas.AddScreen("T69", Linked<ReviewerScreen>(link));
+  areas.AddFollower([](Host& host, Notices& notices) -> std::shared_ptr<void> {
+    return std::make_shared<ProgramNotices>(host, notices);
+  });
 #ifdef UR_DEVELOPER_SHELL
   AddProgramPreviews(areas);
 #endif

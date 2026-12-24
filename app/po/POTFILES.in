@@ -136,6 +136,7 @@ src/sidecar/bot/programs/ImportScreen.cpp
 src/sidecar/bot/programs/PlanScreen.cpp
 src/sidecar/bot/programs/ProgramFile.cpp
 src/sidecar/bot/programs/ProgramGraph.cpp
+src/sidecar/bot/programs/ProgramNotices.cpp
 src/sidecar/bot/programs/ProgramPage.cpp
 src/sidecar/bot/programs/ProgramRows.cpp
 src/sidecar/bot/programs/ProgramSheets.cpp
