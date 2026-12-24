@@ -114,7 +114,7 @@ urnet::SidecarCloudMachinesSnapshot CloudMachinesOf() {
 // sign-in first, and once the cloud lets this device in no more.
 urnet::SidecarCloudMachinesSnapshot UnfinishedOf(const std::string& error) {
   urnet::SidecarCloudMachinesSnapshot sample = CloudMachinesOf();
-  auto left = CloudMachineOf(urnet::SidecarCloudMachineCreating);
+  auto left = CloudMachineOf(urnet::SidecarCloudMachineFailed);
   left.key = "c3";
   left.is_unfinished = true;
   sample.machines->insert(sample.machines->begin(), left);
