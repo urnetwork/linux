@@ -111,7 +111,7 @@ GoAppBuildScreen::GoAppBuildScreen(const ScreenContext& context, BotLinkPtr link
 }
 
 void GoAppBuildScreen::Draw(const urnet::SidecarGoAppSnapshot* snapshot) {
-  const bool built = shown_ && shown_->build && !shown_->build->phase_id.empty();
+  const bool built = shown_ && GoAppIsBuilding(shown_->build);
   shown_ = snapshot ? std::optional<urnet::SidecarGoAppSnapshot>(*snapshot) : std::nullopt;
   if (shown_ && shown_->faults) {
     held_.Show(shown_->faults->list, shown_->faults->rows);
@@ -135,7 +135,7 @@ void GoAppBuildScreen::Draw(const urnet::SidecarGoAppSnapshot* snapshot) {
     DrawSources();
     sheets_.Show(*shown_);
     // how a build ended is news to who waits for it, by ear too
-    if (built && shown_->build && shown_->build->phase_id.empty()) {
+    if (built && !GoAppIsBuilding(shown_->build)) {
       const int64_t count = shown_->faults ? shown_->faults->count : 0;
       Announce(*this, count != 0 ? Counted(T_("go_app_errors", "Errors"), count)
                       : ended_->get_visible() ? ended_->get_text().raw()
@@ -157,9 +157,9 @@ void GoAppBuildScreen::OnInner() {
 void GoAppBuildScreen::DrawBuild() {
   const urnet::SidecarGoAppBuild build = shown_->build.value_or(urnet::SidecarGoAppBuild{});
   SetNote(*cannotBuild_, GoAppCannotBuildWords(build));
-  build_.Show(build);
-  building_.set_visible(!build.phase_id.empty());
-  const bool ended = build.phase_id.empty();
+  build_.Show(*shown_);
+  building_.set_visible(build_.get_visible());
+  const bool ended = !GoAppIsBuilding(build);
   SetNote(*toolsFirst_,
           ended && build.tools_byte_count != 0
               ? Format(T_("go_app_tools_first",
@@ -184,7 +184,7 @@ void GoAppBuildScreen::DrawBuild() {
 // By file where there are many. While the next build runs, nothing is known to be wrong.
 void GoAppBuildScreen::DrawFaults() {
   static const urnet::SidecarGoAppFaults kNone;
-  const bool builds = !shown_ || !shown_->build || !shown_->build->phase_id.empty();
+  const bool builds = !shown_ || !shown_->build || GoAppIsBuilding(shown_->build);
   const auto& faults = !builds && shown_->faults ? *shown_->faults : kNone;
   const bool any = faults.count != 0;
   faultsTitle_->set_visible(any);
@@ -354,7 +354,7 @@ void GoAppBuildScreen::DrawParts() {
   if (std::exchange(menu_, menu) != menu)
     SetMenu(menu.empty() ? std::vector<Action>{} : std::vector<Action>{GoAppBuildAgain(act_)});
   std::vector<FootButton> foot;
-  if (content && shown_->build && !shown_->build->phase_id.empty()) {
+  if (content && GoAppIsBuilding(shown_->build)) {
     foot.push_back({ButtonKind::Secondary,
                     {T_("cancel", "Cancel"),
                      [this] { Act([](const Controller& c) { c.cancelBuild(); }); }, false,

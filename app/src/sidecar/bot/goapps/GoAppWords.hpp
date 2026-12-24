@@ -35,6 +35,8 @@ std::string GoAppStateWords(const std::string& state);
 std::string GoAppRunStateWords(const urnet::SidecarGoAppRun& run);
 // The dot beside those words. `away`: it is an old state, of a device that is off.
 Dot GoAppDot(const std::string& state, bool away = false);
+// Why it is slow on a device that runs it, "" where it isn't.
+std::string GoAppSlowWords(const urnet::SidecarGoAppRun& run);
 
 // "This device", or the device's own name.
 std::string GoAppDeviceWords(const std::string& name, bool thisDevice);
@@ -61,7 +63,10 @@ std::string GoAppUntilWords(int64_t atMillis);
 // "As of 3 hr. ago", of a device that is off; "" for one that is on.
 std::string GoAppSeenWords(int64_t seenAtMillis);
 
-// What a build does now, "" for none.
+// Whether somebody's build is out. The compiler that gets ready after an update is none:
+// all that a build hides stays then.
+bool GoAppIsBuilding(const std::optional<urnet::SidecarGoAppBuild>& build);
+// What a build does now, or the compiler that gets ready; "" for none.
 std::string GoAppPhaseWords(const urnet::SidecarGoAppBuild& build);
 
 // Why the last thing asked for was not done, with the core's own words where it says no

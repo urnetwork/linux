@@ -38,6 +38,7 @@ GoAppPage::GoAppPage(Column& into, Screen screen)
   buildBox_.append(build_);
   now_.AddBlock(buildBox_);
   content_.AddCard(now_);
+  slow_ = content_.AddNote({});
   content_.AddCard(runOn_);
   agent_ = content_.AddNote({});
   goesOn_ = content_.AddNote({});
@@ -189,7 +190,13 @@ void GoAppPage::DrawNow() {
       row.SetStatus(GoAppDot(run.state_id, run.seen_at_millis != 0), state);
     }
   });
-  build_.Show(shown.build);
+  std::string slow;
+  for (const auto& run : runs) {
+    const std::string line = GoAppSlowWords(run);
+    if (!line.empty()) slow += (slow.empty() ? "" : "\n") + line;
+  }
+  SetNote(*slow_, slow);
+  build_.Show(shown);
   buildBox_.get_ancestor(GTK_TYPE_LIST_BOX_ROW)->set_visible(build_.get_visible());
   runOn_.Show(shown.can_run_on ? std::vector<std::string>{"run-on"} : std::vector<std::string>{},
               [this](Row& row, size_t) {
@@ -311,7 +318,7 @@ void GoAppPage::DrawSource() {
   const Snapshot& shown = *shown_;
   const urnet::SidecarGoAppBuild build = shown.build.value_or(urnet::SidecarGoAppBuild{});
   std::string note;
-  if (!build.phase_id.empty()) {
+  if (GoAppIsBuilding(build)) {
     // it says what it does now, above
   } else if (faultCount_ != 0) {
     note = Counted(T_("go_app_errors", "Errors"), faultCount_);

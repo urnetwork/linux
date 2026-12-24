@@ -31,13 +31,25 @@ Action GoAppBuildAgain(const GoAppAct& act) {
           [act] { act([](const urnet::SidecarGoAppViewController& c) { c.build(); }); }};
 }
 
-GoAppBuildLine::GoAppBuildLine() { set_visible(false); }
+GoAppBuildLine::GoAppBuildLine(const GoAppAct& act) {
+  stop_ = MakeButton(ButtonKind::Secondary, {T_("bot_run_stop", "Stop"), [act] {
+                       act([](const urnet::SidecarGoAppViewController& c) { c.cancelBuild(); });
+                     }});
+  stop_->set_halign(Gtk::Align::START);
+  append(*stop_);
+  set_visible(false);
+}
 
-void GoAppBuildLine::Show(const std::optional<urnet::SidecarGoAppBuild>& build) {
+void GoAppBuildLine::Show(const urnet::SidecarGoAppSnapshot& snapshot) {
+  const auto& build = snapshot.build;
   const std::string words = build ? GoAppPhaseWords(*build) : std::string();
   set_visible(!words.empty());
   if (words.empty()) return;
   Progress::Show(ProgressOfCount(build->done_count, 0, build->total_count), {}, words);
+  stop_->set_visible(build->preparing);
+  const bool stops = snapshot.making_id == urnet::SidecarGoAppDoCancelBuild;
+  SetButtonBusy(*stop_, stops);
+  stop_->set_sensitive(!stops && snapshot.can_cancel_build);
 }
 
 GoAppHole::GoAppHole() { set_visible(false); }

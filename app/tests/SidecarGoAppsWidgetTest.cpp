@@ -51,6 +51,9 @@ void urnet_sidecar_go_app_view_controller_confirm_run(uint64_t, const char* dige
   asked.push_back(std::string("run ") + digest);
 }
 void urnet_sidecar_go_app_view_controller_cancel_run(uint64_t) { asked.push_back("cancel run"); }
+void urnet_sidecar_go_app_view_controller_cancel_build(uint64_t) {
+  asked.push_back("cancel build");
+}
 void urnet_sidecar_go_app_view_controller_run_on(uint64_t, const char* device,
                                                  const char* digest) {
   asked.push_back(std::string("run on ") + device + " " + digest);
@@ -571,6 +574,49 @@ void WithoutTheCompilerTheSourceStaysOpen(Shell& shell) {
   Expect(build.screen->editor() != nullptr, "the source opens all the same");
 }
 
+void ACompilerThatGetsReadyIsNoBuild(Shell& shell) {
+  constexpr const char* kReady = "Getting ready to build, once after an update";
+  auto app = GoAppPreparingOf();
+  {
+    One one(shell, app);
+    Expect(Says(one.column, kReady) && Works(one.column, "Stop"),
+           "the page says what gets ready, with a Stop");
+    Expect(one.page.foot().size() == 1 && one.page.foot().front().action.enabled,
+           "and its button stays");
+    Press(one.column, "Stop");
+    ExpectAsked({"cancel build"}, "Stop ends what gets ready");
+  }
+  Build build(shell, app);
+  Expect(Says(*build.screen, kReady) && Works(*build.screen, "Stop"),
+         "the build's page says it too");
+  Expect(Says(*build.screen, "Errors (3)") && RowOf(*build.screen, "main.go:14"),
+         "the last build's errors stay");
+  Expect(Works(*build.screen, "Build again") && !ButtonOf(*build.screen, "Cancel"),
+         "Build stays, and there is no build to cancel");
+  // somebody builds, and waits for the same compiler
+  app.build->preparing = false;
+  app.can_build = false;
+  build.screen->ShowSample(app);
+  Expect(Says(*build.screen, kReady) && !Says(*build.screen, "Errors (3)"),
+         "of a build it is a phase like the others");
+  Expect(ButtonOf(*build.screen, "Cancel") && !ButtonOf(*build.screen, "Stop"),
+         "which Cancel ends");
+}
+
+void ASlowRunSaysWhyUnderTheDevices(Shell& shell) {
+  auto app = GoAppOnTwoOf();
+  One one(shell, app);
+  Expect(!Says(one.column, "where ur interprets Go apps"), "a run says nothing of its speed");
+  for (auto& run : *app.runs) run.slow = true;
+  one.Show(app);
+  Expect(Says(one.column, "It runs slowly on this device, where ur interprets Go apps and doesn't "
+                          "compile them."),
+         "a slow one here says why");
+  Expect(Says(one.column, "It runs slowly on \u2068nas\u2069, where ur interprets Go apps and "
+                          "doesn't compile them."),
+         "and one elsewhere names its device");
+}
+
 void ManyErrorsStandByFileWithASearch(Shell& shell) {
   Build build(shell, GoAppFaultyOf(140));
   Expect(Says(*build.screen, "Errors (140)"), "all of them are counted");
@@ -601,7 +647,8 @@ extern "C" int __wrap_main(int, char**) {
         ABudgetStaysUntilItIsSaved, TheAppsOwnLinesAreNoneOfTheGoApps, WhatNoCoreHasYetSaysSo,
         AComputerWithoutTheCompilerStillRunsWhatAnotherBuilt, WithoutTheCompilerTheSourceStaysOpen,
         AnErrorOpensItsLineBesideTheErrors, AMissingPackageIsAddedOnceThePersonSaysSo,
-        AFileWithNoAddressOpensNothing, ManyErrorsStandByFileWithASearch}) {
+        AFileWithNoAddressOpensNothing, ACompilerThatGetsReadyIsNoBuild,
+        ASlowRunSaysWhyUnderTheDevices, ManyErrorsStandByFileWithASearch}) {
     each(shell);
     asked.clear();
     shell.opened.clear();

@@ -280,6 +280,16 @@ urnet::SidecarGoAppSnapshot GoAppBuildingOf() {
   return app;
 }
 
+urnet::SidecarGoAppSnapshot GoAppPreparingOf() {
+  auto app = GoAppFaultyOf();
+  app.build->phase_id = urnet::SidecarGoAppPhasePrepare;
+  app.build->preparing = true;
+  app.build->done_count = 2;
+  app.build->total_count = 5;
+  app.can_build = app.can_cancel_build = true;
+  return app;
+}
+
 urnet::SidecarGoAppSnapshot GoAppNoToolsOf(bool built) {
   auto app = GoAppRunningOf();
   app.runs.reset();

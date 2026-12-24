@@ -22,11 +22,15 @@ FootButton GoAppBuildButton(const urnet::SidecarGoAppSnapshot& snapshot, const G
 // In a page's menu, where its button is another one.
 Action GoAppBuildAgain(const GoAppAct& act);
 
-// What a build does now, and how far it is where that is known. Hidden for none.
+// What a build does now, and how far it is where that is known. Hidden for none. A compiler
+// that gets ready before anybody builds has its Stop here: the page's button stays Build.
 class GoAppBuildLine : public Progress {
  public:
-  GoAppBuildLine();
-  void Show(const std::optional<urnet::SidecarGoAppBuild>& build);
+  explicit GoAppBuildLine(const GoAppAct& act);
+  void Show(const urnet::SidecarGoAppSnapshot& snapshot);
+
+ private:
+  Gtk::Button* stop_ = nullptr;
 };
 
 // The file was built with a Go version that has a known hole. Hidden for one that wasn't.

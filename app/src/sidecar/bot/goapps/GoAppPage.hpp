@@ -83,7 +83,8 @@ class GoAppPage {
   GoAppAsks asks_;
   KeyedGroup now_;
   Gtk::Box buildBox_{Gtk::Orientation::VERTICAL, 0};
-  GoAppBuildLine build_;
+  GoAppBuildLine build_{screen_.act};
+  Gtk::Label* slow_ = nullptr;
   KeyedGroup runOn_;
   Gtk::Label* agent_ = nullptr;
   Gtk::Label* goesOn_ = nullptr;

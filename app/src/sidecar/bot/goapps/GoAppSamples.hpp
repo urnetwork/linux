@@ -25,6 +25,8 @@ urnet::SidecarGoAppSnapshot GoAppOnTwoOf();
 // Three errors, or a hundred and forty in three files.
 urnet::SidecarGoAppSnapshot GoAppFaultyOf(int errors = 3);
 urnet::SidecarGoAppSnapshot GoAppBuildingOf();
+// Its compiler gets ready after an update of the app, and nobody builds.
+urnet::SidecarGoAppSnapshot GoAppPreparingOf();
 // This app came without the compiler. With a file, another device built it.
 urnet::SidecarGoAppSnapshot GoAppNoToolsOf(bool built);
 // After a rebuild, before it runs (T74).

@@ -63,7 +63,7 @@ class GoAppBuildScreen final
   FailedLine problem_;
   Gtk::Label* cannotBuild_ = nullptr;
   Group building_;
-  GoAppBuildLine build_;
+  GoAppBuildLine build_{act_};
   Gtk::Label* toolsFirst_ = nullptr;
   Gtk::Label* ended_ = nullptr;
   Gtk::Label* endedWhy_ = nullptr;

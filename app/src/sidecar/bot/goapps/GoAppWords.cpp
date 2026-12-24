@@ -140,8 +140,26 @@ std::string GoAppSeenWords(int64_t seenAtMillis) {
                            : Format(T_("go_app_last_seen", "As of {}"), AgoText(seenAtMillis));
 }
 
+bool GoAppIsBuilding(const std::optional<urnet::SidecarGoAppBuild>& build) {
+  return build && !build->phase_id.empty() && !build->preparing;
+}
+
+std::string GoAppSlowWords(const urnet::SidecarGoAppRun& run) {
+  if (!run.slow) return {};
+  // its name can be empty there
+  if (run.this_device)
+    return T_("go_app_slow_here",
+              "It runs slowly on this device, where ur interprets Go apps and doesn't compile "
+              "them.");
+  return Format(T_("go_app_slow",
+                   "It runs slowly on {}, where ur interprets Go apps and doesn't compile them."),
+                Within(run.device_name));
+}
+
 std::string GoAppPhaseWords(const urnet::SidecarGoAppBuild& build) {
   if (build.phase_id == urnet::SidecarGoAppPhaseNone) return {};
+  if (build.phase_id == urnet::SidecarGoAppPhasePrepare)
+    return T_("go_app_preparing", "Getting ready to build, once after an update");
   if (build.phase_id == urnet::SidecarGoAppPhaseTools)
     return T_("go_app_tools", "Downloading the build tools");
   if (build.phase_id == urnet::SidecarGoAppPhaseModules) {

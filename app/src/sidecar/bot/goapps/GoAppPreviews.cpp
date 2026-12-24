@@ -103,6 +103,12 @@ void AddGoAppPreviews(Areas& areas) {
   one("bot-go-app-asks", GoAppAskingOf, GoAppLogOfLines());
   one("bot-go-app-two", GoAppOnTwoOf, GoAppLogOfLines(80));
   one("bot-go-app-building", GoAppBuildingOf, GoAppLogOfLines(0));
+  one("bot-go-app-preparing", GoAppPreparingOf, GoAppLogOfLines(0));
+  one("bot-go-app-slow", [] {
+    auto app = GoAppOnTwoOf();
+    app.runs->back().slow = true;
+    return app;
+  }, GoAppLogOfLines());
   one("bot-go-app-failed", [] {
     auto app = GoAppRunningOf();
     app.state_id = app.runs->front().state_id = urnet::SidecarGoAppStateFailed;
@@ -133,6 +139,7 @@ void AddGoAppPreviews(Areas& areas) {
   };
   build("bot-go-app-build", [] { return GoAppRunningOf(); });
   build("bot-go-app-build-runs", GoAppBuildingOf);
+  build("bot-go-app-build-preparing", GoAppPreparingOf);
   build("bot-go-app-build-no-tools", [] { return GoAppNoToolsOf(false); });
   build("bot-go-app-errors", [] { return GoAppFaultyOf(); });
   build("bot-go-app-errors-many", [] { return GoAppFaultyOf(140); });
