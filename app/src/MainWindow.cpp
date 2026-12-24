@@ -218,6 +218,7 @@ Glib::ustring DaemonAuthRefusalCopy(DaemonAuthOutcome outcome, const std::string
 
 MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*this, host) {
   set_title("URnetwork");
+  IgnoreDismissalEcho(*this);
   // A link that could not be opened after its launch began (the portal found
   // no handler and there is no systemd-run, or systemd-run could not make its
   // scope): said here, as a refused launch is said where it was asked

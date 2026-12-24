@@ -501,7 +501,14 @@ void OnboardingWindow::KeepFreePlan() {
 
 void OnboardingWindow::CloseEarly() {
   if (step_ == kOnboardingStepOffer) {
-    KeepFreePlan();
+    // who has paid here, or has an invoice open, declines nothing
+    const crypto_pay::InvoiceStage invoice = crypto_pay::StageOf(host_.CryptoInvoice().State());
+    if (balance_.IsPro() || balance_.IsPolling() || invoice == crypto_pay::InvoiceStage::Open ||
+        invoice == crypto_pay::InvoiceStage::Paid) {
+      Finish();
+    } else {
+      KeepFreePlan();
+    }
     return;
   }
   hide();
