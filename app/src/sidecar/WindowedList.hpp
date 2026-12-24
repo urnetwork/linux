@@ -43,6 +43,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/Kit.hpp"
+#include "sidecar/AfterPaint.hpp"
 #include "sidecar/ListWindow.hpp"
 
 namespace urnw::sidecar {
@@ -73,8 +74,8 @@ class WindowedListBase : public Gtk::Box {
   // shows. Set once.
   void SetHead(Gtk::Widget& head);
 
-  // Rows that stand where the person can see them, each time that changes: what
-  // is made ready past the edge is not among them. For read marks.
+  // Rows that stand where the person can see them, from the top, each time that
+  // changes: what is made ready past the edge is not among them. For read marks.
   std::function<void(const std::vector<std::string>& keys)> onInSight;
 
   // A list shorter than its place stands at the foot of it, by the field it is
@@ -91,6 +92,9 @@ class WindowedListBase : public Gtk::Box {
 
   // Brings the row under `key` into view, or false where the list doesn't hold it.
   bool GoTo(const std::string& key);
+  // The same with the row at the top of its place, as far as the list goes on under it.
+  // For a list with onInSight.
+  bool GoToTop(const std::string& key);
 
   // A page up or down, for a key pressed in the field under the list.
   void ScrollPage(bool up);
@@ -149,6 +153,8 @@ class WindowedListBase : public Gtk::Box {
   void Scrolled();
   void KeepNewest();
   void LookInSight();
+  void SeeInSight();
+  bool IsMovingToTop(const std::optional<float>& y);
 
   const ListWindow::Newest newest_;
   ListWindow window_;
@@ -168,7 +174,9 @@ class WindowedListBase : public Gtk::Box {
   // those in the view, held by each too: one may go after the list
   const std::shared_ptr<std::vector<Holder*>> holders_ = std::make_shared<std::vector<Holder*>>();
   std::vector<std::string> inSight_;
-  sigc::connection looking_;
+  std::string toTop_;  // the row on its way there, "" for none
+  int steps_ = 0;      // how often it may still be put right
+  AfterPaint looking_;
 };
 
 template <typename RowT>

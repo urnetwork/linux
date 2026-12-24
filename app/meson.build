@@ -356,9 +356,9 @@ sidecar_thread_tests = executable('sidecar-thread-tests',
   install : false)
 test('sidecar-thread', sidecar_thread_tests, protocol : 'exitcode', timeout : 90)
 
-# The sheet that shows a key or an invitation once (src/sidecar/account), the same way.
-sidecar_act_sheet_tests = executable('sidecar-act-sheet-tests',
-  sources : ['tests/SidecarActSheetTest.cpp'],
+# Parts of the sidecar's pages that only a display can show, the same way.
+sidecar_parts_tests = executable('sidecar-parts-tests',
+  sources : ['tests/SidecarPartsTest.cpp'],
   objects : gui.extract_all_objects(recursive : false),
   include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
   dependencies : gui_deps,
@@ -366,7 +366,7 @@ sidecar_act_sheet_tests = executable('sidecar-act-sheet-tests',
   link_args : '-Wl,--wrap=main',
   build_rpath : sdk_root,
   install : false)
-test('sidecar-act-sheet', sidecar_act_sheet_tests, protocol : 'exitcode', timeout : 60)
+test('sidecar-parts', sidecar_parts_tests, protocol : 'exitcode', timeout : 60)
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +
           '(pass -Dgui=enabled to require the GUI)')
