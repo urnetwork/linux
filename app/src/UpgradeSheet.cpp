@@ -199,10 +199,13 @@ UpgradeSheet::UpgradeSheet(Gtk::Window& parent, SdkHost& host, SubscriptionBalan
   // A click outside or Escape leaves two pages, and their button closes them:
   // the card page (the typed card would be lost, or the bank's check broken
   // off) and a refund code not copied or saved yet, which is shown this once.
+  // And they wait for the answer to a yes to the trial question, a minute at most.
   Dismissal dismissal;
   dismissal.allowed = [this] {
     return state_ != State::Checkout &&
-           !(state_ == State::Success && successRefund_->Unsaved());
+           !(state_ == State::Success && successRefund_->Unsaved()) &&
+           !(state_ == State::TrialQuestion &&
+             trial_question::HoldsSheet(trialView_, std::chrono::steady_clock::now() - answeringSince_));
   };
   CloseOnDismiss(*this, std::move(dismissal));
   BuildUi();
@@ -1348,6 +1351,9 @@ void UpgradeSheet::ApplyTrialQuestion(trial_question::TrialQuestionView view) {
   if (!trialQuestion_) return;
   const bool confirm = trial_question::OpensConfirmation(trialView_, view);
   if (view.phase != trialView_.phase) g_message("trial question: %s", view.phase.c_str());
+  if (trial_question::Answering(view) && !trial_question::Answering(trialView_)) {
+    answeringSince_ = std::chrono::steady_clock::now();
+  }
   trialView_ = std::move(view);
   switch (trial_question::EndFor(trialView_)) {
     case trial_question::End::Subscribed:

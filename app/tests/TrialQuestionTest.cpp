@@ -9,6 +9,7 @@
 // and the SDK, so their wiring is read as source.
 // SPDX-License-Identifier: MPL-2.0
 #include <cctype>
+#include <chrono>
 #include <initializer_list>
 #include <string>
 #include <string_view>
@@ -133,6 +134,26 @@ UR_TEST(TrialQuestion_ClosingAndEnding) {
   for (const std::string_view phase : {kPhaseNone, kPhaseAsking, kPhaseAnswering, kPhaseConfirm, kPhaseClosed}) {
     UR_EXPECT_TRUE_MSG(std::string(phase), EndFor(QuestionAt(phase)) == End::Stay);
   }
+}
+
+// A click outside while a yes was on its way closed the sheet, and nobody heard
+// that the card was declined: the sheet waits for the answer, a minute at most.
+UR_TEST(TrialQuestion_TheSheetWaitsForTheAnswer) {
+  using namespace std::chrono_literals;
+  UR_EXPECT_TRUE(HoldsSheet(QuestionAt(kPhaseAnswering), 0s) && HoldsSheet(QuestionAt(kPhaseAnswering), 59999ms));
+  UR_EXPECT_TRUE(!HoldsSheet(QuestionAt(kPhaseAnswering), 60s) && !HoldsSheet(QuestionAt(kPhaseAnswering), 1h));
+  for (const std::string_view phase :
+       {kPhaseNone, kPhaseAsking, kPhaseConfirm, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed, kPhaseCheckout}) {
+    UR_EXPECT_TRUE_MSG(std::string(phase), !HoldsSheet(QuestionAt(phase), 0s));
+  }
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  QuestionInOrder(sheet, {"dismissal.allowed = [this] {",
+                          "!(state_ == State::TrialQuestion && trial_question::HoldsSheet(trialView_, "
+                          "std::chrono::steady_clock::now() - answeringSince_));",
+                          "CloseOnDismiss(*this, std::move(dismissal));"});
+  QuestionInOrder(FunctionBody(sheet, "void UpgradeSheet::ApplyTrialQuestion("),
+                  {"if (trial_question::Answering(view) && !trial_question::Answering(trialView_)) {",
+                   "answeringSince_ = std::chrono::steady_clock::now();", "trialView_ = std::move(view);"});
 }
 
 // Someone whose way to pay was no card can still have the trial, with a card, and

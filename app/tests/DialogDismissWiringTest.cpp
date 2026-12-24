@@ -143,7 +143,7 @@ UR_TEST(DialogDismissWiring_WhatWouldBeLostStays) {
                           "dismissal.allowed = [this] { return !host_.Screen().save_now; };"));
   UR_EXPECT_TRUE(Contains(ReadCode("UpgradeSheet.cpp"),
                           "return state_ != State::Checkout &&\n"
-                          "           !(state_ == State::Success && successRefund_->Unsaved());"));
+                          "           !(state_ == State::Success && successRefund_->Unsaved())"));
 }
 
 // The window a signing holds says after a while that it is still working, on both

@@ -67,6 +67,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -284,6 +285,7 @@ class UpgradeSheet : public Gtk::Window {
   // drops what a controller that went posted
   std::shared_ptr<uint64_t> trialEpoch_ = std::make_shared<uint64_t>(0);
   trial_question::TrialQuestionView trialView_;
+  std::chrono::steady_clock::time_point answeringSince_;  // the answer on its way
   std::string trialSubscriptionId_;  // the question's, for the purchase event
   bool withoutTrial_ = false;        // the attempt has no free days: it skips them, or is a yes
   bool skipTrial_ = false;           // what this attempt's checkouts ask of the server
