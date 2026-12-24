@@ -51,7 +51,7 @@ LinkFor AudienceOf(const Snapshot& shown) {
 // Whether anything will answer the link, and when that changes.
 std::string AnswerWords(const Snapshot& shown) {
   if (!shown.contents) return {};
-  return JoinFacts({ShareWarningWords(shown.contents->warning),
+  return JoinLines({ShareWarningWords(shown.contents->warning),
                     shown.contents->until_indexer
                         ? T_("programs_share_until_indexer",
                              "Once a public index has a copy, the link works without your "
@@ -504,7 +504,7 @@ void ArchiveScreen::DrawContents(Contents& into, const Snapshot& shown, const Ar
     // the choice above says it while it can still change
     if (const LinkFor audience = AudienceOf(shown); !picks && audience != LinkFor::Unsaid) {
       AddRow(*body.AddGroup(), T_("programs_audience", "Who can open it"),
-             JoinFacts({LinkForWords(audience), AnswerWords(shown)}));
+             JoinLines({LinkForWords(audience), AnswerWords(shown)}));
     }
     auto* what = body.AddGroup();
     AddRow(*what, Shown(contents.name),
