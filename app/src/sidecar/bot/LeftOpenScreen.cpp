@@ -582,12 +582,15 @@ void LeftOpenScreen::DrawHead() {
                row.SetGo();
                row.OnPress([this] { context().open({"T85"}); });
              });
-  // an empty list alone doesn't say that nothing is left behind
-  const bool nothing = shown && shown->nothing_left;
-  read_.Show(ReadViewFor(shown, ReadWords{nothing ? T_("bot_thr_zero", "Nothing left behind") : "",
-                                          T_("something_went_wrong", "Something went wrong.")}));
-  read_.set_visible(nothing || !shown || !shown->read ||
-                    shown->read->state != urnet::SidecarReadEmpty);
+  ReadView read =
+      ReadViewFor(shown, ReadWords{T_("bot_thr_zero", "Nothing left behind"),
+                                   T_("something_went_wrong", "Something went wrong.")});
+  // an empty list alone doesn't say that nothing is left behind: it only stays empty
+  if (shown && shown->read && shown->read->state == urnet::SidecarReadEmpty &&
+      !shown->nothing_left) {
+    read.body = ReadBody::Content;
+  }
+  read_.Show(read);
 }
 
 // Its words, where it is, and since when it waits.
