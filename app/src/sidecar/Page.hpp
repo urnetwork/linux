@@ -214,15 +214,33 @@ class ControllerScreen : public Screen {
   }
   // Rebuilt from each snapshot, and none without a button.
   void ShowFoot(const std::vector<FootButton>& buttons) {
-    foot_.Show(buttons);
+    buttons_ = buttons;
+    DrawFoot();
     if (hasFoot_ == !buttons.empty()) return;
     hasFoot_ = !buttons.empty();
     SetFoot(hasFoot_ ? &foot_ : nullptr);
   }
 
+  void OnRequestSeen() override { DrawFoot(); }
+
  private:
+  // What approves waits until the request's end was on screen, and asks again when it
+  // is pressed.
+  void DrawFoot() {
+    std::vector<FootButton> drawn = buttons_;
+    for (FootButton& button : drawn) {
+      if (!button.action.approves) continue;
+      button.action.enabled = button.action.enabled && !this->request().isWaiting();
+      button.action.run = [this, run = button.action.run] {
+        if (this->request().isSeen()) run();
+      };
+    }
+    foot_.Show(drawn);
+  }
+
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   Foot foot_;
+  std::vector<FootButton> buttons_;
   bool hasFoot_ = false;
   ControllerHolder<Controller, Snapshot>* holder_ = nullptr;
 };

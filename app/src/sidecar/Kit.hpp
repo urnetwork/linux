@@ -51,6 +51,9 @@ struct Action {
   // In a menu, and there alone, a setting: on with a check, or off. The snapshot
   // that `run` leads to draws the menu again.
   std::optional<bool> checked = {};
+  // It approves what an agent asks for. It waits until the end of that was on screen
+  // (SeenToEnd.hpp).
+  bool approves = false;
 };
 
 enum class ButtonKind {

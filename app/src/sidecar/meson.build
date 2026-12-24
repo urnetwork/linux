@@ -13,7 +13,7 @@ sidecar_sources = files(
   'ShellFrame.cpp',
   'WindowedList.cpp',
 )
-sidecar_test_sources = []
+sidecar_test_sources = files('../../tests/SidecarSeenToEndTest.cpp')
 if developer_shell
   sidecar_sources += files('Previews.cpp')
 endif
