@@ -27,7 +27,8 @@ LineField::LineField(const Glib::ustring& label, Kind kind)
   urnw::kit::SetAccessibleLabel(entry_, label);
   if (kind != Kind::Text) entry_.set_input_hints(Gtk::InputHints::NO_SPELLCHECK);
   // written left to right in every language
-  if (kind == Kind::Address || kind == Kind::Email) entry_.set_direction(Gtk::TextDirection::LTR);
+  if (kind == Kind::Address || kind == Kind::Email || kind == Kind::Exact)
+    entry_.set_direction(Gtk::TextDirection::LTR);
   if (kind == Kind::Address) entry_.set_input_purpose(Gtk::InputPurpose::URL);
   if (kind == Kind::Email) entry_.set_input_purpose(Gtk::InputPurpose::EMAIL);
   if (kind == Kind::Number) entry_.set_input_purpose(Gtk::InputPurpose::DIGITS);

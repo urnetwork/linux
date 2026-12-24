@@ -357,6 +357,12 @@ PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPt
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
   plans_.SetUnder(0);
   column().AddBlock(plans_);
+  keys_ = Gtk::make_managed<ProviderKeysPart>(
+      [this](std::function<void(const urnet::SidecarProviderKeysViewController&)> act) {
+        if (keysHolder_) keysHolder_->Act(std::move(act));
+      },
+      [this](const std::string& key) { this->context().open(ProviderKeyRoute(key)); });
+  column().AddBlock(*keys_);
 
   inner().AddCard(machinesError_);
   inner().AddBlock(machinesRead_);
@@ -376,6 +382,12 @@ PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPt
   Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openPersonalPlansViewController(api);
   });
+  keysHolder_ =
+      &Hold<urnet::SidecarProviderKeysViewController, urnet::SidecarProviderKeysSnapshot>(
+          [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+            return sidecar.openProviderKeysViewController(api);
+          },
+          [this](const urnet::SidecarProviderKeysSnapshot* snapshot) { keys_->Show(snapshot); });
 }
 
 void PersonalPlansScreen::Draw(const Snapshot* snapshot) {

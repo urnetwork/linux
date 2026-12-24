@@ -202,6 +202,10 @@ inline Route ModelsRoute(const std::string& task = {}) { return {"T4", task}; }
 inline Route ModelSettingsRoute() { return {"T49"}; }
 inline Route ProvidersRoute(const std::string& provider = {}) { return {"T60", provider}; }
 inline Route PersonalPlansRoute(const std::string& plan = {}) { return {"A6", plan}; }
+// One of the person's own provider keys; without one the list of them, under the plans.
+inline Route ProviderKeyRoute(const std::string& key) {
+  return key.empty() ? PersonalPlansRoute() : Route{"A8", key};
+}
 // The picker for a version of a program: "program/<id>/<version>/<task>/<pick>", where the
 // pick is the model it has now, whose name may have a slash.
 struct ProgramModel {

@@ -260,6 +260,30 @@ std::string LimitWords(const urnet::SidecarRunRequest& request) {
          T_("plan_limit_nothing_yet", "Nothing runs and nothing is charged until you choose.");
 }
 
+// Why the run stopped at one of the person's own provider keys.
+std::string KeyStopWords(const urnet::SidecarRunRequest& request) {
+  const std::string name = InSentence(Shown(request.provider_key_name));
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) {
+    return Format(T_("provider_key_run_limit", "This month’s limit of your {} key is used up."),
+                  name);
+  }
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Format(T_("provider_key_error_limit", "This key has reached its limit at {}."), name);
+  }
+  return Format(T_("provider_key_refused", "{} refused this key."), name);
+}
+
+// What makes that key work again, on its page.
+std::string KeyMendWords(const urnet::SidecarRunRequest& request) {
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit)
+    return T_("provider_key_raise", "Raise the limit");
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Format(T_("provider_key_raise_there", "Raise it at {}"),
+                  InSentence(Shown(request.provider_key_name)));
+  }
+  return T_("provider_key_replace_it", "Replace the key");
+}
+
 // An answer the app has words for; else the program's own.
 std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
@@ -269,6 +293,11 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
                   PriceText(option.input_nano_usd_per_million),
                   PriceText(option.output_nano_usd_per_million));
   }
+  // the way to the list of them
+  if (choice == urnet::SidecarRunChoicePaidModel)
+    return T_("bot_run_choose_paid", "Choose a paid model");
+  if (choice == urnet::SidecarRunChoiceLocalModel)
+    return T_("bot_run_use_local", "Use a local model");
   if (choice == urnet::SidecarRunChoiceRetry) return T_("retry", "Retry");
   if (choice == urnet::SidecarRunChoiceWaitForReset)
     return T_("plan_limit_wait", "Wait until it resets");
@@ -288,10 +317,14 @@ int ReviewPlace(const urnet::SidecarRunRequestOption& option) {
 }
 
 // Whether an answer decides for the person, and so waits until the end of what is asked
-// was on screen. What a plan at its limit offers says itself what it does.
+// was on screen. What is offered at the limit of a plan or a key says
+// itself what it does.
 bool Decides(const urnet::SidecarRunRequest& request,
              const urnet::SidecarRunRequestOption& option) {
-  if (request.purpose == urnet::SidecarRunPurposePlanLimit) return false;
+  if (request.purpose == urnet::SidecarRunPurposePlanLimit ||
+      request.purpose == urnet::SidecarRunPurposeProviderKey) {
+    return false;
+  }
   if (request.purpose != urnet::SidecarRunPurposeDeliveryReview) return true;
   return option.choice != urnet::SidecarRunChoiceRetry &&
          option.choice != urnet::SidecarRunChoiceStop;
@@ -388,9 +421,11 @@ class RequestCard : public Card {
     const std::string& kind = request.kind;
     const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
     const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
+    const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
     title_ = review  ? T_("delivery_review_failed", "Didn’t pass review")
              : limit ? Format(T_("plan_limit_title", "Your {} plan reached its limit"),
                               InSentence(request.plan))
+             : ofKey ? KeyStopWords(request)
              : !request.title.empty() ? Shown(request.title)
                                       : T_("bot_run_request_title", "The agent asks");
     std::string last;
@@ -406,7 +441,15 @@ class RequestCard : public Card {
         review
             ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
-                          Shown(request.message), limit ? LimitWords(request) : "", last});
+                          // of a key the title says it, in the person's language
+                          ofKey ? std::string() : Shown(request.message),
+                          limit ? LimitWords(request) : "",
+                          ofKey && !request.provider_text.empty()
+                              ? Format(T_("provider_key_said", "{} said"),
+                                       InSentence(Shown(request.provider_key_name))) +
+                                    "\n" + Shown(request.provider_text)
+                              : std::string(),
+                          last});
     if (kind == urnet::SidecarRunRequestSelect || review) {
       AddChoice(request, review);
     } else {
@@ -448,6 +491,15 @@ class RequestCard : public Card {
       });
     }
     auto* group = Gtk::make_managed<Group>();
+    if (request.purpose == urnet::SidecarRunPurposeProviderKey && !request.provider_key.empty() &&
+        actions_.openKey) {
+      // the key is mended on its own page and answers nothing: Retry goes on with it
+      auto* row = Gtk::make_managed<Row>(KeyMendWords(request));
+      row->ShowWhole();
+      row->SetGo();
+      row->OnPress([this, key = request.provider_key] { actions_.openKey(key); });
+      group->Add(*row);
+    }
     for (const auto& option : options) {
       auto* row = Gtk::make_managed<Row>(ChoiceWords(option));
       // an answer is chosen by its words, and a paid model by its price

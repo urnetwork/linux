@@ -1,7 +1,8 @@
 // Plans of other companies that the person pays for (A6), and the machines that use the one
 // of Google (T61). Whatever is asked on the way of a sign-in is the controller's step, one
 // at a time. A code and an address of a sign-in are never kept here longer than their
-// step, nor written anywhere. GTK main loop only.
+// step, nor written anywhere. Under the plans stand the person's own provider keys (A7),
+// which have a controller of their own. GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -11,6 +12,7 @@
 
 #include "sidecar/KitControls.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/compute/ProviderKeysPart.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -51,6 +53,10 @@ class PersonalPlansScreen final : public BotScreen<urnet::SidecarPersonalPlansVi
  public:
   // The route's plan opens at once: "google" is an entry that is about Google AI.
   PersonalPlansScreen(const ScreenContext& context, BotLinkPtr link);
+#ifdef UR_DEVELOPER_SHELL
+  // The keys of a preview, under the plans that ShowSample draws.
+  void ShowKeysSample(const urnet::SidecarProviderKeysSnapshot& sample) { keys_->Show(&sample); }
+#endif
 
  protected:
   void Draw(const urnet::SidecarPersonalPlansSnapshot* snapshot) override;
@@ -81,6 +87,9 @@ class PersonalPlansScreen final : public BotScreen<urnet::SidecarPersonalPlansVi
   HeadRead read_;
   Column plans_;
   std::vector<std::unique_ptr<PlanCard>> cards_;
+  ProviderKeysPart* keys_ = nullptr;
+  ControllerHolder<urnet::SidecarProviderKeysViewController, urnet::SidecarProviderKeysSnapshot>*
+      keysHolder_ = nullptr;
 
   bool machinesOpen_ = false;
   MessageCard machinesError_;

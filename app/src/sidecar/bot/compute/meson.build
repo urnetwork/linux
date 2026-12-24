@@ -20,7 +20,13 @@ sidecar_sources += files(
   'PlanSheet.cpp',
   'PlanWords.cpp',
   'Plans.cpp',
+  'ProviderKeyPreviews.cpp',
+  'ProviderKeyScreen.cpp',
+  'ProviderKeySheet.cpp',
+  'ProviderKeyWords.cpp',
+  'ProviderKeysPart.cpp',
   'ProviderParts.cpp',
   'ProvidersScreen.cpp',
   'WaysView.cpp',
 )
+sidecar_test_sources += files('../../../../tests/SidecarProviderKeysTest.cpp')
