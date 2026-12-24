@@ -55,13 +55,12 @@ SkillsScreen::SkillsScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("skills_featured", "Featured skills"), std::move(link)),
       told_(std::make_shared<Told>()),
       categories_([] { return Gtk::make_managed<KeyedGroup>(); }),
-      skill_(inner(), {[this](std::function<void(const SkillGetPage::Controller&)> act) {
-                         if (get_) get_->Act(std::move(act));
-                       },
-                       [this](const std::string& name) {
-                         OpenPage({Opened::Kind::Import, name});
-                       }}),
-      item_(*this, inner(),
+      skill_(inner(), request(),
+             {[this](std::function<void(const SkillGetPage::Controller&)> act) {
+                if (get_) get_->Act(std::move(act));
+              },
+              [this](const std::string& name) { OpenPage({Opened::Kind::Import, name}); }}),
+      item_(*this, inner(), request(),
             {[this](std::function<void(const SkillImportPage::Controller&)> act) {
                if (import_) import_->Act(std::move(act));
              },
@@ -193,6 +192,7 @@ void SkillsScreen::DrawParts() {
                 }
               });
   }
+  SetFootRequest(!open ? std::string() : imports() ? item_.request() : skill_.request());
   const std::string parts = !open ? "list" : imports() ? "import " + item_.menuKey() : "skill";
   if (std::exchange(parts_, parts) != parts) {
     SetMenu(open && imports() ? item_.menu() : std::vector<Action>{});
@@ -208,6 +208,15 @@ void SkillsScreen::DrawParts() {
 
 // The row whose page is open says so.
 void SkillsScreen::OnInner() { DrawList(); }
+
+void SkillsScreen::OnRequestSeen() {
+  if (opened_.kind == Opened::Kind::None) return;
+  if (imports()) {
+    item_.DrawFoot();
+  } else {
+    skill_.DrawFoot();
+  }
+}
 
 // ---- the list ----------------------------------------------------------------------------------
 

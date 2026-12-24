@@ -27,6 +27,7 @@ class ImportScreen final : public BotScreen<urnet::SidecarProgramImportViewContr
 
  protected:
   void Draw(const urnet::SidecarProgramImportSnapshot* snapshot) override;
+  void OnRequestSeen() override;
 
  private:
   // the file the worker opens
@@ -43,6 +44,7 @@ class ImportScreen final : public BotScreen<urnet::SidecarProgramImportViewContr
   void DrawProblem();
   void ChooseModel(const std::string& agent);
   void DrawPack();
+  void DrawFoot();
 
   const std::shared_ptr<Told> told_ = std::make_shared<Told>();
   ControllerHolder<urnet::SidecarProgramImportViewController,

@@ -32,6 +32,7 @@ class SkillsScreen final
  protected:
   void Draw(const urnet::SidecarSkillsSnapshot* snapshot) override;
   void OnInner() override;
+  void OnRequestSeen() override;
 
  private:
   // What is open, for the worker that opens its controller.
