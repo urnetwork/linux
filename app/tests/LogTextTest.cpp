@@ -150,16 +150,24 @@ UR_TEST(LogText_AWholeLogGoesThroughTheMask) {
   UR_EXPECT_TEXT("<one\ntwo>", lt::MaskedLog("one\ntwo", mask));
 }
 
-// Save logs writes the log as the sdk masks it, and never copies the file.
-UR_TEST(LogText_SaveLogsWritesTheMaskedLog) {
+// A log leaves the app as the sdk masks it, from every button that saves or copies one.
+UR_TEST(LogText_ASavedLogIsTheMaskedLog) {
+  const std::string saved = wiring::ReadCode("SavedLog.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      saved, "logtext::MaskedLog(log, [](const std::string& text) { return urnet::maskLogText(text); })"));
+  UR_EXPECT_TRUE(wiring::Before(saved, "catch (const std::exception& e)", "return std::nullopt;"));
   const std::string save =
       wiring::FunctionBody(wiring::ReadCode("SettingsPage.cpp"), "void SettingsPage::SaveLogsToFile() {");
   UR_EXPECT_FALSE(save.empty());
   UR_EXPECT_FALSE(wiring::Contains(save, "g_file_copy"));
-  UR_EXPECT_TRUE(wiring::Before(save, "g_file_load_contents(from,", "logtext::MaskedLog("));
-  UR_EXPECT_TRUE(wiring::Before(save, "logtext::MaskedLog(", "return urnet::maskLogText(text);"));
-  UR_EXPECT_TRUE(wiring::Before(save, "return urnet::maskLogText(text);",
-                                "g_file_replace_contents(target, masked.data(), masked.size(),"));
+  UR_EXPECT_TRUE(wiring::Before(save, "g_file_load_contents(from,", "masked = LogToSave("));
+  UR_EXPECT_TRUE(wiring::Before(save, "masked = LogToSave(",
+                                "ok = masked && g_file_replace_contents(target, masked->data(), masked->size(),"));
+
+  const std::string developer = wiring::ReadCode("DeveloperPage.cpp");
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(developer, "text = LogToSave(ComposeSessionLogText());"));
+  // its definition and the two above
+  UR_EXPECT_EQ(size_t{3}, wiring::CountOf(developer, "ComposeSessionLogText()"));
 }
 
 // The reading below finds a raw text, and lets the helper's and the codes by.
