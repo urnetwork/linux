@@ -46,6 +46,7 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowWaiting) return kTeamWaiting;
   if (id == urnet::SidecarTeamRowAuthKeys) return kTeamAuthKeys;
   if (id == urnet::SidecarTeamRowOauthClients) return kTeamOauthClients;
+  if (id == urnet::SidecarTeamRowRoles) return kTeamRoles;
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
