@@ -67,6 +67,7 @@
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 #include "UpdateChecker.hpp"
+#include "sidecar/settings/SettingsRows.hpp"
 
 namespace urnw {
 
@@ -218,6 +219,10 @@ class SettingsPage : public Gtk::Box {
   // sidecar's shell has Support's place for the conversation (ShowSurveyRow).
   std::function<void()> on_open_survey;
   void ShowSurveyRow(bool shown);
+  // The sidecar's rows, in their titled groups after Connections: which there are is
+  // its shell's to say (sidecar/settings/SettingsRows.hpp). None without it.
+  void ShowSidecarRows(std::vector<sidecar::SettingsGroup> groups);
+  std::function<void(const sidecar::Route& route)> on_open_sidecar_row;
 
  private:
   // ---- construction --------------------------------------------------------
@@ -233,6 +238,8 @@ class SettingsPage : public Gtk::Box {
   void BuildVersionSection(Gtk::Box& host);
   void BuildStayInTouchSection(Gtk::Box& host);
   std::vector<Gtk::Widget*> surveyRows_;
+  Gtk::Box* sidecarRows_ = nullptr;
+  std::vector<sidecar::SettingsGroup> sidecarGroups_;
   // The "Licenses" row (built twice: in About, and in pane A's fold copy).
   void AddLicensesRow(Gtk::Box& host);
 

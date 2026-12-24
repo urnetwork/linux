@@ -41,6 +41,8 @@
 
 namespace urnw::sidecar {
 
+class MessageCard;
+
 // A page's blocks from top to bottom. It puts the space between them, by what they
 // are (KitRules.hpp GapBefore), and leaves none for a hidden one.
 class Column : public Gtk::Box {
@@ -73,6 +75,9 @@ struct Zone {
 };
 Zone LocalZone();
 
+// A page's name in its bar.
+void SetAsPageName(Gtk::Label& title);
+
 class Screen : public Gtk::Box {
  public:
   Screen(const ScreenContext& context, const Glib::ustring& title);
@@ -104,6 +109,9 @@ class Screen : public Gtk::Box {
   // ---- its parts ----
   Column& column() { return column_; }
   void SetTitle(const Glib::ustring& title);
+  // What stands in the title's place, where the page's name is a control. Null for the
+  // title, which names the page for a screen reader either way.
+  void SetTitleWidget(Gtk::Widget* widget);
   // null for none
   void SetBarAction(Gtk::Widget* action);
   void SetMenu(const std::vector<Action>& actions);
@@ -194,7 +202,8 @@ class Screen : public Gtk::Box {
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* back_ = nullptr;
   Gtk::Label title_;
-  Gtk::Label hostLine_;
+  MessageCard* hostCard_ = nullptr;  // over content, what stands in the way of all of it
+  Gtk::Widget* titleWidget_ = nullptr;
   Gtk::Stack body_;
   Column column_;
   ReadBox page_;

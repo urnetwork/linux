@@ -1678,6 +1678,18 @@ void MainWindow::ApplySections() {
   sections_->OpenAppPage(tag);
 }
 
+// Settings has the sidecar's rows while its shell is open.
+void MainWindow::ApplySidecarSettings() {
+  if (!settingsPage_) return;
+  std::vector<sidecar::SettingsGroup> groups;
+  if (sections_) {
+    groups = sidecar::SettingsGroupsOf(
+        sidecar_->state().settingsRows,
+        [this](const sidecar::Route& route) { return sections_->HasScreen(route); });
+  }
+  settingsPage_->ShowSidecarRows(std::move(groups));
+}
+
 #ifdef UR_DEVELOPER_SHELL
 void MainWindow::AddDeveloperShellSwitch() {
   constexpr const char* kPrefKey = "developer_shell";
@@ -2752,6 +2764,10 @@ void MainWindow::BuildHome() {
   // Settings > Device: the account's device list
   settingsPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   settingsPage_->on_open_survey = [this] { shell_->Navigate("support"); };
+  settingsPage_->on_open_sidecar_row = [this](const sidecar::Route& route) {
+    if (!sections_) return;
+    sections_->Follow(sidecar::Section::Account, {sidecar::Route{"settings"}, route});
+  };
   settingsPage_->sheet_open = [this] { return sheetOpen_; };
   settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   shell_->SetPage("settings", *settingsPage_);
@@ -2800,7 +2816,10 @@ void MainWindow::BuildHome() {
   };
   shell_->Navigate("connect");
   sidecar_ = std::make_unique<sidecar::Host>(host_);
-  sidecar_->signal_state().connect(sigc::mem_fun(*this, &MainWindow::ApplySections));
+  sidecar_->signal_state().connect([this] {
+    ApplySections();
+    ApplySidecarSettings();
+  });
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();
 #endif

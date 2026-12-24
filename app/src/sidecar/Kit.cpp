@@ -43,7 +43,8 @@ list.ur-sc-group > row:first-child { border-radius: 12px 12px 0 0; }
 list.ur-sc-group > row:last-child { border-radius: 0 0 12px 12px; }
 list.ur-sc-group > row:only-child { border-radius: 12px; }
 list.ur-sc-group > row.activatable { transition: background-color 150ms ease; }
-list.ur-sc-group > row.activatable:hover { background-color: $liftHover; }
+/* over a card, which has the ground of a lift over the page already */
+list.ur-sc-group > row.activatable:hover { background-color: $liftSelect; }
 list.ur-sc-group > row.activatable:active { background-color: $liftPress; }
 list.ur-sc-group > row.selected { background-color: $liftSelect; }
 /* inside the row: outside it the next row would cover the ring */
@@ -58,7 +59,9 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 .ur-sc-row.off .ur-sc-body { color: $textMuted; }
 .ur-sc-icon { color: $textMuted; }
 .ur-sc-chevron { color: $textFaint; }
-/* the same card on a sheet, sunk into it in light */
+/* a sheet is raised over the page, and its cards are sunk into it in light */
+.ur-sc-sheet { background-color: $raised; }
+.ur-sc-sheet headerbar { background: none; box-shadow: none; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:hover { background-color: $sheetCardHover; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:active { background-color: $sheetCardPress; }
@@ -164,6 +167,8 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-bubble.agent { background-image: image(alpha($blue, .10)); }
 .ur-sc-field { background-color: $card; border-radius: 12px; }
 .ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
+/* a field of one line is no higher than its line, whatever its scroll bar would like */
+.ur-sc-field scrollbar.vertical slider { min-height: 16px; }
 .ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
 /* the shipped line to type in, grown with the person's text size */
 entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 12pt; padding: 0 0 6pt 0; }
@@ -267,6 +272,16 @@ constexpr int kSplitGap = 12;
 constexpr int kUnderGap = 4;
 
 }  // namespace
+
+void ReleaseChildren(Gtk::Widget& container) {
+  if (!container.gobj()) return;
+  while (Gtk::Widget* child = container.get_first_child()) child->unparent();
+}
+
+void ReleaseChildrenWith(Gtk::Widget& container) {
+  container.signal_destroy().connect(
+      sigc::bind(sigc::ptr_fun(&ReleaseChildren), std::ref(container)));
+}
 
 void EnsureKitCss() {
   static bool installed = false;
@@ -416,11 +431,14 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone) {
 
 // ---- rows ----------------------------------------------------------------------
 
-SplitBox::SplitBox() { set_hexpand(true); }
+SplitBox::SplitBox() {
+  set_hexpand(true);
+  ReleaseChildrenWith(*this);
+}
 
 SplitBox::~SplitBox() {
   // what is still in it: a start that was its owner's member may be gone already
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  ReleaseChildren(*this);
 }
 
 void SplitBox::SetStart(Gtk::Widget& start) {
@@ -509,11 +527,12 @@ ListAndDetail::ListAndDetail(Gtk::Widget& list, Gtk::Widget& detail)
   for (Gtk::Widget* part : {&list_, line_, &detail_}) part->insert_at_end(*this);
   detail_.set_child_visible(false);
   line_->set_child_visible(false);
+  ReleaseChildrenWith(*this);
 }
 
 ListAndDetail::~ListAndDetail() {
   telling_.disconnect();
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  ReleaseChildren(*this);
 }
 
 void ListAndDetail::SetOpen(bool open) {
@@ -642,6 +661,16 @@ void Row::SetNote(const Glib::ustring& note) {
   line_.remove_css_class("off");
   shipped::SetTextOrCollapse(note_, note);
   Read();
+}
+
+void Row::ShowWhole() {
+  title_.set_lines(-1);
+  title_.set_ellipsize(Pango::EllipsizeMode::NONE);
+}
+
+void Row::SetNoteLines(int lines) {
+  note_.set_lines(lines);
+  note_.set_ellipsize(lines < 0 ? Pango::EllipsizeMode::NONE : Pango::EllipsizeMode::END);
 }
 
 void Row::SetIcon(Gtk::Widget& icon) {

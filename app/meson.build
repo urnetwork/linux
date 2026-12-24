@@ -209,7 +209,7 @@ endif
 # the five-section shell and its areas: sidecar_sources and sidecar_test_sources
 subdir('src/sidecar')
 if build_gui
-executable('urnetwork-gui',
+gui = executable('urnetwork-gui',
   sources : [
     'src/main.cpp',
     'src/StartupFailure.cpp',
@@ -341,6 +341,20 @@ executable('urnetwork-gui',
   install : true,
   # AppDir layout: usr/bin/urnetwork-gui next to usr/lib/libURnetworkSdk.so
   install_rpath : '$ORIGIN/../lib')
+
+# The Bot's transcript, drawn by the app's own objects on a display; skipped without
+# one. The app's main is among them, and the linker gives the program the test's
+# __wrap_main in its place.
+sidecar_thread_tests = executable('sidecar-thread-tests',
+  sources : ['tests/SidecarThreadWidgetTest.cpp'],
+  objects : gui.extract_all_objects(recursive : false),
+  include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+  dependencies : gui_deps,
+  cpp_args : sdk_warn_args + i18n_args + exhaustive_switch_args,
+  link_args : '-Wl,--wrap=main',
+  build_rpath : sdk_root,
+  install : false)
+test('sidecar-thread', sidecar_thread_tests, protocol : 'exitcode', timeout : 90)
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +
           '(pass -Dgui=enabled to require the GUI)')
@@ -1183,6 +1197,9 @@ urnetwork_tests = executable('urnetwork-tests',
              exhaustive_switch_args,
   install : false)
 test('unit', urnetwork_tests, protocol : 'exitcode')
+# by itself, so that a machine without a language that writes "2,8" shows a skip here
+# and not a pass above
+test('unit-decimal-comma', urnetwork_tests, args : ['DecimalComma'], protocol : 'exitcode')
 
 # The location override's real state machine, whose daemon calls run off the
 # main loop, against a writer whose calls hold until the test answers them. It

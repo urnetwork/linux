@@ -10,6 +10,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,8 @@ struct TestCase {
 std::vector<TestCase>& Registry();
 // Failures recorded by the currently running case. Cleared per case.
 std::vector<std::string>& CurrentFailures();
+// Why the currently running case could not look, "" where it did. Cleared per case.
+std::string& CurrentSkip();
 
 struct Registrar {
   Registrar(const char* name, void (*fn)()) { Registry().push_back(TestCase{name, fn}); }
@@ -34,6 +37,14 @@ inline void Fail(const char* file, int line, const std::string& message) {
   char buf[64];
   std::snprintf(buf, sizeof(buf), ":%d: ", line);
   CurrentFailures().push_back(std::string(file) + buf + message);
+}
+
+// This machine lacks what the case needs. The case is told by name and passes, for a
+// release image is not built for the tests; a machine that is sets
+// UR_TESTS_NEED_ALL, and there it fails.
+inline void Skip(const char* file, int line, const std::string& reason) {
+  if (std::getenv("UR_TESTS_NEED_ALL") != nullptr) return Fail(file, line, reason);
+  CurrentSkip() = reason;
 }
 
 inline std::string Str(double v) {
@@ -55,6 +66,9 @@ inline std::string Str(double v) {
   static void name()
 
 #define UR_FAIL(message) ::urnw::testing::Fail(__FILE__, __LINE__, (message))
+
+// Leaves the case.
+#define UR_SKIP(reason) return ::urnw::testing::Skip(__FILE__, __LINE__, (reason))
 
 #define UR_EXPECT_TRUE(cond)                                    \
   do {                                                          \

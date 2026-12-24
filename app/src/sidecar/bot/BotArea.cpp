@@ -3,9 +3,47 @@
 // its strings in the block of po/POTFILES.in with its name.
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/Areas.hpp"
+#include "sidecar/bot/AgentScreen.hpp"
+#include "sidecar/bot/AttachedScreen.hpp"
+#include "sidecar/bot/BotLink.hpp"
+#include "sidecar/bot/BotPreviews.hpp"
+#include "sidecar/bot/ExitsScreen.hpp"
+#include "sidecar/bot/FeedScreen.hpp"
+#include "sidecar/bot/HarnessesScreen.hpp"
+#include "sidecar/bot/InstructionsScreen.hpp"
+#include "sidecar/bot/LeftOpenScreen.hpp"
+#include "sidecar/bot/RunScreen.hpp"
+#include "sidecar/bot/SessionsScreen.hpp"
 
 namespace urnw::sidecar {
+namespace {
 
-void AddBot(Areas& areas) { (void)areas; }
+// A screen that knows of the run on T1.
+template <typename Made>
+Areas::Factory Linked(const bot::BotLinkPtr& link) {
+  return [link](const ScreenContext& context) -> Screen* {
+    return Gtk::make_managed<Made>(context, link);
+  };
+}
+
+}  // namespace
+
+void AddBot(Areas& areas) {
+  const auto link = std::make_shared<bot::BotLink>();
+  areas.AddScreen("T1", Linked<bot::RunScreen>(link));
+  areas.AddScreen("T2", Linked<bot::HarnessesScreen>(link));
+  areas.AddScreen("T5", Linked<bot::FeedScreen>(link));
+  areas.AddScreen("T8", Linked<bot::AgentScreen>(link));
+  areas.AddScreen("T9", Linked<bot::SessionsScreen>(link));
+  areas.AddScreen("T19", Linked<bot::AttachedScreen>(link));
+  areas.AddScreen("T24", Linked<bot::ExitsScreen>(link));
+  areas.AddScreen("T34", Linked<bot::InstructionsScreen>(link));
+  // the list, and one thing of it over the list
+  areas.AddScreen("T35", Linked<bot::LeftOpenScreen>(link));
+  areas.AddScreen("T36", Linked<bot::LeftOpenScreen>(link));
+#ifdef UR_DEVELOPER_SHELL
+  bot::AddBotPreviews(areas);
+#endif
+}
 
 }  // namespace urnw::sidecar

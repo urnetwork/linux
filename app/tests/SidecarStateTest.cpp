@@ -11,6 +11,7 @@
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -175,6 +176,16 @@ UR_TEST(EachReasonForNoDaemonHasItsLineAndWhatHelps) {
     const auto button = WordsForAction(c.action);
     UR_EXPECT_TRUE((button ? std::string(button->key) : "") == c.buttonKey);
   }
+}
+
+UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
+  // gone, and looked for or started again: a short gap says nothing
+  UR_EXPECT_FALSE(IsUrLost("reconnecting", "", ""));
+  UR_EXPECT_FALSE(IsUrLost("reconnecting", "no_daemon", "start"));
+  UR_EXPECT_TRUE(IsUrLost("reconnecting", "not_installed", ""));
+  UR_EXPECT_TRUE(IsUrLost("reconnecting", "start_failed", ""));
+  // attached, the sidecar's own state is what there is to say
+  UR_EXPECT_FALSE(IsUrLost("ready", "", ""));
 }
 
 UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {
@@ -356,4 +367,21 @@ UR_TEST(OnlyTheKitCopiesAndSaysSo) {
     }
   }
   UR_EXPECT_TRUE(read > 20);
+}
+
+// ---- the sign-in a launch starts with ----------------------------------------------
+
+// The window needs GTK, so this reads its source. The auth-state handler hears the
+// changes alone: an app started signed in says so itself, or its shell stays closed
+// until the person signs in again.
+UR_TEST(sidecarHearsTheSignInTheAppStartsWith) {
+  std::ifstream in(std::string(UR_SRC_DIR) + "/MainWindow.cpp", std::ios::binary);
+  std::stringstream buffer;
+  buffer << in.rdbuf();
+  const std::string source = buffer.str();
+  const size_t launch = source.find("StartTunnelUi(\"connect on launch\")");
+  UR_EXPECT_TRUE(launch != std::string::npos);
+  const size_t shown = source.find("ApplyAuthState(true);", launch);
+  const size_t said = source.find("sidecar_->SetSignIn(host_.AuthEpoch());", launch);
+  UR_EXPECT_TRUE(said != std::string::npos && said < shown);
 }

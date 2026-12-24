@@ -35,6 +35,15 @@ class NoScreen : public Screen {
   }
 };
 
+// What the bar over a page of today's calls it: the words of its row, for one that does
+// not begin with its own name.
+const char* NameOver(const std::string& tag) {
+  if (tag == "network") return T_("network", "Network");
+  if (tag == "settings") return T_("settings", "Settings");
+  if (tag == "developer") return T_("developer", "Developer");
+  return "";
+}
+
 }  // namespace
 
 // ST1: one line over every section while something waits outside the network's
@@ -127,6 +136,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
         navigator_.Select(section);
         Show();
       }) {
+  ReadsFromRight() = gtk_widget_get_default_direction() == GTK_TEXT_DIR_RTL;
   sideTabs_.set_vexpand(true);
   footTabs_.SetForm(SectionBar::Bottom);
 
@@ -145,6 +155,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   // today's pages have no way back of their own: the rail was it
   appBar_.add_css_class("ur-sc-bar");
   appBar_.append(*MakeIconButton("go-previous-symbolic", T_("back", "Back"), [this] { Back(); }));
+  SetAsPageName(appName_);
+  appBar_.append(appName_);
   appPages_.append(appBar_);
   appStack_.set_hhomogeneous(false);
   appStack_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
@@ -271,6 +283,9 @@ void ShellFrame::ShowIn(Place& place, const Route& route) {
 void ShellFrame::SetCanGoBack(Place& place, const Route& route, bool can) {
   if (IsAppPage(route.screen) && place.section == Section::Account) {
     appBar_.set_visible(can);
+    const Glib::ustring name = NameOver(route.screen);
+    appName_.set_text(name);
+    appName_.set_visible(!name.empty());
   } else if (auto* screen = dynamic_cast<Screen*>(PageOf(place, route))) {
     screen->SetCanGoBack(can);
   }
@@ -441,9 +456,19 @@ bool ShellFrame::ShowPreview(const std::string& name) {
   host_.ShowPreview(preview->state);
   Place& place = PlaceOf(preview->section);
   const SectionInfo& info = InfoOf(preview->section);
-  if (preview->first && place.split) {
-    place.first = preview->first(ContextFor({info.first}));
-    place.split->SetList(*place.first);
+  if (preview->first) {
+    Screen* first = preview->first(ContextFor({info.first}));
+    if (place.split) {
+      place.first = first;
+      place.split->SetList(*first);
+    } else {
+      place.screens->add(*first, RouteName({info.first}));
+    }
+  }
+  if (!preview->detail && !preview->path.empty()) {
+    // the app's own page, opened from the list
+    Follow(preview->section, preview->path);
+    return true;
   }
   std::vector<Route> routes;
   if (preview->detail) {

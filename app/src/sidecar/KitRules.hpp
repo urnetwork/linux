@@ -205,16 +205,25 @@ inline ProgressBar ProgressOfCount(int64_t done, int64_t failed, int64_t total) 
 
 // ---- words ---------------------------------------------------------------------
 
+// Whether the app's language is read from the right. The shell says so once.
+inline bool& ReadsFromRight() {
+  static bool fromRight = false;
+  return fromRight;
+}
+
 // The facts of a row's one supporting line, the blank ones left out:
-// "This device · 9 min. ago". Empty for none.
+// "This device · 9 min. ago". Empty for none. The line is the app's own sentence, so
+// it reads in the app's direction, whichever letters its first fact begins with. Read
+// from the right, each fact is on its own, or a Latin name takes the time beside it.
 inline std::string JoinFacts(const std::vector<std::string>& facts) {
+  const bool fromRight = ReadsFromRight();
   std::string line;
   for (const std::string& fact : facts) {
     if (fact.find_first_not_of(" \t") == std::string::npos) continue;
     if (!line.empty()) line += " · ";
-    line += fact;
+    line += fromRight ? "\u2068" + fact + "\u2069" : fact;
   }
-  return line;
+  return line.empty() || !fromRight ? line : "\u200F" + line;
 }
 
 // A value inside a sentence (a name, a size, a code), read in its own direction:

@@ -1,3 +1,36 @@
-sidecar_sources += files('BotArea.cpp')
+sidecar_sources += files(
+  'AgentScreen.cpp',
+  'AttachedParts.cpp',
+  'AttachedScreen.cpp',
+  'BotArea.cpp',
+  'BotParts.cpp',
+  'BotPreviews.cpp',
+  'BotSamples.cpp',
+  'BotWords.cpp',
+  'CreateHarness.cpp',
+  'ExitsScreen.cpp',
+  'FeedParts.cpp',
+  'FeedScreen.cpp',
+  'GrowingText.cpp',
+  'HarnessesScreen.cpp',
+  'InstructionsScreen.cpp',
+  'LeftOpenScreen.cpp',
+  'QuestionParts.cpp',
+  'RunCards.cpp',
+  'RunComposer.cpp',
+  'RunDeadline.cpp',
+  'RunHead.cpp',
+  'RunOpener.cpp',
+  'RunScreen.cpp',
+  'RunSecrets.cpp',
+  'RunSheets.cpp',
+  'SessionsScreen.cpp',
+  'SwitchSheet.cpp',
+  'ThreadRow.cpp',
+  'Transcript.cpp',
+  'VerdictView.cpp',
+  'WaitCards.cpp',
+  'WorkLine.cpp',
+)
 # tests/, one line each: GTK-free, in the unit binary
-sidecar_test_sources += files()
+sidecar_test_sources += files('../../../tests/SidecarBotThreadTest.cpp')

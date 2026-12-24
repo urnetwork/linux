@@ -57,14 +57,13 @@ class Choice : public Gtk::Widget {
   bool setting_ = false;
 };
 
-// Filters over a list, any number of them on: chips that wrap to the next line.
-class Filters : public Gtk::Widget {
+// Its children in a line that wraps to the next where the width ends.
+class WrapBox : public Gtk::Widget {
  public:
-  // `name` says what they filter, to a screen reader. `onToggle` hears the person's
-  // press alone.
-  Filters(const Glib::ustring& name, std::function<void(const std::string& id)> onToggle);
-  ~Filters() override;
-  void Show(const std::vector<Option>& options, const std::set<std::string>& on);
+  WrapBox() = default;
+  ~WrapBox() override;
+  void Append(Gtk::Widget& child);
+  void Clear();
 
  protected:
   Gtk::SizeRequestMode get_request_mode_vfunc() const override;
@@ -73,14 +72,35 @@ class Filters : public Gtk::Widget {
   void size_allocate_vfunc(int width, int height, int baseline) override;
 
  private:
-  void Clear();
-  // the height the chips take in `width`, and their places where `place` is set
+  // the height the children take in `width`, and their places where `place` is set
   int Wrap(int width, bool place) const;
+};
 
+// Filters over a list, any number of them on: chips that wrap to the next line.
+class Filters : public WrapBox {
+ public:
+  // `name` says what they filter, to a screen reader. `onToggle` hears the person's
+  // press alone.
+  Filters(const Glib::ustring& name, std::function<void(const std::string& id)> onToggle);
+  void Show(const std::vector<Option>& options, const std::set<std::string>& on);
+
+ private:
   const std::function<void(const std::string&)> onToggle_;
   std::vector<Option> options_;
   std::vector<Gtk::ToggleButton*> chips_;
   bool setting_ = false;
+};
+
+// A field of several lines: as high as its text up to `most`, and then it scrolls.
+class GrowingField : public Gtk::ScrolledWindow {
+ public:
+  explicit GrowingField(int most);
+
+ private:
+  void Laid();
+  void AskRoom() { queue_resize(); }
+
+  double asked_ = 0;  // the height it last asked room for
 };
 
 // The bar of a plan or a count, its words, and what works on it right now.

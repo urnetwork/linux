@@ -9,6 +9,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/Navigation.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -22,18 +23,37 @@ constexpr int kCardGap = kGapBlock;
 constexpr int kTitleGap = kGapSection - kGapBlock;
 constexpr int kUnderTitle = kGapTight;
 
+// The words of a row as they stand, for a screen reader on the row itself.
+void Gather(const Gtk::Widget& widget, Glib::ustring& words) {
+  if (!widget.get_visible()) return;
+  if (const auto* label = dynamic_cast<const Gtk::Label*>(&widget)) {
+    const Glib::ustring text = label->get_text();
+    if (text.empty()) return;
+    if (!words.empty()) words += "\n";
+    words += text;
+    return;
+  }
+  for (const auto* child = widget.get_first_child(); child; child = child->get_next_sibling()) {
+    Gather(*child, words);
+  }
+}
+
 }  // namespace
 
 // What the view holds in one place: a row's widget, or an end's line. It is bound
 // to one item after another as the list scrolls.
 class WindowedListBase::Holder : public Gtk::Box {
  public:
-  explicit Holder(WindowedListBase& list)
-      : Gtk::Box(Gtk::Orientation::VERTICAL, 0), list_(list), holders_(list.holders_) {
+  Holder(WindowedListBase& list, Gtk::ListItem& cell)
+      : Gtk::Box(Gtk::Orientation::VERTICAL, 0),
+        list_(list),
+        cell_(cell),
+        holders_(list.holders_) {
     holders_->push_back(this);
   }
   ~Holder() override {
     changed_.disconnect();
+    grown_.disconnect();
     holders_->erase(std::remove(holders_->begin(), holders_->end(), this), holders_->end());
   }
 
@@ -43,10 +63,14 @@ class WindowedListBase::Holder : public Gtk::Box {
   void Bind(const Glib::RefPtr<Item>& item) {
     item_ = item;
     changed_ = item->changed.connect([this] { Draw(); });
+    grown_ = item->grown.connect([this](const std::string& piece) {
+      if (!row_ || !item_ || !list_.GrowRow(*row_, *item_, piece)) Draw();
+    });
     Draw();
   }
   void Unbind() {
     changed_.disconnect();
+    grown_.disconnect();
     if (item_ && item_->key == kHead && list_.head_.get_parent() == this) remove(list_.head_);
     item_.reset();
   }
@@ -80,6 +104,17 @@ class WindowedListBase::Holder : public Gtk::Box {
       row_->set_margin_bottom(item_->last ? kCardGap : 0);
     }
     DrawEnd();
+    if (list_.readByRow_) Say();
+  }
+
+  // All of a row, once: a piece of a text that grows is not said again with it.
+  void Say() {
+    gtk_list_item_set_focusable(cell_.gobj(), item_->row != nullptr);
+#if GTK_CHECK_VERSION(4, 12, 0)
+    Glib::ustring words;
+    if (item_->row) Gather(*this, words);
+    gtk_list_item_set_accessible_label(cell_.gobj(), words.c_str());
+#endif
   }
 
   // The group's name, over the first of its rows.
@@ -116,20 +151,23 @@ class WindowedListBase::Holder : public Gtk::Box {
   }
 
   WindowedListBase& list_;
+  Gtk::ListItem& cell_;  // which holds this
   const std::shared_ptr<std::vector<Holder*>> holders_;
   Glib::RefPtr<Item> item_;
   sigc::connection changed_;
+  sigc::connection grown_;
   Gtk::Label* title_ = nullptr;
   Gtk::Widget* row_ = nullptr;
   Gtk::Widget* outline_ = nullptr;
   Gtk::Box* again_ = nullptr;
 };
 
-// Keeps a list that is shorter than its page at the page's end. An alignment would
-// measure it at the width it would like, where a message wraps less.
+// Keeps a list that is shorter than its page at the page's end. A list view and its
+// scroller take no width when they are measured: they answer with the height at the
+// width the rows would like, where a message wraps less. So each row is asked too.
 class AtFoot : public Gtk::Widget {
  public:
-  explicit AtFoot(Gtk::Widget& list) : list_(list) {
+  AtFoot(Gtk::Widget& list, const Gtk::Widget& rows) : list_(list), rows_(rows) {
     set_vexpand(true);
     list.insert_at_end(*this);
   }
@@ -146,13 +184,35 @@ class AtFoot : public Gtk::Widget {
     natural = MeasureOf(list_, orientation, forSize, true);
   }
   void size_allocate_vfunc(int width, int height, int) override {
-    const int whole = std::min(height, MeasureOf(list_, Gtk::Orientation::VERTICAL, width, true));
+    const int least = MeasureOf(list_, Gtk::Orientation::VERTICAL, width, false);
+    const int whole = std::min(height, std::max(least, HeightOfRows(width)));
     list_.size_allocate(Gtk::Allocation(0, height - whole, width, whole), -1);
   }
 
  private:
+  int HeightOfRows(int width) const {
+    constexpr auto kDown = Gtk::Orientation::VERTICAL;
+    const int across = std::min(width, ScaledDip(kReadableWidth, TextScale()));
+    int height = MeasureOf(rows_, kDown, -1, true);
+    for (const auto* row = rows_.get_first_child(); row; row = row->get_next_sibling()) {
+      height += MeasureOf(*row, kDown, across, false) - MeasureOf(*row, kDown, -1, false);
+    }
+    return height;
+  }
+
   Gtk::Widget& list_;
+  const Gtk::Widget& rows_;  // each a child of the list view in it
 };
+
+namespace {
+
+void StopKeeping(WindowedListBase& list) {
+  if (auto* clock = gtk_widget_get_frame_clock(GTK_WIDGET(list.gobj()))) {
+    g_signal_handlers_disconnect_by_data(clock, &list);
+  }
+}
+
+}  // namespace
 
 WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustring& name)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 0), newest_(newest), window_(newest) {
@@ -163,7 +223,7 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   parts->append(below_);
   auto factory = Gtk::SignalListItemFactory::create();
   factory->signal_setup().connect([this](const Glib::RefPtr<Gtk::ListItem>& cell) {
-    cell->set_child(*Gtk::make_managed<Holder>(*this));
+    cell->set_child(*Gtk::make_managed<Holder>(*this, *cell));
     cell->set_activatable(false);
     cell->set_selectable(false);
     // the row's own controls take the focus
@@ -192,6 +252,18 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   const auto place = scroller_.get_vadjustment();
   place->signal_changed().connect(sigc::mem_fun(*this, &WindowedListBase::Scrolled));
   place->signal_value_changed().connect(sigc::mem_fun(*this, &WindowedListBase::Scrolled));
+
+  // After GTK's own part of a frame's layout, which has measured the rows, and before the
+  // frame is drawn: a page moved here is laid out again in the same frame, so rows that
+  // come or grow are never seen under the end of the page.
+  signal_realize().connect([this] {
+    g_signal_connect_after(gtk_widget_get_frame_clock(GTK_WIDGET(gobj())), "layout",
+                           G_CALLBACK(+[](GdkFrameClock*, gpointer list) {
+                             static_cast<WindowedListBase*>(list)->KeepNewest();
+                           }),
+                           this);
+  });
+  signal_unrealize().connect([this] { StopKeeping(*this); }, false);
 }
 
 void WindowedListBase::SetHead(Gtk::Widget& head) {
@@ -202,7 +274,7 @@ void WindowedListBase::SetHead(Gtk::Widget& head) {
 }
 
 WindowedListBase::~WindowedListBase() {
-  keeping_.disconnect();
+  if (gobj()) StopKeeping(*this);
   looking_.disconnect();
   // the cells go with the view, after this: none may draw through it
   view_->set_factory({});
@@ -212,7 +284,20 @@ void WindowedListBase::Apply(bool reset, const std::vector<RowSplice>& splices,
                              const std::vector<Glib::RefPtr<Item>>& added, ListEnd older,
                              ListEnd newer) {
   if (reset) texts_.clear();
-  for (const RowSplice& splice : splices) {
+  std::vector<Glib::RefPtr<Item>> again;
+  for (RowSplice splice : splices) {
+    // a row that comes again where it was keeps its place and its widget
+    while (splice.removed > 0 && splice.added > 0) {
+      const auto held = rows_->get_item(static_cast<guint>(splice.start));
+      const auto& item = added[splice.from];
+      if (held->key != item->key) break;
+      held->row = item->row;
+      held->group = item->group;
+      again.push_back(held);
+      ++splice.start, --splice.removed;
+      ++splice.from, --splice.added;
+    }
+    if (splice.removed == 0 && splice.added == 0) continue;
     for (size_t i = splice.start; i < splice.start + splice.removed; ++i) {
       const auto gone = rows_->get_item(static_cast<guint>(i));
       // a row that moved up is there again already
@@ -226,10 +311,26 @@ void WindowedListBase::Apply(bool reset, const std::vector<RowSplice>& splices,
     rows_->splice(static_cast<guint>(splice.start), static_cast<guint>(splice.removed), rows);
   }
   if (grouped_) Shape();
+  for (const auto& item : again) item->changed.emit();
   window_.SetEnds(older, newer);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? above_ : below_, older);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? below_ : above_, newer);
-  KeepNewest();
+}
+
+void WindowedListBase::Regroup(const std::function<Glib::ustring(const void*)>& groupOf) {
+  std::vector<Glib::RefPtr<Item>> named;
+  for (guint i = 0; i < rows_->get_n_items(); ++i) {
+    const auto item = rows_->get_item(i);
+    const Glib::ustring group = groupOf(item->row.get());
+    if (item->group == group) continue;
+    item->group = group;
+    named.push_back(item);
+  }
+  if (named.empty()) return;
+  Shape();
+  for (const auto& item : named) {
+    if (item->first) item->changed.emit();
+  }
 }
 
 // Which rows begin and end a card, after rows came or went.
@@ -263,13 +364,35 @@ const void* WindowedListBase::HeldRow(const std::string& key) const {
   return held == byKey_.end() ? nullptr : held->second->row.get();
 }
 
+const void* WindowedListBase::HeldRowIf(const std::function<bool(const void*)>& is) const {
+  const guint count = rows_->get_n_items();
+  for (guint i = 0; i < count; ++i) {
+    const guint at = newest_ == ListWindow::Newest::Bottom ? count - 1 - i : i;
+    const void* row = rows_->get_item(at)->row.get();
+    if (is(row)) return row;
+  }
+  return nullptr;
+}
+
+bool WindowedListBase::GoTo(const std::string& key) {
+  const auto held = byKey_.find(key);
+  if (held == byKey_.end()) return false;
+  guint at = headLine_->get_n_items() + above_->get_n_items();
+  for (guint i = 0; rows_->get_item(i) != held->second; ++i) ++at;
+  window_.Leave();
+  gtk_widget_activate_action(GTK_WIDGET(view_->gobj()), "list.scroll-to-item", "u", at);
+  return true;
+}
+
 void WindowedListBase::RedrawRows() {
   for (guint i = 0; i < rows_->get_n_items(); ++i) rows_->get_item(i)->changed.emit();
 }
 
 void WindowedListBase::AppendText(const std::string& key, const std::string& text) {
+  // a row that comes into view later is drawn from all of it
   texts_[key] += text;
-  Redraw(key);
+  const auto held = byKey_.find(key);
+  if (held != byKey_.end()) held->second->grown.emit(text);
 }
 
 void WindowedListBase::SetText(const std::string& key, const std::string& text) {
@@ -315,7 +438,6 @@ void WindowedListBase::Scrolled() {
     atNewest_ = window_.follows();
     if (onAtNewest) onAtNewest(atNewest_);
   }
-  KeepNewest();
   LookInSight();
 }
 
@@ -348,8 +470,7 @@ void WindowedListBase::LookInSight() {
 
 void WindowedListBase::StandAtFoot() {
   remove(scroller_);
-  scroller_.set_propagate_natural_height(true);
-  foot_ = std::make_unique<AtFoot>(scroller_);
+  foot_ = std::make_unique<AtFoot>(scroller_, *view_);
   append(*foot_);
 }
 
@@ -359,20 +480,17 @@ void WindowedListBase::ShowGroups(bool shown) {
   RedrawRows();
 }
 
+void WindowedListBase::ScrollPage(bool up) {
+  gboolean done = FALSE;
+  g_signal_emit_by_name(scroller_.gobj(), "scroll-child",
+                        up ? GTK_SCROLL_PAGE_UP : GTK_SCROLL_PAGE_DOWN, FALSE, &done);
+}
+
 void WindowedListBase::KeepNewest() {
-  if (!window_.follows() || keeping_.connected()) return;
+  if (!window_.follows()) return;
   const auto place = scroller_.get_vadjustment();
-  const auto newestAt = [this, place] {
-    return newest_ == ListWindow::Newest::Bottom ? place->get_upper() - place->get_page_size() : 0;
-  };
-  if (place->get_value() == newestAt()) return;
-  // after the layout that measured the new rows, and before the frame is drawn
-  keeping_ = Glib::signal_idle().connect(
-      [this, place, newestAt] {
-        if (window_.follows()) place->set_value(newestAt());
-        return false;
-      },
-      Glib::PRIORITY_HIGH_IDLE + 15);  // under GTK's layout, over its paint
+  place->set_value(
+      newest_ == ListWindow::Newest::Bottom ? place->get_upper() - place->get_page_size() : 0);
 }
 
 void WindowedListBase::JumpToNewest() {

@@ -100,6 +100,12 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone = Tone::Neutral);
 
 // ---- rows ----------------------------------------------------------------------
 
+// For a part that lays out its own, in its constructor: its children go as GTK lets go of
+// it. A managed one is gone for GTK before its destructor, which can't do it by then.
+void ReleaseChildrenWith(Gtk::Widget& container);
+// The same in its destructor, for one that is a member or on the stack.
+void ReleaseChildren(Gtk::Widget& container);
+
 // The start and the end of a line. They stand beside each other while both fit,
 // or while the end is short; a longer end goes whole under the start.
 class SplitBox : public Gtk::Widget {
@@ -162,6 +168,11 @@ class Row : public Gtk::ListBoxRow {
 
   void SetTitle(const Glib::ustring& title);
   void SetNote(const Glib::ustring& note);  // "" for none
+  // Its title is what the person decides by, such as an answer or a price: it wraps
+  // to as many lines as it needs, at every text size.
+  void ShowWhole();
+  // The most lines its supporting text takes, such as a page's excerpt; -1 for all.
+  void SetNoteLines(int lines);
   // decorative: a 24 icon, or an avatar of 40 at most
   void SetIcon(Gtk::Widget& icon);
   void SetIcon(const char* iconName);
