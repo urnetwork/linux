@@ -41,6 +41,8 @@ if [ -d /run/systemd/system ]; then
     # only reported -- silently lifting a firewall the user asked for would be
     # its own bug, and the recovery is one command.
     systemctl --no-reload disable --now "${UNIT}" >/dev/null 2>&1 || :
+    # the bus started it, for one question at a time
+    systemctl stop ur-unlock.service >/dev/null 2>&1 || :
     # SO THE REMOVAL LIFTS IT (owner decision 2026-12-16, lockdown: with the
     # kill switch on, a clean stop keeps the floor, removed only by the switch
     # turned off, a connect, an uninstall or an explicit revert). It used to

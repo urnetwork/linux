@@ -233,6 +233,7 @@ Decide where they belong under /usr (pacman REFUSES any package member under
 /lib -- it is a symlink owned by the filesystem package) and extend the remap
 above."
 rm -rf "${PKGROOT:?}/lib"
+stage_ur_unlock "${PKGROOT}" usr/lib/systemd/system
 
 # ---------------------------------------------------------------------------
 # ONE TIMESTAMP FOR THE WHOLE PACKAGE
@@ -431,7 +432,9 @@ if [ -n "${PKG_TAR}" ]; then
         grep -Fxq "${want}" "${listing}" || { warn "MISSING from the payload: ${want}"; fail=1; }
     done
     if [ -f "${PKGROOT}/usr/lib/urnetwork/ur" ]; then
-        for want in usr/lib/urnetwork/ur usr/lib/urnetwork/ur-engine; do
+        for want in usr/lib/urnetwork/ur usr/lib/urnetwork/ur-engine usr/lib/urnetwork/ur-unlock \
+            usr/share/polkit-1/actions/network.ur.unlock.policy usr/share/dbus-1/system.d/network.ur.Unlock1.conf \
+            usr/share/dbus-1/system-services/network.ur.Unlock1.service usr/lib/systemd/system/ur-unlock.service; do
             grep -Fxq "${want}" "${listing}" || { warn "MISSING from the payload: ${want}"; fail=1; }
         done
     fi

@@ -90,6 +90,30 @@ else
     fail "a build with ur: $(tail -3 "$run_dir/with.log")"
 fi
 
+# --- the unlock helper, in the packages ----------------------------------------
+
+unlock="$ur_bin/ur-unlock"
+elf "$unlock/ur-unlock" amd64
+for name in network.ur.unlock.policy network.ur.Unlock1.conf network.ur.Unlock1.service ur-unlock.service; do
+    echo "$name" >"$unlock/$name"
+done
+stage_unlock() { # <root>
+    UR_BIN_DIR="$ur_bin" bash -c 'source "$1/lib/common.sh"; stage_ur_unlock "$2" lib/systemd/system' _ "$here" "$1" >"$run_dir/unlock.log" 2>&1
+}
+root="$run_dir/unlock-root"
+mkdir "$root"
+stage_unlock "$root" || fail "stage_ur_unlock: $(tail -3 "$run_dir/unlock.log")"
+listing="$(cd "$root" && find . -type f | LC_ALL=C sort | while read -r file; do echo "$(mode "$file") $file"; done)"
+[ "$listing" = "644 ./lib/systemd/system/ur-unlock.service
+755 ./usr/lib/urnetwork/ur-unlock
+644 ./usr/share/dbus-1/system-services/network.ur.Unlock1.service
+644 ./usr/share/dbus-1/system.d/network.ur.Unlock1.conf
+644 ./usr/share/polkit-1/actions/network.ur.unlock.policy" ] || fail "the unlock helper's files: $listing"
+rm "$unlock/network.ur.unlock.policy"
+! stage_unlock "$run_dir/unlock-half" || fail "a package without the unlock prompt's policy passed"
+# not in the tarball, whose files an install by hand cannot promise are the bus's
+[ -z "$(find "$run_dir/with/x" -name '*nlock*')" ] || fail "the tarball carries the unlock helper"
+
 # --- what is refused ----------------------------------------------------------
 
 if build without; then
@@ -98,6 +122,12 @@ else
     fail "a build without ur, where none is required: $(tail -3 "$run_dir/without.log")"
 fi
 ! build required UR_REQUIRE_UR=true || fail "a package without ur passed where one is required"
+
+mkdir "$run_dir/filled"
+cp "$ur_bin/ur" "$ur_bin/ur-engine" "$run_dir/filled/"
+printf '.ur-app-world' >>"$run_dir/filled/ur"
+! build world UR_BIN_DIR="$run_dir/filled" || fail "a package with the filled ur of the apps' tests passed"
+grep -q 'never shipped' "$run_dir/world.log" || fail "the filled ur was refused for something else: $(tail -3 "$run_dir/world.log")"
 
 mkdir "$run_dir/no-engine"
 cp "$ur_bin/ur" "$run_dir/no-engine/ur"

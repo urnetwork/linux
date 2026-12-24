@@ -35,6 +35,8 @@ set -e
 # costs nothing, so correct behaviour never depends on the hook being present.
 if [ -d /run/systemd/system ]; then
     systemctl --system daemon-reload >/dev/null 2>&1 || :
+    # and the bus forgets the unlock helper's name
+    systemctl reload dbus.service >/dev/null 2>&1 || :
 fi
 
 # /run/urnetwork survives a stop on purpose (RuntimeDirectoryPreserve=yes in

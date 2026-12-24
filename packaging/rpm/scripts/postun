@@ -69,6 +69,11 @@ fi
 
 # --- erase only --------------------------------------------------------------
 if [ "${1:-0}" -eq 0 ]; then
+    # the bus forgets the unlock helper's name
+    if [ -d /run/systemd/system ]; then
+        systemctl reload dbus.service >/dev/null 2>&1 || :
+    fi
+
     # THE SELINUX MODULE COMES OUT, and this asymmetry with the state below is
     # deliberate. packaging/selinux/urnetwork.te grants three permissions to
     # init_t, which is shared by every systemd service -- a narrow but real

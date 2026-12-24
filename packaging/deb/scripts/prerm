@@ -31,6 +31,10 @@ fi
 # keeps the floor across the restart.
 case "$1" in
     remove)
+        # the bus started it, for one question at a time
+        if [ -d /run/systemd/system ]; then
+            systemctl stop ur-unlock.service >/dev/null 2>&1 || true
+        fi
         if [ -x /usr/lib/urnetwork/urnetworkd ]; then
             /usr/lib/urnetwork/urnetworkd --revert >/dev/null 2>&1 || \
                 echo "urnetwork: could not lift the firewall table; run: sudo nft delete table inet urnetwork" >&2

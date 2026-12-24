@@ -134,6 +134,9 @@ if [ ! -d /run/systemd/system ]; then
     return 0
 fi
 systemctl --system daemon-reload >/dev/null 2>&1 || :
+# The unlock helper's (ur-unlock) policy and name for the system bus: dbus-broker reads them only when told. The bus starts
+# the helper, never this script.
+systemctl reload dbus.service >/dev/null 2>&1 || :
 
 if [ "${UR_PHASE}" = install ]; then
     # ENABLE, AND ONLY EVER HERE.
