@@ -141,6 +141,9 @@ class Screen : public Gtk::Box {
   void OpenInner(const std::string& key, const Glib::ustring& title, std::function<void()> back,
                  Gtk::Widget* page = nullptr);
   void CloseInner();
+  // For pages named after an address: where that is too long for the bar, its end stays,
+  // which says whose it is.
+  void KeepTitleEnd() { innerTitle_.set_ellipsize(Pango::EllipsizeMode::START); }
   const std::string& openKey() const { return innerKey_; }
   virtual void OnInner() {}
   // It reads nothing of the sidecar, so it shows without one.

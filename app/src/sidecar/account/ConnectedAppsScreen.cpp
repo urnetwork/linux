@@ -96,6 +96,7 @@ class ConnectedAppsScreen : public ListScreen<Controller, Snapshot, Site> {
 
     inner().AddCard(site_);
     inner().AddCard(acts_);
+    KeepTitleEnd();
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openConnectedAppsViewController(api);
     });
