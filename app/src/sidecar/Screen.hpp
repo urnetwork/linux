@@ -153,6 +153,8 @@ class Screen : public Gtk::Box {
   // For pages named after an address: where that is too long for the bar, its end stays,
   // which says whose it is.
   void KeepTitleEnd() { innerTitle_.set_ellipsize(Pango::EllipsizeMode::START); }
+  // Whether the opened page's name wraps, where it is a sentence that a person decides by.
+  void ShowTitleWhole(bool whole);
   const std::string& openKey() const { return innerKey_; }
   virtual void OnInner() {}
   // For a page that goes in steps: Back asks for the one before. Null on the first, where

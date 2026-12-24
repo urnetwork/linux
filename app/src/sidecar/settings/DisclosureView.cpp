@@ -21,11 +21,13 @@ std::string DisclosureSubject(const std::string& id) {
   return "";
 }
 
-std::string DisclosureTitle(const std::string& id, const std::string& label) {
+std::string DisclosureTitle(const std::string& id, const std::string& label,
+                            const std::string& sentence) {
   const std::string subject = DisclosureSubject(id);
-  if (!subject.empty()) return subject;
-  // an id is no words of a person's
-  return label.empty() ? T_("disclosures_title", "Disclosures") : label;
+  for (const std::string& title : {subject, label, sentence}) {
+    if (!title.empty()) return title;
+  }
+  return T_("disclosures_title", "Disclosures");
 }
 
 DisclosureView::DisclosureView() { set_margin(0); }
@@ -33,7 +35,8 @@ DisclosureView::DisclosureView() { set_margin(0); }
 bool DisclosureView::Parts::operator==(const Parts& other) const {
   const auto all = [](const Parts& parts) {
     return std::tie(parts.version, parts.id, parts.textVersion, parts.textRevision, parts.locale,
-                    parts.summary, parts.label, parts.asks, parts.exposed, parts.kept);
+                    parts.summary, parts.label, parts.asks, parts.exposed, parts.kept,
+                    parts.titled);
   };
   return all(*this) == all(other);
 }
@@ -59,7 +62,7 @@ void DisclosureView::Set(Parts parts) {
       if (!text.empty()) group->AddBlock(*MakeParagraph(text));
     }
   };
-  lines({shown_.summary, shown_.label, shown_.asks});
+  lines({shown_.titled ? "" : shown_.summary, shown_.label, shown_.asks});
   if (!shown_.exposed.empty()) {
     AddTitle(T_("bot_run_exposed", "Could be exposed"));
     lines(shown_.exposed);

@@ -20,6 +20,7 @@
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
+#include "sidecar/settings/DisclosureView.hpp"
 
 using namespace urnw::sidecar;
 
@@ -294,6 +295,21 @@ void AListGoesToARow() {
   Expect(!list.GoToTop("400"), "and to none that it doesn't hold");
 }
 
+// A disclosure is named by its subject, its label or its own sentence, and never by its id.
+void ADisclosureIsNamed() {
+  Expect(DisclosureTitle("search:web", "No TEE", "It sees the search.") ==
+             DisclosureSubject("search:web"),
+         "a known disclosure goes by its subject");
+  Expect(!GoesBySentence("search:web", ""), "also without a label");
+  Expect(DisclosureTitle("later:web", "Later", "It sees all.") == "Later",
+         "one that isn't known goes by its label");
+  Expect(DisclosureTitle("later:web", "", "It sees all.") == "It sees all." &&
+             GoesBySentence("later:web", ""),
+         "and without a label by its sentence");
+  Expect(DisclosureTitle("later:web", "", "").find("later") == std::string::npos,
+         "an id names nothing");
+}
+
 }  // namespace
 
 // The program's own main: the app's is linked too, and never called (meson.build).
@@ -311,6 +327,7 @@ extern "C" int __wrap_main(int, char**) {
   AFieldSaysWhatIsWrong();
   NothingOfARequestIsLeftOut();
   EverySentenceIsSaid();
+  ADisclosureIsNamed();
   AListGoesToARow();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

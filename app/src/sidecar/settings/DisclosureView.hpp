@@ -15,17 +15,23 @@ namespace urnw::sidecar {
 // provider's label ("No TEE"). By the family of its id ("search:parallel"), and "" for
 // one that this version doesn't know.
 std::string DisclosureSubject(const std::string& id);
-// The same, and for an unknown one its label.
-std::string DisclosureTitle(const std::string& id, const std::string& label);
+// Whether nothing names it but its own sentence. That is its title then, whole, and
+// doesn't stand under it again. Its id names nothing to a person.
+inline bool GoesBySentence(const std::string& id, const std::string& label) {
+  return label.empty() && DisclosureSubject(id).empty();
+}
+// The subject, and for an unknown one its label, or the sentence.
+std::string DisclosureTitle(const std::string& id, const std::string& label,
+                            const std::string& sentence = {});
 
 class DisclosureView : public Column {
  public:
   DisclosureView();
-  // `Text` is the sdk's SidecarDisclosureText.
+  // `Text` is the sdk's SidecarDisclosureText. `titled`: its sentence is the title over it.
   template <typename Text>
-  void Show(const Text& text) {
+  void Show(const Text& text, bool titled = false) {
     Set({text.version, text.id, text.text_version, text.text_revision, text.locale, text.summary,
-         text.label_text, text.asks_text, ValuesOf(text.exposed), ValuesOf(text.private_)});
+         text.label_text, text.asks_text, ValuesOf(text.exposed), ValuesOf(text.private_), titled});
   }
   // All that it says now, for what accepts it (Screen::SetFootRequest).
   std::string Words() const;
@@ -42,6 +48,7 @@ class DisclosureView : public Column {
     std::string asks;
     std::vector<std::string> exposed;
     std::vector<std::string> kept;
+    bool titled = false;
 
     bool operator==(const Parts& other) const;
   };
