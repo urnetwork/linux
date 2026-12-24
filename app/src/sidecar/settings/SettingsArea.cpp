@@ -14,6 +14,7 @@ void AddSettings(Areas& areas) {
   settings::AddConnections(areas);
   settings::AddMemory(areas);
   settings::AddPrivacy(areas);
+  settings::AddPrivateInput(areas);
 }
 
 }  // namespace urnw::sidecar
