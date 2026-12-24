@@ -14,6 +14,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/KitRules.hpp"
 #include "sidecar/MoreBelow.hpp"
+#include "sidecar/Screen.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -299,9 +300,11 @@ int LinesHigh(int lines) {
 }
 
 namespace {
-bool InStack(const Gtk::Widget& widget) {
+// Whether it stands on a page that scrolls, not among cards that share a height.
+bool OnPage(const Gtk::Widget& widget) {
   for (const auto* over = widget.get_parent(); over; over = over->get_parent()) {
-    if (dynamic_cast<const CardStack*>(over)) return true;
+    if (dynamic_cast<const CardStack*>(over)) return false;
+    if (dynamic_cast<const Column*>(over)) return true;
   }
   return false;
 }
@@ -410,9 +413,9 @@ void GivingWay::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mi
   minimum = MeasureOf(words_, orientation, forSize, false);
   natural = MeasureOf(words_, orientation, forSize, true);
   if (orientation == Gtk::Orientation::VERTICAL) {
-    // a page that scrolls gives each thing its least, so there that is all of it
+    // a page gives each thing its least, so there that is all of it
     const int least = LinesHigh(2) + MeasureOf(*more_, orientation, forSize, true);
-    minimum = InStack(*this) ? std::min(natural, least) : natural;
+    minimum = OnPage(*this) ? natural : std::min(natural, least);
   } else {
     minimum = std::max(minimum, MeasureOf(*more_, orientation, forSize, false));
   }

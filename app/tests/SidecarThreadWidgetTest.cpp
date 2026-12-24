@@ -1291,6 +1291,12 @@ void WhatIsCutEndsOnAWholeLine() {
   Find(words, scrollers);
   Expect(more && scrollers.size() == 1 && more->get_child_visible(), "it says that more follows");
   if (!more || scrollers.size() != 1) return;
+  char* named = gtk_test_accessible_check_property(
+      GTK_ACCESSIBLE(more->gobj()), GTK_ACCESSIBLE_PROPERTY_LABEL, "More below", -1);
+  Expect(!named && !gtk_test_accessible_has_relation(GTK_ACCESSIBLE(more->gobj()),
+                                                     GTK_ACCESSIBLE_RELATION_LABELLED_BY),
+         "a screen reader names it by its words");
+  g_free(named);
   const auto place = scrollers.front()->get_vadjustment();
   int lines = pango_layout_get_line_count(gtk_label_get_layout(label->gobj()));
   int layoutHeight = 0;

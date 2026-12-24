@@ -26,8 +26,7 @@ Gtk::Button* MakeMoreBelow(std::function<void()> run) {
   line->set_halign(Gtk::Align::CENTER);
   // the button may be higher than its line, by a cut line of the words under it
   line->set_valign(Gtk::Align::END);
-  button->set_child(*line);
-  kit::SetAccessibleLabel(*button, words);
+  SetButtonContent(*button, *line, words);
   return button;
 }
 

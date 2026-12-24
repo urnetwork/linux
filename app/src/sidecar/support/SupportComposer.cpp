@@ -30,7 +30,7 @@ SupportComposer::SupportComposer()
   line->append(unreadWords_);
   line->append(unreadWay_);
   kit::MarkDecorative(unreadWay_);
-  unread_->set_child(*line);
+  SetButtonContent(*unread_, *line, {});  // named by the words it shows, once there are some
   unread_->set_halign(Gtk::Align::CENTER);
   unread_->set_visible(false);
   append(*unread_);
