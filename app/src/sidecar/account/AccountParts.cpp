@@ -131,6 +131,22 @@ CodePicture::CodePicture(const std::string& text, const Glib::ustring& name) {
   });
 }
 
+Gtk::Label* MakeSafetyNumber() {
+  auto* number = MakeParagraph({});
+  number->add_css_class("ur-sc-code");
+  number->set_direction(Gtk::TextDirection::LTR);
+  number->set_halign(Gtk::Align::START);
+  number->set_visible(false);
+  return number;
+}
+
+void ShowSafetyNumber(Gtk::Label& number, const std::string& lines) {
+  number.set_text(lines);
+  number.set_visible(!lines.empty());
+  urnw::kit::SetAccessibleLabel(
+      number, std::string(T_("team_wait_number", "Safety number")) + " " + lines);
+}
+
 void ShowCopyRow(Row& row, const Glib::ustring& name, const std::string& text,
                  const std::string& shown, bool secret) {
   row.SetTitle(name);
