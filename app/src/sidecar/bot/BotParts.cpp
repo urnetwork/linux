@@ -635,6 +635,8 @@ AnswerField::AnswerField(const Glib::ustring& name,
   append(*field);
 }
 
+void AnswerField::GiveWay() { scroller_->GiveWay(); }
+
 void AnswerField::Set(const std::string& text) {
   if (text == told_) return;
   const std::string typed = text_.get_buffer()->get_text();
