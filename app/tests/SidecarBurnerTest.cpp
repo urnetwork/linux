@@ -241,6 +241,13 @@ UR_TEST(BurnerTextThatLeavesTheScreenHasNoMarks) {
   }
 }
 
+UR_TEST(BurnerLoginIsCalledByItsSiteElseByWhoSignsIn) {
+  UR_EXPECT_TRUE(LoginTitle("Bank", "sam", "bank@lee.ur.xyz") == TheirText("Bank"));
+  UR_EXPECT_TRUE(LoginTitle("", "sam@example.com", "bank@lee.ur.xyz") ==
+                 AddressText("sam@example.com"));
+  UR_EXPECT_TRUE(LoginTitle("", "", "bank@lee.ur.xyz") == AddressText("bank@lee.ur.xyz"));
+}
+
 UR_TEST(BurnerDigitsAloneReadFromTheLeft) {
   // in an app or a mail read from the right these would stand as "302 418"
   for (const char* digits :

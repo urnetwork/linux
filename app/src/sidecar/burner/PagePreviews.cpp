@@ -508,6 +508,20 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("password-keys-lost", category, drawCategory,
       rotation(
           R"(,"drawn":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_KEYS_LOST_OTHER"})"));
+  // logins that no category holds: one of them, all, and one that is gone
+  add("category-one-login", {place::kCategory, "login:e1"}, drawCategory,
+      With(
+          R"("label":"login:e1","name":"Bank","state":"logins","can_edit_logins":true,"login_count":1,"login_list":)" +
+          List(1) +
+          R"(,"logins":[{"key":"e1","version":1,"name":"Bank","username":"sam","has_password":true,"has_code":true,"has_notes":true,"can_rotate":true}])"));
+  add("category-logins", {place::kCategory, "logins"}, drawCategory,
+      With(
+          R"("label":"logins","state":"logins","can_edit_logins":true,"can_add_login":true,"login_count":2,"login_list":)" +
+          List(2) +
+          R"(,"logins":[{"key":"e1","version":1,"name":"Bank","username":"sam","has_password":true,"can_rotate":true},
+      {"key":"e2","version":1,"name":"","username":"sam@example.com","has_passkey":true}])"));
+  add("category-login-gone", {place::kCategory, "login:e9"}, drawCategory,
+      R"({"version":1,"label":"login:e9","state":"logins","read":)" + std::string(kEmpty) + "}");
   add("category-loading", category, drawCategory, Only(kReading));
   add("category-failed", category, drawCategory, Only(kFailed));
 

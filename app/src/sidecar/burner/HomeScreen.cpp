@@ -1,7 +1,8 @@
 // Burner's home (B1): whether an indexer receives the mail, search, the Outbox while
 // something waits in it, the inboxes, groups and categories with their unread counts,
 // and a category's live codes. Before the first address it asks for one (B2), and Add
-// inbox opens a sheet for another (B9).
+// inbox opens a sheet for another (B9). The logins that no category holds stand last, and
+// while mail is off they are the page.
 // SPDX-License-Identifier: MPL-2.0
 #include <map>
 #include <tuple>
@@ -28,6 +29,7 @@ using Records = urnet::SidecarMailRecordsViewController;
 using RecordsSnapshot = urnet::SidecarMailRecordsSnapshot;
 using InboxRow = urnet::SidecarBurnerInboxRow;
 using CategoryRow = urnet::SidecarBurnerCategoryRow;
+using Login = urnet::SidecarMailLogin;
 
 // New inbox (B9): the address, what it is called and whether All inboxes takes its mail.
 class NewInboxSheet : public Sheet {
@@ -114,6 +116,8 @@ class HomeScreen : public Screen {
 
     off_ = Gtk::make_managed<MessageCard>();
     page_->AddCard(*off_);
+    never_ = Gtk::make_managed<Gtk::Box>();
+    page_->AddBlock(*never_);
     elsewhere_ = Gtk::make_managed<Gtk::Box>();
     page_->AddBlock(*elsewhere_);
     mail_ = MakeInner();
@@ -131,18 +135,18 @@ class HomeScreen : public Screen {
                            if (home_) home_->Act([query](const Home& home) { home.search(query); });
                          });
     mail_->AddBlock(*filter_);
-    inboxes_ = MakeList(T_("burner_inboxes", "Inboxes"));
-    groups_ = MakeList(T_("burner_groups", "Groups"));
+    inboxes_ = MakeList(*mail_, T_("burner_inboxes", "Inboxes"));
+    groups_ = MakeList(*mail_, T_("burner_groups", "Groups"));
     groups_.none->Say(
         T_("burner_groups_empty", "Shared addresses for the people on your network."));
-    categories_ = MakeList(T_("burner_categories", "Categories"));
+    categories_ = MakeList(*mail_, T_("burner_categories", "Categories"));
     categories_.none->Say(T_("burner_categories_empty",
                              "A separate address for each use, each with its own password, "
                              "one-time code and notes. Burn one and nothing else changes."));
     categories_.title->SetAction(
         Action{T_("burner_new_category", "New category"), [this] { Open({place::kNewCategory}); }});
-    logins_ = Gtk::make_managed<MessageCard>();
-    mail_->AddCard(*logins_);
+    vault_ = Gtk::make_managed<MessageCard>();
+    mail_->AddCard(*vault_);
     moreCategories_ = Gtk::make_managed<MoreRows>([this] {
       if (home_) home_->Act([](const Home& home) { home.loadMoreCategories(); });
     });
@@ -156,6 +160,16 @@ class HomeScreen : public Screen {
       if (home_) home_->Act([](const Home& home) { home.loadMoreBurned(); });
     });
     mail_->AddBlock(*moreBurned_);
+    // not a part of the mail: they stay where that is off
+    find_ = MakeSearch(T_("burner_search_title", "Search"), [this](const std::string& query) {
+      Act([query](const Home& home) { home.search(query); });
+    });
+    page_->AddBlock(*find_);
+    logins_ = MakeList(*page_, T_("burner_logins", "Logins"));
+    logins_.none->Say(T_("bot_agents_no_match", "Nothing here matches."));
+    moreLogins_ = Gtk::make_managed<MoreRows>(
+        [this] { Act([](const Home& home) { home.loadMoreLogins(); }); });
+    page_->AddBlock(*moreLogins_);
     auto* write = MakeButton(ButtonKind::Primary, {T_("burner_new_message", "New message"),
                                                    [this] { Open({place::kCompose}); }});
     write->set_hexpand(true);
@@ -193,6 +207,7 @@ class HomeScreen : public Screen {
     chosen_ = opened;
     DrawTop();
     DrawLists();
+    DrawLogins();
   }
 
   void DrawHome(const HomeSnapshot* snapshot) {
@@ -206,6 +221,7 @@ class HomeScreen : public Screen {
     groupRows_.Take(snapshot->group_list, snapshot->groups);
     categoryRows_.Take(snapshot->category_list, snapshot->categories);
     burnedRows_.Take(snapshot->burned_list, snapshot->burned);
+    loginRows_.Take(snapshot->login_list, snapshot->logins);
 
     ReadWords words;
     words.empty = T_("burner_not_ready", "Mail isn’t ready on this device yet.");
@@ -216,6 +232,7 @@ class HomeScreen : public Screen {
     DrawCreate();
     DrawTop();
     DrawLists();
+    DrawLogins();
     DrawNewInbox();
     if (drawnWrite_.Changes(snapshot->can_write)) SetFoot(snapshot->can_write ? &write_ : nullptr);
   }
@@ -254,18 +271,18 @@ class HomeScreen : public Screen {
     KeyedRows* rows = nullptr;
   };
 
-  List MakeList(const Glib::ustring& title) {
+  List MakeList(Column& page, const Glib::ustring& title) {
     List list;
     list.title = Gtk::make_managed<TitleLine>(title);
-    mail_->AddTitle(*list.title);
+    page.AddTitle(*list.title);
     list.failed = Gtk::make_managed<MessageCard>();
     list.failed->Say(T_("load_failed", "Couldn't load. Check your connection and try again."),
                      Action{T_("retry", "Retry"), [this] { Refresh(); }});
-    mail_->AddCard(*list.failed);
+    page.AddCard(*list.failed);
     list.none = Gtk::make_managed<MessageCard>();
-    mail_->AddCard(*list.none);
+    page.AddCard(*list.none);
     list.rows = Gtk::make_managed<KeyedRows>();
-    mail_->AddCard(*list.rows);
+    page.AddCard(*list.rows);
     return list;
   }
 
@@ -312,13 +329,28 @@ class HomeScreen : public Screen {
     const std::string& body = held_.body;
     mail_->set_visible(body == urnet::SidecarBurnerHomeMail);
     elsewhere_->set_visible(body == urnet::SidecarBurnerHomeElsewhere);
-    off_->set_visible(!mail_->get_visible() && !elsewhere_->get_visible());
-    if (body == urnet::SidecarBurnerHomeOff) {
+    const bool off = body == urnet::SidecarBurnerHomeOff;
+    const bool never = off && held_.logins_need_mail;
+    never_->set_visible(never);
+    off_->set_visible(!mail_->get_visible() && !elsewhere_->get_visible() && !never);
+    const Action turnOn{T_("burner_records_enable", "Turn on mail"),
+                        [this] { Open({place::kRecords}); }};
+    if (never) {
+      // mail was never on, so there is no place for a login either: it says what it gives
+      if (drawnNever_.Changes(canTurnOn_)) {
+        while (auto* child = never_->get_first_child()) never_->remove(*child);
+        AttentionParts parts;
+        parts.title = T_("burner_mail_off", "Mail isn’t on for this network yet");
+        parts.text =
+            T_("burner_mail_off_gives", "Mail gives you an address and a place for your logins.");
+        if (canTurnOn_) parts.actions.push_back({turnOn.label, turnOn.run});
+        auto* attention = MakeAttention(parts);
+        attention->set_hexpand(true);
+        never_->append(*attention);
+      }
+    } else if (off) {
       off_->Say(T_("burner_mail_off", "Mail isn’t on for this network yet"),
-                canTurnOn_
-                    ? std::optional<Action>(Action{T_("burner_records_enable", "Turn on mail"),
-                                                   [this] { Open({place::kRecords}); }})
-                    : std::nullopt);
+                canTurnOn_ ? std::optional<Action>(turnOn) : std::nullopt);
     } else if (off_->get_visible()) {
       // one this build does not know is not drawn as an empty mailbox
       off_->Say(T_("burner_unavailable", "Mail isn’t available right now."));
@@ -410,8 +442,8 @@ class HomeScreen : public Screen {
 
   void DrawLists() {
     const bool first = held_.create.has_value();
-    filter_->set_visible(TierOf(held_.category_count + held_.inbox_count + held_.group_count) ==
-                         Tier::Large);
+    filter_->set_visible(TierOf(held_.category_count + held_.inbox_count + held_.group_count +
+                                held_.login_count) == Tier::Large);
 
     // before the first address the field above is where one is made
     const bool inboxesFailed = !held_.inboxes_error_id.empty();
@@ -449,10 +481,8 @@ class HomeScreen : public Screen {
     categories_.failed->set_visible(categoriesShown && categoriesFailed);
     categories_.none->set_visible(categoriesShown && held_.category_count == 0 &&
                                   !categoriesFailed);
-    logins_->set_visible(categoriesShown && !held_.logins_error_id.empty());
-    if (logins_->get_visible()) {
-      logins_->Say(VaultText(held_.logins_error_id));
-    }
+    vault_->set_visible(categoriesShown && !held_.logins_error_id.empty());
+    if (vault_->get_visible()) SayVault(*vault_);
     ShowCategories(*categories_.rows, categoryRows_.rows(), true);
     moreCategories_->Show(categoryRows_.end());
 
@@ -470,6 +500,61 @@ class HomeScreen : public Screen {
     }
     ShowCategories(*burned_, burnedRows_.rows(), false);
     moreBurned_->Show(burnedRows_.end());
+  }
+
+  // Why the saved logins are not here. One this device may not read is not read by trying
+  // again.
+  void SayVault(MessageCard& card) {
+    const bool again = held_.logins_error_id != urnet::SidecarMailErrorNotConsented;
+    card.Say(VaultText(held_.logins_error_id),
+             again ? std::optional<Action>(Action{T_("retry", "Retry"), [this] { Refresh(); }})
+                   : std::nullopt);
+  }
+
+  // The logins that no category holds, and every one of them while mail is off. Each opens
+  // on a page of its own (B6).
+  void DrawLogins() {
+    const bool off = held_.body == urnet::SidecarBurnerHomeOff;
+    const bool here = off || held_.body == urnet::SidecarBurnerHomeMail;
+    // with mail on, the categories above say why a site could not be read
+    const bool failed = off && !held_.logins_error_id.empty();
+    const bool adds = here && !held_.add_login_key.empty();
+    const bool none = off && !failed && loginRows_.empty() && held_.login_count > 0;
+    const Tier size = off ? TierOf(held_.login_count) : Tier::Empty;
+    find_->set_visible(size == Tier::Medium || size == Tier::Large);
+    logins_.title->set_visible(here && (failed || none || adds || !loginRows_.empty()));
+    logins_.title->SetAction(
+        adds ? std::optional<Action>(Action{T_("burner_category_add_site", "Add site"),
+                                            [this, key = held_.add_login_key] {
+                                              Open({place::kCategory, JoinParts({key, "add"})});
+                                            }})
+             : std::nullopt);
+    logins_.failed->set_visible(failed);
+    if (failed) SayVault(*logins_.failed);
+    logins_.none->set_visible(none);
+    std::vector<KeyedRows::Item> items;
+    if (here) {
+      items.reserve(loginRows_.rows().size());
+      for (const Login& login : loginRows_.rows()) {
+        const Route route{place::kCategory, login.page_key};
+        items.push_back({login.key, std::to_string(login.version) + (Chosen(route) ? "+" : ""),
+                         [this, login, route](Row& made) {
+                           const bool archived = login.group == urnet::SidecarMailLoginArchived;
+                           made.SetTitle(LoginTitle(login.name, login.username, login.address));
+                           made.ShowWhole();
+                           made.SetNote(JoinFacts(
+                               {login.name.empty() ? std::string() : AddressText(login.username),
+                                archived ? T_("burner_category_burned", "Burned") : "",
+                                HoldsText(login.has_password, login.has_passkey, login.has_code,
+                                          login.has_notes)}));
+                           made.SetGo();
+                           made.SetSelected(Chosen(route));
+                           made.OnPress([this, route] { Open(route); });
+                         }});
+      }
+    }
+    logins_.rows->Show(items);
+    moreLogins_->Show(here ? loginRows_.end() : ListEnd::None);
   }
 
   void ShowInboxes(KeyedRows& card, const std::vector<InboxRow>& rows, bool groups) {
@@ -532,16 +617,11 @@ class HomeScreen : public Screen {
       for (const std::string& site : *row.sites) sites.push_back(TheirText(site));
     }
     const std::string names = NamesText(sites, row.more_sites_count);
-    std::vector<std::string> holds;
-    if (row.has_password) holds.push_back(T_("password_label", "Password"));
-    if (row.has_passkey) holds.push_back(T_("burner_category_passkey", "Passkey"));
-    if (row.has_code) holds.push_back(T_("burner_code", "Code"));
-    if (row.has_notes) holds.push_back(T_("burner_notes", "Notes"));
     made.SetTitle(names.empty() ? AddressText(row.key) : names);
     made.SetNote(JoinFacts(
         {row.paused ? T_("burner_paused", "Paused") : "",
          row.address != row.key || !names.empty() ? AddressText(row.address) : std::string(),
-         NamesText(holds, 0)}));
+         HoldsText(row.has_password, row.has_passkey, row.has_code, row.has_notes)}));
     ShowUnread(made, row.unread, false);
   }
 
@@ -614,6 +694,7 @@ class HomeScreen : public Screen {
   HeldRows<InboxRow> groupRows_;
   HeldRows<CategoryRow> categoryRows_;
   HeldRows<CategoryRow> burnedRows_;
+  HeldRows<Login> loginRows_;
   int64_t outboxCount_ = 0;
   std::string outboxState_;
   bool canTurnOn_ = false;
@@ -623,6 +704,7 @@ class HomeScreen : public Screen {
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
   MessageCard* off_ = nullptr;
+  Gtk::Box* never_ = nullptr;
   Gtk::Box* elsewhere_ = nullptr;
   Column* mail_ = nullptr;
   Gtk::Label* receiver_ = nullptr;
@@ -636,17 +718,21 @@ class HomeScreen : public Screen {
   List inboxes_;
   List groups_;
   List categories_;
-  MessageCard* logins_ = nullptr;
+  MessageCard* vault_ = nullptr;
   MoreRows* moreCategories_ = nullptr;
   Group* burnedCard_ = nullptr;
   Row* burnedRow_ = nullptr;
   KeyedRows* burned_ = nullptr;
   MoreRows* moreBurned_ = nullptr;
+  Gtk::SearchEntry* find_ = nullptr;
+  List logins_;
+  MoreRows* moreLogins_ = nullptr;
   SheetSlot<NewInboxSheet> sheet_;
 
   Gtk::Box write_{Gtk::Orientation::HORIZONTAL, 0};
   Drawn<bool> drawnWrite_;
   Drawn<int64_t> drawnRecords_;
+  Drawn<bool> drawnNever_;
   Drawn<std::tuple<std::string, bool, bool>> drawnElsewhere_;
   Drawn<std::pair<int64_t, bool>> drawnBurned_;
 };

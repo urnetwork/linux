@@ -226,6 +226,14 @@ inline std::string NamesText(const std::vector<std::string>& names, int64_t more
   return text;
 }
 
+// What a login is called: its site, else who signs in with it, else its address.
+inline std::string LoginTitle(const std::string& name, const std::string& username,
+                              const std::string& address) {
+  const std::string site = TheirText(name);
+  if (!site.empty()) return site;
+  return AddressText(username.empty() ? address : username);
+}
+
 // ---- a card's rows between two snapshots ---------------------------------------------
 
 // One step from the rows on a card to those of the next snapshot.

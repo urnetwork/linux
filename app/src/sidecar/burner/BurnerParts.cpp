@@ -942,6 +942,15 @@ std::string VaultText(const std::string& errorId) {
              : T_("burner_logins_failed", "Couldn’t read your logins.");
 }
 
+std::string HoldsText(bool password, bool passkey, bool code, bool notes) {
+  std::vector<std::string> holds;
+  if (password) holds.push_back(T_("password_label", "Password"));
+  if (passkey) holds.push_back(T_("burner_category_passkey", "Passkey"));
+  if (code) holds.push_back(T_("burner_code", "Code"));
+  if (notes) holds.push_back(T_("burner_notes", "Notes"));
+  return NamesText(holds, 0);
+}
+
 void Flush(Gtk::Button& button) {
   button.set_halign(Gtk::Align::START);
   button.add_css_class("ur-bn-flush");
