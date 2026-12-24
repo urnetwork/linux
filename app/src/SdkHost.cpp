@@ -41,6 +41,7 @@
 // The Secret Service backend for the remembered rpc session. GUI-ONLY: this is
 // the one translation unit that links libsecret, and urnetworkd (which builds
 // in a container that has no libsecret at all) never sees this header.
+#include "RuntimePaths.hpp"
 #include "SecretServiceRpcSessionStore.hpp"
 #include "SessionDestination.hpp"
 #include "SsoBridge.hpp"
@@ -723,6 +724,8 @@ SdkHost::~SdkHost() {
   // A quit's teardown first: it holds `this` and takes mutex_, which a
   // command may still hold. Unbounded, the trade the joins below make too.
   if (shutdownWorker_.joinable()) shutdownWorker_.join();
+  // The sidecar daemon's end holds nothing of this, and is bounded.
+  if (sidecarEnder_.joinable()) sidecarEnder_.join();
   // Then the connect commands' worker: its work holds `this` and takes
   // mutex_. Queued commands are dropped, and the one running finishes.
   commands_.Stop();
@@ -1235,6 +1238,8 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
   plain.threadProblems = snapshot->ThreadProblems;
   plain.threadAmber = snapshot->ThreadAmber;
   plain.threadVersion = snapshot->ThreadVersion;
+  plain.threadKept = snapshot->KeptId;
+  plain.threadNothingLeft = snapshot->NothingLeft;
   if (snapshot->Programs) {
     for (const urnet::NetworkMenuProgram& program : *snapshot->Programs) {
       networkmenu::Program row;
@@ -1297,6 +1302,24 @@ urnet::Sidecar SdkHost::OpenDesktopSidecar(uint64_t epoch) {
   return owner;
 }
 
+namespace {
+
+// Where the AppImage and the Flatpak ship what the sidecar daemon runs besides itself:
+// ur-engine, for local models, and go-apps, the compiler of a person's Go app
+// (packaging/lib/common.sh stage_app_helpers). Beside the program that runs and never
+// from the environment, which is not to name a program. "" where there is none, as in a
+// build tree.
+std::string SidecarHelperDirectory() {
+  const std::string programs = ExecutableDir();
+  if (programs.empty()) return {};
+  gchar* path = g_canonicalize_filename("../lib/urnetwork", programs.c_str());
+  std::string directory = path;
+  g_free(path);
+  return g_file_test(directory.c_str(), G_FILE_TEST_IS_DIR) ? directory : std::string();
+}
+
+}  // namespace
+
 urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
   urnet::Api api;
   urnet::LocalState local;
@@ -1306,8 +1329,16 @@ urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
     api = networkSpace_->getApi();
     local = asyncLocalState_->getLocalState();
   }
+  urnet::SidecarDaemonSettings settings;
+  if (const auto defaults = urnet::defaultSidecarDaemonSettings()) settings = *defaults;
+  // Burner, Bot and Storage run in this process: the app starts no `ur` (sidecar
+  // owner decisions 1226 and 1227)
+  settings.in_app = true;
+  if (const std::string helpers = SidecarHelperDirectory(); !helpers.empty()) {
+    settings.helper_directory = helpers;
+  }
   // no presence signer: on Linux the daemon's own authenticator holds the key
-  return api.openSidecarDaemon(local, {}, urnet::defaultSidecarDaemonSettings());
+  return api.openSidecarDaemon(local, {}, settings);
 }
 
 void SdkHost::GiveDeviceToSidecar(const urnet::Sidecar& sidecar) {
@@ -4127,9 +4158,10 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
 // remote unchanged.
 
 TunnelStartResult SdkHost::StartTunnel(const char* reason,
-                                       const std::optional<urnet::ConnectLocation>& destination) {
+                                       const std::optional<urnet::ConnectLocation>& destination,
+                                       ctl::Prompt prompt) {
   std::scoped_lock lock(mutex_);
-  return StartTunnelLocked(reason, destination);
+  return StartTunnelLocked(reason, destination, prompt);
 }
 
 std::string SdkHost::StartDestinationJsonLocked(
@@ -4168,7 +4200,8 @@ std::string SdkHost::StartDestinationJsonLocked(
 }
 
 TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
-                                             const std::optional<urnet::ConnectLocation>& destination) {
+                                             const std::optional<urnet::ConnectLocation>& destination,
+                                             ctl::Prompt prompt) {
   lastTunnelError_.clear();
   // A new start makes any previous "the daemon stopped it" verdict obsolete.
   // This is the ONLY thing that clears the latch.
@@ -4323,7 +4356,9 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
   //     triple CanAdopt compares are the daemon's half of the material, which
   //     upstream's record deliberately does not keep.
   if (daemonTunnelUp) {
-    if (auto attached = TryAttachRememberedSessionLocked(clientJwt, *status)) return *attached;
+    if (auto attached = TryAttachRememberedSessionLocked(clientJwt, *status, prompt)) {
+      return *attached;
+    }
   }
 
   // ---- 2c) a FRESH session --------------------------------------------------
@@ -4416,6 +4451,7 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
   // The kill switch the user has standing. The daemon reports back what it
   // ACTUALLY installed; nothing here assumes the request took.
   options.kill_switch = KillSwitchRequestedLocked();
+  options.prompt = prompt;
   options.rpc_server_pem = rpcServerPem;
   options.rpc_client_cert_pem = rpcClientCertPem;
   options.rpc_listen_hostport = session.host_port;
@@ -4505,7 +4541,7 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
 //   * a daemon that does not persist rpc sessions          -> the daemon, with
 //     kCodeRpcSessionNotPersisted
 std::optional<TunnelStartResult> SdkHost::TryAttachRememberedSessionLocked(
-    const std::string& clientJwt, const ctl::StatusReply& status) {
+    const std::string& clientJwt, const ctl::StatusReply& status, ctl::Prompt prompt) {
   auto remembered = LoadRpcSession();
   if (!remembered) return std::nullopt;  // LoadRpcSession has already said why
 
@@ -4527,7 +4563,7 @@ std::optional<TunnelStartResult> SdkHost::TryAttachRememberedSessionLocked(
             "attaching to it instead of rebuilding it");
   const ControlClient::StartTunnelOutcome outcome = control_.AttachTunnel(
       remembered->instance_id, remembered->rpc_session_id,
-      ctl::RpcPortFromHostPort(remembered->host_port));
+      ctl::RpcPortFromHostPort(remembered->host_port), prompt);
   if (!outcome.ok) {
     g_warning("connect: attach_tunnel was refused (code=%s): %s; starting a fresh session",
               outcome.code.empty() ? "none" : outcome.code.c_str(),
@@ -8051,8 +8087,12 @@ bool SdkHost::RequestDaemonStatus(std::function<void(std::optional<ctl::StatusRe
   if (daemonStatusWorker_.joinable()) daemonStatusWorker_.join();
   daemonStatusWorker_ = std::thread([this, done = std::move(done)]() mutable {
     std::optional<ctl::StatusReply> status;
+    ServiceSession session;
     try {
       status = control_.Status();
+      // here, since each of these waits for a request that is out
+      session = {control_.LastSessionState(), control_.LastUnreachableReason(),
+                 control_.DaemonVersion()};
     } catch (const std::exception& e) {
       g_warning("sdkhost: daemon status read threw: %s", e.what());
     } catch (...) {
@@ -8061,7 +8101,9 @@ bool SdkHost::RequestDaemonStatus(std::function<void(std::optional<ctl::StatusRe
     // cleared here, before the marshal, so a main loop that never runs the
     // completion cannot wedge the next read
     daemonStatusBusy_.store(false);
-    PostToMain([done = std::move(done), status = std::move(status)]() mutable {
+    PostToMain([this, done = std::move(done), status = std::move(status),
+                session = std::move(session)]() mutable {
+      if (onServiceSession_) onServiceSession_(session);
       done(std::move(status));
     });
   });
@@ -8249,7 +8291,7 @@ bool SdkHost::StartAndConnect(const char* reason, const ConnectTarget& target,
             target.selection ? SelectedLocation() : target.location;
         // only a verdict this start's own replies produced counts
         const uint64_t replySerialBefore = control_.ReplySerial();
-        outcome->result = StartTunnel(reason, location);
+        outcome->result = StartTunnel(reason, location, target.prompt);
         outcome->authOutcome = control_.ReplySerial() != replySerialBefore
                                    ? control_.LastAuthOutcome()
                                    : DaemonAuthOutcome::None;
@@ -9290,7 +9332,8 @@ void SdkHost::OnRpcBindDeadline() {
   }
   ++rpcRebinds_;
   const std::optional<urnet::ConnectLocation> location = SelectedLocation();
-  if (StartTunnel("re-establish the service link", location) != TunnelStartResult::Started) {
+  if (StartTunnel("re-establish the service link", location, ctl::Prompt::Never) !=
+      TunnelStartResult::Started) {
     return;
   }
   if (IsBestAvailableSelected(location)) {
@@ -9371,6 +9414,31 @@ void SdkHost::ShutdownOffMainLoop(std::function<void()> done) {
     }
     if (done) PostToMain(done);
   });
+}
+
+void SdkHost::EndSidecar(std::function<void()> done) {
+  if (sidecarEnder_.joinable()) return;
+  sidecarEnder_ = std::thread([done = std::move(done)] {
+    try {
+      if (!urnet::closeSidecarInApp(urnet::SidecarInAppCloseMillis)) {
+        g_warning("sdkhost: the sidecar did not end in time; the end of the process ends it");
+      }
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: ending the sidecar threw: %s", e.what());
+    } catch (...) {
+      g_warning("sdkhost: ending the sidecar threw");
+    }
+    if (done) PostToMain(done);
+  });
+}
+
+bool SdkHost::QuitLosesEnclave() {
+  try {
+    return urnet::quitLosesEnclave();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: whether quitting loses an enclave threw: %s", e.what());
+  }
+  return false;
 }
 
 urnet::DeviceRemote* SdkHost::LockedDevice(std::unique_lock<std::mutex>& lock) {

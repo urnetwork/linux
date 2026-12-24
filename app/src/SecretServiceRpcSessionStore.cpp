@@ -7,6 +7,8 @@
 
 #include <stdexcept>
 
+#include "Keyring.hpp"
+
 namespace urnw {
 namespace {
 
@@ -52,6 +54,28 @@ std::string ErrorDiagnostic(const GError* error,
   return fallback;
 }
 
+// A connect does without the remembered session, so it never brings a password window.
+bool LeftAlone(std::string* diagnostic) {
+  if (!KeyringAsksAtOnce()) return false;
+  SetDiagnostic(diagnostic, "secret_service_locked");
+  return true;
+}
+
+// Whether the desktop's own keyring service would have to ask before it keeps
+// something: its default collection is locked, or there is none yet. False where no
+// such service answers: then there is nothing that asks (libsecret's own file in a
+// sandbox), or the store fails by itself.
+bool KeyringWouldAsk() {
+  SecretService* service = secret_service_get_sync(SECRET_SERVICE_NONE, nullptr, nullptr);
+  if (service == nullptr) return false;
+  SecretCollection* collection = secret_collection_for_alias_sync(
+      service, SECRET_COLLECTION_DEFAULT, SECRET_COLLECTION_NONE, nullptr, nullptr);
+  const bool open = collection != nullptr && !secret_collection_get_locked(collection);
+  if (collection != nullptr) g_object_unref(collection);
+  g_object_unref(service);
+  return !open;
+}
+
 }  // namespace
 
 bool SecretServiceRpcSessionStore::Load(const std::string& instanceId,
@@ -62,22 +86,38 @@ bool SecretServiceRpcSessionStore::Load(const std::string& instanceId,
     SetDiagnostic(diagnostic, "secret_invalid_identity");
     return false;
   }
+  if (LeftAlone(diagnostic)) return false;
+  // a search, because a lookup unlocks what is locked
   GError* error = nullptr;
-  gchar* password = secret_password_lookup_sync(
-      &kRpcSessionSchema, nullptr, &error, "application", kApplicationAttribute,
-      "instance_id", instanceId.c_str(), "rpc_session_id", rpcSessionId.c_str(),
-      nullptr);
-  if (!password) {
+  GList* items = secret_password_search_sync(
+      &kRpcSessionSchema, SECRET_SEARCH_LOAD_SECRETS, nullptr, &error, "application",
+      kApplicationAttribute, "instance_id", instanceId.c_str(), "rpc_session_id",
+      rpcSessionId.c_str(), nullptr);
+  if (!items) {
     SetDiagnostic(diagnostic,
                   error ? ErrorDiagnostic(error, "secret_service_load_failed")
                         : "secret_missing");
     if (error) g_error_free(error);
     return false;
   }
-
-  const std::string payload(password);
-  secret_password_free(password);
+  if (SECRET_IS_ITEM(items->data) && secret_item_get_locked(SECRET_ITEM(items->data))) {
+    g_list_free_full(items, g_object_unref);
+    SetDiagnostic(diagnostic, "secret_service_locked");
+    return false;
+  }
+  SecretValue* value = secret_retrievable_retrieve_secret_sync(SECRET_RETRIEVABLE(items->data),
+                                                               nullptr, &error);
+  g_list_free_full(items, g_object_unref);
+  if (!value) {
+    SetDiagnostic(diagnostic, ErrorDiagnostic(error, "secret_service_load_failed"));
+    if (error) g_error_free(error);
+    return false;
+  }
   if (error) g_error_free(error);
+  gsize size = 0;
+  const gchar* text = secret_value_get(value, &size);
+  const std::string payload(text, size);
+  secret_value_unref(value);
   if (payload.empty() || payload.size() > kMaxSecretPayloadBytes) {
     SetDiagnostic(diagnostic, "secret_corrupt");
     return false;
@@ -121,6 +161,12 @@ bool SecretServiceRpcSessionStore::Save(
     return false;
   }
 
+  if (LeftAlone(diagnostic)) return false;
+  if (KeyringWouldAsk()) {
+    SetDiagnostic(diagnostic, "secret_service_locked");
+    return false;
+  }
+
   GError* error = nullptr;
   const gboolean ok = secret_password_store_sync(
       &kRpcSessionSchema, SECRET_COLLECTION_DEFAULT, "URnetwork RPC session",
@@ -145,6 +191,8 @@ bool SecretServiceRpcSessionStore::Remove(const std::string& instanceId,
     SetDiagnostic(diagnostic, "secret_invalid_identity");
     return false;
   }
+  if (LeftAlone(diagnostic)) return false;
+  // this never unlocks: what is locked is left
   GError* error = nullptr;
   const gboolean removed = secret_password_clear_sync(
       &kRpcSessionSchema, nullptr, &error, "application", kApplicationAttribute,

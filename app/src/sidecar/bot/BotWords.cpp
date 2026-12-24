@@ -113,6 +113,13 @@ std::string NameOfModel(const std::string& name, const std::string& id) {
   return SanitizeExternalDisplayText(name.empty() ? id : name);
 }
 
+std::string KeptWords(const std::string& keptId) {
+  if (keptId == urnet::SidecarLeftOpenKeptWork) return T_("kept_title", "Unsaved work");
+  if (keptId == urnet::SidecarLeftOpenKeptUnread)
+    return T_("bot_thr_kept_unread", "Couldn’t check for unsaved work");
+  return {};
+}
+
 std::string AnswerOn(const std::vector<std::string>& devices, bool more) {
   std::vector<std::string> names;
   for (const auto& device : devices)

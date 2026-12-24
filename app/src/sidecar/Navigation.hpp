@@ -142,9 +142,12 @@ class Navigator {
   }
 
   // A link from outside the section: the tray, a notification, another section.
-  // Back leads to the section's first screen.
+  // Back leads to the section's first screen, which is there without being opened: a link
+  // to it would show it twice.
   void Follow(Section section, std::vector<Route> routes) {
     section_ = section;
+    const Route first{InfoOf(section).first};
+    routes.erase(std::remove(routes.begin(), routes.end(), first), routes.end());
     Of(section) = std::move(routes);
   }
 

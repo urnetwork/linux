@@ -539,12 +539,15 @@ inline const char* ActionIdForVerb(Verb verb, bool is_log_tail, bool cross_uid) 
 // human just pressed. log_tail is polled every few seconds and status at ~4 Hz,
 // so an interactive check there would carpet the screen with password dialogs;
 // a polled verb gets a non-interactive check and a challenge code instead.
+//
+// A request the app sends by itself says so (Prompt::Never) and gets no dialog
+// either, whatever its verb.
 inline bool VerbWantsInteraction(Verb verb, bool is_log_tail) {
   if (is_log_tail) return false;
   switch (verb) {
     case Verb::StartTunnel:
-    // A human just launched the app or pressed Connect; an attach is that
-    // press arriving at a tunnel that is already up.
+    // A human just pressed Connect; an attach is that press arriving at a
+    // tunnel that is already up.
     case Verb::AttachTunnel:
     case Verb::StopTunnel:
     case Verb::SetProvide:
@@ -1239,7 +1242,8 @@ struct ResetExtendersRequest {
   // The id the GUI's resetExtenders returned.
   std::string extender_reset_id;
   // False for a reset the GUI sends again without a press (ExtenderReset.hpp).
-  // The daemon then never raises an authentication dialog for it: beside
+  // The daemon then never raises an authentication dialog for it, as for any
+  // request that says so (RequestAllowsInteraction): beside
   // another uid's live session, which only the take-over action reaches, it
   // is refused before any check (kCodeAuthNotTunnelOwner), and otherwise it is
   // checked without interaction, so a check that would need a dialog is
@@ -1254,11 +1258,24 @@ inline void to_json(nlohmann::json& j, const ResetExtendersRequest& v) {
   if (!v.interactive) j["interactive"] = false;
 }
 
-// The request's interactive field, read off the raw frame where the daemon
+// Whether a request may bring up the system's password window: only what the
+// person has just pressed (owner decision 1233). A start at launch or after a
+// sign-in, a reconnect, a quit and a location that follows the provider are the
+// app's own.
+enum class Prompt { Never, Press };
+
+// The payload of a request, saying so where it may bring up none. Additive
+// within protocol v1: a daemon that predates it goes by the verb alone.
+inline nlohmann::json WithPrompt(nlohmann::json payload, Prompt prompt) {
+  if (prompt == Prompt::Never) payload["interactive"] = false;
+  return payload;
+}
+
+// Any request's interactive field, read off the raw frame where the daemon
 // chooses how to authorize it, before the frame is parsed, so it never throws.
 // Absent or null is a press; anything but a boolean reads as no dialog, the
 // side that cannot prompt.
-inline bool ResetExtendersAllowsInteraction(const nlohmann::json& request) {
+inline bool RequestAllowsInteraction(const nlohmann::json& request) {
   const auto it = request.find("interactive");
   if (it == request.end() || it->is_null()) return true;
   return it->is_boolean() && it->get<bool>();

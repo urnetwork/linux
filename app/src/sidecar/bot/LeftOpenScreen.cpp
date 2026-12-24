@@ -10,6 +10,7 @@
 #include "I18n.hpp"
 #include "sidecar/Measure.hpp"
 #include "sidecar/MoreBelow.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/EffectCard.hpp"
 
 namespace urnw::sidecar::bot {
@@ -294,6 +295,7 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
                  }}) {
   head_.SetUnder(12);
   head_.AddCard(said_);
+  head_.AddCard(kept_);
   head_.AddCard(requests_);
   head_.AddBlock(waits_);
   using Providers = urnet::SidecarModelProvidersViewController;
@@ -584,8 +586,27 @@ void LeftOpenScreen::DrawHead() {
                      }});
     }
   });
-  read_.Show(ReadViewFor(shown, ReadWords{T_("bot_thr_zero", "Nothing left behind"),
-                                          T_("something_went_wrong", "Something went wrong.")}));
+  // what this computer keeps isn't in the list, whatever became of the list's own read
+  const std::string kept = shown ? KeptWords(shown->kept_id) : std::string();
+  kept_.Show(kept.empty() ? std::vector<std::string>{} : std::vector<std::string>{"kept"},
+             [&](Row& row, size_t) {
+               row.SetTitle(kept);
+               row.ShowWhole();
+               row.SetValue(shown->kept_id == urnet::SidecarLeftOpenKeptWork
+                                ? CountText(shown->kept_count)
+                                : std::string());
+               row.SetGo();
+               row.OnPress([this] { context().open({"T85"}); });
+             });
+  ReadView read =
+      ReadViewFor(shown, ReadWords{T_("bot_thr_zero", "Nothing left behind"),
+                                   T_("something_went_wrong", "Something went wrong.")});
+  // an empty list alone doesn't say that nothing is left behind: it only stays empty
+  if (shown && shown->read && shown->read->state == urnet::SidecarReadEmpty &&
+      !shown->nothing_left) {
+    read.body = ReadBody::Content;
+  }
+  read_.Show(read);
 }
 
 // Its words, where it is, and since when it waits.

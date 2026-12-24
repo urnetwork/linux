@@ -22,21 +22,27 @@
 //
 // This holds no decisions: the SDK reads back what it writes before it signs,
 // checks a deletion by reading again, and never replaces an item (AddKey
-// refuses while one is there). On the GTK main loop the reads never ask the
-// desktop to unlock a collection, so the window never waits on a keyring
-// prompt; the Earnings page reads again on its worker, where they may
-// (BittensorKeyHost). Nothing here logs.
+// refuses while one is there). The desktop is asked to unlock a collection only
+// after the person's own press (owner decision 1233; BittensorKeyHost), and never
+// on the GTK main loop, so the window never waits on a keyring prompt. Nothing
+// here logs.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
+
+#include <functional>
 
 #include <urnetwork_sdk.hpp>
 
 namespace urnw {
 
 // The store the SDK's flow takes. Its calls may come on any thread, and are
-// taken one at a time. `mayAskToUnlock` false: no read ever asks the desktop to
-// unlock a collection (the sign-out's question, which a locked store answers
-// with no warning, as the SDK has it).
-urnet::BittensorLocalKeyStore NewBittensorKeyStore(bool mayAskToUnlock = true);
+// taken one at a time. While `mayAskToUnlock` says no, a read doesn't ask the
+// desktop to unlock a collection, and a locked one answers that it can't be read
+// now (which the sign-out's question takes for no warning, as the SDK has it).
+// In a sandbox, where a read itself may ask, it answers the last address it read.
+urnet::BittensorLocalKeyStore NewBittensorKeyStore(std::function<bool()> mayAskToUnlock);
+
+// That last address goes with a deleted network, after its flow has closed.
+void ForgetLastBittensorKeyAddress(const std::string& networkId);
 
 }  // namespace urnw

@@ -157,7 +157,7 @@ UR_TEST(HoldTrafficWiring_TheAppSendsWhereItsConnectGoes) {
   const std::string host = ReadHoldSource("SdkHost.cpp");
   const std::string queued = HoldBody(host, "bool SdkHost::StartAndConnect(");
   UR_EXPECT_TRUE(HoldInOrder(queued, {"target.selection ? SelectedLocation() : target.location;",
-                                      "StartTunnel(reason, location);",
+                                      "StartTunnel(reason, location, target.prompt);",
                                       "if (IsBestAvailableSelected(location)) {",
                                       "ConnectBestAvailableNow();", "ConnectNow(location);"}));
   const std::string start = HoldBody(host, "TunnelStartResult SdkHost::StartTunnelLocked(");
@@ -382,7 +382,8 @@ UR_TEST(HoldTrafficWiring_TheAppKeepsTheSessionWhenItsLinkIsLost) {
   UR_EXPECT_FALSE(HoldHas(deadline, "control_.StopTunnel("));
   UR_EXPECT_TRUE(HoldInOrder(deadline, {"TeardownDeviceLocked();", "ForgetRpcSession();",
                                         "rpcRebinds_.load() >= kMaxRpcRebinds",
-                                        "StartTunnel(\"re-establish the service link\", location)",
+                                        "StartTunnel(\"re-establish the service link\", location, "
+                                        "ctl::Prompt::Never)",
                                         "ConnectNow(location);"}));
   const std::string bind = HoldBody(host, "TunnelStartResult SdkHost::BindRemoteDeviceLocked(");
   const std::string failed =

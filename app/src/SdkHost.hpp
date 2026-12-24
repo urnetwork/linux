@@ -599,9 +599,10 @@ class SdkHost {
   // App page worker only. Opens a distinct handle for the signed-in
   // device. Its owner closes it with the page or the session.
   urnet::Sidecar OpenDesktopSidecar(uint64_t epoch);
-  // The app's one hold on this computer's `ur daemon` for the sign-in `epoch`, or
-  // none where that is no longer the signed-in one. The caller closes it. Off the
-  // main loop.
+  // The app's one hold on the sidecar daemon for the sign-in `epoch`, or none where
+  // that is no longer the signed-in one. It runs in this process, unless the person's
+  // own `ur daemon` runs. The caller closes it; the daemon goes on until EndSidecar.
+  // Off the main loop.
   urnet::SidecarDaemon OpenSidecarDaemon(uint64_t epoch);
   // This app's own device, if it has one, as what forwards for the sidecar. Off the
   // main loop.
@@ -1046,6 +1047,14 @@ class SdkHost {
   // in its rpc, and the main loop must not (QuitSequence.hpp). Once only; a
   // second call runs nothing. Joined in ~SdkHost. Main loop.
   void ShutdownOffMainLoop(std::function<void()> done);
+  // Ends the sidecar daemon this process runs, on a thread of its own, then `done` on
+  // the main loop: it takes no new work, finishes the act under way and closes its
+  // files, within the sdk's bound (urnet::SidecarInAppCloseMillis). At once where none
+  // runs. For good, and once only. Joined in ~SdkHost. Main loop.
+  void EndSidecar(std::function<void()> done);
+  // Whether quitting now loses an enclave that is being made in the person's cloud. False
+  // while the person's own `ur daemon` runs, which goes on.
+  bool QuitLosesEnclave();
 
   // Daemon session: connect → hello (protocol enforced both ways) →
   // start_tunnel → bind the DeviceRemote to the daemon's device RPC. The
@@ -1054,8 +1063,10 @@ class SdkHost {
   // `destination` is where the connect after it goes (nullopt or a best
   // available one: best available): the daemon sets it on its device before
   // the first captured packet (owner rule 2026-12-16; SessionDestination.hpp).
+  // `prompt` is the target's (ConnectTarget::prompt).
   TunnelStartResult StartTunnel(const char* reason,
-                                const std::optional<urnet::ConnectLocation>& destination);
+                                const std::optional<urnet::ConnectLocation>& destination,
+                                ctl::Prompt prompt);
   // Human-readable detail for the last non-Started result ("" when none).
   std::string LastTunnelError();
   // The device rpc's host:port this session dialed, "" with none.
@@ -1074,6 +1085,9 @@ class SdkHost {
   struct ConnectTarget {
     bool selection = true;
     std::optional<urnet::ConnectLocation> location;
+    // Press for a start that the person has just pressed for: only that one may
+    // bring up the system's password window (owner decision 1233).
+    ctl::Prompt prompt = ctl::Prompt::Never;
   };
   // What a queued start came to, read on the worker right after it, so each
   // field describes that start: the result, the authorization verdict its own
@@ -2163,6 +2177,18 @@ class SdkHost {
   // has moved on, so it carries its own staleness guard.
   bool RequestDaemonStatus(std::function<void(std::optional<ctl::StatusReply>)> done);
 
+  // How the control session stood when the status was last asked for, and the
+  // service's version where it said one: what the service's banner goes by
+  // (ServiceSetup.hpp). Told before each RequestDaemonStatus's `done`. Main loop.
+  struct ServiceSession {
+    DaemonSessionState state = DaemonSessionState::Unreachable;
+    DaemonUnreachableReason unreachableReason = DaemonUnreachableReason::None;
+    std::string version;
+  };
+  void SetServiceSessionHandler(std::function<void(const ServiceSession&)> handler) {
+    onServiceSession_ = std::move(handler);
+  }
+
   // The daemon's runs (DaemonRuns.hpp), from the health poll's read: whether
   // its status read reached the daemon. Reports them to the sdk's tunnel start
   // backoff, wanted while signed in, and returns whether the connect page says
@@ -2301,7 +2327,8 @@ class SdkHost {
   // without re-entering a non-recursive lock. Every outcome logs, and the
   // failing ones leave a renderable sentence in lastTunnelError_.
   TunnelStartResult StartTunnelLocked(const char* reason,
-                                      const std::optional<urnet::ConnectLocation>& destination);
+                                      const std::optional<urnet::ConnectLocation>& destination,
+                                      ctl::Prompt prompt = ctl::Prompt::Never);
   // The json of the destination a start sends (StartTunnelRequest::
   // connect_location_json): `target`, or best available, stamped with the
   // excluded exit locations as the connect view controller stamps its connect
@@ -2320,7 +2347,7 @@ class SdkHost {
   // failures can leave the user unable to connect. A value means the door was
   // taken and is the whole result of the start. Requires mutex_.
   std::optional<TunnelStartResult> TryAttachRememberedSessionLocked(
-      const std::string& clientJwt, const ctl::StatusReply& status);
+      const std::string& clientJwt, const ctl::StatusReply& status, ctl::Prompt prompt);
   // The DeviceRemote half, shared by BOTH doors: the 12025 reservation, the
   // pinned construction, the listeners and the bind watchdog. On failure it has
   // already torn down every partial resource and stopped the daemon-side
@@ -2661,6 +2688,8 @@ class SdkHost {
   ConnectCommandQueue commands_;
   // ShutdownOffMainLoop's thread, joined in ~SdkHost before the queue stops.
   std::thread shutdownWorker_;
+  // EndSidecar's thread, joined there too.
+  std::thread sidecarEnder_;
   std::function<void(ConnectReading)> onCommandsSettled_;
   std::function<void(ConnectReading)> onTapSettled_;
   // The reading the last command's worker took, and the sign-in it was taken
@@ -2963,6 +2992,7 @@ class SdkHost {
   std::thread reliabilityWorker_;
   // RequestDaemonStatus' worker, guarded the same two ways.
   std::atomic<bool> daemonStatusBusy_{false};
+  std::function<void(const ServiceSession&)> onServiceSession_;
   std::mutex daemonStatusWorkerMutex_;
   std::thread daemonStatusWorker_;
   // ObserveDaemonRun's state, main loop only: the runs the health poll saw,

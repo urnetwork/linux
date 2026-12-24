@@ -294,6 +294,8 @@ class ControlClient {
     // What the user's kill-switch toggle says. The daemon reports what it
     // ACTUALLY installed in StatusReply::kill_switch.
     bool kill_switch = false;
+    // Press only for the start that the person has just pressed for.
+    ctl::Prompt prompt = ctl::Prompt::Never;
     // The device-RPC mTLS material, split from ONE
     // urnet::generateDeviceRpcKeyMaterial(): the daemon pins
     // (server_pem, client_cert_pem) and the caller keeps
@@ -412,16 +414,22 @@ class ControlClient {
   // synchronous start must: rpc_port is an ECHO, not a discovery, so agreeing
   // on it is the only evidence both halves mean one listener. Pass 0 to skip
   // the cross-check (no caller should).
+  //
+  // `prompt` is the start's own (StartTunnelOptions::prompt).
   StartTunnelOutcome AttachTunnel(const std::string& instanceId,
                                   const std::string& rpcSessionId,
-                                  int expectedRpcPort);
+                                  int expectedRpcPort,
+                                  ctl::Prompt prompt = ctl::Prompt::Never);
 
   // stop_tunnel. `disconnect` only for the user's Disconnect: the daemon may
   // then keep the session's device providing (ctl::StopTunnelRequest). Every
   // other stop closes it, and retires a provider-only device as well.
   // `hold`: the app's own restart, which keeps the user's traffic held until the
   // next start (StopTunnelRequest::hold). Never for the user's Disconnect or Quit.
-  bool StopTunnel(std::string* error = nullptr, bool disconnect = false, bool hold = false);
+  // `prompt`: Press for another stop the person has just pressed for; `disconnect`
+  // is always one.
+  bool StopTunnel(std::string* error = nullptr, bool disconnect = false, bool hold = false,
+                  ctl::Prompt prompt = ctl::Prompt::Never);
   bool SetProvide(const std::string& mode, std::string* error = nullptr);
   // Runs the provider-only device while there is no tunnel session
   // (ControlProtocol.hpp start_provider). ctl::ValidateStartProviderRequest
@@ -492,6 +500,7 @@ class ControlClient {
                      std::string* error = nullptr);
   std::optional<ctl::StatusReply> Status(std::string* error = nullptr);
   bool LocationOverrideAvailable(bool* available, std::string* reason);
+  // These follow the connection, so they never bring up a password window.
   bool LocationOverrideWrite(double lat, double lon, double accuracyM);
   bool LocationOverrideClear();
 
@@ -562,7 +571,8 @@ class ControlClient {
   // StartTunnelEx can tear the daemon's session down without re-entering
   // mutex_ (std::mutex is not recursive: calling StopTunnel() there would
   // deadlock the GUI on its own control client).
-  bool StopTunnelLocked(std::string* error, bool disconnect = false, bool hold = false);
+  bool StopTunnelLocked(std::string* error, bool disconnect = false, bool hold = false,
+                        ctl::Prompt prompt = ctl::Prompt::Never);
   // Records the authorization verdict carried by one completed reply and bumps
   // replySerial_. Called for EVERY verb reply, including the ones that carry no
   // verdict, because "this reply said nothing about authorization" has to

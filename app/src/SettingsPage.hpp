@@ -186,6 +186,10 @@ class SettingsPage : public Gtk::Box {
   // "Notify me when my internet is slow" changed (already saved): the window
   // applies it to the notification at once.
   std::function<void(bool on)> on_slow_internet_notify;
+
+  // Whether the system service is there for what was just pressed. False brings the
+  // dialog that sets it up in its place (ServiceSetup.hpp).
+  std::function<bool()> on_require_service;
   // Both doors to Blocked locations use the window's sheet guard.
   std::function<bool()> sheet_open;
   std::function<void(bool open)> on_sheet_open_changed;

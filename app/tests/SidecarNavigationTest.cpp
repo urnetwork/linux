@@ -168,6 +168,22 @@ UR_TEST(TodaysPagesOpenUnderAccount) {
   UR_EXPECT_TRUE(nav.screens(Section::Account).empty());
 }
 
+UR_TEST(ALinkToASectionsFirstScreenOpensNothingOverIt) {
+  Navigator nav = TwoPanes();
+  // beside the list it would be the list once more
+  nav.Follow(Section::Burner, {{"B1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, {}, false}));
+  nav.Follow(Section::Burner, {{"B1"}, {"B5", "m1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, Route{"B5", "m1"}, false}));
+  // and with one pane, Back would lead from it to itself
+  nav.SetTwoPanes(false);
+  nav.Follow(Section::Bot, {{"T1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Bot, true, {}, false}));
+  // one of its things is a screen of its own
+  nav.Follow(Section::Bot, {{"T1", "run1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Bot, false, Route{"T1", "run1"}, true}));
+}
+
 UR_TEST(TheShellFoldsWithTheWindow) {
   struct Case {
     int width;

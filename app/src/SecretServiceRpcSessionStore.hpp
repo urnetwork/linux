@@ -1,4 +1,7 @@
-// Secret Service/libsecret backend for GUI-owned RPC credentials.
+// Secret Service/libsecret backend for GUI-owned RPC credentials. They are kept
+// around a connect that the app may make by itself, and a connect does without
+// them, so the desktop is never asked to unlock a keyring for them: a locked one,
+// or none yet, is a failure like another (owner decision 1233).
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 

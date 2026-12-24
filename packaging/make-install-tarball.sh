@@ -67,6 +67,7 @@ TOP="${WORK}/urnetwork-daemon"
 
 install -d "${TOP}/payload"
 assemble_daemon_root "${STAGING}" "${TOP}/payload"
+stage_ur_unlock "${TOP}/payload" lib/systemd/system
 check_payload_arch "${TOP}/payload" "${ARCH}"
 
 install -m 0755 "${SCRIPT_DIR}/tarball/install.sh" "${TOP}/install.sh"

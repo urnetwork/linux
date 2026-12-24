@@ -431,8 +431,8 @@ if [ -n "${PKG_TAR}" ]; then
         usr/share/urnetwork/world-110m.json ; do
         grep -Fxq "${want}" "${listing}" || { warn "MISSING from the payload: ${want}"; fail=1; }
     done
-    if [ -f "${PKGROOT}/usr/lib/urnetwork/ur" ]; then
-        for want in usr/lib/urnetwork/ur usr/lib/urnetwork/ur-engine usr/lib/urnetwork/ur-unlock \
+    if [ -f "${PKGROOT}/usr/lib/urnetwork/ur-unlock" ]; then
+        for want in usr/lib/urnetwork/ur-unlock \
             usr/share/polkit-1/actions/network.ur.unlock.policy usr/share/dbus-1/system.d/network.ur.Unlock1.conf \
             usr/share/dbus-1/system-services/network.ur.Unlock1.service usr/lib/systemd/system/ur-unlock.service; do
             grep -Fxq "${want}" "${listing}" || { warn "MISSING from the payload: ${want}"; fail=1; }
