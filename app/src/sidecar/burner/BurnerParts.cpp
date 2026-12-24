@@ -104,6 +104,15 @@ textview.ur-bn-text {
 }
 textview.ur-bn-text > text { background: none; color: $text; }
 textview.ur-bn-text:disabled > text { color: $textMuted; }
+/* a message as it was sent */
+.ur-bn-quote { background-color: $controlLine; min-width: 2px; }
+.ur-bn-quoted { color: $textMuted; }
+.ur-bn-pre { font-family: monospace; }
+.ur-bn-picture { background-color: alpha($line, .06); border-radius: 8px; }
+button.ur-bn-picturelink {
+  background: none; border: none; box-shadow: none; border-radius: 8px; padding: 0; min-height: 0;
+  min-width: 0;
+}
 /* words alone at the edge of the text over them */
 button.ur-sc-button.text.ur-bn-flush { padding: 0; }
 button.ur-sc-button.text.ur-bn-flush:hover, button.ur-sc-button.text.ur-bn-flush:active {

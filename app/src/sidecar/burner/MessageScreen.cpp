@@ -12,6 +12,9 @@
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/LinkSheet.hpp"
+#include "sidecar/burner/MailFileSheet.hpp"
+#include "sidecar/burner/SentBody.hpp"
+#include "sidecar/burner/Written.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::burner {
@@ -22,40 +25,6 @@ namespace shipped = urnw::kit;
 using Mail = urnet::SidecarMailMessageViewController;
 using MailSnapshot = urnet::SidecarMailMessageSnapshot;
 using Part = urnet::SidecarMailTextPart;
-
-Gtk::Label* Words(const char* style) {
-  auto* label = Gtk::make_managed<Gtk::Label>();
-  label->add_css_class(style);
-  label->set_xalign(0);
-  WrapWhole(*label);
-  label->set_selectable(true);
-  // text to read: Tab goes past it to what can be pressed
-  label->set_focusable(false);
-  return label;
-}
-
-void StandAt(Gtk::Label& label, bool right) {
-  const bool rightToLeft = label.get_direction() == Gtk::TextDirection::RTL;
-  label.set_xalign(right == rightToLeft ? 0 : 1);
-  label.set_justify(right == rightToLeft ? Gtk::Justification::LEFT : Gtk::Justification::RIGHT);
-}
-
-// What the sender wrote starts on the side that it reads from, whatever the app's own is.
-// The answer is whether that is the right.
-bool AlignAsWritten(Gtk::Label& label) {
-  const bool right =
-      pango_layout_get_direction(label.get_layout()->gobj(), 0) == PANGO_DIRECTION_RTL;
-  const bool rightToLeft = label.get_direction() == Gtk::TextDirection::RTL;
-  label.set_xalign(right == rightToLeft ? 0 : 1);
-  return right;
-}
-
-// Digits alone read from the left, by the label's own side, since what is selected from it
-// has no marks in it, and stand at the side of the words about them.
-void ShowDigits(Gtk::Label& label, bool digits) {
-  label.set_direction(digits ? Gtk::TextDirection::LTR : Gtk::TextDirection::NONE);
-}
-bool AppFromRight() { return Gtk::Widget::get_default_direction() == Gtk::TextDirection::RTL; }
 
 // Its links in the platform's own form for one, so the keyboard and a screen reader
 // find them; whose each is stands in its tooltip.
@@ -97,7 +66,7 @@ class MessageScreen : public Screen {
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     column().AddBlock(*read_);
 
-    subject_ = Words("ur-sc-heading");
+    subject_ = MakeWritten("ur-sc-heading");
     g_object_set(subject_->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
     page_->AddBlock(*subject_);
     MakeFrom();
@@ -107,9 +76,9 @@ class MessageScreen : public Screen {
     standing->Add(*spam_);
     trash_ = Gtk::make_managed<Row>(T_("burner_in_trash", "In Trash"));
     standing->Add(*trash_);
-    label_ = Words("ur-sc-detail");
+    label_ = MakeWritten("ur-sc-detail");
     page_->AddBlock(*label_);
-    statement_ = Words("ur-sc-detail");
+    statement_ = MakeWritten("ur-sc-detail");
     page_->AddBlock(*statement_);
     unsubscribeLine_ = page_->AddNote({});
     unsubscribe_ = MakeButton(ButtonKind::Secondary,
@@ -118,10 +87,17 @@ class MessageScreen : public Screen {
     Flush(*unsubscribe_);
     page_->AddBlock(*unsubscribe_);
     page_->AddBlock(code_);
+    MakePictures();
     text_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     page_->AddBlock(*text_);
-    page_->AddNote(T_("burner_text_only", "Shown as text. Loading images is coming soon."))
-        ->set_margin(0);
+    sent_ = Gtk::make_managed<SentBody>();
+    sent_->onLink = [this](const urnet::SidecarMailLink& link) { Follow(link); };
+    sent_->onRead = [this](int64_t number, SentBody::Answer then) {
+      ReadPicture(number, std::move(then));
+    };
+    page_->AddBlock(*sent_);
+    leftOut_ = page_->AddNote({});
+    leftOut_->set_margin(0);
 
     filesTitle_ = page_->AddTitle({});
     search_ = MakeSearch(T_("burner_search_title", "Search"), [this](const std::string& query) {
@@ -189,6 +165,7 @@ class MessageScreen : public Screen {
     const bool shown = view.body == ReadBody::Content && snapshot->message;
     message_ = shown ? snapshot->message : std::nullopt;
     if (!shown) {
+      file_.Drop();  // it went with its message
       SetTitle("");
       SetMenu({});
       drawnMenu_.Forget();
@@ -205,7 +182,11 @@ class MessageScreen : public Screen {
     DrawUnsubscribe(snapshot->unsubscribe.value_or(urnet::SidecarMailUnsubscribe{}));
     code_.set_visible(!message.code.empty());
     if (!message.code.empty()) code_.Show(message.code, message.code_text);
+    DrawPictures(snapshot->web_pictures);
     if (contentChanged_) DrawContent();
+    sent_->SetWebLoad(snapshot->web_picture_load);
+    canShowAsText_ = snapshot->can_show_as_text;
+    asText_ = snapshot->as_text;
     DrawFiles(*snapshot);
     replies_->set_text(!message.reply_from.empty()
                            ? Format(T_("burner_replies_from", "Replies go out from {}"),
@@ -218,6 +199,45 @@ class MessageScreen : public Screen {
     DrawMenu();
     ShowFoot(notice_->Show(snapshot->notice), ActsOf(snapshot->bar));
   }
+
+  // The place the person pressed, which opens only once they say so. One to write to opens
+  // the message, which they send themselves.
+  void Follow(const urnet::SidecarMailLink& link) {
+    if (link.url.empty()) {
+      context().open({place::kFromLink, JoinParts({id_, std::to_string(link.number)})});
+    } else {
+      link_.Open({}, *this, link.url, link.host, link.other_host);
+    }
+  }
+
+  // What it is and what is wrong with it, before anything is done with it.
+  void OpenFile(const urnet::SidecarMailFile& file) {
+    const auto main = context().host.loops().main;
+    file_.Open({}, *this, file,
+               MailFileSheet::Ways{
+                   [this, id = id_, number = file.number, main](auto then) {
+                     Act([id, number, main, then](const Mail& mail) {
+                       mail.readFile(id, number, MailFileDirectory(),
+                                     [main, then](std::optional<urnet::SidecarMailFileCopy> copy,
+                                                  std::optional<std::string>) {
+                                       main([then, copy] { then(copy); });
+                                     });
+                     });
+                   },
+                   [this, alive = std::weak_ptr<bool>(alive_)] {
+                     if (!alive.expired()) Act([](const Mail& mail) { mail.dropFile(); });
+                   },
+                   [worker = context().host.loops().worker](const std::string& path) {
+                     worker([path] { urnet::markSavedSidecarMailFile(path); });
+                   }});
+  }
+
+#ifdef UR_DEVELOPER_SHELL
+  void PreviewPictures(std::function<void(int64_t, SentBody::Answer)> read) {
+    sent_->onRead = std::move(read);
+  }
+  void PreviewRead(const urnet::SidecarMailFileCopy& copy) { file_.get()->PreviewFailed(copy); }
+#endif
 
  private:
   using Acts = std::vector<std::pair<std::string, bool>>;  // what, and whether it leaves
@@ -239,10 +259,10 @@ class MessageScreen : public Screen {
     line->append(circle_);
     auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
     words->set_hexpand(true);
-    sender_ = Words("ur-sc-body");
+    sender_ = MakeWritten("ur-sc-body");
     sender_->add_css_class("ur-bn-strong");
-    address_ = Words("ur-sc-detail");
-    landed_ = Words("ur-sc-detail");
+    address_ = MakeWritten("ur-sc-detail");
+    landed_ = MakeWritten("ur-sc-detail");
     for (Gtk::Label* label : {address_, landed_}) label->set_selectable(false);
     for (Gtk::Label* label : {sender_, address_, landed_}) words->append(*label);
     category_ =
@@ -333,14 +353,66 @@ class MessageScreen : public Screen {
     SetButtonBusy(*unsubscribe_, sending);
   }
 
-  // The text, a block of it at a time.
+  // The images on the web, which nothing asks for until the person does, knowing what their
+  // sender learns.
+  void MakePictures() {
+    pictures_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
+    picturesLine_ = MakeNote({});
+    picturesLine_->set_margin(0);
+    pictures_->append(*picturesLine_);
+    loadPictures_ = MakeButton(
+        ButtonKind::Text, {{}, [this] { Act([](const Mail& mail) { mail.loadPictures(); }); }});
+    Flush(*loadPictures_);
+    pictures_->append(*loadPictures_);
+    page_->AddBlock(*pictures_);
+  }
+
+  void DrawPictures(const std::string& state) {
+    if (!drawnPictures_.Changes(state)) return;
+    const WebPictures said = WebPictureWords(state);
+    const Glib::ustring line = Say_(said.words);
+    const bool told = picturesLine_->get_text() != line && !line.empty() &&
+                      state != urnet::SidecarMailWebPicturesOffered;
+    picturesLine_->set_text(line);
+    if (told) Announce(*picturesLine_, line);
+    const Glib::ustring act = Say_(said.act);
+    if (!act.empty()) loadPictures_->set_label(act);
+    loadPictures_->set_visible(!act.empty());
+    SetButtonBusy(*loadPictures_, state == urnet::SidecarMailWebPicturesLoading);
+    pictures_->set_visible(!line.empty());
+  }
+
+  void ReadPicture(int64_t number, SentBody::Answer then) {
+    Act([id = id_, number, then = std::move(then),
+         main = context().host.loops().main](const Mail& mail) {
+      mail.readPicture(id, number,
+                       [then, main](std::optional<urnet::SidecarMailPictureCopy> copy,
+                                    std::optional<std::string>) {
+                         Texture picture = copy ? TextureOf(*copy) : nullptr;
+                         const bool refused =
+                             copy && copy->error_id == urnet::SidecarMailPictureRefused;
+                         main([then, picture, refused] { then(picture, refused); });
+                       });
+    });
+  }
+
+  // The message as it was sent, or its text, a block of it at a time.
   void DrawContent() {
     contentChanged_ = false;
+    const bool sent = content_ && content_->blocks && !content_->blocks->empty();
+    sent_->Show(sent ? *content_->blocks : std::vector<urnet::SidecarMailBlock>{});
+    sent_->set_visible(sent);
+    shipped::SetTextOrCollapse(*leftOut_, content_ ? Say_(LeftOutWords(content_->left_out)) : "");
     while (auto* child = text_->get_first_child()) text_->remove(*child);
     while (auto* child = headers_->get_first_child()) headers_->remove(*child);
     details_->set_visible(false);
-    text_->set_visible(content_.has_value());
+    text_->set_visible(content_.has_value() && !sent);
     if (!content_) return;
+    if (!sent) DrawText();
+    DrawHeaders();
+  }
+
+  void DrawText() {
     std::vector<std::vector<const Part*>> blocks;
     if (content_->parts) {
       int64_t last = -1;
@@ -352,7 +424,7 @@ class MessageScreen : public Screen {
       }
     }
     if (blocks.empty()) {
-      auto* none = Words("ur-sc-detail");
+      auto* none = MakeWritten("ur-sc-detail");
       none->set_text(T_("burner_no_text", "This message has no text to show."));
       text_->append(*none);
     }
@@ -363,7 +435,7 @@ class MessageScreen : public Screen {
       for (const Part* part : parts) words.push_back(SanitizeExternalDisplayText(part->text));
       auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
       for (const TextRun& run : RunsOf(words)) {
-        auto* label = Words("ur-sc-body");
+        auto* label = MakeWritten("ur-sc-body");
         ShowDigits(*label, run.digits);
         label->set_markup(Markup(parts, run));
         if (!run.digits) {
@@ -389,6 +461,9 @@ class MessageScreen : public Screen {
       text_->append(*lines);
     }
     for (Gtk::Label* digits : waiting) StandAt(*digits, AppFromRight());
+  }
+
+  void DrawHeaders() {
     if (content_->headers && !content_->headers->empty()) {
       // a field's own name, which no language changes
       std::string lines;
@@ -416,7 +491,7 @@ class MessageScreen : public Screen {
         sigc::track_object([this, url, host] { link_.Open({}, *this, url, host); }, *this));
   }
 
-  // What came with it (B19). Nothing in the sdk opens one yet, and the note says so.
+  // What came with it (B19). A press says what it is, and offers to save or open it.
   void DrawFiles(const MailSnapshot& snapshot) {
     const bool any = snapshot.file_count > 0;
     filesTitle_->set_visible(any);
@@ -426,17 +501,25 @@ class MessageScreen : public Screen {
       filesTitle_->set_text(
           Format(TN_("burner_attachments", "{} attachment", "{} attachments", snapshot.file_count),
                  CountText(snapshot.file_count)));
-      filesNote_->set_text(
-          JoinFacts({BytesText(snapshot.file_byte_count),
-                     T_("burner_attachments_coming", "Opening attachments is coming soon.")}));
+      filesNote_->set_text(BytesText(snapshot.file_byte_count));
     }
     std::vector<KeyedRows::Item> rows;
     for (const urnet::SidecarMailFile& file : files_.rows()) {
-      rows.push_back({file.key, std::to_string(file.version), [file](Row& row) {
+      rows.push_back({file.key, std::to_string(file.version), [this, file](Row& row) {
                         const std::string name = TheirText(file.name);
                         row.SetTitle(name.empty() ? T_("burner_attachment", "Attachment") : name);
-                        row.SetIcon("mail-attachment-symbolic");
-                        row.SetValue(BytesText(file.byte_count));
+                        // the sheet says why
+                        if (file.runs || file.disagrees) {
+                          auto* icon = Gtk::make_managed<Gtk::Image>();
+                          icon->set_from_icon_name("dialog-warning-symbolic");
+                          icon->add_css_class("ur-bn-danger");
+                          row.SetIcon(*icon);
+                        } else {
+                          row.SetIcon("mail-attachment-symbolic");
+                        }
+                        row.SetValue(JoinFacts({file.format, BytesText(file.byte_count)}));
+                        row.OnPress(file.can_save ? [this, file] { OpenFile(file); }
+                                                  : std::function<void()>());
                       }});
     }
     fileRows_->Show(rows);
@@ -459,7 +542,9 @@ class MessageScreen : public Screen {
 
   void DrawMenu() {
     if (!message_) return;
-    if (!drawnMenu_.Changes({menu_, {newer_, older_, message_->can_block_sender ? "block" : ""}})) {
+    if (!drawnMenu_.Changes({menu_,
+                             {newer_, older_, message_->can_block_sender ? "block" : "",
+                              canShowAsText_ ? (asText_ ? "text" : "sent") : ""}})) {
       return;
     }
     std::vector<Action> menu;
@@ -474,6 +559,12 @@ class MessageScreen : public Screen {
     for (const auto& [act, leaves] : menu_) {
       menu.push_back(
           {Say_(ActWords(act)), [this, act = act, leaves = leaves] { Do(act, leaves); }});
+    }
+    if (canShowAsText_) {
+      Action text{T_("burner_show_as_text", "Show as text"),
+                  [this, on = !asText_] { Act([on](const Mail& mail) { mail.showAsText(on); }); }};
+      text.checked = asText_;
+      menu.push_back(std::move(text));
     }
     SetMenu(menu);
   }
@@ -527,6 +618,7 @@ class MessageScreen : public Screen {
     message_.reset();
     drawnMenu_.Forget();
     link_.Drop();
+    file_.Drop();
     headers_->set_visible(false);
     search_->set_text("");
     Act([key](const Mail& mail) { mail.showMessage(key); });
@@ -541,6 +633,8 @@ class MessageScreen : public Screen {
   std::optional<urnet::SidecarMailMessage> message_;
   std::optional<urnet::SidecarMailContent> content_;
   bool contentChanged_ = true;
+  bool canShowAsText_ = false;
+  bool asText_ = false;
   HeldRows<urnet::SidecarMailFile> files_;
   Acts menu_;
   std::string newer_;
@@ -563,7 +657,12 @@ class MessageScreen : public Screen {
   Gtk::Label* unsubscribeLine_ = nullptr;
   Gtk::Button* unsubscribe_ = nullptr;
   CodeChip code_;
+  Gtk::Box* pictures_ = nullptr;
+  Gtk::Label* picturesLine_ = nullptr;
+  Gtk::Button* loadPictures_ = nullptr;
   Gtk::Box* text_ = nullptr;
+  SentBody* sent_ = nullptr;
+  Gtk::Label* leftOut_ = nullptr;
   Gtk::Label* filesTitle_ = nullptr;
   Gtk::Label* filesNote_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
@@ -576,9 +675,11 @@ class MessageScreen : public Screen {
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 4};
   NoticeBar* notice_ = nullptr;
   SheetSlot<LinkSheet> link_;
+  SheetSlot<MailFileSheet> file_;
 
   Drawn<std::pair<Acts, std::vector<std::string>>> drawnMenu_;
   Drawn<Acts> drawnBar_;
+  Drawn<std::string> drawnPictures_;
   Drawn<bool> drawnFoot_;
 };
 
@@ -591,14 +692,64 @@ Screen* MakeMessage(const ScreenContext& context, const SharedPtr& shared) {
 }
 
 #ifdef UR_DEVELOPER_SHELL
-Screen* PreviewMessage(const ScreenContext& context, const std::string& message) {
+namespace {
+
+// A sample's picture: 1 is there, 2 is one that this device never shows, and 3 did not come.
+Texture SamplePicture() {
+  constexpr int kWidth = 480;
+  constexpr int kHeight = 270;
+  auto* pixels = static_cast<guchar*>(g_malloc(kWidth * kHeight * 4));
+  for (int y = 0; y < kHeight; ++y) {
+    for (int x = 0; x < kWidth; ++x) {
+      guchar* pixel = pixels + 4 * (y * kWidth + x);
+      const bool hill = y > kHeight * 2 / 3 - (x * (kWidth - x)) / 700;
+      pixel[0] = hill ? 60 : 120 + y / 4;
+      pixel[1] = hill ? 110 : 160 + y / 4;
+      pixel[2] = hill ? 80 : 220;
+      pixel[3] = 255;
+    }
+  }
+  GBytes* bytes = g_bytes_new_take(pixels, kWidth * kHeight * 4);
+  GdkTexture* texture =
+      gdk_memory_texture_new(kWidth, kHeight, GDK_MEMORY_R8G8B8A8, bytes, kWidth * 4);
+  g_bytes_unref(bytes);
+  return Texture(texture, [](GdkTexture* held) { g_object_unref(held); });
+}
+
+MessageScreen* SampleMessage(const ScreenContext& context, const std::string& message) {
   const auto drawn = SnapshotOf<MailSnapshot>(message);
   // the route's own message, whose id the snapshot has
   ScreenContext shown = context;
   shown.route.argument = drawn ? drawn->id : std::string();
   auto* screen = Gtk::make_managed<MessageScreen>(shown, nullptr);
   screen->Alone();
+  screen->PreviewPictures([](int64_t number, const SentBody::Answer& then) {
+    PostToMain([number, then] { then(number == 1 ? SamplePicture() : nullptr, number == 2); });
+  });
   screen->Draw(drawn ? &*drawn : nullptr);
+  return screen;
+}
+
+}  // namespace
+
+Screen* PreviewMessage(const ScreenContext& context, const std::string& message) {
+  return SampleMessage(context, message);
+}
+
+Screen* PreviewMessageFile(const ScreenContext& context, const std::string& message,
+                           const std::string& file, const std::string& copy) {
+  auto* screen = SampleMessage(context, message);
+  screen->OpenFile(*SnapshotOf<urnet::SidecarMailFile>(file));
+  if (const auto read = SnapshotOf<urnet::SidecarMailFileCopy>(copy)) {
+    screen->PreviewRead(*read);
+  }
+  return screen;
+}
+
+Screen* PreviewMessageLink(const ScreenContext& context, const std::string& message,
+                           const std::string& link) {
+  auto* screen = SampleMessage(context, message);
+  screen->Follow(*SnapshotOf<urnet::SidecarMailLink>(link));
   return screen;
 }
 #endif

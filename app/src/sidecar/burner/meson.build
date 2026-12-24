@@ -10,6 +10,7 @@ sidecar_sources += files(
   'GroupScreen.cpp',
   'HomeScreen.cpp',
   'IndexerScreen.cpp',
+  'MailFileSheet.cpp',
   'MailListScreen.cpp',
   'MailRow.cpp',
   'MailToolsScreen.cpp',
@@ -20,6 +21,7 @@ sidecar_sources += files(
   'PeoplePicker.cpp',
   'RecordsScreen.cpp',
   'SearchScreen.cpp',
+  'SentBody.cpp',
 )
 if developer_shell
   sidecar_sources += files('BurnerPreviews.cpp', 'PagePreviews.cpp')
