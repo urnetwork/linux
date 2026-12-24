@@ -127,6 +127,28 @@ UR_TEST(NoLinkLeavesBeforeThePageSaysWhomItIsFor) {
   UR_EXPECT_TRUE(MayLeave(false, LinkFor::Unsaid));
 }
 
+// Whom a link is for is asked while the network leaves a choice and nothing was sent.
+UR_TEST(WhomALinkIsForIsAskedOnlyWhereThereIsAChoice) {
+  UR_EXPECT_TRUE(PicksAudience(true, false, 2));
+  UR_EXPECT_TRUE(!PicksAudience(true, false, 1));
+  // none: the review named somebody that this version doesn't know
+  UR_EXPECT_TRUE(!PicksAudience(true, false, 0));
+  UR_EXPECT_TRUE(!PicksAudience(true, true, 2));
+  UR_EXPECT_TRUE(!PicksAudience(false, false, 2));
+}
+
+// What the page says of a link is what was reviewed: the pick is read by the choice alone.
+UR_TEST(TheSharePageNeverSpeaksOfALinkByThePick) {
+  const std::string page = wiring::ReadCode("sidecar/bot/programs/ArchiveScreen.cpp");
+  const std::string pick =
+      wiring::FunctionBody(page, "void ArchiveScreen::DrawAudience(");
+  UR_EXPECT_TRUE(wiring::Contains(pick, "Set(shown.audience)"));
+  UR_EXPECT_TRUE(wiring::CountOf(page, "shown.audience)") ==
+                 wiring::CountOf(pick, "shown.audience)"));
+  UR_EXPECT_TRUE(wiring::CountOf(page, "shown_->audience)") ==
+                 wiring::CountOf(pick, "shown_->audience)"));
+}
+
 // The page needs the app, so its source is read: the button is off by that rule, and its
 // press asks it again before the link is made.
 UR_TEST(TheSharePageAsksWhomItsLinkIsForTwice) {

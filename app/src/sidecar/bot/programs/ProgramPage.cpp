@@ -15,7 +15,7 @@ namespace {
 // from this width, by the text's size, the agents are drawn in place of their rows
 constexpr double kDrawnWide = 600;
 constexpr size_t kLastRuns = 3;
-// a link's row that offers to revoke it
+// a link's row that offers to revoke it or to leave it to the members
 constexpr const char* kMade = "ur-bot-revokes";
 
 unsigned long Many(int64_t count) { return static_cast<unsigned long>(count); }
@@ -554,7 +554,11 @@ void ProgramPage::DrawAbout() {
   if (!shown.update_version.empty()) keys.push_back("update");
   if (shown.can_set_drafts) keys.push_back("drafts");
   for (const auto& problem : problems) keys.push_back("problem:" + problem.key);
-  for (const auto& link : links) keys.push_back("link:" + link.key);
+  for (const auto& link : links) {
+    keys.push_back("link:" + link.key);
+    // the sdk names nobody where it doesn't know them, and then the page doesn't either
+    if (LinkForOf(link.audience) != LinkFor::Unsaid) keys.push_back("audience:" + link.key);
+  }
   about_.Show(keys, [&](Row& row, size_t index) {
     const std::string& key = keys[index];
     const std::string kind = key.substr(0, key.find(':'));
@@ -600,13 +604,40 @@ void ProgramPage::DrawAbout() {
                              Counted(T_("bot_runs", "Runs"), problem.run_count)}));
       row.SetGo();
       row.OnPress([this, id] { screen_.context.open(LeftOpenProblemRoute(program_, id)); });
+    } else if (kind == "audience") {
+      const auto found = std::find_if(links.begin(), links.end(),
+                                      [&](const auto& each) { return each.key == id; });
+      row.ShowWhole();
+      row.SetTitle(T_("programs_audience", "Who can open it"));
+      // whom it was made for, and what the network's own setting makes of it now
+      row.SetNote(JoinFacts(
+          {LinkForWords(LinkForOf(found->audience)),
+           found->audience_now == found->audience ? ""
+           : found->audience_now.empty()
+               ? T_("programs_share_closed",
+                    "Nobody can open it now: your network has turned sharing off, or this "
+                    "device hasn’t read its setting yet")
+               : T_("programs_share_held",
+                    "Your network’s setting lets only its members open it now")}));
+      const bool narrowing =
+          shown_->making == urnet::SidecarProgramActNarrow && shown_->making_key == id;
+      row.SetBusy(narrowing);
+      if (narrowing || found->audience != urnet::SidecarShareAnyone || !shown.can_share) {
+        row.SetValue("");
+        row.remove_css_class(kMade);
+      } else if (!row.has_css_class(kMade)) {
+        row.add_css_class(kMade);
+        row.SetAction({T_("programs_share_narrow", "Members only"),
+                       [this, link = *found] { AskNarrow(link); }});
+      }
     } else {
       const auto found = std::find_if(links.begin(), links.end(),
                                       [&](const auto& each) { return each.key == id; });
       row.ShowWhole();
       row.SetTitle(Shown(found->host));
       row.SetNote(JoinFacts({found->history ? T_("epoch_history", "History") : "",
-                             AgoText(found->created_at_millis)}));
+                             AgoText(found->created_at_millis),
+                             ShareWarningWords(found->warning)}));
       const bool revoking =
           shown_->making == urnet::SidecarProgramActRevoke && shown_->making_key == id;
       row.SetBusy(revoking);
@@ -721,6 +752,19 @@ void ProgramPage::AskRevoke(const urnet::SidecarProgramLink& link) {
           [this, program = program_, key = link.key, alive = std::weak_ptr<bool>(alive_)] {
             if (alive.expired() || program != program_) return;
             screen_.act([key](const Controller& c) { c.revoke(key); });
+          });
+}
+
+void ProgramPage::AskNarrow(const urnet::SidecarProgramLink& link) {
+  Confirm(screen_.over,
+          {T_("programs_share_narrow_title", "Leave this link to your network’s members only?"),
+           T_("programs_share_narrow_body",
+              "Everyone else is refused from now on. What someone already opened or saved can’t "
+              "be taken back. To share it with any account again, make a new link."),
+           T_("programs_share_narrow", "Members only")},
+          [this, program = program_, key = link.key, alive = std::weak_ptr<bool>(alive_)] {
+            if (alive.expired() || program != program_) return;
+            screen_.act([key](const Controller& c) { c.narrow(key); });
           });
 }
 

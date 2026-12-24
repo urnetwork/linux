@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "sidecar/Kit.hpp"
+#include "sidecar/bot/programs/ArchiveStep.hpp"
 
 namespace urnet {
 struct SidecarProgramEdge;
@@ -60,6 +61,11 @@ std::string ReviewerPriceWords(const urnet::SidecarProgramReviewAgent& reviewer)
 // "1.8 s": a measured time, no finer than a tenth of a second; a minute and more as
 // WaitText says it.
 std::string MeasuredText(int64_t millis);
+
+// Whom a program's link is for. "" while nothing says it that this version knows.
+std::string LinkForWords(LinkFor audience);
+// Why a share's link may not answer (SidecarShareNone and those beside it); "" for nothing.
+std::string ShareWarningWords(const std::string& warning);
 
 // A template check's state (SidecarTemplateCheck*), and a pull request's.
 std::string TemplateCheckWords(const std::string& state);

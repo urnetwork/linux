@@ -188,6 +188,24 @@ std::string MeasuredText(int64_t millis) {
   return Format(T_("bot_run_duration", "{} s"), InOwnDigits(number));
 }
 
+std::string LinkForWords(LinkFor audience) {
+  if (audience == LinkFor::Team) return T_("your_network", "Your network");
+  if (audience == LinkFor::AnyAccount)
+    return T_("bridge_visitor_accounts", "Anyone with a URnetwork account");
+  return {};
+}
+
+std::string ShareWarningWords(const std::string& warning) {
+  if (warning.empty()) return {};
+  if (warning == urnet::SidecarShareNoneAlwaysOn)
+    return T_("programs_share_not_always",
+              "The link answers only while one of these devices is online.");
+  if (warning == urnet::SidecarShareNone)
+    return T_("programs_share_none", "No device can serve the link now, so it doesn’t answer yet.");
+  return T_("programs_share_unproved",
+            "The name of the device that serves the link isn’t proved yet.");
+}
+
 std::string TemplateCheckWords(const std::string& state) {
   if (state == urnet::SidecarTemplateCheckPaused) return T_("burner_paused", "Paused");
   if (state == urnet::SidecarTemplateCheckFindings) return T_("templates_findings", "Findings");

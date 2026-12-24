@@ -76,6 +76,7 @@ class ProgramPage {
   void OpenModels();
   void AskUnschedule();
   void AskRevoke(const urnet::SidecarProgramLink& link);
+  void AskNarrow(const urnet::SidecarProgramLink& link);
   void PickRefineModel();
 
   const Screen screen_;

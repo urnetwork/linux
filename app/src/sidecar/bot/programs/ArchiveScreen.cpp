@@ -44,20 +44,19 @@ std::string CountWords(const std::string& kind) {
   return Shown(kind);
 }
 
-// Why a link may not answer; "" for nothing.
-std::string WarningWords(const std::string& warning) {
-  if (warning.empty()) return {};
-  if (warning == urnet::SidecarShareNoneAlwaysOn)
-    return T_("programs_share_not_always",
-              "The link answers only while one of these devices is online.");
-  if (warning == urnet::SidecarShareNone)
-    return T_("programs_share_none", "No device can serve the link now, so it doesn’t answer yet.");
-  return T_("programs_share_unproved",
-            "The name of the device that serves the link isn’t proved yet.");
-}
-
 LinkFor AudienceOf(const Snapshot& shown) {
   return shown.contents ? LinkForOf(shown.contents->audience) : LinkFor::Unsaid;
+}
+
+// Whether anything will answer the link, and when that changes.
+std::string AnswerWords(const Snapshot& shown) {
+  if (!shown.contents) return {};
+  return JoinFacts({ShareWarningWords(shown.contents->warning),
+                    shown.contents->until_indexer
+                        ? T_("programs_share_until_indexer",
+                             "Once a public index has a copy, the link works without your "
+                             "devices.")
+                        : ""});
 }
 
 // What a link shows, and to whom. "" while that is unsaid.
@@ -158,13 +157,14 @@ ArchiveScreen::ArchiveScreen(const ScreenContext& context, BotLinkPtr link, bool
   column().AddCard(*reading_);
   column().AddBlock(underAsks_);
   column().AddBlock(under_.body);
-  for (Column* part : {&under_.body, &editor_, &proposal_, &content_.body}) {
+  for (Column* part : {&under_.body, &editor_, &proposal_, &content_.body, &contentAudience_.body}) {
     part->set_margin(0);
     part->SetUnder(0);
   }
   inner().AddBlock(editor_);
   inner().AddBlock(editorAsks_);
   inner().AddBlock(proposal_);
+  inner().AddBlock(contentAudience_.body);
   inner().AddBlock(contentAsks_);
   inner().AddBlock(content_.body);
   if (shares_) {
@@ -214,10 +214,45 @@ void ArchiveScreen::MakeChoices() {
     Act([goal](const Controller& c) { c.setGoal(goal); });
   });
   choices_.AddBlock(*goal_);
+  audience_.body.set_margin(0);
+  audience_.body.SetUnder(0);
+  choices_.AddBlock(audience_.body);
   auto* history = choices_.AddGroup();
   history_ = Gtk::make_managed<Row>();
   history_->ShowWhole();
   history->Add(*history_);
+}
+
+// Whom the link is for, while the person can say it. It stays while a pick is reviewed
+// again. What the page says of the link is what was reviewed, never the pick.
+void ArchiveScreen::DrawAudience(Audience& into, const Snapshot& shown, bool here) {
+  const auto& audiences = ValuesOf(shown.audiences);
+  into.body.set_visible(here);
+  if (!here) return;
+  if (!into.choice || into.audiences != audiences) {
+    into.audiences = audiences;
+    into.body.Clear();
+    const std::string name = T_("programs_audience", "Who can open it");
+    std::vector<Option> options;
+    for (const auto& audience : audiences) {
+      options.push_back({audience, LinkForWords(LinkForOf(audience))});
+    }
+    into.body.AddTitle(name);
+    into.choice = Gtk::make_managed<Choice>(name, options, [this, &into](const std::string& picked) {
+      if (shown_ && shown_->contents && shown_->review && !shown_->review->acting) {
+        Act([picked](const Controller& c) { c.setAudience(picked); });
+      } else if (shown_) {
+        // nothing takes it now, and no snapshot will come to set it back
+        into.choice->Set(shown_->audience);
+      }
+    });
+    into.body.AddBlock(*into.choice);
+    into.note = into.body.AddNote({});
+  }
+  into.choice->Set(shown.audience);
+  const std::string answers = AnswerWords(shown);
+  into.note->set_text(answers);
+  into.note->set_visible(!answers.empty());
 }
 
 void ArchiveScreen::Draw(const Snapshot* snapshot) {
@@ -257,6 +292,8 @@ void ArchiveScreen::DrawChoices(const Snapshot& shown, ArchiveStep step) {
   smaller_->SetChoice(shown.for_goal);
   goal_->set_visible(shown.for_goal);
   goal_->Set(shown.goal);
+  DrawAudience(audience_, shown,
+               !shown.for_goal && PicksAudience(shares_, false, ValuesOf(shown.audiences).size()));
   history_->SetTitle(shown.for_goal
                          ? T_("programs_allow_history", "Let the editor read history")
                          : T_("programs_include_history", "Include history in the file"));
@@ -300,6 +337,9 @@ void ArchiveScreen::DrawStep(const Snapshot& shown, const ArchiveState& state) {
   } else {
     DrawContents(content_, shown, state);
   }
+  DrawAudience(contentAudience_, shown,
+               step == ArchiveStep::Contents &&
+                   PicksAudience(shares_, state.sent, ValuesOf(shown.audiences).size()));
   editorAsks_.Show(step == ArchiveStep::Editor && shown.editor ? &*shown.editor : nullptr);
   contentAsks_.Show(step == ArchiveStep::Contents && shown.review ? &*shown.review : nullptr);
   OpenInner(key, ActWords(), [this, leaves = state.leaves()] {
@@ -451,8 +491,9 @@ void ArchiveScreen::DrawContents(Contents& into, const Snapshot& shown, const Ar
     for (auto& file : *same.binary) file.included = false;
   }
   const bool whole = state.step() == ArchiveStep::Choices;
-  const std::string digest =
-      Digest(same) + (whole ? " whole" : "") + (state.done ? " done" : "");
+  const bool picks = PicksAudience(shares_, state.sent, ValuesOf(shown.audiences).size());
+  const std::string digest = Digest(same) + (whole ? " whole" : "") + (state.done ? " done" : "") +
+                             (picks ? " picks" : "");
   if (std::exchange(into.shown, digest) != digest) {
     Column& body = into.body;
     body.Clear();
@@ -460,17 +501,10 @@ void ArchiveScreen::DrawContents(Contents& into, const Snapshot& shown, const Ar
       auto* row = AddRow(*body.AddGroup(), T_("vless_copy_link", "Copy link"), Shown(contents.link));
       row->OnPress([this, link = contents.link] { CopyText(*this, link); });
     }
-    if (const LinkFor audience = AudienceOf(shown); audience != LinkFor::Unsaid) {
+    // the choice above says it while it can still change
+    if (const LinkFor audience = AudienceOf(shown); !picks && audience != LinkFor::Unsaid) {
       AddRow(*body.AddGroup(), T_("programs_audience", "Who can open it"),
-             JoinFacts({audience == LinkFor::Team
-                            ? T_("your_network", "Your network")
-                            : T_("bridge_visitor_accounts", "Anyone with a URnetwork account"),
-                        WarningWords(contents.warning),
-                        contents.until_indexer
-                            ? T_("programs_share_until_indexer",
-                                 "Once a public index has a copy, the link works without your "
-                                 "devices.")
-                            : ""}));
+             JoinFacts({LinkForWords(audience), AnswerWords(shown)}));
     }
     auto* what = body.AddGroup();
     AddRow(*what, Shown(contents.name),

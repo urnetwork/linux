@@ -220,7 +220,14 @@ urnet::SidecarProgramSnapshot ProgramOf(int agents) {
   page.times->key = "t1";
   page.times->next_run_at_millis = kLater;
   page.times->month_saving_nano_usd = 420 * kCent;
-  page.links = urnet::SidecarProgramLinkList{{"l1", "share.example.org", false, Now() - kDayMillis}};
+  // one that the network's setting has closed since, and one whose audience isn't known here
+  page.links = urnet::SidecarProgramLinkList{
+      {"l1", "share.example.org", false, Now() - kDayMillis, urnet::SidecarShareAnyone,
+       urnet::SidecarShareAnyone, urnet::SidecarShareNoneAlwaysOn},
+      {"l2", "share.example.org", true, Now() - 3 * kDayMillis, urnet::SidecarShareAnyone,
+       urnet::SidecarShareTeam, ""},
+      {"l3", "share.example.org", false, Now() - 9 * kDayMillis, urnet::SidecarShareTeam, "", ""},
+      {"l4", "share.example.org", false, Now() - 20 * kDayMillis, "", "", ""}};
   page.problems = urnet::SidecarProgramProblemList{
       {"p1", "The limiter’s clock is not injected", "Two tests read the wall clock", 3}};
   page.models.emplace();

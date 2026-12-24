@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstddef>
 #include <string>
 
 namespace urnw::sidecar::bot {
@@ -23,6 +24,13 @@ inline LinkFor LinkForOf(const std::string& audience) {
 // whom it is for.
 inline bool MayLeave(bool shares, LinkFor audience) {
   return !shares || audience != LinkFor::Unsaid;
+}
+
+// Whether the person still says whom a link is for: while the network leaves a choice, and
+// nothing was sent. The sdk names only those that this version knows, and none once the
+// review named another.
+inline bool PicksAudience(bool shares, bool sent, size_t audiences) {
+  return shares && !sent && audiences > 1;
 }
 
 enum class ArchiveStep { Choices, Editor, Proposal, Contents };
