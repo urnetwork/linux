@@ -264,6 +264,9 @@ Gtk::Label* MakeNote(const Glib::ustring& text);
 Gtk::Label* MakeParagraph(const Glib::ustring& text);
 // A command, a path or a key, exactly: selectable, wrapped, never cut.
 Gtk::Widget* MakeCode(const Glib::ustring& text);
+// A label at the start of a line, and its value at the far edge or, where that is too
+// long, under it.
+Gtk::Widget* MakeFact(const Glib::ustring& name, Gtk::Label& value);
 // Labels and their values, in one card's rows.
 Gtk::Widget* MakeFacts(const std::vector<std::pair<Glib::ustring, Glib::ustring>>& facts);
 

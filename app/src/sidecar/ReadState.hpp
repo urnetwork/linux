@@ -26,6 +26,9 @@ struct ReadWords {
   std::string unavailable{};
   std::string notAllowed{};  // who can: "Only an admin can see this"
   std::string locked{};
+  // Whether "empty" would be wrong as soon as something came, so that an earlier
+  // empty answer which can't be refreshed reads as `failed`.
+  bool emptyMustBeNew = false;
 };
 
 enum class ReadBody { Loading, Content, Message };
@@ -66,7 +69,10 @@ ReadView ReadViewOf(const Read& read, const ReadWords& words, const std::string&
     return view;
   }
   view.body = ReadBody::Message;
-  if (read.state == "empty") {
+  if (read.state == "empty" && words.emptyMustBeNew && view.stale != Staleness::None) {
+    view.message = words.failed;
+    view.retry = true;
+  } else if (read.state == "empty") {
     view.message = words.empty;
   } else if (read.state == "failed") {
     view.message = words.failed;

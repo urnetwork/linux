@@ -1754,55 +1754,435 @@ msgctxt "approval_field_act"
 msgid "Action"
 msgstr "İşlem"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.
+msgctxt "approval_field_agent"
+msgid "Agent"
+msgstr "Ajan"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the agent that asks.
+msgctxt "approval_field_agent_id"
+msgid "Agent ID"
+msgstr "Aracı kimliği"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.
+msgctxt "approval_field_agent_reason"
+msgid "What the agent says"
+msgstr "Aracının söylediği"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.
+msgctxt "approval_field_amount_kept"
+msgid "Set aside"
+msgstr "Ayrılanlar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.
+msgctxt "approval_field_answer_by"
+msgid "Answer by"
+msgstr "Son yanıt"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.
+msgctxt "approval_field_budget"
+msgid "Budget"
+msgstr "Bütçe"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the budget as it is now, before the change.
+msgctxt "approval_field_budget_now"
+msgid "Budget now"
+msgstr "Şimdiki bütçe"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.
+msgctxt "approval_field_budget_period"
+msgid "The budget is for"
+msgstr "Bütçenin süresi"
+
 #. Pending approvals and Other devices: the label before the check of the person's presence that is needed
 msgctxt "approval_field_confirm"
 msgid "Confirmation"
 msgstr "Doğrulama"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name the person gave to a connected service.
+msgctxt "approval_field_connection"
+msgid "Connection"
+msgstr "Bağlantı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.
+msgctxt "approval_field_content"
+msgid "What is sent"
+msgstr "Gönderilen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the hash of what would be sent. The name of a hash function, the same in every language.
+msgctxt "approval_field_content_hash"
+msgid "SHA-256"
+msgstr "SHA-256"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a question the reviewer of a result asked.
+msgctxt "approval_field_criterion"
+msgid "What was checked"
+msgstr "Kontrol edilen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the questions a reviewer asked and found nothing wrong with.
+msgctxt "approval_field_criterion_met"
+msgid "Checked and fine"
+msgstr "Denetlendi, sorun yok"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.
+msgctxt "approval_field_details"
+msgid "Details"
+msgstr "Ayrıntılar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device a message goes to, or a file was written on.
+msgctxt "approval_field_device"
+msgid "Device"
+msgstr "Cihaz"
 
 #. Pending approvals, one item: the id of the device, for support
 msgctxt "approval_field_device_id"
 msgid "Device ID"
 msgstr "Cihaz kimliği"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.
+msgctxt "approval_field_effect"
+msgid "What it changes"
+msgstr "Neyi değiştirir"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how hard the AI model thinks.
+msgctxt "approval_field_effort"
+msgid "Effort"
+msgstr "Çaba"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of an enclave, a private cloud machine.
+msgctxt "approval_field_enclave"
+msgid "Enclave"
+msgstr "Enclave"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.
+msgctxt "approval_field_evidence"
+msgid "What it rests on"
+msgstr "Dayanağı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.
+msgctxt "approval_field_file"
+msgid "File"
+msgstr "Dosya"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.
+msgctxt "approval_field_file_text"
+msgid "Text of the file"
+msgstr "Dosyanın metni"
+
 #. Pending approvals, one item: who asked
 msgctxt "approval_field_filed_by"
 msgid "Requested by"
 msgstr "İsteyen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a reviewer found wrong with a result.
+msgctxt "approval_field_finding"
+msgid "What is wrong"
+msgstr "Sorun ne"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.
+msgctxt "approval_field_folder"
+msgid "Folder"
+msgstr "Klasör"
 
 #. Pending approvals, one item: the person or agent that the access is for
 msgctxt "approval_field_for"
 msgid "Who it’s for"
 msgstr "Kimin için"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person’s own address an email would go out from.
+msgctxt "approval_field_from"
+msgid "From"
+msgstr "Kimden"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of a permission to use the network’s AI models from another app; the budget belongs to it.
+msgctxt "approval_field_gateway_access"
+msgid "Model access of"
+msgstr "Model erişimi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.
+msgctxt "approval_field_group"
+msgid "Group"
+msgstr "Grup"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.
+msgctxt "approval_field_harness"
+msgid "Harness"
+msgstr "Çalıştırma ortamı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.
+msgctxt "approval_field_input"
+msgid "Input to the command"
+msgstr "Komutun girdisi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how programs on a cloud machine reach the internet.
+msgctxt "approval_field_internet"
+msgid "Internet access"
+msgstr "İnternet erişimi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before No: the file’s earlier versions would not be kept.
+msgctxt "approval_field_keeps_versions"
+msgid "Keeps earlier versions"
+msgstr "Önceki sürümleri saklar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.
+msgctxt "approval_field_mail_domain"
+msgid "Mail to"
+msgstr "Posta alıcısı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.
+msgctxt "approval_field_member"
+msgid "Member"
+msgstr "Üye"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a word such as POST: the technical name of what a call to a service does.
+msgctxt "approval_field_method"
+msgid "Type of call"
+msgstr "Çağrı türü"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before whether a task starts new work or goes into work that runs.
+msgctxt "approval_field_mode"
+msgid "How it starts"
+msgstr "Nasıl başlar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model an agent is asked to use.
+msgctxt "approval_field_model"
+msgid "Model"
+msgstr "Model"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.
+msgctxt "approval_field_month_kept"
+msgid "A month set aside"
+msgstr "Bir aylık tutar ayrıldı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.
+msgctxt "approval_field_path"
+msgid "Path"
+msgstr "Yol"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.
+msgctxt "approval_field_permissions"
+msgid "Permissions"
+msgstr "İzinler"
+
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
 msgid "Ports"
 msgstr "Bağlantı noktaları"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.
+msgctxt "approval_field_preview"
+msgid "Preview"
+msgstr "Önizleme"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.
+msgctxt "approval_field_price_per_hour"
+msgid "Price per hour"
+msgstr "Saatlik fiyat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.
+msgctxt "approval_field_project"
+msgid "Project"
+msgstr "Proje"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the short code for how a cloud machine is protected from those who run it.
+msgctxt "approval_field_protection"
+msgid "Protection"
+msgstr "Koruma"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.
+msgctxt "approval_field_provider"
+msgid "Provider"
+msgstr "Sağlayıcı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.
+msgctxt "approval_field_query"
+msgid "Added to the address"
+msgstr "Adrese eklenen"
 
 #. Pending approvals, one item: when it was asked for
 msgctxt "approval_field_raised"
 msgid "Requested"
 msgstr "İstenme zamanı"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.
+msgctxt "approval_field_read_only"
+msgid "Reads only"
+msgstr "Yalnızca okuma"
+
 #. Pending approvals and Other devices: why it is asked for, or why a device is taken away
 msgctxt "approval_field_reason"
 msgid "Reason"
 msgstr "Neden"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of seconds: for how long other computers remember a DNS record before they ask again.
+msgctxt "approval_field_record_kept"
+msgid "Remembered for (seconds)"
+msgstr "Hatırlanma süresi (saniye)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a DNS record, such as www.
+msgctxt "approval_field_record_name"
+msgid "Name"
+msgstr "Ad"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the type of a DNS record, such as A or TXT.
+msgctxt "approval_field_record_type"
+msgid "Type"
+msgstr "Tür"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.
+msgctxt "approval_field_record_value"
+msgid "Value"
+msgstr "Değer"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.
+msgctxt "approval_field_region"
+msgid "Region"
+msgstr "Bölge"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.
+msgctxt "approval_field_repository_id"
+msgid "Repository ID"
+msgstr "Depo kimliği"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.
+msgctxt "approval_field_restored"
+msgid "Files put back"
+msgstr "Geri getirilen dosyalar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of an agent’s run, whose changes to files would be undone.
+msgctxt "approval_field_restored_run"
+msgid "Undoes the changes of"
+msgstr "Şu çalıştırmanın değişikliklerini geri alır"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the result of an agent’s work, which a reviewer read.
+msgctxt "approval_field_result"
+msgid "Result"
+msgstr "Sonuç"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.
+msgctxt "approval_field_review_cost"
+msgid "Cost of the review"
+msgstr "İncelemenin maliyeti"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.
+msgctxt "approval_field_reviewer"
+msgid "Reviewer"
+msgstr "İnceleyen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.
+msgctxt "approval_field_run_id"
+msgid "Run ID"
+msgstr "Çalıştırma kimliği"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.
+msgctxt "approval_field_service"
+msgid "Service"
+msgstr "Hizmet"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.
+msgctxt "approval_field_session"
+msgid "Session"
+msgstr "Oturum"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.
+msgctxt "approval_field_severity"
+msgid "How serious it is"
+msgstr "Ne kadar ciddi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.
+msgctxt "approval_field_size"
+msgid "Machine size"
+msgstr "Makine boyutu"
 
 #. Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No
 msgctxt "approval_field_tainted"
 msgid "Read outside content"
 msgstr "Dış içerik okudu"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what an earlier run’s content would be used for.
+msgctxt "approval_field_takes"
+msgid "What it’s for"
+msgstr "Ne için"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many calendar events the content that goes along holds.
+msgctxt "approval_field_takes_events"
+msgid "Calendar events in it"
+msgstr "İçindeki takvim etkinlikleri"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps were marked as suspicious.
+msgctxt "approval_field_takes_flagged"
+msgid "Of these, flagged"
+msgstr "Bunlardan işaretlenen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.
+msgctxt "approval_field_takes_mails"
+msgid "Emails in it"
+msgstr "İçindeki e-postalar"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps hold text that somebody else wrote.
+msgctxt "approval_field_takes_outside"
+msgid "Of these, from outside"
+msgstr "Bunlardan dışarıdan gelen"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many web pages the content that goes along holds.
+msgctxt "approval_field_takes_pages"
+msgid "Web pages in it"
+msgstr "İçindeki web sayfaları"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many answers of connected services the content that goes along holds.
+msgctxt "approval_field_takes_results"
+msgid "Answers of services in it"
+msgstr "İçindeki hizmet yanıtları"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many steps of an earlier run go along.
+msgctxt "approval_field_takes_steps"
+msgid "Steps it takes along"
+msgstr "Birlikte götürdüğü adımlar"
+
 #. Pending approvals, one item: what the act is on, such as an address or a host
 msgctxt "approval_field_target"
 msgid "Target"
 msgstr "Hedef"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.
+msgctxt "approval_field_to"
+msgid "To"
+msgstr "Kime"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical name of the tool that would send this.
+msgctxt "approval_field_tool"
+msgid "Tool"
+msgstr "Araç"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the tools an agent may use.
+msgctxt "approval_field_tools"
+msgid "Tools"
+msgstr "Araçlar"
+
 #. Pending approvals, one item: when the access ends, or the recovery can last be refused
 msgctxt "approval_field_until"
 msgid "Until"
 msgstr "Bitiş"
+
+#. Pending approvals: the label of a line under a warning, on which the link that the warning is about stands as it is. Never one to tap.
+msgctxt "approval_field_url"
+msgid "Link"
+msgstr "Bağlantı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the version of a file that the agent had read.
+msgctxt "approval_field_version"
+msgid "Version"
+msgstr "Sürüm"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
+msgctxt "approval_field_when_busy"
+msgid "If the agent is busy"
+msgstr "Aracı meşgulse"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.
+msgctxt "approval_field_why"
+msgid "Why it asks"
+msgstr "Neden soruyor"
 
 #. Pending approvals, one item: the title over the ids that a person gives to support
 msgctxt "approval_for_support"
@@ -1844,6 +2224,391 @@ msgctxt "approval_more_below"
 msgid "More below"
 msgstr "Devamı aşağıda"
 
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_calendar_host"
+msgid "The calendar’s host name isn’t valid."
+msgstr "Takvimin ana makine adı geçerli değil."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was changed since the agent asked, so the events would go to another calendar than the one the request names.
+msgctxt "approval_note_calendar_link_changed"
+msgid "The calendar link now leads to another calendar or account."
+msgstr "Takvim bağlantısı artık başka bir takvime veya hesaba gidiyor."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was removed since the agent asked, or this device never had it.
+msgctxt "approval_note_calendar_link_gone"
+msgid "The calendar link isn’t on this device anymore."
+msgstr "Takvim bağlantısı artık bu cihazda değil."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). This device could not read it, so it can’t tell which calendar would be written to.
+msgctxt "approval_note_calendar_link_unread"
+msgid "This device couldn’t read the calendar link."
+msgstr "Bu cihaz takvim bağlantısını okuyamadı."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.
+msgctxt "approval_note_cathedral_commands"
+msgid "Cathedral: URnetwork and Cathedral can run commands inside"
+msgstr "Cathedral: URnetwork ve Cathedral içeride komut çalıştırabilir"
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.
+msgctxt "approval_note_cathedral_reads_mail"
+msgid "Cathedral and anyone with URnetwork’s account key can read this mail, including password reset messages."
+msgstr "Cathedral ve URnetwork’ün hesap anahtarına sahip olan herkes, parola sıfırlama mesajları dahil bu postayı okuyabilir."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.
+msgctxt "approval_note_disclosure_missing"
+msgid "This device couldn’t show a disclosure that belongs to this request."
+msgstr "Bu cihaz, bu isteğe ait bir bildirimi gösteremedi."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.
+msgctxt "approval_note_does_admit_device"
+msgid "The new device gets access to your network. Approve only if it shows the same safety number."
+msgstr "Yeni cihaz ağına erişir. Yalnızca aynı güvenlik numarasını gösteriyorsa onayla."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.
+msgctxt "approval_note_does_attached_task"
+msgid "The whole task goes to a session on that device. It runs on your plan, with that device’s permissions."
+msgstr "Görevin tamamı o cihazdaki bir oturuma gider. Senin planınla ve o cihazın izinleriyle çalışır."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.
+msgctxt "approval_note_does_call_service"
+msgid "This goes to a service you connected, as your account."
+msgstr "Bu, bağladığın bir hizmete senin hesabınla gider."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new email address at the network’s domain.
+msgctxt "approval_note_does_create_address"
+msgid "Approving creates this address."
+msgstr "Onaylarsan bu adres oluşturulur."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.
+msgctxt "approval_note_does_create_enclave"
+msgid "This creates a private machine in the cloud."
+msgstr "Bu, bulutta özel bir makine oluşturur."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.
+msgctxt "approval_note_does_delete_enclave"
+msgid "The machine is destroyed with everything on it, and its settings are erased."
+msgstr "Makine içindeki her şeyle birlikte yok edilir ve ayarları silinir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.
+msgctxt "approval_note_does_delete_record"
+msgid "This deletes every record that has this name and type."
+msgstr "Bu ada ve türe sahip tüm kayıtları siler."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.
+msgctxt "approval_note_does_finish_work"
+msgid "Approving merges and pushes this work as the plan here says."
+msgstr "Onaylarsan bu iş buradaki plana göre birleştirilip gönderilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.
+msgctxt "approval_note_does_import"
+msgid "It runs what was imported, within the monthly budget named here. While it’s stopped, it costs nothing."
+msgstr "İçe aktarılanı burada belirtilen aylık bütçe içinde çalıştırır. Dururken ücret alınmaz."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device was without internet while it read mail, web pages or files from outside.
+msgctxt "approval_note_does_internet_after"
+msgid "It had read content from outside while it couldn’t reach the internet."
+msgstr "İnternete erişemezken dış içerik okumuştu."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A change this version of the app has no closer word for.
+msgctxt "approval_note_does_internet_change"
+msgid "This changes how this device reaches the internet."
+msgstr "Bu, cihazın internete erişme şeklini değiştirir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The person’s own devices or enclaves that send a device’s traffic on; each stands on a line.
+msgctxt "approval_note_does_internet_exits"
+msgid "This device reaches the internet only through the exits named here."
+msgstr "Bu cihaz internete yalnızca burada adı geçen çıkışlardan erişir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The device that asks has to keep the default setting.
+msgctxt "approval_note_does_internet_kept"
+msgid "It has to keep its internet access through URnetwork turned on."
+msgstr "URnetwork üzerinden internet erişimini açık tutması gerekir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device asks to cut its own internet access.
+msgctxt "approval_note_does_internet_none"
+msgid "This device can’t reach the internet after this."
+msgstr "Bundan sonra bu cihaz internete erişemez."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.
+msgctxt "approval_note_does_internet_open"
+msgid "This device can reach the internet through URnetwork again."
+msgstr "Bu cihaz yeniden URnetwork üzerinden internete erişebilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.
+msgctxt "approval_note_does_mail_unverified"
+msgid "Mail to this domain is sent even though its server can’t prove who it is. Someone in between could read it."
+msgstr "Bu alan adının sunucusu kim olduğunu kanıtlayamasa da e-postalar gönderilir. Aradaki biri bunları okuyabilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.
+msgctxt "approval_note_does_manage_agents"
+msgid "This device can give tasks to the agents there, steer them and stop them. They spend their sponsor’s budget. It can’t start new agents or open a shell."
+msgstr "Bu cihaz oradaki ajanlara görev verebilir, onları yönlendirebilir ve durdurabilir. Ajanlar sponsorlarının bütçesini harcar. Yeni ajan başlatamaz, kabuk açamaz."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.
+msgctxt "approval_note_does_open_address"
+msgid "The agent put this address together itself. The site gets the whole address, with anything the agent wrote into it."
+msgstr "Ajan bu adresi kendisi oluşturdu. Site, ajanın içine yazdığı her şeyle birlikte adresin tamamını alır."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.
+msgctxt "approval_note_does_own_cloud"
+msgid "Your own cloud account is billed for it."
+msgstr "Ücreti kendi bulut hesabından alınır."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.
+msgctxt "approval_note_does_price_unknown"
+msgid "Its price isn’t known here."
+msgstr "Fiyatı burada bilinmiyor."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.
+msgctxt "approval_note_does_raise_budget"
+msgid "Up to the new budget can be spent after this."
+msgstr "Bundan sonra yeni bütçeye kadar harcama yapılabilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.
+msgctxt "approval_note_does_schedule"
+msgid "The program runs at these times without asking you, within the limits named here, until it changes."
+msgstr "Program, değişene kadar, burada belirtilen sınırlar içinde bu saatlerde sana sormadan çalışır."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.
+msgctxt "approval_note_does_scheduled"
+msgid "The program’s schedule asks for your approval here."
+msgstr "Programın takvimi burada onayını istiyor."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.
+msgctxt "approval_note_does_send_device"
+msgid "This goes to the device named here."
+msgstr "Bu, burada adı geçen cihaza gider."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent, or a command, in a private cloud machine named on the page.
+msgctxt "approval_note_does_send_enclave"
+msgid "This goes into the enclave named here."
+msgstr "Bu, burada adı geçen Enclave’e gider."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An email that an agent wrote.
+msgctxt "approval_note_does_send_mail"
+msgid "Approving sends this email."
+msgstr "Onaylarsan bu e-posta gönderilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for the agent of another person in the network.
+msgctxt "approval_note_does_send_member"
+msgid "This goes to another member’s agent."
+msgstr "Bu, başka bir üyenin ajanına gider."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A second AI model read the result before it is sent, and found a problem.
+msgctxt "approval_note_does_send_reviewed"
+msgid "The reviewer didn’t pass this. If you approve, it still needs any other approval it usually needs."
+msgstr "İnceleme bunu geçirmedi. Onaylasan da genelde gereken diğer onaylar yine gerekir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent writes.
+msgctxt "approval_note_does_set_record"
+msgid "This replaces every record that has this name and type."
+msgstr "Bu ada ve türe sahip tüm kayıtların yerini alır."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.
+msgctxt "approval_note_does_share_in"
+msgid "Another network can reach what is named here after this."
+msgstr "Bundan sonra başka bir ağ burada adı geçenlere erişebilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.
+msgctxt "approval_note_does_share_out"
+msgid "Your device can reach another network after this."
+msgstr "Bundan sonra cihazın başka bir ağa erişebilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.
+msgctxt "approval_note_does_share_program"
+msgid "People who have the link see the program as it is now, not what you change later."
+msgstr "Bağlantıya sahip olanlar programı şimdiki hâliyle görür, sonraki değişikliklerini görmez."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.
+msgctxt "approval_note_does_straight"
+msgid "Its traffic goes to the internet straight from its provider, who can see which addresses it reaches."
+msgstr "Trafiği internete doğrudan sağlayıcısından çıkar. Sağlayıcı hangi adreslere eriştiğini görebilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.
+msgctxt "approval_note_does_support"
+msgid "Approving sends this message to support."
+msgstr "Onaylarsan bu mesaj desteğe gönderilir."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Leaving a mailing list through its own link.
+msgctxt "approval_note_does_unsubscribe"
+msgid "This asks the list to stop its mail to the address the message came to. The list learns nothing else, not even your IP address."
+msgstr "Listeden, iletinin geldiği adrese artık yazmaması istenir. Liste başka hiçbir şey öğrenmez, IP adresini bile."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Each event is a card with a switch.
+msgctxt "approval_note_does_write_events"
+msgid "Approving writes the events whose switch is on, and none of the others."
+msgstr "Onaylarsan yalnızca anahtarı açık olan etkinlikler yazılır."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_event_address"
+msgid "{}: the domain of this address isn’t valid."
+msgstr "{}: bu adresin alan adı geçerli değil."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it. This one is about what stands in the calendar now, which the change replaces.
+msgctxt "approval_note_event_address_before"
+msgid "{}, before the change: the domain of this address isn’t valid."
+msgstr "{}, değişiklikten önce: bu adresin alan adı geçerli değil."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there.
+msgctxt "approval_note_event_hidden"
+msgid "{}: hidden characters are shown here as codes."
+msgstr "{}: gizli karakterler burada kod olarak gösterilir."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there. This one is about what stands in the calendar now, which the change replaces.
+msgctxt "approval_note_event_hidden_before"
+msgid "{}, before the change: hidden characters are shown here as codes."
+msgstr "{}, değişiklikten önce: gizli karakterler burada kod olarak gösterilir."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and calendar apps make a link in an event one to open. The link and its host each stand on a line of their own under the sentence, never in it.
+msgctxt "approval_note_event_link"
+msgid "This event has a link that can be opened from a calendar app."
+msgstr "Bu etkinlikte bir takvim uygulamasından açılabilen bir bağlantı var."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. A link in its title, location or description leads to a host whose name is not a valid internet name, so it may pass for another. The link stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_event_link_host"
+msgid "This event has a link to a host whose name isn’t valid."
+msgstr "Bu etkinlikte adı geçerli olmayan bir ana makineye giden bir bağlantı var."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and the app could not work out which host it leads to. The link stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_event_link_unknown"
+msgid "This event has a link, and this device can’t tell where it leads."
+msgstr "Bu etkinlikte bir bağlantı var ve bu cihaz nereye gittiğini anlayamıyor."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.
+msgctxt "approval_note_event_source_location"
+msgid "The location has a link that isn’t in the message the agent cites."
+msgstr "Konumda, ajanın dayandığı mesajda olmayan bir bağlantı var."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.
+msgctxt "approval_note_event_source_title"
+msgid "The title isn’t in the message the agent cites."
+msgstr "Başlık, ajanın dayandığı mesajda yok."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.
+msgctxt "approval_note_event_source_unread"
+msgid "This device couldn’t read the message the agent cites."
+msgstr "Bu cihaz, ajanın dayandığı mesajı okuyamadı."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.
+msgctxt "approval_note_holder_reads"
+msgid "Whoever holds this machine could read everything your devices hold, by an attack no check can detect."
+msgstr "Bu makineyi elinde tutan kişi, hiçbir denetimin algılayamayacağı bir saldırıyla cihazlarınızdaki her şeyi okuyabilir."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.
+msgctxt "approval_note_holder_reads_mail"
+msgid "Its holder could read every member’s mail it receives."
+msgstr "Makineyi elinde tutan kişi, makinenin her üye için aldığı postaları okuyabilir."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_host_international"
+msgid "This host name has special letters. It’s shown here in its encoded form."
+msgstr "Bu ana makine adında özel harfler var. Burada kodlanmış hâliyle gösterilir."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
+msgctxt "approval_note_import_offline"
+msgid "It runs in its own enclave, with no internet."
+msgstr "Kendi enklavında, internet olmadan çalışır."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
+msgctxt "approval_note_import_online"
+msgid "It runs in its own enclave and uses your network’s internet, like your other enclaves."
+msgstr "Kendi enklavında çalışır ve diğer enklavlarınız gibi ağınızın internetini kullanır."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
+msgctxt "approval_note_import_reads_all"
+msgid "It can read your files, mail, calendar and history. It asks before it writes or sends."
+msgstr "Dosyalarınızı, postanızı, takviminizi ve geçmişinizi okuyabilir. Yazmadan veya göndermeden önce sorar."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.
+msgctxt "approval_note_import_reads_repos"
+msgid "It can read your repos and history. It asks before it reads your mail, calendar, services or private files, and before it writes or sends."
+msgstr "Depolarınızı ve geçmişinizi okuyabilir. Postanızı, takviminizi, hizmetlerinizi veya özel dosyalarınızı okumadan ve yazmadan ya da göndermeden önce sorar."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.
+msgctxt "approval_note_indexer_reads_mail"
+msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
+msgstr "Her üyenin gelen postasını ve bir üyenin erişim verdiği her posta kutusunu okur."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
+msgctxt "approval_note_link_host"
+msgid "The host name in this link isn’t valid."
+msgstr "Bu bağlantıdaki ana makine adı geçerli değil."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app could not work out which host the link leads to. The link stands on a line of its own on the page.
+msgctxt "approval_note_link_unknown"
+msgid "This device can’t tell where this link leads."
+msgstr "Bu cihaz bu bağlantının nereye gittiğini anlayamıyor."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Some text of the request holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}.
+msgctxt "approval_note_request_hidden"
+msgid "Hidden characters in this request are shown as codes."
+msgstr "Bu istekteki gizli karakterler kod olarak gösterilir."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The network’s rules, or the agent that asks, count this request as high risk.
+msgctxt "approval_note_request_high_risk"
+msgid "This request counts as high risk."
+msgstr "Bu istek yüksek riskli sayılıyor."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A text of it, or a list, is longer than the app shows whole, and nothing is approved that was not shown.
+msgctxt "approval_note_request_long"
+msgid "This request is too long to show in full on this device."
+msgstr "Bu istek, bu cihazda tamamı gösterilemeyecek kadar uzun."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app checked it: the words it shows are not what it holds, so approving could allow something else than what the person reads.
+msgctxt "approval_note_request_mismatch"
+msgid "What this request shows doesn’t match what it would do."
+msgstr "Bu isteğin gösterdiği, yapacağı şeyle eşleşmiyor."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to receive connections under a name, and this device could not confirm which service the name stands for.
+msgctxt "approval_note_request_name"
+msgid "This device couldn’t check the name in this request."
+msgstr "Bu cihaz, bu istekteki adı denetleyemedi."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. It was made by a newer version and holds something this version does not know how to show.
+msgctxt "approval_note_request_newer"
+msgid "This version of the app can’t show the whole request."
+msgstr "Uygulamanın bu sürümü isteğin tamamını gösteremiyor."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Content from outside is a web page, an email or a file somebody else wrote. It can hold hidden instructions for the agent.
+msgctxt "approval_note_request_read_outside"
+msgid "The agent read content from outside before it asked. That content may have told it to ask."
+msgstr "Aracı bunu istemeden önce dışarıdan içerik okudu. Bunu istemesini o içerik söylemiş olabilir."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A part of it is encrypted for the person’s devices, and this device could not open it.
+msgctxt "approval_note_request_sealed"
+msgid "This device couldn’t open part of this request."
+msgstr "Bu cihaz isteğin bir bölümünü açamadı."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.
+msgctxt "approval_note_request_unread"
+msgid "This device couldn’t read everything this request is about."
+msgstr "Bu cihaz, bu isteğin kapsadığı her şeyi okuyamadı."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.
+msgctxt "approval_note_runs_unwatched"
+msgid "Nobody watches these runs. Your plan’s terms apply, and following them is up to you."
+msgstr "Bu çalıştırmaları kimse izlemez. Planınızın koşulları geçerlidir ve bunlara uymak size düşer."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.
+msgctxt "approval_note_support_files"
+msgid "The files in this message can’t be shown here."
+msgstr "Bu mesajdaki dosyalar burada gösterilemez."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.
+msgctxt "approval_note_support_readers"
+msgid "URnetwork’s support, and the companies its disclosure names, will read this message."
+msgstr "Bu mesajı URnetwork desteği ve bildiriminde adı geçen şirketler okuyacak."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.
+msgctxt "approval_note_support_readers_person"
+msgid "A person on URnetwork’s support team will read this message."
+msgstr "Bu mesajı URnetwork destek ekibinden bir kişi okuyacak."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.
+msgctxt "approval_note_support_readers_triage"
+msgid "A person on URnetwork’s support team, the AI agent and its model’s provider will read this message."
+msgstr "Bu mesajı URnetwork destek ekibinden bir kişi, yapay zekâ ajanı ve modelinin sağlayıcısı okuyacak."
+
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
 msgid "Devices to remove"
@@ -1878,6 +2643,191 @@ msgstr "Bu cihaz bunu onaylayamaz"
 msgctxt "approval_revoke_title"
 msgid "Revoke this device?"
 msgstr "Bu cihazın erişimi iptal edilsin mi?"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.
+msgctxt "approval_word_afterwards"
+msgid "After the work that is running"
+msgstr "Süren işten sonra"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.
+msgctxt "approval_word_blocker"
+msgid "Blocking issue"
+msgstr "Engelleyici sorun"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.
+msgctxt "approval_word_calendar_viewers"
+msgid "Anyone who can see this calendar"
+msgstr "Bu takvimi görebilen herkes"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.
+msgctxt "approval_word_crosses"
+msgid "A command on that device gets what this run holds"
+msgstr "O cihazdaki bir komut bu çalıştırmanın içeriğini alır"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.
+msgctxt "approval_word_from_container"
+msgid "It comes from a container in an enclave"
+msgstr "Bir enclave içindeki kapsayıcıdan geliyor"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. An enclave is a private cloud machine.
+msgctxt "approval_word_from_enclave"
+msgid "It comes from an enclave"
+msgstr "Bir enclave’den geliyor"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The agent there gets what the earlier run holds.
+msgctxt "approval_word_goes_on"
+msgid "An agent goes on with this run"
+msgstr "Bir aracı bu çalıştırmayı sürdürür"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.
+msgctxt "approval_word_internet_chosen"
+msgid "Through the exits you chose"
+msgstr "Seçtiğiniz çıkışlar üzerinden"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.
+msgctxt "approval_word_internet_exits"
+msgid "Through URnetwork"
+msgstr "URnetwork üzerinden"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.
+msgctxt "approval_word_internet_none"
+msgid "None"
+msgstr "Yok"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.
+msgctxt "approval_word_internet_straight"
+msgid "Directly from its provider"
+msgstr "Doğrudan sağlayıcısından"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts. The agent gets the text while it works, and it changes what it does.
+msgctxt "approval_word_into_running"
+msgid "In the middle of the work that is running"
+msgstr "Süren işin ortasında"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.
+msgctxt "approval_word_it_decides"
+msgid "The other device decides"
+msgstr "Diğer cihaz karar verir"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a serious finding of a reviewer.
+msgctxt "approval_word_major"
+msgid "Major issue"
+msgstr "Ciddi sorun"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
+msgctxt "approval_word_new_session"
+msgid "New session"
+msgstr "Yeni oturum"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.
+msgctxt "approval_word_new_task"
+msgid "As a new task"
+msgstr "Yeni bir görev olarak"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.
+msgctxt "approval_word_no"
+msgid "No"
+msgstr "Hayır"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After the label Until: what the request allows stays allowed for good.
+msgctxt "approval_word_no_end"
+msgid "No end"
+msgstr "Bitiş yok"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The calendar mails: the provider sends no mail about the event.
+msgctxt "approval_word_nobody"
+msgid "No one"
+msgstr "Hiç kimse"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.
+msgctxt "approval_word_not_read"
+msgid "Couldn’t be read on this device"
+msgstr "Bu cihazda okunamadı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
+msgctxt "approval_word_own_data"
+msgid "Your own data in the service"
+msgstr "Hizmetteki kendi verileriniz"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.
+msgctxt "approval_word_per_day"
+msgid "Each day"
+msgstr "Her gün"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.
+msgctxt "approval_word_per_month"
+msgid "Each month"
+msgstr "Her ay"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for. A run is one piece of work of an agent.
+msgctxt "approval_word_per_run"
+msgid "Each run"
+msgstr "Her çalıştırma"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.
+msgctxt "approval_word_program_not_trusted"
+msgid "You haven’t trusted this program"
+msgstr "Bu programa henüz güvenmediniz"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
+msgctxt "approval_word_reaches_people"
+msgid "It reaches other people"
+msgstr "Başka kişilere ulaşır"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.
+msgctxt "approval_word_read_outside"
+msgid "The agent read content from outside"
+msgstr "Aracı dışarıdan içerik okudu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.
+msgctxt "approval_word_reads_unseen"
+msgid "URnetwork can’t see what this session reads"
+msgstr "URnetwork bu oturumun ne okuduğunu göremez"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
+msgctxt "approval_word_record_unread"
+msgid "The record of the agent’s work can’t be read"
+msgstr "Aracının iş kaydı okunamıyor"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.
+msgctxt "approval_word_same_program"
+msgid "Another session of the same app read content from outside"
+msgstr "Aynı uygulamanın başka bir oturumu dışarıdan içerik okudu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.
+msgctxt "approval_word_scheduled"
+msgid "The program’s schedule asks for your approval here"
+msgstr "Programın takvimi burada onayını istiyor"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.
+msgctxt "approval_word_session_folder"
+msgid "The session’s own folder"
+msgstr "Oturumun kendi klasörü"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.
+msgctxt "approval_word_settings_changed"
+msgid "The agent’s settings changed"
+msgstr "Aracının ayarları değişti"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.
+msgctxt "approval_word_unwatched"
+msgid "Part of the agent’s work wasn’t recorded"
+msgstr "Aracının işinin bir kısmı kaydedilmedi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.
+msgctxt "approval_word_waits"
+msgid "The task waits"
+msgstr "Görev bekler"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
+msgctxt "approval_word_web_tool"
+msgid "The agent used the web"
+msgstr "Aracı web’i kullandı"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.
+msgctxt "approval_word_yes"
+msgid "Yes"
+msgstr "Evet"
 
 #. Settings > Pending approvals: the list could not be read
 msgctxt "approvals_failed"
@@ -5077,6 +6027,21 @@ msgctxt "bridge_no_matching"
 msgid "No matching published endpoints."
 msgstr "Eşleşen yayımlanmış uç nokta yok."
 
+#. Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.
+msgctxt "bridge_not_live"
+msgid "This list isn’t live"
+msgstr "Bu liste canlı değil"
+
+#. Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.
+msgctxt "bridge_not_live_admin"
+msgid "Changes don’t show here until an Owner or Admin agrees to share the devices’ lists."
+msgstr "Bir Sahip veya Yönetici cihaz listelerini paylaşmayı kabul edene kadar değişiklikler burada görünmez."
+
+#. Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.
+msgctxt "bridge_not_live_you"
+msgid "Changes don’t show here until you agree to share this device’s list."
+msgstr "Bu cihazın listesini paylaşmayı kabul edene kadar değişiklikler burada görünmez."
+
 #. Android Account Bridge BR1 ownership label for one of the person's other devices.
 msgctxt "bridge_own_device"
 msgid "Your other device"
@@ -5186,6 +6151,11 @@ msgstr "Hizmet"
 msgctxt "bridge_service_type"
 msgid "DNS-SD service type"
 msgstr "DNS-SD hizmet türü"
+
+#. Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.
+msgctxt "bridge_share_list"
+msgid "Share this device’s list"
+msgstr "Bu cihazın listesini paylaş"
 
 #. Android Account Bridge BR1 ownership label for a network device admitted with tags.
 msgctxt "bridge_tagged_device"
@@ -10716,6 +11686,13 @@ msgctxt "days_ago_abbrev"
 msgid "{}d ago"
 msgstr "{} gün önce"
 
+#. How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.
+msgctxt "days_count"
+msgid "{} day"
+msgid_plural "{} days"
+msgstr[0] "{} gün"
+msgstr[1] "{} gün"
+
 #. Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).
 msgctxt "default_daily_data"
 msgid "By default, you get {} every day."
@@ -11261,7 +12238,7 @@ msgctxt "dev_exits_actions_detail"
 msgid "Drop, Stall and Shuffle degrade the live connection on purpose, immediately. Nothing here is queued or retried — an action that misses is reported, not replayed."
 msgstr "“Düşür”, “Dondur” ve “Karıştır” canlı bağlantıyı kasıtlı olarak ve anında bozar. Buradaki hiçbir işlem kuyruğa alınmaz veya yeniden denenmez — hedefini ıskalayan bir işlem yeniden yürütülmez, bildirilir."
 
-#. Developer tools screen: action for exporting all diagnostic logs without redaction.
+#. Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.
 msgctxt "dev_export_all_logs"
 msgid "Export all logs (raw)"
 msgstr "Tüm günlükleri dışa aktar (ham)"
@@ -21495,10 +22472,10 @@ msgctxt "settings_add_widgets_description"
 msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
 msgstr "Hızlı bağlan, veri bakiyesi, küre üzerindeki sağlayıcılar ve başlıca sözleşmeleriniz."
 
-#. Account Settings, pending approvals for the enrolled device. Device admission
+#. Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.
 msgctxt "settings_approval_admission"
-msgid "Device admission"
-msgstr "Cihaz kabulü"
+msgid "Let a device in"
+msgstr "Bir cihazı içeri al"
 
 #. Account Settings, pending approvals for the enrolled device. Approval ID
 msgctxt "settings_approval_id"
@@ -24906,10 +25883,310 @@ msgctxt "team_add"
 msgid "Add to the team"
 msgstr "Ekibe ekle"
 
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_created"
+msgid "API key created"
+msgstr "API anahtarı oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_deleted"
+msgid "API key deleted"
+msgstr "API anahtarı silindi"
+
+#. Team, the audit log. An Owner or Admin disconnected an app that another member had connected.
+msgctxt "team_audit_app_disconnected"
+msgid "A person’s app was disconnected"
+msgstr "Bir kişinin uygulamasının bağlantısı kesildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_created"
+msgid "Auth key created"
+msgstr "Kimlik doğrulama anahtarı oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_revoked"
+msgid "Auth key revoked"
+msgstr "Kimlik doğrulama anahtarı iptal edildi"
+
+#. Team, the audit log. In an event's details: the person, device or key that did it.
+msgctxt "team_audit_by"
+msgid "Done by"
+msgstr "Yapan"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_changed"
+msgid "Custom certificate changed"
+msgstr "Özel sertifika değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_due"
+msgid "Custom certificate needs renewal"
+msgstr "Özel sertifikanın yenilenmesi gerekiyor"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_due"
+msgid "Planned change made"
+msgstr "Planlanan değişiklik yapıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_proposed"
+msgid "Change proposed"
+msgstr "Değişiklik önerildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_signed"
+msgid "Change signed"
+msgstr "Değişiklik imzalandı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_off"
+msgid "Paying for data on other sites turned off"
+msgstr "Diğer sitelerdeki veriler için ödeme kapatıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_on"
+msgid "Paying for data on other sites turned on"
+msgstr "Diğer sitelerdeki veriler için ödeme açıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_access_ended"
+msgid "Device’s access ended"
+msgstr "Cihazın erişimi sona erdi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_owner_changed"
+msgid "Device’s owner changed"
+msgstr "Cihazın sahibi değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_added"
+msgid "Domain added"
+msgstr "Alan adı eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_dropped"
+msgid "Domain dropped"
+msgstr "Alan adı düşürüldü"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_removed"
+msgid "Domain removed"
+msgstr "Alan adı kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_verified"
+msgid "Domain verified"
+msgstr "Alan adı doğrulandı"
+
+#. Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.
+msgctxt "team_audit_event"
+msgid "Event"
+msgstr "Olay"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_group_changed"
+msgid "Directory group changed"
+msgstr "Dizin grubu değişti"
+
 #. Android Account and Team: Audit log section; status appears on the next line.
 msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "Denetim günlüğü"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_asked"
+msgid "Mail record fix requested"
+msgstr "Posta kaydı düzeltmesi istendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_changed"
+msgid "Mail records changed"
+msgstr "Posta kayıtları değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fault"
+msgid "Mail records need a fix"
+msgstr "Posta kayıtlarının düzeltilmesi gerekiyor"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fixed"
+msgid "Mail records fixed"
+msgstr "Posta kayıtları düzeltildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_alias_changed"
+msgid "Network alias changed"
+msgstr "Ağın takma adı değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_name_returned"
+msgid "Network name restored"
+msgstr "Ağ adı geri geldi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_renamed"
+msgid "Network renamed"
+msgstr "Ağın adı değiştirildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_created"
+msgid "OAuth client created"
+msgstr "OAuth istemcisi oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_revoked"
+msgid "OAuth client revoked"
+msgstr "OAuth istemcisi iptal edildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_access_ended"
+msgid "Person’s access ended"
+msgstr "Kişinin erişimi sona erdi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_added"
+msgid "Person added"
+msgstr "Kişi eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_approved"
+msgid "Person approved"
+msgstr "Kişi onaylandı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_asked"
+msgid "Person requested"
+msgstr "Kişi eklenmesi istendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_invited"
+msgid "Person invited"
+msgstr "Kişi davet edildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_removed"
+msgid "Person removed"
+msgstr "Kişi kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_withdrawn"
+msgid "Person request withdrawn"
+msgstr "Kişi isteği geri çekildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_preapproval_added"
+msgid "Pre-approval added"
+msgstr "Ön onay eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_not_restored"
+msgid "Project not restored"
+msgstr "Proje geri yüklenmedi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_partly_restored"
+msgid "Project partly restored"
+msgstr "Proje kısmen geri yüklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_added"
+msgid "Identity provider added"
+msgstr "Kimlik sağlayıcısı eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_changed"
+msgid "DNS records changed"
+msgstr "DNS kayıtları değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_paused"
+msgid "DNS records paused"
+msgstr "DNS kayıtları duraklatıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_restored"
+msgid "DNS records changed by a restore"
+msgstr "DNS kayıtları bir geri yüklemeyle değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_resumed"
+msgid "DNS records resumed"
+msgstr "DNS kayıtları sürdürüldü"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_removal_signed"
+msgid "Removal signed"
+msgstr "Kaldırma imzalandı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_added"
+msgid "Restriction added"
+msgstr "Kısıtlama eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_lifted"
+msgid "Restriction lifted"
+msgstr "Kısıtlama kaldırıldı"
+
+#. Team, the audit log. In an event's details: the server's own word for how it ended.
+msgctxt "team_audit_result"
+msgid "Result"
+msgstr "Sonuç"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_roles_changed"
+msgid "Roles changed"
+msgstr "Roller değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_token_created"
+msgid "Directory sync token created"
+msgstr "Dizin eşitleme belirteci oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_turned_off"
+msgid "Directory sync turned off"
+msgstr "Dizin eşitleme kapatıldı"
+
+#. Team, the audit log. In an event's details: the person, device or key it was done to.
+msgctxt "team_audit_target"
+msgid "Applies to"
+msgstr "İlgili"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_team_created"
+msgid "Team created"
+msgstr "Ekip oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_added"
+msgid "Public name added"
+msgstr "Herkese açık ad eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_checked"
+msgid "Public name checked"
+msgstr "Herkese açık ad denetlendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_removed"
+msgid "Public name removed"
+msgstr "Herkese açık ad kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_added"
+msgid "Webhook added"
+msgstr "Web kancası eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_removed"
+msgid "Webhook removed"
+msgstr "Web kancası kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_skipped"
+msgid "Webhook missed events"
+msgstr "Web kancası olayları kaçırdı"
 
 #. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
 msgctxt "team_auth_client_secret"
@@ -24935,6 +26212,36 @@ msgstr "Özel anahtar"
 msgctxt "team_billing"
 msgid "Billing"
 msgstr "Faturalama"
+
+#. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
+msgctxt "team_charges"
+msgid "Pay for data on other people’s sites"
+msgstr "Başkalarının sitelerindeki veriler için öde"
+
+#. Team (TM1). Under the switch “Pay for data on other people’s sites”.
+msgctxt "team_charges_about"
+msgid "Some sites ask visitors to pay for their own data. When someone on your team agrees, the team pays. Your team’s own sites aren’t affected."
+msgstr "Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinden biri kabul ettiğinde ekip öder. Ekibinin kendi siteleri etkilenmez."
+
+#. Team (TM1). Under the switch, just after it was turned off.
+msgctxt "team_charges_off_done"
+msgid "Sites that are open now stop within about 10 minutes."
+msgstr "Şu anda açık olan siteler yaklaşık 10 dakika içinde durur."
+
+#. Team (TM1). What turning it off does. Never say that it stops at once.
+msgctxt "team_charges_off_effect"
+msgid "Off also ends what members already agreed to. Turning it on again doesn’t bring that back. Sites that require visitors to pay won’t open for your team. A site that’s open now can take about 10 minutes to stop."
+msgstr "Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibin için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir."
+
+#. Team (TM1). The question before the switch is turned off.
+msgctxt "team_charges_off_title"
+msgid "Stop paying for other people’s sites?"
+msgstr "Başkalarının siteleri için ödeme durdurulsun mu?"
+
+#. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
+msgctxt "team_charges_who"
+msgid "An Owner, Admin or Billing admin can change this."
+msgstr "Bunu bir sahip, yönetici veya faturalandırma yöneticisi değiştirebilir."
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -25206,6 +26513,11 @@ msgctxt "team_people_you"
 msgid "You"
 msgstr "Siz"
 
+#. Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.
+msgctxt "team_person_no_email"
+msgid "No email address"
+msgstr "E-posta adresi yok"
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
@@ -25381,15 +26693,15 @@ msgctxt "team_sync_turn_off_effect"
 msgid "Your directory no longer adds or removes people. Nobody is removed now."
 msgstr "Dizininiz artık kişi eklemez veya kaldırmaz. Şu anda kimse kaldırılmıyor."
 
+#. The approval of a new device, when another of the person's devices approved it meanwhile.
+msgctxt "team_wait_admitted"
+msgid "This device is already approved."
+msgstr "Bu cihaz zaten onaylandı."
+
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "Güvenlik numarasını diğer cihazdaki numarayla karşılaştırdım."
-
-#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
-msgctxt "team_wait_compare_own"
-msgid "Look for this number on your new device. Approve only if it’s the same."
-msgstr "Bu numarayı yeni cihazında bul. Yalnızca aynıysa onayla."
 
 #. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
 msgctxt "team_wait_compare_person"
@@ -25416,6 +26728,21 @@ msgctxt "team_wait_leave"
 msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
 msgstr "Bir cihazı henüz reddedemezsiniz. Bunu tanımıyorsanız olduğu gibi bırakın. Biri onaylayana kadar erişemez."
 
+#. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
+msgctxt "team_wait_matches"
+msgid "It matches. Approve"
+msgstr "Aynı. Onayla"
+
+#. The approval of a new device. The button that leads to a warning. It refuses nothing.
+msgctxt "team_wait_no_match"
+msgid "It doesn’t match"
+msgstr "Aynı değil"
+
+#. The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.
+msgctxt "team_wait_no_match_warning"
+msgid "Don’t approve it. Somebody else may be trying to get in."
+msgstr "Onaylama. Başka biri girmeye çalışıyor olabilir."
+
 #. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
 msgctxt "team_wait_no_number"
 msgid "No safety number yet, so there’s nothing to compare."
@@ -25430,6 +26757,26 @@ msgstr "Güvenlik numarası"
 msgctxt "team_wait_other"
 msgid "An Owner, Admin or IT admin has to approve this device."
 msgstr "Bu cihazı bir sahip, yönetici veya BT yöneticisi onaylamalı."
+
+#. Team (TM3) and Other devices. The name of the person's own device that waits to be approved.
+msgctxt "team_wait_own_device"
+msgid "Your new device"
+msgstr "Yeni cihazın"
+
+#. The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.
+msgctxt "team_wait_question"
+msgid "Does the new device show this number?"
+msgstr "Yeni cihaz bu numarayı gösteriyor mu?"
+
+#. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
+msgctxt "team_wait_reads_all"
+msgid "Whoever has that device can then read your mail, passwords and bot sessions."
+msgstr "O cihaz kimdeyse e-postalarını, parolalarını ve bot oturumlarını okuyabilir."
+
+#. The approval of the person's own new device, in a team. What it can read once it is approved.
+msgctxt "team_wait_reads_mail"
+msgid "Whoever has that device can then read your mail and passwords."
+msgstr "O cihaz kimdeyse e-postalarını ve parolalarını okuyabilir."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

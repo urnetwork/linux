@@ -16,6 +16,7 @@
 #include "sidecar/bot/SessionsScreen.hpp"
 #include "sidecar/bot/compute/ComputeArea.hpp"
 #include "sidecar/bot/compute/ComputePreviews.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/files/FileArea.hpp"
 #include "sidecar/bot/programs/ProgramsArea.hpp"
 
@@ -46,6 +47,10 @@ void AddBot(Areas& areas) {
   areas.AddScreen("T35", Linked<bot::LeftOpenScreen>(link));
   areas.AddScreen("T36", Linked<bot::LeftOpenScreen>(link));
   bot::AddCompute(areas, link);
+  // what a member asks an admin to buy (T66), over the approvals that wait
+  areas.AddPart("plan_requests", [link](Gtk::Widget& over, const ScreenContext& context) {
+    return Gtk::make_managed<bot::PlanRequests>(over, context, link);
+  });
   bot::AddFiles(areas);
   bot::AddPrograms(areas, link);
 #ifdef UR_DEVELOPER_SHELL

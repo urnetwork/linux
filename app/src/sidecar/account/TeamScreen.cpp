@@ -1,0 +1,501 @@
+// Team (TM1): what waits for the person first, then the Team with its people, its ways in
+// and its settings, each a page of its own; and in a network of the person's own what a
+// Team adds (A4). The network switcher (A3) is a page over it.
+// SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
+#include <map>
+
+#include "ExternalLaunch.hpp"
+#include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/account/Account.hpp"
+#include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamWords.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::account {
+namespace {
+
+using Controller = urnet::SidecarTeamViewController;
+using Snapshot = urnet::SidecarTeamSnapshot;
+using TeamRow = urnet::SidecarTeamRow;
+using Network = urnet::SidecarTeamNetworkRow;
+using Charges = urnet::SidecarTeamCharges;
+
+constexpr const char* kServicesUrl = "https://ur.io/services";
+
+std::string RowTitle(const std::string& id) {
+  if (id == urnet::SidecarTeamRowPeople) return T_("team_people", "People");
+  if (id == urnet::SidecarTeamRowDevices) return T_("devices", "Devices");
+  if (id == urnet::SidecarTeamRowWaiting) return T_("waiting_for_approval", "Waiting for approval");
+  if (id == urnet::SidecarTeamRowAuthKeys) return T_("team_auth_keys", "Auth keys");
+  if (id == urnet::SidecarTeamRowOauthClients) return T_("team_oauth_clients", "OAuth clients");
+  if (id == urnet::SidecarTeamRowRoles) return T_("team_roles_rules", "Roles and access rules");
+  if (id == urnet::SidecarTeamRowIdentityProvider)
+    return T_("team_identity_provider", "Identity provider");
+  if (id == urnet::SidecarTeamRowCustomDomain) return T_("team_custom_domain", "Custom domain");
+  if (id == urnet::SidecarTeamRowAuditLog) return T_("team_audit_log", "Audit log");
+  if (id == urnet::SidecarTeamRowBilling) return T_("team_billing", "Billing");
+  return id;
+}
+
+// The page of a row, "" for one that has none here.
+std::string RowPage(const std::string& id) {
+  if (id == urnet::SidecarTeamRowPeople) return kTeamPeople;
+  if (id == urnet::SidecarTeamRowWaiting) return kTeamWaiting;
+  if (id == urnet::SidecarTeamRowAuthKeys) return kTeamAuthKeys;
+  if (id == urnet::SidecarTeamRowOauthClients) return kTeamOauthClients;
+  if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
+  if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
+  if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
+  return {};
+}
+
+std::string SectionTitle(const std::string& id) {
+  if (id == urnet::SidecarTeamSectionAccess) return T_("team_access", "Access");
+  if (id == urnet::SidecarTeamSectionSettings) return T_("settings", "Settings");
+  return {};
+}
+
+// A tally past which the server counted no further: "100+".
+std::string Tally(const TeamRow& row) {
+  if (!row.has_count) return {};
+  return CountText(row.count) + (row.count_over ? "+" : "");
+}
+
+class TeamScreen : public ControllerScreen<Controller, Snapshot> {
+ public:
+  explicit TeamScreen(const ScreenContext& context)
+      : ControllerScreen(context, T_("account_team", "Team")), charges_(*this) {
+    read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
+    column().AddBlock(read_);
+    column().AddCard(waits_);
+    column().AddCard(join_);
+    column().AddCard(standing_);
+    soon_ = column().AddNote(T_("coming_soon", "Coming soon"));
+    plan_ = MakeParagraph(
+        T_("team_create_features",
+           "Add people and devices, give each role its own address range, and use your own sign-in "
+           "and domain. Each seat increases the team’s limits by about one Pro plan."));
+    column().AddBlock(*plan_);
+    column().AddCard(team_);
+    // the sdk's order, which it keeps
+    for (const char* id : {urnet::SidecarTeamSectionPeople, urnet::SidecarTeamSectionAccess,
+                           urnet::SidecarTeamSectionSettings}) {
+      Section& section = sections_[id];
+      const std::string title = SectionTitle(id);
+      if (!title.empty()) section.title = column().AddTitle(title);
+      section.rows = Gtk::make_managed<KeyedGroup>();
+      column().AddCard(*section.rows);
+    }
+    column().AddCard(more_);
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openTeamViewController(api);
+    });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    const ReadView view = ReadViewFor(
+        snapshot, snapshot ? TeamReadWords(snapshot->read) : TeamReadWords(std::string()));
+    read_.Show(view);
+    const Snapshot none;
+    const Snapshot& now = snapshot && view.body == ReadBody::Content ? *snapshot : none;
+    const bool member = now.account_id == urnet::SidecarTeamAccountMember;
+    const bool personal = now.account_id == urnet::SidecarTeamAccountPersonal;
+    ShowWaits(now);
+    join_.Show(now.show_join ? std::vector<std::string>{"join"} : std::vector<std::string>{},
+               [this](Row& row, size_t) {
+                 row.SetTitle(T_("team_join", "Join a Team"));
+                 row.SetGo();
+                 row.OnPress([this] { this->context().open(Route{kTeamJoin}); });
+               });
+    standing_.Show(now.account_id == urnet::SidecarTeamAccountStanding
+                       ? T_("team_standing",
+                            "This network is a team now. Sign in again to see its people and "
+                            "settings.")
+                       : "");
+    soon_->set_visible(personal);
+    plan_->set_visible(personal);
+    ShowTeam(now, member);
+    ShowSections(now, member);
+    ShowMore(now, &now == snapshot);
+    std::vector<FootButton> foot;
+    if (now.show_add)
+      foot.push_back(
+          {ButtonKind::Primary,
+           {T_("team_add", "Add to the team"), [this] { context().open(Route{kTeamAdd}); }, false,
+            now.add_reason_id.empty()}});
+    ShowFoot(foot, TeamReason(now.add_reason_id));
+    AskCharges(now.charges ? now.charges->change : std::nullopt);
+  }
+
+ private:
+  struct Section {
+    Gtk::Label* title = nullptr;
+    KeyedGroup* rows = nullptr;
+  };
+
+  // The most urgent first. A person removed at the server keeps their devices' access
+  // until this one signs it, and a device waits for someone to look at it.
+  void ShowWaits(const Snapshot& now) {
+    std::string shown;
+    for (const auto& waits : ValuesOf(now.attention)) {
+      shown += waits.id + " " + std::to_string(waits.count) + "\n";
+    }
+    if (shown == shownWaits_) return;
+    shownWaits_ = shown;
+    while (Gtk::Widget* child = waits_.get_first_child()) waits_.remove(*child);
+    for (const auto& waits : ValuesOf(now.attention)) {
+      const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
+      AttentionParts parts;
+      parts.title = JoinFacts({removals ? T_("team_removals_owed", "Removals to sign")
+                                        : T_("waiting_for_approval", "Waiting for approval"),
+                               CountText(waits.count)});
+      if (removals)
+        parts.text = T_("team_removal_owed",
+                        "Removed at the server. Their devices keep access until an admin signs "
+                        "it.");
+      parts.actions = {{T_("other_device_review", "Review"),
+                        [this, page = removals ? kTeamPeople : kTeamWaiting] {
+                          this->context().open(Route{page});
+                        }}};
+      waits_.append(*MakeAttention(parts));
+    }
+    waits_.set_visible(!shown.empty());
+  }
+
+  void ShowTeam(const Snapshot& now, bool member) {
+    team_.Show(member ? std::vector<std::string>{"team"} : std::vector<std::string>{},
+               [&now](Row& row, size_t) {
+                 row.SetTitle(Outside(now.network_name));
+                 row.ShowWhole();
+                 row.SetNoteLines(-1);
+                 row.SetNote(JoinFacts(
+                     {TeamRole(now.role_id), TeamTier(now.tier_id),
+                      now.seats_known ? Format(T_("team_seats_used", "{0} of {1} seats used"),
+                                               CountText(now.seats_used), CountText(now.seats_paid))
+                                      : std::string()}));
+               });
+  }
+
+  void ShowSections(const Snapshot& now, bool member) {
+    for (const auto& [id, section] : sections_) {
+      std::vector<const TeamRow*> rows;
+      for (const auto& each : ValuesOf(now.sections)) {
+        if (!member || each.id != id) continue;
+        for (const TeamRow& row : ValuesOf(each.rows)) rows.push_back(&row);
+      }
+      std::vector<std::string> keys;
+      // a row that comes to work or stops is another one: it is pressed, or it is not
+      for (const TeamRow* row : rows) keys.push_back(row->id + (row->enabled ? "" : " off"));
+      section.rows->Show(keys, [&](Row& row, size_t i) { DrawRow(row, *rows[i], now); });
+      if (section.title) section.title->set_visible(!rows.empty());
+    }
+  }
+
+  void DrawRow(Row& row, const TeamRow& state, const Snapshot& now) {
+    if (state.id == urnet::SidecarTeamRowCharges) {
+      if (now.charges) DrawCharges(row, *now.charges);
+      return;
+    }
+    row.SetTitle(RowTitle(state.id));
+    if (!state.enabled) {
+      row.SetOff(TeamReason(state.reason_id));
+      return;
+    }
+    row.SetNote(TeamReason(state.reason_id));
+    row.SetGo(Tally(state));
+    row.OnPress([this, id = state.id] {
+      if (id == urnet::SidecarTeamRowDevices) {
+        if (this->context().host.window().showDevices) this->context().host.window().showDevices();
+      } else if (const std::string page = RowPage(id); !page.empty()) {
+        this->context().open(Route{page});
+      }
+    });
+  }
+
+  // Whether the Team pays for its members' data on other people's sites. The server says
+  // who may change it: for anyone else the row only shows it, and who can.
+  void DrawCharges(Row& row, const Charges& charges) {
+    const auto& change = charges.change;
+    std::string now;
+    if (change && !change->error_id.empty()) {
+      now = RefusalText(change->error_id, change->error_message);
+    } else if (change && change->state_id == urnet::SidecarTeamStepDone) {
+      now = T_("team_charges_off_done", "Sites that are open now stop within about 10 minutes.");
+    } else if (charges.reason_id == urnet::SidecarTeamNotRole) {
+      now = T_("team_charges_who", "An Owner, Admin or Billing admin can change this.");
+    } else if (charges.reason_id != urnet::SidecarTeamNotBusy) {
+      now = TeamReason(charges.reason_id);
+    }
+    const std::string about =
+        T_("team_charges_about",
+           "Some sites ask visitors to pay for their own data. When someone on your team agrees, "
+           "the team pays. Your team’s own sites aren’t affected.");
+    row.SetTitle(T_("team_charges", "Pay for data on other people’s sites"));
+    row.ShowWhole();
+    row.SetNoteLines(-1);
+    row.SetNote(now.empty() ? about : about + "\n" + now);
+    row.SetBusy(charges.reason_id == urnet::SidecarTeamNotBusy);
+    if (charges.reason_id.empty()) {
+      row.SetSwitch(charges.allowed,
+                    [this](bool on) { Act([on](const Controller& c) { c.openCharges(on); }); });
+    } else if (charges.reason_id == urnet::SidecarTeamNotUnread) {
+      row.SetValue({});  // neither on nor off
+    } else if (charges.reason_id != urnet::SidecarTeamNotBusy) {
+      row.SetValue(charges.allowed ? T_("on", "On") : T_("off", "Off"));
+    }
+  }
+
+  void AskCharges(const std::optional<urnet::SidecarTeamChargesChange>& change) {
+    if (!change || change->state_id != urnet::SidecarTeamStepConfirm) {
+      charges_.Show(std::nullopt);
+      return;
+    }
+    ActSheet::Face face;
+    const int64_t id = face.id = change->id;
+    face.title = T_("team_charges_off_title", "Stop paying for other people’s sites?");
+    face.act =
+        Action{T_("turn_off", "Turn off"),
+               [this, id] { Act([id](const Controller& c) { c.confirmCharges(id); }); }, true};
+    face.left = [this, id] { Act([id](const Controller& c) { c.closeCharges(id); }); };
+    if (charges_.Show(face)) {
+      charges_.column().append(*MakeParagraph(
+          T_("team_charges_off_effect",
+             "Off also ends what members already agreed to. Turning it on again doesn’t bring "
+             "that back. Sites that require visitors to pay won’t open for your team. A site "
+             "that’s open now can take about 10 minutes to stop.")));
+    }
+  }
+
+  void ShowMore(const Snapshot& now, bool read) {
+    std::vector<std::string> keys;
+    if (read) keys.push_back("switch");
+    if (read && now.show_services) keys.push_back("services");
+    more_.Show(keys, [&](Row& row, size_t i) {
+      const bool services = keys[i] == "services";
+      row.SetTitle(services ? T_("team_plan_services", "Plan it with us")
+                            : T_("team_network_switch", "Switch network"));
+      row.SetGo();
+      row.OnPress([this, services] {
+        if (services) {
+          ext_launch::OpenUri(kServicesUrl);
+        } else {
+          this->context().open(Route{kTeamNetworks});
+        }
+      });
+    });
+  }
+
+  HeadRead read_;
+  Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
+  std::string shownWaits_ = "?";
+  KeyedGroup join_;
+  MessageCard standing_;
+  Gtk::Label* soon_ = nullptr;
+  Gtk::Label* plan_ = nullptr;
+  KeyedGroup team_;
+  std::map<std::string, Section> sections_;
+  KeyedGroup more_;
+  ActSheet charges_;
+};
+
+// ---- the person's networks (A3) --------------------------------------------------------
+
+class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
+ public:
+  explicit TeamNetworksScreen(const ScreenContext& context)
+      : ControllerScreen(context, T_("team_network_switch", "Switch network")) {
+    const auto read = [this] { Act([](const Controller& c) { c.openNetworks(); }); };
+    read_.OnRetry(read);
+    column().AddBlock(read_);
+    column().AddCard(refused_);
+    column().AddCard(networks_);
+    Open([](const urnet::Sidecar& sidecar,
+            const urnet::Api& api) { return sidecar.openTeamViewController(api); },
+         [](const Controller& c) { c.openNetworks(); });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    const auto& change = snapshot ? snapshot->switching : std::nullopt;
+    if (change && !change->by_jwt.empty() && !went_) {
+      went_ = true;
+      if (const auto& go = context().host.window().switchNetwork) go(change->by_jwt);
+    }
+    ReadView view = UnavailableView({});
+    if (snapshot) {
+      view = snapshot->networks_read
+                 ? ReadViewOf(*snapshot->networks_read, TeamReadWords(snapshot->networks_read),
+                              UnavailableLine({}), LockedLine())
+                 : ReadView{};
+    }
+    read_.Show(view);
+    const bool going = went_ || (change && change->error_id.empty());
+    std::vector<Network> networks;
+    if (view.body == ReadBody::Content) networks = ValuesOf(snapshot->networks);
+    std::vector<std::string> keys;
+    for (const Network& network : networks) keys.push_back(network.network_id);
+    const std::string leaves = snapshot ? snapshot->network_name : "";
+    networks_.Show(keys, [&](Row& row, size_t i) {
+      const Network& network = networks[i];
+      row.SetTitle(Outside(network.name));
+      row.ShowWhole();
+      // a network of the person's own has no roles to tell
+      row.SetNote(JoinFacts(
+          {network.tier_id == "team" ? TeamRole(network.role_id) : "", TeamTier(network.tier_id)}));
+      row.SetBusy(going && change && change->network_id == network.network_id);
+      row.SetChoice(network.current);
+      row.OnPress([this, network, leaves] {
+        if (!network.current) AskSwitch(network, leaves);
+      });
+      row.set_sensitive(!going);
+    });
+    refused_.Show(change ? RefusalText(change->error_id, change->error_message) : "");
+  }
+
+ private:
+  void AskSwitch(const Network& network, const std::string& leaves) {
+    Confirm(*this,
+            {Outside(network.name),
+             Format(T_("team_switch_effect",
+                       "This signs you out of {} on this device. You can switch back."),
+                    InSentence(Outside(leaves))),
+             T_("team_network_switch", "Switch network")},
+            [this, alive = alive(), id = network.network_id] {
+              if (!alive.expired()) Act([id](const Controller& c) { c.switchNetwork(id); });
+            });
+  }
+
+  HeadRead read_;
+  MessageCard refused_;
+  KeyedGroup networks_;
+  bool went_ = false;  // to another network: this one's pages are on their way out
+};
+
+#ifdef UR_DEVELOPER_SHELL
+TeamRow SampleRow(const char* id, int64_t count = -1, bool over = false, const char* reason = "") {
+  TeamRow row;
+  row.id = id;
+  row.has_count = 0 <= count;
+  row.count = std::max<int64_t>(0, count);
+  row.count_over = over;
+  row.reason_id = reason;
+  row.enabled = row.reason_id.empty();
+  return row;
+}
+
+Snapshot SampleOf(const char* account) {
+  Snapshot snapshot;
+  snapshot.read = SampleRead<urnet::SidecarReadState>("content");
+  snapshot.account_id = account;
+  snapshot.network_name = "northwind";
+  return snapshot;
+}
+
+Snapshot SampleTeam(const char* role) {
+  Snapshot snapshot = SampleOf(urnet::SidecarTeamAccountMember);
+  const bool owner = std::string(role) == urnet::SidecarTeamRoleOwner;
+  snapshot.role_id = role;
+  snapshot.tier_id = "team";
+  snapshot.show_services = true;
+  snapshot.show_add = owner;
+  snapshot.sections.emplace();
+  const auto add = [&snapshot](const char* id, urnet::SidecarTeamRowList rows) {
+    urnet::SidecarTeamSection section;
+    section.id = id;
+    section.rows = std::move(rows);
+    snapshot.sections->push_back(section);
+  };
+  add(urnet::SidecarTeamSectionPeople, {SampleRow(urnet::SidecarTeamRowPeople, 23),
+                                        SampleRow(urnet::SidecarTeamRowDevices, 100, true)});
+  if (owner) {
+    snapshot.seats_known = true;
+    snapshot.seats_paid = 25;
+    snapshot.seats_used = 23;
+    urnet::SidecarTeamAttention waiting;
+    waiting.id = urnet::SidecarTeamAttentionWaiting;
+    waiting.count = 2;
+    urnet::SidecarTeamAttention removals;
+    removals.id = urnet::SidecarTeamAttentionRemovals;
+    removals.count = 1;
+    snapshot.attention = {removals, waiting};
+    add(urnet::SidecarTeamSectionAccess, {SampleRow(urnet::SidecarTeamRowAuthKeys, 4),
+                                          SampleRow(urnet::SidecarTeamRowOauthClients)});
+    add(urnet::SidecarTeamSectionSettings,
+        {SampleRow(urnet::SidecarTeamRowIdentityProvider),
+         SampleRow(urnet::SidecarTeamRowCustomDomain, 1), SampleRow(urnet::SidecarTeamRowAuditLog),
+         SampleRow(urnet::SidecarTeamRowCharges)});
+  } else {
+    add(urnet::SidecarTeamSectionSettings, {SampleRow(urnet::SidecarTeamRowCharges)});
+  }
+  snapshot.charges = Charges{};
+  snapshot.charges->allowed = true;
+  snapshot.charges->reason_id = owner ? "" : urnet::SidecarTeamNotRole;
+  return snapshot;
+}
+
+Snapshot SampleNetworks() {
+  Snapshot snapshot = SampleOf(urnet::SidecarTeamAccountMember);
+  snapshot.networks_read = SampleRead<urnet::SidecarReadState>("content");
+  snapshot.networks.emplace();
+  const auto add = [&snapshot](const char* name, const char* role, const char* tier) {
+    Network network;
+    network.network_id = network.name = name;
+    network.role_id = role;
+    network.tier_id = tier;
+    network.current = snapshot.networks->empty();
+    snapshot.networks->push_back(network);
+  };
+  add("northwind", urnet::SidecarTeamRoleOwner, "team");
+  add("sam", "", "pro");
+  add("a-second-team-with-a-long-name-of-its-own", urnet::SidecarTeamRoleBillingAdmin, "team");
+  return snapshot;
+}
+
+void AddPreviews(Areas& areas) {
+  const auto add = [&areas](const std::string& name, const Snapshot& sample) {
+    areas.AddPreview(name, {Section::Account, {}, MakesSample<TeamScreen>(sample)});
+  };
+  add("team", SampleTeam(urnet::SidecarTeamRoleOwner));
+  add("team-member", SampleTeam(urnet::SidecarTeamRoleMember));
+  Snapshot asks = SampleTeam(urnet::SidecarTeamRoleOwner);
+  asks.charges->change = urnet::SidecarTeamChargesChange{};
+  asks.charges->change->id = 1;
+  asks.charges->change->state_id = urnet::SidecarTeamStepConfirm;
+  add("team-charges", asks);
+  Snapshot off = SampleTeam(urnet::SidecarTeamRoleOwner);
+  off.attention.reset();
+  off.add_reason_id = urnet::SidecarTeamNotOffline;
+  off.charges->allowed = false;
+  off.charges->change = asks.charges->change;
+  off.charges->change->state_id = urnet::SidecarTeamStepDone;
+  add("team-offline", off);
+  Snapshot personal = SampleOf(urnet::SidecarTeamAccountPersonal);
+  personal.show_join = true;
+  personal.show_services = true;
+  add("team-personal", personal);
+  add("team-standing", SampleOf(urnet::SidecarTeamAccountStanding));
+  areas.AddPreview("team-networks",
+                   {Section::Account, {}, MakesSample<TeamNetworksScreen>(SampleNetworks())});
+  Snapshot refused = SampleNetworks();
+  refused.switching = urnet::SidecarTeamSwitch{};
+  refused.switching->error_id = urnet::SidecarTeamErrorChanged;
+  areas.AddPreview("team-networks-refused",
+                   {Section::Account, {}, MakesSample<TeamNetworksScreen>(refused)});
+}
+#endif
+
+}  // namespace
+
+void AddTeam(Areas& areas) {
+  areas.AddScreen(kTeam, MakesScreen<TeamScreen>());
+  areas.AddScreen(kTeamNetworks, MakesScreen<TeamNetworksScreen>());
+#ifdef UR_DEVELOPER_SHELL
+  AddPreviews(areas);
+#endif
+}
+
+}  // namespace urnw::sidecar::account

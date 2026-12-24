@@ -1,6 +1,5 @@
-// The words for what waits for an approval: the acts, kinds, fields and outcomes
-// the sdk names by id (sidecar_approvals*.go). An id this build has no words for
-// keeps its own name. Free of GTK and the SDK.
+// The words for what waits for an approval: the acts, kinds, lines, sentences
+// and outcomes that the sdk names by id (sidecar_approval*.go). Free of GTK and the SDK.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -15,9 +14,15 @@ std::string ApprovalActWords(std::string_view action);
 std::string ApprovalTitle(const std::string& kind, const std::string& action);
 // The name of an act without words, "" for one that has them.
 std::string UnnamedApprovalAct(const std::string& kind, const std::string& action);
+// What a line of an item is called. "" for one this build has no words for.
 std::string ApprovalFieldLabel(const std::string& label);
 // A field's value as a person reads it: a yes or no, a time, or its own words.
 std::string ApprovalFieldText(const std::string& label, const std::string& text);
+// What a sentence of the page says, about the line of that name where it is about one
+// (sidecar_approval_notes.go). "" for one this build has no words for.
+std::string ApprovalNoteWords(const std::string& id, const std::string& line);
+// A line's value that is one of several choices. "" for one this build has no words for.
+std::string ApprovalValueWords(const std::string& id);
 // What an event of a calendar write does.
 std::string ApprovalOperation(const std::string& operation);
 // What came of the last decision, or why the open item is no longer shown. "" for

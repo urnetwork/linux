@@ -914,6 +914,10 @@ class SdkHost {
   // Main loop.
   bool CanFinishSigningIn();
   void FinishSigningIn(std::function<void(AuthResult)> done);
+  // Registers this device with a token the server gave for one of the person's networks
+  // (Team's switcher), once the network before it is signed out. One that fails is
+  // finished as any other. Main loop.
+  void SignInWith(const std::string& byJwt, std::function<void(AuthResult)> done);
   // A new account's sign-in was saved before its phrase was confirmed (owner
   // decision 10): its network id, on the main loop. Set once, before any
   // sign-up.

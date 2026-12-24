@@ -1,4 +1,5 @@
 sidecar_sources += files(
+  'ApprovalLines.cpp',
   'ApprovalWords.cpp',
   'ApprovalsScreen.cpp',
   'AutoApprovalsScreen.cpp',

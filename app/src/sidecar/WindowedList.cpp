@@ -267,6 +267,8 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
                            this);
   });
   signal_unrealize().connect([this] { StopKeeping(*this); }, false);
+  // rows may have come while another page showed
+  signal_map().connect(sigc::mem_fun(*this, &WindowedListBase::LookInSight));
 }
 
 void WindowedListBase::SetHead(Gtk::Widget& head) { Keep(head_, head, kHead, headLine_); }
@@ -284,7 +286,6 @@ void WindowedListBase::Keep(Gtk::Box& box, Gtk::Widget& child, const char* key,
 
 WindowedListBase::~WindowedListBase() {
   if (gobj()) StopKeeping(*this);
-  looking_.disconnect();
   // the cells go with the view, after this: none may draw through it
   view_->set_factory({});
 }
@@ -393,6 +394,16 @@ bool WindowedListBase::GoTo(const std::string& key) {
   return true;
 }
 
+bool WindowedListBase::GoToTop(const std::string& key) {
+  if (!GoTo(key)) return false;
+  // the rows over it get their real heights as they come into view, and it moves
+  constexpr int kMostSteps = 6;
+  toTop_ = key;
+  steps_ = kMostSteps;
+  LookInSight();
+  return true;
+}
+
 void WindowedListBase::RedrawRows() {
   for (guint i = 0; i < rows_->get_n_items(); ++i) rows_->get_item(i)->changed.emit();
 }
@@ -452,29 +463,50 @@ void WindowedListBase::Scrolled() {
 
 // After the layout that a scroll or new rows ask for.
 void WindowedListBase::LookInSight() {
-  if (!onInSight || looking_.connected()) return;
-  looking_ = Glib::signal_idle().connect([this] {
-    if (!get_mapped()) return false;
-    std::vector<std::string> keys;
-    for (const Holder* holder : *holders_) {
-      const std::string key = holder->key();
-      graphene_rect_t at;
-      if (key.empty() || !holder->get_mapped() ||
-          !gtk_widget_compute_bounds(const_cast<GtkWidget*>(GTK_WIDGET(holder->gobj())),
-                                     GTK_WIDGET(scroller_.gobj()), &at)) {
-        continue;
-      }
-      if (at.origin.y + at.size.height > 0 && at.origin.y < scroller_.get_height()) {
-        keys.push_back(key);
-      }
+  if (onInSight) looking_.Once(*this, [this] { SeeInSight(); });
+}
+
+void WindowedListBase::SeeInSight() {
+  std::vector<std::pair<float, std::string>> rows;
+  std::optional<float> toTop;
+  for (const Holder* holder : *holders_) {
+    const std::string key = holder->key();
+    graphene_rect_t at;
+    if (key.empty() || !holder->get_mapped() ||
+        !gtk_widget_compute_bounds(const_cast<GtkWidget*>(GTK_WIDGET(holder->gobj())),
+                                   GTK_WIDGET(scroller_.gobj()), &at)) {
+      continue;
     }
-    std::sort(keys.begin(), keys.end());
-    if (keys != inSight_) {
-      inSight_ = keys;
-      onInSight(keys);
-    }
+    if (key == toTop_) toTop = at.origin.y;
+    if (at.origin.y + at.size.height > 0 && at.origin.y < scroller_.get_height())
+      rows.emplace_back(at.origin.y, key);
+  }
+  // what is passed on the way there was not seen
+  if (IsMovingToTop(toTop)) return;
+  std::sort(rows.begin(), rows.end());
+  std::vector<std::string> keys;
+  for (auto& row : rows) keys.push_back(std::move(row.second));
+  if (keys == inSight_) return;
+  inSight_ = keys;
+  onInSight(keys);
+}
+
+// Moves the row that GoToTop asked for from `y` to the top, once a frame until it stands
+// there or the list ends under it. No `y` while the list hasn't made it yet.
+bool WindowedListBase::IsMovingToTop(const std::optional<float>& y) {
+  if (toTop_.empty()) return false;
+  const auto place = scroller_.get_vadjustment();
+  const double from = place->get_value();
+  const double to = y ? std::clamp(from + static_cast<double>(*y), 0.0,
+                                   std::max(0.0, place->get_upper() - place->get_page_size()))
+                      : from;
+  if ((y && std::abs(to - from) < 1) || --steps_ < 0) {
+    toTop_.clear();
     return false;
-  });
+  }
+  place->set_value(to);
+  LookInSight();
+  return true;
 }
 
 void WindowedListBase::StandAtFoot() {

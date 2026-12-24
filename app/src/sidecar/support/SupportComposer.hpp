@@ -22,8 +22,6 @@ class SupportComposer : public Gtk::Box {
   SupportComposer();
 
   void Show(const urnet::SidecarSupportSnapshot& snapshot);
-  // Whether the newest message is out of sight.
-  void SetAway(bool away);
   // The draft in the field is the sdk's again: of another controller, or sent.
   void SetDraft(const std::string& draft);
   void Focus();
@@ -32,7 +30,7 @@ class SupportComposer : public Gtk::Box {
   std::function<void()> onSend;
   std::function<void()> onNotice;
   std::function<void()> onAttach;
-  std::function<void()> onNewest;
+  std::function<void()> onUnread;
   std::function<void()> onRefresh;
   std::function<void()> onClearReply;
   std::function<void(const std::string& key)> onRemoveFile;
@@ -48,17 +46,18 @@ class SupportComposer : public Gtk::Box {
   void MakeLine(Line& line, const char* cssClass, const Action& action);
   void ShowFailure(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowTags(const urnet::SidecarSupportSnapshot& snapshot);
-  void ShowNewest();
+  void ShowUnread(const urnet::SidecarSupportSnapshot& snapshot);
   bool Pressed(guint key, Gdk::ModifierType state);
   void Changed();
 
-  bool away_ = false;
-  int64_t unread_ = 0;
   bool setting_ = false;
   std::string replyTo_;
   std::string tagsShown_;
 
-  Gtk::Button* newest_ = nullptr;
+  // to the oldest reply that nobody has read, with the way there
+  Gtk::Button* unread_ = nullptr;
+  Gtk::Label unreadWords_;
+  Gtk::Image unreadWay_;
   Line banner_;
   Gtk::Label failure_;
   Gtk::Label failureMore_;

@@ -118,6 +118,8 @@ void NoticeSheet::Show(const Snapshot& snapshot) {
   SetLine(error_, error);
   text_.Show(notice);
   if (notice.acknowledged) {
+    // it only shows the text: nothing waits for its end
+    if (foot_.primary()) SetAccept(*foot_.primary(), "", false);
     foot_.Show({CloseButton(*this)});
     return;
   }
@@ -125,8 +127,11 @@ void NoticeSheet::Show(const Snapshot& snapshot) {
       {{ButtonKind::Secondary, {T_("not_now", "Not now"), [this] { close(); }}},
        {ButtonKind::Primary,
         {T_("support_understand", "I understand"),
-         [this, acknowledge = edition(&Controller::acknowledgeNotice)] { ask_(acknowledge); }},
+         [this, acknowledge = edition(&Controller::acknowledgeNotice)] {
+           if (isRead()) ask_(acknowledge);
+         }},
         snapshot.notice_busy}});
+  SetAccept(*foot_.primary(), shown, !snapshot.notice_busy);
 }
 
 // ---- what to add (S2) ----------------------------------------------------------

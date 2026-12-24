@@ -231,12 +231,27 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const bool unread = !ValuesOf(storage.unread_part_ids).empty();
     partsUnread_.Show(
         unread ? T_("storage_part_unread", "Part of your storage couldn’t be read.") : "", retry);
-    whereUnread_.Show(storage.where ? "" : T_("storage_unread", "Your storage couldn’t be read."),
-                      retry);
+    if (!storage.where && storage.where_not_known) {
+      // nothing failed, and it goes by itself
+      whereUnread_.Show(T_("storage_where_not_known", "It isn’t known yet where your data lives."));
+    } else {
+      whereUnread_.Show(storage.where ? "" : T_("storage_unread", "Your storage couldn’t be read."),
+                        retry);
+    }
     where_.Show(storage.where ? std::vector<std::string>{"where"} : std::vector<std::string>{},
-                [&storage](Row& row, size_t) {
+                [this, &storage](Row& row, size_t) {
                   row.SetTitle(WhereTitle(*storage.where));
                   row.SetNote(WhereNote(storage));
+                  const std::string& where = storage.where->id;
+                  if (where != urnet::SidecarStorageWhereCloudVm &&
+                      where != urnet::SidecarStorageWhereCloudEnclave) {
+                    row.SetValue({});
+                    row.OnPress({});
+                    return;
+                  }
+                  // the person's own machine has a page
+                  row.SetGo();
+                  row.OnPress([this] { context().open(Route{"CL10"}); });
                 });
     const std::vector<std::string> about =
         storage.where ? About(storage) : std::vector<std::string>{};

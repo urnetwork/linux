@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/account/TeamWords.hpp"
+
+#include "DisplayText.hpp"
+#include "Formatters.hpp"
+#include "I18n.hpp"
+#include "sidecar/KitRules.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::account {
+namespace {
+
+constexpr size_t kShortIdLength = 8;  // as Sessions has it
+
+}  // namespace
+
+std::string Outside(const std::string& text) { return SanitizeExternalDisplayText(text); }
+
+std::string TeamRole(const std::string& id) {
+  if (id == urnet::SidecarTeamRoleOwner) return T_("team_people_role_owner", "Owner");
+  if (id == urnet::SidecarTeamRoleAdmin) return T_("team_people_role_admin", "Admin");
+  if (id == urnet::SidecarTeamRoleNetworkAdmin)
+    return T_("team_people_role_network_admin", "Network admin");
+  if (id == urnet::SidecarTeamRoleItAdmin) return T_("team_people_role_it_admin", "IT admin");
+  if (id == urnet::SidecarTeamRoleBillingAdmin)
+    return T_("team_people_role_billing_admin", "Billing admin");
+  if (id == urnet::SidecarTeamRoleAuditor) return T_("team_people_role_auditor", "Auditor");
+  if (id == urnet::SidecarTeamRoleMember) return T_("team_people_role_member", "Member");
+  return T_("team_people_role_unavailable", "Role unavailable");
+}
+
+std::string TeamTier(const std::string& id) {
+  if (id == "free") return T_("free", "Free");
+  if (id == "pro") return T_("supporter", "Pro");
+  if (id == "team") return T_("account_team", "Team");
+  return {};
+}
+
+std::string PersonName(const std::string& email) {
+  return email.empty() ? T_("team_person_no_email", "No email address") : Outside(email);
+}
+
+std::string ShortId(const std::string& id) {
+  if (id.empty()) return {};
+  return Format(T_("sessions_id", "ID {}"), InSentence(id.substr(0, kShortIdLength)));
+}
+
+std::string PersonId(const std::string& email, const std::string& id) {
+  return email.empty() ? ShortId(id) : std::string();
+}
+
+std::string TeamReason(const std::string& id) {
+  if (id.empty()) return {};
+  if (id == urnet::SidecarTeamNotRole)
+    return T_("team_reason_role", "Your role doesn’t include this.");
+  if (id == urnet::SidecarTeamNotUnsigned)
+    return T_("team_reason_unsigned", "Needs a device that can approve changes.");
+  if (id == urnet::SidecarTeamNotOffline) return T_("bot_agent_status_offline", "Offline");
+  if (id == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
+  return T_("sidecar_state_unavailable", "Not available right now");
+}
+
+std::string RefusalText(const std::string& errorId, const std::string& message) {
+  if (errorId.empty()) return {};
+  if (!message.empty()) return Outside(message);
+  if (errorId == urnet::SidecarTeamErrorUnknown)
+    return T_("product_updates_email_outcome_unknown",
+              "We couldn't confirm the change. This shows what's saved.");
+  if (errorId == urnet::SidecarTeamErrorChanged)
+    return T_("team_error_changed", "Something changed, so nothing was done. Check it again.");
+  if (errorId == urnet::SidecarTeamErrorSignedOut)
+    return T_("sidecar_state_not_signed_in", "Sign in to use this");
+  return T_("storage_act_refused", "That change didn’t go through.");
+}
+
+ReadWords TeamReadWords(const std::string& errorId, const std::string& empty) {
+  ReadWords words{empty, T_("team_failed", "The team couldn’t be read.")};
+  words.notAllowed = T_("team_reason_role", "Your role doesn’t include this.");
+  if (errorId == urnet::SidecarTeamErrorSignedOut)
+    words.unavailable = T_("sidecar_state_not_signed_in", "Sign in to use this");
+  if (errorId == urnet::SidecarViewNotBuilt) words.unavailable = T_("coming_soon", "Coming soon");
+  return words;
+}
+
+std::string DayAndTime(int64_t atMillis) {
+  return atMillis <= 0 ? std::string() : InOwnDigits(LocalDateTime(atMillis / 1000));
+}
+
+}  // namespace urnw::sidecar::account

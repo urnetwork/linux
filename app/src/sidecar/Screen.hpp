@@ -33,6 +33,7 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/AfterPaint.hpp"
 #include "sidecar/Area.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/Host.hpp"
@@ -123,10 +124,14 @@ class Screen : public Gtk::Box {
   // of that page is out of sight it also stands over the foot, in three lines at most, so
   // nobody presses the primary without a sign of it. "" for none.
   void SetFootWarning(const Glib::ustring& text);
-  // What the open page's foot agrees to, by all that the page says of it: what `approves`
-  // it waits until the page's end was on screen, and where more follows a press over the
-  // foot leads there. Another one starts again, at its top. "" where nothing asks.
+  // What the person decides on, by all that the page says of it: the page that OpenInner
+  // opened, or the first one without it. What `approves` it waits until its end was on
+  // screen, and where more follows a press over the last lines leads there. Another one
+  // starts again, at its top. "" where nothing asks.
   void SetFootRequest(const std::string& request);
+  // Where the request ends before the page does: what stands from `after` on is the
+  // page's own, such as the ids for support, and nobody has to read it to decide.
+  void SetFootRequestEnd(Gtk::Widget& after) { afterRequest_ = &after; }
   const SeenToEnd& request() const { return request_; }
   // Whether it was seen changed.
   virtual void OnRequestSeen() {}
@@ -176,6 +181,21 @@ class Screen : public Gtk::Box {
     held_.push_back(std::move(held));
     return holder;
   }
+  // One that needs the person's sign-in alone, so it opens whether or not a sidecar is
+  // attached and stays open as one comes or goes. With ShowsWithoutSidecar(). A sign-in
+  // that changes closes every screen (Host::SetSignIn).
+  template <typename Controller, typename Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldByApi(
+      std::function<Controller(const urnet::Api&)> open, std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    ControllerHolder<Controller, Snapshot>& holder = Hold<Controller, Snapshot>(
+        {}, std::move(draw), std::move(beforeStart));
+    holder.Open([api = context_.host.api(), open = std::move(open)] {
+      const urnet::Api now = api();
+      return now ? open(now) : Controller();
+    });
+    return holder;
+  }
 
  private:
   struct HeldBase {
@@ -194,6 +214,7 @@ class Screen : public Gtk::Box {
             draw(snapshot.get());
           }, std::move(beforeStart)) {}
     void Attach(const Attached& attached) override {
+      if (!open) return;  // HoldByApi's
       if (attached.sidecar) {
         holder.Open([attached, open = open] { return open(*attached.sidecar, *attached.api); });
       } else {
@@ -207,14 +228,22 @@ class Screen : public Gtk::Box {
   };
 
   static Gtk::ScrolledWindow* MakeScroller(Column& column);
-  Gtk::ScrolledWindow* MakePage(Column& column);
-  Gtk::ScrolledWindow* FootPage() const;
   void MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title);
   void MoveParts(Gtk::Box& bar, Gtk::Box& side);
   void ShowPanes();
+  // A page of the screen's own: its words, what scrolls them, and "More below".
+  struct ReadPage {
+    Column& words;
+    Gtk::ScrolledWindow* scroller = nullptr;
+    Gtk::Overlay* cover = nullptr;
+    Gtk::Button* more = nullptr;
+  };
+  void MakePage(ReadPage& page);
+  // the one that is asked about: the open page, and without one the first
+  const ReadPage& Shown() const { return closeInner_ ? open_ : first_; }
   void MeasureAfterLayout();
-  void StopWaitingForLayout();
-  void MeasurePage();
+  void Measure();
+  double RequestEnd(const ReadPage& page) const;
   void OnForm(ListAndDetail::Form form);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
@@ -229,10 +258,6 @@ class Screen : public Gtk::Box {
   Gtk::Label footWarning_;
   SeenToEnd request_;
   std::string asked_;
-  Gtk::Box moreSlot_{Gtk::Orientation::VERTICAL, 0};
-  Gtk::Button* more_ = nullptr;               // in it, "More below"
-  Glib::RefPtr<Gdk::FrameClock> measuredBy_;  // whose frame is waited for
-  gulong afterPaint_ = 0;
   Gtk::Box list_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* back_ = nullptr;
@@ -241,7 +266,6 @@ class Screen : public Gtk::Box {
   Gtk::Widget* titleWidget_ = nullptr;
   Gtk::Stack body_;
   Column column_;
-  Gtk::ScrolledWindow* firstPage_ = nullptr;
   ReadBox page_;
   Gtk::Box detail_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box innerBar_{Gtk::Orientation::HORIZONTAL, 8};
@@ -249,7 +273,10 @@ class Screen : public Gtk::Box {
   Gtk::Label innerTitle_;
   Gtk::Stack innerBody_;
   Column inner_;
-  Gtk::ScrolledWindow* innerPage_ = nullptr;  // once one was opened
+  ReadPage first_{column_};
+  ReadPage open_{inner_};  // made once a page was opened
+  AfterPaint measuring_;
+  Gtk::Widget* afterRequest_ = nullptr;  // on it, or null: the request is all of it
   ListAndDetail panes_{list_, detail_};
   std::function<void()> closeInner_;  // while the inner page is open
   std::function<void()> stepBack_;

@@ -70,6 +70,9 @@ button.ur-sc-button.text.ur-sc-more, button.ur-sc-button.text.ur-sc-more:hover, 
 .ur-sc-sheet button.ur-sc-button.text.ur-sc-more, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:hover, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:active {
   background-color: $raised;
 }
+button.ur-sc-button.text.ur-sc-more.on-page, button.ur-sc-button.text.ur-sc-more.on-page:hover, button.ur-sc-button.text.ur-sc-more.on-page:active {
+  background-color: $page;
+}
 button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 .ur-sc-sheet headerbar { background: none; box-shadow: none; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
@@ -78,6 +81,7 @@ button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 
 .ur-sc-attention { background-color: $card; border: 1px solid $amber; border-radius: 12px; padding: 12px 16px; }
 .ur-sc-attention .ur-sc-body.title { color: $amber; }
+entry.ur-input.error, entry.ur-input.error:focus-within { border-bottom: 1px solid $danger; }
 /* the arrows of its lines that go on; the text has its own */
 .ur-sc-codetext { color: $textMuted; }
 .ur-sc-codeblock { background-color: alpha($line, .06); border-radius: 8px; padding: 8px 12px; }
@@ -935,30 +939,28 @@ Gtk::Widget* MakeCode(const Glib::ustring& text) {
   return code;
 }
 
+Gtk::Widget* MakeFact(const Glib::ustring& name, Gtk::Label& value) {
+  auto* line = Gtk::make_managed<SplitBox>();
+  auto* start = Gtk::make_managed<Gtk::Label>(name);
+  Style(*start, "ur-sc-detail");
+  Wrap(*start);
+  if (value.get_text().find('\n') != Glib::ustring::npos) {
+    // each line of it at the far edge, and the name beside the first
+    value.set_justify(Gtk::Justification::RIGHT);
+    start->set_yalign(0);
+  }
+  gtk_accessible_update_relation(GTK_ACCESSIBLE(value.gobj()),
+                                 GTK_ACCESSIBLE_RELATION_LABELLED_BY, start->gobj(), value.gobj(),
+                                 nullptr, -1);
+  line->SetStart(*start);
+  line->SetEnd(&value);
+  return line;
+}
+
 Gtk::Widget* MakeFacts(const std::vector<std::pair<Glib::ustring, Glib::ustring>>& facts) {
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   box->set_valign(Gtk::Align::CENTER);  // one alone is lower than its card
-  for (const auto& [name, value] : facts) {
-    auto* line = Gtk::make_managed<SplitBox>();
-    auto* start = Gtk::make_managed<Gtk::Label>(name);
-    Style(*start, "ur-sc-detail");
-    Wrap(*start);
-    auto* end = Gtk::make_managed<Gtk::Label>(value);
-    Style(*end, "ur-sc-body");
-    Wrap(*end);
-    end->set_selectable(true);
-    end->set_focusable(false);
-    if (value.find('\n') != Glib::ustring::npos) {
-      // each line of it at the far edge, and the name beside the first
-      end->set_justify(Gtk::Justification::RIGHT);
-      start->set_yalign(0);
-    }
-    gtk_accessible_update_relation(GTK_ACCESSIBLE(end->gobj()), GTK_ACCESSIBLE_RELATION_LABELLED_BY,
-                                   start->gobj(), end->gobj(), nullptr, -1);
-    line->SetStart(*start);
-    line->SetEnd(end);
-    box->append(*line);
-  }
+  for (const auto& [name, value] : facts) box->append(*MakeFact(name, *MakeParagraph(value)));
   return box;
 }
 
