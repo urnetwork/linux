@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "sidecar/KitControls.hpp"
 #include "sidecar/bot/ApprovalParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 
@@ -19,6 +20,7 @@ class KeptScreen final
     : public BotScreen<urnet::SidecarKeptViewController, urnet::SidecarKeptSnapshot> {
  public:
   KeptScreen(const ScreenContext& context, BotLinkPtr link);
+  ~KeptScreen() override;
 
 #ifdef UR_DEVELOPER_SHELL
   void ShowDelete(const std::string& folder);

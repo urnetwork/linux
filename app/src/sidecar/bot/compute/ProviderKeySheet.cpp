@@ -141,6 +141,9 @@ ProviderKeySheet::ProviderKeySheet(Gtk::Widget& over, ProviderKeysAct act)
   SetFoot(foot_);
 }
 
+// here, where the sheet of prices is whole
+ProviderKeySheet::~ProviderKeySheet() = default;
+
 void ProviderKeySheet::Show(const Step& step, const urnet::SidecarProviderKeysSnapshot& keys) {
   step_ = step;
   if (IsAnother(step)) {

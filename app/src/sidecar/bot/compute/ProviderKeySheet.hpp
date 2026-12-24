@@ -40,6 +40,7 @@ class ProviderKeySheet : public LiveSheet {
   using Step = urnet::SidecarProviderKeyStep;
   using ModelRow = urnet::SidecarProviderKeyModelRow;
   ProviderKeySheet(Gtk::Widget& over, ProviderKeysAct act);
+  ~ProviderKeySheet() override;
   // The step as it is now. `keys` has the most addresses and models there can be.
   void Show(const Step& step, const urnet::SidecarProviderKeysSnapshot& keys);
   // Whether `step` is another page than the one it shows.

@@ -239,6 +239,9 @@ KeptScreen::KeptScreen(const ScreenContext& context, BotLinkPtr link)
   });
 }
 
+// here, where its sheets are whole
+KeptScreen::~KeptScreen() = default;
+
 void KeptScreen::Draw(const Snapshot* snapshot) {
   now_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
   const ReadView view = ReadViewFor(snapshot, PageWords(snapshot));
