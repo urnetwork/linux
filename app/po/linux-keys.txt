@@ -1908,6 +1908,7 @@ checkout_error_payment_form_unavailable
 checkout_error_unavailable
 checkout_interrupted_confirming
 checkout_opened_in_browser
+choose_file
 choose_image_file
 choose_photo
 cities
