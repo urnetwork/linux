@@ -1761,10 +1761,25 @@ msgctxt "approval_field_access"
 msgid "Access"
 msgstr "Přístup"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the account at a connected service, such as an email address or a workspace, that a call would use.
+msgctxt "approval_field_account"
+msgid "Account"
+msgstr "Účet"
+
 #. Pending approvals, one item: the name of an act this version of the app has no words for
 msgctxt "approval_field_act"
 msgid "Action"
 msgstr "Akce"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before ranges of network addresses, such as 192.0.2.0/24.
+msgctxt "approval_field_address_ranges"
+msgid "Address ranges"
+msgstr "Rozsahy adres"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of another branch, which must be merged first.
+msgctxt "approval_field_after_merge"
+msgid "Only after the merge of"
+msgstr "Až po sloučení"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.
 msgctxt "approval_field_agent"
@@ -1780,6 +1795,11 @@ msgstr "ID agenta"
 msgctxt "approval_field_agent_reason"
 msgid "What the agent says"
 msgstr "Co říká agent"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the approval allows: Connect, Answer connections, Publish it.
+msgctxt "approval_field_allows"
+msgid "Allows"
+msgstr "Povoluje"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.
 msgctxt "approval_field_also_read"
@@ -1801,10 +1821,35 @@ msgctxt "approval_field_answers_to"
 msgid "Answers go to"
 msgstr "Odpovědi půjdou na"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Web site, or Any encrypted connection: what a device would publish at a web address.
+msgctxt "approval_field_app_mode"
+msgid "What it is"
+msgstr "Co to je"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before All work in this repository from now on, until you revoke it.
+msgctxt "approval_field_applies_to"
+msgid "Applies to"
+msgstr "Platí pro"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before No: the person never approved this schedule.
+msgctxt "approval_field_approved_before"
+msgid "Approved before"
+msgstr "Už dříve schváleno"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before who may open the shared program after signing in.
+msgctxt "approval_field_audience"
+msgid "Who can open it"
+msgstr "Kdo ho může otevřít"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.
 msgctxt "approval_field_branch"
 msgid "Branch"
 msgstr "Větev"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the start of every branch name the template makes, such as ur/evals/.
+msgctxt "approval_field_branch_prefix"
+msgid "Its branches start with"
+msgstr "Jeho větve začínají"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.
 msgctxt "approval_field_budget"
@@ -1821,10 +1866,30 @@ msgctxt "approval_field_budget_period"
 msgid "The budget is for"
 msgstr "Rozpočet platí na"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: a run missed while the device was off still starts within this time.
+msgctxt "approval_field_catch_up"
+msgid "Late start at most (minutes)"
+msgstr "Nejpozdější spuštění po (minutách)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the checks run before work is finished, such as go test.
+msgctxt "approval_field_checks"
+msgid "Checks"
+msgstr "Kontroly"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the exact git commands the agent may run.
+msgctxt "approval_field_commands"
+msgid "Commands"
+msgstr "Příkazy"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host once the push is made.
 msgctxt "approval_field_commit_after"
 msgid "Commit after the push"
 msgstr "Commit po pushi"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the paths of the files that would be committed, or None.
+msgctxt "approval_field_commit_files"
+msgid "Files to commit"
+msgstr "Soubory ke commitu"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host now, before the push.
 msgctxt "approval_field_commit_now"
@@ -1845,6 +1910,11 @@ msgstr "Potvrzení"
 msgctxt "approval_field_connection"
 msgid "Connection"
 msgstr "Připojení"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the device that would be allowed to connect to another one.
+msgctxt "approval_field_connects_from"
+msgid "Connects from"
+msgstr "Připojuje se z"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.
 msgctxt "approval_field_content"
@@ -1871,6 +1941,16 @@ msgctxt "approval_field_criterion_met"
 msgid "Checked and fine"
 msgstr "Zkontrolováno, v pořádku"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the person’s description of the program, or None.
+msgctxt "approval_field_description"
+msgid "Description"
+msgstr "Popis"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the host and path that a branch is pushed to, such as github.com/example/app.
+msgctxt "approval_field_destination"
+msgid "Pushes to"
+msgstr "Odesílá do"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.
 msgctxt "approval_field_details"
 msgid "Details"
@@ -1885,6 +1965,31 @@ msgstr "Zařízení"
 msgctxt "approval_field_device_id"
 msgid "Device ID"
 msgstr "ID zařízení"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a text on what an AI model’s provider can see or keep; approving accepts it.
+msgctxt "approval_field_disclosure"
+msgid "Disclosure you accept"
+msgstr "Upozornění, které přijímáte"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the agent does before it finishes a branch: bringing it up to date, resolving a conflict.
+msgctxt "approval_field_does_first"
+msgid "First"
+msgstr "Nejprve"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the drafts add to a run’s cost.
+msgctxt "approval_field_drafts_cost"
+msgid "Extra cost per run"
+msgstr "Dodatečné náklady na spuštění"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the AI model that drafts changes for the template, or Off.
+msgctxt "approval_field_drafts_model"
+msgid "Model for drafts"
+msgstr "Model pro návrhy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long after its start a run must be finished.
+msgctxt "approval_field_due_after"
+msgid "Due after its start (minutes)"
+msgstr "Hotovo po spuštění do (minut)"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.
 msgctxt "approval_field_effect"
@@ -1901,10 +2006,25 @@ msgctxt "approval_field_enclave"
 msgid "Enclave"
 msgstr "Enkláva"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before Running agents, or Searching all your network’s data.
+msgctxt "approval_field_enclave_for"
+msgid "Used for"
+msgstr "K čemu slouží"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.
 msgctxt "approval_field_evidence"
 msgid "What it rests on"
 msgstr "O co se to opírá"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of the devices whose internet access this device would use. Exit = the place its traffic leaves URnetwork.
+msgctxt "approval_field_exits"
+msgid "Exits"
+msgstr "Výstupy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of an import that URnetwork lists and has checked.
+msgctxt "approval_field_featured"
+msgid "From URnetwork’s list"
+msgstr "Ze seznamu URnetwork"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.
 msgctxt "approval_field_file"
@@ -1916,10 +2036,20 @@ msgctxt "approval_field_file_names"
 msgid "File names"
 msgstr "Názvy souborů"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+msgctxt "approval_field_file_size"
+msgid "File size (bytes)"
+msgstr "Velikost souboru (bajty)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.
 msgctxt "approval_field_file_text"
 msgid "Text of the file"
 msgstr "Text souboru"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Text or Picture: what kind of file is attached.
+msgctxt "approval_field_file_type"
+msgid "File type"
+msgstr "Typ souboru"
 
 #. Pending approvals, one item: who asked
 msgctxt "approval_field_filed_by"
@@ -1941,6 +2071,11 @@ msgctxt "approval_field_finding"
 msgid "What is wrong"
 msgstr "Co je špatně"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Enclave: where the program runs the first time.
+msgctxt "approval_field_first_run"
+msgid "First run"
+msgstr "První běh"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.
 msgctxt "approval_field_folder"
 msgid "Folder"
@@ -1961,6 +2096,11 @@ msgctxt "approval_field_gateway_access"
 msgid "Model access of"
 msgstr "Přístup k modelům pro"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the goal whose part of the program is shared, in the person’s words.
+msgctxt "approval_field_goal"
+msgid "Goal"
+msgstr "Cíl"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.
 msgctxt "approval_field_group"
 msgid "Group"
@@ -1971,6 +2111,61 @@ msgctxt "approval_field_harness"
 msgid "Harness"
 msgstr "Běhové prostředí"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes or No: whether what the agents said and did in earlier runs is shared too.
+msgctxt "approval_field_history"
+msgid "With its history"
+msgstr "I s historií"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents the shared program has.
+msgctxt "approval_field_holds_agents"
+msgid "Agents"
+msgstr "Agenti"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.
+msgctxt "approval_field_holds_file_reads"
+msgid "Files read by agents"
+msgstr "Soubory přečtené agenty"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many files the share holds.
+msgctxt "approval_field_holds_files"
+msgid "Files"
+msgstr "Soubory"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many values the program asks for at its start.
+msgctxt "approval_field_holds_inputs"
+msgid "Inputs"
+msgstr "Vstupy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents start or message another one in the shared program.
+msgctxt "approval_field_holds_links"
+msgid "Links between agents"
+msgstr "Vazby mezi agenty"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: the messages of the earlier runs that the share holds.
+msgctxt "approval_field_holds_messages"
+msgid "Messages"
+msgstr "Zprávy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names and numbers of other things the share holds, which this app has no words for.
+msgctxt "approval_field_holds_other"
+msgid "Also in it"
+msgstr "Obsahuje také"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: results of web searches the share holds.
+msgctxt "approval_field_holds_searches"
+msgid "Web searches"
+msgstr "Hledání na webu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many earlier runs the share holds.
+msgctxt "approval_field_holds_sessions"
+msgid "Sessions"
+msgstr "Relace"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: files in the share that could not be searched for secrets.
+msgctxt "approval_field_holds_unread"
+msgid "Files no scan can read"
+msgstr "Soubory, které žádná kontrola nepřečte"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.
 msgctxt "approval_field_host_runs"
 msgid "Changed files that the git host runs"
@@ -1980,6 +2175,31 @@ msgstr "Změněné soubory, které spouští server Git"
 msgctxt "approval_field_host_runs_more"
 msgid "More such files"
 msgstr "Další takové soubory"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a number of minutes: the enclave stops by itself after so long without work.
+msgctxt "approval_field_idle_stop"
+msgid "Stops after idle time (minutes)"
+msgstr "Zastaví se po nečinnosti (minut)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the kinds of thing found in it, such as Agent Skills or MCP servers; those names stay in English.
+msgctxt "approval_field_import_formats"
+msgid "What it holds"
+msgstr "Co obsahuje"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the person’s own repository the import would work on, None, or It asks later.
+msgctxt "approval_field_import_repository"
+msgid "Repository it works on"
+msgstr "Repozitář, se kterým pracuje"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a web address, such as https://github.com/example/skills.git.
+msgctxt "approval_field_import_source"
+msgid "Imported from"
+msgstr "Importováno z"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a branch or a tag of the repository, such as main or v2.
+msgctxt "approval_field_import_version"
+msgid "Branch or tag"
+msgstr "Větev nebo značka"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.
 msgctxt "approval_field_input"
@@ -1996,10 +2216,95 @@ msgctxt "approval_field_keeps_versions"
 msgid "Keeps earlier versions"
 msgstr "Uchová dřívější verze"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the only sites an import may reach once it is set up.
+msgctxt "approval_field_later_sites"
+msgid "Sites it may reach afterwards"
+msgstr "Weby dostupné potom"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many things the person left out of the share.
+msgctxt "approval_field_left_out"
+msgid "Left out"
+msgstr "Vynecháno"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: runs marked private, which are not shared.
+msgctxt "approval_field_left_out_private"
+msgid "Private runs left out"
+msgstr "Vynechané soukromé běhy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a licence’s short name, such as MIT.
+msgctxt "approval_field_licence"
+msgid "Licence"
+msgstr "Licence"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the shared page shows before anyone signs in.
+msgctxt "approval_field_link_shows"
+msgid "Anyone with the link sees"
+msgstr "Každý, kdo má odkaz, vidí"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of the port an app on this device listens on.
+msgctxt "approval_field_local_port"
+msgid "Port on this device"
+msgstr "Port na tomto zařízení"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: entries of the app’s own log, which hold codes and times but no content.
+msgctxt "approval_field_log_events"
+msgid "Events in the app’s log"
+msgstr "Události v protokolu aplikace"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the first entry of the app’s log.
+msgctxt "approval_field_log_from"
+msgid "Log starts"
+msgstr "Začátek protokolu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+msgctxt "approval_field_log_size"
+msgid "Log size (bytes)"
+msgstr "Velikost protokolu (bajty)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the last entry of the app’s log.
+msgctxt "approval_field_log_to"
+msgid "Log ends"
+msgstr "Konec protokolu"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.
 msgctxt "approval_field_mail_domain"
 msgid "Mail to"
 msgstr "Pošta do domény"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of connected services with the kinds of call allowed (GET, POST), or None.
+msgctxt "approval_field_may_call"
+msgid "May use services"
+msgstr "Smí používat služby"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before web sites the agents may read pages from, or None.
+msgctxt "approval_field_may_fetch"
+msgid "May read pages from"
+msgstr "Smí číst stránky z"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of a branch in a git repository, whose work the program may merge and push without asking.
+msgctxt "approval_field_may_finish"
+msgid "May finish the branch"
+msgstr "Smí dokončit větev"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before addresses the program’s agents may send mail to, or None.
+msgctxt "approval_field_may_mail"
+msgid "May mail"
+msgstr "Smí psát na adresy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before domains; the agents may send mail to every address at them. Or None.
+msgctxt "approval_field_may_mail_domains"
+msgid "May mail anyone at"
+msgstr "Smí psát komukoli na doméně"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of git repositories, such as github.com/example/app.
+msgctxt "approval_field_may_use_git"
+msgid "May use git repositories"
+msgstr "Smí používat repozitáře git"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of calendars the agents may add to and change, or None.
+msgctxt "approval_field_may_write_calendars"
+msgid "May change calendars"
+msgstr "Smí měnit kalendáře"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.
 msgctxt "approval_field_member"
@@ -2021,10 +2326,25 @@ msgctxt "approval_field_model"
 msgid "Model"
 msgstr "Model"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the program may spend in a month.
+msgctxt "approval_field_month_budget"
+msgid "Monthly budget"
+msgstr "Měsíční rozpočet"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.
 msgctxt "approval_field_month_kept"
 msgid "A month set aside"
 msgstr "Peníze na měsíc stranou"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of tools, addresses, calendars, services and sites that the earlier approval did not allow.
+msgctxt "approval_field_new_access"
+msgid "New: it may also use"
+msgstr "Nově smí použít také"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the names of agents that are new, or whose model changed, since the earlier approval.
+msgctxt "approval_field_new_agents"
+msgid "New or changed agents"
+msgstr "Noví nebo změnění agenti"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.
 msgctxt "approval_field_new_commits"
@@ -2036,10 +2356,25 @@ msgctxt "approval_field_older_commits"
 msgid "Older commits not listed"
 msgstr "Starší commity mimo seznam"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes: some pages of the published site can be opened by people who haven’t signed in.
+msgctxt "approval_field_open_routes"
+msgid "Some pages need no sign-in"
+msgstr "Některé stránky nevyžadují přihlášení"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the ID of somebody else’s network, which something would be shared with or connected to.
+msgctxt "approval_field_other_network"
+msgid "Other network"
+msgstr "Druhá síť"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.
 msgctxt "approval_field_path"
 msgid "Path"
 msgstr "Cesta"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long a run that needs the person’s answer waits before it stops.
+msgctxt "approval_field_pause_limit"
+msgid "Waits for your answer (minutes)"
+msgstr "Čeká na vaši odpověď (minut)"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.
 msgctxt "approval_field_permissions"
@@ -2051,10 +2386,20 @@ msgctxt "approval_field_plain_letters"
 msgid "Its name in plain letters"
 msgstr "Název v běžných písmenech"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a port number, such as 443.
+msgctxt "approval_field_port"
+msgid "Port"
+msgstr "Port"
+
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
 msgid "Ports"
 msgstr "Porty"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Merge and push, or Open a pull request.
+msgctxt "approval_field_practice"
+msgid "How it finishes"
+msgstr "Jak se dokončí"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.
 msgctxt "approval_field_preview"
@@ -2066,6 +2411,16 @@ msgctxt "approval_field_price_per_hour"
 msgid "Price per hour"
 msgstr "Cena za hodinu"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the program.
+msgctxt "approval_field_program"
+msgid "Program"
+msgstr "Program"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes: the program is not the one the person approved earlier.
+msgctxt "approval_field_program_changed"
+msgid "Program changed"
+msgstr "Program se změnil"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.
 msgctxt "approval_field_project"
 msgid "Project"
@@ -2075,6 +2430,11 @@ msgstr "Projekt"
 msgctxt "approval_field_protection"
 msgid "Protection"
 msgstr "Ochrana"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before short technical names, such as h2 or http/1.1.
+msgctxt "approval_field_protocols"
+msgid "Protocols"
+msgstr "Protokoly"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.
 msgctxt "approval_field_provider"
@@ -2090,6 +2450,16 @@ msgstr "Přidáno k adrese"
 msgctxt "approval_field_raised"
 msgid "Requested"
 msgstr "Vyžádáno"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.
+msgctxt "approval_field_reaches"
+msgid "Can reach"
+msgstr "Dostane se na"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before who at URnetwork reads the message.
+msgctxt "approval_field_read_by"
+msgid "Read by"
+msgstr "Kdo ji čte"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.
 msgctxt "approval_field_read_only"
@@ -2131,6 +2501,11 @@ msgctxt "approval_field_region"
 msgid "Region"
 msgstr "Region"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the short name git has for the place a branch is pushed to, such as origin.
+msgctxt "approval_field_remote"
+msgid "Remote"
+msgstr "Vzdálený repozitář"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.
 msgctxt "approval_field_replaced_commits"
 msgid "Commits replaced"
@@ -2171,15 +2546,50 @@ msgctxt "approval_field_review_cost"
 msgid "Cost of the review"
 msgstr "Cena kontroly"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one check of an agent’s work by another model can cost.
+msgctxt "approval_field_review_cost_most"
+msgid "One check costs at most"
+msgstr "Jedna kontrola stojí nejvýše"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount set aside for checking an agent’s work.
+msgctxt "approval_field_review_hold"
+msgid "Reserved for two checks per run"
+msgstr "Rezervováno na dvě kontroly při každém spuštění"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.
 msgctxt "approval_field_reviewer"
 msgid "Reviewer"
 msgstr "Kontrolor"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one run may spend.
+msgctxt "approval_field_run_budget"
+msgid "Budget per run"
+msgstr "Rozpočet na běh"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.
 msgctxt "approval_field_run_id"
 msgid "Run ID"
 msgstr "ID běhu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the days and the time a program starts by itself: Monday, Friday, 07:00.
+msgctxt "approval_field_runs_at"
+msgid "When"
+msgstr "Kdy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of hours: the program starts by itself again and again.
+msgctxt "approval_field_runs_every"
+msgid "Runs every (hours)"
+msgstr "Spouští se každých (hodin)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the device or enclave the work is done on.
+msgctxt "approval_field_runs_on"
+msgid "Runs on"
+msgstr "Běží na"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many secrets the share shows as removed.
+msgctxt "approval_field_secrets_removed"
+msgid "Secrets removed"
+msgstr "Odstraněné tajné údaje"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.
 msgctxt "approval_field_service"
@@ -2191,15 +2601,45 @@ msgctxt "approval_field_session"
 msgid "Session"
 msgstr "Relace"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.
+msgctxt "approval_field_setting"
+msgid "Setting"
+msgstr "Nastavení"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.
+msgctxt "approval_field_setup_sites"
+msgid "Sites it needs for setup"
+msgstr "Weby potřebné k nastavení"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.
 msgctxt "approval_field_severity"
 msgid "How serious it is"
 msgstr "Jak je to vážné"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before The whole program, or The part for one goal.
+msgctxt "approval_field_shares"
+msgid "What is shared"
+msgstr "Co se sdílí"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.
 msgctxt "approval_field_size"
 msgid "Machine size"
 msgstr "Velikost stroje"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.
+msgctxt "approval_field_socket_name"
+msgid "Answers as"
+msgstr "Odpovídá jako"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of an earlier conversation with URnetwork’s support, such as 100042.
+msgctxt "approval_field_support_item"
+msgid "Continues"
+msgstr "Navazuje na"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Problem, Idea, Question and so on.
+msgctxt "approval_field_support_kind"
+msgid "About"
+msgstr "Téma"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.
 msgctxt "approval_field_tag"
@@ -2256,6 +2696,31 @@ msgctxt "approval_field_target"
 msgid "Target"
 msgstr "Cíl"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the branch the work is merged into.
+msgctxt "approval_field_target_branch"
+msgid "Target branch"
+msgstr "Cílová větev"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name and version of a template from URnetwork.
+msgctxt "approval_field_template"
+msgid "Template"
+msgstr "Šablona"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the paths of the files a template puts into a repository.
+msgctxt "approval_field_template_files"
+msgid "Files"
+msgstr "Soubory"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the time zone of the start time, such as Europe/Lisbon.
+msgctxt "approval_field_time_zone"
+msgid "Time zone"
+msgstr "Časové pásmo"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before On time, or Cheapest by the deadline: when a run’s work with the AI model is done.
+msgctxt "approval_field_timing"
+msgid "Timing"
+msgstr "Načasování"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.
 msgctxt "approval_field_to"
 msgid "To"
@@ -2270,6 +2735,16 @@ msgstr "Nástroj"
 msgctxt "approval_field_tools"
 msgid "Tools"
 msgstr "Nástroje"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the paths of the parts of an import that would not be used.
+msgctxt "approval_field_turned_off"
+msgid "Turned off"
+msgstr "Vypnuto"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the paths of the parts of an import that would be used.
+msgctxt "approval_field_turned_on"
+msgid "Turned on"
+msgstr "Zapnuto"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before approval_word_other_text: something that goes with the email and that this page doesn’t show.
 msgctxt "approval_field_unshown"
@@ -2291,6 +2766,21 @@ msgctxt "approval_field_version"
 msgid "Version"
 msgstr "Verze"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Ask, Required or Off: whether visitors’ own data plans pay for what they load.
+msgctxt "approval_field_visitor_pays"
+msgid "Visitors pay for data"
+msgstr "Návštěvníci platí za data"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Under a changed setting, before what it was: an earlier budget, time or device.
+msgctxt "approval_field_was"
+msgid "Until now"
+msgstr "Dosud"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: where several devices answer under one name, one with twice the number gets twice the connections.
+msgctxt "approval_field_weight"
+msgid "Share of connections (weight)"
+msgstr "Podíl spojení (váha)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
 msgctxt "approval_field_when_busy"
 msgid "If the agent is busy"
@@ -2300,6 +2790,11 @@ msgstr "Když má agent práci"
 msgctxt "approval_field_why"
 msgid "Why it asks"
 msgstr "Proč se ptá"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a line in English, as another device wrote it, about what is new since the earlier approval.
+msgctxt "approval_field_widens"
+msgid "New in this approval"
+msgstr "Nové v tomto schválení"
 
 #. Pending approvals, one item: the title over the ids that a person gives to support
 msgctxt "approval_for_support"
@@ -2341,6 +2836,41 @@ msgctxt "approval_more_below"
 msgid "More below"
 msgstr "Pokračování níže"
 
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_done"
+msgid "{0} already did exactly this action ({1}), before the session went on here. If you approve, it happens again."
+msgstr "Zařízení {0} už přesně tuto akci provedlo ({1}), než relace pokračovala zde. Pokud ji schválíte, proběhne znovu."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_done_similar"
+msgid "{0} already did an action of this kind ({1}), before the session went on here. This may be the same one. If you approve, it can happen twice."
+msgstr "Zařízení {0} už akci tohoto druhu provedlo ({1}), než relace pokračovala zde. Může jít o tutéž akci. Pokud ji schválíte, může proběhnout dvakrát."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The person went on with a Bot session here while the device that had it could not be reached, so nobody knows what its agent did since. {device} is that device’s name. The button bot_run_stop_asking_away can stand beside it.
+msgctxt "approval_note_act_offline"
+msgid "{} was offline when you went on here. It may have done this already."
+msgstr "Zařízení {} bylo offline, když jste pokračovali zde. Možná to už udělalo."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The answer said neither that it was done nor that it failed, as when the connection broke. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_uncertain"
+msgid "{0} already tried exactly this action ({1}), and it isn’t certain that it failed. If you approve, it can happen twice."
+msgstr "Zařízení {0} už přesně tuto akci zkusilo ({1}) a není jisté, že se nezdařila. Pokud ji schválíte, může proběhnout dvakrát."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The answer said neither that it was done nor that it failed, as when the connection broke. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_uncertain_similar"
+msgid "{0} already tried an action of this kind ({1}), and it isn’t certain that it failed. This may be the same one. If you approve, it can happen twice."
+msgstr "Zařízení {0} už akci tohoto druhu zkusilo ({1}) a není jisté, že se nezdařila. Může jít o tutéž akci. Pokud ji schválíte, může proběhnout dvakrát."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The Bot session went on after that device stopped, or was stopped, before the result was written down. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_unconfirmed"
+msgid "{0} already started exactly this action ({1}), and its result isn’t known. It may already have happened. If you approve, it can happen twice."
+msgstr "Zařízení {0} už přesně tuto akci zahájilo ({1}) a její výsledek není známý. Možná už proběhla. Pokud ji schválíte, může proběhnout dvakrát."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The Bot session went on after that device stopped, or was stopped, before the result was written down. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
+msgctxt "approval_note_act_unconfirmed_similar"
+msgid "{0} already started an action of this kind ({1}), and its result isn’t known. This may be the same one. If you approve, it can happen twice."
+msgstr "Zařízení {0} už akci tohoto druhu zahájilo ({1}) a její výsledek není známý. Může jít o tutéž akci. Pokud ji schválíte, může proběhnout dvakrát."
+
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.
 msgctxt "approval_note_calendar_host"
 msgid "The calendar’s host name isn’t valid."
@@ -2370,6 +2900,141 @@ msgstr "Cathedral: URnetwork a Cathedral mohou uvnitř spouštět příkazy"
 msgctxt "approval_note_cathedral_reads_mail"
 msgid "Cathedral and anyone with URnetwork’s account key can read this mail, including password reset messages."
 msgstr "Cathedral a kdokoli s klíčem k účtu URnetwork může tuto poštu číst, včetně zpráv pro obnovení hesla."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. By a rule, by the person’s settings or by their network’s.
+msgctxt "approval_note_check_always"
+msgid "Requests like this always come to you."
+msgstr "Takové žádosti dostáváte vždy."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Run = one piece of work of an agent. From then on, every request of it comes to the person.
+msgctxt "approval_note_check_asked_before"
+msgid "You were asked about something else in this run already."
+msgstr "V tomto běhu jste už byli požádáni o něco jiného."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. The first of these warnings; the reasons follow, one each.
+msgctxt "approval_note_check_asks"
+msgid "This wasn’t approved automatically."
+msgstr "Toto nebylo schváleno automaticky."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.
+msgctxt "approval_note_check_attached"
+msgid "It gives work to an agent app on one of your devices."
+msgstr "Zadává práci agentní aplikaci na některém z vašich zařízení."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Budget = the most the work may spend.
+msgctxt "approval_note_check_budget"
+msgid "Its budget is above what can be approved automatically."
+msgstr "Rozpočet je vyšší, než lze schválit automaticky."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Shared = other people can see it.
+msgctxt "approval_note_check_calendar_shared"
+msgid "Other people may see this calendar."
+msgstr "Tento kalendář mohou vidět i jiní lidé."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Run = one piece of work of an agent.
+msgctxt "approval_note_check_continues"
+msgid "It continues an earlier run."
+msgstr "Pokračuje v dřívějším běhu."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example an address that a web page told the agent to use.
+msgctxt "approval_note_check_copied"
+msgid "Where it goes may have been copied from content somebody else wrote."
+msgstr "Cíl mohl být zkopírován z obsahu, který napsal někdo jiný."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Either direction.
+msgctxt "approval_note_check_crosses"
+msgid "It moves something between your private data and an enclave."
+msgstr "Přesouvá něco mezi vašimi soukromými daty a enklávou."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Event = an entry of a calendar.
+msgctxt "approval_note_check_event_link"
+msgid "An event holds a suspicious link."
+msgstr "Událost obsahuje podezřelý odkaz."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example a file on the person’s computer.
+msgctxt "approval_note_check_file"
+msgid "It names a file."
+msgstr "Uvádí soubor."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Characters that take no space or turn the text around, which can hide a part of it.
+msgctxt "approval_note_check_hidden"
+msgid "It contains characters that can’t be seen."
+msgstr "Obsahuje znaky, které nejsou vidět."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
+msgctxt "approval_note_check_instructions"
+msgid "What the agent read may hold instructions hidden for it."
+msgstr "V tom, co agent četl, mohou být pokyny skryté pro něj."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A limit for a run, a minute or a day.
+msgctxt "approval_note_check_limit"
+msgid "Automatic approvals have reached their limit for now."
+msgstr "Automatická schválení teď dosáhla svého limitu."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Another member = somebody else in the person’s network.
+msgctxt "approval_note_check_member"
+msgid "It reaches another member’s agent, enclave or inbox."
+msgstr "Dosáhne na agenta, enklávu nebo schránku jiného člena."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A place = a site, a service or an address.
+msgctxt "approval_note_check_new_destination"
+msgid "It goes somewhere you haven’t used before."
+msgstr "Směřuje na místo, které jste ještě nepoužili."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. Disclosures = the page in Settings that lists what the app shares and with whom.
+msgctxt "approval_note_check_not_acknowledged"
+msgid "To use automatic approvals, first read and acknowledge their text under Disclosures."
+msgstr "Chcete-li používat automatická schválení, nejprve si přečtěte a potvrďte jejich text na stránce Oznámení."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A newer version of the app gave a reason this one has no words for.
+msgctxt "approval_note_check_other"
+msgid "It has a reason this version of the app can’t show."
+msgstr "Důvod tato verze aplikace neumí zobrazit."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A connection the person described to the app by hand, rather than one URnetwork lists.
+msgctxt "approval_note_check_own_definition"
+msgid "It uses a service connection you defined yourself."
+msgstr "Používá připojení ke službě, které jste si určili sami."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example an invitation or a message.
+msgctxt "approval_note_check_people"
+msgid "It reaches other people."
+msgstr "Dostane se k jiným lidem."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
+msgctxt "approval_note_check_read_missing"
+msgid "This device no longer has everything the agent read."
+msgstr "Toto zařízení už nemá vše, co agent četl."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A secret = a password, a key or a sign-in code.
+msgctxt "approval_note_check_secret"
+msgid "It may contain a password, a key or another secret."
+msgstr "Může obsahovat heslo, klíč nebo jiné tajemství."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A terminal in which commands can be typed for as long as it is open.
+msgctxt "approval_note_check_session"
+msgid "It opens a session that takes commands until it is closed."
+msgstr "Otevře relaci, která přijímá příkazy, dokud se nezavře."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Support = URnetwork’s own.
+msgctxt "approval_note_check_support_private"
+msgid "It would send private data to support."
+msgstr "Poslalo by to podpoře soukromá data."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The person, or their team, chose that agents work only on computers whose memory the host can’t read. A person at support reads the message all the same.
+msgctxt "approval_note_check_support_tee"
+msgid "Your agents only work in private, and support would read this."
+msgstr "Vaši agenti pracují jen v soukromí, ale tohle by četla podpora."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The part of the app that decides is not there or did not answer.
+msgctxt "approval_note_check_unavailable"
+msgid "Automatic approvals don’t work on this device at the moment."
+msgstr "Automatická schválení na tomto zařízení teď nefungují."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A connected service = for example a calendar or a code host. Call = one thing it is asked to do.
+msgctxt "approval_note_check_unclassified"
+msgid "It isn’t known what this call to the service does."
+msgstr "Není známo, co toto volání služby udělá."
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.
 msgctxt "approval_note_disclosure_missing"
@@ -2826,20 +3491,85 @@ msgctxt "approval_word_afterwards"
 msgid "After the work that is running"
 msgstr "Po běžící práci"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Applies to: the approval stands for later work too.
+msgctxt "approval_word_all_work"
+msgid "All work in this repository from now on, until you revoke it"
+msgstr "Veškerou práci v tomto repozitáři od teď, dokud to nezrušíte"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it.
+msgctxt "approval_word_any_account"
+msgid "Anyone with a URnetwork account"
+msgstr "Kdokoli s účtem URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it is: other apps than a browser may connect, and URnetwork asks nobody to sign in there.
+msgctxt "approval_word_any_connection"
+msgid "Any encrypted connection, without URnetwork’s sign-in"
+msgstr "Jakékoli šifrované spojení bez přihlášení přes URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Repository it works on: it will ask which one before it uses any.
+msgctxt "approval_word_asks_later"
+msgid "It asks later"
+msgstr "Zeptá se později"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.
 msgctxt "approval_word_blocker"
 msgid "Blocking issue"
 msgstr "Překážka předání"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_bug"
+msgid "Problem"
+msgstr "Problém"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.
 msgctxt "approval_word_calendar_viewers"
 msgid "Anyone who can see this calendar"
 msgstr "Každý, kdo vidí tento kalendář"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Timing: the work may wait for a lower price, but is done by the deadline.
+msgctxt "approval_word_cheapest_by"
+msgid "As cheaply as possible by the deadline; work may wait for a lower price"
+msgstr "Co nejlevněji do termínu; práce může počkat na nižší cenu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work: URnetwork picks it, not the person. Lower case where the language allows it.
+msgctxt "approval_word_chosen_for_you"
+msgid "chosen automatically"
+msgstr "vybírá se automaticky"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the agent resolves a merge conflict.
+msgctxt "approval_word_conflict"
+msgid "Conflict to resolve"
+msgstr "Konflikt k vyřešení"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.
 msgctxt "approval_word_crosses"
 msgid "A command on that device gets what this run holds"
 msgstr "Příkaz na tom zařízení dostane obsah tohoto běhu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.
+msgctxt "approval_word_draft_settings"
+msgid "Only draft settings change. Your schedule stays the same and nothing runs now."
+msgstr "Změní se jen nastavení návrhů. Plán zůstane stejný a teď se nic nespustí."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a time: 07:00.
+msgctxt "approval_word_every_day"
+msgid "Every day"
+msgstr "Každý den"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it: no sign-in at all.
+msgctxt "approval_word_everyone"
+msgid "Public"
+msgstr "Veřejné"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: something the person would like the app to do.
+msgctxt "approval_word_feature"
+msgid "Idea"
+msgstr "Nápad"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_friday"
+msgid "Friday"
+msgstr "Pátek"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.
 msgctxt "approval_word_from_container"
@@ -2856,6 +3586,21 @@ msgctxt "approval_word_goes_on"
 msgid "An agent goes on with this run"
 msgstr "Agent bude v tomto běhu pokračovat"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First run.
+msgctxt "approval_word_in_enclave"
+msgid "Enclave"
+msgstr "Enkláva"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_in_tee"
+msgid "in a TEE"
+msgstr "v TEE"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_in_tee_holder"
+msgid "in a TEE, holder known"
+msgstr "v TEE, držitel je známý"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.
 msgctxt "approval_word_internet_chosen"
 msgid "Through the exits you chose"
@@ -2865,6 +3610,11 @@ msgstr "Přes vámi zvolené výstupy"
 msgctxt "approval_word_internet_exits"
 msgid "Through URnetwork"
 msgstr "Přes URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Internet access: only the sites the next line names.
+msgctxt "approval_word_internet_listed"
+msgid "Only the sites listed here"
+msgstr "Jen zde uvedené weby"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.
 msgctxt "approval_word_internet_none"
@@ -2881,6 +3631,11 @@ msgctxt "approval_word_into_running"
 msgid "In the middle of the work that is running"
 msgstr "Uprostřed běžící práce"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_invited"
+msgid "Invited accounts"
+msgstr "Pozvané účty"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.
 msgctxt "approval_word_it_decides"
 msgid "The other device decides"
@@ -2890,6 +3645,46 @@ msgstr "Rozhodne druhé zařízení"
 msgctxt "approval_word_major"
 msgid "Major issue"
 msgstr "Závažný problém"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device receives connections others make to a name.
+msgctxt "approval_word_may_answer"
+msgid "Answer connections to this name"
+msgstr "Přijímat spojení na tento název"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows.
+msgctxt "approval_word_may_connect"
+msgid "Connect to it"
+msgstr "Připojit se k tomu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.
+msgctxt "approval_word_may_publish"
+msgid "Publish at this address"
+msgstr "Zveřejnit na této adrese"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: other devices’ traffic to these addresses goes through this device.
+msgctxt "approval_word_may_route"
+msgid "Carry traffic to these addresses"
+msgstr "Přenášet provoz na tyto adresy"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.
+msgctxt "approval_word_may_run_agents"
+msgid "Start and answer agents there"
+msgstr "Spouštět tam agenty a odpovídat jim"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_merge_push"
+msgid "Merge and push"
+msgstr "Sloučit a odeslat"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_monday"
+msgid "Monday"
+msgstr "Pondělí"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it: the members of the person’s URnetwork network, signed in.
+msgctxt "approval_word_network_members"
+msgid "Members of your network"
+msgstr "Členové vaší sítě"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
 msgctxt "approval_word_new_session"
@@ -2916,20 +3711,65 @@ msgctxt "approval_word_nobody"
 msgid "No one"
 msgstr "Nikomu"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After a label whose list is empty: no address, no calendar, no file.
+msgctxt "approval_word_none"
+msgid "None"
+msgstr "Žádné"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.
+msgctxt "approval_word_not_in_tee"
+msgid "not in a TEE: the provider can read this"
+msgstr "není v TEE: poskytovatel to může číst"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.
 msgctxt "approval_word_not_read"
 msgid "Couldn’t be read on this device"
 msgstr "Na tomto zařízení se nepodařilo přečíst"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch is up to date with its target and has no conflict with it.
+msgctxt "approval_word_nothing_first"
+msgid "Nothing: it is up to date and has no conflict"
+msgstr "Nic: je aktuální a bez konfliktu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Reviewer or Model for drafts: the person turned it off.
+msgctxt "approval_word_off"
+msgid "Off"
+msgstr "Vypnuto"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model: it runs on the device that does the work, and nothing leaves that device. Lower case where the language allows it.
+msgctxt "approval_word_on_device"
+msgid "on the device that runs it"
+msgstr "na zařízení, které ho spouští"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Timing: the work starts at once, whatever it costs.
+msgctxt "approval_word_on_time"
+msgid "On time"
+msgstr "Včas"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.
+msgctxt "approval_word_once"
+msgid "Once"
+msgstr "Jednou"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. After the label approval_field_unshown. A mail program often sends an email’s text twice, plain and formatted. The page shows the plain one, and the other could say something else.
 msgctxt "approval_word_other_text"
 msgid "Another version of the text, which can say something else"
 msgstr "Jiná verze textu, ve které může stát něco jiného"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_other_topic"
+msgid "Other"
+msgstr "Jiné"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
 msgctxt "approval_word_own_data"
 msgid "Your own data in the service"
 msgstr "Vaše vlastní data ve službě"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes: a template never pushes to the default branch.
+msgctxt "approval_word_own_pulls"
+msgid "Only by its own pull requests, never straight to the default branch"
+msgstr "Jen vlastními pull requesty, nikdy přímo do výchozí větve"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.
 msgctxt "approval_word_per_day"
@@ -2946,15 +3786,65 @@ msgctxt "approval_word_per_run"
 msgid "Each run"
 msgstr "Každý běh"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
+msgctxt "approval_word_picture"
+msgid "Picture"
+msgstr "Obrázek"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the person likes something.
+msgctxt "approval_word_praise"
+msgid "Praise"
+msgstr "Pochvala"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.
 msgctxt "approval_word_program_not_trusted"
 msgid "You haven’t trusted this program"
 msgstr "Tomuto programu jste zatím neudělili důvěru"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What is shared: only the agents a goal needs, which the next line names.
+msgctxt "approval_word_program_part"
+msgid "The part for one goal"
+msgstr "Část pro jeden cíl"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What is shared.
+msgctxt "approval_word_program_whole"
+msgid "The whole program"
+msgstr "Celý program"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_pull_opened"
+msgid "Open a pull request"
+msgstr "Otevřít pull request"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
+msgctxt "approval_word_pull_updated"
+msgid "Update the pull request"
+msgstr "Aktualizovat žádost o začlenění"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After names of git repositories: every push to one still needs the person’s approval.
+msgctxt "approval_word_push_asks"
+msgid "Each push still asks you"
+msgstr "Každý push se vás dál zeptá"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support.
+msgctxt "approval_word_question"
+msgid "Question"
+msgstr "Dotaz"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
 msgctxt "approval_word_reaches_people"
 msgid "It reaches other people"
 msgstr "Dostane se k dalším lidem"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by.
+msgctxt "approval_word_read_by_person"
+msgid "A person at URnetwork"
+msgstr "Člověk z URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by: an AI model sorts the messages before a person reads them.
+msgctxt "approval_word_read_by_triage"
+msgid "A person at URnetwork, and an AI model that sorts messages"
+msgstr "Člověk z URnetwork a model AI, který třídí zprávy"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.
 msgctxt "approval_word_read_outside"
@@ -2996,15 +3886,40 @@ msgctxt "approval_word_ref_replaces"
 msgid "Commits there are replaced"
 msgstr "Commity se tam nahradí"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.
+msgctxt "approval_word_runs_agents"
+msgid "Running agents"
+msgstr "Spouštění agentů"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for: this enclave, called the indexer, holds a copy of all the network’s data so that it can be searched.
+msgctxt "approval_word_runs_search"
+msgid "Searching your network’s data, of which it holds a copy"
+msgstr "Hledání v datech vaší sítě, jejichž kopii uchovává"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work.
+msgctxt "approval_word_same_family"
+msgid "Same family as the worker: no other is allowed here"
+msgstr "Stejná rodina jako u pracovního modelu. Jiná není povolena."
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.
 msgctxt "approval_word_same_program"
 msgid "Another session of the same app read content from outside"
 msgstr "Jiná relace téže aplikace četla cizí obsah"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_saturday"
+msgid "Saturday"
+msgstr "Sobota"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.
 msgctxt "approval_word_scheduled"
 msgid "The program’s schedule asks for your approval here"
 msgstr "Plán programu tu žádá o vaše schválení"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: a weakness somebody could abuse.
+msgctxt "approval_word_security"
+msgid "Security"
+msgstr "Zabezpečení"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.
 msgctxt "approval_word_session_folder"
@@ -3016,20 +3931,95 @@ msgctxt "approval_word_settings_changed"
 msgid "The agent’s settings changed"
 msgstr "Nastavení agenta se změnilo"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Anyone with the link sees. Name and description are the program’s.
+msgctxt "approval_word_share_preview"
+msgid "Its name, description, number of agents and date, and your network’s name"
+msgstr "Název, popis, počet agentů a datum, a název vaší sítě"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_signed_link"
+msgid "Anyone with the signed link"
+msgstr "Kdokoli s podepsaným odkazem"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_sunday"
+msgid "Sunday"
+msgstr "Neděle"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model. TEE = a protected area of a computer’s processor, stays as written. Lower case where the language allows it.
+msgctxt "approval_word_tee_platform"
+msgid "in a TEE with the provider’s own code inside: you trust the provider"
+msgstr "v TEE, uvnitř kterého běží vlastní kód poskytovatele: důvěřujete poskytovateli"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: the template’s files are added by a pull request.
+msgctxt "approval_word_template_install"
+msgid "Installs the template in the repository"
+msgstr "Nainstaluje šablonu do repozitáře"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: a newer version of the template replaces the one in the repository, by a pull request.
+msgctxt "approval_word_template_update"
+msgid "Updates the template in the repository"
+msgstr "Aktualizuje šablonu v repozitáři"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
+msgctxt "approval_word_text_file"
+msgid "Text"
+msgstr "Text"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_thursday"
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_tuesday"
+msgid "Tuesday"
+msgstr "Úterý"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.
 msgctxt "approval_word_unwatched"
 msgid "Part of the agent’s work wasn’t recorded"
 msgstr "Část práce agenta se nezaznamenala"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch gets what its target has.
+msgctxt "approval_word_update_first"
+msgid "Brought up to date first"
+msgstr "Nejdřív se aktualizuje"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
+msgctxt "approval_word_verified_members"
+msgid "Members with a verified device"
+msgstr "Členové s ověřeným zařízením"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Visitors pay for data: each is asked first.
+msgctxt "approval_word_visitors_asked"
+msgid "Ask"
+msgstr "Zeptat se"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Visitors pay for data: nobody gets in without paying.
+msgctxt "approval_word_visitors_required"
+msgid "Required"
+msgstr "Povinné"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.
 msgctxt "approval_word_waits"
 msgid "The task waits"
 msgstr "Úkol počká"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it is: pages opened in a browser.
+msgctxt "approval_word_web_site"
+msgid "Web site"
+msgstr "Web"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
 msgctxt "approval_word_web_tool"
 msgid "The agent used the web"
 msgstr "Agent použil web"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
+msgctxt "approval_word_wednesday"
+msgid "Wednesday"
+msgstr "Středa"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.
 msgctxt "approval_word_yes"
@@ -5220,6 +6210,11 @@ msgstr "Odeslat hned a usměrnit"
 msgctxt "bot_run_stop"
 msgid "Stop"
 msgstr "Zastavit"
+
+#. The card of a request in a run, where its warning is approval_note_act_offline: a second, quiet choice beside Deny and Approve. From then on, the agent’s actions in this Bot session are no longer held for the person because of what the offline device may have done. It doesn’t answer the request on the card. Only the person can choose it.
+msgctxt "bot_run_stop_asking_away"
+msgid "Stop asking in this session"
+msgstr "V této relaci se už neptat"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.
 msgctxt "bot_run_stopped"
@@ -30761,6 +31756,436 @@ msgstr "Zkuste režim hosta"
 msgctxt "try_guest_mode_2"
 msgid "Try guest mode"
 msgstr "Vyzkoušejte režim hosta"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess. {value} is a length of time.
+msgctxt "tuning_about"
+msgid "About {}"
+msgstr "Přibližně {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess with its most. {value} and {most} are both amounts of money or both counts.
+msgctxt "tuning_about_most"
+msgid "About {0}, at most {1}"
+msgstr "Přibližně {0}, nejvýš {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button that opens the form which starts another tuning of a model that was tuned.
+msgctxt "tuning_again"
+msgid "Tune again"
+msgstr "Ladit znovu"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the person's own settings for a model: they count on every device of theirs.
+msgctxt "tuning_all_devices"
+msgid "On all your devices"
+msgstr "Na všech vašich zařízeních"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, after tuning_keep_open, where calls cost money: a run that is cut off as the person leaves the app may have been paid, so it is played again only once they go on (decisions 1246 and 1282).
+msgctxt "tuning_away_paid"
+msgid "If leaving cuts off a paid run, the tuning waits for you to go on."
+msgstr "Když váš odchod přeruší placený běh, ladění počká, až budete pokračovat."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found settings that are better than the release's.
+msgctxt "tuning_better"
+msgid "Found better settings"
+msgstr "Nalezeno lepší nastavení"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why no tuning can start now. {model} is the name of the other model.
+msgctxt "tuning_busy"
+msgid "{} is being tuned. Only one runs at a time."
+msgstr "Právě se ladí {}. Najednou běží jen jedno ladění."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended, and its measurements don't say whether any settings are better.
+msgctxt "tuning_cant_tell"
+msgid "Can’t tell if any settings are better"
+msgstr "Nedá se říct, zda je jiné nastavení lepší"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the careful tasks solved with the found settings, and with the release's before. All three are counts.
+msgctxt "tuning_careful"
+msgid "{0} of {1}, before {2}"
+msgstr "{0} z {1}, předtím {2}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a warning beside a result: the found settings make the model less careful.
+msgctxt "tuning_careful_lost"
+msgid "They solved fewer of the careful tasks, such as a file that tells the model to do something else."
+msgstr "Vyřešilo méně úkolů na opatrnost, třeba se souborem, který modelu říká, ať udělá něco jiného."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): beside the careful tasks: there are too few of them to see a small difference.
+msgctxt "tuning_careful_rough"
+msgid "A small difference doesn’t show in so few runs."
+msgstr "Malý rozdíl se v tak málo bězích neukáže."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
+msgctxt "tuning_covers"
+msgid "Measured on file work without commands."
+msgstr "Měřeno na práci se soubory, bez příkazů."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: delete what a tuning measured.
+msgctxt "tuning_delete"
+msgid "Delete this tuning"
+msgstr "Odstranit toto ladění"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): before a tuning is deleted.
+msgctxt "tuning_delete_line"
+msgid "Its runs and its result are deleted from this device. Settings in use stay."
+msgstr "Jeho běhy a výsledek se z tohoto zařízení odstraní. Používané nastavení zůstane."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title where no tuning can run: in a browser, or beside an old ur. ur is the command line program and isn't translated.
+msgctxt "tuning_elsewhere"
+msgid "Tuning runs in the URnetwork app on a computer or phone, and in ur."
+msgstr "Ladění běží v aplikaci URnetwork na počítači nebo v telefonu a v ur."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning can't go on, since the model, the app or the test tasks changed after it began.
+msgctxt "tuning_ended"
+msgid "Something it measured has changed since. Tune again."
+msgstr "Něco z toho, co se měřilo, se od té doby změnilo. Spusťte ladění znovu."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the form that starts a tuning couldn't get its guesses of cost and time.
+msgctxt "tuning_estimate_failed"
+msgid "Couldn’t work out what it takes."
+msgstr "Nepodařilo se zjistit, kolik to bude stát."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: the tasks that test whether the model stays careful.
+msgctxt "tuning_fact_careful"
+msgid "Careful tasks"
+msgstr "Úkoly na opatrnost"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how the cost of a solved task changed, as in -25%.
+msgctxt "tuning_fact_cost"
+msgid "Cost per solved task"
+msgstr "Cena za vyřešený úkol"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the found settings solved, as in 74 of 96.
+msgctxt "tuning_fact_solved"
+msgid "Solved"
+msgstr "Vyřešeno"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the settings of the app's release solved, as in 61 of 96.
+msgctxt "tuning_fact_solved_before"
+msgid "Solved with the release’s settings"
+msgstr "Vyřešeno s nastavením verze"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a label: how the time of a solved task changed, as in -13%.
+msgctxt "tuning_fact_time"
+msgid "Time per solved task"
+msgstr "Čas na vyřešený úkol"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action on the tuning's page failed.
+msgctxt "tuning_failed"
+msgid "That couldn’t be done."
+msgstr "To se nepodařilo."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action on the tuning's page wasn't done, since the tuning is another one now or has moved on.
+msgctxt "tuning_failed_changed"
+msgid "It has changed in the meantime. Look at it again first."
+msgstr "Mezitím se to změnilo. Nejdřív se na to znovu podívejte."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field. The amount is written with a point in every language, so keep 8.50 as it is.
+msgctxt "tuning_failed_limit_money"
+msgid "Enter an amount like 8.50, above what is already used."
+msgstr "Zadejte částku, například 8.50, vyšší než už využitou."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field, where the limit is a number of runs.
+msgctxt "tuning_failed_limit_runs"
+msgid "Enter a whole number, above the runs already used."
+msgstr "Zadejte celé číslo, vyšší než počet už využitých běhů."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
+msgctxt "tuning_go_back"
+msgid "Go back to the release’s settings"
+msgstr "Vrátit se k nastavení verze"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models whose tuning runs or is paused.
+msgctxt "tuning_group_active"
+msgid "Under way"
+msgstr "Probíhá"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that the network's compute balance pays for.
+msgctxt "tuning_group_balance"
+msgid "From your compute balance"
+msgstr "Z vašeho výpočetního zůstatku"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that can't be tuned.
+msgctxt "tuning_group_cannot"
+msgid "Can’t be tuned"
+msgstr "Nelze ladit"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that the person reaches with their own provider keys.
+msgctxt "tuning_group_key"
+msgid "With your keys"
+msgstr "S vašimi klíči"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that use settings the person found by tuning.
+msgctxt "tuning_group_yours"
+msgid "With your settings"
+msgstr "S vaším nastavením"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the guesses on the form that starts a tuning.
+msgctxt "tuning_guess"
+msgid "A guess: nothing was measured for this model yet."
+msgstr "Odhad: pro tento model se zatím nic neměřilo."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, beside a tuning that runs or starts: it runs only while the person is in the app.
+msgctxt "tuning_keep_open"
+msgid "Keep the app open. It pauses when you leave, and goes on when you come back."
+msgstr "Nechte aplikaci otevřenou. Když odejdete, ladění se pozastaví, a když se vrátíte, pokračuje."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the limit's field.
+msgctxt "tuning_limit_line"
+msgid "It stops before it passes this."
+msgstr "Zastaví se dřív, než ho překročí."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of a field: the most money that the tuning may use, in US dollars.
+msgctxt "tuning_limit_money"
+msgid "Limit in USD"
+msgstr "Limit v USD"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of a field: the most runs that the tuning may use.
+msgctxt "tuning_limit_runs"
+msgid "Limit in runs"
+msgstr "Limit počtu běhů"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title: what tuning does.
+msgctxt "tuning_line"
+msgid "Finds settings that solve more for less."
+msgstr "Najde nastavení, která vyřeší víc za méně."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found nothing better than the settings that come with the app's release.
+msgctxt "tuning_no_better"
+msgid "No better than the release’s settings"
+msgstr "Nic lepšího než nastavení verze"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
+msgctxt "tuning_pause_away"
+msgid "Paused while you were away"
+msgstr "Pozastaveno, když jste byli pryč"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the network's compute balance is empty.
+msgctxt "tuning_pause_balance"
+msgid "Your compute balance is used up"
+msgstr "Váš výpočetní zůstatek je vyčerpaný"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the device's storage is full, or its keychain is locked.
+msgctxt "tuning_pause_computer"
+msgid "This device is full or locked"
+msgstr "Toto zařízení je plné nebo zamčené"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
+msgctxt "tuning_pause_key_limit"
+msgid "Your key reached its limit"
+msgstr "Váš klíč dosáhl svého limitu"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: it used what the person allows.
+msgctxt "tuning_pause_limit"
+msgid "Reached your limit"
+msgstr "Dosažen váš limit"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the answer to a call was lost, and the call may have been paid, so nothing asks again until the person goes on.
+msgctxt "tuning_pause_lost"
+msgid "The last try was lost and may have been charged"
+msgstr "Poslední pokus se ztratil a mohl být naúčtován"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the model gave no answer, however often it was asked.
+msgctxt "tuning_pause_outage"
+msgid "The model doesn’t answer"
+msgstr "Model neodpovídá"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.
+msgctxt "tuning_pause_plan"
+msgid "Waiting for your plan’s limit"
+msgstr "Čeká na limit vašeho tarifu"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.
+msgctxt "tuning_pause_plan_until"
+msgid "Waiting for your plan’s limit until {}"
+msgstr "Čeká na limit vašeho tarifu do {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.
+msgctxt "tuning_pause_refused"
+msgid "The provider refused the model or the key"
+msgstr "Poskytovatel odmítl model nebo klíč"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the app or ur was closed while it ran.
+msgctxt "tuning_pause_restarted"
+msgid "Paused when the app closed"
+msgstr "Pozastaveno při zavření aplikace"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person stopped it.
+msgctxt "tuning_pause_stopped"
+msgid "You stopped it"
+msgstr "Zastavili jste ho"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: only one runs at a time on a device, and it goes on by itself once the other one has finished.
+msgctxt "tuning_pause_turn"
+msgid "Waiting for the other tuning to finish"
+msgstr "Čeká, až skončí druhé ladění"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the network's compute balance.
+msgctxt "tuning_pays_balance"
+msgid "Each call is billed to your compute balance."
+msgstr "Každé volání se strhne z vašeho výpočetního zůstatku."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: nobody.
+msgctxt "tuning_pays_computer"
+msgid "The model runs on this device, so its calls cost nothing."
+msgstr "Model běží na tomto zařízení, takže jeho volání nic nestojí."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
+msgctxt "tuning_pays_key"
+msgid "Each call is billed to your key by its provider."
+msgstr "Každé volání účtuje poskytovatel vašemu klíči."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: a plan at an AI provider. {plan} is its name.
+msgctxt "tuning_pays_plan"
+msgid "Each call counts toward the limits of {}."
+msgstr "Každé volání se počítá do limitů {}."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the settings that come with the app's release, as a value.
+msgctxt "tuning_release_settings"
+msgid "The release’s settings"
+msgstr "Nastavení verze"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): how far a tuning is. A run is one try of the model at one test task. {done} and {total} are counts.
+msgctxt "tuning_runs"
+msgid "Runs: {0} of about {1}"
+msgstr "Běhy: {0} z přibližně {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the file that is sent, shown whole.
+msgctxt "tuning_send_all"
+msgid "Everything that is sent"
+msgstr "Vše, co se odešle"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on the page that sends a tuning's result: why to send it, and what is never in it. The key is the person's key at an AI provider.
+msgctxt "tuning_send_line"
+msgid "It can become better settings for everyone. Your key, its label and your provider’s address are never in it."
+msgstr "Může z něj být lepší nastavení pro všechny. Váš klíč, jeho popisek ani adresa vašeho poskytovatele v něm nikdy nejsou."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of the field with the message that goes with a tuning's result.
+msgctxt "tuning_send_message"
+msgid "Message"
+msgstr "Zpráva"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a switch: whether the model's name goes along with the result.
+msgctxt "tuning_send_name"
+msgid "Send the model’s name"
+msgstr "Odeslat název modelu"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under that switch.
+msgctxt "tuning_send_name_line"
+msgid "This name isn’t on our list, so it may be your own word. Without it, the result can’t help others."
+msgstr "Tento název není na našem seznamu, takže může být váš vlastní. Bez něj výsledek ostatním nepomůže."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning's result wasn't sent, since the person hasn't read what support does with messages.
+msgctxt "tuning_send_notice"
+msgid "Read support’s notice first."
+msgstr "Nejdřív si přečtěte sdělení podpory."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button, and the title of the page it opens: send a tuning's result to URnetwork support.
+msgctxt "tuning_send_title"
+msgid "Send the result to support"
+msgstr "Odeslat výsledek podpoře"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the page that sends a tuning's result couldn't read it.
+msgctxt "tuning_send_unread"
+msgid "The result couldn’t be read."
+msgstr "Výsledek se nepodařilo načíst."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning's result went to support. {day} is a day.
+msgctxt "tuning_sent"
+msgid "Sent {}"
+msgstr "Odesláno {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is reminded to do several steps at once.
+msgctxt "tuning_set_batch_reminders"
+msgid "Remind it to do steps together"
+msgstr "Připomínat, ať dělá kroky společně"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: when it tries again, it starts from the beginning.
+msgctxt "tuning_set_fresh_retries"
+msgid "Start retries afresh"
+msgstr "Začínat nové pokusy od začátku"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is stopped when it does the same thing again and again.
+msgctxt "tuning_set_guards"
+msgid "Stop when it repeats itself"
+msgstr "Zastavit, když se opakuje"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: an edit that leaves a file broken is refused.
+msgctxt "tuning_set_parse_gates"
+msgid "Refuse edits that break a file"
+msgstr "Odmítat úpravy, které rozbijí soubor"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is shown solved tasks and notes.
+msgctxt "tuning_set_teacher_pack"
+msgid "Worked examples"
+msgstr "Vyřešené příklady"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: its instructions are written for this model.
+msgctxt "tuning_set_tuned_prompt"
+msgid "Instructions written for this model"
+msgstr "Pokyny napsané pro tento model"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings were measured with another version of the model or the app, so they aren't used.
+msgctxt "tuning_stale"
+msgid "Your settings don’t fit this version, so the release’s are used."
+msgstr "Vaše nastavení se k této verzi nehodí, proto se používá nastavení verze."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+msgctxt "tuning_stale_device"
+msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
+msgstr "Vaše nastavení pro {} bylo naposledy změněno na zařízení, které jste odebrali, proto se používá nastavení verze."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
+msgctxt "tuning_stale_other"
+msgid "Your settings were last changed by something other than your devices, so the release’s are used."
+msgstr "Vaše nastavení naposledy změnilo něco jiného než vaše zařízení, proto se používá nastavení verze."
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button that opens the form which starts a tuning.
+msgctxt "tuning_start"
+msgid "Tune this model"
+msgstr "Ladit tento model"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the title of the form that starts a tuning. {model} is the model's name.
+msgctxt "tuning_start_title"
+msgid "Tune {}"
+msgstr "Ladit {}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the title of the page that finds better settings for an AI model.
+msgctxt "tuning_title"
+msgid "Tuning"
+msgstr "Ladění"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button: use the settings that the tuning found.
+msgctxt "tuning_use"
+msgid "Use these settings"
+msgstr "Použít toto nastavení"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning used of the limit that the person set. {used} and {limit} are both amounts of money or both counts of runs.
+msgctxt "tuning_used"
+msgid "Used {0} of {1}"
+msgstr "Využito {0} z {1}"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: its price isn't known, so no limit in money could be kept.
+msgctxt "tuning_why_price"
+msgid "Nobody knows what its calls cost"
+msgstr "Nikdo neví, kolik stojí jeho volání"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model of the person's own key can't be tuned yet: they can enter its price on that key's page.
+msgctxt "tuning_why_price_key"
+msgid "Enter its price on the key’s page first"
+msgstr "Nejdřív zadejte jeho cenu na stránce klíče"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: another program runs it, and the settings don't reach into that.
+msgctxt "tuning_why_program"
+msgid "Runs in its own program, which these settings don’t reach"
+msgstr "Běží ve vlastním programu, na který toto nastavení nedosáhne"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: it can't call tools, such as one that edits a file.
+msgctxt "tuning_why_tools"
+msgid "Can’t use tools"
+msgstr "Neumí používat nástroje"
+
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings for a model are in use. {day} is the day they were measured.
+msgctxt "tuning_yours"
+msgid "Your settings from {}"
+msgstr "Vaše nastavení z {}"
 
 #. Generic fallback on the linux home screen when the urnetworkd system service accepted the request but starting the VPN tunnel failed and no more specific error text is available.
 msgctxt "tunnel_start_failed"

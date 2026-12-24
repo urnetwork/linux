@@ -55,6 +55,9 @@ std::string ApprovalActWords(std::string_view action) {
   if (action == "delivery_review")
     return T_("approval_act_delivery_review", "Send after a failed review");
   if (action == "threads_finish") return T_("approval_act_threads_finish", "Finish threads");
+  if (action == "git_push") return T_("approval_act_git_push", "Push to a git host");
+  if (action == "git_repository_use")
+    return T_("approval_act_git_repository_use", "Use a git repository");
   return {};
 }
 
@@ -205,6 +208,132 @@ std::string ApprovalFieldLabel(const std::string& label) {
   if (label == "record_type") return T_("approval_field_record_type", "Type");
   if (label == "record_value") return T_("approval_field_record_value", "Value");
   if (label == "record_kept") return T_("approval_field_record_kept", "Remembered for (seconds)");
+  if (label == "address_ranges") return T_("approval_field_address_ranges", "Address ranges");
+  if (label == "after_merge") return T_("approval_field_after_merge", "Only after the merge of");
+  if (label == "allows") return T_("approval_field_allows", "Allows");
+  if (label == "also_read") return T_("approval_field_also_read", "This session has also read");
+  if (label == "app_mode") return T_("approval_field_app_mode", "What it is");
+  if (label == "applies_to") return T_("approval_field_applies_to", "Applies to");
+  if (label == "approved_before") return T_("approval_field_approved_before", "Approved before");
+  if (label == "branch") return T_("approval_field_branch", "Branch");
+  if (label == "branch_prefix")
+    return T_("approval_field_branch_prefix", "Its branches start with");
+  if (label == "catch_up") return T_("approval_field_catch_up", "Late start at most (minutes)");
+  if (label == "checks") return T_("approval_field_checks", "Checks");
+  if (label == "commands") return T_("approval_field_commands", "Commands");
+  if (label == "commit_after") return T_("approval_field_commit_after", "Commit after the push");
+  if (label == "commit_files") return T_("approval_field_commit_files", "Files to commit");
+  if (label == "commit_now") return T_("approval_field_commit_now", "Commit there now");
+  if (label == "commits") return T_("approval_field_commits", "The newest commits");
+  if (label == "connects_from") return T_("approval_field_connects_from", "Connects from");
+  if (label == "destination") return T_("approval_field_destination", "Pushes to");
+  if (label == "disclosure") return T_("approval_field_disclosure", "Disclosure you accept");
+  if (label == "does_first") return T_("approval_field_does_first", "First");
+  if (label == "drafts_cost") return T_("approval_field_drafts_cost", "Extra cost per run");
+  if (label == "drafts_model") return T_("approval_field_drafts_model", "Model for drafts");
+  if (label == "due_after") return T_("approval_field_due_after", "Due after its start (minutes)");
+  if (label == "enclave_for") return T_("approval_field_enclave_for", "Used for");
+  if (label == "exits") return T_("approval_field_exits", "Exits");
+  if (label == "featured") return T_("approval_field_featured", "From URnetwork’s list");
+  if (label == "file_size") return T_("approval_field_file_size", "File size (bytes)");
+  if (label == "file_type") return T_("approval_field_file_type", "File type");
+  if (label == "first_run") return T_("approval_field_first_run", "First run");
+  if (label == "goal") return T_("approval_field_goal", "Goal");
+  if (label == "history") return T_("approval_field_history", "With its history");
+  if (label == "holds_agents") return T_("approval_field_holds_agents", "Agents");
+  if (label == "holds_file_reads")
+    return T_("approval_field_holds_file_reads", "Files read by agents");
+  if (label == "holds_files") return T_("approval_field_holds_files", "Files");
+  if (label == "holds_inputs") return T_("approval_field_holds_inputs", "Inputs");
+  if (label == "holds_links") return T_("approval_field_holds_links", "Links between agents");
+  if (label == "holds_messages") return T_("approval_field_holds_messages", "Messages");
+  if (label == "holds_other") return T_("approval_field_holds_other", "Also in it");
+  if (label == "holds_searches") return T_("approval_field_holds_searches", "Web searches");
+  if (label == "holds_sessions") return T_("approval_field_holds_sessions", "Sessions");
+  if (label == "holds_unread") return T_("approval_field_holds_unread", "Files no scan can read");
+  if (label == "host_runs")
+    return T_("approval_field_host_runs", "Changed files that the git host runs");
+  if (label == "host_runs_more") return T_("approval_field_host_runs_more", "More such files");
+  if (label == "idle_stop")
+    return T_("approval_field_idle_stop", "Stops after idle time (minutes)");
+  if (label == "import_formats") return T_("approval_field_import_formats", "What it holds");
+  if (label == "import_repository")
+    return T_("approval_field_import_repository", "Repository it works on");
+  if (label == "import_source") return T_("approval_field_import_source", "Imported from");
+  if (label == "import_version") return T_("approval_field_import_version", "Branch or tag");
+  if (label == "later_sites")
+    return T_("approval_field_later_sites", "Sites it may reach afterwards");
+  if (label == "left_out") return T_("approval_field_left_out", "Left out");
+  if (label == "left_out_private")
+    return T_("approval_field_left_out_private", "Private runs left out");
+  if (label == "licence") return T_("approval_field_licence", "Licence");
+  if (label == "link_shows") return T_("approval_field_link_shows", "Anyone with the link sees");
+  if (label == "local_port") return T_("approval_field_local_port", "Port on this device");
+  if (label == "log_events") return T_("approval_field_log_events", "Events in the app’s log");
+  if (label == "log_from") return T_("approval_field_log_from", "Log starts");
+  if (label == "log_size") return T_("approval_field_log_size", "Log size (bytes)");
+  if (label == "log_to") return T_("approval_field_log_to", "Log ends");
+  if (label == "may_call") return T_("approval_field_may_call", "May use services");
+  if (label == "may_fetch") return T_("approval_field_may_fetch", "May read pages from");
+  if (label == "may_finish") return T_("approval_field_may_finish", "May finish the branch");
+  if (label == "may_mail") return T_("approval_field_may_mail", "May mail");
+  if (label == "may_mail_domains")
+    return T_("approval_field_may_mail_domains", "May mail anyone at");
+  if (label == "may_use_git") return T_("approval_field_may_use_git", "May use git repositories");
+  if (label == "may_write_calendars")
+    return T_("approval_field_may_write_calendars", "May change calendars");
+  if (label == "month_budget") return T_("approval_field_month_budget", "Monthly budget");
+  if (label == "new_access") return T_("approval_field_new_access", "New: it may also use");
+  if (label == "new_agents") return T_("approval_field_new_agents", "New or changed agents");
+  if (label == "new_commits") return T_("approval_field_new_commits", "New commits");
+  if (label == "older_commits")
+    return T_("approval_field_older_commits", "Older commits not listed");
+  if (label == "open_routes") return T_("approval_field_open_routes", "Some pages need no sign-in");
+  if (label == "other_network") return T_("approval_field_other_network", "Other network");
+  if (label == "pause_limit")
+    return T_("approval_field_pause_limit", "Waits for your answer (minutes)");
+  if (label == "plain_letters")
+    return T_("approval_field_plain_letters", "Its name in plain letters");
+  if (label == "port") return T_("approval_field_port", "Port");
+  if (label == "practice") return T_("approval_field_practice", "How it finishes");
+  if (label == "program") return T_("approval_field_program", "Program");
+  if (label == "program_changed") return T_("approval_field_program_changed", "Program changed");
+  if (label == "protocols") return T_("approval_field_protocols", "Protocols");
+  if (label == "reaches") return T_("approval_field_reaches", "Can reach");
+  if (label == "read_by") return T_("approval_field_read_by", "Read by");
+  if (label == "ref_change") return T_("approval_field_ref_change", "What happens there");
+  if (label == "remote") return T_("approval_field_remote", "Remote");
+  if (label == "replaced_commits") return T_("approval_field_replaced_commits", "Commits replaced");
+  if (label == "replaced_commits_at_least")
+    return T_("approval_field_replaced_commits_at_least", "Commits replaced, at least");
+  if (label == "repository") return T_("approval_field_repository", "Repository");
+  if (label == "review_cost_most")
+    return T_("approval_field_review_cost_most", "One check costs at most");
+  if (label == "review_hold")
+    return T_("approval_field_review_hold", "Reserved for two checks per run");
+  if (label == "run_budget") return T_("approval_field_run_budget", "Budget per run");
+  if (label == "runs_at") return T_("approval_field_runs_at", "When");
+  if (label == "runs_every") return T_("approval_field_runs_every", "Runs every (hours)");
+  if (label == "runs_on") return T_("approval_field_runs_on", "Runs on");
+  if (label == "secrets_removed") return T_("approval_field_secrets_removed", "Secrets removed");
+  if (label == "setting") return T_("approval_field_setting", "Setting");
+  if (label == "setup_sites") return T_("approval_field_setup_sites", "Sites it needs for setup");
+  if (label == "shares") return T_("approval_field_shares", "What is shared");
+  if (label == "socket_name") return T_("approval_field_socket_name", "Answers as");
+  if (label == "support_item") return T_("approval_field_support_item", "Continues");
+  if (label == "support_kind") return T_("approval_field_support_kind", "About");
+  if (label == "tag") return T_("approval_field_tag", "Tag");
+  if (label == "target_branch") return T_("approval_field_target_branch", "Target branch");
+  if (label == "template") return T_("approval_field_template", "Template");
+  if (label == "template_files") return T_("approval_field_template_files", "Files");
+  if (label == "time_zone") return T_("approval_field_time_zone", "Time zone");
+  if (label == "timing") return T_("approval_field_timing", "Timing");
+  if (label == "turned_off") return T_("approval_field_turned_off", "Turned off");
+  if (label == "turned_on") return T_("approval_field_turned_on", "Turned on");
+  if (label == "visitor_pays") return T_("approval_field_visitor_pays", "Visitors pay for data");
+  if (label == "was") return T_("approval_field_was", "Until now");
+  if (label == "weight") return T_("approval_field_weight", "Share of connections (weight)");
+  if (label == "widens") return T_("approval_field_widens", "New in this approval");
   return {};
 }
 
@@ -219,10 +348,45 @@ std::string ApprovalFieldText(const std::string& label, const std::string& text)
   return text.empty() ? T_("none", "None") : SanitizeExternalDisplayText(text);
 }
 
-std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
+std::string ApprovalNoteWords(const std::string& id, const std::string& line,
+                              const std::string& device, const std::string& time) {
   const auto aboutLine = [&line](const char* words) {
     return line.empty() ? std::string() : Format(words, InSentence(line));
   };
+  // without the device or the time that it asks for, the core's own sentence stands
+  const auto aboutAct = [&](const char* words) {
+    const bool asksTime = std::string_view(words).find("{1}") != std::string_view::npos;
+    if (device.empty() || (asksTime && time.empty())) return std::string();
+    return Format(words, InSentence(device), InSentence(time));
+  };
+  if (id == "act_done")
+    return aboutAct(T_("approval_note_act_done",
+                       "{0} already did exactly this action ({1}), before the session went on "
+                       "here. If you approve, it happens again."));
+  if (id == "act_done_similar")
+    return aboutAct(T_("approval_note_act_done_similar",
+                       "{0} already did an action of this kind ({1}), before the session went on "
+                       "here. This may be the same one. If you approve, it can happen twice."));
+  if (id == "act_offline")
+    return aboutAct(T_("approval_note_act_offline",
+                       "{} was offline when you went on here. It may have done this already."));
+  if (id == "act_uncertain")
+    return aboutAct(T_("approval_note_act_uncertain",
+                       "{0} already tried exactly this action ({1}), and it isn’t certain that it "
+                       "failed. If you approve, it can happen twice."));
+  if (id == "act_uncertain_similar")
+    return aboutAct(T_("approval_note_act_uncertain_similar",
+                       "{0} already tried an action of this kind ({1}), and it isn’t certain that "
+                       "it failed. This may be the same one. If you approve, it can happen "
+                       "twice."));
+  if (id == "act_unconfirmed")
+    return aboutAct(T_("approval_note_act_unconfirmed",
+                       "{0} already started exactly this action ({1}), and its result isn’t known. "
+                       "It may already have happened. If you approve, it can happen twice."));
+  if (id == "act_unconfirmed_similar")
+    return aboutAct(T_("approval_note_act_unconfirmed_similar",
+                       "{0} already started an action of this kind ({1}), and its result isn’t "
+                       "known. This may be the same one. If you approve, it can happen twice."));
   if (id == "calendar_host")
     return T_("approval_note_calendar_host", "The calendar’s host name isn’t valid.");
   if (id == "calendar_link_changed")
@@ -240,6 +404,72 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
     return T_("approval_note_cathedral_reads_mail",
               "Cathedral and anyone with URnetwork’s account key can read this mail, including "
               "password reset messages.");
+  if (id == "check_always")
+    return T_("approval_note_check_always", "Requests like this always come to you.");
+  if (id == "check_asked_before")
+    return T_("approval_note_check_asked_before",
+              "You were asked about something else in this run already.");
+  if (id == "check_asks")
+    return T_("approval_note_check_asks", "This wasn’t approved automatically.");
+  if (id == "check_attached")
+    return T_("approval_note_check_attached",
+              "It gives work to an agent app on one of your devices.");
+  if (id == "check_budget")
+    return T_("approval_note_check_budget",
+              "Its budget is above what can be approved automatically.");
+  if (id == "check_calendar_shared")
+    return T_("approval_note_check_calendar_shared", "Other people may see this calendar.");
+  if (id == "check_continues")
+    return T_("approval_note_check_continues", "It continues an earlier run.");
+  if (id == "check_copied")
+    return T_("approval_note_check_copied",
+              "Where it goes may have been copied from content somebody else wrote.");
+  if (id == "check_crosses")
+    return T_("approval_note_check_crosses",
+              "It moves something between your private data and an enclave.");
+  if (id == "check_event_link")
+    return T_("approval_note_check_event_link", "An event holds a suspicious link.");
+  if (id == "check_file") return T_("approval_note_check_file", "It names a file.");
+  if (id == "check_hidden")
+    return T_("approval_note_check_hidden", "It contains characters that can’t be seen.");
+  if (id == "check_instructions")
+    return T_("approval_note_check_instructions",
+              "What the agent read may hold instructions hidden for it.");
+  if (id == "check_limit")
+    return T_("approval_note_check_limit", "Automatic approvals have reached their limit for now.");
+  if (id == "check_member")
+    return T_("approval_note_check_member", "It reaches another member’s agent, enclave or inbox.");
+  if (id == "check_new_destination")
+    return T_("approval_note_check_new_destination", "It goes somewhere you haven’t used before.");
+  if (id == "check_not_acknowledged")
+    return T_("approval_note_check_not_acknowledged",
+              "To use automatic approvals, first read and acknowledge their text under "
+              "Disclosures.");
+  if (id == "check_other")
+    return T_("approval_note_check_other", "It has a reason this version of the app can’t show.");
+  if (id == "check_own_definition")
+    return T_("approval_note_check_own_definition",
+              "It uses a service connection you defined yourself.");
+  if (id == "check_people") return T_("approval_note_check_people", "It reaches other people.");
+  if (id == "check_read_missing")
+    return T_("approval_note_check_read_missing",
+              "This device no longer has everything the agent read.");
+  if (id == "check_secret")
+    return T_("approval_note_check_secret", "It may contain a password, a key or another secret.");
+  if (id == "check_session")
+    return T_("approval_note_check_session",
+              "It opens a session that takes commands until it is closed.");
+  if (id == "check_support_private")
+    return T_("approval_note_check_support_private", "It would send private data to support.");
+  if (id == "check_support_tee")
+    return T_("approval_note_check_support_tee",
+              "Your agents only work in private, and support would read this.");
+  if (id == "check_unavailable")
+    return T_("approval_note_check_unavailable",
+              "Automatic approvals don’t work on this device at the moment.");
+  if (id == "check_unclassified")
+    return T_("approval_note_check_unclassified",
+              "It isn’t known what this call to the service does.");
   if (id == "disclosure_missing")
     return T_("approval_note_disclosure_missing",
               "This device couldn’t show a disclosure that belongs to this request.");
@@ -264,9 +494,34 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
   if (id == "does_delete_record")
     return T_("approval_note_does_delete_record",
               "This deletes every record that has this name and type.");
+  if (id == "does_delete_ref")
+    return T_("approval_note_does_delete_ref",
+              "This push deletes a branch or a tag on the git host.");
   if (id == "does_finish_work")
     return T_("approval_note_does_finish_work",
               "Approving merges and pushes this work as the plan here says.");
+  if (id == "does_git_cloud")
+    return T_("approval_note_does_git_cloud",
+              "Agents on your cloud computers can read this repository from now on. What they read "
+              "there can reach the internet.");
+  if (id == "does_git_list")
+    return T_("approval_note_does_git_list",
+              "Your agents can read this repository from now on, until you remove it from your "
+              "list. Each push still asks you.");
+  if (id == "does_git_run")
+    return T_("approval_note_does_git_run",
+              "This repository is on your list, but you didn’t choose it for this scheduled "
+              "program. Approving allows it for this run. To allow it for every run, change the "
+              "program’s schedule.");
+  if (id == "does_git_session")
+    return T_("approval_note_does_git_session",
+              "This repository is on your list, but the session has read text from outside, which "
+              "can mislead an agent. Approving allows it for this session.");
+  if (id == "does_git_use")
+    return T_("approval_note_does_git_use", "An agent asks to use the git repository named here.");
+  if (id == "does_host_runs")
+    return T_("approval_note_does_host_runs",
+              "It changes files that tell the git host what to run.");
   if (id == "does_import")
     return T_("approval_note_does_import",
               "It runs what was imported, within the monthly budget named here. While it’s "
@@ -297,6 +552,8 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
     return T_("approval_note_does_manage_agents",
               "This device can give tasks to the agents there, steer them and stop them. They "
               "spend their sponsor’s budget. It can’t start new agents or open a shell.");
+  if (id == "does_move_tag")
+    return T_("approval_note_does_move_tag", "This push moves a tag that the git host has now.");
   if (id == "does_open_address")
     return T_("approval_note_does_open_address",
               "The agent put this address together itself. The site gets the whole address, with "
@@ -305,8 +562,15 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
     return T_("approval_note_does_own_cloud", "Your own cloud account is billed for it.");
   if (id == "does_price_unknown")
     return T_("approval_note_does_price_unknown", "Its price isn’t known here.");
+  if (id == "does_push")
+    return T_("approval_note_does_push", "Approving sends this push to the git host, once.");
+  if (id == "does_push_again")
+    return T_("approval_note_does_push_again", "This session has asked for this same push before.");
   if (id == "does_raise_budget")
     return T_("approval_note_does_raise_budget", "Up to the new budget can be spent after this.");
+  if (id == "does_replace_commits")
+    return T_("approval_note_does_replace_commits",
+              "This push replaces commits that the git host has now.");
   if (id == "does_schedule")
     return T_("approval_note_does_schedule",
               "The program runs at these times without asking you, within the limits named here, "
@@ -408,6 +672,9 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
     return T_("approval_note_indexer_reads_mail",
               "It will read every member’s incoming mail, and each mailbox that a member gives it "
               "access to.");
+  if (id == "instead_git_list")
+    return T_("approval_note_instead_git_list",
+              "Another device can approve this, or add the repository yourself in Settings.");
   if (id == "link_host")
     return T_("approval_note_link_host", "The host name in this link isn’t valid.");
   if (id == "link_unknown")
@@ -459,59 +726,157 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
 
 std::string ApprovalValueWords(const std::string& id) {
   if (id == "afterwards") return T_("approval_word_afterwards", "After the work that is running");
+  if (id == "all_work")
+    return T_("approval_word_all_work",
+              "All work in this repository from now on, until you revoke it");
+  if (id == "any_account")
+    return T_("approval_word_any_account", "Anyone with a URnetwork account");
+  if (id == "any_connection")
+    return T_("approval_word_any_connection",
+              "Any encrypted connection, without URnetwork’s sign-in");
+  if (id == "asks_later") return T_("approval_word_asks_later", "It asks later");
   if (id == "blocker") return T_("approval_word_blocker", "Blocking issue");
+  if (id == "bug") return T_("approval_word_bug", "Problem");
   if (id == "calendar_viewers")
     return T_("approval_word_calendar_viewers", "Anyone who can see this calendar");
+  if (id == "cheapest_by")
+    return T_("approval_word_cheapest_by",
+              "As cheaply as possible by the deadline; work may wait for a lower price");
+  if (id == "chosen_for_you") return T_("approval_word_chosen_for_you", "chosen automatically");
+  if (id == "conflict") return T_("approval_word_conflict", "Conflict to resolve");
   if (id == "crosses")
     return T_("approval_word_crosses", "A command on that device gets what this run holds");
+  if (id == "draft_settings")
+    return T_("approval_word_draft_settings",
+              "Only draft settings change. Your schedule stays the same and nothing runs now.");
+  if (id == "every_day") return T_("approval_word_every_day", "Every day");
+  if (id == "everyone") return T_("approval_word_everyone", "Public");
+  if (id == "feature") return T_("approval_word_feature", "Idea");
+  if (id == "friday") return T_("approval_word_friday", "Friday");
   if (id == "from_container")
     return T_("approval_word_from_container", "It comes from a container in an enclave");
   if (id == "from_enclave") return T_("approval_word_from_enclave", "It comes from an enclave");
   if (id == "goes_on") return T_("approval_word_goes_on", "An agent goes on with this run");
+  if (id == "in_enclave") return T_("approval_word_in_enclave", "Enclave");
+  if (id == "in_tee") return T_("approval_word_in_tee", "in a TEE");
+  if (id == "in_tee_holder") return T_("approval_word_in_tee_holder", "in a TEE, holder known");
   if (id == "internet_chosen")
     return T_("approval_word_internet_chosen", "Through the exits you chose");
   if (id == "internet_exits") return T_("approval_word_internet_exits", "Through URnetwork");
+  if (id == "internet_listed")
+    return T_("approval_word_internet_listed", "Only the sites listed here");
   if (id == "internet_none") return T_("approval_word_internet_none", "None");
   if (id == "internet_straight")
     return T_("approval_word_internet_straight", "Directly from its provider");
   if (id == "into_running")
     return T_("approval_word_into_running", "In the middle of the work that is running");
+  if (id == "invited") return T_("approval_word_invited", "Invited accounts");
   if (id == "it_decides") return T_("approval_word_it_decides", "The other device decides");
   if (id == "major") return T_("approval_word_major", "Major issue");
+  if (id == "may_answer") return T_("approval_word_may_answer", "Answer connections to this name");
+  if (id == "may_connect") return T_("approval_word_may_connect", "Connect to it");
+  if (id == "may_publish") return T_("approval_word_may_publish", "Publish at this address");
+  if (id == "may_route") return T_("approval_word_may_route", "Carry traffic to these addresses");
+  if (id == "may_run_agents")
+    return T_("approval_word_may_run_agents", "Start and answer agents there");
+  if (id == "merge_push") return T_("approval_word_merge_push", "Merge and push");
+  if (id == "monday") return T_("approval_word_monday", "Monday");
+  if (id == "network_members")
+    return T_("approval_word_network_members", "Members of your network");
   if (id == "new_session") return T_("approval_word_new_session", "New session");
   if (id == "new_task") return T_("approval_word_new_task", "As a new task");
   if (id == "no") return T_("approval_word_no", "No");
   if (id == "no_end") return T_("approval_word_no_end", "No end");
   if (id == "nobody") return T_("approval_word_nobody", "No one");
+  if (id == "none") return T_("approval_word_none", "None");
+  if (id == "not_in_tee")
+    return T_("approval_word_not_in_tee", "not in a TEE: the provider can read this");
   if (id == "not_read") return T_("approval_word_not_read", "Couldn’t be read on this device");
+  if (id == "nothing_first")
+    return T_("approval_word_nothing_first", "Nothing: it is up to date and has no conflict");
+  if (id == "off") return T_("approval_word_off", "Off");
+  if (id == "on_device") return T_("approval_word_on_device", "on the device that runs it");
+  if (id == "on_time") return T_("approval_word_on_time", "On time");
+  if (id == "once") return T_("approval_word_once", "Once");
   if (id == "other_text")
     return T_("approval_word_other_text",
               "Another version of the text, which can say something else");
+  if (id == "other_topic") return T_("approval_word_other_topic", "Other");
   if (id == "own_data") return T_("approval_word_own_data", "Your own data in the service");
+  if (id == "own_pulls")
+    return T_("approval_word_own_pulls",
+              "Only by its own pull requests, never straight to the default branch");
   if (id == "per_day") return T_("approval_word_per_day", "Each day");
   if (id == "per_month") return T_("approval_word_per_month", "Each month");
   if (id == "per_run") return T_("approval_word_per_run", "Each run");
+  if (id == "picture") return T_("approval_word_picture", "Picture");
+  if (id == "praise") return T_("approval_word_praise", "Praise");
   if (id == "program_not_trusted")
     return T_("approval_word_program_not_trusted", "You haven’t trusted this program");
+  if (id == "program_part") return T_("approval_word_program_part", "The part for one goal");
+  if (id == "program_whole") return T_("approval_word_program_whole", "The whole program");
+  if (id == "pull_opened") return T_("approval_word_pull_opened", "Open a pull request");
+  if (id == "pull_updated") return T_("approval_word_pull_updated", "Update the pull request");
+  if (id == "push_asks") return T_("approval_word_push_asks", "Each push still asks you");
+  if (id == "question") return T_("approval_word_question", "Question");
   if (id == "reaches_people") return T_("approval_word_reaches_people", "It reaches other people");
+  if (id == "read_by_person") return T_("approval_word_read_by_person", "A person at URnetwork");
+  if (id == "read_by_triage")
+    return T_("approval_word_read_by_triage",
+              "A person at URnetwork, and an AI model that sorts messages");
   if (id == "read_outside")
     return T_("approval_word_read_outside", "The agent read content from outside");
   if (id == "reads_unseen")
     return T_("approval_word_reads_unseen", "URnetwork can’t see what this session reads");
   if (id == "record_unread")
     return T_("approval_word_record_unread", "The record of the agent’s work can’t be read");
+  if (id == "ref_adds") return T_("approval_word_ref_adds", "New commits are added");
+  if (id == "ref_deletes") return T_("approval_word_ref_deletes", "Deleted there");
+  if (id == "ref_moves") return T_("approval_word_ref_moves", "Moved to another commit");
+  if (id == "ref_new") return T_("approval_word_ref_new", "New there");
+  if (id == "ref_replaces") return T_("approval_word_ref_replaces", "Commits there are replaced");
+  if (id == "runs_agents") return T_("approval_word_runs_agents", "Running agents");
+  if (id == "runs_search")
+    return T_("approval_word_runs_search",
+              "Searching your network’s data, of which it holds a copy");
+  if (id == "same_family")
+    return T_("approval_word_same_family", "Same family as the worker: no other is allowed here");
   if (id == "same_program")
     return T_("approval_word_same_program",
               "Another session of the same app read content from outside");
+  if (id == "saturday") return T_("approval_word_saturday", "Saturday");
   if (id == "scheduled")
     return T_("approval_word_scheduled", "The program’s schedule asks for your approval here");
+  if (id == "security") return T_("approval_word_security", "Security");
   if (id == "session_folder") return T_("approval_word_session_folder", "The session’s own folder");
   if (id == "settings_changed")
     return T_("approval_word_settings_changed", "The agent’s settings changed");
+  if (id == "share_preview")
+    return T_("approval_word_share_preview",
+              "Its name, description, number of agents and date, and your network’s name");
+  if (id == "signed_link") return T_("approval_word_signed_link", "Anyone with the signed link");
+  if (id == "sunday") return T_("approval_word_sunday", "Sunday");
+  if (id == "tee_platform")
+    return T_("approval_word_tee_platform",
+              "in a TEE with the provider’s own code inside: you trust the provider");
+  if (id == "template_install")
+    return T_("approval_word_template_install", "Installs the template in the repository");
+  if (id == "template_update")
+    return T_("approval_word_template_update", "Updates the template in the repository");
+  if (id == "text_file") return T_("approval_word_text_file", "Text");
+  if (id == "thursday") return T_("approval_word_thursday", "Thursday");
+  if (id == "tuesday") return T_("approval_word_tuesday", "Tuesday");
   if (id == "unwatched")
     return T_("approval_word_unwatched", "Part of the agent’s work wasn’t recorded");
+  if (id == "update_first") return T_("approval_word_update_first", "Brought up to date first");
+  if (id == "verified_members")
+    return T_("approval_word_verified_members", "Members with a verified device");
+  if (id == "visitors_asked") return T_("approval_word_visitors_asked", "Ask");
+  if (id == "visitors_required") return T_("approval_word_visitors_required", "Required");
   if (id == "waits") return T_("approval_word_waits", "The task waits");
+  if (id == "web_site") return T_("approval_word_web_site", "Web site");
   if (id == "web_tool") return T_("approval_word_web_tool", "The agent used the web");
+  if (id == "wednesday") return T_("approval_word_wednesday", "Wednesday");
   if (id == "yes") return T_("approval_word_yes", "Yes");
   return {};
 }
