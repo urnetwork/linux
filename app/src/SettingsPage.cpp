@@ -2550,6 +2550,13 @@ void SettingsPage::OnKillSwitchToggled() {
   if (applyingKillSwitch_) return;  // echo guard
 
   const bool wanted = killSwitch_->get_active();
+  if (wanted && on_require_service && !on_require_service()) {
+    // the service blocks the traffic: without it the switch would only look on
+    applyingKillSwitch_ = true;
+    killSwitch_->set_active(false);
+    applyingKillSwitch_ = false;
+    return;
+  }
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   // THREE legs now, not one. SdkHost writes LocalState and the device

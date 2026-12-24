@@ -384,6 +384,7 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
   join_ = snapshot ? snapshot->join : std::nullopt;
   if (!join_) {
     if (before.empty()) return;
+    PasswordRefused(false);
     joined_.Empty();
     prompt_.SetText("");
     CloseInner();
@@ -425,6 +426,8 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
     view.message = denied.empty() ? ended : denied;
   }
   joined_.ShowRead(view, {});
+  PasswordRefused(join_->state == urnet::SidecarSessionJoinEnded &&
+                  join_->error_id == urnet::SidecarUnlockNotInstalled);
   joined_.ShowNote(join_->state == urnet::SidecarSessionJoinLive ? T_("bot_sessions_join_scope",
                                                                       "Watch messages and send "
                                                                       "prompts. If the agent is "

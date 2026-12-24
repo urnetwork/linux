@@ -11991,10 +11991,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "이 기기의 다른 사용자가 URnetwork를 통해 연결되어 있습니다. 해당 세션에서 연결을 해제하거나 관리자 권한으로 넘겨받으세요."
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "URnetwork 시스템 서비스가 실행되고 있지 않습니다. 설치하거나 시작한 후 다시 시도하세요."
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "URnetwork 시스템 서비스가 실행되고 있지 않습니다. 설정하려면 연결을 여세요."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -16810,6 +16810,186 @@ msgstr "오픈 소스 소프트웨어"
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "계정에 로그인할 다른 방법을 연결하세요."
+
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "앱이 출시 버전에서 서비스를 다운로드하고 서명을 확인합니다. 서비스는 컴퓨터 전체에서 실행되므로 그다음 시스템이 관리자 비밀번호를 한 번 묻습니다."
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "앱이 출시 버전에서 서비스를 다운로드하고 서명을 확인합니다. 앱은 샌드박스에서 실행되어 서비스를 설치할 수 없으므로, 소프트웨어 앱에서 패키지를 열거나 명령을 실행하세요."
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "이 앱 빌드용으로 출시된 서비스가 없습니다. 같은 빌드의 서비스를 설치하세요."
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "터미널에서 이 명령을 실행하세요. 관리자 비밀번호를 묻습니다."
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "터미널에서 마치기"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "명령 복사"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "이제 계속할 수 있습니다. 원하던 항목을 다시 누르세요."
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "서비스 준비 완료"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "서비스 다운로드 중"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "저희가 서명한 패키지가 아니어서 아무것도 설치하지 않았습니다. 다시 시도하세요."
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "다운로드가 완료되지 않았습니다. 연결을 확인하고 다시 시도하세요."
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "설치가 완료되지 않았습니다."
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "서비스가 설치되어 있지만 응답하지 않습니다. 컴퓨터를 다시 시작하거나 다시 시도하세요."
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "이 데스크톱에는 비밀번호를 묻는 창이 없습니다."
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "이 앱 버전의 서비스가 아직 나오지 않았습니다. 앱을 업데이트하거나 나중에 다시 시도하세요."
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "서비스 접근 권한 필요"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "시스템 창에 답하세요. 이 창을 닫아도 작업은 계속됩니다."
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "서비스 설치 중"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork는 시스템 서비스를 통해 이 컴퓨터를 연결합니다. 연결을 시작하려면 설치하세요."
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "서비스에는 systemd가 필요하지만 이 컴퓨터는 사용하지 않습니다. 연결과 저장된 비밀번호는 여기서 작동하지 않습니다. 앱의 나머지 기능은 작동합니다."
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "서비스를 설치할 수 없음"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "패키지 열기"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "패키지를 확인했습니다. 소프트웨어 앱에서 열어 설치하거나 터미널에서 이 명령을 실행하세요."
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "패키지 열기"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "다음 창은 URnetwork가 아니라 시스템의 창입니다. 서비스를 설치하기 위해 관리자 비밀번호를 한 번 묻습니다. urnetwork-install이라는 이름이 표시될 수 있습니다."
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "설치 준비 완료"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "설치된 서비스가 이전 버전이라 이 계정에 응답하지 않습니다. 연결하려면 업데이트하세요."
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "서비스가 준비되었습니다. 사용하려면 앱을 닫고 다시 여세요."
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "앱을 다시 여세요"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "다음 창은 URnetwork가 아니라 시스템의 창입니다. 서비스를 시작하기 위해 관리자 비밀번호를 한 번 묻습니다."
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "서비스 시작 중"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "이 시스템에서는 앱이 서비스를 설치할 수 없습니다. 연결과 저장된 비밀번호는 여기서 작동하지 않습니다. 앱의 나머지 기능은 작동합니다."
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "저장된 비밀번호 표시 같은 일부 작업은 먼저 이 컴퓨터의 비밀번호를 묻습니다. 그 창은 서비스가 표시합니다. 사용하려면 설치하세요."
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "설치된 서비스가 너무 오래되어 이 컴퓨터의 비밀번호를 물을 수 없습니다. 저장된 비밀번호를 보려면 업데이트하세요."
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "앱 업데이트"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "서비스가 준비되면 자동으로 계속됩니다."
 
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
@@ -26188,7 +26368,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork는 Windows 서비스를 사용해 트래픽을 전달합니다. 한 번 클릭 — Windows에서 관리자 권한을 요청합니다."
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "VPN 서비스 설정"
@@ -26198,12 +26378,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "시작"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "서비스가 설치되어 있지만 실행되고 있지 않습니다."
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "VPN 서비스 시작"
@@ -26243,7 +26423,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "설치된 서비스의 버전이 이 앱과 다릅니다."
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "VPN 서비스 업데이트"

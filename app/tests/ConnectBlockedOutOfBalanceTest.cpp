@@ -57,7 +57,7 @@ UR_TEST(connectEntryPointsAskTheStartConnectGate) {
   UR_EXPECT_TRUE(
       Has(window, "connectPage_->on_connect_action = [this](bool disconnect) { ToggleConnect(disconnect); };"));
   const std::string toggle = Body(window, "void MainWindow::ToggleConnect(bool disconnect) {");
-  UR_EXPECT_TRUE(Has(toggle, "StartTunnelUi(\"connect press\");"));
+  UR_EXPECT_TRUE(Has(toggle, "StartTunnelUi(\"connect press\", urnet::ConnectGestureConnectButton, selection);"));
   // StartTunnelUi asks the gate before it starts anything (connect on launch
   // and every post-sign-in connect pass through it too), and a press that
   // waited on the balance runs the whole start, connect included
@@ -68,7 +68,7 @@ UR_TEST(connectEntryPointsAskTheStartConnectGate) {
   const size_t gateAt = start.find("if (ConnectBlockedByBalance(gesture, [this, reason, gesture, target] {");
   UR_EXPECT_TRUE(gateAt != std::string::npos);
   UR_EXPECT_TRUE(Has(start, "StartTunnelUi(reason, gesture, target);"));
-  const size_t startAt = start.find("host_.StartAndConnect(reason, target,");
+  const size_t startAt = start.find("host_.StartAndConnect(reason, start,");
   UR_EXPECT_TRUE(startAt != std::string::npos && gateAt < startAt);
   // each kind of press names itself to the gate
   UR_EXPECT_TRUE(Has(Body(window, "void MainWindow::StartTunnelUi(const char* reason) {"),
@@ -77,10 +77,10 @@ UR_TEST(connectEntryPointsAskTheStartConnectGate) {
                                   "                               const std::optional<urnet::ConnectLocation>& target) {"),
                      "urnet::ConnectGestureLocation"));
   UR_EXPECT_TRUE(Has(Body(window, "void MainWindow::RetryConnect() {"),
-                     "StartTunnelUi(\"retry\", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});"));
+                     "StartTunnelUi(\"retry\", urnet::ConnectGestureRetry, selection);"));
   // the start and its connect are one queued command, past the gate
   const std::string queued = Body(host, "bool SdkHost::StartAndConnect(");
-  const size_t queuedStartAt = queued.find("StartTunnel(reason, location)");
+  const size_t queuedStartAt = queued.find("StartTunnel(reason, location, target.prompt)");
   const size_t connectAt = queued.find("ConnectBestAvailableNow();");
   UR_EXPECT_TRUE(connectAt != std::string::npos && queuedStartAt < connectAt);
   // the location picks connect through the host, which asks the same gate,

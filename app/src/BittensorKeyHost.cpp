@@ -25,7 +25,9 @@ constexpr const char* kSecretHintMime = "x-kde-passwordManagerHint";
 // locked store warns nothing; forgetting a deleted network may ask.
 urnet::BittensorLocalKeyFlow AskingFlow(const std::string& networkId, bool mayAskToUnlock) {
   const urnet::Api none;
-  return urnet::newBittensorLocalKeyFlow(none, networkId, NewBittensorKeyStore(mayAskToUnlock));
+  return urnet::newBittensorLocalKeyFlow(none, networkId, NewBittensorKeyStore([mayAskToUnlock] {
+    return mayAskToUnlock;
+  }));
 }
 
 }  // namespace
@@ -93,15 +95,16 @@ void BittensorKeyHost::Visit(const urnet::Api& api, const std::string& networkId
     SignedOut();
     return;
   }
+  *mayAsk_ = false;
   // another network, or an Api from another network space, is another flow
   if (box_ && (box_->networkId != networkId || box_->apiHandle != api.handle())) Retire();
   if (!box_) {
     auto box = std::make_shared<FlowBox>();
     box->networkId = networkId;
     box->apiHandle = api.handle();
-    // the store's first read runs here, on the main loop, where it asks the
-    // desktop nothing; the Reload below reads again where it may
-    box->flow = urnet::newBittensorLocalKeyFlow(api, networkId, NewBittensorKeyStore());
+    // the store's first read runs here, on the main loop
+    box->flow = urnet::newBittensorLocalKeyFlow(
+        api, networkId, NewBittensorKeyStore([mayAsk = mayAsk_] { return mayAsk->load(); }));
     if (!box->flow) {
       g_warning("bittensor key: the flow could not be made");
       return;
@@ -121,7 +124,7 @@ void BittensorKeyHost::Visit(const urnet::Api& api, const std::string& networkId
   }
   box_->flow.setGuest(guest);
   Refresh();
-  Reload();
+  Read();
   if (openScreenPending_) {
     openScreenPending_ = false;
     OpenScreen();
@@ -222,18 +225,26 @@ void BittensorKeyHost::EarningsRead(int64_t currentEpoch, int64_t claimOpenMilli
 // ---- the card ------------------------------------------------------------------------
 
 void BittensorKeyHost::SetUpPayouts(bool replaceConfirmed) {
+  Pressed();
   if (box_) box_->flow.setUpPayouts(replaceConfirmed);
 }
 
 void BittensorKeyHost::SaveFirst(bool replaceConfirmed) {
+  Pressed();
   if (box_) box_->flow.saveFirst(replaceConfirmed);
 }
 
 void BittensorKeyHost::FinishSetup(bool replaceConfirmed) {
+  Pressed();
   if (box_) box_->flow.finishSetup(replaceConfirmed);
 }
 
 void BittensorKeyHost::Reload() {
+  Pressed();
+  Read();
+}
+
+void BittensorKeyHost::Read() {
   OnWorker([](urnet::BittensorLocalKeyFlow& flow) { flow.reload(); });
 }
 
@@ -242,12 +253,14 @@ void BittensorKeyHost::OpenScreen() {
     openScreenPending_ = true;
     return;
   }
+  Pressed();
   OnWorker([](urnet::BittensorLocalKeyFlow& flow) { flow.openScreen(); });
 }
 
 // ---- the Key screen ----------------------------------------------------------------
 
 void BittensorKeyHost::Reveal(bool authenticated) {
+  Pressed();
   OnWorker([authenticated](urnet::BittensorLocalKeyFlow& flow) { flow.reveal(authenticated); });
 }
 
@@ -256,10 +269,12 @@ void BittensorKeyHost::Hide() {
 }
 
 void BittensorKeyHost::ConfirmDelete(std::function<void()> done) {
+  Pressed();
   OnWorker([](urnet::BittensorLocalKeyFlow& flow) { flow.confirmDelete(); }, std::move(done));
 }
 
 void BittensorKeyHost::ConfirmKeep() {
+  Pressed();
   OnWorker([](urnet::BittensorLocalKeyFlow& flow) { flow.confirmKeep(); });
 }
 
@@ -275,10 +290,12 @@ urnet::BittensorLocalKeyWordCheck BittensorKeyHost::CheckWords(const std::string
 
 void BittensorKeyHost::SubmitWords(const std::string& first, const std::string& second,
                                    bool authenticated) {
+  Pressed();
   if (box_) box_->flow.submitWords(first, second, authenticated);
 }
 
 void BittensorKeyHost::RetrySaveNow() {
+  Pressed();
   if (box_) box_->flow.retrySaveNow();
 }
 

@@ -184,18 +184,18 @@ bool DeleteKey(const std::string& networkId) {
 
 }  // namespace
 
-urnet::BittensorLocalKeyStore NewBittensorKeyStore(bool mayAskToUnlock) {
+urnet::BittensorLocalKeyStore NewBittensorKeyStore(std::function<bool()> mayAskToUnlock) {
   urnet::BittensorLocalKeyStore store;
   store.add_key = [mayAskToUnlock](std::string networkId, std::string mnemonic,
                                    std::string address) {
-    return AddKey(networkId, mnemonic, address, mayAskToUnlock);
+    return AddKey(networkId, mnemonic, address, mayAskToUnlock());
   };
   store.delete_key = [](std::string networkId) { return DeleteKey(networkId); };
   store.key_address = [mayAskToUnlock](std::string networkId) {
-    return KeyAddress(networkId, mayAskToUnlock);
+    return KeyAddress(networkId, mayAskToUnlock());
   };
   store.key_phrase = [mayAskToUnlock](std::string networkId) {
-    return KeyPhrase(networkId, mayAskToUnlock);
+    return KeyPhrase(networkId, mayAskToUnlock());
   };
   store.read_note = [](std::string networkId, std::string name) {
     return bittensor_key::ReadNoteAt(NotesPath(), networkId, name);

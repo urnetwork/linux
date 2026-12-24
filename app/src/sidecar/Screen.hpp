@@ -162,6 +162,15 @@ class Screen : public Gtk::Box {
   void SetStepBack(std::function<void()> back);
   // Another step starts at the top of the page.
   void ShowTop();
+  // Whether what it shows has acts that ask for this computer's password: while no window
+  // can, the banner that sets it up stands at the top. Each such act starts with
+  // CanAskPassword().
+  void AsksPassword(bool asks);
+  // False where the dialog came in the act's place.
+  bool CanAskPassword() const;
+  // Whether an act came back because no window could ask, where that isn't known before
+  // it: the dialog comes once for each such answer, and the banner stays with it.
+  void PasswordRefused(bool refused);
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
 
@@ -258,6 +267,8 @@ class Screen : public Gtk::Box {
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label footWarning_;
+  Gtk::Box passwordSlot_{Gtk::Orientation::VERTICAL, 0};
+  bool passwordRefused_ = false;
   SeenToEnd request_;
   std::string asked_;
   Gtk::Box list_{Gtk::Orientation::VERTICAL, 0};

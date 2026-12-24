@@ -12023,10 +12023,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "Mtumiaji mwingine kwenye kifaa hiki ameunganishwa kupitia URnetwork. Tenganisha kutoka kipindi chake, au chukua udhibiti kwa ruhusa ya msimamizi."
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "Huduma ya mfumo ya URnetwork haifanyi kazi. Isakinishe au ianzishe, kisha ujaribu tena."
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "Huduma ya mfumo ya URnetwork haifanyi kazi. Fungua Unganisha ili kuisanidi."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -16852,6 +16852,186 @@ msgstr "Programu huria"
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "Unganisha njia nyingine ya kuingia kwenye akaunti yako."
+
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "Programu inapakua huduma kutoka matoleo yetu na kukagua sahihi yake. Kisha mfumo wako unaomba nenosiri la msimamizi mara moja, kwa sababu huduma inafanya kazi kwa kompyuta nzima."
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "Programu inapakua huduma kutoka matoleo yetu na kukagua sahihi yake. Inaendeshwa katika mazingira yaliyotengwa na haiwezi kusakinisha huduma, kwa hiyo unafungua kifurushi kwenye programu yako ya programu-tumizi au unaendesha amri."
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "Hakuna huduma iliyotolewa kwa muundo huu wa programu. Sakinisha huduma ya muundo huohuo."
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "Endesha amri hii kwenye terminali. Inaomba nenosiri la msimamizi."
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "Maliza kwenye terminali"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "Nakili amri"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "Unaweza kuendelea sasa. Bonyeza tena ulichotaka."
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "Huduma iko tayari"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "Inapakua huduma"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "Kifurushi si kile tulichotia sahihi, kwa hiyo hakuna kilichosakinishwa. Jaribu tena."
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "Upakuaji haukukamilika. Kagua muunganisho wako na ujaribu tena."
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "Usakinishaji haukukamilika."
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "Huduma imesakinishwa, lakini haijibu. Washa upya kompyuta, au ujaribu tena."
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "Eneo-kazi lako halina dirisha linaloomba nenosiri."
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "Huduma ya toleo hili la programu bado haijatoka. Sasisha programu, au ujaribu tena baadaye."
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "Ufikiaji wa huduma unahitajika"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "Jibu dirisha la mfumo wako. Ukifunga hili, kazi inaendelea."
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "Inasakinisha huduma"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork huunganisha kompyuta hii kupitia huduma ya mfumo. Isakinishe ili kuanza kuunganisha."
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Huduma inahitaji systemd, ambayo kompyuta hii haiitumii. Kuunganisha na manenosiri yaliyohifadhiwa havifanyi kazi hapa. Sehemu nyingine za programu zinafanya kazi."
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "Haiwezekani kusakinisha huduma"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "Fungua kifurushi"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "Kifurushi kimekaguliwa. Kifungue kwenye programu yako ya programu-tumizi na ukisakinishe hapo, au endesha amri hii kwenye terminali."
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "Fungua kifurushi"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "Dirisha linalofuata ni la mfumo wako, si la URnetwork. Linaomba nenosiri la msimamizi mara moja, ili kusakinisha huduma. Huenda likataja urnetwork-install."
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "Tayari kusakinisha"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "Huduma iliyosakinishwa ni ya zamani na haijibu akaunti hii. Isasishe ili uunganishe."
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "Huduma iko tayari. Funga programu na uifungue tena ili kuitumia."
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "Fungua programu tena"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "Dirisha linalofuata ni la mfumo wako, si la URnetwork. Linaomba nenosiri la msimamizi mara moja, ili kuanzisha huduma."
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "Inaanzisha huduma"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Programu haiwezi kusakinisha huduma kwenye mfumo huu. Kuunganisha na manenosiri yaliyohifadhiwa havifanyi kazi hapa. Sehemu nyingine za programu zinafanya kazi."
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "Baadhi ya vitendo, kama kuonyesha nenosiri lililohifadhiwa, huomba kwanza nenosiri la kompyuta hii. Huduma ndiyo inayoonyesha dirisha hilo. Isakinishe ili kuvitumia."
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "Huduma iliyosakinishwa ni ya zamani mno kuweza kuomba nenosiri la kompyuta hii. Isasishe ili uone manenosiri yaliyohifadhiwa."
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "Sasisha programu"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "Hii inaendelea yenyewe mara tu huduma inapopatikana."
 
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
@@ -26273,7 +26453,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork hutumia huduma ya Windows kubeba trafiki. Bofya mara moja — Windows itaomba ruhusa ya msimamizi."
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "Weka huduma ya VPN"
@@ -26283,12 +26463,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "Anzisha"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "Huduma imesakinishwa lakini haifanyi kazi."
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "Anzisha huduma ya VPN"
@@ -26328,7 +26508,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "Huduma iliyosakinishwa ina toleo tofauti na programu hii."
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "Sasisha huduma ya VPN"

@@ -1054,8 +1054,10 @@ class SdkHost {
   // `destination` is where the connect after it goes (nullopt or a best
   // available one: best available): the daemon sets it on its device before
   // the first captured packet (owner rule 2026-12-16; SessionDestination.hpp).
+  // `prompt` is the target's (ConnectTarget::prompt).
   TunnelStartResult StartTunnel(const char* reason,
-                                const std::optional<urnet::ConnectLocation>& destination);
+                                const std::optional<urnet::ConnectLocation>& destination,
+                                ctl::Prompt prompt);
   // Human-readable detail for the last non-Started result ("" when none).
   std::string LastTunnelError();
   // The device rpc's host:port this session dialed, "" with none.
@@ -1074,6 +1076,9 @@ class SdkHost {
   struct ConnectTarget {
     bool selection = true;
     std::optional<urnet::ConnectLocation> location;
+    // Press for a start that the person has just pressed for: only that one may
+    // bring up the system's password window (owner decision 1233).
+    ctl::Prompt prompt = ctl::Prompt::Never;
   };
   // What a queued start came to, read on the worker right after it, so each
   // field describes that start: the result, the authorization verdict its own
@@ -2163,6 +2168,18 @@ class SdkHost {
   // has moved on, so it carries its own staleness guard.
   bool RequestDaemonStatus(std::function<void(std::optional<ctl::StatusReply>)> done);
 
+  // How the control session stood when the status was last asked for, and the
+  // service's version where it said one: what the service's banner goes by
+  // (ServiceSetup.hpp). Told before each RequestDaemonStatus's `done`. Main loop.
+  struct ServiceSession {
+    DaemonSessionState state = DaemonSessionState::Unreachable;
+    DaemonUnreachableReason unreachableReason = DaemonUnreachableReason::None;
+    std::string version;
+  };
+  void SetServiceSessionHandler(std::function<void(const ServiceSession&)> handler) {
+    onServiceSession_ = std::move(handler);
+  }
+
   // The daemon's runs (DaemonRuns.hpp), from the health poll's read: whether
   // its status read reached the daemon. Reports them to the sdk's tunnel start
   // backoff, wanted while signed in, and returns whether the connect page says
@@ -2301,7 +2318,8 @@ class SdkHost {
   // without re-entering a non-recursive lock. Every outcome logs, and the
   // failing ones leave a renderable sentence in lastTunnelError_.
   TunnelStartResult StartTunnelLocked(const char* reason,
-                                      const std::optional<urnet::ConnectLocation>& destination);
+                                      const std::optional<urnet::ConnectLocation>& destination,
+                                      ctl::Prompt prompt = ctl::Prompt::Never);
   // The json of the destination a start sends (StartTunnelRequest::
   // connect_location_json): `target`, or best available, stamped with the
   // excluded exit locations as the connect view controller stamps its connect
@@ -2320,7 +2338,7 @@ class SdkHost {
   // failures can leave the user unable to connect. A value means the door was
   // taken and is the whole result of the start. Requires mutex_.
   std::optional<TunnelStartResult> TryAttachRememberedSessionLocked(
-      const std::string& clientJwt, const ctl::StatusReply& status);
+      const std::string& clientJwt, const ctl::StatusReply& status, ctl::Prompt prompt);
   // The DeviceRemote half, shared by BOTH doors: the 12025 reservation, the
   // pinned construction, the listeners and the bind watchdog. On failure it has
   // already torn down every partial resource and stopped the daemon-side
@@ -2963,6 +2981,7 @@ class SdkHost {
   std::thread reliabilityWorker_;
   // RequestDaemonStatus' worker, guarded the same two ways.
   std::atomic<bool> daemonStatusBusy_{false};
+  std::function<void(const ServiceSession&)> onServiceSession_;
   std::mutex daemonStatusWorkerMutex_;
   std::thread daemonStatusWorker_;
   // ObserveDaemonRun's state, main loop only: the runs the health poll saw,

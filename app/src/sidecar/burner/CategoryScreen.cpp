@@ -696,6 +696,7 @@ class CategoryScreen : public Screen {
                   Action{T_("retry", "Retry"), [this] { Refresh(); }});
     }
     search_->set_visible(vault && held_.can_search_logins);
+    AsksPassword(vault && !loginRows_.rows().empty());
     std::vector<KeyedRows::Item> rows;
     if (vault) {
       // from many logins on they stand under when each last changed, the burned ones last
@@ -844,7 +845,10 @@ class CategoryScreen : public Screen {
     return locked_.count({login, secret}) != 0;
   }
   void Toggle(const std::string& login, const std::string& secret) {
-    // the controller hides the one that shows
+    // the controller hides the one that shows, which asks for nothing
+    const auto& reveal = held_.reveal;
+    const bool hides = reveal && reveal->entry_id == login && reveal->secret == secret;
+    if (!hides && !CanAskPassword()) return;
     Act([login, secret](const Category& category) { category.reveal(login, secret); });
   }
 

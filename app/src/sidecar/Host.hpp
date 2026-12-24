@@ -133,6 +133,11 @@ class Host {
   struct Window {
     std::function<void()> showDevices;
     std::function<void(const std::string& byJwt)> switchNetwork;
+    // Whether an act that asks for this computer's password can go on. False brings the
+    // dialog that sets it up in its place (ServiceSetup.hpp).
+    std::function<bool()> passwordWindow;
+    // the same as a banner, for a page with such acts
+    std::function<Gtk::Widget*()> passwordBanner;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }

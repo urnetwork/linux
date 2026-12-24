@@ -117,6 +117,17 @@ UR_TEST(BittensorKeyWiring_TheStoreIsTheSecretService) {
   const std::string flags = FunctionBody(store, "SecretSearchFlags SearchFlags(");
   UR_EXPECT_TRUE(Contains(flags, "if (mayAskToUnlock && !g_main_context_is_owner(g_main_context_default())) {"));
   UR_EXPECT_TRUE(Contains(flags, "flags |= SECRET_SEARCH_UNLOCK;"));
+  // a page that opens asks the desktop nothing: only a press lets the store ask
+  const std::string code = ReadCode("BittensorKeyHost.cpp");
+  UR_EXPECT_TRUE(Before(FunctionBody(code, "void BittensorKeyHost::Visit("), "*mayAsk_ = false;",
+                        "newBittensorLocalKeyFlow("));
+  UR_EXPECT_TRUE(Contains(FunctionBody(code, "void BittensorKeyHost::Visit("),
+                          "NewBittensorKeyStore([mayAsk = mayAsk_] { return mayAsk->load(); })"));
+  UR_EXPECT_FALSE(Contains(FunctionBody(code, "void BittensorKeyHost::Visit("), "Reload();"));
+  for (const char* press : {"void BittensorKeyHost::Reload() {", "void BittensorKeyHost::OpenScreen() {",
+                            "void BittensorKeyHost::SetUpPayouts(", "void BittensorKeyHost::Reveal("}) {
+    UR_EXPECT_TRUE_MSG(press, Contains(FunctionBody(code, press), "Pressed();"));
+  }
   // the sign-out's question asks the desktop nothing (read raw: the argument's
   // name is a comment)
   const std::string host = ReadRaw("BittensorKeyHost.cpp");
