@@ -371,7 +371,7 @@ void Screen::SetFootWarning(const Glib::ustring& text) {
 void Screen::SetFootRequest(const std::string& request) {
   if (request == asked_) return;
   // another in the place of the last is read from its top
-  const ReadPage& page = Shown();
+  const ReadPage& page = ReadNow();
   if (page.scroller && !asked_.empty() && !request.empty())
     page.scroller->get_vadjustment()->set_value(0);
   asked_ = request;
@@ -385,7 +385,7 @@ void Screen::SetFootRequest(const std::string& request) {
 // The page is measured once this frame has laid it out and drawn it. Before that its
 // size is of what it said before, and while it is laid out nothing may change a size.
 void Screen::MeasureAfterLayout() {
-  const ReadPage& page = Shown();
+  const ReadPage& page = ReadNow();
   if (page.scroller) measuring_.Once(*page.scroller, [this] { Measure(); });
 }
 
@@ -403,7 +403,7 @@ double Screen::RequestEnd(const ReadPage& page) const {
 
 void Screen::Measure() {
   // another page may have opened since
-  const ReadPage& page = Shown();
+  const ReadPage& page = ReadNow();
   if (!page.scroller || !page.scroller->get_mapped()) return;
   // a page mostly asks nothing and warns of nothing
   if (asked_.empty() && footWarning_.get_text().empty()) return;
