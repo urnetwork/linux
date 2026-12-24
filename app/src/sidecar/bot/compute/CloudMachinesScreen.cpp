@@ -48,7 +48,7 @@ CloudDelete::CloudDelete(Gtk::Widget& over, const Machine& machine, std::functio
     : LiveSheet(over, T_("cloud_delete_ask", "Delete this machine?"), std::move(left)) {
   column().append(*MakeParagraph(machine.holds_store ? T_("cloud_error_holds_store",
                                                           "Your network’s storage is on it. "
-                                                          "Move or export the storage first.")
+                                                          "Move the storage first.")
                                                      : T_("cloud_delete_means",
                                                           "This deletes the machine and its "
                                                           "disk in your cloud. It can’t be "
