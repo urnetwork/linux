@@ -46,7 +46,7 @@ GoAppBuildScreen::GoAppBuildScreen(const ScreenContext& context, BotLinkPtr link
   building_.AddBlock(build_);
   content_.AddCard(building_);
   toolsFirst_ = content_.AddNote({});
-  ended_ = MakeWords({}, "ur-sc-warned", true);
+  ended_ = MakeWords({}, "ur-sc-error", true);
   content_.AddBlock(*ended_);
   endedWhy_ = content_.AddNote({});
   endedWhy_->set_selectable(true);
