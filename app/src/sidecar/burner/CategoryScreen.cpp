@@ -203,6 +203,7 @@ class AddressSheet : public Sheet {
     if (done) {
       now_->SetTitle(AddressText(rotation.address));
       before_->SetTitle(AddressText(rotation.previous_address));
+      for (Row* row : {now_, before_}) row->ShowWhole();
       before_->SetNote(rotation.ends_millis == 0
                            ? std::string(T_("burner_category_burned", "Burned"))
                            : Format(T_("burner_address_receives_until", "Receives until {}"),
@@ -393,6 +394,7 @@ class PasswordSheet : public Sheet {
   void ShowText() {
     // a password's own order, whatever is in it
     password_->SetTitle(AddressText(text_));
+    password_->ShowWhole();
     password_->set_visible(!text_.empty());
   }
 
@@ -439,7 +441,11 @@ class UsesSheet : public Sheet {
     if (!drawn_.Changes(used ? StampOf(*used) : std::string())) return;
     card_->Clear();
     if (!used) return;
-    for (const auto& use : *used) card_->Add(*Gtk::make_managed<Row>(AddressText(use.domain)));
+    for (const auto& use : *used) {
+      auto* row = Gtk::make_managed<Row>(AddressText(use.domain));
+      row->ShowWhole();
+      card_->Add(*row);
+    }
   }
 
  private:
@@ -624,6 +630,7 @@ class CategoryScreen : public Screen {
         }
         rows.push_back({address.address, state, [this, address = address.address, state](Row& row) {
                           row.SetTitle(AddressText(address));
+                          row.ShowWhole();
                           row.SetNote(state);
                           row.SetAction(
                               {T_("copy", "Copy"), [this, address] { CopyText(*this, address); }});
@@ -692,6 +699,7 @@ class CategoryScreen : public Screen {
          [this, login, archived](Row& row) {
            const std::string name = TheirText(login.name);
            row.SetTitle(name.empty() ? AddressText(login.address) : name);
+           row.ShowWhole();
            row.SetNote(JoinFacts({AddressText(login.username),
                                   login.has_passkey ? T_("burner_category_passkey", "Passkey") : "",
                                   archived ? T_("burner_category_burned", "Burned") : ""}));
@@ -782,6 +790,7 @@ class CategoryScreen : public Screen {
                       row.add_css_class(lines ? "ur-bn-written" : "ur-bn-secret");
                       // a password's own order, whatever is in it; notes as they were written
                       row.SetTitle(lines ? secret_ : AddressText(secret_));
+                      row.ShowWhole();
                       row.SetAction(
                           {T_("copy", "Copy"), [this] { CopyText(*this, secret_, true); }});
                     }});

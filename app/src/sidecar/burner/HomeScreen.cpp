@@ -359,6 +359,7 @@ class HomeScreen : public Screen {
       const Route route{place::kSearch};
       rows.push_back({"search", Chosen(route) ? "1" : "0", [this, route](Row& row) {
                         row.SetTitle(T_("burner_search_hint", "Search mail and categories"));
+                        row.ShowWhole();
                         row.SetIcon("system-search-symbolic");
                         row.SetSelected(Chosen(route));
                         row.OnPress([this, route] { Open(route); });
@@ -482,6 +483,7 @@ class HomeScreen : public Screen {
       items.push_back({row.key, std::to_string(row.version) + (Chosen(route) ? "+" : ""),
                        [this, row, route, groups](Row& made) {
                          made.SetTitle(InboxTitle(row));
+                         made.ShowWhole();
                          made.SetNote(groups && row.receives ? GroupPeople(row) : InboxNote(row));
                          ShowUnread(made, row.unread, true);
                          made.SetSelected(Chosen(route));

@@ -419,6 +419,7 @@ class ComposeScreen : public Screen {
     auto* card = Gtk::make_managed<Group>();
     for (const std::string& from : froms_) {
       auto* row = Gtk::make_managed<Row>(AddressText(from));
+      row->ShowWhole();
       row->SetChoice(from == fromNow_);
       row->OnPress([this, from, &sheet] {
         Act([from](const Compose& compose) { compose.setFrom(from); });

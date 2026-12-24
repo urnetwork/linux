@@ -65,6 +65,7 @@ void PeoplePicker::Show(const std::optional<urnet::SidecarMailPeople>& people,
     for (const auto& person : held_.rows()) {
       items.push_back({person.key, std::to_string(person.version), [this, person](Row& row) {
                          row.SetTitle(PersonName(person));
+                         row.ShowWhole();
                          row.SetNote(JoinFacts(
                              {PersonLine(person),
                               TaskText(person.task, {GroupUnconfirmed(), [](const std::string&) {

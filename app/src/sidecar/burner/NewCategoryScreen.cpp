@@ -205,6 +205,7 @@ class NewCategoryScreen : public Screen {
     std::vector<KeyedRows::Item> rows;
     rows.push_back({"address", made.address, [this, made](Row& row) {
                       row.SetTitle(AddressText(made.address));
+                      row.ShowWhole();
                       row.SetAction(
                           {T_("copy", "Copy"), [this, made] { CopyText(*this, made.address); }});
                     }});
@@ -212,6 +213,7 @@ class NewCategoryScreen : public Screen {
       rows.push_back({"text", "shown", [this](Row& row) {
                         row.add_css_class("ur-bn-secret");
                         row.SetTitle(AddressText(password_));
+                        row.ShowWhole();
                         row.SetAction(
                             {T_("copy", "Copy"), [this] { CopyText(*this, password_, true); }});
                       }});

@@ -156,6 +156,7 @@ class GroupScreen : public Screen {
                       : std::vector<Action>{});
     }
     address_->SetTitle(AddressText(snapshot->address));
+    address_->ShowWhole();
     if (drawnAddress_.Changes(snapshot->address)) {
       address_->SetAction({T_("copy", "Copy"), [this] { CopyText(*this, held_.address); }});
     }
@@ -187,6 +188,7 @@ class GroupScreen : public Screen {
           {person.key, std::to_string(person.version) + (running ? "r" : "") + (removes ? "m" : ""),
            [this, person, running, removes](Row& row) {
              row.SetTitle(PersonName(person));
+             row.ShowWhole();
              row.SetNote(PersonLine(person));
              row.SetBusy(running);
              if (running) return;

@@ -53,7 +53,8 @@ class ScopeSheet : public Sheet {
                           scope.category == now.category;
       rows.push_back({scope.key, std::to_string(scope.version) + (chosen ? "on" : ""),
                       [this, scope, chosen](Row& row) {
-                        row.SetTitle(AddressText(scope.name));
+                        row.SetTitle(CalledText(scope.name));
+                        row.ShowWhole();
                         row.SetChoice(chosen);
                         row.OnPress([this, scope] { choose_(scope); });
                       }});

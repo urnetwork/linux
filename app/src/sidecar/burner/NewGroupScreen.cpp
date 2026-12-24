@@ -112,6 +112,7 @@ class NewGroupScreen : public Screen {
                   : T_("burner_new_group", "New group"));
     made_->set_visible(made);
     madeRow_->SetTitle(AddressText(created_));
+    madeRow_->ShowWhole();
     partial_->set_visible(made && snapshot->created->failed_count > 0);
     elsewhere_->set_visible(elsewhere);
     unavailable_->set_visible(!made && !elsewhere && !offered);

@@ -663,6 +663,7 @@ void ShowCreate(Gtk::Button& button, const urnet::SidecarAddressForm& form,
 void ShowSendWhenApproved(Row& row, bool offered, bool on, std::function<void(bool)> onToggled) {
   row.set_visible(offered);
   row.SetTitle(T_("burner_send_when_approved", "Send when approved"));
+  row.ShowWhole();
   row.SetNote(T_("burner_send_when_approved_address",
                  "This also creates an address as soon as you approve it."));
   row.SetSwitch(on, std::move(onToggled));

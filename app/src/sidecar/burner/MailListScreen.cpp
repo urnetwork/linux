@@ -35,6 +35,7 @@ class MailListScreen : public Screen {
     head_->set_margin(kEdge);
     head_->SetUnder(0);  // a day's name brings its own room
     search_ = Gtk::make_managed<Row>();
+    search_->ShowWhole();
     search_->SetIcon("system-search-symbolic");
     search_->OnPress([this] { this->context().open({place::kSearch, SearchPlace()}); });
     auto* searches = head_->AddGroup();

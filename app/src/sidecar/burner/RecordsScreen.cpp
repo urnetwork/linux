@@ -489,6 +489,7 @@ class RecordsScreen : public Screen {
     for (const Domain& domain : domains_.rows()) {
       rows.push_back({domain.key, std::to_string(domain.version), [this, domain](Row& row) {
                         row.SetTitle(AddressText(domain.key));
+                        row.ShowWhole();
                         row.SetNote(JoinFacts({PromptText(domain), CheckedText(domain)}));
                         row.SetGo();
                         row.OnPress(

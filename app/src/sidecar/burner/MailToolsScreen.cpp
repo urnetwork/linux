@@ -92,6 +92,7 @@ class MailToolsScreen : public Screen {
       rows.push_back({inbox.key, std::to_string(inbox.version), [this, inbox](Row& row) {
                         const std::string name = TheirText(inbox.name);
                         row.SetTitle(name.empty() ? AddressText(inbox.address) : name);
+                        row.ShowWhole();
                         row.SetNote(name.empty() ? std::string() : AddressText(inbox.address));
                         row.SetGo();
                         row.OnPress([this, to = JoinParts({inbox.address, inbox.group_repo_id})] {
