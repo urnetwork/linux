@@ -2892,6 +2892,11 @@ msgctxt "approval_word_not_read"
 msgid "Couldn’t be read on this device"
 msgstr "このデバイスでは読めなかった"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.
+msgctxt "approval_word_once"
+msgid "Once"
+msgstr "1 回のみ"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. After the label approval_field_unshown. A mail program often sends an email’s text twice, plain and formatted. The page shows the plain one, and the other could say something else.
 msgctxt "approval_word_other_text"
 msgid "Another version of the text, which can say something else"
@@ -4718,6 +4723,16 @@ msgctxt "bot_run_agents_waiting"
 msgid "Active agents: {}. One is waiting for you."
 msgstr "稼働中のエージェント: {}。1 つがあなたを待っています。"
 
+#. An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.
+msgctxt "bot_run_another_model"
+msgid "Another model"
+msgstr "別のモデル"
+
+#. An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.
+msgctxt "bot_run_another_provider"
+msgid "Another provider"
+msgstr "別のプロバイダー"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.
 msgctxt "bot_run_answer_failed"
 msgid "Your answer wasn’t taken"
@@ -4818,6 +4833,11 @@ msgctxt "bot_run_carries_on"
 msgid "The agent is carrying on meanwhile."
 msgstr "その間もエージェントは作業を続けています。"
 
+#. An answer of a run whose model can't go on: it asks next which paid model to use, each with its price.
+msgctxt "bot_run_choose_paid"
+msgid "Choose a paid model"
+msgstr "有料モデルを選択"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.
 msgctxt "bot_run_compact"
 msgid "Compact"
@@ -4877,6 +4897,11 @@ msgstr "この回答 {}"
 msgctxt "bot_run_cost_run"
 msgid "this run {}"
 msgstr "この実行 {}"
+
+#. Under bot_run_model_stopped, where the network's credit ran out and the person may not buy more: who in the network can. person is that person's name.
+msgctxt "bot_run_credit_from"
+msgid "{} can add credit."
+msgstr "{} さんがクレジットを追加できます。"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person refused it.
 msgctxt "bot_run_denied"
@@ -4987,6 +5012,11 @@ msgstr "最初の試行はすでに課金されている可能性があります
 msgctxt "bot_run_model_failed"
 msgid "The model didn’t change"
 msgstr "モデルは変更されませんでした"
+
+#. Title of the question that a run asks when a call to its AI model failed; the cause stands under it and the answers below, such as Retry or Another model. model is the model's name.
+msgctxt "bot_run_model_stopped"
+msgid "{} couldn’t answer"
+msgstr "{} は応答できませんでした"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the models sheet when no model can be chosen now.
 msgctxt "bot_run_models_empty"
@@ -5103,10 +5133,20 @@ msgctxt "bot_run_problem_reported"
 msgid "Problem reported"
 msgstr "問題が報告されました"
 
+#. Title of the question after bot_run_another_provider, with the answers Once and Always: whether the company named runs this model from now on, or for this run alone.
+msgctxt "bot_run_provider_for"
+msgid "Use {0} for {1}?"
+msgstr "{1} に {0} を使いますか？"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button beside the message field while the agent works: the message waits and reaches the agent once its current work is done.
 msgctxt "bot_run_queue"
 msgid "Queue"
 msgstr "キューに追加"
+
+#. An answer of a run whose agent used up its budget: it asks the person to approve a higher one, and the run goes on after that.
+msgctxt "bot_run_raise_budget"
+msgid "Raise the budget"
+msgstr "予算を増やす"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button on that card: opens the notice's whole text.
 msgctxt "bot_run_read_notice"

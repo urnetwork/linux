@@ -349,17 +349,28 @@ urnet::SidecarRunRequest ChargedRequest() {
   request.version = 1;
   request.kind = urnet::SidecarRunRequestSelect;
   request.purpose = urnet::SidecarRunPurposeModelFailure;
-  request.title = "Claude Opus 5.5 didn't answer";
+  request.title = "The model call failed";
   request.message = "The connection to the provider broke off.";
+  request.model_name = "Claude Opus 5.5";
+  request.code = urnet::SidecarThreadFailedEngineFailed;
+  request.buyer = "Dana";
   request.maybe_charged = true;
   request.can_answer = request.can_cancel = true;
   urnet::SidecarRunRequestOption retry;
   retry.option = "retry";
   retry.choice = urnet::SidecarRunChoiceRetry;
+  urnet::SidecarRunRequestOption other;
+  other.option = "model";
+  other.label = "Pick another model";
+  other.choice = urnet::SidecarRunChoiceAnotherModel;
+  urnet::SidecarRunRequestOption budget;
+  budget.option = "budget";
+  budget.label = "Raise it";
+  budget.choice = urnet::SidecarRunChoiceRaiseBudget;
   urnet::SidecarRunRequestOption stop;
   stop.option = "stop";
   stop.choice = urnet::SidecarRunChoiceStop;
-  request.options = urnet::SidecarRunRequestOptionList{retry, stop};
+  request.options = urnet::SidecarRunRequestOptionList{retry, other, budget, stop};
   return request;
 }
 

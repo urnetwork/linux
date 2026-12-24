@@ -253,6 +253,11 @@ void ASecondTrySaysThatItMayCostAgain(Shell& shell) {
                          "time."),
          "a call that may have been paid for says so");
   Expect(Says(*run.page, "Retry") && Says(*run.page, "Stop"), "over its answers");
+  Expect(Says(*run.page, "couldn’t answer") && Says(*run.page, "can add credit.") &&
+             Says(*run.page, "Another model") && Says(*run.page, "Raise the budget"),
+         "what failed, who can help and each answer are in the person's language");
+  Expect(!Says(*run.page, "The model call failed") && !Says(*run.page, "Pick another model"),
+         "and not in the core's words");
   Shown remote(shell, "bot-session-charged", 1100);
   Expect(Says(*remote.page, "The first try may have been charged. Trying again may cost you a "
                             "second time."),
