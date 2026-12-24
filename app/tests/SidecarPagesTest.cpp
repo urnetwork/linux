@@ -308,6 +308,7 @@ void WhatIsOnItsWayCantBeLeft(Shell& shell) {
   sheet->close();
   Settle();
   Expect(sheet->get_visible(), "and closing it stops nothing");
+}
 
 // Somebody may wipe the computer on "Nothing left behind", so it is said only where the sdk
 // says that nothing is, and never because a count is 0 (decision 1273).
