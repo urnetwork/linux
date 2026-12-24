@@ -1623,7 +1623,7 @@ UR_TEST(controlResetExtendersSentAgainAsksForNoDialog) {
   UR_EXPECT_TRUE(press.interactive);
   const nlohmann::json pressWire = nlohmann::json(press);
   UR_EXPECT_FALSE(pressWire.contains("interactive"));
-  UR_EXPECT_TRUE(ctl::ResetExtendersAllowsInteraction(
+  UR_EXPECT_TRUE(ctl::RequestAllowsInteraction(
       ctl::MakeRequest(ctl::Verb::ResetExtenders, 34, pressWire)));
   UR_EXPECT_TRUE(pressWire.get<ctl::ResetExtendersRequest>().interactive);
 
@@ -1632,18 +1632,18 @@ UR_TEST(controlResetExtendersSentAgainAsksForNoDialog) {
   const auto frame = ctl::DecodeFrame(
       ctl::EncodeFrame(ctl::MakeRequest(ctl::Verb::ResetExtenders, 35, nlohmann::json(again))));
   UR_EXPECT_TRUE(frame->contains("interactive") && frame->at("interactive") == false);
-  UR_EXPECT_FALSE(ctl::ResetExtendersAllowsInteraction(*frame));
+  UR_EXPECT_FALSE(ctl::RequestAllowsInteraction(*frame));
   UR_EXPECT_FALSE(frame->get<ctl::ResetExtendersRequest>().interactive);
 
   nlohmann::json odd = nlohmann::json(press);
   odd["interactive"] = nullptr;
-  UR_EXPECT_TRUE(ctl::ResetExtendersAllowsInteraction(odd));
+  UR_EXPECT_TRUE(ctl::RequestAllowsInteraction(odd));
   odd["interactive"] = true;
-  UR_EXPECT_TRUE(ctl::ResetExtendersAllowsInteraction(odd));
+  UR_EXPECT_TRUE(ctl::RequestAllowsInteraction(odd));
   for (const nlohmann::json& value :
        {nlohmann::json("false"), nlohmann::json(0), nlohmann::json::object()}) {
     odd["interactive"] = value;
-    UR_EXPECT_TRUE_MSG(value.dump(), !ctl::ResetExtendersAllowsInteraction(odd));
+    UR_EXPECT_TRUE_MSG(value.dump(), !ctl::RequestAllowsInteraction(odd));
     // and strict once authorized: the parse refuses what is not a boolean
     bool threw = false;
     try {

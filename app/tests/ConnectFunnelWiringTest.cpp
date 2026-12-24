@@ -101,7 +101,7 @@ UR_TEST(ConnectFunnelWiring_TheButtonConnectsToTheSelection) {
       FunnelBody(window, "void MainWindow::ToggleConnect(bool disconnect) {");
   UR_EXPECT_TRUE(!toggle.empty());
   const std::string connectHalf = toggle.substr(toggle.find("ClearDisconnectIntent()"));
-  UR_EXPECT_TRUE(FunnelHas(connectHalf, "StartTunnelUi(\"connect press\");"));
+  UR_EXPECT_TRUE(FunnelHas(connectHalf, "StartTunnelUi(\"connect press\", urnet::ConnectGestureConnectButton, selection);"));
   UR_EXPECT_FALSE(FunnelHas(connectHalf, "ConnectBestAvailable"));
   UR_EXPECT_FALSE(FunnelHas(connectHalf, "host_.Connect("));
   // the press starts to the selection, which the queued start reads before
@@ -118,7 +118,7 @@ UR_TEST(ConnectFunnelWiring_TheStartConnectsItsTarget) {
   const std::string window = ReadFunnelSource("MainWindow.cpp");
   const std::string start = FunnelBody(window, kStartToTarget);
   UR_EXPECT_TRUE(!start.empty());
-  UR_EXPECT_TRUE(FunnelHas(start, "host_.StartAndConnect(reason, target,"));
+  UR_EXPECT_TRUE(FunnelHas(start, "host_.StartAndConnect(reason, start,"));
   UR_EXPECT_FALSE(FunnelHas(start, "SelectedLocation("));
   UR_EXPECT_FALSE(FunnelHas(start, "connectDestination"));
   // the queued start: the selection read once, before the start, then the
@@ -126,7 +126,7 @@ UR_TEST(ConnectFunnelWiring_TheStartConnectsItsTarget) {
   const std::string queued =
       FunnelBody(ReadFunnelSource("SdkHost.cpp"), "bool SdkHost::StartAndConnect(");
   UR_EXPECT_TRUE(FunnelInOrder(queued, {"target.selection ? SelectedLocation() : target.location;",
-                                        "StartTunnel(reason, location);",
+                                        "StartTunnel(reason, location, target.prompt);",
                                         "if (outcome->result != TunnelStartResult::Started) return;",
                                         "if (IsBestAvailableSelected(location)) {",
                                         "ConnectBestAvailableNow();", "} else {",

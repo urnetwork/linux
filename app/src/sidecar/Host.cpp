@@ -129,10 +129,12 @@ struct Host::Reading {
   std::string action;
   std::string busy;
   std::string actionError;
+  bool inApp = false;
 };
 
-// One sign-in's hold on `ur daemon`. The main loop keeps it and drops it; all it
-// does runs on the worker, where the controllers on its sidecar run too.
+// One sign-in's hold on the daemon, this app's own or the person's `ur daemon`. The
+// main loop keeps it and drops it; all it does runs on the worker, where the
+// controllers on its sidecar run too.
 class Host::Daemon : public std::enable_shared_from_this<Daemon> {
  public:
   Daemon(std::shared_ptr<OrderedWorker> worker, std::shared_ptr<Shell> shell)
@@ -212,6 +214,7 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     reading.action = snapshot->action;
     reading.busy = snapshot->busy;
     reading.actionError = snapshot->action_error;
+    reading.inApp = snapshot->in_app;
     urnet::Sidecar sidecar = daemon_.getSidecar();
     if (!sidecar) {
       sidecarEvents_ = urnet::Sub();
@@ -440,6 +443,7 @@ void Host::OnRead(Reading reading) {
   state.action = std::move(reading.action);
   state.busy = std::move(reading.busy);
   state.actionError = std::move(reading.actionError);
+  state.inApp = reading.inApp;
   Publish(std::move(state));
   if (!another) return;
   if (attached_.sidecar) {

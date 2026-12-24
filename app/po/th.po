@@ -11991,10 +11991,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "ผู้ใช้อีกคนบนอุปกรณ์นี้กำลังเชื่อมต่อผ่าน URnetwork ให้ตัดการเชื่อมต่อจากเซสชันของเขา หรือเข้าควบคุมด้วยสิทธิ์ผู้ดูแลระบบ"
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "บริการระบบ URnetwork ไม่ได้ทำงานอยู่ ติดตั้งหรือเริ่มบริการ แล้วลองใหม่อีกครั้ง"
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "บริการระบบ URnetwork ไม่ได้ทำงานอยู่ เปิดหน้าเชื่อมต่อเพื่อตั้งค่า"
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -17477,6 +17477,186 @@ msgstr "ซอฟต์แวร์โอเพนซอร์ส"
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "เชื่อมโยงอีกวิธีหนึ่งสำหรับลงชื่อเข้าใช้บัญชีของคุณ"
+
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "แอปดาวน์โหลดบริการจากรุ่นที่เราเผยแพร่และตรวจสอบลายเซ็น จากนั้นระบบจะถามรหัสผ่านของผู้ดูแลระบบหนึ่งครั้ง เพราะบริการทำงานสำหรับคอมพิวเตอร์ทั้งเครื่อง"
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "แอปดาวน์โหลดบริการจากรุ่นที่เราเผยแพร่และตรวจสอบลายเซ็น แอปทำงานในแซนด์บ็อกซ์และติดตั้งบริการเองไม่ได้ คุณจึงต้องเปิดแพ็กเกจในแอปซอฟต์แวร์หรือเรียกใช้คำสั่ง"
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "ไม่มีบริการที่เผยแพร่สำหรับบิลด์นี้ของแอป ติดตั้งบริการจากบิลด์เดียวกัน"
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "เรียกใช้คำสั่งนี้ในเทอร์มินัล คำสั่งจะถามรหัสผ่านของผู้ดูแลระบบ"
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "ทำให้เสร็จในเทอร์มินัล"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "คัดลอกคำสั่ง"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "ดำเนินการต่อได้แล้ว กดสิ่งที่คุณต้องการอีกครั้ง"
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "บริการพร้อมแล้ว"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "กำลังดาวน์โหลดบริการ"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "แพ็กเกจนี้ไม่ใช่แพ็กเกจที่เราลงนาม จึงไม่มีการติดตั้งใดๆ ลองอีกครั้ง"
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "ดาวน์โหลดไม่เสร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "การติดตั้งไม่เสร็จ"
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "ติดตั้งบริการแล้วแต่ไม่ตอบ รีสตาร์ทคอมพิวเตอร์หรือลองอีกครั้ง"
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "เดสก์ท็อปของคุณไม่มีหน้าต่างที่ถามรหัสผ่าน"
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "บริการสำหรับแอปเวอร์ชันนี้ยังไม่ออก อัปเดตแอปหรือลองใหม่ภายหลัง"
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "ต้องมีสิทธิ์เข้าถึงบริการ"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "ตอบหน้าต่างของระบบ หากคุณปิดหน้าต่างนี้ งานจะดำเนินต่อไป"
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "กำลังติดตั้งบริการ"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork เชื่อมต่อคอมพิวเตอร์เครื่องนี้ผ่านบริการของระบบ ติดตั้งเพื่อเริ่มเชื่อมต่อ"
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "บริการนี้ต้องใช้ systemd ซึ่งคอมพิวเตอร์เครื่องนี้ไม่ได้ใช้ การเชื่อมต่อและรหัสผ่านที่บันทึกไว้ใช้ที่นี่ไม่ได้ ส่วนอื่นของแอปใช้ได้"
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "ติดตั้งบริการไม่ได้"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "เปิดแพ็กเกจ"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "ตรวจสอบแพ็กเกจแล้ว เปิดในแอปซอฟต์แวร์แล้วติดตั้งที่นั่น หรือเรียกใช้คำสั่งนี้ในเทอร์มินัล"
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "เปิดแพ็กเกจ"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "หน้าต่างถัดไปเป็นของระบบ ไม่ใช่ของ URnetwork จะถามรหัสผ่านของผู้ดูแลระบบหนึ่งครั้งเพื่อติดตั้งบริการ อาจมีชื่อ urnetwork-install อยู่ในนั้น"
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "พร้อมติดตั้ง"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "บริการที่ติดตั้งไว้เป็นรุ่นเก่าที่ไม่ตอบบัญชีนี้ อัปเดตเพื่อเชื่อมต่อ"
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "บริการพร้อมแล้ว ปิดแอปแล้วเปิดใหม่เพื่อใช้งาน"
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "เปิดแอปอีกครั้ง"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "หน้าต่างถัดไปเป็นของระบบ ไม่ใช่ของ URnetwork จะถามรหัสผ่านของผู้ดูแลระบบหนึ่งครั้งเพื่อเริ่มบริการ"
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "กำลังเริ่มบริการ"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "แอปติดตั้งบริการบนระบบนี้ไม่ได้ การเชื่อมต่อและรหัสผ่านที่บันทึกไว้ใช้ที่นี่ไม่ได้ ส่วนอื่นของแอปใช้ได้"
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "การทำงานบางอย่าง เช่น การแสดงรหัสผ่านที่บันทึกไว้ จะถามรหัสผ่านของคอมพิวเตอร์เครื่องนี้ก่อน บริการเป็นผู้แสดงหน้าต่างนั้น ติดตั้งบริการเพื่อใช้งาน"
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "บริการที่ติดตั้งไว้เก่าเกินกว่าจะถามรหัสผ่านของคอมพิวเตอร์เครื่องนี้ได้ อัปเดตเพื่อดูรหัสผ่านที่บันทึกไว้"
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "อัปเดตแอป"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "จะดำเนินต่อเองเมื่อมีบริการแล้ว"
 
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
@@ -27235,7 +27415,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork ใช้บริการของ Windows ในการรับส่งทราฟฟิก คลิกครั้งเดียว — Windows จะขอสิทธิ์ผู้ดูแลระบบ"
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "ตั้งค่าบริการ VPN"
@@ -27245,12 +27425,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "เริ่ม"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "ติดตั้งบริการแล้วแต่ไม่ได้ทำงาน"
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "เริ่มบริการ VPN"
@@ -27290,7 +27470,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "บริการที่ติดตั้งอยู่เป็นคนละเวอร์ชันกับแอปนี้"
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "อัปเดตบริการ VPN"

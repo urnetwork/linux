@@ -635,7 +635,8 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
   // async request needs only the ordinary bound because the daemon answers as
   // soon as it has accepted the request.
   const auto reply = CallLocked(
-      ctl::Verb::StartTunnel, nlohmann::json(req), &outcome.error, /*allowRetry=*/false,
+      ctl::Verb::StartTunnel, ctl::WithPrompt(req, options.prompt), &outcome.error,
+      /*allowRetry=*/false,
       options.async ? kReceiveTimeoutSeconds : kStartTunnelReceiveTimeoutSeconds);
   outcome.session = lastState_;
   if (!reply) return outcome;
@@ -720,7 +721,7 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
 // EXPLICIT reattach door: it names a live session and re-presents nothing.
 ControlClient::StartTunnelOutcome ControlClient::AttachTunnel(
     const std::string& instanceId, const std::string& rpcSessionId,
-    int expectedRpcPort) {
+    int expectedRpcPort, ctl::Prompt prompt) {
   std::scoped_lock lock(mutex_);
   // Same reasoning as StartTunnelEx: the local validator below can refuse
   // before a byte is sent, and that path never reaches CallLocked's own reset.
@@ -751,7 +752,7 @@ ControlClient::StartTunnelOutcome ControlClient::AttachTunnel(
   // below exists to prevent. And the caller's fallback (a fresh start_tunnel)
   // is correct and cheap, so a single unanswered attempt costs a tunnel
   // rebuild, never a wedge.
-  const auto reply = CallLocked(ctl::Verb::AttachTunnel, nlohmann::json(req), &outcome.error,
+  const auto reply = CallLocked(ctl::Verb::AttachTunnel, ctl::WithPrompt(req, prompt), &outcome.error,
                                 /*allowRetry=*/false, PolkitAwareTimeoutLocked());
   outcome.session = lastState_;
   if (!reply) return outcome;
@@ -844,11 +845,13 @@ bool ControlClient::SetKillSwitch(bool enabled, ctl::StatusReply* out, std::stri
   return true;
 }
 
-bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect, bool hold) {
+bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect, bool hold,
+                                     ctl::Prompt prompt) {
   ctl::StopTunnelRequest request;
   request.disconnect = disconnect;
   request.hold = hold;
-  const auto reply = CallLocked(ctl::Verb::StopTunnel, nlohmann::json(request), error,
+  if (disconnect) prompt = ctl::Prompt::Press;
+  const auto reply = CallLocked(ctl::Verb::StopTunnel, ctl::WithPrompt(request, prompt), error,
                                 /*allowRetry=*/true, PolkitAwareTimeoutLocked());
   if (!reply) return false;
   if (!ctl::ReplyOk(*reply)) {
@@ -858,16 +861,17 @@ bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect, bool h
   return true;
 }
 
-bool ControlClient::StopTunnel(std::string* error, bool disconnect, bool hold) {
+bool ControlClient::StopTunnel(std::string* error, bool disconnect, bool hold,
+                               ctl::Prompt prompt) {
   std::scoped_lock lock(mutex_);
-  return StopTunnelLocked(error, disconnect, hold);
+  return StopTunnelLocked(error, disconnect, hold, prompt);
 }
 
 bool ControlClient::SetProvide(const std::string& mode, std::string* error) {
   std::scoped_lock lock(mutex_);
   ctl::SetProvideRequest req;
   req.mode = mode;
-  const auto reply = CallLocked(ctl::Verb::SetProvide, nlohmann::json(req), error,
+  const auto reply = CallLocked(ctl::Verb::SetProvide, ctl::WithPrompt(req, ctl::Prompt::Never), error,
                                 /*allowRetry=*/true, PolkitAwareTimeoutLocked());
   if (!reply) return false;
   if (!ctl::ReplyOk(*reply)) {
@@ -1070,7 +1074,8 @@ bool ControlClient::LocationOverrideWrite(double lat, double lon, double accurac
   req.lon = lon;
   req.accuracy_m = accuracyM;
   std::string error;
-  const auto reply = CallLocked(ctl::Verb::LocationOverrideWrite, nlohmann::json(req), &error,
+  const auto reply = CallLocked(ctl::Verb::LocationOverrideWrite,
+                                ctl::WithPrompt(req, ctl::Prompt::Never), &error,
                                 /*allowRetry=*/true, PolkitAwareTimeoutLocked());
   return reply && ctl::ReplyOk(*reply);
 }
@@ -1079,7 +1084,8 @@ bool ControlClient::LocationOverrideClear() {
   std::scoped_lock lock(mutex_);
   std::string error;
   const auto reply =
-      CallLocked(ctl::Verb::LocationOverrideClear, nlohmann::json::object(), &error,
+      CallLocked(ctl::Verb::LocationOverrideClear,
+                 ctl::WithPrompt(nlohmann::json::object(), ctl::Prompt::Never), &error,
                  /*allowRetry=*/true, PolkitAwareTimeoutLocked());
   return reply && ctl::ReplyOk(*reply);
 }

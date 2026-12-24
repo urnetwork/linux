@@ -244,6 +244,7 @@ gui = executable('urnetwork-gui',
     # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
     'src/SsoButtons.cpp',
     'src/SeedphraseSheet.cpp',
+    'src/ServiceSetup.cpp',
     'src/NetworkServerSheet.cpp',
     'src/ConnectCanvas.cpp',
     'src/ConnectPage.cpp',
@@ -773,6 +774,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PotfilesTest.cpp',
     'tests/TransportStatusPresentationTest.cpp',
     'tests/DaemonUnreachableCopyTest.cpp',
+    'tests/ServiceWordsTest.cpp',
+    'tests/ServiceSetupWiringTest.cpp',
     'tests/CheckoutEnvelopeTest.cpp',
     'tests/SsoBridgeTest.cpp',
     'tests/PricePresentationTest.cpp',
@@ -1405,8 +1408,9 @@ test('appimage-gsettings-schema-closure',
      protocol : 'exitcode')
 
 # make-flatpak.sh installs the runtime and SDK the manifest names, whatever
-# RUNTIME_VERSION the pipeline passes. Fake flatpak and flatpak-builder, no
-# network.
+# RUNTIME_VERSION the pipeline passes, and gives the build ur-engine and go-apps
+# with a module that keeps them as they are. Fake flatpak and flatpak-builder,
+# no network.
 test('flatpak-runtime',
      find_program('../packaging/flatpak-runtime.test.sh'),
      protocol : 'exitcode')
@@ -1438,12 +1442,13 @@ test('exclude-launcher',
      find_program('../packaging/urnetwork-exclude.test.sh'),
      protocol : 'exitcode')
 
-# The daemon packages carry the app's own ur and ur-engine, runnable and of the
-# package's arch; install.sh and uninstall.sh place and remove them in both
-# layouts; a build without them is refused where the release requires them.
-# Synthetic staging tree, --prefix installs, nothing on the host touched.
-test('packaging-app-ur',
-     find_program('../packaging/app-ur.test.sh'),
+# No package carries ur. The daemon packages carry the unlock helper, and
+# install.sh and uninstall.sh place and remove it in both layouts; the AppImage
+# and the Flatpak get ur-engine and go-apps as they were given. A build without
+# them is refused where the release requires them. Synthetic staging tree,
+# --prefix installs, nothing on the host touched.
+test('packaging-app-helpers',
+     find_program('../packaging/app-helpers.test.sh'),
      protocol : 'exitcode')
 
 # /usr/bin/urnetwork: the autostart entry's --autostart reaches the GUI as
