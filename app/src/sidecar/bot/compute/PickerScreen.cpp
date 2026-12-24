@@ -487,8 +487,8 @@ void PickerScreen::DrawCombination(const Snapshot& snapshot) {
                        [this, key = model.key, name = Shown(model.name)] {
                          Confirm(*this,
                                  {Format(T_("models_remove_title", "Remove {}?"), InSentence(name)),
-                                  T_("models_remove_line",
-                                     "Its files leave this phone. You can download it "
+                                  T_("models_remove_line_computer",
+                                     "Its files leave this computer. You can download it "
                                      "again."),
                                   T_("remove", "Remove"), true},
                                  [this, key, alive = alive()] {
