@@ -470,9 +470,9 @@ void ModelTuningScreen::DrawState(const Snapshot& now) {
 
 // What was measured, on both sides, and always what that covers.
 void ModelTuningScreen::DrawResult(const Snapshot& now) {
-  const bool over = now.state != urnet::SidecarTuningRunning &&
-                    now.state != urnet::SidecarTuningPaused &&
-                    now.state != urnet::SidecarTuningEnded;
+  // of a paused one it is what was measured until then, which a person goes on for
+  const bool over =
+      now.state != urnet::SidecarTuningRunning && now.state != urnet::SidecarTuningEnded;
   const auto* result = now.result ? &*now.result : nullptr;
   const bool compared = over && result && !result->nothing_found;
   FactsCard::Facts facts;

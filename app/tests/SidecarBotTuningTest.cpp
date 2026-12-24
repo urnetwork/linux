@@ -65,6 +65,8 @@ UR_TEST(SidecarBotTuning_OneThingToDoNext) {
   UR_EXPECT_TRUE(foot("running", false, false, true).first == TuningAct::Stop);
   UR_EXPECT_TRUE(foot("running", false, false, true).second == TuningAct::None);
   UR_EXPECT_TRUE(foot("paused", true, false, true).first == TuningAct::GoOn);
+  UR_EXPECT_TRUE(foot("paused", true, false, true).second == TuningAct::Start);
+  UR_EXPECT_TRUE(foot("paused", true, false, false).second == TuningAct::None);
   UR_EXPECT_TRUE(foot("better", false, false, true).first == TuningAct::Use);
   UR_EXPECT_TRUE(foot("better", false, false, true).second == TuningAct::Start);
   UR_EXPECT_TRUE(foot("better", false, true, true).first == TuningAct::Start);
