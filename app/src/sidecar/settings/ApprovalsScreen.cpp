@@ -127,9 +127,12 @@ std::string RequestOf(const Detail& detail) {
 
 class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
  public:
-  explicit ApprovalsScreen(const ScreenContext& context)
+  // `planRequests`: what members ask an admin to buy (T66), which the network's billing
+  // holds and this page's read does not.
+  explicit ApprovalsScreen(const ScreenContext& context, const Areas::Part& planRequests = {})
       : ListScreen(context, T_("settings_pending_approvals", "Pending approvals")) {
     head().AddCard(outcome_);
+    if (planRequests) head().AddBlock(*planRequests(*this, this->context()));
     head().AddBlock(read());
     list().MakeCards([this](Row& row, const Item& item) {
       row.SetTitle(ApprovalTitle(item.kind_id, item.action_id));
@@ -591,9 +594,12 @@ void AddPreviews(Areas& areas) {
 }  // namespace
 
 void AddApprovals(Areas& areas) {
-  areas.AddScreen("pending_approvals", MakesScreen<ApprovalsScreen>());
+  const auto make = [requests = areas.FindPart("plan_requests")](const ScreenContext& context) {
+    return Gtk::make_managed<ApprovalsScreen>(context, requests);
+  };
+  areas.AddScreen("pending_approvals", make);
   // the sdk's name for where the menu's and a notification's "Needs you" lands
-  areas.AddScreen("needs_you", MakesScreen<ApprovalsScreen>());
+  areas.AddScreen("needs_you", make);
 #ifdef UR_DEVELOPER_SHELL
   AddPreviews(areas);
 #endif

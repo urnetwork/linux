@@ -239,9 +239,19 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                         retry);
     }
     where_.Show(storage.where ? std::vector<std::string>{"where"} : std::vector<std::string>{},
-                [&storage](Row& row, size_t) {
+                [this, &storage](Row& row, size_t) {
                   row.SetTitle(WhereTitle(*storage.where));
                   row.SetNote(WhereNote(storage));
+                  const std::string& where = storage.where->id;
+                  if (where != urnet::SidecarStorageWhereCloudVm &&
+                      where != urnet::SidecarStorageWhereCloudEnclave) {
+                    row.SetValue({});
+                    row.OnPress({});
+                    return;
+                  }
+                  // the person's own machine has a page
+                  row.SetGo();
+                  row.OnPress([this] { context().open(Route{"CL10"}); });
                 });
     const std::vector<std::string> about =
         storage.where ? About(storage) : std::vector<std::string>{};

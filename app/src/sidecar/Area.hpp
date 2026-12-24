@@ -56,6 +56,17 @@ class Areas {
     return found == screens_.end() ? nullptr : &found->second;
   }
 
+  // What an area puts on another area's page, so that neither includes the other. It
+  // hides itself where it has nothing to say. `over` is the page it stands on.
+  using Part = std::function<Gtk::Widget*(Gtk::Widget& over, const ScreenContext&)>;
+
+  void AddPart(const std::string& id, Part make) { parts_[id] = std::move(make); }
+  // Empty for one that no area added before.
+  Part FindPart(const std::string& id) const {
+    const auto found = parts_.find(id);
+    return found == parts_.end() ? Part{} : found->second;
+  }
+
   // What an area follows for as long as the shell is open, whichever screen is in sight
   // and while the window is hidden: a controller (Following.hpp) whose news it tells the
   // desktop (Notices.hpp). Made as the shell opens, and gone with it.
@@ -88,6 +99,7 @@ class Areas {
 
  private:
   std::map<std::string, Factory> screens_;
+  std::map<std::string, Part> parts_;
   std::vector<Follower> followers_;
 #ifdef UR_DEVELOPER_SHELL
   std::map<std::string, Preview> previews_;
