@@ -152,9 +152,6 @@ void AFieldSaysWhatIsWrong() {
 
 // ---- what an approval holds ----
 
-using settings::ApprovalLinesOf;
-using settings::ApprovalSentencesOf;
-
 urnet::SidecarApprovalNoteValue ValueOf(const char* kind, const std::string& text,
                                         int64_t number = 0, const char* id = "") {
   urnet::SidecarApprovalNoteValue value;
@@ -175,10 +172,18 @@ urnet::SidecarApprovalField FieldOf(const char* label, const std::string& text,
   return field;
 }
 
+std::vector<settings::ApprovalLine> LinesOf(const urnet::SidecarApprovalFieldList& fields) {
+  return settings::ApprovalLinesOf(fields);
+}
+
+std::vector<settings::ApprovalSentence> SentencesOf(const urnet::SidecarApprovalNoteList& notes) {
+  return settings::ApprovalSentencesOf(notes);
+}
+
 void NothingOfARequestIsLeftOut() {
   using urnet::SidecarApprovalField;
   const auto only = [](const SidecarApprovalField& field) {
-    const auto lines = ApprovalLinesOf({{field}});
+    const auto lines = LinesOf({field});
     return lines.size() == 1 && lines[0].values.size() == 1 ? lines[0].values[0].text
                                                             : std::string("not one line");
   };
@@ -194,32 +199,32 @@ void NothingOfARequestIsLeftOut() {
   Expect(only(FieldOf("quorum", "", {ValueOf("share", "three", 3)})) == "three",
          "a value of an unknown kind shows its text");
 
-  Expect(ApprovalLinesOf({{FieldOf("quorum", "3")}})[0].label == "core.name",
+  Expect(LinesOf({FieldOf("quorum", "3")})[0].label == "core.name",
          "a line this build has no word for has the core's name");
-  Expect(!ApprovalLinesOf({{FieldOf("", "3")}})[0].label.empty(), "a line always has a label");
+  Expect(!LinesOf({FieldOf("", "3")})[0].label.empty(), "a line always has a label");
 
   auto second = FieldOf("path", "", {ValueOf("content", "notes/a.md")});
   second.entry_number = 2;
-  Expect(ApprovalLinesOf({{second}})[0].label.find("(2)") != std::string::npos,
-         "the second entry says so");
+  Expect(LinesOf({second})[0].label.find("(2)") != std::string::npos, "the second entry says so");
   auto outside = FieldOf("agent_reason", "", {ValueOf("content", "It's safe.")});
   outside.outside = true;
-  const auto marked = ApprovalLinesOf({{outside}});
+  const auto marked = LinesOf({outside});
   Expect(marked[0].under && marked[0].label.find("Untrusted text") != std::string::npos,
          "what an agent wrote is marked");
-  const auto several = ApprovalLinesOf({{FieldOf(
-      "to", "", {ValueOf("content", "a@example.com"), ValueOf("content", "b@example.com")})}});
+  const auto several = LinesOf({FieldOf(
+      "to", "", {ValueOf("content", "a@example.com"), ValueOf("content", "b@example.com")})});
   Expect(several[0].values.size() == 2 && several[0].under, "each of several values is there");
 }
 
 void EverySentenceIsSaid() {
   urnet::SidecarApprovalNote known, unknown;
   known.id = urnet::SidecarApprovalNoteHostInternational;
-  known.values = {{ValueOf("content", "xn--bcher-kva.example", 0, "host")}};
+  known.values =
+      urnet::SidecarApprovalNoteValueList{ValueOf("content", "xn--bcher-kva.example", 0, "host")};
   known.text = "The core's own.";
   unknown.id = "of_a_later_core";
   unknown.text = "A new rule keeps this from being approved.";
-  const auto sentences = ApprovalSentencesOf({{known, unknown}});
+  const auto sentences = SentencesOf({known, unknown});
   Expect(
       sentences.size() == 2 && sentences[0].words != known.text && sentences[0].lines.size() == 1,
       "a sentence with what it is about on a line under it");
@@ -231,7 +236,7 @@ void EverySentenceIsSaid() {
   hidden.id = urnet::SidecarApprovalNoteEventHidden;
   hidden.field_id = "of_a_later_core";
   hidden.text = "Hidden characters in a new line.";
-  Expect(settings::ApprovalWordsOf(ApprovalSentencesOf({{hidden}})) == hidden.text,
+  Expect(settings::ApprovalWordsOf(SentencesOf({hidden})) == hidden.text,
          "and so does one about a line without a word");
 }
 

@@ -46,8 +46,9 @@ std::vector<ApprovalSentence> WarningsOf(const Detail& detail) {
   std::vector<ApprovalSentence> warnings = ApprovalSentencesOf(detail.warnings);
   const auto& fields = ValuesOf(detail.fields);
   if (std::any_of(fields.begin(), fields.end(), IsTainted)) {
-    warnings.insert(warnings.begin(),
-                    {ApprovalNoteWords(urnet::SidecarApprovalNoteRequestReadOutside, {}), {}});
+    warnings.insert(
+        warnings.begin(),
+        ApprovalSentence{ApprovalNoteWords(urnet::SidecarApprovalNoteRequestReadOutside, {}), {}});
   }
   return warnings;
 }
@@ -64,7 +65,7 @@ std::vector<ApprovalLine> LinesOf(const ApprovalFields& fields, bool support) {
 
 void AddLine(std::vector<ApprovalLine>& lines, const char* label, const std::string& value,
              bool code = false) {
-  if (!value.empty()) lines.push_back({label, {{value, code}}});
+  if (!value.empty()) lines.push_back({label, {ApprovalLine::Value{value, code}}});
 }
 
 // What the request holds, between what it is and how it came.
@@ -165,8 +166,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
 
  protected:
   void Draw(const Snapshot* snapshot) override {
-    ShowRows(snapshot, {T_("settings_approvals_empty", "Nothing waits for your approval."),
-                        T_("approvals_failed", "Couldn’t load approvals.")});
+    ReadWords words{T_("settings_approvals_empty", "Nothing waits for your approval."),
+                    T_("approvals_failed", "Couldn’t load approvals.")};
+    words.emptyMustBeNew = true;
+    ShowRows(snapshot, words);
     const std::string outcome =
         snapshot
             ? ApprovalOutcome(snapshot->outcome_id, snapshot->outcome_text, snapshot->closed_id)
@@ -472,24 +475,30 @@ void AddPreviews(Areas& areas) {
   Snapshot none;
   none.read = SampleRead<urnet::SidecarReadState>("empty");
   add("approvals-none", none);
+  none.read = SampleRead<urnet::SidecarReadState>("empty", "offline");
+  add("approvals-none-old", none);
+  Snapshot old = Sample(5);
+  old.read = SampleRead<urnet::SidecarReadState>("content", "offline");
+  add("approvals-old", old);
 
   Snapshot mail = Sample(5);
   mail.detail = SampleDetail("request", "mail_send");
-  mail.detail->meanings = {{SampleNote(urnet::SidecarApprovalNoteDoesSendMail)}};
-  mail.detail->fields = {
-      {SampleField(urnet::SidecarApprovalFieldFrom,
-                   {SampleValue(kContent, "sam@example.ur.network")}),
-       SampleField(urnet::SidecarApprovalFieldTo, {SampleValue(kContent, "billing@example.com"),
-                                                   SampleValue(kContent, "accounts@example.com")}),
-       SampleField(urnet::SidecarApprovalFieldSubject, {SampleValue(kContent, "Invoice 4417")}),
-       SampleField(urnet::SidecarApprovalFieldPreview,
-                   {SampleValue(kContent,
-                                "Hello,\n\nplease find the invoice for November "
-                                "attached. It is due in 30 days.")},
-                   true)}};
+  mail.detail->meanings =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesSendMail)};
+  mail.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleField(urnet::SidecarApprovalFieldFrom,
+                  {SampleValue(kContent, "sam@example.ur.network")}),
+      SampleField(urnet::SidecarApprovalFieldTo, {SampleValue(kContent, "billing@example.com"),
+                                                  SampleValue(kContent, "accounts@example.com")}),
+      SampleField(urnet::SidecarApprovalFieldSubject, {SampleValue(kContent, "Invoice 4417")}),
+      SampleField(urnet::SidecarApprovalFieldPreview,
+                  {SampleValue(kContent,
+                               "Hello,\n\nplease find the invoice for November "
+                               "attached. It is due in 30 days.")},
+                  true)};
   const std::string hash = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
-  mail.detail->support_fields = {
-      {SampleField(urnet::SidecarApprovalFieldContentHash, {SampleValue(kCode, hash)})}};
+  mail.detail->support_fields = urnet::SidecarApprovalFieldList{
+      SampleField(urnet::SidecarApprovalFieldContentHash, {SampleValue(kCode, hash)})};
   add("approval", mail);
 
   // it warns though the text goes on past the window
@@ -498,27 +507,28 @@ void AddPreviews(Areas& areas) {
   for (int i = 1; i <= 24; ++i) longer += "\nLine " + std::to_string(i) + " of a long message.";
   outside.detail->fields->back() =
       SampleField(urnet::SidecarApprovalFieldPreview, {SampleValue(kContent, longer)}, true);
-  outside.detail->warnings = {
-      {SampleNote(urnet::SidecarApprovalNoteRequestReadOutside),
-       SampleNote(urnet::SidecarApprovalNoteHostInternational,
-                  {SampleValue(kContent, "xn--bcher-kva.example", "host")})}};
+  outside.detail->warnings = urnet::SidecarApprovalNoteList{
+      SampleNote(urnet::SidecarApprovalNoteRequestReadOutside),
+      SampleNote(urnet::SidecarApprovalNoteHostInternational,
+                 {SampleValue(kContent, "xn--bcher-kva.example", "host")})};
   add("approval-outside", outside);
 
   Snapshot record = Sample(5);
   record.detail = SampleDetail("request", "dns_set");
   record.detail->subject = "www.example.ur.network";
-  record.detail->meanings = {{SampleNote(urnet::SidecarApprovalNoteDoesSetRecord)}};
-  record.detail->fields = {
-      {SampleField(urnet::SidecarApprovalFieldRecordName,
-                   {SampleValue(kContent, "www.example.ur.network")}),
-       SampleField(urnet::SidecarApprovalFieldRecordType, {SampleValue(kContent, "CNAME")}),
-       SampleField(urnet::SidecarApprovalFieldRecordValue,
-                   {SampleValue(kContent, "pages.example.com")}),
-       SampleField(urnet::SidecarApprovalFieldRecordKept,
-                   {SampleValue(urnet::SidecarApprovalValueCount, "", "", 3600)}),
-       SampleField(urnet::SidecarApprovalFieldWhy,
-                   {SampleValue(kWord, "", urnet::SidecarApprovalWordReadOutside),
-                    SampleValue(kWord, "", urnet::SidecarApprovalWordWebTool)})}};
+  record.detail->meanings =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesSetRecord)};
+  record.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleField(urnet::SidecarApprovalFieldRecordName,
+                  {SampleValue(kContent, "www.example.ur.network")}),
+      SampleField(urnet::SidecarApprovalFieldRecordType, {SampleValue(kContent, "CNAME")}),
+      SampleField(urnet::SidecarApprovalFieldRecordValue,
+                  {SampleValue(kContent, "pages.example.com")}),
+      SampleField(urnet::SidecarApprovalFieldRecordKept,
+                  {SampleValue(urnet::SidecarApprovalValueCount, "", "", 3600)}),
+      SampleField(urnet::SidecarApprovalFieldWhy,
+                  {SampleValue(kWord, "", urnet::SidecarApprovalWordReadOutside),
+                   SampleValue(kWord, "", urnet::SidecarApprovalWordWebTool)})};
   add("approval-record", record);
 
   // an id without words, a kind that this build doesn't know, and why it can't be approved
@@ -529,8 +539,8 @@ void AddPreviews(Areas& areas) {
   unknown.name = "dns.quorum";
   unknown.text = "3 of 5";
   newer.detail->fields->push_back(unknown);
-  newer.detail->reasons = {
-      {SampleNote(urnet::SidecarApprovalNoteRequestNewer), SampleNote("of_a_later_core")}};
+  newer.detail->reasons = urnet::SidecarApprovalNoteList{
+      SampleNote(urnet::SidecarApprovalNoteRequestNewer), SampleNote("of_a_later_core")};
   newer.detail->offers_approve = newer.detail->can_approve = false;
   add("approval-newer", newer);
 
@@ -550,8 +560,8 @@ void AddPreviews(Areas& areas) {
                                         SampleText(urnet::SidecarApprovalFieldAllDay, "false"),
                                         SampleText(urnet::SidecarApprovalFieldAttendees, "")};
     if (i == 1) {
-      event.warnings = {{SampleNote(urnet::SidecarApprovalNoteEventHidden, {},
-                                    urnet::SidecarApprovalFieldTitle)}};
+      event.warnings = urnet::SidecarApprovalNoteList{
+          SampleNote(urnet::SidecarApprovalNoteEventHidden, {}, urnet::SidecarApprovalFieldTitle)};
     }
     events.push_back(event);
   }
@@ -560,7 +570,8 @@ void AddPreviews(Areas& areas) {
 
   Snapshot admission = Sample(5);
   admission.detail = SampleDetail("admission", "");
-  admission.detail->meanings = {{SampleNote(urnet::SidecarApprovalNoteDoesAdmitDevice)}};
+  admission.detail->meanings =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesAdmitDevice)};
   admission.detail->safety_number =
       "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
   admission.detail->asks_compare = true;

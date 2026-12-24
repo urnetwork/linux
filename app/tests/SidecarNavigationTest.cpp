@@ -397,6 +397,17 @@ UR_TEST(EachStateOfAReadHasItsOwnWords) {
   UR_EXPECT_TRUE(view({"failed", "none", true}).message == "Sessions couldn't be read");
   UR_EXPECT_TRUE(view({"not_allowed"}).message == "Only an admin can see this");
   UR_EXPECT_TRUE(view({"locked"}).message == "Unlock this device to use this");
+  // "Nothing waits for you" is said by a read that worked, and no older one
+  ReadWords waiting{"Nothing waits", "Couldn't load"};
+  waiting.emptyMustBeNew = true;
+  const auto asked = [&waiting](const Read& read) { return ReadViewOf(read, waiting, "", ""); };
+  UR_EXPECT_TRUE(asked({"empty"}).message == "Nothing waits");
+  for (const char* stale : {"offline", "refresh_failed"}) {
+    const ReadView old = asked({"empty", stale});
+    UR_EXPECT_TRUE(old.message == "Couldn't load" && old.retry);
+    UR_EXPECT_TRUE(old.stale != Staleness::None);
+    UR_EXPECT_TRUE(view({"empty", stale}).message == "No sessions yet");
+  }
   // a state this app does not know is never drawn as empty
   for (const char* state : {"unavailable", "", "something_new"}) {
     UR_EXPECT_TRUE(view({state}).message == "Not available right now");

@@ -50,7 +50,7 @@ std::vector<Value> ValuesOfField(const urnet::SidecarApprovalField& field) {
     }
     values.push_back(*shown);
   }
-  if (values.empty()) values.push_back({ApprovalFieldText(field.label_id, field.text)});
+  if (values.empty()) values.push_back(Value{ApprovalFieldText(field.label_id, field.text)});
   return values;
 }
 
@@ -114,7 +114,7 @@ std::vector<ApprovalLine> ApprovalLinesOf(const ApprovalFields& fields) {
                                  ApprovalFieldText(field.label_id, field.before);
       if (line.under || HasLines(before)) {
         line.under = true;
-        line.values.push_back({before});
+        line.values.push_back(Value{before});
       } else {
         line.values.front().text += "\n" + before;
       }
@@ -132,10 +132,11 @@ std::vector<ApprovalSentence> ApprovalSentencesOf(const ApprovalNotes& notes) {
     for (const NoteValue& value : ValuesOf(note.values)) {
       // of no other kind in a sentence that this build has words for
       if (value.kind_id == urnet::SidecarApprovalValueContent)
-        sentence.lines.push_back({LabelOf(value.id, {}), {{value.text}}, HasLines(value.text)});
+        sentence.lines.push_back(
+            {LabelOf(value.id, {}), {Value{value.text}}, HasLines(value.text)});
     }
     // the core's sentence has its values in it
-    if (sentence.words.empty()) sentence = {note.text, {}};
+    if (sentence.words.empty()) sentence = ApprovalSentence{note.text, {}};
     if (!sentence.words.empty()) sentences.push_back(std::move(sentence));
   }
   return sentences;
