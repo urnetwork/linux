@@ -25367,6 +25367,26 @@ msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "सहेजा गया सीक्रेट"
 
+#. Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.
+msgctxt "storage_left_delete_body"
+msgid "It’s from an earlier sign-in and may belong to someone else who used this device. Other devices may still need it."
+msgstr "यह पिछले साइन-इन का है और किसी और का हो सकता है जिसने यह डिवाइस इस्तेमाल किया था। दूसरे डिवाइसों को इसकी अब भी ज़रूरत हो सकती है।"
+
+#. Asked once, before a storage from an earlier sign-in is deleted from this device.
+msgctxt "storage_left_delete_title"
+msgid "Delete this storage for good?"
+msgstr "इस स्टोरेज को हमेशा के लिए मिटाएँ?"
+
+#. A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
+msgctxt "storage_left_person"
+msgid "Only the person who left it here can open or delete it, after signing in on this device."
+msgstr "इसे सिर्फ़ वही व्यक्ति खोल या मिटा सकता है जिसने इसे यहाँ छोड़ा था, इस डिवाइस पर साइन इन करने के बाद।"
+
+#. Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.
+msgctxt "storage_left_row"
+msgid "Storage from an earlier sign-in"
+msgstr "पिछले साइन-इन का स्टोरेज"
+
 #. Moving storage, under "Merge" for the network's mail addresses
 msgctxt "storage_merge_addresses"
 msgid "Addresses from both. One that’s on both keeps the destination’s settings."
@@ -25536,6 +25556,21 @@ msgstr "आपका स्टोरेज अभी भी दूसरी ज�
 msgctxt "storage_moving_waits_unnamed"
 msgid "Your storage is still moving. It continues when the device that holds it is online."
 msgstr "आपका स्टोरेज अभी भी दूसरी जगह ले जाया जा रहा है। जिस डिवाइस पर वह रखा है, उसके ऑनलाइन होने पर यह जारी रहेगा।"
+
+#. Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.
+msgctxt "storage_old_delete_body"
+msgid "It holds what this device stored before it started over: files, mail, saved logins and sessions."
+msgstr "इसमें वह सब है जो इस डिवाइस ने नए सिरे से शुरू करने से पहले सहेजा था: फ़ाइलें, मेल, सहेजे गए लॉगिन और सत्र।"
+
+#. The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.
+msgctxt "storage_old_delete_final"
+msgid "After this, your recovery code can’t bring it back."
+msgstr "इसके बाद आपका रिकवरी कोड उसे वापस नहीं ला सकता।"
+
+#. A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.
+msgctxt "storage_old_row"
+msgid "Storage of the old device"
+msgstr "पुराने डिवाइस का स्टोरेज"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -25711,6 +25746,11 @@ msgstr "वहीं रहता है"
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
 msgstr "{0} स्टोर किया गया · डिस्क पर {1} खाली"
+
+#. On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.
+msgctxt "storage_start_own"
+msgid "This device was the only one with your network’s storage, so it started a new one. The old storage stays here until you open it again or delete it."
+msgstr "आपके नेटवर्क का स्टोरेज सिर्फ़ इसी डिवाइस पर था, इसलिए इसने नया स्टोरेज शुरू किया। पुराना स्टोरेज तब तक यहीं रहेगा जब तक आप उसे दोबारा नहीं खोलते या मिटाते नहीं।"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
 msgctxt "storage_store_cap"

@@ -25290,6 +25290,26 @@ msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "저장된 비밀"
 
+#. Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.
+msgctxt "storage_left_delete_body"
+msgid "It’s from an earlier sign-in and may belong to someone else who used this device. Other devices may still need it."
+msgstr "이전 로그인에서 남은 것으로, 이 기기를 사용한 다른 사람의 것일 수 있습니다. 다른 기기에서 아직 필요할 수 있습니다."
+
+#. Asked once, before a storage from an earlier sign-in is deleted from this device.
+msgctxt "storage_left_delete_title"
+msgid "Delete this storage for good?"
+msgstr "이 저장소를 영구적으로 삭제할까요?"
+
+#. A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
+msgctxt "storage_left_person"
+msgid "Only the person who left it here can open or delete it, after signing in on this device."
+msgstr "여기에 남겨 둔 사람만 이 기기에서 로그인한 후 열거나 삭제할 수 있습니다."
+
+#. Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.
+msgctxt "storage_left_row"
+msgid "Storage from an earlier sign-in"
+msgstr "이전 로그인의 저장소"
+
 #. Moving storage, under "Merge" for the network's mail addresses
 msgctxt "storage_merge_addresses"
 msgid "Addresses from both. One that’s on both keeps the destination’s settings."
@@ -25459,6 +25479,21 @@ msgstr "저장 공간을 아직 옮기는 중입니다. {} 기기가 온라인 �
 msgctxt "storage_moving_waits_unnamed"
 msgid "Your storage is still moving. It continues when the device that holds it is online."
 msgstr "저장 공간을 아직 옮기는 중입니다. 저장 공간이 있는 기기가 온라인 상태가 되면 계속됩니다."
+
+#. Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.
+msgctxt "storage_old_delete_body"
+msgid "It holds what this device stored before it started over: files, mail, saved logins and sessions."
+msgstr "이 기기가 새로 시작하기 전에 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다."
+
+#. The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.
+msgctxt "storage_old_delete_final"
+msgid "After this, your recovery code can’t bring it back."
+msgstr "그 후에는 복구 코드로도 되돌릴 수 없습니다."
+
+#. A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.
+msgctxt "storage_old_row"
+msgid "Storage of the old device"
+msgstr "이전 기기의 저장소"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -25634,6 +25669,11 @@ msgstr "그대로 둠"
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
 msgstr "{0} 저장됨 · 디스크 여유 공간 {1}"
+
+#. On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.
+msgctxt "storage_start_own"
+msgid "This device was the only one with your network’s storage, so it started a new one. The old storage stays here until you open it again or delete it."
+msgstr "네트워크의 저장소가 이 기기에만 있었기 때문에 새 저장소를 시작했습니다. 이전 저장소는 다시 열거나 삭제할 때까지 여기에 남습니다."
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
 msgctxt "storage_store_cap"

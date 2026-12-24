@@ -27402,6 +27402,26 @@ msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "Сохранённый секрет"
 
+#. Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.
+msgctxt "storage_left_delete_body"
+msgid "It’s from an earlier sign-in and may belong to someone else who used this device. Other devices may still need it."
+msgstr "Оно осталось от прошлого входа и может принадлежать кому-то другому, кто пользовался этим устройством. Другим устройствам оно ещё может понадобиться."
+
+#. Asked once, before a storage from an earlier sign-in is deleted from this device.
+msgctxt "storage_left_delete_title"
+msgid "Delete this storage for good?"
+msgstr "Удалить это хранилище навсегда?"
+
+#. A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
+msgctxt "storage_left_person"
+msgid "Only the person who left it here can open or delete it, after signing in on this device."
+msgstr "Открыть или удалить его может только тот, кто его здесь оставил, после входа на этом устройстве."
+
+#. Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.
+msgctxt "storage_left_row"
+msgid "Storage from an earlier sign-in"
+msgstr "Хранилище от прошлого входа"
+
 #. Moving storage, under "Merge" for the network's mail addresses
 msgctxt "storage_merge_addresses"
 msgid "Addresses from both. One that’s on both keeps the destination’s settings."
@@ -27571,6 +27591,21 @@ msgstr "Ваше хранилище всё ещё переносится. Пер
 msgctxt "storage_moving_waits_unnamed"
 msgid "Your storage is still moving. It continues when the device that holds it is online."
 msgstr "Ваше хранилище всё ещё переносится. Перенос продолжится, когда устройство, на котором оно находится, будет в сети."
+
+#. Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.
+msgctxt "storage_old_delete_body"
+msgid "It holds what this device stored before it started over: files, mail, saved logins and sessions."
+msgstr "В нём то, что это устройство сохранило до того, как начало заново: файлы, почта, сохранённые логины и сеансы."
+
+#. The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.
+msgctxt "storage_old_delete_final"
+msgid "After this, your recovery code can’t bring it back."
+msgstr "После этого ваш код восстановления не сможет его вернуть."
+
+#. A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.
+msgctxt "storage_old_row"
+msgid "Storage of the old device"
+msgstr "Хранилище старого устройства"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -27746,6 +27781,11 @@ msgstr "Остаётся там"
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
 msgstr "Хранится {0} · свободно на диске {1}"
+
+#. On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.
+msgctxt "storage_start_own"
+msgid "This device was the only one with your network’s storage, so it started a new one. The old storage stays here until you open it again or delete it."
+msgstr "Хранилище вашей сети было только на этом устройстве, поэтому оно создало новое. Старое хранилище останется здесь, пока вы снова его не откроете или не удалите."
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
 msgctxt "storage_store_cap"

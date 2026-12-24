@@ -25444,6 +25444,26 @@ msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "Zapisany sekret"
 
+#. Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.
+msgctxt "storage_left_delete_body"
+msgid "It’s from an earlier sign-in and may belong to someone else who used this device. Other devices may still need it."
+msgstr "Pochodzi z wcześniejszego logowania i może należeć do kogoś innego, kto używał tego urządzenia. Inne urządzenia mogą jej nadal potrzebować."
+
+#. Asked once, before a storage from an earlier sign-in is deleted from this device.
+msgctxt "storage_left_delete_title"
+msgid "Delete this storage for good?"
+msgstr "Usunąć tę pamięć na zawsze?"
+
+#. A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
+msgctxt "storage_left_person"
+msgid "Only the person who left it here can open or delete it, after signing in on this device."
+msgstr "Otworzyć lub usunąć może ją tylko osoba, która ją tu zostawiła, po zalogowaniu się na tym urządzeniu."
+
+#. Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.
+msgctxt "storage_left_row"
+msgid "Storage from an earlier sign-in"
+msgstr "Pamięć z wcześniejszego logowania"
+
 #. Moving storage, under "Merge" for the network's mail addresses
 msgctxt "storage_merge_addresses"
 msgid "Addresses from both. One that’s on both keeps the destination’s settings."
@@ -25613,6 +25633,21 @@ msgstr "Twoja pamięć jest nadal przenoszona. Przenoszenie będzie kontynuowane
 msgctxt "storage_moving_waits_unnamed"
 msgid "Your storage is still moving. It continues when the device that holds it is online."
 msgstr "Twoja pamięć jest nadal przenoszona. Przenoszenie będzie kontynuowane, gdy urządzenie, na którym się znajduje, będzie online."
+
+#. Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.
+msgctxt "storage_old_delete_body"
+msgid "It holds what this device stored before it started over: files, mail, saved logins and sessions."
+msgstr "Zawiera to, co to urządzenie zapisało, zanim zaczęło od nowa: pliki, pocztę, zapisane loginy i sesje."
+
+#. The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.
+msgctxt "storage_old_delete_final"
+msgid "After this, your recovery code can’t bring it back."
+msgstr "Potem Twój kod odzyskiwania nie będzie mógł jej przywrócić."
+
+#. A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.
+msgctxt "storage_old_row"
+msgid "Storage of the old device"
+msgstr "Pamięć starego urządzenia"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -25788,6 +25823,11 @@ msgstr "Zostaje tam"
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
 msgstr "{0} zapisane · {1} wolne na dysku"
+
+#. On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.
+msgctxt "storage_start_own"
+msgid "This device was the only one with your network’s storage, so it started a new one. The old storage stays here until you open it again or delete it."
+msgstr "Tylko to urządzenie miało pamięć Twojej sieci, więc utworzyło nową. Stara pamięć zostaje tutaj, dopóki jej ponownie nie otworzysz lub nie usuniesz."
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
 msgctxt "storage_store_cap"
