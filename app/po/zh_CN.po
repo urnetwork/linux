@@ -7512,6 +7512,11 @@ msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "重新发送"
 
+#. Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.
+msgctxt "burner_send_busy"
+msgid "Not sent yet. Try again in a moment."
+msgstr "尚未发送。请稍后重试。"
+
 #. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
 msgctxt "burner_send_when_approved"
 msgid "Send when approved"
@@ -9772,6 +9777,11 @@ msgstr "移除此网站已保存的登录信息和所有流量付款授权。"
 msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{1}的已付费流量为 {0}"
+
+#. Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.
+msgctxt "connected_apps_no_matches"
+msgid "No matching sites."
+msgstr "没有匹配的网站。"
 
 #. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
 msgctxt "connected_apps_paying"
@@ -14585,7 +14595,7 @@ msgctxt "hotspot_proxy"
 msgid "Hotspot proxy"
 msgstr "热点代理"
 
-#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.
+#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.
 msgctxt "hotspot_proxy_allow"
 msgid "Allow"
 msgstr "允许"
@@ -16680,6 +16690,11 @@ msgstr "在此设备上未找到已安装的 Solana 钱包。请安装一个钱�
 msgctxt "none"
 msgid "None"
 msgstr "无"
+
+#. What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).
+msgctxt "not_available_yet"
+msgid "This isn’t available yet."
+msgstr "此功能尚不可用。"
 
 #. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
 msgctxt "not_now"
@@ -21964,6 +21979,26 @@ msgctxt "sign_out"
 msgid "Sign out"
 msgstr "退出登录"
 
+#. On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.
+msgctxt "sign_out_browser_still_listed"
+msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
+msgstr "此浏览器的数据已删除。未能通知你的网络，因此在你从其他设备上移除之前，此浏览器仍会留在你的设备列表中。"
+
+#. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
+msgctxt "sign_out_remove_browser"
+msgid "Also remove this browser"
+msgstr "同时移除此浏览器"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.
+msgctxt "sign_out_remove_browser_detail"
+msgid "Deletes the email, chats and files it keeps for you. Anything that isn’t on another device yet is lost."
+msgstr "删除它为你保存的邮件、聊天和文件。尚未存到其他设备的内容将丢失。"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.
+msgctxt "sign_out_remove_unavailable"
+msgid "This browser can’t be removed right now."
+msgstr "目前无法移除此浏览器。"
+
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
 msgid "Sign with Wallet"
@@ -22604,10 +22639,10 @@ msgctxt "site_app_sign_and_connect"
 msgid "Sign and connect"
 msgstr "签名并连接"
 
-#. ur.io: notice over the page when another tab signs in to another network; this page stops its work until the visitor refreshes it.
+#. ur.io: notice over the page when another tab signs in as somebody else, in another network or as another member of the same one; this page stops its work until the visitor refreshes it.
 msgctxt "site_app_stale_sign_in"
-msgid "This browser was signed in to another network in another tab. Refresh this page to continue."
-msgstr "此浏览器已在另一个标签页中登录了其他网络。请刷新此页面以继续。"
+msgid "This browser was signed in to another account in another tab. Refresh this page to continue."
+msgstr "此浏览器已在另一个标签页中登录了其他账户。请刷新此页面以继续。"
 
 #. App settings: stay in touch section
 msgctxt "site_app_stay_in_touch"
@@ -22934,6 +22969,11 @@ msgctxt "site_auth_code_switch_body"
 msgid "This link signs in to {0}. You are signed in to {1}."
 msgstr "此链接将登录到 {0}。您当前已登录 {1}。"
 
+#. ur.io: body of the switch-accounts prompt for a sign-in link of another member of the team this browser is signed in to. {network} is the team's network name, shown as typed.
+msgctxt "site_auth_code_switch_member_body"
+msgid "This link signs in as another member of {}."
+msgstr "此链接将以 {} 的另一位成员身份登录。"
+
 #. ur.io: title of the prompt shown when a sign-in link (an app's one-time auth code, such as the iPhone app's Manage subscription) is for a different network than the one this browser is signed in to.
 msgctxt "site_auth_code_switch_title"
 msgid "Switch accounts?"
@@ -23173,6 +23213,46 @@ msgstr "无法确认付款是否已发送。正在等待网络…"
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
 msgstr "您本周期的 Pro 数据已用完。您每天 00:00 UTC 仍会获得免费的每日数据，Pro 数据将在您下一个订阅周期开始时更新，购买数据包可立即增加。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body"
+msgid "The {} app connects your whole computer to URnetwork. The web app connects only this browser."
+msgstr "{} 应用会将整台电脑连接到 URnetwork。网页版只连接此浏览器。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body_none"
+msgid "The {} app connects your whole computer to URnetwork. The web app can’t connect this browser, but you can manage your account in it."
+msgstr "{} 应用会将整台电脑连接到 URnetwork。网页版无法连接此浏览器，但你可以在其中管理账号。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_get"
+msgid "Get the {} app"
+msgstr "获取 {} 应用"
+
+#. On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.
+msgctxt "site_desktop_linux"
+msgid "For Ubuntu 24.04 or later. There are also packages for Debian, Fedora, RHEL and Arch, and an install script for other systems."
+msgstr "适用于 Ubuntu 24.04 或更高版本。另有 Debian、Fedora、RHEL 和 Arch 软件包，以及适用于其他系统的安装脚本。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.
+msgctxt "site_desktop_remember"
+msgid "Remember my choice"
+msgstr "记住我的选择"
+
+#. ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_settings"
+msgid "Web app or {} app"
+msgstr "网页版或 {} 应用"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_title"
+msgid "URnetwork for {}"
+msgstr "{} 版 URnetwork"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.
+msgctxt "site_desktop_web"
+msgid "Use the web app"
+msgstr "使用网页版"
 
 #. Account panel: download a WireGuard config file
 msgctxt "site_download_conf"
@@ -26129,6 +26209,11 @@ msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "可以提问、报告问题或附上日志。回复会显示在这里。"
 
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.
+msgctxt "support_empty_page"
+msgid "Ask anything or report a problem. Replies show up here."
+msgstr "可以提问或报告问题。回复会显示在这里。"
+
 #. The Support tab (S1). The button that erases the person's own record of a deleted item.
 msgctxt "support_erase"
 msgid "Erase my record"
@@ -26768,6 +26853,11 @@ msgstr "邀请是发给电子邮件地址的，而此登录方式没有邮箱。
 msgctxt "team_join_open"
 msgid "Open the team"
 msgstr "打开团队"
+
+#. Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.
+msgctxt "team_join_sign_in"
+msgid "Sign in with the email address your invitation was sent to."
+msgstr "请使用收到邀请的电子邮件地址登录。"
 
 #. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
 msgctxt "team_key_ephemeral"
@@ -27968,6 +28058,71 @@ msgstr "解除推荐网络关联后，您将无法再从该网络获得积分"
 msgctxt "unlink_referral_network"
 msgid "Unlink referral network"
 msgstr "解除推荐网络关联"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).
+msgctxt "unlock_changed"
+msgid "This login changed while you were asked to unlock, so nothing was shown. Try again."
+msgstr "在请求您解锁期间，此登录信息发生了更改，因此未显示任何内容。请重试。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).
+msgctxt "unlock_failed"
+msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
+msgstr "系统的解锁提示出错，因此未显示任何内容。请重试。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
+msgctxt "unlock_keys_lost"
+msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
+msgstr "“{}”在此电脑上丢失了密钥，因此无法显示密码。请先打开该网络或重新开始使用它。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
+msgctxt "unlock_keys_lost_other"
+msgid "Passwords can't be shown while another network on this computer has lost its keys. Open or start it new first."
+msgstr "此电脑上的另一个网络丢失了密钥，因此无法显示密码。请先打开该网络或重新开始使用它。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).
+msgctxt "unlock_never_asks"
+msgid "This computer is set to allow this without asking you, so nothing was shown. Its administrator can change that."
+msgstr "此电脑设置为无需询问您即可允许此操作，因此未显示任何内容。其管理员可以更改此设置。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).
+msgctxt "unlock_no_agent"
+msgid "Nothing on this desktop can ask for your password. In a terminal, run ur burner password with the login’s name."
+msgstr "此桌面上没有可以询问您密码的程序。请在终端中运行 ur burner password，并附上登录信息的名称。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).
+msgctxt "unlock_no_display"
+msgid "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
+msgstr "这里没有可用来请求您解锁的屏幕。请直接在该电脑上登录，然后重试。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).
+msgctxt "unlock_not_installed"
+msgid "Showing this needs the URnetwork package for your system. It installs the part that asks for your password."
+msgstr "要显示此内容，需要适用于您系统的 URnetwork 软件包。它会安装用于询问您密码的部分。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).
+msgctxt "unlock_not_set_up"
+msgid "Your account on this computer has no password to unlock with. Set one in the system’s settings, then try again."
+msgstr "您在此电脑上的账户没有可用于解锁的密码。请在系统设置中设置密码，然后重试。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).
+msgctxt "unlock_other_asked"
+msgid "Another program on this computer asked for a saved login at the same moment, so nothing was shown. Try again."
+msgstr "此电脑上的另一个程序在同一时刻请求了已保存的登录信息，因此未显示任何内容。请重试。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).
+msgctxt "unlock_still_open"
+msgid "An earlier unlock prompt is still on the screen. Close it, then try again."
+msgstr "屏幕上仍有之前的解锁提示。请将其关闭，然后重试。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).
+msgctxt "unlock_too_many"
+msgid "Too many unlock prompts in a short time. Wait a few minutes, then try again."
+msgstr "短时间内的解锁提示过多。请等待几分钟，然后重试。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).
+msgctxt "unlock_unsupported"
+msgid "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
+msgstr "URnetwork 无法在此电脑上请求解锁，因此无法在此处显示。"
 
 #. Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.
 msgctxt "unpaid_data_provided"
