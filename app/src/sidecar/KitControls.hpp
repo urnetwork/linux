@@ -170,6 +170,7 @@ class Sheet : public Gtk::Window {
   void SetHeading(const Glib::ustring& title);
 
  private:
+  void Accepts(Gtk::Button* accept);
   void HeadWords(bool scrolls);
   void MeasureLater();
   void Measure();
@@ -183,6 +184,7 @@ class Sheet : public Gtk::Window {
   Gtk::ScrolledWindow* scroller_ = nullptr;
   Gtk::Button* more_ = nullptr;
   Gtk::Button* accept_ = nullptr;
+  sigc::connection accepting_;  // for as long as that button is there
   bool can_ = false;
   std::string text_;
   SeenToEnd read_;

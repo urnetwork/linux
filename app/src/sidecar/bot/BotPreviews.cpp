@@ -756,6 +756,33 @@ void AddBotPreviews(Areas& areas) {
     sample.deliveries = DeliveryOf();
     return sample;
   });
+  // what a review held in a run that the person attends (T70), and its three ways on
+  run("bot-review", [] {
+    Sample sample = Running(ShortThread());
+    urnet::SidecarRunRequest request;
+    request.key = "review";
+    request.version = 1;
+    request.kind = urnet::SidecarRunRequestSelect;
+    request.purpose = urnet::SidecarRunPurposeDeliveryReview;
+    request.can_answer = true;
+    const auto held = ValuesOf(DeliveryOf().deliveries);
+    if (!held.empty()) {
+      request.review = held.front().review;
+      request.message = held.front().text;
+    }
+    urnet::SidecarRunRequestOption retry;
+    retry.option = "retry";
+    retry.choice = urnet::SidecarRunChoiceRetry;
+    urnet::SidecarRunRequestOption send;
+    send.option = "send anyway";
+    send.choice = urnet::SidecarRunChoiceSendAnyway;
+    urnet::SidecarRunRequestOption stop;
+    stop.option = "stop";
+    stop.choice = urnet::SidecarRunChoiceStop;
+    request.options = urnet::SidecarRunRequestOptionList{retry, send, stop};
+    sample.requests = RequestsOf({request});
+    return sample;
+  });
   run("bot-notice", [] {
     Sample sample = Running(ShortThread());
     sample.requests = RequestsOf({NoticeRequest()});
