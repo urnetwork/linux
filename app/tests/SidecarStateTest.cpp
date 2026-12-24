@@ -241,19 +241,19 @@ UR_TEST(AComputerOutsideTheNetworkSaysSo) {
     const Standing standing = StandingOf(state, "", start, waits, by);
     return standing.state + "/" + standing.reason;
   };
-  UR_EXPECT_EQ(std::string("online/"), at("online", "started", false, ""));
+  UR_EXPECT_TRUE(at("online", "started", false, "") == "online/");
   // not read yet, as offline: nothing is claimed
-  UR_EXPECT_EQ(std::string("offline/"), at("offline", "", false, ""));
-  UR_EXPECT_EQ(std::string("set_up/"), at("online", "absent", false, ""));
-  UR_EXPECT_EQ(std::string("set_up/asked"), at("online", "asked", false, ""));
-  UR_EXPECT_EQ(std::string("set_up/asked"), at("online", "return", false, ""));
-  UR_EXPECT_EQ(std::string("waiting/admin"), at("online", "started", true, "admin"));
-  UR_EXPECT_EQ(std::string("waiting/"), at("offline", "started", true, ""));
+  UR_EXPECT_TRUE(at("offline", "", false, "") == "offline/");
+  UR_EXPECT_TRUE(at("online", "absent", false, "") == "set_up/");
+  UR_EXPECT_TRUE(at("online", "asked", false, "") == "set_up/asked");
+  UR_EXPECT_TRUE(at("online", "return", false, "") == "set_up/asked");
+  UR_EXPECT_TRUE(at("online", "started", true, "admin") == "waiting/admin");
+  UR_EXPECT_TRUE(at("offline", "started", true, "") == "waiting/");
   // with no network there is nobody who could let it in
-  UR_EXPECT_EQ(std::string("set_up/"), at("online", "absent", true, "device"));
+  UR_EXPECT_TRUE(at("online", "absent", true, "device") == "set_up/");
   // what stands in the way of the sidecar itself comes first
-  UR_EXPECT_EQ(std::string("locked/"), at("locked", "absent", true, "device"));
-  UR_EXPECT_EQ(std::string("revoked/"), at("revoked", "started", true, "removed"));
+  UR_EXPECT_TRUE(at("locked", "absent", true, "device") == "locked/");
+  UR_EXPECT_TRUE(at("revoked", "started", true, "removed") == "revoked/");
   UR_EXPECT_TRUE(IsOutsideNetwork("set_up") && IsOutsideNetwork("waiting"));
   UR_EXPECT_FALSE(IsOutsideNetwork("online") || IsOutsideNetwork("unavailable"));
 }
