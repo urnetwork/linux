@@ -247,4 +247,5 @@ src/sidecar/settings/DisclosuresScreen.cpp
 src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyScreen.cpp
+src/sidecar/settings/PrivateInput.cpp
 src/sidecar/settings/SettingsRows.cpp
