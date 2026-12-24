@@ -892,6 +892,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SidecarStateTest.cpp',
     'tests/SidecarNavigationTest.cpp',
     'tests/SidecarKitTest.cpp',
+    # reads every source of the sidecar for text for the screen that leaves it
+    'tests/SidecarPlainTextTest.cpp',
     'tests/StatusStripPresentationTest.cpp',
     'tests/ConnectionHealthWiringTest.cpp',
     'tests/DaemonStatusPollWiringTest.cpp',
