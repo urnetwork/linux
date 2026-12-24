@@ -12,6 +12,7 @@ sidecar_sources = files(
   'Notices.cpp',
   'Page.cpp',
   'Screen.cpp',
+  'SectionIcon.cpp',
   'SectionTabs.cpp',
   'ShellFrame.cpp',
   'WindowedList.cpp',
