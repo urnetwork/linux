@@ -129,6 +129,14 @@ src/sidecar/bot/Transcript.cpp
 src/sidecar/bot/VerdictView.cpp
 src/sidecar/bot/WaitCards.cpp
 src/sidecar/bot/WorkLine.cpp
+src/sidecar/bot/compute/AgentSettingsScreen.cpp
+src/sidecar/bot/compute/ModelRows.cpp
+src/sidecar/bot/compute/ModelSettingsScreen.cpp
+src/sidecar/bot/compute/ModelWords.cpp
+src/sidecar/bot/compute/PickerScreen.cpp
+src/sidecar/bot/compute/ProviderParts.cpp
+src/sidecar/bot/compute/ProvidersScreen.cpp
+src/sidecar/bot/compute/WaysView.cpp
 # the sidecar's Support
 src/sidecar/support/MessageRow.cpp
 src/sidecar/support/SupportComposer.cpp

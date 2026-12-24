@@ -199,9 +199,12 @@ class LiveSheet : public Sheet {
   LiveSheet(Gtk::Widget& over, const Glib::ustring& title, std::function<void()> left);
   // Hidden as if closed, and nobody is told: what it asked is answered.
   void Finish();
+  // While what it waits for must not be left: neither its button nor Escape closes it.
+  void SetHeld(bool held);
 
  private:
   const std::function<void()> left_;
+  bool held_ = false;
 };
 
 // Asks before what can't be undone or costs money. `body` says what goes and what

@@ -18,6 +18,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -185,6 +186,7 @@ class Row : public Gtk::ListBoxRow {
   // decorative: a 24 icon, or an avatar of 40 at most
   void SetIcon(Gtk::Widget& icon);
   void SetIcon(const char* iconName);
+  void ClearIcon();
 
   // ---- its end: the last one set wins ----
   // Set again with what it shows already, an end stays as it is. An action and a
@@ -232,6 +234,8 @@ class Row : public Gtk::ListBoxRow {
   Gtk::Switch* switch_ = nullptr;
   Gtk::Image* check_ = nullptr;
   std::string endId_ = "value ";
+  // what the end's button does now: a press in progress keeps the button it is on
+  std::shared_ptr<std::function<void()>> act_;
   Glib::ustring endReading_;
   std::function<void()> press_;
   std::function<void(bool)> onToggled_;

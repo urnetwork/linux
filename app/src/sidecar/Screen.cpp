@@ -229,7 +229,7 @@ void Screen::SetCanGoBack(bool can) {
 void Screen::ShowPanes() {
   const bool open = static_cast<bool>(closeInner_);
   panes_.SetOpen(open && (!needsSidecar_ || context_.host.attached().sidecar));
-  back_->set_visible(canGoBack_ || open);
+  back_->set_visible(canGoBack_ || open || stepBack_);
 }
 
 void Screen::OnForm(ListAndDetail::Form form) {
@@ -244,10 +244,22 @@ void Screen::OnForm(ListAndDetail::Form form) {
   }
 }
 
+void Screen::SetStepBack(std::function<void()> back) {
+  const bool same = static_cast<bool>(stepBack_) == static_cast<bool>(back);
+  stepBack_ = std::move(back);
+  if (!same) ShowPanes();
+}
+
+void Screen::ShowTop() {
+  auto* scroller =
+      dynamic_cast<Gtk::ScrolledWindow*>(column_.get_ancestor(Gtk::ScrolledWindow::get_type()));
+  if (scroller) scroller->get_vadjustment()->set_value(0);
+}
+
 bool Screen::GoBack() {
-  if (!closeInner_) return false;
+  if (!closeInner_ && !stepBack_) return false;
   // its own copy: what it asks may close the page at once
-  const auto back = closeInner_;
+  const auto back = closeInner_ ? closeInner_ : stepBack_;
   back();
   return true;
 }

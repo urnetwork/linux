@@ -705,6 +705,10 @@ void Row::SetIcon(Gtk::Widget& icon) {
   icon_.set_visible(true);
 }
 
+void Row::ClearIcon() {
+  while (auto* child = icon_.get_first_child()) icon_.remove(*child);
+  icon_.set_visible(false);
+}
 void Row::SetIcon(const char* iconName) {
   auto* image = Gtk::make_managed<Gtk::Image>();
   image->set_from_icon_name(iconName);
@@ -815,10 +819,21 @@ void Row::SetChoice(bool chosen) {
 
 void Row::SetAction(const Action& action) {
   chevron_.set_visible(false);
-  endId_ = "action";
-  auto* button = MakeButton(ButtonKind::Text, action);
   // "Remove, sam-phone": the word alone names no row
-  shipped::SetAccessibleLabel(*button, action.label + ", " + title_.get_text());
+  const Glib::ustring name = action.label + ", " + title_.get_text();
+  const std::string id = "action " + std::string(action.danger ? "!" : "") + name.raw();
+  if (HasEnd(id)) {
+    *act_ = action.run;
+    if (auto* button = split_.end()) button->set_sensitive(action.enabled);
+    return;
+  }
+  act_ = std::make_shared<std::function<void()>>(action.run);
+  Action shown = action;
+  shown.run = [act = act_] {
+    if (const auto run = *act) run();
+  };
+  auto* button = MakeButton(ButtonKind::Text, shown);
+  shipped::SetAccessibleLabel(*button, name);
   SetEnd(button, {});
 }
 

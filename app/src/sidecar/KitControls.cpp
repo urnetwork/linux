@@ -606,7 +606,7 @@ LiveSheet::LiveSheet(Gtk::Widget& over, const Glib::ustring& title, std::functio
     : Sheet(over, title), left_(std::move(left)) {
   signal_close_request().connect(
       [this] {
-        if (!get_visible()) return true;
+        if (!get_visible() || held_) return true;
         set_visible(false);
         if (left_) left_();
         return true;
@@ -615,6 +615,11 @@ LiveSheet::LiveSheet(Gtk::Widget& over, const Glib::ustring& title, std::functio
 }
 
 void LiveSheet::Finish() { set_visible(false); }
+
+void LiveSheet::SetHeld(bool held) {
+  held_ = held;
+  set_deletable(!held);
+}
 
 void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed) {
   auto* window = dynamic_cast<Gtk::Window*>(over.get_root());

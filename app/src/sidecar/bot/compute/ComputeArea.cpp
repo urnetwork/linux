@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/bot/compute/ComputeArea.hpp"
+
+#include "sidecar/Area.hpp"
+#include "sidecar/bot/compute/AgentSettingsScreen.hpp"
+#include "sidecar/bot/compute/ModelSettingsScreen.hpp"
+#include "sidecar/bot/compute/PickerScreen.hpp"
+#include "sidecar/bot/compute/ProvidersScreen.hpp"
+
+namespace urnw::sidecar::bot {
+namespace {
+
+// A page, by the design's name for it and by that of its row in Settings or Account.
+template <typename Made>
+void Add(Areas& areas, const BotLinkPtr& link, std::initializer_list<const char*> names) {
+  for (const char* name : names) {
+    areas.AddScreen(name, [link](const ScreenContext& context) -> Screen* {
+      return Gtk::make_managed<Made>(context, link);
+    });
+  }
+}
+
+}  // namespace
+
+void AddCompute(Areas& areas, const BotLinkPtr& link) {
+  Add<PickerScreen>(areas, link, {"T4"});
+  Add<ModelSettingsScreen>(areas, link, {"T49", "models"});
+  Add<ProvidersScreen>(areas, link, {"T60", "model_providers"});
+  Add<AgentSettingsScreen>(areas, link, {"T72", "agents"});
+}
+
+}  // namespace urnw::sidecar::bot
