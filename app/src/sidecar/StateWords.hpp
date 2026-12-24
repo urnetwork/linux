@@ -89,7 +89,9 @@ inline constexpr Row kRows[] = {
     {"unavailable", "not_paired",
      {"ur_not_set_up", "This computer isn't set up for this network"}},
     {"unavailable", "other_sign_in",
-     {"ur_other_sign_in", "This computer is set up under another sign-in"}},
+     {"ur_other_sign_in",
+      "ur on this computer belongs to another person in your network. Sign in to the computer "
+      "with your own account to use yours."}},
     {"unavailable", "revoked",
      {"sidecar_state_revoked", "This device was removed from this network"}},
     {"unavailable", "failed", {"ur_no_answer", "ur didn't answer"}},
