@@ -16,12 +16,18 @@ using Snapshot = urnet::SidecarTeamPeopleSnapshot;
 using Person = urnet::SidecarTeamPersonRow;
 using Removal = urnet::SidecarTeamRemoval;
 
+// What keeps a person out until now: a seat, or an admin. The sdk never says both.
+std::string OutFor(const Person& person) {
+  if (person.waiting_for_seat) return T_("team_seat_waiting", "Waiting for a seat");
+  return person.pending ? T_("team_people_pending", "Pending") : "";
+}
+
 // The person's own mark, what tells one without an address apart, the role, and what is
 // not finished about them.
 std::string Facts(const Person& person) {
   return JoinFacts({person.me ? T_("team_people_you", "You") : "",
                     PersonId(person.email, person.key), TeamRole(person.role_id),
-                    person.pending ? T_("team_people_pending", "Pending") : ""});
+                    OutFor(person)});
 }
 
 class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
@@ -109,7 +115,7 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
         row.SetNote(
             JoinFacts({person.me ? T_("team_people_you", "You") : "",
                        person.role_signed ? T_("team_people_signed_role", "Signed role") : "",
-                       person.pending ? T_("team_people_pending", "Pending") : ""}));
+                       OutFor(person)}));
       } else if (index == 1) {
         // the page's name is cut where it is long, and this one never
         row.SetTitle(T_("site_app_email", "Email"));
@@ -242,6 +248,7 @@ Snapshot Sample() {
                    urnet::SidecarTeamRoleAuditor)};
   people[0].me = true;
   people[3].pending = true;
+  people[4].waiting_for_seat = true;
   SampleRows(snapshot.list, snapshot.rows, std::move(people));
   return snapshot;
 }

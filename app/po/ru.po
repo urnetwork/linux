@@ -30024,10 +30024,110 @@ msgctxt "team_person_no_email"
 msgid "No email address"
 msgstr "Нет адреса email"
 
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.
+msgctxt "team_plan_becomes_team"
+msgid "The network stays a team for good, even when its plan ends."
+msgstr "Сеть навсегда останется командой, даже когда её тариф закончится."
+
+#. The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.
+msgctxt "team_plan_buy"
+msgid "Buy the Team plan"
+msgstr "Купить тариф Team"
+
+#. The Team plan (A4 in DESIGN-UI.md): nothing could be read.
+msgctxt "team_plan_failed"
+msgid "The Team plan couldn’t be read."
+msgstr "Не удалось прочитать тариф Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.
+msgctxt "team_plan_first_seats"
+msgid "The first {} seats together"
+msgstr "Первые места вместе: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.
+msgctxt "team_plan_from_before"
+msgid "This plan is from before seats were sold. Its price follows the people in the team."
+msgstr "Этот тариф появился до продажи мест. Его цена зависит от числа людей в команде."
+
+#. The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.
+msgctxt "team_plan_further_seat"
+msgid "Each further seat"
+msgstr "Каждое следующее место"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be removed: the App Store or Google Play bills them all.
+msgctxt "team_plan_in_store"
+msgid "The store bills these seats. They end with its subscription."
+msgstr "Плату за эти места берёт магазин. Они закончатся вместе с его подпиской."
+
+#. Account Team (A4): neutral title for Team plan information when the current network kind is unknown.
+msgctxt "team_plan_info"
+msgid "About the Team plan"
+msgstr "О тарифе Team"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.
+msgctxt "team_plan_least"
+msgid "No more seats can be removed. The rest are in use or part of the plan."
+msgstr "Больше мест убрать нельзя. Остальные заняты или входят в тариф."
+
+#. The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.
+msgctxt "team_plan_none"
+msgid "This team has no plan. It has the limits of Community."
+msgstr "У этой команды нет тарифа. Действуют лимиты Community."
+
+#. The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.
+msgctxt "team_plan_on_web"
+msgid "More seats are sold on ur.io."
+msgstr "Дополнительные места продаются на ur.io."
+
+#. The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.
+msgctxt "team_plan_other_team"
+msgid "You already made another network a team. A person can do this once."
+msgstr "Вы уже сделали командой другую сеть. Один человек может сделать это один раз."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.
+msgctxt "team_plan_payment_due"
+msgid "The last payment failed. Update the payment method to change the seats."
+msgstr "Последний платёж не прошёл. Обновите способ оплаты, чтобы изменить число мест."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_beside"
+msgid "Your UR Pro goes on and isn’t credited. End it once the Team plan is on, or you pay for both."
+msgstr "Ваш UR Pro продолжится, и его время не зачтут. Отмените его, когда тариф Team заработает, иначе будете платить за оба."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends"
+msgid "Your UR Pro ends. Its unused time, {}, comes off your next Team bill."
+msgstr "Ваш UR Pro закончится. Неиспользованное время, {}, вычтут из следующего счёта за Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends_no_amount"
+msgid "Your UR Pro ends. Its unused time comes off your next Team bill."
+msgstr "Ваш UR Pro закончится. Неиспользованное время вычтут из следующего счёта за Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_goes_on"
+msgid "The unused time of your UR Pro, {}, comes off your next Team bill. Apple keeps billing it until you end it in your Apple subscriptions."
+msgstr "Неиспользованное время вашего UR Pro, {}, вычтут из следующего счёта за Team. Apple продолжит брать за него плату, пока вы не отмените его в подписках Apple."
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
 msgstr "Спланируйте вместе с нами"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment by the month, whose transfer goes on past the team's data at a price. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_billed"
+msgid "When the team’s data for the month is used up, transfer goes on at {} a TiB."
+msgstr "Когда месячный объём данных команды закончится, передача продолжится: {} за TiB."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.
+msgctxt "team_plan_transfer_stops"
+msgid "When the team’s data for the month is used up, transfer stops until the next month."
+msgstr "Когда месячный объём данных команды закончится, передача остановится до следующего месяца."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_stops_month"
+msgid "When the team’s data for the month is used up, transfer stops until the next month. With the monthly plan it goes on, at {} a TiB."
+msgstr "Когда месячный объём данных команды закончится, передача остановится до следующего месяца. С помесячным тарифом она продолжится: {} за TiB."
 
 #. Team, identity provider (TM8). The button, and the title of its sheet.
 msgctxt "team_provider_connect"
@@ -30154,15 +30254,120 @@ msgctxt "team_scope_policy"
 msgid "Access rules"
 msgstr "Правила доступа"
 
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): beside a person who joined while every seat was taken.
+msgctxt "team_seat_waiting"
+msgid "Waiting for a seat"
+msgstr "Ждёт места"
+
+#. Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.
+msgctxt "team_seat_waiting_self"
+msgid "Every seat in the team is taken. You get access once one is free or added."
+msgstr "Все места в команде заняты. Вы получите доступ, когда место освободится или его добавят."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.
+msgctxt "team_seats_add"
+msgid "Add seats"
+msgstr "Добавить места"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change: how many the team has with it.
+msgctxt "team_seats_after"
+msgid "Seats after this: {}"
+msgstr "Мест после изменения: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): another change isn't finished.
+msgctxt "team_seats_busy"
+msgid "Another change of the seats is still running. Try again in a moment."
+msgstr "Другое изменение числа мест ещё выполняется. Попробуйте чуть позже."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.
+msgctxt "team_seats_changed"
+msgid "The seats or their price changed. Check them, then continue."
+msgstr "Число мест или их цена изменились. Проверьте и продолжайте."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
+msgctxt "team_seats_charge_now"
+msgid "Charged now, tax included: {}"
+msgstr "Спишется сейчас, с налогом: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
+msgctxt "team_seats_for_waiting"
+msgid "Add seats for everyone who waits"
+msgstr "Добавить места для всех, кто ждёт"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many the team has from the next period on. {date} is a date, such as 24 January.
+msgctxt "team_seats_from"
+msgid "Seats from {0}: {1}"
+msgstr "Мест с {0}: {1}"
+
 #. Team, inviting someone (TM2). Shown when no paid seat is free.
 msgctxt "team_seats_full"
-msgid "Every seat is taken. The invitation works once a seat is free."
-msgstr "Все места заняты. Приглашение сработает, когда освободится место."
+msgid "Every seat is taken. Whoever accepts the invitation waits until one is free or added."
+msgstr "Все места заняты. Кто примет приглашение, будет ждать, пока место освободится или его добавят."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why seats were not removed. {count} is how many are taken.
+msgctxt "team_seats_in_use"
+msgid "Seats in use: {}. Remove a person first."
+msgstr "Занято мест: {}. Сначала удалите человека."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change that costs nothing now.
+msgctxt "team_seats_no_charge"
+msgid "Nothing is charged now."
+msgstr "Сейчас ничего не спишется."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): after more seats were paid for.
+msgctxt "team_seats_now"
+msgid "Seats now: {}"
+msgstr "Мест сейчас: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that agrees to more seats and pays for them. {amount} is money, such as $6.45.
+msgctxt "team_seats_pay"
+msgid "Pay {}"
+msgstr "Оплатить {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the card was refused.
+msgctxt "team_seats_refused"
+msgid "The card was refused. Nothing was charged, and the seats stay as they are."
+msgstr "Карту отклонили. Деньги не списаны, число мест не изменилось."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.
+msgctxt "team_seats_remove"
+msgid "Remove seats"
+msgstr "Убрать места"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_renewal"
+msgid "From {} on, they’re billed with the plan."
+msgstr "С {} они оплачиваются вместе с тарифом."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_stay"
+msgid "Removed seats stay until {}. Nothing is refunded."
+msgstr "Убранные места останутся до {}. Деньги не возвращаются."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
+msgctxt "team_seats_title"
+msgid "Seats"
+msgstr "Места"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.
+msgctxt "team_seats_too_few"
+msgid "Fewest seats you need: {}"
+msgstr "Наименьшее нужное число мест: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.
+msgctxt "team_seats_too_many"
+msgid "That’s more seats than a plan can have."
+msgstr "В одном тарифе не может быть столько мест."
 
 #. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
 msgctxt "team_seats_used"
 msgid "{0} of {1} seats used"
 msgstr "Занято мест: {0} из {1}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many people wait for one.
+msgctxt "team_seats_waiting"
+msgid "Waiting for a seat: {}"
+msgstr "Ждут места: {}"
 
 #. Team. Beside a new key, client secret, token or webhook secret with a Copy button.
 msgctxt "team_secret_once"

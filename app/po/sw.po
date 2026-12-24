@@ -27979,10 +27979,110 @@ msgctxt "team_person_no_email"
 msgid "No email address"
 msgstr "Hakuna barua pepe"
 
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.
+msgctxt "team_plan_becomes_team"
+msgid "The network stays a team for good, even when its plan ends."
+msgstr "Mtandao unabaki kuwa timu daima, hata mpango wake unapoisha."
+
+#. The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.
+msgctxt "team_plan_buy"
+msgid "Buy the Team plan"
+msgstr "Nunua mpango wa Team"
+
+#. The Team plan (A4 in DESIGN-UI.md): nothing could be read.
+msgctxt "team_plan_failed"
+msgid "The Team plan couldn’t be read."
+msgstr "Mpango wa Team haukuweza kusomwa."
+
+#. The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.
+msgctxt "team_plan_first_seats"
+msgid "The first {} seats together"
+msgstr "Nafasi {} za kwanza kwa pamoja"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.
+msgctxt "team_plan_from_before"
+msgid "This plan is from before seats were sold. Its price follows the people in the team."
+msgstr "Mpango huu ni wa kabla ya nafasi kuuzwa. Bei yake inafuata idadi ya watu kwenye timu."
+
+#. The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.
+msgctxt "team_plan_further_seat"
+msgid "Each further seat"
+msgstr "Kila nafasi ya ziada"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be removed: the App Store or Google Play bills them all.
+msgctxt "team_plan_in_store"
+msgid "The store bills these seats. They end with its subscription."
+msgstr "Duka linatoza nafasi hizi. Zinaisha pamoja na usajili wake."
+
+#. Account Team (A4): neutral title for Team plan information when the current network kind is unknown.
+msgctxt "team_plan_info"
+msgid "About the Team plan"
+msgstr "Kuhusu mpango wa Team"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.
+msgctxt "team_plan_least"
+msgid "No more seats can be removed. The rest are in use or part of the plan."
+msgstr "Hakuna nafasi zaidi zinazoweza kuondolewa. Zilizobaki zinatumika au ni sehemu ya mpango."
+
+#. The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.
+msgctxt "team_plan_none"
+msgid "This team has no plan. It has the limits of Community."
+msgstr "Timu hii haina mpango. Ina viwango vya Community."
+
+#. The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.
+msgctxt "team_plan_on_web"
+msgid "More seats are sold on ur.io."
+msgstr "Nafasi za ziada zinauzwa kwenye ur.io."
+
+#. The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.
+msgctxt "team_plan_other_team"
+msgid "You already made another network a team. A person can do this once."
+msgstr "Tayari umegeuza mtandao mwingine kuwa timu. Mtu anaweza kufanya hivi mara moja."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.
+msgctxt "team_plan_payment_due"
+msgid "The last payment failed. Update the payment method to change the seats."
+msgstr "Malipo ya mwisho hayakufaulu. Sasisha njia ya malipo ili ubadilishe nafasi."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_beside"
+msgid "Your UR Pro goes on and isn’t credited. End it once the Team plan is on, or you pay for both."
+msgstr "UR Pro yako inaendelea na haiwekwi kama salio. Ikomeshe mpango wa Team ukishawashwa, la sivyo utalipia zote mbili."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends"
+msgid "Your UR Pro ends. Its unused time, {}, comes off your next Team bill."
+msgstr "UR Pro yako inaisha. Muda ambao haujatumika, {}, unapunguzwa kwenye bili yako ijayo ya Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends_no_amount"
+msgid "Your UR Pro ends. Its unused time comes off your next Team bill."
+msgstr "UR Pro yako inaisha. Muda ambao haujatumika unapunguzwa kwenye bili yako ijayo ya Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_goes_on"
+msgid "The unused time of your UR Pro, {}, comes off your next Team bill. Apple keeps billing it until you end it in your Apple subscriptions."
+msgstr "Muda ambao haujatumika wa UR Pro yako, {}, unapunguzwa kwenye bili yako ijayo ya Team. Apple inaendelea kuitoza hadi uikomeshe kwenye usajili wako wa Apple."
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
 msgstr "Panga pamoja nasi"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment by the month, whose transfer goes on past the team's data at a price. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_billed"
+msgid "When the team’s data for the month is used up, transfer goes on at {} a TiB."
+msgstr "Data ya timu ya mwezi ikiisha, uhamishaji unaendelea kwa {} kwa kila TiB."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.
+msgctxt "team_plan_transfer_stops"
+msgid "When the team’s data for the month is used up, transfer stops until the next month."
+msgstr "Data ya timu ya mwezi ikiisha, uhamishaji unasimama hadi mwezi unaofuata."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_stops_month"
+msgid "When the team’s data for the month is used up, transfer stops until the next month. With the monthly plan it goes on, at {} a TiB."
+msgstr "Data ya timu ya mwezi ikiisha, uhamishaji unasimama hadi mwezi unaofuata. Kwa mpango wa kila mwezi unaendelea, kwa {} kwa kila TiB."
 
 #. Team, identity provider (TM8). The button, and the title of its sheet.
 msgctxt "team_provider_connect"
@@ -28109,15 +28209,120 @@ msgctxt "team_scope_policy"
 msgid "Access rules"
 msgstr "Kanuni za ufikiaji"
 
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): beside a person who joined while every seat was taken.
+msgctxt "team_seat_waiting"
+msgid "Waiting for a seat"
+msgstr "Anasubiri nafasi"
+
+#. Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.
+msgctxt "team_seat_waiting_self"
+msgid "Every seat in the team is taken. You get access once one is free or added."
+msgstr "Nafasi zote za timu zimejaa. Utapata ufikiaji nafasi ikipatikana au ikiongezwa."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.
+msgctxt "team_seats_add"
+msgid "Add seats"
+msgstr "Ongeza nafasi"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change: how many the team has with it.
+msgctxt "team_seats_after"
+msgid "Seats after this: {}"
+msgstr "Nafasi baada ya badiliko: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): another change isn't finished.
+msgctxt "team_seats_busy"
+msgid "Another change of the seats is still running. Try again in a moment."
+msgstr "Badiliko lingine la nafasi bado linaendelea. Jaribu tena baada ya muda mfupi."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.
+msgctxt "team_seats_changed"
+msgid "The seats or their price changed. Check them, then continue."
+msgstr "Nafasi au bei yake imebadilika. Kagua, kisha uendelee."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
+msgctxt "team_seats_charge_now"
+msgid "Charged now, tax included: {}"
+msgstr "Inatozwa sasa, pamoja na kodi: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
+msgctxt "team_seats_for_waiting"
+msgid "Add seats for everyone who waits"
+msgstr "Ongeza nafasi kwa wote wanaosubiri"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many the team has from the next period on. {date} is a date, such as 24 January.
+msgctxt "team_seats_from"
+msgid "Seats from {0}: {1}"
+msgstr "Nafasi kuanzia {0}: {1}"
+
 #. Team, inviting someone (TM2). Shown when no paid seat is free.
 msgctxt "team_seats_full"
-msgid "Every seat is taken. The invitation works once a seat is free."
-msgstr "Nafasi zote zimejaa. Mwaliko utafanya kazi nafasi ikipatikana."
+msgid "Every seat is taken. Whoever accepts the invitation waits until one is free or added."
+msgstr "Nafasi zote zimejaa. Anayekubali mwaliko anasubiri hadi nafasi ipatikane au iongezwe."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why seats were not removed. {count} is how many are taken.
+msgctxt "team_seats_in_use"
+msgid "Seats in use: {}. Remove a person first."
+msgstr "Nafasi zinazotumika: {}. Ondoa mtu kwanza."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change that costs nothing now.
+msgctxt "team_seats_no_charge"
+msgid "Nothing is charged now."
+msgstr "Hakuna kinachotozwa sasa."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): after more seats were paid for.
+msgctxt "team_seats_now"
+msgid "Seats now: {}"
+msgstr "Nafasi sasa: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that agrees to more seats and pays for them. {amount} is money, such as $6.45.
+msgctxt "team_seats_pay"
+msgid "Pay {}"
+msgstr "Lipa {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the card was refused.
+msgctxt "team_seats_refused"
+msgid "The card was refused. Nothing was charged, and the seats stay as they are."
+msgstr "Kadi ilikataliwa. Hakuna kilichotozwa, na nafasi zinabaki kama zilivyo."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.
+msgctxt "team_seats_remove"
+msgid "Remove seats"
+msgstr "Ondoa nafasi"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_renewal"
+msgid "From {} on, they’re billed with the plan."
+msgstr "Kuanzia {}, zinatozwa pamoja na mpango."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_stay"
+msgid "Removed seats stay until {}. Nothing is refunded."
+msgstr "Nafasi zilizoondolewa zinabaki hadi {}. Hakuna kinachorejeshwa."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
+msgctxt "team_seats_title"
+msgid "Seats"
+msgstr "Nafasi"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.
+msgctxt "team_seats_too_few"
+msgid "Fewest seats you need: {}"
+msgstr "Idadi ndogo zaidi ya nafasi: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.
+msgctxt "team_seats_too_many"
+msgid "That’s more seats than a plan can have."
+msgstr "Mpango hauwezi kuwa na nafasi nyingi hivyo."
 
 #. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
 msgctxt "team_seats_used"
 msgid "{0} of {1} seats used"
 msgstr "Nafasi {0} kati ya {1} zimetumika"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many people wait for one.
+msgctxt "team_seats_waiting"
+msgid "Waiting for a seat: {}"
+msgstr "Wanasubiri nafasi: {}"
 
 #. Team. Beside a new key, client secret, token or webhook secret with a Copy button.
 msgctxt "team_secret_once"

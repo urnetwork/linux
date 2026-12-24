@@ -10,6 +10,7 @@ sidecar_sources += files(
   'TeamDomainsScreen.cpp',
   'TeamJoinScreen.cpp',
   'TeamPeopleScreen.cpp',
+  'TeamPlanScreen.cpp',
   'TeamScreen.cpp',
   'TeamSignInScreen.cpp',
   'TeamWaitingScreen.cpp',

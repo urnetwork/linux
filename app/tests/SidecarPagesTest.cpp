@@ -1,6 +1,6 @@
-// A device's first set-up with its 12 words, and the page of one that waits to be let in
-// (sidecar/account/), on a display and drawn by the app's own objects. Without a display it
-// is skipped (exit 77).
+// Pages of sidecar/account/ as their previews draw them, on a display and by the app's own
+// objects: a device's first set-up with its 12 words, one that waits to be let in, and the
+// Team's plan with its seats. Without a display it is skipped (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
 #include <gtkmm.h>
@@ -63,6 +63,23 @@ Gtk::Button* ButtonOf(Gtk::Widget& from, const std::string& label) {
   });
   return found;
 }
+// The button that says `label` before its price.
+Gtk::Button* Priced(Gtk::Widget& from, const std::string& label) {
+  Gtk::Button* found = nullptr;
+  Walk(from, [&](Gtk::Widget& at) {
+    auto* button = dynamic_cast<Gtk::Button*>(&at);
+    if (button && button->get_mapped() && button->get_label().raw().rfind(label, 0) == 0)
+      found = button;
+    return found != nullptr;
+  });
+  return found;
+}
+bool AnyWindowSays(const std::string& words) {
+  for (Gtk::Window* window : Gtk::Window::list_toplevels()) {
+    if (Says(*window, words)) return true;
+  }
+  return false;
+}
 bool Works(Gtk::Widget& from, const std::string& label) {
   auto* button = ButtonOf(from, label);
   return button && button->is_sensitive();
@@ -72,6 +89,7 @@ struct Shell {
   Shell() {
     account::AddSetUp(areas);
     account::AddWaiting(areas);
+    account::AddTeamPlan(areas);
   }
   urnw::SdkHost sdk;
   Host host{sdk};
@@ -162,6 +180,43 @@ void ACodeIsAskedForWhereOnlyItHelps(Shell& shell) {
   Expect(Says(*wrong.page, "Word 7 isn’t on the list."), "a mistyped word is named by its place");
 }
 
+// ---- the Team's plan ---------------------------------------------------------------------
+
+void ATeamIsBoughtOnceWhatItMeansWasInView(Shell& shell) {
+  Shown plan(shell, "team-plan", 420);
+  auto* buy = Priced(*plan.page, "Buy the Team plan");
+  Expect(buy && buy->get_label().find("$55") != Glib::ustring::npos,
+         "the button has the price of what it buys");
+  Expect(buy && !buy->is_sensitive(), "and waits while a note is still below");
+  plan.ScrollTo(1);
+  Expect(Says(*plan.page, "The network stays a team for good, even when its plan ends."),
+         "it is said that the network becomes a team for good");
+  buy = Priced(*plan.page, "Buy the Team plan");
+  Expect(buy && buy->is_sensitive(), "after the last note it can be bought");
+  Shown soon(shell, "team-plan-soon", 700);
+  Expect(Says(*soon.page, "Coming soon") && !Priced(*soon.page, "Buy") && !Says(*soon.page, "$"),
+         "what isn't for sale yet has neither a price nor a button");
+}
+
+void SeatsAreAskedForBeforeTheyCost(Shell& shell) {
+  Shown seats(shell, "team-seats", 800);
+  Expect(Says(*seats.page, "4 of 6 seats used"), "the seats are counted");
+  Expect(!Works(*seats.page, "Add seats"), "the seats as they are change nothing");
+  const auto press = [&](const char* sign) {
+    if (auto* button = ButtonOf(*seats.page, sign))
+      g_signal_emit_by_name(button->gobj(), "clicked");
+    Settle();
+  };
+  press("+");
+  Expect(Works(*seats.page, "Add seats"), "one more can be asked for");
+  press("−");
+  press("−");
+  Expect(Works(*seats.page, "Remove seats"), "and one fewer");
+  Shown more(shell, "team-seats-more", 800);
+  Expect(AnyWindowSays("Charged now, tax included: \u2068$21.45\u2069"),
+         "a change says what it costs at once");
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -177,7 +232,8 @@ extern "C" int __wrap_main(int, char**) {
   for (const auto each :
        {TheWordsAreTakenAsWrittenOnceAllOfThemWereInView, TheWordsGoWhenThePageIsOutOfSight,
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
-        ACodeIsAskedForWhereOnlyItHelps})
+        ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
+        SeatsAreAskedForBeforeTheyCost})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

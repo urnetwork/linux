@@ -22,6 +22,8 @@ inline constexpr const char* kTeamSignIn = "TM8";
 inline constexpr const char* kTeamDomains = "TM9";
 inline constexpr const char* kTeamAudit = "team_audit";
 inline constexpr const char* kTeamWebhooks = "team_webhooks";
+// the plan and its seats (A4), also of a network that is no Team yet
+inline constexpr const char* kTeamPlan = "A4";
 // the person's own new device, by its approval's id and its own: "approval/sidecar"
 inline constexpr const char* kDeviceApproval = "device_approval";
 // this device's first set-up, and a recovery code made later
@@ -46,6 +48,7 @@ void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
+void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
 

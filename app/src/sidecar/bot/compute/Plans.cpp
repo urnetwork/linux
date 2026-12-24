@@ -224,25 +224,31 @@ void Plans::DrawSheet() {
   sheet_->present();
 }
 
-// Each handoff is answered, so that no press waits for nothing. This app sells through no
-// store: what one would do has failed.
 void Plans::Run(const urnet::SidecarComputeHandoff& handoff) {
-  const auto done = [this, id = handoff.handoff_id, kind = handoff.kind](const char* outcome) {
-    holder_.Act([id, kind, outcome = std::string(outcome)](const Controller& c) {
-      c.handoffDone(id, kind, outcome);
-    });
-  };
+  RunHandoff(host_, handoff,
+             [this, alive = std::weak_ptr<bool>(alive_), id = handoff.handoff_id,
+              kind = handoff.kind](const char* outcome) {
+               if (alive.expired()) return;
+               holder_.Act([id, kind, outcome = std::string(outcome)](const Controller& c) {
+                 c.handoffDone(id, kind, outcome);
+               });
+             });
+}
+
+// Each is answered, so that no press waits for nothing. This app sells through no store:
+// what one would do has failed.
+void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
+                std::function<void(const char* outcome)> done) {
   if (handoff.kind == urnet::SidecarComputeHandoffOpenUrl) {
     done(ext_launch::OpenUri(handoff.url) ? urnet::SidecarComputeOutcomeDone
                                           : urnet::SidecarComputeOutcomeFailed);
   } else if (handoff.kind == urnet::SidecarComputeHandoffAddSignIn) {
     // the payment goes on by itself once a sign-in is added
-    host_.AddSignIn([done, alive = std::weak_ptr<bool>(alive_)](bool added) {
-      if (alive.expired()) return;
+    host.AddSignIn([done](bool added) {
       done(added ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
     });
   } else if (handoff.kind == urnet::SidecarComputeHandoffCheckGuest) {
-    host_.ReadAccount();
+    host.ReadAccount();
   } else if (handoff.kind == urnet::SidecarComputeHandoffReadStore ||
              handoff.kind == urnet::SidecarComputeHandoffBuyInStore) {
     done(urnet::SidecarComputeOutcomeFailed);
