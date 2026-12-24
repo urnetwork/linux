@@ -71,6 +71,7 @@ class AutoApprovalsScreen : public ListScreen<Controller, Snapshot, Approved> {
     ShowHistory(snapshot, content);
     if (!snapshot || !snapshot->review || !snapshot->review->disclosure) {
       ShowFoot({});
+      SetFootRequest({});
       CloseInner();
       return;
     }
@@ -128,14 +129,20 @@ class AutoApprovalsScreen : public ListScreen<Controller, Snapshot, Approved> {
                  {T_("compute_auto_renew_turn_on", "Turn on"),
                   [this, version = review.version] {
                     Act([version](const Controller& c) { c.save(version); });
-                  }},
+                  },
+                  false,
+                  true,
+                  {},
+                  true},
                  saving}});
+      SetFootRequest(text_.Words());
     } else {
       ShowFoot({{ButtonKind::Primary,
                  {T_("settings_auto_approval_review", "Review disclosures"),
                   [this, id = review.disclosure->id] {
                     this->context().open(Route{"disclosures", id});
                   }}}});
+      SetFootRequest({});
     }
     OpenInner("review", T_("auto_approvals_turn_on", "Turn on automatic approvals"),
               [this] { Act([](const Controller& c) { c.cancelReview(); }); });

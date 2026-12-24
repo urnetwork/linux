@@ -11,6 +11,13 @@
 
 namespace urnw::sidecar {
 
+// What a notice is about, which is its title: never its first sentence, nor its
+// provider's label ("No TEE"). By the family of its id ("search:parallel"), and "" for
+// one that this version doesn't know.
+std::string DisclosureSubject(const std::string& id);
+// The same, and for an unknown one its label.
+std::string DisclosureTitle(const std::string& id, const std::string& label);
+
 class DisclosureView : public Column {
  public:
   DisclosureView();
@@ -20,6 +27,8 @@ class DisclosureView : public Column {
     Set({text.version, text.id, text.text_version, text.text_revision, text.locale, text.summary,
          text.label_text, text.asks_text, ValuesOf(text.exposed), ValuesOf(text.private_)});
   }
+  // All that it says now, for what accepts it (Screen::SetFootRequest).
+  std::string Words() const;
 
  private:
   struct Parts {
@@ -46,11 +55,11 @@ template <typename Text>
 Text SampleDisclosure() {
   Text text;
   text.version = 1;
-  text.id = "web-search";
+  text.id = "search:parallel";
   text.text_version = 3;
   text.text_revision = 1;
   text.locale = "en";
-  text.label_text = "Web search";
+  text.label_text = "Parallel";
   text.summary =
       "When an agent searches the web, the search provider sees the words it searches for.";
   text.exposed = std::vector<std::string>{
