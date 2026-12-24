@@ -1274,6 +1274,14 @@ void AddBotPreviews(Areas& areas) {
     return thread;
   };
   remote("bot-session-asks", [asking] { return asking(urnet::SidecarRunRequestSelect); });
+  remote("bot-session-charged", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestSelect);
+    auto& request = *thread.waiting->front().request;
+    request.message = "The connection to the provider broke off.";
+    request.options = urnet::StringList{"Retry", "Stop"};
+    request.maybe_charged = true;
+    return thread;
+  });
   // the answer didn't go out, and neither did a message, for all that is known
   remote("bot-session-unsure", [asking] {
     urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestInput);

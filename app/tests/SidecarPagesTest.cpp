@@ -248,6 +248,10 @@ void ASecondTrySaysThatItMayCostAgain(Shell& shell) {
                          "time."),
          "a call that may have been paid for says so");
   Expect(Says(*run.page, "Retry") && Says(*run.page, "Stop"), "over its answers");
+  Shown remote(shell, "bot-session-charged", 1100);
+  Expect(Says(*remote.page, "The first try may have been charged. Trying again may cost you a "
+                            "second time."),
+         "and so does one of a run on another device");
   Shown limit(shell, "bot-limit", 1100);
   Expect(!Says(*limit.page, "The first try may have been charged"), "and no other question does");
 }

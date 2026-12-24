@@ -142,6 +142,14 @@ class ElsewhereCard : public Card {
   ApprovalPartsBox parts_;
 };
 
+// Of a question after a failed call: the answer was lost on the way, and nobody knows
+// whether it was paid. "" where that is known.
+std::string ChargeWords(bool maybeCharged) {
+  if (!maybeCharged) return {};
+  return T_("bot_run_maybe_charged",
+            "The first try may have been charged. Trying again may cost you a second time.");
+}
+
 // What an agent on another device asks: it is answered there.
 class RequestElsewhereCard : public Card {
  public:
@@ -149,8 +157,9 @@ class RequestElsewhereCard : public Card {
   void Set(const urnet::SidecarThreadRequestView& request) {
     card_.Show(request.title.empty() ? T_("bot_run_request_title", "The agent asks")
                                      : Glib::ustring(Shown(request.title)),
-               Paragraphs({Shown(request.message), T_("bot_run_request_elsewhere",
-                                                      "This can be answered on another device")}),
+               Paragraphs({Shown(request.message), ChargeWords(request.maybe_charged),
+                           T_("bot_run_request_elsewhere",
+                              "This can be answered on another device")}),
                {}, {});
   }
 
@@ -407,13 +416,7 @@ class RequestCard : public Card {
             ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
                           Shown(request.message), limit ? LimitWords(request) : "",
-                          // the answer was lost on the way, and nobody knows whether it was paid
-                          request.maybe_charged
-                              ? T_("bot_run_maybe_charged",
-                                   "The first try may have been charged. Trying again may cost "
-                                   "you a second time.")
-                              : "",
-                          last});
+                          ChargeWords(request.maybe_charged), last});
     if (kind == urnet::SidecarRunRequestSelect || review) {
       AddChoice(request, review);
     } else {
