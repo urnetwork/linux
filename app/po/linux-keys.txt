@@ -196,6 +196,7 @@ allowed_blocked_counts
 always
 always_use_extenders
 always_use_extenders_help
+amp_add
 amp_always
 amp_ambiguous
 amp_attempt
@@ -218,10 +219,12 @@ amp_memory_line
 amp_mentor
 amp_mentor_count
 amp_mentor_line
+amp_no_mentor
 amp_nothing_remembered
 amp_parallel
 amp_parallel_line
 amp_preference
+amp_projected
 amp_repair
 amp_retries
 amp_retry_model

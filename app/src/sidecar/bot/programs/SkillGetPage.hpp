@@ -31,7 +31,8 @@ class SkillGetPage {
     std::function<void(const std::string& name)> openImport;  // the one that was made
   };
 
-  SkillGetPage(Column& into, Acts acts);
+  // `read` is of the page around it, which is told what request() says.
+  SkillGetPage(Column& into, const SeenToEnd& read, Acts acts);
 
   // Another skill: what was typed for the last one goes.
   void Enter();
@@ -42,7 +43,10 @@ class SkillGetPage {
   // Whether Back goes to the values from their review, by Back(), and doesn't leave.
   bool steps() const;
   void Back();
+  // What Get or Import agrees to: this source at this commit. "" while there is none.
+  std::string request() const;
   Gtk::Widget& foot() { return feet_; }
+  void DrawFoot();
   bool hasFoot() const { return hasFoot_; }
 
  private:

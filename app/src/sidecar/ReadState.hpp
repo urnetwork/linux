@@ -41,6 +41,12 @@ struct ReadView {
   int64_t updatedAtMillis = 0;  // what the content is from; 0 unknown
 };
 
+// Whether it was read, also where there is nothing in it: a page's settings go by this.
+template <typename Read>
+bool WasRead(const Read& read) {
+  return read.state == "content" || read.state == "empty";
+}
+
 // `Read` is the sdk's SidecarReadState. `unavailableLine` and `lockedLine` are the
 // common words, translated.
 template <typename Read>

@@ -142,6 +142,17 @@ Gtk::Label* MakeOutside(const std::string& text, const char* style) {
   return MakeWords(SanitizeExternalDisplayText(text), style, true);
 }
 
+void SetCodeTabs(Gtk::Label& label, const std::string& text) {
+  if (text.find('\t') == std::string::npos) return;
+  int width = 0;
+  int height = 0;
+  label.create_pango_layout("0000")->get_size(width, height);
+  // the stops after it follow at the same distance
+  PangoTabArray* tabs = pango_tab_array_new_with_positions(1, FALSE, PANGO_TAB_LEFT, width);
+  gtk_label_set_tabs(label.gobj(), tabs);
+  pango_tab_array_free(tabs);
+}
+
 void SetWords(Gtk::Label& label, const Glib::ustring& text) {
   if (label.get_text() != text) label.set_text(text);
 }
@@ -304,10 +315,7 @@ GivingWay::GivingWay() {
     queue_allocate();
   });
   scroller_.insert_at_end(*this);
-  more_ = MakeMoreBelow([this] {
-    const auto place = scroller_.get_vadjustment();
-    place->set_value(End() - place->get_page_size());
-  });
+  more_ = MakeMoreBelow([this] { Lead(); });
   more_->insert_at_end(*this);
   more_->set_child_visible(false);
   ReleaseChildrenWith(*this);
@@ -340,13 +348,32 @@ double GivingWay::End() {
   return scroller_.get_vadjustment()->get_upper();
 }
 
+// To the end of what is decided on, in view over this line itself; from there to the end
+// of what follows it.
+void GivingWay::Lead() {
+  const auto place = scroller_.get_vadjustment();
+  const double page = place->get_page_size();
+  const double end = End();
+  if (place->get_value() + cut_ + 1 < end) {
+    const int line = MeasureOf(*more_, Gtk::Orientation::VERTICAL, get_width(), true);
+    const bool isLast = end + 1 >= place->get_upper();
+    place->set_value(end - page + (isLast ? 0 : line + LinesHigh(1)));
+  } else {
+    place->set_value(place->get_upper() - page);
+  }
+}
+
 void GivingWay::Look(bool laidOut) {
   const auto place = scroller_.get_vadjustment();
   const double viewEnd = place->get_value() + place->get_page_size();
+  const double height = place->get_upper();
+  // what "More below" lies over isn't on the screen, and the layout tells where it begins
+  const bool isLast = viewEnd + 1 >= height;
+  const bool hasEnd = isLast || (laidOut && place->get_value() + cut_ + 1 >= End());
   if (laidOut) {
-    seen_.LaidOut(viewEnd, End());
+    seen_.LaidOut(viewEnd, height, hasEnd);
   } else {
-    seen_.Scrolled(viewEnd, End());
+    seen_.Scrolled(viewEnd, height, hasEnd);
   }
   // the arrow keys go on from where it was
   if (!laidOut && !seen_.isMore() && more_->has_focus()) scroller_.grab_focus();
@@ -389,8 +416,8 @@ void GivingWay::size_allocate_vfunc(int width, int height, int) {
   allocates_ = false;
   // it lies over the last lines in view, so nothing moves as it comes and goes
   const int line = MeasureOf(*more_, kDown, width, true);
-  const int from = static_cast<int>(WholeLinesTo(words_, *this, std::max(view - line, 0)));
-  more_->size_allocate(Gtk::Allocation(0, std::max(from, 0), width, view - std::max(from, 0)), -1);
+  cut_ = std::max(static_cast<int>(WholeLinesTo(words_, *this, std::max(view - line, 0))), 0);
+  more_->size_allocate(Gtk::Allocation(0, cut_, width, view - cut_), -1);
   Look(true);
 }
 

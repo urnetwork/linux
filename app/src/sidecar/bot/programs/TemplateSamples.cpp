@@ -81,6 +81,7 @@ urnet::SidecarTemplatesSnapshot TemplatesOf() {
                  "Keeps the tests under a time you set, and splits the slow ones."),
       TemplateOf("updates", "Dependency updates", "1.0",
                  "Opens one pull request for each update that passes your tests.")};
+  shown.templates->at(1).can_draft = true;
   return shown;
 }
 

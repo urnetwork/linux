@@ -1,7 +1,7 @@
 // The sidecar shell's icons as path data on a 24x24 box, drawn as BrandIcons.hpp
-// draws the app's own: the two new sections' are Android's vectors (the mockup's
-// i-flame and i-bot), the rows' are Material Design Icons (MdiGlyphs.hpp has the
-// set's terms). An area keeps its icons in its own directory, in this form.
+// draws the app's own: the rows' are Material Design Icons (MdiGlyphs.hpp has the
+// set's terms). An area keeps its icons in its own directory, in this form. Bot's and
+// Burner's are in SectionPictures.hpp.
 //
 // Free of GTK and the SDK.
 // SPDX-License-Identifier: MPL-2.0
@@ -13,30 +13,11 @@ namespace urnw::sidecar {
 
 struct IconPath {
   const char* data;
-  bool stroke = false;  // outlined at the tab icons' weight, else filled
 };
 using Icon = std::vector<IconPath>;
 
 namespace icons {
 
-inline const Icon kBurner = {
-    {"M12 2.8c.7 3.3 5.6 5.1 5.6 10.4A5.6 5.6 0 0 1 12 18.8a5.6 5.6 0 0 1-5.6-5.6c0-2.4 1.1-4 "
-     "2.5-5.2.1 1.8.9 2.9 2 3.4-.3-3.2.3-6 1.1-8.6z",
-     true},
-    {"M12 18.8c-1.4 0-2.4-1-2.4-2.4 0-1.4 1.1-2.3 2.4-3.4 1.3 1.1 2.4 2 2.4 3.4 0 1.4-1 2.4-2.4 "
-     "2.4z",
-     true},
-    {"M6.5 21.2h11", true},
-};
-inline const Icon kBot = {
-    {"M7.6,7.5H16.4A3.6,3.6 0,0 1,20 11.1V15.9A3.6,3.6 0,0 1,16.4 19.5H7.6A3.6,3.6 0,0 1,4 "
-     "15.9V11.1A3.6,3.6 0,0 1,7.6 7.5Z",
-     true},
-    {"M12,3.8v3.7M2,12.2v3.6M22,12.2v3.6M9.5,16.2h5", true},
-    {"M10.9,3.2a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0Z", true},
-    {"M7.75,12.4a1.25,1.25 0,1 0,2.5 0a1.25,1.25 0,1 0,-2.5 0Z M13.75,12.4a1.25,1.25 0,1 0,2.5 "
-     "0a1.25,1.25 0,1 0,-2.5 0Z"},
-};
 inline const Icon kLeaderboard = {
     {"M12,7.09L14.45,8.58L13.8,5.77L16,3.89L13.11,3.64L12,1L10.87,3.64L8,3.89L10.18,5.77L9.5,"
      "8.58L12,7.09M4,13.09L6.45,14.58L5.8,11.77L8,9.89L5.11,9.64L4,7L2.87,9.64L0,9.89L2.18,"

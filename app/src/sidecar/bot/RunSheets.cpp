@@ -218,7 +218,10 @@ void OutputSheet::Show(const urnet::SidecarThreadOutput& output) {
   loading_->set_visible(loading);
   text_->set_visible(shows);
   gone_->set_visible(!loading && !shows);
-  if (shows) SetWords(*text_, Shown(output.text));
+  if (shows) {
+    SetWords(*text_, Shown(output.text));
+    SetCodeTabs(*text_, output.text);
+  }
   nextOffset_ = output.next_offset;
   foot_.set_visible(output.offset > 0 || output.next_offset < output.byte_count);
   first_->set_sensitive(!loading && output.offset > 0);

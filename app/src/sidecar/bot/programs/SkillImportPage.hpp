@@ -64,7 +64,8 @@ class SkillImportPage {
     std::function<void()> removed;
   };
 
-  SkillImportPage(Gtk::Widget& over, Column& into, Acts acts);
+  // `read` is of the page around it, which is told what request() says.
+  SkillImportPage(Gtk::Widget& over, Column& into, const SeenToEnd& read, Acts acts);
 
   // Another import, by its name.
   void Enter(const std::string& name);
@@ -78,7 +79,10 @@ class SkillImportPage {
   void Back();
   std::vector<Action> menu();
   std::string menuKey() const;
+  // What Update agrees to. "" while no update is shown, and once it was made.
+  std::string request() const;
   Gtk::Widget& foot() { return feet_; }
+  void DrawFoot();
   bool hasFoot() const { return hasFoot_; }
 
  private:
@@ -88,7 +92,6 @@ class SkillImportPage {
   void DrawUpdate();
   void DrawFiles(const urnet::SidecarSkillUpdate& update);
   void DrawSheets();
-  void DrawFoot();
 
   Gtk::Widget& over_;
   const Acts acts_;

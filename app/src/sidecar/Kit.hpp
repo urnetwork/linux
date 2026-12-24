@@ -181,6 +181,8 @@ class Row : public Gtk::ListBoxRow {
   // Its title is what the person decides by, such as an answer or a price: it wraps
   // to as many lines as it needs, at every text size.
   void ShowWhole();
+  // Or to so many at the least, and is cut after them.
+  void SetTitleLines(int lines);
   // The most lines its supporting text takes, such as a page's excerpt; -1 for all.
   void SetNoteLines(int lines);
   // decorative: a 24 icon, or an avatar of 40 at most
@@ -195,7 +197,8 @@ class Row : public Gtk::ListBoxRow {
   // `reading` in its place, for a value that is short.
   void SetGo(const Glib::ustring& value = {}, const Glib::ustring& reading = {});
   void SetValue(const Glib::ustring& value);
-  void SetStatus(Dot dot, const Glib::ustring& words);
+  // `goes`: before a chevron, on a row that opens something.
+  void SetStatus(Dot dot, const Glib::ustring& words, bool goes = false);
   void SetChip(const Glib::ustring& text, Tone tone);
   // The row is the switch: a press anywhere turns it, and `onToggled` hears the
   // person's press alone.

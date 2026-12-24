@@ -58,6 +58,14 @@ std::string OrOff(const std::string& model) {
   return model.empty() ? std::string(T_("off", "Off")) : Shown(model);
 }
 
+// Whether a model may draft its rules: the template says so. What is set already shows
+// either way, so that it can be turned off.
+template <typename Each>
+bool HasDrafts(const Each& each, const std::string& change) {
+  return change == urnet::SidecarTemplateDrafts || !each.draft_model.empty() ||
+         (each.template_ && each.template_->can_draft);
+}
+
 }  // namespace
 
 TemplatesScreen::TemplatesScreen(const ScreenContext& context, BotLinkPtr link)
@@ -156,13 +164,13 @@ void TemplatesScreen::MakeForm() {
   when_ = Gtk::make_managed<WhenRows>(*this, std::move(acts));
   form_.AddBlock(*when_);
   form_.AddCard(zone_);
-  auto* drafts = form_.AddGroup();
+  drafting_ = form_.AddGroup();
   drafts_ = Gtk::make_managed<Row>(T_("templates_drafts", "Drafts"));
   drafts_->SetNoteLines(-1);
   drafts_->SetNote(
       T_("templates_draft_hint", "Choose a frontier model to draft changes to your rules."));
   drafts_->OnPress([this] { PickDraftModel(); });
-  drafts->Add(*drafts_);
+  drafting_->Add(*drafts_);
   draftsOnly_ = form_.AddNote(
       T_("templates_draft_settings",
          "Only draft settings change. Your schedule stays the same and nothing runs now."));
@@ -274,6 +282,7 @@ void TemplatesScreen::DrawForm() {
                row.SetValue(form.when->zone.empty() ? T_("programs_place_enclave", "Enclave")
                                                     : Shown(form.when->zone));
              });
+  drafting_->set_visible(HasDrafts(form, form.change));
   drafts_->SetGo(OrOff(form.draft_model));
   draftsOnly_->set_visible(drafting);
 }
@@ -390,11 +399,13 @@ void TemplatesScreen::MakeRuns(const urnet::SidecarTemplatePlan& plan) {
          plan.runner_name.empty() ? std::string(T_("none", "None")) : Shown(plan.runner_name));
   if (plan.when) AddRow(*runs, ScheduleWords(*plan.when), Shown(plan.when->zone));
   AddRow(*runs, T_("bot_run_models_title", "Model"), {}, Shown(plan.model));
-  auto* drafts = AddRow(*runs, T_("templates_drafts", "Drafts"),
-                        plan.draft_model.empty() ? "" : EvidenceWords(plan.draft_label));
-  drafts->SetGo(OrOff(plan.draft_model));
-  drafts->OnPress([this] { PickDraftModel(); });
-  changes_.push_back(drafts);
+  if (HasDrafts(plan, shown_->form->change)) {
+    auto* drafts = AddRow(*runs, T_("templates_drafts", "Drafts"),
+                          plan.draft_model.empty() ? "" : EvidenceWords(plan.draft_label));
+    drafts->SetGo(OrOff(plan.draft_model));
+    drafts->OnPress([this] { PickDraftModel(); });
+    changes_.push_back(drafts);
+  }
   AddRow(*runs, T_("templates_branch", "Branch"),
          T_("programs_template", "Each pull request needs a tap. No direct push to main."),
          Shown(plan.prefix));

@@ -9510,7 +9510,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Comparer les offres et les usages des crédits"
+msgstr "Comparer les forfaits et les usages des crédits"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -9575,7 +9575,7 @@ msgstr "{}/h"
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "Voir les offres"
+msgstr "Voir les forfaits"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -9615,7 +9615,7 @@ msgstr "Seule cette enclave utilise la réserve. En cas d’arrêt anticipé, le
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "Toutes les offres incluent routage IP, terminaison TLS, domaines personnalisés, messagerie et environnements connectés."
+msgstr "Tous les forfaits incluent routage IP, terminaison TLS, domaines personnalisés, messagerie et environnements connectés."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"

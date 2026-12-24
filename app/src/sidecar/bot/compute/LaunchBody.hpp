@@ -6,18 +6,14 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
-
-namespace urnet {
-class SidecarComputePlansViewController;
-struct SidecarComputeLaunch;
-struct SidecarComputePlansSnapshot;
-}  // namespace urnet
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
 

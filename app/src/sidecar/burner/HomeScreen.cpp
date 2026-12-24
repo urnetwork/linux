@@ -12,6 +12,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "urnetwork_sdk.hpp"
@@ -104,7 +105,8 @@ class NewInboxSheet : public Sheet {
 
 class HomeScreen : public Screen {
  public:
-  explicit HomeScreen(const ScreenContext& context) : Screen(context, T_("tab_burner", "Burner")) {
+  HomeScreen(const ScreenContext& context, const MakesSuggestion& suggests)
+      : Screen(context, T_("tab_burner", "Burner")) {
     EnsureBurnerCss();
     recordsHolder_ = Gtk::make_managed<Gtk::Box>();
     column().AddBlock(*recordsHolder_);
@@ -130,6 +132,10 @@ class HomeScreen : public Screen {
     mail_->AddCard(*full_);
     top_ = Gtk::make_managed<KeyedRows>();
     mail_->AddCard(*top_);
+    if (suggests) {
+      suggestion_ = suggests(context, [this] { address_->Focus(); });
+      mail_->AddCard(*suggestion_);
+    }
     filter_ = MakeSearch(T_("burner_filter_home", "Find an inbox or category"),
                          [this](const std::string& query) {
                            if (home_) home_->Act([query](const Home& home) { home.search(query); });
@@ -213,6 +219,7 @@ class HomeScreen : public Screen {
   void DrawHome(const HomeSnapshot* snapshot) {
     if (!snapshot) {
       read_->Show(ViewOf(std::nullopt, {}));
+      if (suggestion_) suggestion_->Set(false, false);
       return;
     }
     // of the last one, whose lists are only what changed
@@ -231,11 +238,22 @@ class HomeScreen : public Screen {
     DrawBody();
     DrawCreate();
     DrawTop();
+    // having no form for an address can also mean that it isn't known yet whose the
+    // addresses are: Burner is set up only where another one can be made
+    if (suggestion_) {
+      suggestion_->Set(held_.create.has_value() || held_.can_add_inbox, held_.can_add_inbox);
+    }
     DrawLists();
     DrawLogins();
     DrawNewInbox();
     if (drawnWrite_.Changes(snapshot->can_write)) SetFoot(snapshot->can_write ? &write_ : nullptr);
   }
+
+#ifdef UR_DEVELOPER_SHELL
+  void PreviewSuggestion() {
+    if (suggestion_) suggestion_->ShowSample(urnet::SidecarComputeSuggestionBurner);
+  }
+#endif
 
   void DrawOutbox(const OutboxSnapshot* snapshot) {
     outboxCount_ = snapshot ? snapshot->count : 0;
@@ -715,6 +733,7 @@ class HomeScreen : public Screen {
   MessageCard* full_ = nullptr;
   KeyedRows* top_ = nullptr;
   Gtk::SearchEntry* filter_ = nullptr;
+  bot::FirstSuggestion* suggestion_ = nullptr;
   List inboxes_;
   List groups_;
   List categories_;
@@ -739,21 +758,23 @@ class HomeScreen : public Screen {
 
 }  // namespace
 
-Screen* MakeHome(const ScreenContext& context) {
-  auto* screen = Gtk::make_managed<HomeScreen>(context);
+Screen* MakeHome(const ScreenContext& context, const MakesSuggestion& suggests) {
+  auto* screen = Gtk::make_managed<HomeScreen>(context, suggests);
   screen->Connect();
   return screen;
 }
 
 #ifdef UR_DEVELOPER_SHELL
 Screen* PreviewHome(const ScreenContext& context, const std::string& home,
-                    const std::string& outbox, const std::string& records) {
-  auto* screen = Gtk::make_managed<HomeScreen>(context);
+                    const std::string& outbox, const std::string& records,
+                    const MakesSuggestion& suggests) {
+  auto* screen = Gtk::make_managed<HomeScreen>(context, suggests);
   screen->Alone();
   const auto drawn = SnapshotOf<HomeSnapshot>(home);
   screen->DrawHome(drawn ? &*drawn : nullptr);
   if (const auto waiting = SnapshotOf<OutboxSnapshot>(outbox)) screen->DrawOutbox(&*waiting);
   if (const auto need = SnapshotOf<RecordsSnapshot>(records)) screen->DrawRecords(&*need);
+  screen->PreviewSuggestion();
   return screen;
 }
 #endif

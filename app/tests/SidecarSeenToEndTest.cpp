@@ -29,6 +29,18 @@ UR_TEST(SidecarSeenToEndShortRequest) {
   UR_EXPECT_TRUE(seen.isSeen() && !seen.isWaiting() && !seen.isMore());
 }
 
+// What is chosen from stands under what is asked: more follows, and the end was seen.
+UR_TEST(SidecarSeenToEndBeforeWhatFollows) {
+  SeenToEnd seen;
+  seen.Show("one");
+  seen.LaidOut(100, 400, false);
+  UR_EXPECT_TRUE(seen.isWaiting() && seen.isMore());
+  seen.Scrolled(200, 400, true);
+  UR_EXPECT_TRUE(seen.isSeen() && !seen.isWaiting() && seen.isMore());
+  seen.Scrolled(400, 400, true);
+  UR_EXPECT_TRUE(seen.isSeen() && !seen.isMore());
+}
+
 UR_TEST(SidecarSeenToEndChangedRequest) {
   SeenToEnd seen;
   seen.Show("one");

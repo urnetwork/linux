@@ -25,7 +25,7 @@ bool HasLines(const std::string& key) {
 
 }  // namespace
 
-SkillGetPage::SkillGetPage(Column& into, Acts acts)
+SkillGetPage::SkillGetPage(Column& into, const SeenToEnd& read, Acts acts)
     : acts_(std::move(acts)),
       asks_({[this](int64_t version, const std::string& key, bool on) {
                acts_.act([version, key, on](const Controller& c) { c.accept(version, key, on); });
@@ -35,7 +35,8 @@ SkillGetPage::SkillGetPage(Column& into, Acts acts)
       foot_({[this] { acts_.act([](const Controller& c) { c.review(); }); },
              [this](int64_t version) {
                acts_.act([version](const Controller& c) { c.get(version); });
-             }}) {
+             }},
+            &read) {
   for (Column* part :
        {&content_, &receipt_, &skill_, &source_, &fields_, &offer_, &rest_}) {
     part->set_margin(0);
@@ -133,9 +134,20 @@ void SkillGetPage::Draw(const Snapshot* snapshot) {
   DrawFields();
   DrawItems();
 
-  foot_.set_visible(foot_.Show(open && snapshot->review ? &*snapshot->review : nullptr,
-                               snapshot && snapshot->skill ? T_("skills_get", "Get")
-                                                           : T_("skills_import", "Import")));
+  DrawFoot();
+}
+
+std::string SkillGetPage::request() const {
+  if (!shown_ || done() || !shown_->preview || !shown_->preview->values) return {};
+  const auto& values = *shown_->preview->values;
+  return values.source + "\n" + values.ref + "\n" + values.commit;
+}
+
+void SkillGetPage::DrawFoot() {
+  const bool made = done();
+  foot_.set_visible(foot_.Show(shown_ && !made && shown_->review ? &*shown_->review : nullptr,
+                               shown_ && shown_->skill ? T_("skills_get", "Get")
+                                                       : T_("skills_import", "Import")));
   open_.set_visible(made);
   hasFoot_ = foot_.get_visible() || made;
   feet_.set_visible(hasFoot_);

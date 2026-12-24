@@ -265,8 +265,19 @@ int ReviewPlace(const urnet::SidecarRunRequestOption& option) {
   return 0;
 }
 
+// Whether an answer decides for the person, and so waits until the end of what is asked
+// was on screen. What a plan at its limit offers says itself what it does.
+bool Decides(const urnet::SidecarRunRequest& request,
+             const urnet::SidecarRunRequestOption& option) {
+  if (request.purpose == urnet::SidecarRunPurposePlanLimit) return false;
+  if (request.purpose != urnet::SidecarRunPurposeDeliveryReview) return true;
+  return option.choice != urnet::SidecarRunChoiceRetry &&
+         option.choice != urnet::SidecarRunChoiceStop;
+}
+
 // What the run waits for the person to say: a choice, a yes or no, a word, or a notice
-// to read (T22). A plan's limit is T23, and a delivery its review held T70.
+// to read (T22). A plan's limit is T23, and a delivery its review held T70. What is
+// chosen from scrolls with the words, and only Cancel stands under them.
 class RequestCard : public Card {
  public:
   explicit RequestCard(const CardActions& actions) : Card(actions) {}
@@ -291,8 +302,12 @@ class RequestCard : public Card {
       card_->Show(title_, body_, {}, CardActs(request, enabled),
                   request.kind == urnet::SidecarRunRequestConfirm);
     }
-    for (Row* row : options_) {
-      row->set_sensitive(enabled);
+    if (said_) {
+      said_->SetRequest(digest);
+      enabled_ = enabled;
+      ShowOptions();
+      under_->set_visible(request.can_cancel);
+      if (request.can_cancel) under_->Set({Cancel(request)});
     }
     if (always_) {
       always_->SetSwitch(request.always_wait, [this, plan = request.plan](bool on) {
@@ -321,10 +336,6 @@ class RequestCard : public Card {
 
   std::vector<Action> CardActs(const urnet::SidecarRunRequest& request, bool enabled) {
     const std::string& kind = request.kind;
-    if (request.purpose == urnet::SidecarRunPurposeDeliveryReview) return {};
-    if (kind == urnet::SidecarRunRequestSelect) {
-      return request.can_cancel ? std::vector<Action>{Cancel(request)} : std::vector<Action>{};
-    }
     if (kind == urnet::SidecarRunRequestConfirm) {
       const auto answer = [this, key = request.key](bool yes) {
         return [this, key, yes] { actions_.confirm(key, yes); };
@@ -346,6 +357,8 @@ class RequestCard : public Card {
   void Build(const urnet::SidecarRunRequest& request) {
     Clear();
     card_ = nullptr;
+    said_ = nullptr;
+    under_ = nullptr;
     options_.clear();
     always_ = nullptr;
     field_ = nullptr;
@@ -372,17 +385,11 @@ class RequestCard : public Card {
             ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
                           Shown(request.message), limit ? LimitWords(request) : "", last});
-    append(*(card_ = Gtk::make_managed<AttentionCard>()));
-    if (review) {
-      auto* what = Gtk::make_managed<Group>();
-      if (request.review) {
-        what->AddBlock(*MakeVerdict(*request.review));
-      } else {
-        what->AddBlock(*MakeExact(request.message));
-      }
-      append(*what);
+    if (kind == urnet::SidecarRunRequestSelect || review) {
+      AddChoice(request, review);
+    } else {
+      append(*(card_ = Gtk::make_managed<AttentionCard>()));
     }
-    if (kind == urnet::SidecarRunRequestSelect || review) AddOptions(request, review);
     if (kind == urnet::SidecarRunRequestInput) {
       field_ = Gtk::make_managed<AnswerField>(
           request.placeholder.empty() ? T_("bot_thr_reply", "Reply") : Shown(request.placeholder),
@@ -393,7 +400,24 @@ class RequestCard : public Card {
     append(*(failed_ = Gtk::make_managed<FailedLine>()));
   }
 
-  void AddOptions(const urnet::SidecarRunRequest& request, bool review) {
+  void AddChoice(const urnet::SidecarRunRequest& request, bool review) {
+    append(*(said_ = Gtk::make_managed<GivingWay>()));
+    append(*(under_ = Gtk::make_managed<ActionLine>()));
+    said_->SetName(title_);
+    said_->onWaiting = [this] { ShowOptions(); };
+    Gtk::Widget* asked = MakeAttention({title_, body_, {}, {}});
+    said_->words().append(*asked);
+    if (review) {
+      auto* what = Gtk::make_managed<Group>();
+      if (request.review) {
+        what->AddBlock(*MakeVerdict(*request.review));
+      } else {
+        what->AddBlock(*MakeExact(request.message));
+      }
+      said_->words().append(*what);
+      asked = what;
+    }
+    said_->SetEnd(asked);
     auto options = ValuesOf(request.options);
     if (review) {
       std::stable_sort(options.begin(), options.end(), [](const auto& one, const auto& other) {
@@ -406,23 +430,40 @@ class RequestCard : public Card {
       // an answer is chosen by its words, and a paid model by its price
       row->ShowWhole();
       row->SetGo();
-      row->OnPress(
-          [this, key = request.key, answer = option.option] { actions_.choose(key, answer); });
+      const bool waits = Decides(request, option);
+      row->OnPress([this, waits, key = request.key, answer = option.option] {
+        // the press asks again: a request that has just changed wasn't laid out yet
+        if (!waits || said_->seen().isSeen()) actions_.choose(key, answer);
+      });
       group->Add(*row);
-      options_.push_back(row);
+      options_.push_back({row, waits});
     }
     if (request.can_always_wait) {
       always_ = Gtk::make_managed<Row>(T_("plan_limit_always_wait", "Always wait"));
       group->Add(*always_);
     }
-    append(*group);
+    said_->words().append(*group);
   }
+
+  void ShowOptions() {
+    for (const Option& option : options_) {
+      option.row->set_sensitive(enabled_ && !(option.waits && said_->seen().isWaiting()));
+    }
+  }
+
+  struct Option {
+    Row* row;
+    bool waits;
+  };
 
   std::string digest_;
   std::string title_;
   std::string body_;
   AttentionCard* card_ = nullptr;
-  std::vector<Row*> options_;
+  GivingWay* said_ = nullptr;  // in place of the card, where there is something to choose
+  ActionLine* under_ = nullptr;
+  std::vector<Option> options_;
+  bool enabled_ = false;
   Row* always_ = nullptr;
   AnswerField* field_ = nullptr;
   ActionLine* send_ = nullptr;

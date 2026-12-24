@@ -68,7 +68,9 @@ SkillActSheet::SkillActSheet(Gtk::Widget& over, const std::string& act, Acts act
     : LiveSheet(over, ActWords(act), std::move(left)),
       act_(act),
       asks_({acts.accept, acts.review}),
-      foot_({acts.review, acts.confirm}) {
+      foot_({acts.review, [this, confirm = acts.confirm](int64_t version) {
+               if (isRead()) confirm(version);
+             }}) {
   line_ = MakeParagraph(LineWords(act));
   line_->set_visible(!LineWords(act).empty());
   column().append(*line_);
@@ -119,6 +121,11 @@ void SkillActSheet::Show(const urnet::SidecarSkillImportSnapshot& snapshot) {
   }
   foot_.set_visible(foot_.Show(over ? nullptr : review, ActWords(act_),
                                act_ == urnet::SidecarSkillActRemove));
+  // a pull request is in the skill's own words, and one that is kept was withdrawn for
+  // the reason above; the others end something, or change what the person typed
+  const bool waits =
+      act_ == urnet::SidecarSkillActPull || act_ == urnet::SidecarSkillActKeep;
+  if (!over) foot_.HoldIn(*this, review, waits ? shown_ : std::string());
   cancel_->set_visible(!over);
   done_.set_visible(over);
 }
@@ -164,7 +171,8 @@ void SkillActSheet::DrawTerms(const urnet::SidecarSkillTerms& terms) {
 
 // ---- the import --------------------------------------------------------------------------------
 
-SkillImportPage::SkillImportPage(Gtk::Widget& over, Column& into, Acts acts)
+SkillImportPage::SkillImportPage(Gtk::Widget& over, Column& into, const SeenToEnd& read,
+                                 Acts acts)
     : over_(over),
       acts_(std::move(acts)),
       asks_({[this](int64_t version, const std::string& key, bool on) {
@@ -174,7 +182,8 @@ SkillImportPage::SkillImportPage(Gtk::Widget& over, Column& into, Acts acts)
       foot_({[this] { acts_.act([](const Controller& c) { c.review(); }); },
              [this](int64_t version) {
                acts_.act([version](const Controller& c) { c.confirm(version); });
-             }}) {
+             }},
+            &read) {
   for (Column* part : {&content_, &item_, &update_, &terms_}) {
     part->set_margin(0);
     part->SetUnder(0);
@@ -497,6 +506,12 @@ void SkillImportPage::DrawSheets() {
   } else {
     file_->ShowLines(file.added_count, file.removed_count, ValuesOf(file.lines));
   }
+}
+
+std::string SkillImportPage::request() const {
+  const bool offered =
+      updating_ && !shown_->result && shown_->terms && shown_->terms->update;
+  return offered ? termsShown_ : std::string();
 }
 
 void SkillImportPage::DrawFoot() {

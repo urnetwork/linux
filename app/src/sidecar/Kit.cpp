@@ -305,13 +305,10 @@ void EnsureKitCss() {
 
 Gtk::Widget* MakeIcon(const Icon& icon, int sizePx) {
   constexpr double kBox = 24;
-  constexpr double kStroke = 1.5;
-  std::vector<std::pair<std::vector<glyph::Segment>, bool>> paths;
+  std::vector<std::vector<glyph::Segment>> paths;
   for (const IconPath& path : icon) {
     // tests/SidecarNavigationTest.cpp reads every one
-    if (auto segments = glyph::ParsePath(path.data)) {
-      paths.emplace_back(*std::move(segments), path.stroke);
-    }
+    if (auto segments = glyph::ParsePath(path.data)) paths.push_back(*std::move(segments));
   }
   auto* area = Gtk::make_managed<Gtk::DrawingArea>();
   area->set_content_width(sizePx);
@@ -324,16 +321,9 @@ Gtk::Widget* MakeIcon(const Icon& icon, int sizePx) {
     gtk_widget_get_color(GTK_WIDGET(area->gobj()), &color);
     cr->set_source_rgba(color.red, color.green, color.blue, color.alpha);
     cr->scale(width / kBox, height / kBox);
-    cr->set_line_width(kStroke);
-    cr->set_line_cap(Cairo::Context::LineCap::ROUND);
-    cr->set_line_join(Cairo::Context::LineJoin::ROUND);
-    for (const auto& [segments, stroke] : paths) {
+    for (const auto& segments : paths) {
       TraceSegments(cr, segments);
-      if (stroke) {
-        cr->stroke();
-      } else {
-        cr->fill();
-      }
+      cr->fill();
     }
   });
   return area;
@@ -695,6 +685,11 @@ void Row::ShowWhole() {
   title_.set_ellipsize(Pango::EllipsizeMode::NONE);
 }
 
+void Row::SetTitleLines(int lines) {
+  title_.set_ellipsize(Pango::EllipsizeMode::END);
+  title_.set_lines(std::max(lines, TitleLines(TextScale())));
+}
+
 void Row::SetNoteLines(int lines) {
   note_.set_lines(lines);
   note_.set_ellipsize(lines < 0 ? Pango::EllipsizeMode::NONE : Pango::EllipsizeMode::END);
@@ -765,8 +760,8 @@ void Row::SetGo(const Glib::ustring& value, const Glib::ustring& reading) {
   Read();
 }
 
-void Row::SetStatus(Dot dot, const Glib::ustring& words) {
-  chevron_.set_visible(false);
+void Row::SetStatus(Dot dot, const Glib::ustring& words, bool goes) {
+  chevron_.set_visible(goes);
   if (HasEnd(std::string("status ") + DotClass(dot) + " " + words)) return;
   auto* status = MakeStatus(dot, words);
   status->set_valign(Gtk::Align::CENTER);

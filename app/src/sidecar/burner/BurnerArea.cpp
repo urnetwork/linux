@@ -3,6 +3,7 @@
 // its strings in the block of po/POTFILES.in with its name.
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/Areas.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/burner/BurnerRules.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/MailFileSheet.hpp"
@@ -29,7 +30,9 @@ void AddBurner(Areas& areas) {
     burner::ClearMailFiles(host);
     return nullptr;
   });
-  areas.AddScreen("B1", burner::MakeHome);
+  areas.AddScreen("B1", [suggests = bot::BurnerSuggestion(areas)](const ScreenContext& context) {
+    return burner::MakeHome(context, suggests);
+  });
   // a list, and a message from it, which knows the ones beside it
   const auto lists = [shared](const ScreenContext& context) {
     return burner::MakeMailList(context, shared);

@@ -9550,22 +9550,22 @@ msgstr "Für die Speicheraufbewahrung reserviert"
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
 msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
-msgstr "Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store."
+msgstr "Die Tage von {0} bis {1} werden diesem Plan gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
 msgid "{0}’s days until {1} are added to this plan."
-msgstr "Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben."
+msgstr "Die Tage von {0} bis {1} werden diesem Plan gutgeschrieben."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
 msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} in Google Play verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben."
+msgstr "{0} in Google Play verlängert sich nicht, und seine Tage bis {1} werden diesem Plan gutgeschrieben."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
 msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
-msgstr "{0}, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben."
+msgstr "{0}, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis {1} werden diesem Plan gutgeschrieben."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
@@ -9600,12 +9600,12 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Tarife und Leistungen für Guthaben vergleichen"
+msgstr "Pläne vergleichen und sehen, wofür Rechenpunkte reichen"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
 msgid "{} credits"
-msgstr "{} Guthabenpunkte"
+msgstr "{} Rechenpunkte"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Credits last a year from the last time you add any.
 msgctxt "compute_tier_expiry"
@@ -9665,7 +9665,7 @@ msgstr "{}/Std."
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "Tarife ansehen"
+msgstr "Pläne ansehen"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -9705,7 +9705,7 @@ msgstr "Nur diese Enklave nutzt die Reserve. Bei vorzeitigem Stopp erhältst du 
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "Alle Tarife enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen."
+msgstr "Alle Pläne enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"

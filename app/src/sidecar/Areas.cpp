@@ -2,11 +2,13 @@
 #include "sidecar/Areas.hpp"
 
 #include "sidecar/AccountList.hpp"
+#include "sidecar/bot/BotLink.hpp"
 
 namespace urnw::sidecar {
 
 Areas MakeAreas() {
   Areas areas;
+  areas.bot = std::make_shared<bot::BotLink>();
   areas.AddScreen("A1", [](const ScreenContext& context) -> Screen* {
     return Gtk::make_managed<AccountList>(context);
   });
