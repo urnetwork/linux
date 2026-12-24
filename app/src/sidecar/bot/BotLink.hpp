@@ -14,6 +14,8 @@
 
 namespace urnw::sidecar::bot {
 
+class Plans;  // compute/Plans.hpp
+
 struct BotLink {
   // T1, while it is there.
   class Run {
@@ -55,6 +57,21 @@ struct BotLink {
   // What is typed to the agents (T6), which the feed's page and its pane beside the run
   // share.
   std::string feedDraft;
+
+  // The plans and their sheets (T63 to T68), made with the first page that uses them.
+  std::shared_ptr<Plans> plans;
+
+  // The machine that a cloud account's setup is making (CL6), for a page that is opened on
+  // it again: for the sign-in it was asked in, and for what.
+  struct Made {
+    std::optional<uint64_t> signIn;
+    std::string purpose;
+    std::string key;
+  };
+  Made cloudMade;
+  std::string CloudMade(const std::optional<uint64_t>& signIn, const std::string& purpose) const {
+    return cloudMade.signIn == signIn && cloudMade.purpose == purpose ? cloudMade.key : "";
+  }
 };
 
 using BotLinkPtr = std::shared_ptr<BotLink>;
@@ -71,13 +88,26 @@ inline Route ModelChoiceRoute() { return {"T4", "choice"}; }
 inline Route FileRoute(const std::string& agent, const std::string& path) {
   return {"T43", agent + "/" + path};
 }
+// The person's draft of a file there (T44).
+inline Route FileDraftRoute(const std::string& agent, const std::string& draft,
+                            const std::string& path) {
+  return {"T44", agent + "/" + draft + "/" + path};
+}
+// The files that the person's own words may mean (T46).
+inline Route FilesRoute(const std::string& agent, const std::string& words) {
+  return {"T46", agent + "/" + words};
+}
 // The plans' own pages (T63 to T66), by the SidecarComputeSheet* that asks for one, and
 // the setup of a cloud account of the person's own (CL1).
 inline Route PlansRoute(const std::string& sheet) { return {"T63", sheet}; }
-inline Route CloudRoute() { return {"CL1"}; }
-// An agent's card (T8), its reviewer (T72) and its amplifiers (T31).
+inline Route CloudSetupRoute(const std::string& purpose = {}, const std::string& machine = {}) {
+  return {"CL1", machine.empty() ? purpose : purpose + "/" + machine};
+}
+// The machines that were made there (CL10), at one of them.
+inline Route CloudMachinesRoute(const std::string& machine = {}) { return {"CL10", machine}; }
+// An agent's card (T8), its reviewer (T69) and its amplifiers (T31).
 inline Route AgentRoute(const std::string& name) { return {"T8", name}; }
-inline Route ReviewerRoute(const std::string& agent) { return {"T72", agent}; }
+inline Route ReviewerRoute(const std::string& agent) { return {"T69", "agent/" + agent}; }
 inline Route AmplifiersRoute(const std::string& agentId) { return {"T31", agentId}; }
 // The feed (T5), and to write to one agent there.
 inline Route FeedRoute(const std::string& to = {}) { return {"T5", to}; }
@@ -127,5 +157,32 @@ inline Route ExitsRoute(const std::string& provider = {}, const std::string& awa
 }
 // The runs that were sent to harnesses open elsewhere (T19), at one of them.
 inline Route AttachedRunsRoute(const std::string& run = {}) { return {"T19", run}; }
+// The picker (T4) on a type of task, the settings of the models (T49), the providers and one
+// of them (T60), and the plans of other companies, one of them to connect at once (A6, T61).
+inline Route ModelsRoute(const std::string& task = {}) { return {"T4", task}; }
+inline Route ModelSettingsRoute() { return {"T49"}; }
+inline Route ProvidersRoute(const std::string& provider = {}) { return {"T60", provider}; }
+inline Route PersonalPlansRoute(const std::string& plan = {}) { return {"A6", plan}; }
+// The picker for a version of a program: "program/<id>/<version>/<task>/<pick>", where the
+// pick is the model it has now, whose name may have a slash.
+struct ProgramModel {
+  std::string program;  // "" for a route of something else
+  std::string version;
+  std::string task;
+  std::string pick;
+};
+inline ProgramModel ProgramModelOf(const Route& route) {
+  ProgramModel model;
+  constexpr const char* kProgram = "program/";
+  if (route.argument.rfind(kProgram, 0) != 0) return model;
+  std::string rest = route.argument.substr(std::char_traits<char>::length(kProgram));
+  for (std::string* part : {&model.program, &model.version, &model.task}) {
+    const size_t slash = rest.find('/');
+    *part = rest.substr(0, slash);
+    rest = slash == std::string::npos ? "" : rest.substr(slash + 1);
+  }
+  model.pick = rest;
+  return model;
+}
 
 }  // namespace urnw::sidecar::bot

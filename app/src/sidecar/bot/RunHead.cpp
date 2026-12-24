@@ -144,6 +144,8 @@ RunHead::RunHead(HeadRoutes routes) {
   scroller_.set_propagate_natural_width(true);
   scroller_.set_propagate_natural_height(true);
   scroller_.set_hexpand(true);
+  // all as high as the tallest one's words: an Arabic word is taller than a model's name
+  pills_.set_valign(Gtk::Align::CENTER);
   scroller_.set_child(pills_);
   scroller_.add_css_class("ur-bot-pills");
   // as wide as the words need, and the row scrolls
@@ -181,7 +183,6 @@ RunHead::Pill RunHead::MakePill(std::function<void()> open, bool name) {
   pill.button = Gtk::make_managed<Gtk::Button>();
   pill.button->set_child(*line);
   pill.button->add_css_class("ur-bot-pill");
-  pill.button->set_valign(Gtk::Align::CENTER);
   pill.button->signal_clicked().connect([open = std::move(open)] {
     if (open) open();
   });

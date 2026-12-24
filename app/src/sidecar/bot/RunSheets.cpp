@@ -2,7 +2,6 @@
 #include "sidecar/bot/RunSheets.hpp"
 
 #include <algorithm>
-#include <iomanip>
 #include <utility>
 
 #include "DisplayText.hpp"
@@ -10,21 +9,13 @@
 #include "PaneKit.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/settings/DisclosureView.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
-
-// A button that fills its part of a sheet's foot.
-Gtk::Button* FootOf(Gtk::Box& foot, ButtonKind kind, const Glib::ustring& label,
-                    std::function<void()> run) {
-  auto* button = MakeButton(kind, {label, std::move(run)});
-  button->set_hexpand(true);
-  foot.append(*button);
-  return button;
-}
 
 }  // namespace
 
@@ -132,11 +123,12 @@ NoticeSheet::NoticeSheet(Gtk::Widget& over, const Glib::ustring& title, Actions 
   column().append(text_);
   column().append(failed_);
   foot_.set_homogeneous(true);
-  later_ = FootOf(foot_, ButtonKind::Secondary, T_("bot_run_not_now", "Not now"), [this] {
+  later_ = FootButtonOf(foot_, ButtonKind::Secondary, T_("bot_run_not_now", "Not now"), [this] {
     if (onLater_) onLater_();
   });
-  accept_ = FootOf(foot_, ButtonKind::Primary, T_("bot_run_understand", "I understand"), [this] {
-    if (onAccept_) onAccept_();
+  const Glib::ustring understand = T_("bot_run_understand", "I understand");
+  accept_ = FootButtonOf(foot_, ButtonKind::Primary, understand, [this] {
+    if (onAccept_ && isRead()) onAccept_();
   });
   SetFoot(foot_);
 }
@@ -171,9 +163,11 @@ void NoticeText::Show(const std::optional<urnet::SidecarDisclosureText>& notice,
   digest_ = digest;
   while (auto* child = get_first_child()) remove(*child);
   if (notice) {
-    // where its summary is the heading over it, it stands once
-    if (heading.raw() != notice->summary) append(*MakeWords(notice->summary));
-    if (!notice->label_text.empty()) append(*MakeWords(notice->label_text, "ur-sc-detail"));
+    // the label is a word of the notice, and the heading only where no
+    // subject is known
+    if (!notice->label_text.empty() && heading.raw() != notice->label_text)
+      append(*MakeWords(notice->label_text, "ur-sc-detail"));
+    append(*MakeWords(notice->summary));
     AddLines(T_("bot_run_exposed", "Could be exposed"), ValuesOf(notice->exposed));
     AddLines(T_("bot_run_private", "Private"), ValuesOf(notice->private_));
     if (!notice->asks_text.empty()) append(*MakeWords(notice->asks_text));
@@ -188,13 +182,17 @@ void NoticeText::Show(const std::optional<urnet::SidecarDisclosureText>& notice,
 }
 
 void NoticeSheet::Show(const urnet::SidecarRunRequest& request) {
+  if (request.disclosure) {
+    SetHeading(DisclosureTitle(request.disclosure->id, request.disclosure->label_text));
+  }
   text_.Show(request.disclosure, request.disclosure_read, get_title());
   failed_.Show(FailedWords(request.failed_reason));
   onLater_ = [this, key = request.key] { actions_.cancel(key); };
   onAccept_ = [this, shown = request] { actions_.acknowledge(shown); };
   later_->set_sensitive(request.can_cancel && !request.sending);
   SetButtonBusy(*accept_, request.sending);
-  accept_->set_sensitive(request.disclosure && request.can_answer && !request.sending);
+  SetAccept(*accept_, request.disclosure ? request.key + text_.digest() : "",
+            request.disclosure && request.can_answer && !request.sending);
 }
 
 // ---- an output -----------------------------------------------------------------------------
@@ -207,10 +205,10 @@ OutputSheet::OutputSheet(Gtk::Widget& over, std::function<void(int64_t)> read,
   column().append(
       *(gone_ = MakeWords(T_("bot_run_gone_invalid", "This part can’t be read."), "ur-sc-detail")));
   foot_.set_homogeneous(true);
-  first_ = FootOf(foot_, ButtonKind::Secondary, T_("bot_run_output_start", "From the start"),
-                  [read] { read(0); });
-  next_ =
-      FootOf(foot_, ButtonKind::Secondary, T_("next", "Next"), [this, read] { read(nextOffset_); });
+  const Glib::ustring start = T_("bot_run_output_start", "From the start");
+  first_ = FootButtonOf(foot_, ButtonKind::Secondary, start, [read] { read(0); });
+  next_ = FootButtonOf(foot_, ButtonKind::Secondary, T_("next", "Next"),
+                       [this, read] { read(nextOffset_); });
   SetFoot(foot_);
 }
 
@@ -229,52 +227,77 @@ void OutputSheet::Show(const urnet::SidecarThreadOutput& output) {
 
 // ---- a time for the deadline -----------------------------------------------------------------
 
-DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int64_t)> picked,
-                   std::function<void()> left)
-    : LiveSheet(
-          over,
-          Format(T_("bot_deadline_datetime", "Date and time ({})"), InSentence(LocalZone().name)),
-          std::move(left)),
+TimeOfDay::TimeOfDay(const Glib::ustring& name)
+    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8),
       hour_(Gtk::Adjustment::create(0, 0, 23)),
       minute_(Gtk::Adjustment::create(0, 0, 59)) {
-  const int64_t now = g_get_real_time() / G_USEC_PER_SEC;
-  const auto at = Glib::DateTime::create_now_local(std::max(dueMillis / 1000, now));
-  calendar_.select_day(at);
-  kit::SetAccessibleLabel(calendar_, T_("programs_date", "Date"));
-  calendar_.add_css_class("ur-bot-day");
-  column().append(calendar_);
-  auto* time = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  time->set_halign(Gtk::Align::CENTER);
-  // hours stand before minutes in every language
-  time->set_direction(Gtk::TextDirection::LTR);
+  EnsureBotCss();
+  set_halign(Gtk::Align::CENTER);
+  set_direction(Gtk::TextDirection::LTR);
   for (Gtk::SpinButton* spin : {&hour_, &minute_}) {
     spin->signal_output().connect(
         [spin] {
-          spin->set_text(
-              Glib::ustring::format(std::setfill(L'0'), std::setw(2), spin->get_value_as_int()));
+          const int value = spin->get_value_as_int();
+          spin->set_text(InOwnDigits((value < 10 ? "0" : "") + std::to_string(value)));
+          return true;
+        },
+        false);
+    // typed in any language's digits, which GTK's own reading refuses; what is no hour or
+    // minute leaves the one before
+    spin->signal_input().connect(
+        [spin](double& value) -> int {
+          const Glib::ustring text = spin->get_text();
+          if (text.empty()) return GTK_INPUT_ERROR;
+          value = 0;
+          for (const gunichar digit : text) {
+            if (!g_unichar_isdigit(digit)) return GTK_INPUT_ERROR;
+            value = value * 10 + g_unichar_digit_value(digit);
+          }
           return true;
         },
         false);
     spin->add_css_class("ur-bot-time");
     spin->set_orientation(Gtk::Orientation::VERTICAL);
     spin->set_wrap(true);
-    spin->set_numeric(true);
+    // digits of one width are wider than GTK counts them
+    spin->set_width_chars(3);
+    spin->set_update_policy(Gtk::SpinButton::UpdatePolicy::IF_VALID);
     spin->get_adjustment()->set_step_increment(1);
-    kit::SetAccessibleLabel(*spin, T_("programs_time", "Time"));
+    kit::SetAccessibleLabel(*spin, name);
   }
-  hour_.set_value(at.get_hour());
-  minute_.set_value(at.get_minute());
-  time->append(hour_);
+  append(hour_);
   auto* colon = Gtk::make_managed<Gtk::Label>(":");
   colon->add_css_class("ur-sc-body");
-  time->append(*colon);
-  time->append(minute_);
-  column().append(*time);
+  append(*colon);
+  append(minute_);
+}
+
+void TimeOfDay::Set(int hour, int minute) {
+  hour_.set_value(hour);
+  minute_.set_value(minute);
+}
+
+DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int64_t)> picked,
+                   std::function<void()> left)
+    : LiveSheet(
+          over,
+          Format(T_("bot_deadline_datetime", "Date and time ({})"), InSentence(LocalZone().name)),
+          std::move(left)),
+      time_(T_("programs_time", "Time")) {
+  const int64_t now = g_get_real_time() / G_USEC_PER_SEC;
+  const auto at = Glib::DateTime::create_now_local(std::max(dueMillis / 1000, now));
+  calendar_.select_day(at);
+  kit::SetAccessibleLabel(calendar_, T_("programs_date", "Date"));
+  calendar_.add_css_class("ur-bot-day");
+  if (TextScale() > 1.5) calendar_.add_css_class(TextScale() > 2 ? "larger" : "large");
+  column().append(calendar_);
+  time_.Set(at.get_hour(), at.get_minute());
+  column().append(time_);
   SetFoot({T_("save", "Save"), [this, picked = std::move(picked)] {
              const auto day = calendar_.get_date();
-             const auto due = Glib::DateTime::create_local(
-                 day.get_year(), day.get_month(), day.get_day_of_month(), hour_.get_value_as_int(),
-                 minute_.get_value_as_int(), 0);
+             const auto due = Glib::DateTime::create_local(day.get_year(), day.get_month(),
+                                                           day.get_day_of_month(), time_.hour(),
+                                                           time_.minute(), 0);
              picked(due.to_unix() * 1000);
              close();
            }});

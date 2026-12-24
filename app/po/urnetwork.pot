@@ -18580,7 +18580,7 @@ msgstr ""
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
+msgid "Matches {0} · Runs {1} · Exports {2}"
 msgstr ""
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom

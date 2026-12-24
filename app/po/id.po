@@ -18166,8 +18166,8 @@ msgstr "Salinan dan ekspor sebelumnya mungkin masih memuat nilai ini."
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
-msgstr "{0} kecocokan · {1} proses · {2} ekspor"
+msgid "Matches {0} · Runs {1} · Exports {2}"
+msgstr "Kecocokan {0} · Proses {1} · Ekspor {2}"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
 msgctxt "private_decision"

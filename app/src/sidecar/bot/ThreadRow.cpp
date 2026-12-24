@@ -16,6 +16,7 @@
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunSecrets.hpp"
 #include "sidecar/bot/ThreadText.hpp"
+#include "sidecar/bot/files/FileCard.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -96,9 +97,12 @@ class PromptPart : public RowPart {
 
 class AnswerPart : public RowPart {
  public:
-  explicit AnswerPart(ThreadLinks& links) {
+  explicit AnswerPart(ThreadLinks& links) : links_(links) {
+    set_spacing(8);
     OfferRedactOn(text_, links);
     append(text_);
+    files_.set_visible(false);
+    append(files_);
   }
   void Show(const Value& row, const std::string& text) override {
     const bool waits = text.empty() && row.writing;
@@ -109,6 +113,9 @@ class AnswerPart : public RowPart {
     text_.set_visible(!waits);
     text_.SetWriting(row.writing);
     text_.Set(text);
+    *showing_ += 1;
+    // one that still grows names nothing yet
+    ShowFiles(row.writing ? std::string() : text);
   }
   void ShowText(const std::string& text) override {
     if (working_) working_->set_visible(false);
@@ -117,8 +124,53 @@ class AnswerPart : public RowPart {
   }
 
  private:
+  void ShowFiles(const std::string& text) {
+    static const ThreadLinks::Files none;
+    const ThreadLinks::Files* named = nullptr;
+    if (links_.files && !text.empty()) {
+      named = links_.files(
+          text, [this, text, showing = *showing_, now = std::weak_ptr<int64_t>(showing_)] {
+            // the row may show another answer by now, or none
+            const auto held = now.lock();
+            if (held && *held == showing) ShowFiles(text);
+          });
+    }
+    if (!named) named = &none;
+    std::string shown;
+    for (const auto& file : *named) {
+      shown += file.path + "\n";
+      if (file.card) {
+        shown += file.card->preview + "\n" + file.card->writer + "\n" +
+                 std::to_string(file.card->changed_at_millis) + "\n" + file.card->read_only + "\n" +
+                 std::to_string(ValuesOf(file.card->draft_ids).size()) + "\n";
+      }
+    }
+    if (shown == shown_) return;
+    shown_ = shown;
+    files_.Clear();
+    for (const auto& file : *named) {
+      auto open = [this, path = file.path] {
+        if (links_.openFile) links_.openFile(path);
+      };
+      if (file.card) {
+        files_.AddBlock(*Gtk::make_managed<FileCard>(*file.card, open));
+        continue;
+      }
+      auto* row = Gtk::make_managed<Row>(Shown(file.path));
+      row->ShowWhole();
+      row->SetGo();
+      row->OnPress(open);
+      files_.Add(*row);
+    }
+    files_.set_visible(!named->empty());
+  }
+
+  ThreadLinks& links_;
   GrowingText text_{{"ur-sc-body"}};
   Gtk::Widget* working_ = nullptr;
+  Group files_;
+  std::string shown_;  // the files that show
+  const std::shared_ptr<int64_t> showing_ = std::make_shared<int64_t>(0);
 };
 
 // A row that shows a part of itself until it is unfolded: by a press on what it shows
@@ -283,12 +335,12 @@ class ToolPart : public FoldingPart {
     tool_ = *row.tool;
     text_ = text;
     SetWords(name_, Shown(tool_.name));
-    SetExact(summary_, tool_.summary);
+    SetWords(summary_, Shown(tool_.summary));
     summary_.set_tooltip_text(Shown(tool_.summary));
     ShowState();
     const std::string changed = tool_.diff
-                                    ? "+" + std::to_string(tool_.diff->added_count) + " \u2212" +
-                                          std::to_string(tool_.diff->removed_count)
+                                    ? "+" + CountText(tool_.diff->added_count) + " \u2212" +
+                                          CountText(tool_.diff->removed_count)
                                     : "";
     const bool parked = tool_.state == urnet::SidecarThreadToolParked;
     kit::SetTextOrCollapse(
@@ -332,7 +384,8 @@ class ToolPart : public FoldingPart {
       state_.append(*MakeWords(T_("bot_run_tool_failed", "Failed"), "ur-sc-error"));
     } else if (timed) {
       gchar* seconds = g_strdup_printf("%.1f", static_cast<double>(tool_.duration_millis) / 1000);
-      state_.append(*MakeWords(Format(T_("bot_run_duration", "{} s"), seconds), "ur-sc-detail"));
+      state_.append(
+          *MakeWords(Format(T_("bot_run_duration", "{} s"), InOwnDigits(seconds)), "ur-sc-detail"));
       g_free(seconds);
     } else if (tool_.state != urnet::SidecarThreadToolDone) {
       state_.append(*MakeChip(
@@ -603,9 +656,11 @@ class SaidPart : public RowPart {
                            "This run read outside content. Check the "
                            "destination."),
                         "ur-sc-warned"));
-    auto* text = MakeOutside({}, "ur-sc-code");
-    SetExact(*text, approval.text);
-    text->add_css_class("ur-bot-muted");
+    // it was decided on, so its lines read as they did then
+    auto* text = Gtk::make_managed<CodeText>(Shown(approval.text));
+    text->label().add_css_class("ur-bot-muted");
+    text->set_margin_start(CodeText::kMargin);
+    text->set_margin_end(CodeText::kMargin);
     append(*text);
     if (approval.shortened) Faint("…", "ur-sc-code");
   }

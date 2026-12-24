@@ -131,6 +131,8 @@ class Screen : public Gtk::Box {
   virtual void OnRequestSeen() {}
   // A body that scrolls itself, a WindowedList, in the column's place.
   void SetBody(Gtk::Widget& body);
+  // The column or such a body, on a screen that has both. Null for the column.
+  void ShowBody(Gtk::Widget* body);
   // A page of the screen's own over its first: a row's detail, which the same
   // controller holds. `back` asks for its end, and the snapshot that follows calls
   // CloseInner. The foot is the screen's, for either page. `page` is one that scrolls
@@ -144,6 +146,11 @@ class Screen : public Gtk::Box {
   void CloseInner();
   const std::string& openKey() const { return innerKey_; }
   virtual void OnInner() {}
+  // For a page that goes in steps: Back asks for the one before. Null on the first, where
+  // Back is the shell's.
+  void SetStepBack(std::function<void()> back);
+  // Another step starts at the top of the page.
+  void ShowTop();
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
 
@@ -238,6 +245,7 @@ class Screen : public Gtk::Box {
   Gtk::ScrolledWindow* innerPage_ = nullptr;  // once one was opened
   ListAndDetail panes_{list_, detail_};
   std::function<void()> closeInner_;  // while the inner page is open
+  std::function<void()> stepBack_;
   std::string innerKey_;
   GtkWidget* openedFrom_ = nullptr;  // what had the focus then, held weakly
   bool canGoBack_ = false;

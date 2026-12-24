@@ -302,6 +302,12 @@ urnet::SidecarLeftOpenSnapshot LeftOpenReviewOf(const std::string& verb) {
     step.step->destination = "git.example.com/example/limiter";
     step.step->practice = urnet::SidecarLeftOpenPracticeMerge;
     effect(urnet::SidecarLeftOpenEffectCheck, "go test ./services/limiter/...");
+    effect(urnet::SidecarLeftOpenEffectCommand,
+           "rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0");
+    effect(urnet::SidecarLeftOpenEffectCommitFile,
+           "services/limiter/internal/window/a-folder-with-a-long-name/and-another-one-in-it/"
+           "window_after_restart_test.go")
+        .change = "untracked";
     effect(urnet::SidecarLeftOpenEffectCommitFile, "services/limiter/internal/window/window.go")
         .change = "staged";
   }

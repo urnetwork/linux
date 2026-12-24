@@ -348,7 +348,7 @@ urnet::SidecarRunRequest NoticeRequest() {
   request.can_answer = request.can_cancel = true;
   request.disclosure.emplace();
   auto& notice = *request.disclosure;
-  notice.id = "web_search";
+  notice.id = "search:tinfoil";
   notice.text_version = 3;
   notice.summary = "The search provider reads what is searched for";
   notice.label_text = "Provider trusted";
@@ -723,6 +723,13 @@ void AddBotPreviews(Areas& areas) {
         "git push --force-with-lease origin limiter-fix:refs/heads/limiter-fix\n"
         "in /home/sam/work/api/services/limiter/internal/window/with/a/very/long/folder\n"
         "to https://git.example.com/example/limiter.git");
+    return sample;
+  });
+  // no line of it may end after the slash that begins a path
+  run("bot-approval-path", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->agents_wait = true;
+    sample.approvals = ApprovalOf("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0");
     return sample;
   });
   run("bot-approval-long", [] {

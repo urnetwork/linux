@@ -3,10 +3,12 @@
 sidecar_sources = files(
   'AccountList.cpp',
   'Areas.cpp',
+  'CodeText.cpp',
   'Host.cpp',
   'Kit.cpp',
   'KitControls.cpp',
   'ListBesidePage.cpp',
+  'MoreBelow.cpp',
   'Notices.cpp',
   'Page.cpp',
   'Screen.cpp',
@@ -14,7 +16,10 @@ sidecar_sources = files(
   'ShellFrame.cpp',
   'WindowedList.cpp',
 )
-sidecar_test_sources = files('../../tests/SidecarSeenToEndTest.cpp')
+sidecar_test_sources = files(
+  '../../tests/SidecarCodeBreaksTest.cpp',
+  '../../tests/SidecarSeenToEndTest.cpp',
+)
 if developer_shell
   sidecar_sources += files('Previews.cpp')
 endif

@@ -253,6 +253,7 @@ Host::Host(SdkHost& sdk) : sdk_(sdk) {
 Host::~Host() {
   // nobody hears of the end
   stateChanged_.clear();
+  accountChanged_.clear();
   sidecarChanged_.clear();
   CloseDaemon();
   loops_.worker([shell = shell_] { shell->Close(); });
@@ -299,6 +300,12 @@ std::function<std::optional<Host::Member>()> Host::member() const {
     if (!member) return std::nullopt;
     return Member{*claims->NetworkId, *member};
   };
+}
+
+void Host::SetAccount(Account account) {
+  if (account == account_) return;
+  account_ = std::move(account);
+  accountChanged_.emit();
 }
 
 void Host::DeviceChanged() {

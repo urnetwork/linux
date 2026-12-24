@@ -27,7 +27,7 @@ class InstructionsScreen final : public BotScreen<urnet::SidecarAgentInstruction
   Gtk::Label* size_ = nullptr;
   FailedLine failed_;
   Gtk::Label* newerNote_ = nullptr;
-  Gtk::Label* newer_ = nullptr;
+  CodeText* newer_ = nullptr;
 };
 
 }  // namespace urnw::sidecar::bot

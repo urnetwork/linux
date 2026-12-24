@@ -142,6 +142,13 @@ void Warnings::Show(const std::vector<std::string>& warnings) {
 
 Foot::Foot() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) { set_homogeneous(true); }
 
+Gtk::Button* Foot::primary() const {
+  for (const auto& shown : shown_) {
+    if (shown->kind == ButtonKind::Primary) return shown->button;
+  }
+  return nullptr;
+}
+
 void Foot::Show(const std::vector<FootButton>& buttons) {
   const auto same = [&] {
     if (buttons.size() != shown_.size()) return false;

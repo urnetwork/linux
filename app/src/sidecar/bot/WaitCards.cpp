@@ -56,8 +56,7 @@ WaitCards::WaitCards(Gtk::Widget& over, const ScreenContext& context, BotLinkPtr
       });
   // with nothing to show this is hidden, so the page says when it is in sight
   SetShown(over_.get_mapped());
-  connections_.push_back(over_.signal_map().connect([this] { SetShown(true); }));
-  connections_.push_back(over_.signal_unmap().connect([this] { SetShown(false); }));
+  sight_ = std::make_unique<InSight>(over_, [this](bool shown) { SetShown(shown); });
   connections_.push_back(context_.host.signal_sidecar().connect([this] { Attach(); }));
   Attach();
 }

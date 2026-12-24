@@ -128,6 +128,8 @@ class Foot : public Gtk::Box {
  public:
   Foot();
   void Show(const std::vector<FootButton>& buttons);
+  // The filled one, or null.
+  Gtk::Button* primary() const;
 
  private:
   struct Shown {

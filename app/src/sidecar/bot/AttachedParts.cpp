@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/bot/BotLink.hpp"
+#include "sidecar/settings/DisclosureView.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -25,14 +26,6 @@ Dot DotOf(const Run& run) {
   if (run.state == "waiting" || run.away) return Dot::Caution;
   if (run.state == "working") return Dot::Working;
   return Dot::Idle;
-}
-
-Gtk::Button* FootButtonOf(Gtk::Box& foot, ButtonKind kind, const Glib::ustring& label,
-                          std::function<void()> run) {
-  auto* button = MakeButton(kind, {label, std::move(run)});
-  button->set_hexpand(true);
-  foot.append(*button);
-  return button;
 }
 
 }  // namespace
@@ -81,7 +74,7 @@ void AttachedAsk::Set(const Run& run) {
   };
   Show(JoinFacts({Shown(run.harness), Shown(prompt.device), Shown(run.session)}), "", prompt.text,
        {{T_("bot_run_deny", "Deny"), answer(false), false, prompt.can_answer},
-        {T_("hotspot_proxy_allow", "Allow"), answer(true), false, prompt.can_answer}},
+        {T_("hotspot_proxy_allow", "Allow"), answer(true), false, prompt.can_answer, {}, true}},
        true);
 }
 
@@ -124,7 +117,7 @@ AttachedSendSheet::AttachedSendSheet(Gtk::Widget& over, const Send& send, Attach
   FootButtonOf(foot_, ButtonKind::Secondary, T_("cancel", "Cancel"),
                [this] { act_([](const Controller& c) { c.cancelSend(); }); });
   go_ = FootButtonOf(foot_, ButtonKind::Primary, T_("bot_run_understand", "I understand"), [this] {
-    if (onGo_) onGo_();
+    if (onGo_ && isRead()) onGo_();
   });
   SetFoot(foot_);
 }
@@ -166,6 +159,10 @@ void AttachedSendSheet::Show(const Send& send) {
                   [&](Row& row, size_t index) { row.SetTitle(Shown(harnesses[index])); });
 
   notice_.set_visible(discloses);
+  // a notice is headed by its subject
+  SetHeading(discloses && send.disclosure
+                 ? DisclosureTitle(send.disclosure->id, send.disclosure->label_text)
+                 : std::string(Title(send)));
   if (discloses) notice_.Show(send.disclosure, send.disclosure_read, get_title());
   const bool failed = !chooses && !discloses && !none;
   SetWords(*task_, failed ? Shown(send.task) : "");
@@ -174,7 +171,8 @@ void AttachedSendSheet::Show(const Send& send) {
   go_->set_visible(discloses || failed);
   go_->set_label(discloses ? T_("bot_run_understand", "I understand")
                            : T_("try_again", "Try again"));
-  go_->set_sensitive(discloses ? send.disclosure.has_value() : send.can_resend);
+  SetAccept(*go_, discloses && send.disclosure ? notice_.digest() : "",
+            discloses ? send.disclosure.has_value() : send.can_resend);
   onGo_ = [this, discloses, version = send.version] {
     act_([=](const Controller& c) {
       if (discloses) {
@@ -200,8 +198,7 @@ AttachedCards::AttachedCards(Gtk::Widget& over, const ScreenContext& context)
       });
   // with nothing to show this is hidden, so the page says when it is in sight
   holder_->SetShown(over_.get_mapped());
-  connections_.push_back(over_.signal_map().connect([this] { holder_->SetShown(true); }));
-  connections_.push_back(over_.signal_unmap().connect([this] { holder_->SetShown(false); }));
+  sight_ = std::make_unique<InSight>(over_, [this](bool shown) { holder_->SetShown(shown); });
   connections_.push_back(context_.host.signal_sidecar().connect([this] { Attach(); }));
   Attach();
 }

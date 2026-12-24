@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/LeftOpenScreen.hpp"
 
+#include <algorithm>
 #include <set>
 #include <utility>
 #include <vector>
@@ -240,6 +241,11 @@ void Say(Gtk::Label& label, const std::string& text) {
   label.set_visible(!text.empty());
 }
 
+std::string Undashed(std::string id) {
+  id.erase(std::remove(id.begin(), id.end(), '-'), id.end());
+  return id;
+}
+
 }  // namespace
 
 std::string FinishWords(const std::string& kind) {
@@ -253,6 +259,7 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
       asked_(LeftOpenItemOf(context.route)),
       opened_(asked_.item.empty()),
       rows_(ListWindow::Newest::Top, T_("bot_thr_title", "Left open")),
+      requests_(*this, context, link_),
       waits_(*this, context, link_, false),
       effects_(ListWindow::Newest::Top, T_("bot_thr_review", "Review")),
       question_({[this](int64_t part, int64_t option, bool chosen) {
@@ -263,7 +270,21 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
                  }}) {
   head_.SetUnder(12);
   head_.AddCard(said_);
+  head_.AddCard(requests_);
   head_.AddBlock(waits_);
+  using Providers = urnet::SidecarModelProvidersViewController;
+  auto* providers = &Hold<Providers, urnet::SidecarModelProvidersSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openModelProvidersViewController(api);
+      },
+      [this](const urnet::SidecarModelProvidersSnapshot* snapshot) {
+        if (providers_) providers_->Show(snapshot);
+      });
+  providers_ = Gtk::make_managed<ProviderCards>(
+      [providers](std::function<void(const Providers&)> act) { providers->Act(std::move(act)); },
+      false,
+      [this](const std::string& provider) { this->context().open(ProvidersRoute(provider)); });
+  head_.AddBlock(*providers_);
   search_ =
       MakeSearch(T_("bot_thr_search", "Search what’s left open"), [this](const std::string& query) {
         query_ = query;
@@ -543,6 +564,7 @@ void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
 // ---- an item ----------------------------------------------------------------------------
 
 void LeftOpenScreen::DrawItem() {
+  ReadDevice();
   const auto* item = shown_->item && shown_->item->row ? &*shown_->item : nullptr;
   OpenInner(item ? "item " + item->row->key : std::string("item"), T_("bot_thr_title", "Left open"),
             [this] { Act([](const Controller& c) { c.back(); }); });
@@ -588,7 +610,7 @@ void LeftOpenScreen::DrawItem() {
   facts_.Show(facts);
 
   const bool acts = row.can_finish || row.can_drop || row.can_restore ||
-                    row.page_id == urnet::SidecarLeftOpenPagePrivacy;
+                    row.page_id == urnet::SidecarLeftOpenPagePrivacy || DraftRoute();
   held_.Show(!acts && row.closed_millis <= 0
                  ? T_("sidecar_state_unavailable", "Not available right now")
                  : "");
@@ -712,7 +734,7 @@ void LeftOpenScreen::DrawReview() {
 void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
   auto& row = static_cast<Row&>(*card.get_first_child());
   auto* quoted = static_cast<Gtk::ListBoxRow*>(row.get_next_sibling());
-  auto& code = static_cast<Gtk::Label&>(*quoted->get_child());
+  auto& code = static_cast<CodeText&>(*quoted->get_child());
   if (effect.step) {
     row.SetTitle(Shown(effect.step->repository));
     row.SetNote(StepWords(*effect.step));
@@ -723,13 +745,54 @@ void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
                            Shown(loss.device_name), SizeWords(loss.archive_bytes),
                            UntilWords(loss.restore_until_millis)}));
   } else {
-    row.SetTitle(Shown(effect.text));
+    // a command, a check or a path is confirmed as it stands there
+    static const std::set<std::string> kExact = {
+        urnet::SidecarLeftOpenEffectCommand, urnet::SidecarLeftOpenEffectCheck,
+        urnet::SidecarLeftOpenEffectCommitFile, urnet::SidecarLeftOpenEffectFile,
+        urnet::SidecarLeftOpenEffectIgnoredFile};
+    if (kExact.count(effect.kind)) {
+      row.SetExact(Shown(effect.text));
+    } else {
+      row.SetTitle(Shown(effect.text));
+    }
     row.SetNote(
         JoinFacts({EffectWords(effect), Shown(effect.description), SizeWords(effect.byte_count)}));
   }
   const bool quotes = !effect.step && !effect.loss && !effect.preview.empty();
-  SetExact(code, quotes ? effect.preview : std::string());
+  code.SetText(quotes ? Shown(effect.preview) : std::string());
   quoted->set_visible(quotes);
+}
+
+std::optional<Route> LeftOpenScreen::DraftRoute() const {
+  if (!shown_ || !shown_->item || !shown_->item->row) return std::nullopt;
+  const RowT& row = *shown_->item->row;
+  const auto& paths = ValuesOf(shown_->item->paths);
+  if (row.page_id != urnet::SidecarLeftOpenPageEditor || row.untrusted || paths.size() != 1 ||
+      device_.empty() || device_ != Undashed(row.device_id)) {
+    return std::nullopt;
+  }
+  // a link names its place itself, and any other path is in the agent's folder
+  const bool link = paths.front().rfind("ur://", 0) == 0;
+  const std::string agent = link || !row.agent_id.empty() ? row.agent_id : link_->agentId();
+  if (paths.front().empty() || (!link && agent.empty())) return std::nullopt;
+  return FileDraftRoute(link ? "" : agent, row.key, paths.front());
+}
+
+// Which device this is, once: the draft of another one is only there.
+void LeftOpenScreen::ReadDevice() {
+  const Attached attached = context().host.attached();
+  if (deviceAsked_ || !attached.sidecar) return;
+  deviceAsked_ = true;
+  const Loops& loops = context().host.loops();
+  loops.worker([this, sidecar = attached.sidecar, main = loops.main, alive = alive()] {
+    main([this, id = Undashed(sidecar->getSidecarId()), alive] {
+      if (alive.expired()) return;
+      device_ = id;
+      if (!shown_ || !shown_->item || shown_->review) return;
+      DrawItem();
+      DrawFoot();
+    });
+  });
 }
 
 // ---- the one thing that can be done now ---------------------------------------------------
@@ -787,6 +850,11 @@ void LeftOpenScreen::DrawFoot() {
     if (row.page_id == urnet::SidecarLeftOpenPagePrivacy) {
       buttons.push_back({ButtonKind::Primary, {T_("bot_thr_privacy", "Privacy"), [this] {
                                                  context().open(PrivacyRoute());
+                                               }}});
+    } else if (DraftRoute()) {
+      buttons.push_back({ButtonKind::Primary, {T_("bot_thr_editor", "Open editor"), [this] {
+                                                 if (const auto draft = DraftRoute())
+                                                   context().open(*draft);
                                                }}});
     } else if (row.can_restore) {
       buttons.push_back(

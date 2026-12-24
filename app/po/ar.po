@@ -18516,7 +18516,7 @@ msgstr "قد تظل هذه القيمة في النسخ والملفات الم�
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
+msgid "Matches {0} · Runs {1} · Exports {2}"
 msgstr "عدد التطابقات {0}، مرات التشغيل {1}، عمليات التصدير {2}"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom

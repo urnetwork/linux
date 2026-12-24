@@ -11,8 +11,9 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "ThemeHost.hpp"
+#include "sidecar/KitControls.hpp"
 #include "sidecar/KitRules.hpp"
-#include "sidecar/bot/ThreadText.hpp"
+#include "sidecar/MoreBelow.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -91,6 +92,9 @@ calendar.ur-bot-day {
   background-color: $sheetCard; border: none; border-radius: 12px; padding: 8px; color: $text;
   font-family: "PP Neue Montreal"; font-size: 10.5pt;
 }
+/* seven columns in a narrow window: its text grows to one and a half times and no further */
+calendar.ur-bot-day.large { font-size: 7.9pt; }
+calendar.ur-bot-day.larger { font-size: 5.25pt; }
 calendar.ur-bot-day > header { border: none; }
 calendar.ur-bot-day > grid > label.day-number:checked,
 calendar.ur-bot-day > grid > label.day-number:selected {
@@ -142,28 +146,19 @@ void SetWords(Gtk::Label& label, const Glib::ustring& text) {
   if (label.get_text() != text) label.set_text(text);
 }
 
-void SetExact(Gtk::Label& label, const std::string& text) {
-  const std::string shown = SanitizeExternalDisplayText(text);
-  if (label.get_text().raw() == shown && gtk_label_get_attributes(label.gobj())) return;
-  PangoAttrList* attributes = pango_attr_list_new();
-  pango_attr_list_insert(attributes, pango_attr_insert_hyphens_new(FALSE));
-  for (const size_t slash : RootSlashes(shown)) {
-    // the slash and what follows it
-    PangoAttribute* whole = pango_attr_allow_breaks_new(FALSE);
-    whole->start_index = static_cast<guint>(slash);
-    whole->end_index = static_cast<guint>(g_utf8_next_char(shown.c_str() + slash + 1) - shown.c_str());
-    pango_attr_list_insert(attributes, whole);
-  }
-  label.set_text(shown);
-  gtk_label_set_attributes(label.gobj(), attributes);
-  pango_attr_list_unref(attributes);
+CodeText* MakeExact(const std::string& text) {
+  auto* code = Gtk::make_managed<CodeText>(SanitizeExternalDisplayText(text));
+  code->add_css_class("ur-sc-codeblock");
+  return code;
 }
 
-Gtk::Label* MakeExact(const std::string& text) {
-  auto* label = MakeOutside({}, "ur-sc-code");
-  label->add_css_class("ur-sc-codeblock");
-  SetExact(*label, text);
-  return label;
+Gtk::Button* FootButtonOf(Gtk::Box& foot, ButtonKind kind, const Glib::ustring& label,
+                          std::function<void()> run) {
+  auto* button = MakeButton(kind, {label, std::move(run)});
+  button->set_hexpand(true);
+  WrapButton(*button);
+  foot.append(*button);
+  return button;
 }
 
 // ---- actions ---------------------------------------------------------------------
@@ -197,10 +192,7 @@ void ActionLine::Set(std::vector<Action> actions, bool even) {
       const Action act{actions_[i].label, [this, i] { Run(i); }, actions_[i].danger};
       auto* button = MakeButton(i == 0 || even_ ? lead_ : ButtonKind::Text, act);
       // words longer than the card take another line, and none is cut
-      if (auto* label = dynamic_cast<Gtk::Label*>(button->get_child())) {
-        label->set_wrap(true);
-        label->set_justify(Gtk::Justification::CENTER);
-      }
+      WrapButton(*button);
       button->insert_at_end(*this);
       buttons_.push_back(button);
     }
@@ -305,11 +297,68 @@ GivingWay::GivingWay() {
     const auto place = scroller_.get_vadjustment();
     scroller_.set_focusable(place->get_upper() > place->get_page_size() + 1);
   });
+  moved_ = scroller_.get_vadjustment()->signal_value_changed().connect([this] {
+    if (allocates_) return;
+    Look(false);
+    // the line over it is another one now
+    queue_allocate();
+  });
   scroller_.insert_at_end(*this);
+  more_ = MakeMoreBelow([this] {
+    const auto place = scroller_.get_vadjustment();
+    place->set_value(End() - place->get_page_size());
+  });
+  more_->insert_at_end(*this);
+  more_->set_child_visible(false);
   ReleaseChildrenWith(*this);
 }
 
-GivingWay::~GivingWay() { ReleaseChildren(*this); }
+GivingWay::~GivingWay() {
+  moved_.disconnect();
+  telling_.disconnect();
+  ReleaseChildren(*this);
+}
+
+void GivingWay::SetRequest(const std::string& request) {
+  seen_.Show(request);
+  // who sets another one draws what waits for it next
+  waiting_ = seen_.isWaiting();
+  if (std::exchange(request_, request) != request) scroller_.get_vadjustment()->set_value(0);
+  // measured again, also where it is as high as the one before
+  queue_allocate();
+}
+
+void GivingWay::SetEnd(Gtk::Widget* end) {
+  if (std::exchange(end_, end) != end) queue_allocate();
+}
+
+double GivingWay::End() {
+  double left = 0, bottom = 0;
+  if (end_ && end_->translate_coordinates(words_, 0, end_->get_height(), left, bottom)) {
+    return bottom;
+  }
+  return scroller_.get_vadjustment()->get_upper();
+}
+
+void GivingWay::Look(bool laidOut) {
+  const auto place = scroller_.get_vadjustment();
+  const double viewEnd = place->get_value() + place->get_page_size();
+  if (laidOut) {
+    seen_.LaidOut(viewEnd, End());
+  } else {
+    seen_.Scrolled(viewEnd, End());
+  }
+  // the arrow keys go on from where it was
+  if (!laidOut && !seen_.isMore() && more_->has_focus()) scroller_.grab_focus();
+  more_->set_child_visible(seen_.isMore());
+  // told after the layout, in which nothing may change
+  if (waiting_ == seen_.isWaiting() || telling_.connected()) return;
+  telling_ = Glib::signal_idle().connect([this] {
+    waiting_ = seen_.isWaiting();
+    if (onWaiting) onWaiting();
+    return false;
+  });
+}
 
 void GivingWay::SetName(const Glib::ustring& name) {
   kit::SetAccessibleLabel(scroller_, name);
@@ -324,13 +373,37 @@ void GivingWay::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mi
   minimumBaseline = naturalBaseline = -1;
   minimum = MeasureOf(words_, orientation, forSize, false);
   natural = MeasureOf(words_, orientation, forSize, true);
-  if (orientation == Gtk::Orientation::VERTICAL) minimum = std::min(natural, LinesHigh(2));
+  if (orientation == Gtk::Orientation::VERTICAL) {
+    minimum = std::min(natural, LinesHigh(2) + MeasureOf(*more_, orientation, forSize, true));
+  } else {
+    minimum = std::max(minimum, MeasureOf(*more_, orientation, forSize, false));
+  }
 }
 
 void GivingWay::size_allocate_vfunc(int width, int height, int) {
+  constexpr Gtk::Orientation kDown = Gtk::Orientation::VERTICAL;
   // a scrolled window wants room for its bar, also where one line is all there is
-  const int least = MeasureOf(scroller_, Gtk::Orientation::VERTICAL, width, false);
-  scroller_.size_allocate(Gtk::Allocation(0, 0, width, std::max(height, least)), -1);
+  const int view = std::max(height, MeasureOf(scroller_, kDown, width, false));
+  allocates_ = true;
+  scroller_.size_allocate(Gtk::Allocation(0, 0, width, view), -1);
+  allocates_ = false;
+  // it lies over the last lines in view, so nothing moves as it comes and goes
+  const int line = MeasureOf(*more_, kDown, width, true);
+  const int from = static_cast<int>(WholeLinesTo(words_, *this, std::max(view - line, 0)));
+  more_->size_allocate(Gtk::Allocation(0, std::max(from, 0), width, view - std::max(from, 0)), -1);
+  Look(true);
+}
+
+std::vector<Action> WhenSeen(std::vector<Action> actions, const GivingWay& said) {
+  for (Action& action : actions) {
+    if (!action.approves) continue;
+    action.enabled = action.enabled && !said.seen().isWaiting();
+    // the press asks again: a request that has just changed wasn't laid out yet
+    action.run = [&said, run = std::move(action.run)] {
+      if (said.seen().isSeen()) run();
+    };
+  }
+  return actions;
 }
 
 namespace {
@@ -416,18 +489,24 @@ AttentionCard::AttentionCard(ButtonKind lead)
   said_.words().append(*command_);
   append(said_);
   append(actions_);
+  said_.onWaiting = [this] { ShowActions(); };
 }
 
 void AttentionCard::Show(const Glib::ustring& title, const Glib::ustring& text,
                          const std::string& command, std::vector<Action> actions, bool even) {
   if (title_.get_text() != title) said_.SetName(title);
+  said_.SetRequest(title.raw() + "\n" + text.raw() + "\n" + command);
   SetWords(title_, title);
   SetWords(*text_, text);
   text_->set_visible(!text.empty());
-  SetExact(*command_, command);
+  command_->SetText(SanitizeExternalDisplayText(command));
   command_->set_visible(!command.empty());
-  actions_.Set(std::move(actions), even);
+  asked_ = std::move(actions);
+  even_ = even;
+  ShowActions();
 }
+
+void AttentionCard::ShowActions() { actions_.Set(WhenSeen(asked_, said_), even_); }
 
 FailedLine::FailedLine() {
   add_css_class("ur-sc-error");
@@ -488,10 +567,7 @@ AnswerField::AnswerField(const Glib::ustring& name,
   // a word half typed by an input method isn't in the buffer yet
   OnHalfTyped(text_, [this](bool typing) { hint_.set_visible(!typing && told_.empty()); });
 
-  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
-  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller->set_propagate_natural_height(true);
-  scroller->set_max_content_height(kFieldMaxHeight);
+  auto* scroller = Gtk::make_managed<GrowingField>(kFieldMaxHeight);
   scroller->set_child(text_);
   scroller->set_hexpand(true);
 
@@ -595,7 +671,7 @@ std::string WaitText(int64_t millis) {
 
 std::string ClockText(int64_t atMillis) {
   if (atMillis <= 0) return {};
-  const std::string whole = LocalDateTime(atMillis / kSecond);
+  const std::string whole = InOwnDigits(LocalDateTime(atMillis / kSecond));
   if (LocalDate(atMillis / kSecond) != LocalDate(g_get_real_time() / G_USEC_PER_SEC)) return whole;
   GDateTime* moment = g_date_time_new_from_unix_local(atMillis / kSecond);
   if (!moment) return whole;
@@ -603,14 +679,14 @@ std::string ClockText(int64_t atMillis) {
   g_date_time_unref(moment);
   const std::string time = text ? text : "";
   g_free(text);
-  return time;
+  return InOwnDigits(time);
 }
 
 std::string CountText(int64_t count) {
   gchar* text = g_strdup_printf("%'" G_GINT64_FORMAT, count);
   const std::string grouped = text;
   g_free(text);
-  return grouped;
+  return InOwnDigits(grouped);
 }
 
 std::string PercentText(int64_t percent) {

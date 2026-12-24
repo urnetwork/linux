@@ -18166,7 +18166,7 @@ msgstr "以前のコピーやエクスポートにはこの値が残っている
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
+msgid "Matches {0} · Runs {1} · Exports {2}"
 msgstr "一致 {0} 件 · 実行 {1} 回 · エクスポート {2} 件"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom

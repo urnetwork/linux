@@ -18256,7 +18256,7 @@ msgstr "之前的副本和导出内容可能仍包含此值。"
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
+msgid "Matches {0} · Runs {1} · Exports {2}"
 msgstr "匹配 {0} 处 · 运行 {1} 次 · 导出 {2} 次"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom

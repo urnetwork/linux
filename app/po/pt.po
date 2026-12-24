@@ -18218,8 +18218,8 @@ msgstr "As cópias e exportações anteriores podem ainda conter este valor."
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
-msgstr "{0} ocorrências · {1} execuções · {2} exportações"
+msgid "Matches {0} · Runs {1} · Exports {2}"
+msgstr "Ocorrências {0} · Execuções {1} · Exportações {2}"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
 msgctxt "private_decision"

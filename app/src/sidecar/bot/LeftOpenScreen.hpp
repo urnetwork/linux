@@ -17,6 +17,8 @@
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/QuestionParts.hpp"
 #include "sidecar/bot/WaitCards.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
+#include "sidecar/bot/compute/ProviderParts.hpp"
 
 namespace urnw::sidecar::bot {
 
@@ -53,6 +55,9 @@ class LeftOpenScreen final
   void DrawEffect(Gtk::Widget& card, const Effect& effect);
   void DrawFoot();
   Glib::ustring GroupName(const std::string& key) const;
+  // The draft that shows, in the editor: none but for one that this device has.
+  std::optional<Route> DraftRoute() const;
+  void ReadDevice();
   // the review that shows, or null
   const Review* review() const;
 
@@ -63,11 +68,15 @@ class LeftOpenScreen final
   std::string query_;
   std::string group_;
   int64_t outcome_ = 0;
+  std::string device_;  // this one, without its dashes; "" until it is read
+  bool deviceAsked_ = false;
 
   // the list
   WindowedList<RowT> rows_;
   Column head_;
+  PlanRequests requests_;
   WaitCards waits_;
+  ProviderCards* providers_ = nullptr;
   MessageCard said_;
   Gtk::SearchEntry* search_ = nullptr;
   Filters* groups_ = nullptr;
