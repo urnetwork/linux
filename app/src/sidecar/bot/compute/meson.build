@@ -1,5 +1,9 @@
 sidecar_sources += files(
   'AgentSettingsScreen.cpp',
+  'CloudMachinesScreen.cpp',
+  'CloudPreviews.cpp',
+  'CloudSetupScreen.cpp',
+  'CloudWords.cpp',
   'ComputeArea.cpp',
   'ComputePreviews.cpp',
   'ComputeScreen.cpp',

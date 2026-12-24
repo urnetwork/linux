@@ -3,6 +3,8 @@
 
 #include "sidecar/Area.hpp"
 #include "sidecar/bot/compute/AgentSettingsScreen.hpp"
+#include "sidecar/bot/compute/CloudMachinesScreen.hpp"
+#include "sidecar/bot/compute/CloudSetupScreen.hpp"
 #include "sidecar/bot/compute/ComputeScreen.hpp"
 #include "sidecar/bot/compute/ModelSettingsScreen.hpp"
 #include "sidecar/bot/compute/PickerScreen.hpp"
@@ -30,6 +32,8 @@ void AddCompute(Areas& areas, const BotLinkPtr& link) {
   // the plans' sheets stand over the balance
   Add<ComputeScreen>(areas, link, {"T7", "T63"});
   Add<AgentSettingsScreen>(areas, link, {"T72", "agents"});
+  Add<CloudSetupScreen>(areas, link, {"CL1"});
+  Add<CloudMachinesScreen>(areas, link, {"CL10"});
 }
 
 }  // namespace urnw::sidecar::bot

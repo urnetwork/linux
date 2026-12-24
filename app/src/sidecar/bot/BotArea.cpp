@@ -48,6 +48,7 @@ void AddBot(Areas& areas) {
   bot::AddBotPreviews(areas);
   bot::AddModelPreviews(areas);
   bot::AddComputePreviews(areas);
+  bot::AddCloudPreviews(areas);
 #endif
 }
 
