@@ -12,6 +12,7 @@
 
 #include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/SeenToEnd.hpp"
 
 namespace urnw::sidecar::bot {
 
@@ -71,12 +72,21 @@ int LinesHigh(int lines);
 
 // Words over a card's actions. They take the height they need, or what is left of it, two
 // lines at the least, and scroll in that; the arrow keys reach what is out of sight then.
+// "More below" lies over the last line in view until their end is there, and leads to it.
 class GivingWay : public Gtk::Widget {
  public:
   GivingWay();
   ~GivingWay() override;
   Gtk::Box& words() { return words_; }
   void SetName(const Glib::ustring& name);  // for a screen reader
+  // All that the words say now. Another request shows from its top, and its end wasn't
+  // seen yet.
+  void SetRequest(const std::string& request);
+  // The last of what is decided on, where more follows it in the words; null for all.
+  void SetEnd(Gtk::Widget* end);
+  const SeenToEnd& seen() const { return seen_; }
+  // what waits for their end is to be dimmed now, or not any more
+  std::function<void()> onWaiting;
 
  protected:
   Gtk::SizeRequestMode get_request_mode_vfunc() const override;
@@ -85,9 +95,23 @@ class GivingWay : public Gtk::Widget {
   void size_allocate_vfunc(int width, int height, int baseline) override;
 
  private:
+  void Look(bool laidOut);
+  double End();
+
   Gtk::ScrolledWindow scroller_;
   Gtk::Box words_{Gtk::Orientation::VERTICAL, 8};
+  Gtk::Button* more_ = nullptr;
+  Gtk::Widget* end_ = nullptr;
+  std::string request_;
+  SeenToEnd seen_;
+  bool waiting_ = false;
+  bool allocates_ = false;
+  sigc::connection moved_;
+  sigc::connection telling_;
 };
+
+// The actions under such words: one that approves waits until their end was on screen.
+std::vector<Action> WhenSeen(std::vector<Action> actions, const GivingWay& said);
 
 // Cards under one another that wait for the person's word. Each takes the height it
 // needs. Where it has less, what gives way in it does, and its buttons always stand.
@@ -123,7 +147,11 @@ class AttentionCard : public Gtk::Box {
             std::vector<Action> actions, bool even = false);
 
  private:
+  void ShowActions();
+
   GivingWay said_;
+  std::vector<Action> asked_;
+  bool even_ = false;
   Gtk::Label title_;
   Gtk::Label* text_ = nullptr;
   CodeText* command_ = nullptr;

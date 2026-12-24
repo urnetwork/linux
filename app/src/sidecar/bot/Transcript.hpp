@@ -53,6 +53,28 @@ class ThreadList : public Transcript {
   WindowedList<urnet::SidecarThreadRow> rows_{ListWindow::Newest::Bottom, Name()};
 };
 
+// A run's transcript, and what stands under it in a low window: both scroll as one page.
+// The transcript has the page's height and scrolls in itself, so that what is under it
+// keeps its place while rows come and grow. Alone, the transcript fills the page.
+class ThreadPage : public Gtk::ScrolledWindow {
+ public:
+  explicit ThreadPage(ThreadList& list);
+  void SetUnder(Gtk::Widget* under);  // null for nothing
+  void SetHeight(int height);         // the page's, while something is under it
+  // Shows what is under it from `part` on, or as much before that as there is room for.
+  void GoTo(Gtk::Widget& part);
+  void ScrollPage(bool up);
+
+ private:
+  bool Scroll(double by);
+
+  ThreadList& list_;
+  Gtk::Box both_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Widget* under_ = nullptr;
+  Gtk::Widget* part_ = nullptr;
+  bool going_ = false;
+};
+
 // The messages of a joined session, which open nothing here.
 class JoinedList : public Transcript {
  public:

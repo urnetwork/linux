@@ -62,6 +62,14 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 .ur-sc-chevron { color: $textFaint; }
 /* a sheet is raised over the page, and its cards are sunk into it in light */
 .ur-sc-sheet { background-color: $raised; }
+/* over words that go on under it */
+button.ur-sc-button.text.ur-sc-more, button.ur-sc-button.text.ur-sc-more:hover, button.ur-sc-button.text.ur-sc-more:active {
+  background-color: $card; border-radius: 0; font-size: 9pt; font-weight: 400;
+}
+.ur-sc-sheet button.ur-sc-button.text.ur-sc-more, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:hover, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:active {
+  background-color: $raised;
+}
+button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 .ur-sc-sheet headerbar { background: none; box-shadow: none; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:hover { background-color: $sheetCardHover; }
@@ -95,11 +103,6 @@ button.ur-sc-button:disabled, button.ur-sc-button.danger:disabled {
 }
 button.ur-sc-button.text:disabled { background-color: transparent; }
 button.ur-sc-button:disabled label { filter: none; }
-button.ur-sc-button.text.ur-sc-more, button.ur-sc-button.text.ur-sc-more:hover, button.ur-sc-button.text.ur-sc-more:active {
-  background: linear-gradient(to bottom, alpha($page, 0), $page 24px); border-radius: 0; padding-top: 24px; font-size: 9pt;
-}
-.ur-sc-sheet button.ur-sc-button.text.ur-sc-more { background: linear-gradient(to bottom, alpha($raised, 0), $raised 24px); }
-button.ur-sc-button.text.ur-sc-more:hover label { text-decoration: underline; }
 button.ur-sc-iconbutton, .ur-sc-iconbutton > button {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 999px; min-height: 32px; min-width: 32px; padding: 0; color: $text;

@@ -13,6 +13,7 @@
 #include "ThemeHost.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/MoreBelow.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -296,11 +297,68 @@ GivingWay::GivingWay() {
     const auto place = scroller_.get_vadjustment();
     scroller_.set_focusable(place->get_upper() > place->get_page_size() + 1);
   });
+  moved_ = scroller_.get_vadjustment()->signal_value_changed().connect([this] {
+    if (allocates_) return;
+    Look(false);
+    // the line over it is another one now
+    queue_allocate();
+  });
   scroller_.insert_at_end(*this);
+  more_ = MakeMoreBelow([this] {
+    const auto place = scroller_.get_vadjustment();
+    place->set_value(End() - place->get_page_size());
+  });
+  more_->insert_at_end(*this);
+  more_->set_child_visible(false);
   ReleaseChildrenWith(*this);
 }
 
-GivingWay::~GivingWay() { ReleaseChildren(*this); }
+GivingWay::~GivingWay() {
+  moved_.disconnect();
+  telling_.disconnect();
+  ReleaseChildren(*this);
+}
+
+void GivingWay::SetRequest(const std::string& request) {
+  seen_.Show(request);
+  // who sets another one draws what waits for it next
+  waiting_ = seen_.isWaiting();
+  if (std::exchange(request_, request) != request) scroller_.get_vadjustment()->set_value(0);
+  // measured again, also where it is as high as the one before
+  queue_allocate();
+}
+
+void GivingWay::SetEnd(Gtk::Widget* end) {
+  if (std::exchange(end_, end) != end) queue_allocate();
+}
+
+double GivingWay::End() {
+  double left = 0, bottom = 0;
+  if (end_ && end_->translate_coordinates(words_, 0, end_->get_height(), left, bottom)) {
+    return bottom;
+  }
+  return scroller_.get_vadjustment()->get_upper();
+}
+
+void GivingWay::Look(bool laidOut) {
+  const auto place = scroller_.get_vadjustment();
+  const double viewEnd = place->get_value() + place->get_page_size();
+  if (laidOut) {
+    seen_.LaidOut(viewEnd, End());
+  } else {
+    seen_.Scrolled(viewEnd, End());
+  }
+  // the arrow keys go on from where it was
+  if (!laidOut && !seen_.isMore() && more_->has_focus()) scroller_.grab_focus();
+  more_->set_child_visible(seen_.isMore());
+  // told after the layout, in which nothing may change
+  if (waiting_ == seen_.isWaiting() || telling_.connected()) return;
+  telling_ = Glib::signal_idle().connect([this] {
+    waiting_ = seen_.isWaiting();
+    if (onWaiting) onWaiting();
+    return false;
+  });
+}
 
 void GivingWay::SetName(const Glib::ustring& name) {
   kit::SetAccessibleLabel(scroller_, name);
@@ -315,13 +373,37 @@ void GivingWay::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mi
   minimumBaseline = naturalBaseline = -1;
   minimum = MeasureOf(words_, orientation, forSize, false);
   natural = MeasureOf(words_, orientation, forSize, true);
-  if (orientation == Gtk::Orientation::VERTICAL) minimum = std::min(natural, LinesHigh(2));
+  if (orientation == Gtk::Orientation::VERTICAL) {
+    minimum = std::min(natural, LinesHigh(2) + MeasureOf(*more_, orientation, forSize, true));
+  } else {
+    minimum = std::max(minimum, MeasureOf(*more_, orientation, forSize, false));
+  }
 }
 
 void GivingWay::size_allocate_vfunc(int width, int height, int) {
+  constexpr Gtk::Orientation kDown = Gtk::Orientation::VERTICAL;
   // a scrolled window wants room for its bar, also where one line is all there is
-  const int least = MeasureOf(scroller_, Gtk::Orientation::VERTICAL, width, false);
-  scroller_.size_allocate(Gtk::Allocation(0, 0, width, std::max(height, least)), -1);
+  const int view = std::max(height, MeasureOf(scroller_, kDown, width, false));
+  allocates_ = true;
+  scroller_.size_allocate(Gtk::Allocation(0, 0, width, view), -1);
+  allocates_ = false;
+  // it lies over the last lines in view, so nothing moves as it comes and goes
+  const int line = MeasureOf(*more_, kDown, width, true);
+  const int from = static_cast<int>(WholeLinesTo(words_, *this, std::max(view - line, 0)));
+  more_->size_allocate(Gtk::Allocation(0, std::max(from, 0), width, view - std::max(from, 0)), -1);
+  Look(true);
+}
+
+std::vector<Action> WhenSeen(std::vector<Action> actions, const GivingWay& said) {
+  for (Action& action : actions) {
+    if (!action.approves) continue;
+    action.enabled = action.enabled && !said.seen().isWaiting();
+    // the press asks again: a request that has just changed wasn't laid out yet
+    action.run = [&said, run = std::move(action.run)] {
+      if (said.seen().isSeen()) run();
+    };
+  }
+  return actions;
 }
 
 namespace {
@@ -407,18 +489,24 @@ AttentionCard::AttentionCard(ButtonKind lead)
   said_.words().append(*command_);
   append(said_);
   append(actions_);
+  said_.onWaiting = [this] { ShowActions(); };
 }
 
 void AttentionCard::Show(const Glib::ustring& title, const Glib::ustring& text,
                          const std::string& command, std::vector<Action> actions, bool even) {
   if (title_.get_text() != title) said_.SetName(title);
+  said_.SetRequest(title.raw() + "\n" + text.raw() + "\n" + command);
   SetWords(title_, title);
   SetWords(*text_, text);
   text_->set_visible(!text.empty());
   command_->SetText(SanitizeExternalDisplayText(command));
   command_->set_visible(!command.empty());
-  actions_.Set(std::move(actions), even);
+  asked_ = std::move(actions);
+  even_ = even;
+  ShowActions();
 }
+
+void AttentionCard::ShowActions() { actions_.Set(WhenSeen(asked_, said_), even_); }
 
 FailedLine::FailedLine() {
   add_css_class("ur-sc-error");
@@ -583,7 +671,7 @@ std::string WaitText(int64_t millis) {
 
 std::string ClockText(int64_t atMillis) {
   if (atMillis <= 0) return {};
-  const std::string whole = LocalDateTime(atMillis / kSecond);
+  const std::string whole = InOwnDigits(LocalDateTime(atMillis / kSecond));
   if (LocalDate(atMillis / kSecond) != LocalDate(g_get_real_time() / G_USEC_PER_SEC)) return whole;
   GDateTime* moment = g_date_time_new_from_unix_local(atMillis / kSecond);
   if (!moment) return whole;
@@ -591,14 +679,14 @@ std::string ClockText(int64_t atMillis) {
   g_date_time_unref(moment);
   const std::string time = text ? text : "";
   g_free(text);
-  return time;
+  return InOwnDigits(time);
 }
 
 std::string CountText(int64_t count) {
   gchar* text = g_strdup_printf("%'" G_GINT64_FORMAT, count);
   const std::string grouped = text;
   g_free(text);
-  return grouped;
+  return InOwnDigits(grouped);
 }
 
 std::string PercentText(int64_t percent) {

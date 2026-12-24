@@ -15,6 +15,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/Area.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
@@ -72,6 +73,7 @@ class RunSecrets : public Gtk::Box {
   std::string previewDigest_;
   std::unique_ptr<Holder> holder_;
   std::vector<sigc::connection> connections_;
+  std::unique_ptr<InSight> sight_;
 };
 
 }  // namespace urnw::sidecar::bot

@@ -790,6 +790,7 @@ bot_work_step_todo
 bot_work_waiting
 bot_work_working
 bridge_destination
+bridge_live_updates
 bridge_publish_unavailable
 browse_locations
 build_right
@@ -882,6 +883,9 @@ compute_redeem_rate_limited
 compute_sales_closed
 compute_sellers_more
 compute_sellers_search
+compute_service_enclaves
+compute_service_inference
+compute_service_web_search
 compute_tier_more
 compute_tier_per_hour
 compute_tier_reserve

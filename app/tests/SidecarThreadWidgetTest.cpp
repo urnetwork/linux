@@ -25,6 +25,7 @@
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunHead.hpp"
+#include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "urnetwork_sdk.hpp"
@@ -513,11 +514,18 @@ bool StandsWhole(Gtk::Widget& page, const std::string& text) {
   return found;
 }
 
+// Its words, also where an icon stands beside them.
+std::string NameOf(Gtk::Button& button) {
+  std::vector<Gtk::Label*> labels;
+  Find(button, labels);
+  return labels.empty() ? std::string() : labels.front()->get_text().raw();
+}
+
 Gtk::Button* ButtonNamed(Gtk::Widget& page, const std::string& name) {
   std::vector<Gtk::Button*> buttons;
   Find(page, buttons);
   for (Gtk::Button* button : buttons) {
-    if (button->get_label().raw() == name) return button;
+    if (NameOf(*button) == name) return button;
   }
   return nullptr;
 }
@@ -554,9 +562,7 @@ std::vector<std::string> NamesOfButtons(Gtk::Widget& from) {
   Find(from, buttons);
   std::vector<std::string> names;
   for (auto* button : buttons) {
-    if (auto* label = dynamic_cast<Gtk::Label*>(button->get_child())) {
-      names.push_back(label->get_text().raw());
-    }
+    if (button->get_child_visible() && !NameOf(*button).empty()) names.push_back(NameOf(*button));
   }
   return names;
 }
@@ -603,7 +609,11 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
 // In the lowest window the page has less room than a long request: its words scroll, by
 // the keyboard too, and both answers stay in the card.
 void ALongRequestScrollsOverItsAnswers() {
+  std::string decided;
   bot::CardActions actions;
+  actions.decide = [&decided](const std::string& key, int64_t, bool approve) {
+    decided = key + (approve ? " approve" : " deny");
+  };
   bot::RunCards cards(std::move(actions));
   urnet::SidecarAgentApproval approval;
   approval.key = "approval1";
@@ -626,7 +636,9 @@ void ALongRequestScrollsOverItsAnswers() {
   Expect(cards.Least(cards.get_width()) < kRoom, "and it could do with less");
   std::vector<Gtk::Button*> buttons;
   Find(*first, buttons);
-  bool stand = buttons.size() == 2;
+  Expect(NamesOfButtons(*first) == std::vector<std::string>{"More below", "Deny", "Approve"},
+         "a long request says that more follows");
+  bool stand = buttons.size() == 3;
   for (Gtk::Button* button : buttons) {
     graphene_rect_t bounds;
     stand = stand &&
@@ -634,7 +646,7 @@ void ALongRequestScrollsOverItsAnswers() {
                                       &bounds) &&
             bounds.origin.y >= 0 && bounds.origin.y + bounds.size.height <= first->get_height();
   }
-  Expect(stand, "both answers stand in its card");
+  Expect(stand, "that line and both answers stand in its card");
   Expect(StandsWhole(*first, "and line 39 of it"), "all of the request is there to scroll to");
   std::vector<Gtk::ScrolledWindow*> scrollers;
   Find(*first, scrollers);
@@ -644,14 +656,147 @@ void ALongRequestScrollsOverItsAnswers() {
   Find(*second, scrollers);
   Expect(scrollers.size() == 1 && !scrollers.front()->get_focusable(),
          "and stops at no words that all stand");
+
+  // Approve waits until the end of its request was in sight, and Deny never does
+  Gtk::Button* approve = ButtonNamed(*first, "Approve");
+  Gtk::Button* deny = ButtonNamed(*first, "Deny");
+  Gtk::Button* more = ButtonNamed(*first, "More below");
+  Expect(approve && !approve->get_sensitive() && deny && deny->get_sensitive(),
+         "Approve of a long request is dimmed, and Deny is not");
+  g_signal_emit_by_name(approve->gobj(), "clicked");
+  Frames(5);
+  Expect(decided.empty(), "and pressed it does nothing: " + decided);
+  const auto change = [&cards, &approval](const std::string& text) {
+    cards.Begin();
+    approval.key = "approval1";
+    approval.detail->text = text;
+    cards.Show(approval);
+    approval.key = "approval2";
+    approval.detail->text = "git push";
+    cards.Show(approval);
+    cards.End();
+    Settle();
+  };
+  change(LongCommand());
+  Expect(!approve->get_sensitive(), "the same request again changes nothing");
+  change(LongCommand() + "\nrm -rf /srv");
+  Expect(!approve->get_sensitive(), "nor does another one that is as long");
+  g_signal_emit_by_name(more->gobj(), "clicked");
+  Settle();
+  Expect(approve->get_sensitive() && !more->get_child_visible(),
+         "at the end of it Approve is on, and nothing more is below");
+  Expect(page.window().get_focus() != approve, "and has not got the focus by that");
+  scrollers.clear();
+  Find(*first, scrollers);
+  scrollers.front()->get_vadjustment()->set_value(0);
+  Settle();
+  Expect(approve->get_sensitive() && more->get_child_visible(), "it stays on, back at the start");
+  Press(approve, decided);
+  Expect(decided == "approval1 approve", "and approves: " + decided);
+  decided.clear();
+  Gtk::Button* once = ButtonNamed(*second, "Approve");
+  Expect(once && once->get_sensitive() && NamesOfButtons(*second).size() == 2,
+         "Approve of a short request is on at once");
+  Press(once, decided);
+  Expect(decided == "approval2 approve", "and approves: " + decided);
+
+  // a changed request starts again
+  change(LongCommand() + "\nrm -rf /srv/web");
+  Expect(!approve->get_sensitive() && more->get_child_visible(),
+         "a request that changed waits for its end again");
   cards.SetRoom(-1);
   Settle();
+  Expect(approve->get_sensitive(), "and not once all of it stands");
   scrollers.clear();
   Find(*first, scrollers);
   const int whole = MeasureOf(*first, Gtk::Orientation::VERTICAL, first->get_width(), true);
   Expect(whole > 3 * kRoom && first->get_height() == whole && !scrollers.front()->get_focusable(),
          "with room it stands whole again: " + std::to_string(first->get_height()) + " of " +
              std::to_string(whole));
+}
+
+// In a low window a long request scrolls with the transcript, on the whole page.
+void InALowWindowARequestScrollsWithTheTranscript() {
+  std::string decided;
+  bot::CardActions actions;
+  actions.decide = [&decided](const std::string& key, int64_t, bool approve) {
+    decided = key + (approve ? " approve" : " deny");
+  };
+  constexpr int kHeight = 300;
+  ThreadList list(std::make_shared<bot::ThreadLinks>());
+  Thread thread(list);
+  ReadView content;
+  content.body = ReadBody::Content;
+  list.ShowRead(content, {});
+  bot::ThreadPage page(list);
+  bot::RunCards cards(std::move(actions));
+  Gtk::Window window;
+  window.set_default_size(420, kHeight);
+  window.set_child(page);
+  window.present();
+  thread.Reset(0, 60);
+  Settle();
+  const auto place = page.get_vadjustment();
+  Expect(list.get_height() == page.get_height() && place->get_upper() <= place->get_page_size(),
+         "with nothing under it the transcript fills the page");
+
+  urnet::SidecarAgentApproval approval;
+  approval.key = "approval1";
+  approval.detail.emplace();
+  approval.detail->text = LongCommand();
+  approval.detail->can_approve = approval.detail->can_deny = true;
+  const auto show = [&](int count) {
+    cards.Begin();
+    for (int i = 1; i <= count; ++i) {
+      approval.key = "approval" + std::to_string(i);
+      cards.Show(approval);
+    }
+    cards.End();
+  };
+  show(1);
+  page.SetUnder(&cards);
+  page.SetHeight(page.get_height());
+  page.GoTo(cards);
+  Settle();
+  const auto top = [&page](Gtk::Widget& widget) {
+    graphene_rect_t at;
+    const bool known = gtk_widget_compute_bounds(widget.gobj(), GTK_WIDGET(page.gobj()), &at);
+    return known ? static_cast<int>(at.origin.y) : -10000;
+  };
+  Gtk::Widget* first = cards.get_first_child();
+  Expect(top(*first) >= 0 && top(*first) < 20,
+         "a long request comes with its first line: " + std::to_string(top(*first)));
+  Expect(first->get_height() > 2 * kHeight &&
+             NamesOfButtons(*first) == std::vector<std::string>{"Deny", "Approve"},
+         "all of it stands in the page, in no box of its own");
+  Gtk::Button* approve = ButtonNamed(*first, "Approve");
+  Expect(top(*approve) > page.get_height(), "its answers come after it");
+  approve->grab_focus();
+  Settle();
+  Expect(top(*approve) >= 0 && top(*approve) + approve->get_height() <= page.get_height(),
+         "and the keyboard brings them into sight");
+  const int stood = top(*approve);
+  show(2);
+  thread.Grow("row59", "\nmore of what it says\nand more");
+  thread.Insert(thread.total(), 60, 5);
+  Settle();
+  Expect(top(*approve) == stood,
+         "neither another request nor new rows move the answer: " + std::to_string(top(*approve)) +
+             " was " + std::to_string(stood));
+  Press(approve, decided);
+  Expect(decided == "approval1 approve", "which is given: " + decided);
+  place->set_value(0);
+  Settle();
+  page.ScrollPage(false);
+  Settle();
+  Expect(place->get_value() > 0, "Page Down goes on from the newest row to what waits");
+  page.ScrollPage(true);
+  Settle();
+  Expect(place->get_value() < 1, "and Page Up back");
+  page.SetUnder(nullptr);
+  Settle();
+  Expect(list.get_height() == page.get_height() && place->get_upper() <= place->get_page_size(),
+         "and with nothing under it any more it fills the page again");
 }
 
 // How many lines of a label begin elsewhere than `starts` says, and how many are too many.
@@ -892,9 +1037,180 @@ void WhatASendNeedsStandsWhole() {
   Settle();
   Expect(StandsWhole(sheet, line) && StandsWhole(sheet, line + ", twice"),
          "each line of a disclosure stands whole");
+  Gtk::Button* more = ButtonNamed(sheet, "More below");
+  if (more && more->get_mapped()) {
+    Expect(understand && !understand->get_sensitive(), "it isn't accepted before its end was seen");
+    g_signal_emit_by_name(more->gobj(), "clicked");
+    Settle();
+  }
   Expect(understand && understand->get_sensitive() && sheet.get_default_widget() != understand &&
              sheet.get_focus() != understand,
          "I understand is on then, and Enter does not press it");
+}
+
+// The deadline's clock (T33) in a language with digits of its own: it shows those, and reads
+// what is typed in any.
+void TheDeadlinesClockHasOneKindOfDigits() {
+  Gtk::Label under("under it");
+  NarrowPage page(under);
+  OwnZero() = "\u0660";
+  int64_t picked = 0;
+  {
+    // tomorrow at 9:05, where this runs
+    GDateTime* now = g_date_time_new_now_local();
+    GDateTime* day = g_date_time_add_days(now, 1);
+    GDateTime* due = g_date_time_new_local(g_date_time_get_year(day), g_date_time_get_month(day),
+                                           g_date_time_get_day_of_month(day), 9, 5, 0);
+    const int64_t at = g_date_time_to_unix(due) * 1000;
+    for (GDateTime* each : {now, day, due}) g_date_time_unref(each);
+    bot::DueSheet sheet(page.window(), at, [&picked](int64_t millis) { picked = millis; }, [] {});
+    sheet.present();
+    Settle();
+    std::vector<Gtk::SpinButton*> clock;
+    std::function<void(Gtk::Widget&)> look = [&](Gtk::Widget& in) {
+      if (auto* spin = dynamic_cast<Gtk::SpinButton*>(&in)) {
+        clock.push_back(spin);
+        return;
+      }
+      for (auto* child = in.get_first_child(); child; child = child->get_next_sibling())
+        look(*child);
+    };
+    look(sheet);
+    Expect(clock.size() == 2 && clock[0]->get_text() == "\u0660\u0669" &&
+               clock[1]->get_text() == "\u0660\u0665",
+           "the clock of a deadline is written in the language's digits");
+    if (clock.size() == 2) {
+      clock[0]->set_text("\u0661\u0663");
+      clock[0]->update();
+      clock[1]->set_text("40");
+      clock[1]->update();
+      Expect(clock[0]->get_value_as_int() == 13 && clock[1]->get_value_as_int() == 40,
+             "and reads what is typed in those and in Latin ones");
+      clock[1]->set_text("4x");
+      clock[1]->update();
+      Expect(clock[1]->get_value_as_int() == 40, "what is no minute leaves the one before");
+    }
+    Expect(bot::CountText(1203).find_first_of("0123456789") == std::string::npos &&
+               bot::ClockText(at).find_first_of("0123456789") == std::string::npos,
+           "and so are the counts and the times");
+  }
+  OwnZero().clear();
+  Settle();
+}
+
+// A notice (T22): I understand waits until its end was on the screen, Not now never does.
+void ANoticeIsAcceptedOnceItsEndWasSeen() {
+  Gtk::Label under("under it");
+  NarrowPage page(under);
+  std::string answered;
+  bot::NoticeSheet::Actions actions;
+  actions.acknowledge = [&answered](const urnet::SidecarRunRequest& request) {
+    answered = request.key + " understood";
+  };
+  actions.cancel = [&answered](const std::string& key) { answered = key + " not now"; };
+  actions.retry = [] {};
+  urnet::SidecarRunRequest request;
+  request.key = "notice1";
+  request.kind = urnet::SidecarRunRequestDisclosure;
+  request.can_answer = request.can_cancel = true;
+  request.disclosure.emplace();
+  request.disclosure->id = "search:tinfoil";
+  request.disclosure->label_text = "No TEE";
+  request.disclosure->summary = "Searches go to a search company.";
+  urnet::StringList lines;
+  for (int i = 0; i < 30; ++i) lines.push_back("What it may see, line " + std::to_string(i));
+  request.disclosure->exposed = lines;
+  {
+    bot::NoticeSheet sheet(page.window(), "The agent asks", std::move(actions), [] {});
+    sheet.Show(request);
+    sheet.present();
+    Settle();
+    Expect(sheet.get_title() == "Web search" && StandsWhole(sheet, "Searches go to") &&
+               StandsWhole(sheet, "No TEE"),
+           "a notice is headed by its subject, and says the rest under it");
+    Gtk::Button* understand = ButtonNamed(sheet, "I understand");
+    Gtk::Button* later = ButtonNamed(sheet, "Not now");
+    Gtk::Button* more = ButtonNamed(sheet, "More below");
+    Expect(understand && !understand->get_sensitive() && more && more->get_mapped() && later &&
+               later->get_sensitive(),
+           "a long notice says that more follows, and is not accepted yet");
+    if (!understand || !later || !more) return;
+    g_signal_emit_by_name(understand->gobj(), "clicked");
+    Frames(5);
+    Expect(answered.empty(), "a press on it does nothing: " + answered);
+    Press(later, answered);
+    Expect(answered == "notice1 not now", "Not now works: " + answered);
+    answered.clear();
+    g_signal_emit_by_name(more->gobj(), "clicked");
+    Settle();
+    Expect(understand->get_sensitive() && !more->get_mapped(), "at its end it can be accepted");
+    sheet.Show(request);
+    Settle();
+    Expect(understand->get_sensitive(), "and still can when the same comes again");
+    Press(understand, answered);
+    Expect(answered == "notice1 understood", "which is told: " + answered);
+    request.disclosure->exposed->push_back("One line more");
+    sheet.Show(request);
+    Settle();
+    Expect(!understand->get_sensitive(), "a notice that changed is read again");
+    request.disclosure->exposed = urnet::StringList{"What you search for"};
+    sheet.Show(request);
+    Settle();
+    Expect(understand->get_sensitive() && !more->get_mapped(), "a short one is accepted at once");
+  }
+}
+
+// What covers the words a card has no room for leaves whole lines over it.
+void WhatIsCutEndsOnAWholeLine() {
+  bot::GivingWay words;
+  std::string text = "line 0";
+  for (int i = 1; i < 60; ++i) text += "\nline " + std::to_string(i);
+  auto* label = Gtk::make_managed<Gtk::Label>(text);
+  label->set_xalign(0);
+  words.words().append(*label);
+  auto* tail = Gtk::make_managed<Gtk::Label>("and what follows it");
+  words.words().append(*tail);
+  words.SetRequest(text);
+  words.set_vexpand(true);
+  Gtk::Window window;
+  window.set_child(words);
+  window.set_default_size(400, 203);
+  window.present();
+  Settle();
+  Gtk::Button* more = ButtonNamed(words, "More below");
+  std::vector<Gtk::ScrolledWindow*> scrollers;
+  Find(words, scrollers);
+  Expect(more && scrollers.size() == 1 && more->get_child_visible(), "it says that more follows");
+  if (!more || scrollers.size() != 1) return;
+  const auto place = scrollers.front()->get_vadjustment();
+  int lines = pango_layout_get_line_count(gtk_label_get_layout(label->gobj()));
+  int layoutHeight = 0;
+  pango_layout_get_pixel_size(gtk_label_get_layout(label->gobj()), nullptr, &layoutHeight);
+  const double line = static_cast<double>(layoutHeight) / lines;
+  bool whole = true;
+  std::string where;
+  for (double at : {0.0, 5.0, 11.0, 100.0, 303.0}) {
+    place->set_value(at);
+    Settle();
+    double left = 0, top = 0;
+    if (!more->translate_coordinates(*label, 0, 0, left, top)) continue;
+    const double part = std::fmod(top, line);
+    if (std::min(part, line - part) > 1.5) {
+      whole = false;
+      where += " " + std::to_string(at) + " cuts " + std::to_string(part);
+    }
+  }
+  Expect(whole, "the cover begins where a line does:" + where);
+  Expect(!words.seen().isSeen(), "and none of that was the end");
+  words.SetEnd(label);
+  g_signal_emit_by_name(more->gobj(), "clicked");
+  Settle();
+  Expect(words.seen().isSeen() && !more->get_child_visible() &&
+             place->get_value() + place->get_page_size() + 1 < place->get_upper(),
+         "where only a part is decided on, its end is enough");
+  words.SetRequest("another");
+  Settle();
+  Expect(place->get_value() == 0 && words.seen().isWaiting(), "another request shows from its top");
 }
 
 }  // namespace
@@ -924,6 +1240,7 @@ extern "C" int __wrap_main(int, char**) {
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
   ALongRequestScrollsOverItsAnswers();
+  InALowWindowARequestScrollsWithTheTranscript();
   ACommandWrapsByItsRuleAtEveryWidth();
   ACommandOfOtherLettersStandsWhole();
   ARowShowsAnExactTextWhole();
@@ -931,6 +1248,9 @@ extern "C" int __wrap_main(int, char**) {
   AYesOrNoHasNoFirst();
   APromptOfAnotherHarnessStandsWhole();
   WhatASendNeedsStandsWhole();
+  TheDeadlinesClockHasOneKindOfDigits();
+  ANoticeIsAcceptedOnceItsEndWasSeen();
+  WhatIsCutEndsOnAWholeLine();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

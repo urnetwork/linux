@@ -7,6 +7,26 @@
 
 namespace urnw::sidecar {
 
+std::string DisclosureSubject(const std::string& id) {
+  const std::string family = id.substr(0, id.find(':'));
+  if (family == "search") return T_("compute_service_web_search", "Web search");
+  if (family == "inference") return T_("compute_service_inference", "Inference");
+  if (family == "enclave" || family == "import") return T_("compute_service_enclaves", "Enclaves");
+  if (family == "connect") return T_("settings_connected_services", "Connected services");
+  if (family == "listeners") return T_("bridge_live_updates", "Live updates");
+  if (family == "approvals") return T_("settings_auto_approval_title", "Automatic approvals");
+  if (family == "support") return T_("support_urnetwork", "URnetwork support");
+  if (family == "harness") return T_("attached_title", "Attached sessions");
+  if (family == "plan") return T_("account_plans", "Plans");
+  return "";
+}
+
+std::string DisclosureTitle(const std::string& id, const std::string& label) {
+  const std::string subject = DisclosureSubject(id);
+  if (!subject.empty()) return subject;
+  return label.empty() ? id : label;
+}
+
 DisclosureView::DisclosureView() { set_margin(0); }
 
 bool DisclosureView::Parts::operator==(const Parts& other) const {
@@ -15,6 +35,17 @@ bool DisclosureView::Parts::operator==(const Parts& other) const {
                     parts.summary, parts.label, parts.asks, parts.exposed, parts.kept);
   };
   return all(*this) == all(other);
+}
+
+std::string DisclosureView::Words() const {
+  std::string words = shown_.id + "/" + std::to_string(shown_.textVersion) + "/" +
+                      std::to_string(shown_.textRevision) + "/" + shown_.locale;
+  for (const std::string& text : {shown_.summary, shown_.label, shown_.asks}) words += "\n" + text;
+  for (const auto& texts : {shown_.exposed, shown_.kept}) {
+    words += "\n";
+    for (const std::string& text : texts) words += "\n" + text;
+  }
+  return words;
 }
 
 void DisclosureView::Set(Parts parts) {

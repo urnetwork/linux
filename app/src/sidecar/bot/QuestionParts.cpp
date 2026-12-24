@@ -39,6 +39,7 @@ void QuestionParts::Set(const urnet::SidecarRunQuestion& question, bool enabled)
     while (auto* child = get_first_child()) remove(*child);
     options_.clear();
     fields_.clear();
+    recommended_ = nullptr;
     for (size_t i = 0; i < parts.size(); ++i) AddPart(parts[i], i);
   }
   size_t at = 0;
@@ -79,7 +80,11 @@ void QuestionParts::AddPart(const urnet::SidecarRunQuestionPart& part, size_t in
       });
       group->Add(*row);
       options_.push_back({row, option.chosen});
-      if (!option.preview.empty()) group->AddBlock(*MakeExact(option.preview));
+      if (option.recommended) recommended_ = row;
+      if (option.preview.empty()) continue;
+      auto* preview = MakeExact(option.preview);
+      group->AddBlock(*preview);
+      if (option.recommended) recommended_ = preview;
     }
     append(*group);
   }

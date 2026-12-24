@@ -65,9 +65,10 @@ class ModelChangeSheet : public LiveSheet {
 class NoticeText : public Gtk::Box {
  public:
   explicit NoticeText(std::function<void()> retry);
-  // `heading` is what stands over it already.
+  // `heading` is what stands over it already, and `digest` all that it says.
   void Show(const std::optional<urnet::SidecarDisclosureText>& notice,
             const std::optional<urnet::SidecarReadState>& read, const Glib::ustring& heading);
+  const std::string& digest() const { return digest_; }
 
  private:
   void AddLines(const Glib::ustring& title, const std::vector<std::string>& lines);

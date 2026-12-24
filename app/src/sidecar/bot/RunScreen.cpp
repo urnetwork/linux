@@ -10,6 +10,7 @@
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "sidecar/Notices.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
@@ -34,16 +35,23 @@ constexpr int kWaitingTop = 4;
 constexpr int kWaitingBottom = 12;
 constexpr int kMoreInView = 20;
 
-// Into another place, and the keyboard's focus stays in it.
-void MoveTo(Gtk::Box& place, Gtk::Widget& part) {
-  auto* before = dynamic_cast<Gtk::Box*>(part.get_parent());
-  if (before == &place) return;
+// A part goes into another place, and the keyboard's focus stays in it.
+template <typename Move>
+void KeepFocus(Gtk::Widget& part, const Move& move) {
   auto* root = dynamic_cast<Gtk::Window*>(part.get_root());
   Gtk::Widget* focus = root ? root->get_focus() : nullptr;
   if (focus && focus != &part && !focus->is_ancestor(part)) focus = nullptr;
-  if (before) before->remove(part);
-  place.append(part);
+  move();
   if (focus) focus->grab_focus();
+}
+
+void MoveTo(Gtk::Box& place, Gtk::Widget& part) {
+  auto* before = dynamic_cast<Gtk::Box*>(part.get_parent());
+  if (before == &place) return;
+  KeepFocus(part, [&] {
+    if (before) before->remove(part);
+    place.append(part);
+  });
 }
 
 const urnet::SidecarRunCard* CardOf(const urnet::SidecarRunDeadlineSnapshot* snapshot) {
@@ -193,7 +201,8 @@ void RunScreen::MakeParts() {
     list_->ShowNewest(!at);
     ActThread([at](const auto& c) { c.setAtNewest(at); });
   };
-  body_.append(*list_);
+  page_ = std::make_unique<ThreadPage>(*list_);
+  body_.append(*page_);
 
   CardActions act;
   act.decide = [this](const std::string& key, int64_t version, bool approve) {
@@ -268,7 +277,8 @@ void RunScreen::MakeParts() {
   waiting_.set_margin_bottom(kWaitingBottom);
   waitingRoom_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   waitingRoom_.set_propagate_natural_height(true);
-  waitingRoom_.set_child(*InColumn(waiting_));
+  waitingPlace_.append(*InColumn(waiting_));
+  waitingRoom_.set_child(waitingPlace_);
   waitingRoom_.set_visible(false);
   body_.append(waitingRoom_);
   watched_.onSize = [this] { SetForm(); };
@@ -290,7 +300,7 @@ void RunScreen::MakeParts() {
     ActRun([text](const auto& c) { c.setDraft(text); });
   };
   foot_->composer().onSend = [this] { ActRun([](const auto& c) { c.send(); }); };
-  foot_->composer().onPage = [this](bool up) { list_->rows().ScrollPage(up); };
+  foot_->composer().onPage = [this](bool up) { page_->ScrollPage(up); };
 }
 
 template <typename Controller, typename Snapshot>
@@ -362,8 +372,7 @@ void RunScreen::HoldAll() {
     planHolder_->SetShown(shown);
   };
   show(get_mapped());
-  connections_.push_back(signal_map().connect([show] { show(true); }));
-  connections_.push_back(signal_unmap().connect([show] { show(false); }));
+  sight_ = std::make_unique<InSight>(*this, show);
   // the controllers of the one before are closed, and what they showed goes with them
   connections_.push_back(context().host.signal_sidecar().connect([this] {
     bot_.reset();
@@ -495,10 +504,7 @@ void RunScreen::DrawRun(const urnet::SidecarBotRunSnapshot* snapshot) {
     OpenCommand(*snapshot->open);
   }
   if (snapshot->first_pass) {
-    ActRun([first = *snapshot->first_pass](const auto& c) {
-      c.firstPassTold(first.agent_id, first.run_id);
-    });
-    TellFirstPass();
+    TellFirstPass(*snapshot->first_pass);
   }
 }
 
@@ -739,19 +745,42 @@ void RunScreen::DrawCards() {
 // ---- the room each part has -------------------------------------------------------------
 
 // The deadline heads the run, and in a low window it stands over the message field. Where
-// a decision waits there, that has the room: the head goes under it too, one turn of the
-// wheel or a press of Tab away.
+// something waits for the person there, that and the head scroll with the transcript: a
+// long request is read on the whole page then, and its buttons come after it.
 void RunScreen::Place() {
   const bool waits = cards_->count() + asks_->count() > 0 || attached_->get_visible() ||
                      secrets_->get_visible();
   MoveTo(low_ ? waiting_ : over_, *due_);
   MoveTo(low_ && waits ? waiting_ : overPlace_, over_);
-  waitingRoom_.set_visible(waits || (low_ && due_->get_visible()));
+  const bool came = low_ && waits && !under_;
+  if (under_ != (low_ && waits)) {
+    under_ = low_ && waits;
+    KeepFocus(waitingPlace_, [this] {
+      if (under_) {
+        waitingRoom_.unset_child();
+        page_->SetUnder(&waitingPlace_);
+      } else {
+        page_->SetUnder(nullptr);
+        waitingRoom_.set_child(waitingPlace_);
+      }
+    });
+  }
+  waitingRoom_.set_visible(!under_ && (waits || (low_ && due_->get_visible())));
   Fit();
+  if (came) page_->GoTo(*FirstWaiting());
 }
 
-// What waits scrolls by itself. Two lines of the transcript stay in view over the field,
-// unless a card had no room for its buttons then.
+Gtk::Widget* RunScreen::FirstWaiting() const {
+  for (Gtk::Widget* part :
+       {static_cast<Gtk::Widget*>(cards_), static_cast<Gtk::Widget*>(secrets_.get()),
+        static_cast<Gtk::Widget*>(attached_)}) {
+    if (part->get_visible()) return part;
+  }
+  return asks_;
+}
+
+// Elsewhere what waits scrolls by itself. Two lines of the transcript stay in view over
+// the field, unless a card had no room for its buttons then.
 void RunScreen::Fit() {
   const int page = watched_.get_height();
   const int width = watched_.get_width();
@@ -772,15 +801,20 @@ void RunScreen::Fit() {
     // the secrets' own head, and the other sessions
     more = more || part != stack;
   }
-  more = more || cards > 1 || (low_ && cards > 0);
+  more = more || cards > 1;
   // the column counts by the text's size, as the kit's pages do
   const int column =
       std::min(width, ScaledDip(kReadableWidth, TextScale())) - 2 * kColumnEdge;
   const int over = MeasureOf(*overColumn_, Gtk::Orientation::VERTICAL, width, true);
+  if (under_) {
+    page_->SetHeight(page - over);
+    for (const auto& [part, stack] : parts) stack->SetRoom(-1);
+    return;
+  }
   const int left = page - over - LinesHigh(2);
   const int edges = kWaitingTop + kWaitingBottom + (more ? kMoreInView : 0);
-  const int most = std::max({std::min(low_ && first ? page : page / 2, left),
-                             (first ? first->Least(column) : LinesHigh(2)) + edges});
+  const int most =
+      std::max(std::min(page / 2, left), (first ? first->Least(column) : LinesHigh(2)) + edges);
   waitingRoom_.set_max_content_height(most);
   for (const auto& [part, stack] : parts) stack->SetRoom(most - edges);
 }
@@ -839,7 +873,8 @@ void RunScreen::DrawSheets() {
           ActRequests([key](const auto& c) { c.cancel(key); });
         };
         actions.retry = [this] { ActRequests([](const auto& c) { c.retry(); }); };
-        const std::string title = notice->disclosure ? notice->disclosure->summary : notice->title;
+        // its subject is over it once it is read
+        const std::string& title = notice->title;
         return std::make_unique<NoticeSheet>(*this,
                                              title.empty() ? T_("bot_run_notice_asks",
                                                                 "The run needs you to "
@@ -955,11 +990,14 @@ void RunScreen::OpenCommand(const urnet::SidecarBotRunOpen& open) {
 
 // Wherever the person is by now. It says nothing of the run: a notification shows on a
 // locked screen too.
-void RunScreen::TellFirstPass() {
-  const auto app = Gio::Application::get_default();
-  if (!app || !app->is_registered()) return;
-  app->send_notification("bot-first-pass",
-                         Gio::Notification::create(T_("bot_deadline_ready", "First pass ready")));
+void RunScreen::TellFirstPass(const urnet::SidecarBotRunFirstPass& first) {
+  // where nobody could be told, it is told another time
+  if (!context().notices.Post("bot-first-pass", T_("bot_deadline_ready", "First pass ready"), {},
+                              Section::Bot, {})) {
+    return;
+  }
+  ActRun(
+      [agent = first.agent_id, run = first.run_id](const auto& c) { c.firstPassTold(agent, run); });
 }
 
 // ---- how it stands in its place --------------------------------------------------------

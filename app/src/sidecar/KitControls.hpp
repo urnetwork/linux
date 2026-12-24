@@ -13,6 +13,7 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/AfterPaint.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/SeenToEnd.hpp"
 
@@ -144,10 +145,6 @@ class FoldSection : public Gtk::Box {
   bool open_ = true;
 };
 
-// "More below", which lies over the end of a text that is cut and leads to the rest. It
-// fades the text into the page, or into the sheet it is on.
-Gtk::Button* MakeMoreBelow(std::function<void()> run);
-
 // One choice, one review or a short form over a page: a heading, a column that
 // scrolls, and a foot that stays in view, so a price or a warning never lies under
 // the button that agrees to it. Enter does not press the primary by itself.
@@ -156,28 +153,41 @@ class Sheet : public Gtk::Window {
   Sheet(Gtk::Widget& over, const Glib::ustring& title);
   ~Sheet() override;
   Gtk::Box& column() { return column_; }
-  // Cancel, and the one primary. `run` decides whether the sheet closes. A primary that
-  // `approves` waits until the column's end was on screen. A sheet asks one thing:
-  // another request is another sheet.
+  // Cancel, and the one primary. `run` decides whether the sheet closes. One that
+  // `approves` waits until the end of the column was on the screen.
   void SetFoot(const Action& primary);
   // Or a foot of the caller's own.
   void SetFoot(Gtk::Widget& foot);
   Gtk::Button* primary() const { return primary_; }
+  // `accept` says yes to what the sheet says, and `text` is all of that: the button waits
+  // until its end was on the screen (SeenToEnd.hpp), and "More below" leads there. Another
+  // text starts again, and "" asks for nothing. `can` is whether it is on besides.
+  void SetAccept(Gtk::Button& accept, const std::string& text, bool can);
+  // For the press on it.
+  bool isRead() const { return text_.empty() || read_.isSeen(); }
+  std::function<void()> onRead;  // its end was reached
+  // For a sheet that goes on with something else.
+  void SetHeading(const Glib::ustring& title);
 
  private:
-  void WaitForEnd();
-  void LookLater();
-  void Look();
+  void HeadWords(bool scrolls);
+  void MeasureLater();
+  void Measure();
+  void ShowAccept();
 
   Gtk::Box column_{Gtk::Orientation::VERTICAL, 16};
   Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* primary_ = nullptr;
+  Gtk::Label* heading_ = nullptr;
+  Gtk::Box* root_ = nullptr;
   Gtk::ScrolledWindow* scroller_ = nullptr;
-  Gtk::Button* more_ = nullptr;  // once a primary waited
-  bool waits_ = false;
-  SeenToEnd seen_;
-  std::vector<sigc::connection> placed_;  // the column was laid out, or scrolled
-  sigc::connection looking_;
+  Gtk::Button* more_ = nullptr;
+  Gtk::Button* accept_ = nullptr;
+  bool can_ = false;
+  std::string text_;
+  SeenToEnd read_;
+  AfterPaint measuring_;
+  std::vector<sigc::connection> placed_;  // it was laid out, scrolled, or came
 };
 
 // A sheet that a controller's snapshot opens and closes. Its owner holds it, makes

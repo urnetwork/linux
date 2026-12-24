@@ -348,7 +348,7 @@ urnet::SidecarRunRequest NoticeRequest() {
   request.can_answer = request.can_cancel = true;
   request.disclosure.emplace();
   auto& notice = *request.disclosure;
-  notice.id = "web_search";
+  notice.id = "search:tinfoil";
   notice.text_version = 3;
   notice.summary = "The search provider reads what is searched for";
   notice.label_text = "Provider trusted";

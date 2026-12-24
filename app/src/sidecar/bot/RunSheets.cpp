@@ -2,7 +2,6 @@
 #include "sidecar/bot/RunSheets.hpp"
 
 #include <algorithm>
-#include <iomanip>
 #include <utility>
 
 #include "DisplayText.hpp"
@@ -10,6 +9,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/settings/DisclosureView.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -128,7 +128,7 @@ NoticeSheet::NoticeSheet(Gtk::Widget& over, const Glib::ustring& title, Actions 
   });
   const Glib::ustring understand = T_("bot_run_understand", "I understand");
   accept_ = FootButtonOf(foot_, ButtonKind::Primary, understand, [this] {
-    if (onAccept_) onAccept_();
+    if (onAccept_ && isRead()) onAccept_();
   });
   SetFoot(foot_);
 }
@@ -163,9 +163,11 @@ void NoticeText::Show(const std::optional<urnet::SidecarDisclosureText>& notice,
   digest_ = digest;
   while (auto* child = get_first_child()) remove(*child);
   if (notice) {
-    // where its summary is the heading over it, it stands once
-    if (heading.raw() != notice->summary) append(*MakeWords(notice->summary));
-    if (!notice->label_text.empty()) append(*MakeWords(notice->label_text, "ur-sc-detail"));
+    // the label is a word of the notice, and the heading only where no
+    // subject is known
+    if (!notice->label_text.empty() && heading.raw() != notice->label_text)
+      append(*MakeWords(notice->label_text, "ur-sc-detail"));
+    append(*MakeWords(notice->summary));
     AddLines(T_("bot_run_exposed", "Could be exposed"), ValuesOf(notice->exposed));
     AddLines(T_("bot_run_private", "Private"), ValuesOf(notice->private_));
     if (!notice->asks_text.empty()) append(*MakeWords(notice->asks_text));
@@ -180,13 +182,17 @@ void NoticeText::Show(const std::optional<urnet::SidecarDisclosureText>& notice,
 }
 
 void NoticeSheet::Show(const urnet::SidecarRunRequest& request) {
+  if (request.disclosure) {
+    SetHeading(DisclosureTitle(request.disclosure->id, request.disclosure->label_text));
+  }
   text_.Show(request.disclosure, request.disclosure_read, get_title());
   failed_.Show(FailedWords(request.failed_reason));
   onLater_ = [this, key = request.key] { actions_.cancel(key); };
   onAccept_ = [this, shown = request] { actions_.acknowledge(shown); };
   later_->set_sensitive(request.can_cancel && !request.sending);
   SetButtonBusy(*accept_, request.sending);
-  accept_->set_sensitive(request.disclosure && request.can_answer && !request.sending);
+  SetAccept(*accept_, request.disclosure ? request.key + text_.digest() : "",
+            request.disclosure && request.can_answer && !request.sending);
 }
 
 // ---- an output -----------------------------------------------------------------------------
@@ -243,8 +249,22 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
   for (Gtk::SpinButton* spin : {&hour_, &minute_}) {
     spin->signal_output().connect(
         [spin] {
-          spin->set_text(
-              Glib::ustring::format(std::setfill(L'0'), std::setw(2), spin->get_value_as_int()));
+          const int value = spin->get_value_as_int();
+          spin->set_text(InOwnDigits((value < 10 ? "0" : "") + std::to_string(value)));
+          return true;
+        },
+        false);
+    // typed in any language's digits, which GTK's own reading refuses; what is no hour or
+    // minute leaves the one before
+    spin->signal_input().connect(
+        [spin](double& value) -> int {
+          const Glib::ustring text = spin->get_text();
+          if (text.empty()) return GTK_INPUT_ERROR;
+          value = 0;
+          for (const gunichar digit : text) {
+            if (!g_unichar_isdigit(digit)) return GTK_INPUT_ERROR;
+            value = value * 10 + g_unichar_digit_value(digit);
+          }
           return true;
         },
         false);
@@ -253,7 +273,7 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
     spin->set_wrap(true);
     // digits of one width are wider than GTK counts them
     spin->set_width_chars(3);
-    spin->set_numeric(true);
+    spin->set_update_policy(Gtk::SpinButton::UpdatePolicy::IF_VALID);
     spin->get_adjustment()->set_step_increment(1);
     kit::SetAccessibleLabel(*spin, T_("programs_time", "Time"));
   }

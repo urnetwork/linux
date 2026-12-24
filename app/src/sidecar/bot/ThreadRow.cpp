@@ -332,7 +332,8 @@ class ToolPart : public FoldingPart {
       state_.append(*MakeWords(T_("bot_run_tool_failed", "Failed"), "ur-sc-error"));
     } else if (timed) {
       gchar* seconds = g_strdup_printf("%.1f", static_cast<double>(tool_.duration_millis) / 1000);
-      state_.append(*MakeWords(Format(T_("bot_run_duration", "{} s"), seconds), "ur-sc-detail"));
+      state_.append(
+          *MakeWords(Format(T_("bot_run_duration", "{} s"), InOwnDigits(seconds)), "ur-sc-detail"));
       g_free(seconds);
     } else if (tool_.state != urnet::SidecarThreadToolDone) {
       state_.append(*MakeChip(

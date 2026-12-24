@@ -75,9 +75,9 @@ std::string FoundName(const Found& found) {
 void AddCopies(std::vector<std::string>& lines,
                const std::optional<urnet::SidecarPrivacyCaveatList>& copies) {
   for (const auto& copy : ValuesOf(copies)) {
-    std::string line =
-        JoinFacts({Shown(copy.Provider), Shown(copy.Model), EvidenceWords(copy.Label),
-                                  AgoText(copy.AtMs)});
+    std::string line = JoinFacts(
+        {Shown(copy.Provider), Shown(copy.Model), EvidenceWords(copy.Label), AgoText(copy.AtMs)});
+    if (!line.empty()) line = Format(T_("private_already_sent", "Already sent to {}"), line);
     if (copy.Rotate || copy.Possible) {
       if (!line.empty()) line += "\n";
       line += T_("private_sent", "A recipient may still have a copy. Rotate this secret.");
@@ -171,11 +171,10 @@ RunSecrets::RunSecrets(Gtk::Widget& over, const ScreenContext& context)
   });
   // with nothing found this is hidden, so the page says when it is in sight
   holder_->SetShown(over_.get_mapped());
-  connections_.push_back(over_.signal_map().connect([this] { holder_->SetShown(true); }));
-  connections_.push_back(over_.signal_unmap().connect([this] {
-    holder_->SetShown(false);
-    preview_.reset();
-  }));
+  sight_ = std::make_unique<InSight>(over_, [this](bool shown) {
+    holder_->SetShown(shown);
+    if (!shown) preview_.reset();
+  });
   connections_.push_back(context_.host.signal_sidecar().connect([this] { Follow(); }));
 }
 
