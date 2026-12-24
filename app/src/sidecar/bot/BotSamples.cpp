@@ -394,7 +394,7 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
       made.project = project;
       made.harness = "Codex";
       made.model = "gpt-5.5";
-    made.model_name = "GPT-5.5";
+      made.model_name = "GPT-5.5";
       made.effort = "high";
       made.permission = permission;
       made.busy = busy;

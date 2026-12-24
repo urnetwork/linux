@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/bot/BotLink.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
 
 namespace urnw::sidecar::bot {
