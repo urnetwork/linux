@@ -14207,6 +14207,11 @@ msgctxt "feedback_submitted"
 msgid "Feedback submitted."
 msgstr "Commentaires envoyés."
 
+#. The Bot tab's program pages (T15 in DESIGN-UI.md): the member exported a program and picked a place for its file. The file could not be written to that place; another place may work.
+msgctxt "file_not_saved_there"
+msgid "Couldn’t save the file there."
+msgstr "Impossible d’enregistrer le fichier à cet endroit."
+
 #. Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.
 msgctxt "finish_signing_in"
 msgid "Finish signing in"
