@@ -257,6 +257,7 @@ class Screen : public Gtk::Box {
   Gtk::Box menuSlot_;
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
+  sigc::connection footShown_;
   Gtk::Label footWarning_;
   SeenToEnd request_;
   std::string asked_;

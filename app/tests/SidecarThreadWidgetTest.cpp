@@ -19,6 +19,7 @@
 
 #include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/Screen.hpp"
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
@@ -1331,6 +1332,64 @@ void WhatIsCutEndsOnAWholeLine() {
   Expect(place->get_value() == 0 && words.seen().isWaiting(), "another request shows from its top");
 }
 
+// Only among cards that share a height with a run does one give way. A page that scrolls
+// gives each thing its least, which was three lines of the card.
+void ACardOnAPageStandsWhole() {
+  Column column;
+  bot::AttentionCard card;
+  column.AddCard(card);
+  for (int i = 0; i < 20; ++i) column.AddNote("What else the page says, " + std::to_string(i));
+  std::string text = "These files are read-only.";
+  for (int i = 0; i < 12; ++i) text += " To move them, run it on your computer.";
+  card.Show("Hosted files will be deleted in 6 days.", text, "ur storage migrate", {});
+  NarrowPage page(column);
+  Gtk::Button* more = ButtonNamed(card, "More below");
+  Expect(StandsWhole(page.window(), "These files are read-only.") && more && !more->get_mapped(),
+         "a card on a page that scrolls says all of its words");
+}
+
+// The least of a scrolled window is the height of its bar, which cut the first line.
+void AFieldStandsWholeWhereItScrolls() {
+  Column column;
+  auto* field = Gtk::make_managed<bot::AnswerField>("Reply", [](const std::string&) {});
+  column.AddBlock(*field);
+  for (int i = 0; i < 20; ++i) column.AddNote("What else the page says, " + std::to_string(i));
+  NarrowPage page(column);
+  std::vector<Gtk::TextView*> texts;
+  Find(static_cast<Gtk::Widget&>(*field), texts);
+  std::vector<Gtk::ScrolledWindow*> scrollers;
+  Find(static_cast<Gtk::Widget&>(*field), scrollers);
+  Expect(texts.size() == 1 && scrollers.size() == 1, "an answer is written in one field");
+  if (texts.size() != 1 || scrollers.size() != 1) return;
+  const auto place = scrollers.front()->get_vadjustment();
+  const auto whole = [&] { return place->get_page_size() + 0.5 >= place->get_upper(); };
+  const double one = place->get_page_size();
+  Expect(StandsWhole(*field, "Reply") && whole(), "it shows its first line whole");
+  field->Set("The tests\nand the names\nof what they found");
+  Settle();
+  Expect(whole() && place->get_page_size() > 1.8 * one,
+         "and all three lines: " + std::to_string(place->get_page_size()) + " after " +
+             std::to_string(one));
+  field->GiveWay();
+  Settle();
+  Expect(place->get_page_size() + 0.5 >= one && place->get_page_size() < 1.8 * one,
+         "where others share its height it goes down to one line: " +
+             std::to_string(place->get_page_size()));
+}
+
+void AColumnInAColumnStandsAtItsEdges() {
+  Column column;
+  Column part;
+  auto* over = column.AddNote("Over it");
+  column.AddBlock(part);
+  auto* in = part.AddNote("In it");
+  NarrowPage page(column);
+  double left = 0, top = 0;
+  Expect(in->translate_coordinates(*over, 0, 0, left, top) && left == 0 &&
+             in->get_width() == over->get_width(),
+         "a part of a page has the page's edges: " + std::to_string(left));
+}
+
 }  // namespace
 
 // The program's own main: the app's is linked too, and never called (meson.build).
@@ -1371,6 +1430,9 @@ extern "C" int __wrap_main(int, char**) {
   ANoticeIsAcceptedOnceItsEndWasSeen();
   WhatIsCutEndsOnAWholeLine();
   ATabInAChangeKeepsTheColumns();
+  ACardOnAPageStandsWhole();
+  AFieldStandsWholeWhereItScrolls();
+  AColumnInAColumnStandsAtItsEdges();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

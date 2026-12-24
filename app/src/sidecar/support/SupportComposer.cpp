@@ -85,6 +85,7 @@ SupportComposer::SupportComposer()
       [this](guint key, guint, Gdk::ModifierType state) { return Pressed(key, state); }, false);
   text_.add_controller(keys_);
   scroller_.set_child(text_);
+  scroller_.GiveWay();
   hint_.set_text(T_("support_write", "Write to support"));
   hint_.add_css_class("ur-sc-body");
   hint_.set_opacity(0.6);

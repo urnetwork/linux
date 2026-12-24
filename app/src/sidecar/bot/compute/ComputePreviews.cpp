@@ -130,7 +130,9 @@ urnet::SidecarComputePlansSnapshot PlansOf(const std::string& sheet) {
   sample.credits_max = 500;
   sample.credits_step = 5;
   sample.credits_method = "card";
-  sample.methods = urnet::StringList{"card", "usdc", "btc", "tao"};
+  sample.methods = urnet::StringList{
+      urnet::PaymentMethodCard, urnet::CryptoAssetUsdcSolana, urnet::CryptoAssetBtc,
+      urnet::CryptoAssetTao};
   auto& button = sample.button.emplace();
   button.act = sheet == urnet::SidecarComputeSheetCredits ? urnet::SidecarComputeActCredits
                                                           : urnet::SidecarComputeActPlan;

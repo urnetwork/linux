@@ -643,9 +643,9 @@ Row::Row(const Glib::ustring& title) {
   chevron_.add_css_class("ur-sc-chevron");
   chevron_.set_visible(false);
   shipped::MarkDecorative(chevron_);
-  line_.append(chevron_);
   spinner_.set_visible(false);
   line_.append(spinner_);
+  line_.append(chevron_);
   set_child(line_);
   SetTitle(title);
 }

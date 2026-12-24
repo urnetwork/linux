@@ -298,6 +298,15 @@ int LinesHigh(int lines) {
   return static_cast<int>(lines * kLine * TextScale());
 }
 
+namespace {
+bool InStack(const Gtk::Widget& widget) {
+  for (const auto* over = widget.get_parent(); over; over = over->get_parent()) {
+    if (dynamic_cast<const CardStack*>(over)) return true;
+  }
+  return false;
+}
+}  // namespace
+
 GivingWay::GivingWay() {
   scroller_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   scroller_.add_css_class("ur-bot-gives");
@@ -401,7 +410,9 @@ void GivingWay::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mi
   minimum = MeasureOf(words_, orientation, forSize, false);
   natural = MeasureOf(words_, orientation, forSize, true);
   if (orientation == Gtk::Orientation::VERTICAL) {
-    minimum = std::min(natural, LinesHigh(2) + MeasureOf(*more_, orientation, forSize, true));
+    // a page that scrolls gives each thing its least, so there that is all of it
+    const int least = LinesHigh(2) + MeasureOf(*more_, orientation, forSize, true);
+    minimum = InStack(*this) ? std::min(natural, least) : natural;
   } else {
     minimum = std::max(minimum, MeasureOf(*more_, orientation, forSize, false));
   }
@@ -597,9 +608,9 @@ AnswerField::AnswerField(const Glib::ustring& name,
   // a word half typed by an input method isn't in the buffer yet
   OnHalfTyped(text_, [this](bool typing) { hint_.set_visible(!typing && told_.empty()); });
 
-  auto* scroller = Gtk::make_managed<GrowingField>(kFieldMaxHeight);
-  scroller->set_child(text_);
-  scroller->set_hexpand(true);
+  scroller_ = Gtk::make_managed<GrowingField>(kFieldMaxHeight);
+  scroller_->set_child(text_);
+  scroller_->set_hexpand(true);
 
   hint_.set_text(name);
   hint_.add_css_class("ur-sc-body");
@@ -614,7 +625,7 @@ AnswerField::AnswerField(const Glib::ustring& name,
   kit::MarkDecorative(hint_);  // the field is named by the same words
 
   auto* field = Gtk::make_managed<Gtk::Overlay>();
-  field->set_child(*scroller);
+  field->set_child(*scroller_);
   field->add_overlay(hint_);
   field->add_css_class("ur-sc-field");
   field->set_overflow(Gtk::Overflow::HIDDEN);

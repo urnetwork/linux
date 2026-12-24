@@ -190,11 +190,14 @@ class AnswerField : public Gtk::Box {
  public:
   AnswerField(const Glib::ustring& name, std::function<void(const std::string&)> onChange);
   void Set(const std::string& text);
+  // In a card that shares its height with a run.
+  void GiveWay() { scroller_->GiveWay(); }
 
  private:
   void ShowHint();
 
   Gtk::TextView text_;
+  GrowingField* scroller_ = nullptr;
   Gtk::Label hint_;
   std::string told_;
   bool setting_ = false;

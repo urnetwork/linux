@@ -117,6 +117,7 @@ Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8), scroller_(kFie
   text_.add_controller(keys_);
 
   scroller_.set_child(text_);
+  scroller_.GiveWay();
   hint_.add_css_class("ur-sc-body");
   hint_.add_css_class("ur-bot-muted");
   hint_.set_ellipsize(Pango::EllipsizeMode::END);
