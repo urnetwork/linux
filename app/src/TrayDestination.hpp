@@ -859,7 +859,7 @@ class Page : public std::enable_shared_from_this<Page> {
                     bytes("cache_byte_count"), bytes("cache_cap_byte_count")));
       }
     } else {
-      Line(T_("storage_hosted_line", "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."));
+      Line(StorageKept(status.value("mode", "")));
     }
     if (status.contains("disk_free_byte_count")) {
       Line(Format(T_("storage_size_and_room", "{0} stored · {1} free on its disk"),
@@ -867,13 +867,21 @@ class Page : public std::enable_shared_from_this<Page> {
     }
   }
 
+  // A mode is "" until the network's plan is known, and nothing is said of it before.
+  static std::string StorageKept(const std::string& mode) {
+    if (mode == "hosted") return T_("storage_hosted_line", "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it.");
+    return T_("storage_where_not_known", "It isn’t known yet where your data lives.");
+  }
+
   void ShowPairings(const Json& state) {
     const auto& status = state.at("status");
     const auto title = words_.pairedTitle(status.value("paired_count", 0));
     gtk_window_set_title(window_, title.c_str());
     if (!CanPair(state)) {
-      if (status.value("mode", "") == "island") Line(T_("storage_unread", "Your storage couldn’t be read."));
-      else Line(T_("network_pair_indexer", "A store indexer keeps one storage for all your devices and replaces these pairings."));
+      const auto mode = status.value("mode", "");
+      if (mode == "island") Line(T_("storage_unread", "Your storage couldn’t be read."));
+      else if (mode == "network") Line(T_("network_pair_indexer", "A store indexer keeps one storage for all your devices and replaces these pairings."));
+      else Line(StorageKept(mode));
       return;
     }
     Line(T_("network_pair_explained", "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."));

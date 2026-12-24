@@ -23668,10 +23668,10 @@ msgctxt "storage_hosted"
 msgid "Hosted storage"
 msgstr "ที่เก็บข้อมูลแบบโฮสต์"
 
-#. Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.
+#. Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.
 msgctxt "storage_hosted_line"
-msgid "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
-msgstr "Pro และ Team เก็บสำเนาที่จัดเก็บของคุณไว้บนโฮสต์ โดยเข้ารหัสให้มีเพียงอุปกรณ์ของคุณที่อ่านได้"
+msgid "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
+msgstr "แพ็กเกจประมวลผลและ Team เก็บสำเนาที่จัดเก็บของคุณไว้บนโฮสต์ โดยเข้ารหัสให้มีเพียงอุปกรณ์ของคุณที่อ่านได้"
 
 #. Account > Storage: the row for the device that keeps one storage for all the person's devices, a feature name
 msgctxt "storage_indexer"
@@ -24084,6 +24084,11 @@ msgstr "ข้อมูลของคุณอยู่บนอุปกรณ
 msgctxt "storage_where_devices_only"
 msgid "Your data lives on your devices."
 msgstr "ข้อมูลของคุณอยู่บนอุปกรณ์ของคุณ"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): in the place where the page says where the person’s mail and sessions are kept (on this device, hosted, on another computer). The app doesn’t know the network’s plan yet, a moment after it opened or without a connection. Nothing failed, and the line goes by itself. In ur storage it says the same.
+msgctxt "storage_where_not_known"
+msgid "It isn’t known yet where your data lives."
+msgstr "ยังไม่ทราบว่าข้อมูลของคุณอยู่ที่ใด"
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"

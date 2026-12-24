@@ -24,7 +24,8 @@ std::string DisclosureSubject(const std::string& id) {
 std::string DisclosureTitle(const std::string& id, const std::string& label) {
   const std::string subject = DisclosureSubject(id);
   if (!subject.empty()) return subject;
-  return label.empty() ? id : label;
+  // an id is no words of a person's
+  return label.empty() ? T_("disclosures_title", "Disclosures") : label;
 }
 
 DisclosureView::DisclosureView() { set_margin(0); }
