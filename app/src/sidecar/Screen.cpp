@@ -17,6 +17,7 @@ namespace shipped = urnw::kit;
 // a line of text stays readable, and a row's end stays near its start
 constexpr int kReadableWidth = 720;
 constexpr int kFootMargin = 16;  // .ur-sc-foot
+constexpr int kPageEnd = 36;     // under a page's last line: its card's edge and the margin
 
 }  // namespace
 
@@ -121,6 +122,28 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   adw_clamp_set_tightening_threshold(footClamp, kReadableWidth - 2 * kFootMargin);
   adw_clamp_set_child(footClamp, footSlot_.Gtk::Widget::gobj());
   foot_.append(*Glib::wrap(GTK_WIDGET(footClamp)));
+  footWarning_.add_css_class("ur-sc-warned");
+  footWarning_.set_xalign(0);
+  footWarning_.set_wrap(true);
+  footWarning_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  footWarning_.set_lines(3);
+  footWarning_.set_ellipsize(Pango::EllipsizeMode::END);
+  footWarning_.set_margin_bottom(kFootMargin / 2);
+  footWarning_.set_visible(false);
+  more_ =
+      MakeButton(ButtonKind::Text, {T_("approval_more_below", "More below"), [this] {
+                                      const bool focused = more_->has_focus();
+                                      const auto place = innerPage_->get_vadjustment();
+                                      place->set_value(place->get_upper());
+                                      // to what stands last, for a screen reader
+                                      if (focused) {
+                                        innerPage_->child_focus(Gtk::DirectionType::TAB_BACKWARD);
+                                      }
+                                    }});
+  more_->set_halign(Gtk::Align::CENTER);
+  more_->set_margin_bottom(kFootMargin / 2);
+  more_->set_visible(false);
+  moreSlot_.append(*more_);
   list_.append(foot_);
 
   MakeBar(innerBar_, innerBack_, innerTitle_);
@@ -145,6 +168,7 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
 }
 
 Screen::~Screen() {
+  StopWaitingForLayout();
   g_clear_weak_pointer(&openedFrom_);
   for (sigc::connection& connection : connections_) connection.disconnect();
   held_.clear();
@@ -246,7 +270,13 @@ void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
   innerTitle_.set_text(title);
   closeInner_ = std::move(back);
   if (!page) {
-    if (!innerPage_) innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
+    if (!innerPage_) {
+      innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
+      const auto place = innerPage_->get_vadjustment();
+      place->signal_changed().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout));
+      place->signal_value_changed().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout));
+      innerPage_->signal_map().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout));
+    }
     if (another) innerPage_->get_vadjustment()->set_value(0);
     page = innerPage_;
   } else if (page->get_parent() != &innerBody_) {
@@ -293,8 +323,66 @@ void Screen::SetMenu(const std::vector<Action>& actions) {
 
 void Screen::SetFoot(Gtk::Widget* foot) {
   while (auto* child = footSlot_.get_first_child()) footSlot_.remove(*child);
-  if (foot) footSlot_.append(*foot);
+  if (foot) {
+    footSlot_.append(moreSlot_);
+    footSlot_.append(footWarning_);
+    footSlot_.append(*foot);
+  }
   foot_.set_visible(foot != nullptr);
+}
+
+void Screen::SetFootWarning(const Glib::ustring& text) {
+  if (footWarning_.get_text() == text) return;
+  footWarning_.set_text(text);
+  footWarning_.set_visible(false);
+  MeasureAfterLayout();
+}
+
+void Screen::SetFootRequest(const std::string& request) {
+  if (request == asked_) return;
+  asked_ = request;
+  request_.Show(request);
+  // measured without it, or a short one would be a little too high beside it
+  more_->set_visible(false);
+  MeasureAfterLayout();
+}
+
+// The page is measured once this frame has laid it out and drawn it. Before that its
+// size is of what it said before, and while it is laid out nothing may change a size.
+void Screen::MeasureAfterLayout() {
+  if (!innerPage_ || !innerPage_->get_mapped()) return;  // its map asks again
+  const auto clock = innerPage_->get_frame_clock();
+  if (!clock) return;
+  StopWaitingForLayout();
+  measuredBy_ = clock;
+  afterPaint_ =
+      g_signal_connect(clock->gobj(), "after-paint", G_CALLBACK(+[](GdkFrameClock*, gpointer self) {
+                         static_cast<Screen*>(self)->StopWaitingForLayout();
+                         static_cast<Screen*>(self)->MeasureInner();
+                       }),
+                       this);
+  innerPage_->queue_draw();
+}
+
+void Screen::StopWaitingForLayout() {
+  if (afterPaint_) g_signal_handler_disconnect(measuredBy_->gobj(), afterPaint_);
+  afterPaint_ = 0;
+  measuredBy_.reset();
+}
+
+void Screen::MeasureInner() {
+  if (!innerPage_ || !innerPage_->get_mapped()) return;
+  const auto place = innerPage_->get_vadjustment();
+  const bool scrolls = place->get_page_size() < place->get_upper() - place->get_lower();
+  const bool wasSeen = request_.isSeen(), waited = request_.isWaiting();
+  // the last line, not the space under it
+  request_.LaidOut(place->get_value() + place->get_page_size(), place->get_upper() - kPageEnd);
+  footWarning_.set_visible(scrolls && !footWarning_.get_text().empty());
+  // it keeps its place while the page scrolls, or the page would jump at its end
+  more_->set_visible(scrolls && !asked_.empty());
+  more_->set_opacity(request_.isMore() ? 1 : 0);
+  more_->set_sensitive(request_.isMore());
+  if (request_.isSeen() != wasSeen || request_.isWaiting() != waited) OnRequestSeen();
 }
 
 void Screen::SetBody(Gtk::Widget& body) {

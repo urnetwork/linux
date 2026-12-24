@@ -20,7 +20,7 @@ inline std::string SizeInSentence(int64_t byteCount) { return InSentence(Size(by
 inline std::string NoticeText(const std::string& noticeId, const std::string& text) {
   if (noticeId.empty()) return {};
   if (noticeId == "refused")
-    return text.empty() ? T_("storage_act_refused", "That change didn't go through.") : text;
+    return text.empty() ? T_("storage_act_refused", "That change didn’t go through.") : text;
   return T_("storage_act_check", "No answer came for that change. Check what’s shown here.");
 }
 

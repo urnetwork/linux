@@ -32,18 +32,18 @@ std::string WayWords(const std::string& kind, const std::string& target) {
   if (kind == urnet::SidecarModelExitEnclave) {
     return Format(T_("models_exits_enclave", "{}, your enclave"), InSentence(Shown(target)));
   }
-  return T_("models_exits_unknown", "A way this app can't show yet");
+  return T_("models_exits_unknown", "A way this app can’t show yet");
 }
 
 std::string SeesWords(const std::string& kind) {
   if (kind == urnet::SidecarModelExitDevice)
     return T_("models_exits_sees_device",
-              "The company sees this device's address, "
+              "The company sees this device’s address, "
               "through your VPN while it is on");
   if (kind == urnet::SidecarModelExitEnclave)
-    return T_("models_exits_sees_enclave", "The company sees your enclave's address");
+    return T_("models_exits_sees_enclave", "The company sees your enclave’s address");
   if (kind == urnet::SidecarModelExitAuto || kind == urnet::SidecarModelExitNamed) {
-    return T_("models_exits_sees_exit", "The company sees an exit's address, not this device's");
+    return T_("models_exits_sees_exit", "The company sees an exit’s address, not this device’s");
   }
   return {};
 }
@@ -60,7 +60,7 @@ std::string RefusalWords(const ExitRow& row) {
   if (row.refused_by == "egress_mode")
     return T_("models_exits_refused_egress_mode", "Your network offers no automatic exit");
   if (row.refused_by == "policy" || row.refusal.empty()) {
-    return T_("models_exits_refused_policy", "Your Team's policy doesn't allow this");
+    return T_("models_exits_refused_policy", "Your Team’s policy doesn’t allow this");
   }
   return Shown(row.refusal);
 }
@@ -72,7 +72,7 @@ std::string ErrorWords(const std::string& error) {
               "This model changed. Check it and "
               "choose again.");
   if (error == urnet::SidecarModelErrorRefused) return T_("models_not_allowed", "Not allowed");
-  return T_("models_change_failed", "The change wasn't saved. Try again.");
+  return T_("models_change_failed", "The change wasn’t saved. Try again.");
 }
 
 }  // namespace
@@ -86,7 +86,7 @@ ExitsScreen::ExitsScreen(const ScreenContext& context, BotLinkPtr link)
   providers_->set_visible(false);
   column().AddBlock(*providers_);
   tee_ = column().AddNote(
-      T_("models_exits_tee", "The provider never sees your address: URnetwork's broker calls it"));
+      T_("models_exits_tee", "The provider never sees your address: URnetwork’s broker calls it"));
   tee_->set_visible(false);
   column().AddCard(failed_);
   column().AddBlock(read_);
@@ -137,9 +137,9 @@ void ExitsScreen::Draw(const urnet::SidecarModelSettingsSnapshot* snapshot) {
   }
   shownOnce_ = shownOnce_ || page;
 
-  const ReadWords words{T_("models_exits_refused_policy", "Your Team's policy doesn't allow this"),
+  const ReadWords words{T_("models_exits_refused_policy", "Your Team’s policy doesn’t allow this"),
                         T_("models_unread",
-                           "The models couldn't be "
+                           "The models couldn’t be "
                            "read.")};
   read_.Show(ReadViewFor(page, words));
   const std::vector<ExitRow> none;
@@ -152,7 +152,7 @@ void ExitsScreen::Draw(const urnet::SidecarModelSettingsSnapshot* snapshot) {
     line.ShowWhole();
     line.SetNote(JoinFacts(
         {SeesWords(row.kind),
-         row.chosen && !own ? T_("models_exits_not_chosen", "The default, since you haven't chosen")
+         row.chosen && !own ? T_("models_exits_not_chosen", "The default, since you haven’t chosen")
                             : "",
          RefusalWords(row)}));
     line.SetNoteLines(-1);

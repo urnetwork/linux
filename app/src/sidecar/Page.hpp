@@ -36,6 +36,8 @@ namespace urnw::sidecar {
 std::string AgoText(int64_t atMillis);
 // The day a thing ends or began. "" for 0.
 std::string DayText(int64_t atMillis);
+// A month of a year, 1 to 12, inside a sentence: "December 2025". "" for none.
+std::string MonthText(int64_t year, int64_t month);
 
 // The view of a controller's `read`, where the screen needs no words of its own for
 // what it may not do or show. Null is no controller to be had.
@@ -106,6 +108,16 @@ class TextCard : public Group {
   Glib::ustring shown_;
 };
 
+// What a page warns of, before what it is about. Hidden without any.
+class Warnings : public Gtk::Box {
+ public:
+  Warnings();
+  void Show(const std::vector<std::string>& warnings);
+
+ private:
+  std::vector<std::string> shown_;
+};
+
 // The page's one primary, or a pair with it: the act that is less first.
 struct FootButton {
   ButtonKind kind = ButtonKind::Primary;
@@ -140,6 +152,24 @@ class HeadRead : public Gtk::Box {
 };
 
 // ---- screens -------------------------------------------------------------------
+
+// The pages of a controller's list, by either of the sdk's names for them.
+template <typename Controller>
+auto LoadOlder(const Controller& c, int) -> decltype(c.loadOlder()) {
+  c.loadOlder();
+}
+template <typename Controller>
+auto LoadOlder(const Controller& c, long) -> decltype(c.loadMore()) {
+  c.loadMore();
+}
+template <typename Controller>
+auto LoadNewer(const Controller& c, int) -> decltype(c.loadNewer()) {
+  c.loadNewer();
+}
+template <typename Controller>
+auto LoadNewer(const Controller& c, long) -> decltype(c.loadEarlier()) {
+  c.loadEarlier();
+}
 
 template <typename Controller, typename Snapshot>
 class ControllerScreen : public Screen {
@@ -184,15 +214,33 @@ class ControllerScreen : public Screen {
   }
   // Rebuilt from each snapshot, and none without a button.
   void ShowFoot(const std::vector<FootButton>& buttons) {
-    foot_.Show(buttons);
+    buttons_ = buttons;
+    DrawFoot();
     if (hasFoot_ == !buttons.empty()) return;
     hasFoot_ = !buttons.empty();
     SetFoot(hasFoot_ ? &foot_ : nullptr);
   }
 
+  void OnRequestSeen() override { DrawFoot(); }
+
  private:
+  // What approves waits until the request's end was on screen, and asks again when it
+  // is pressed.
+  void DrawFoot() {
+    std::vector<FootButton> drawn = buttons_;
+    for (FootButton& button : drawn) {
+      if (!button.action.approves) continue;
+      button.action.enabled = button.action.enabled && !this->request().isWaiting();
+      button.action.run = [this, run = button.action.run] {
+        if (this->request().isSeen()) run();
+      };
+    }
+    foot_.Show(drawn);
+  }
+
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   Foot foot_;
+  std::vector<FootButton> buttons_;
   bool hasFoot_ = false;
   ControllerHolder<Controller, Snapshot>* holder_ = nullptr;
 };
@@ -207,8 +255,8 @@ class ListScreen : public ControllerScreen<Controller, Snapshot> {
         list_(ListWindow::Newest::Top, title) {
     head_.SetUnder(kGapBlock);
     list_.SetHead(head_);
-    list_.onOlder = [this] { this->Act([](const Controller& c) { c.loadOlder(); }); };
-    list_.onNewer = [this] { this->Act([](const Controller& c) { c.loadNewer(); }); };
+    list_.onOlder = [this] { this->Act([](const Controller& c) { LoadOlder(c, 0); }); };
+    list_.onNewer = [this] { this->Act([](const Controller& c) { LoadNewer(c, 0); }); };
     read_.OnRetry([this] { this->Act([](const Controller& c) { c.refresh(); }); });
     this->SetBody(list_);
   }

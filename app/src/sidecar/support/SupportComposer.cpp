@@ -197,7 +197,7 @@ void SupportComposer::ShowFailure(const Snapshot& snapshot) {
   std::string more = snapshot.refusal_detail;
   if (snapshot.retry_at_millis) {
     more = Format(T_("support_retry_at", "You can send again at {}."),
-                  InSentence(LocalDateTime(snapshot.retry_at_millis / 1000)));
+                  InSentence(InOwnDigits(LocalDateTime(snapshot.retry_at_millis / 1000))));
   }
   if (line.empty()) more.clear();
   if (!line.empty() && failure_.get_text().raw() != line) Announce(*this, JoinFacts({line, more}));

@@ -167,7 +167,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
           {urnet::SidecarSupportStatusFixed, counts.fixed_count},
           {urnet::SidecarSupportStatusNotPlanned, counts.not_planned_count},
           {urnet::SidecarSupportStatusClosed, counts.closed_count}}) {
-      if (count > 0) options.push_back({status, StatusWords(status) + " " + std::to_string(count)});
+      if (count > 0) options.push_back({status, StatusWords(status) + " " + CountText(count)});
     }
     filters_->Show(options,
                    filter_.empty() ? std::set<std::string>{} : std::set<std::string>{filter_});

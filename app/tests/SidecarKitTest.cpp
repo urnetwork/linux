@@ -173,11 +173,53 @@ UR_TEST(ASupportingLineReadsInTheAppsDirection) {
   UR_EXPECT_TRUE(none.empty());
 }
 
+UR_TEST(ASentenceThatBeginsWithANameReadsInTheAppsDirection) {
+  const std::string arabic = InSentence("\u0645\u062D\u0645\u062F");
+  // read from the left, only a name read from the right would turn the sentence
+  UR_EXPECT_TRUE(InAppDirection(InSentence("nas") + " is offline") == "\u2068nas\u2069 is offline");
+  UR_EXPECT_TRUE(InAppDirection(arabic + " is offline") == "\u200E" + arabic + " is offline");
+  UR_EXPECT_TRUE(InAppDirection("On " + arabic) == "On " + arabic);
+  UR_EXPECT_TRUE(JoinFacts({arabic, "9 min. ago"}) == "\u200E" + arabic + " · 9 min. ago");
+  UR_EXPECT_TRUE(!StartsFromRight("12,4 · \u00C9t\u00E9 \u0645"));
+  UR_EXPECT_TRUE(StartsFromRight("12.4 · \u05D0 a"));
+  UR_EXPECT_TRUE(!StartsFromRight(""));
+  ReadsFromRight() = true;
+  const std::string size =
+      InAppDirection(InSentence("12.4 GB") + " \u0645\u062E\u0632\u0651\u0646\u0629");
+  const std::string empty = InAppDirection("");
+  ReadsFromRight() = false;
+  UR_EXPECT_TRUE(size.rfind("\u200F\u206812.4 GB\u2069 ", 0) == 0);
+  UR_EXPECT_TRUE(empty.empty());
+}
+
 UR_TEST(AValueInASentenceKeepsItsOwnDirection) {
   UR_EXPECT_TRUE(InSentence("1.20 GiB") == "\u20681.20 GiB\u2069");
   UR_EXPECT_TRUE(InSentence("") == "");
   // a name that carries an override of its own can't turn the sentence around
   UR_EXPECT_TRUE(InSentence("nas\u202Egnp") == "\u2068nasgnp\u2069");
+}
+
+UR_TEST(APageWritesItsNumbersInOneKindOfDigits) {
+  OwnZero() = "\u06F0";
+  const std::string count = CountText(1290);
+  const std::string date = InOwnDigits("1404/10/02, 9:05");
+  const std::string facts = JoinFacts({"Mail", CountText(1)});
+  OwnZero() = "";
+  UR_EXPECT_TRUE(count == "\u06F1\u06F2\u06F9\u06F0");
+  UR_EXPECT_TRUE(date == "\u06F1\u06F4\u06F0\u06F4/\u06F1\u06F0/\u06F0\u06F2, \u06F9:\u06F0\u06F5");
+  // a middle dot beside these digits reads as their zero
+  UR_EXPECT_TRUE(facts == "Mail\u060C \u06F1");
+  UR_EXPECT_TRUE(CountText(1290) == "1290");
+  UR_EXPECT_TRUE(JoinFacts({"Mail", CountText(1)}) == "Mail · 1");
+}
+
+UR_TEST(AMonthAndItsYearStandInTheLanguagesOrder) {
+  const auto written = [](const char* locale) { return std::string(MonthPattern(locale)); };
+  UR_EXPECT_TRUE(written("en_US.UTF-8") == "%OB %Y");
+  UR_EXPECT_TRUE(written("C") == "%OB %Y");
+  UR_EXPECT_TRUE(written("") == "%OB %Y");
+  UR_EXPECT_TRUE(written("ja_JP.UTF-8") == "%Y年%-m月");
+  UR_EXPECT_TRUE(written("es_MX.UTF-8") == "%OB de %Y");
 }
 
 UR_TEST(ASmallAmountIsNeverShownAsNothing) {

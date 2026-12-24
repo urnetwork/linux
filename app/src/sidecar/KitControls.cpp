@@ -410,7 +410,7 @@ FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
 }
 
 void FoldSection::SetCount(int64_t count) {
-  count_.set_text(std::to_string(count));
+  count_.set_text(CountText(count));
   shipped::SetAccessibleLabel(header_, name_ + ", " + count_.get_text());
 }
 
@@ -556,8 +556,10 @@ void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {
 
 std::string StoredSize(int64_t byteCount) {
   const lconv* locale = std::localeconv();
-  return FormatStoredSize(byteCount,
-                          locale && *locale->decimal_point ? locale->decimal_point : ".");
+  std::string decimal = locale && *locale->decimal_point ? locale->decimal_point : ".";
+  // glibc gives these digits a dot, which they don't have
+  if (!OwnZero().empty()) decimal = "\u066B";
+  return InOwnDigits(FormatStoredSize(byteCount, decimal));
 }
 
 std::string MoneyText(int64_t nanoUsd, Money form) {
@@ -570,7 +572,7 @@ std::string MoneyText(int64_t nanoUsd, Money form) {
     shape.symbolFirst = locale->p_cs_precedes == 1;
     shape.spaced = locale->p_sep_by_space == 1;
   }
-  return FormatMoney(nanoUsd, form, shape);
+  return InOwnDigits(FormatMoney(nanoUsd, form, shape));
 }
 
 }  // namespace urnw::sidecar

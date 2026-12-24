@@ -52,7 +52,7 @@ std::string CannotPair(const std::string& reason) {
     return T_("storage_hosted_line",
               "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can "
               "read it.");
-  return T_("storage_unread", "Your storage couldn't be read.");
+  return T_("storage_unread", "Your storage couldn’t be read.");
 }
 
 class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
@@ -88,7 +88,7 @@ class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
     const bool marks = acting != acting_;
     acting_ = acting;
     ShowRows(snapshot, {T_("storage_pair_none", "No paired devices yet"),
-                        T_("storage_unread", "Your storage couldn't be read.")});
+                        T_("storage_unread", "Your storage couldn’t be read.")});
     if (marks) list().RedrawRows();
     notice_.Show(snapshot ? NoticeText(snapshot->notice_id, snapshot->notice_text) : "",
                  Action{T_("dismiss", "Dismiss"),
