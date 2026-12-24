@@ -1782,6 +1782,11 @@ msgctxt "approval_field_answer_by"
 msgid "Answer by"
 msgstr "回复截止时间"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before the address or addresses that answers to the email go to. Shown only where that isn’t the address the email is from.
+msgctxt "approval_field_answers_to"
+msgid "Answers go to"
+msgstr "回复将发送至"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.
 msgctxt "approval_field_branch"
 msgid "Branch"
@@ -1826,6 +1831,11 @@ msgstr "发送的内容"
 msgctxt "approval_field_content_hash"
 msgid "SHA-256"
 msgstr "SHA-256"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before the subject of the email it answers, or, where the subject isn’t known, before that email’s technical id. The new email joins that conversation.
+msgctxt "approval_field_conversation"
+msgid "Reply in the conversation"
+msgstr "回复的对话"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a question the reviewer of a result asked.
 msgctxt "approval_field_criterion"
@@ -1877,6 +1887,11 @@ msgctxt "approval_field_file"
 msgid "File"
 msgstr "文件"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before the names of the files that go with it, separated by commas.
+msgctxt "approval_field_file_names"
+msgid "File names"
+msgstr "文件名"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.
 msgctxt "approval_field_file_text"
 msgid "Text of the file"
@@ -1886,6 +1901,16 @@ msgstr "文件正文"
 msgctxt "approval_field_filed_by"
 msgid "Requested by"
 msgstr "请求者"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before how many files go with it and how large they are together, for example 2 and 4 KB.
+msgctxt "approval_field_files"
+msgid "Files"
+msgstr "文件"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Shown below approval_field_file_names where so many files go with the email that not all of them are named there. Before the number of files that aren’t named.
+msgctxt "approval_field_files_unnamed"
+msgid "More files, not named here"
+msgstr "此处未列出名称的其他文件"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a reviewer found wrong with a result.
 msgctxt "approval_field_finding"
@@ -2221,6 +2246,11 @@ msgstr "工具"
 msgctxt "approval_field_tools"
 msgid "Tools"
 msgstr "工具"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before approval_word_other_text: something that goes with the email and that this page doesn’t show.
+msgctxt "approval_field_unshown"
+msgid "Not shown here"
+msgstr "此处未显示"
 
 #. Pending approvals, one item: when the access ends, or the recovery can last be refused
 msgctxt "approval_field_until"
@@ -2861,6 +2891,11 @@ msgstr "无人"
 msgctxt "approval_word_not_read"
 msgid "Couldn’t be read on this device"
 msgstr "无法在此设备上读取"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. After the label approval_field_unshown. A mail program often sends an email’s text twice, plain and formatted. The page shows the plain one, and the other could say something else.
+msgctxt "approval_word_other_text"
+msgid "Another version of the text, which can say something else"
+msgstr "正文的另一个版本，内容可能不同"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
 msgctxt "approval_word_own_data"
@@ -4963,6 +4998,51 @@ msgctxt "bot_run_exposed"
 msgid "Could be exposed"
 msgstr "可能会暴露"
 
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s provider is at capacity.
+msgctxt "bot_run_failed_busy"
+msgid "The model has no room right now. Try again in a few minutes."
+msgstr "该模型目前没有余量。请过几分钟再试。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The network’s balance, or a budget the person or an admin set, is too small for the next call of the model.
+msgctxt "bot_run_failed_credit"
+msgid "The balance or a budget doesn’t cover this."
+msgstr "余额或预算不足以支付此项。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Before the first text goes to a model that is not private, the person reads a page about who sees it, and accepts it.
+msgctxt "bot_run_failed_disclosure"
+msgid "First accept who sees what is sent to this model."
+msgstr "请先接受谁能看到发送给此模型的内容。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s own side failed, or no way to it was found in time.
+msgctxt "bot_run_failed_engine"
+msgid "The model stopped or couldn’t be reached. Try again."
+msgstr "模型已停止或无法连接。请重试。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.
+msgctxt "bot_run_failed_long"
+msgid "The session is too long for this model. Compact it or choose another model."
+msgstr "此会话对该模型来说过长。请压缩会话或选择其他模型。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model isn’t there for this agent, or the person’s plan can’t use it.
+msgctxt "bot_run_failed_model"
+msgid "This model can’t be used here. Choose another one."
+msgstr "此模型无法在这里使用。请选择其他模型。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.
+msgctxt "bot_run_failed_paused"
+msgid "Paid model calls are paused for everyone right now."
+msgstr "付费模型调用目前对所有人暂停。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.
+msgctxt "bot_run_failed_plan_limit"
+msgid "Your plan with the model’s company is used up until its limit resets."
+msgstr "您在该模型公司的套餐已用完，需等到限额重置。"
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.
+msgctxt "bot_run_failed_unproved"
+msgid "The model’s machine couldn’t prove what it runs, so nothing was sent."
+msgstr "该模型的机器无法证明自己运行的内容，因此未发送任何内容。"
+
 #. The Bot’s run (T1): in place of older text.
 msgctxt "bot_run_gone_away"
 msgid "This part is on a device that can’t be reached now."
@@ -5262,6 +5342,11 @@ msgstr "此会话的文件在 {} 上。请在该设备上打开。"
 msgctxt "bot_session_files_elsewhere_unnamed"
 msgid "The files of this session are on the other device. Open them there."
 msgstr "此会话的文件在另一台设备上。请在该设备上打开。"
+
+#. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
+msgctxt "bot_session_stop_unsure"
+msgid "The agent may not have stopped. If it’s still working, stop it again."
+msgstr "智能体可能没有停止。如果它仍在工作，请再次停止。"
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).
 msgctxt "bot_sessions_another_device"
@@ -6424,7 +6509,7 @@ msgctxt "bridge_visible"
 msgid "Visible to other devices"
 msgstr "对其他设备可见"
 
-#. Android Bridge BR5. Anyone with a URnetwork account
+#. One of the choices of who may open something: everyone who signs in with a URnetwork account, in any network. For a website that the person's own computer serves (BR5 in DESIGN-UI.md), and for the link to a program, a saved set of AI agents (T16, under programs_audience).
 msgctxt "bridge_visitor_accounts"
 msgid "Anyone with a URnetwork account"
 msgstr "所有拥有 URnetwork 账户的人"
@@ -7867,6 +7952,11 @@ msgstr "实时来自 {}"
 msgctxt "burner_load_images"
 msgid "Load images"
 msgstr "加载图片"
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), on ur.io's page. Burner, a product name, is the app's private email and password manager. Shown above an email whose images are on the web and not in the email, in place of the button burner_load_images, which the apps have. A browser would show the sender where the person is, so the page never loads them. The app is the URnetwork app.
+msgctxt "burner_load_images_browser"
+msgid "Images from the web can’t be loaded in a browser. To see them, open this message in the app."
+msgstr "浏览器中无法加载网页上的图片。要查看图片，请在应用中打开此邮件。"
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Above an email after Load images: some of its images did not come this time. A Retry button follows, which asks for those again.
 msgctxt "burner_load_images_failed"
