@@ -126,12 +126,17 @@ class RequestParts {
     Set(*number_, number);
     urnw::kit::SetAccessibleLabel(
         *number_, std::string(T_("team_wait_number", "Safety number")) + " " + number);
+    asked_ = offered
+                 ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" + request->reads_id
+                 : std::string();
     question_->set_visible(offered);
     // the number of a colleague's device is on a screen this person can't see
     person_->set_visible(offered && !device.mine);
     Set(*reads_, offered ? Reads(request->reads_id) : std::string());
     leave_->set_visible((offered || mismatch) && !canRefuse);
   }
+  // What the person is asked about it, for Screen::SetFootRequest. "" where nothing is.
+  const std::string& asked() const { return asked_; }
 
  private:
   static void Set(Gtk::Label& label, const std::string& text) {
@@ -147,10 +152,12 @@ class RequestParts {
   Gtk::Label* person_ = nullptr;
   Gtk::Label* reads_ = nullptr;
   Gtk::Label* leave_ = nullptr;
+  std::string asked_;
 };
 
 // The buttons of a request: "It matches" is the person's word that they compared, and
-// approves. After "It doesn't match" nothing was refused, and the page only warns.
+// approves, once the page was seen to its end. After "It doesn't match" nothing was
+// refused, and the page only warns.
 struct RequestActs {
   std::function<void()> approve;
   std::function<void()> mismatch;
@@ -161,12 +168,13 @@ std::vector<FootButton> RequestButtons(const Request* request, const RequestActs
   if (request->state_id == urnet::SidecarTeamStepMismatch)
     return {{ButtonKind::Primary, {T_("done", "Done"), acts.leave}}};
   if (!request->row->reason_id.empty()) return {};
+  Action approve{T_("team_wait_matches", "It matches. Approve"), acts.approve, false,
+                 request->can_approve};
+  approve.approves = true;
   return {
       {ButtonKind::Secondary,
        {T_("team_wait_no_match", "It doesn’t match"), acts.mismatch, false, request->can_approve}},
-      {ButtonKind::Primary,
-       {T_("team_wait_matches", "It matches. Approve"), acts.approve, false, request->can_approve},
-       request->state_id == urnet::SidecarTeamStepSending}};
+      {ButtonKind::Primary, approve, request->state_id == urnet::SidecarTeamStepSending}};
 }
 
 class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
@@ -198,6 +206,7 @@ class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
     ShowApproved(snapshot ? snapshot->approved_id : "");
     const Request* request = snapshot && snapshot->request ? &*snapshot->request : nullptr;
     request_.Show(request, snapshot && snapshot->refuse_reason_id.empty());
+    SetFootRequest(request_.asked());
     // the request that is drawn: another one of the device has another id
     const int64_t id = request ? request->id : 0;
     const std::function<void()> leave = [this, id] {
@@ -270,6 +279,7 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
     }
     read_.Show(view);
     request_.Show(request, snapshot && snapshot->refuse_reason_id.empty());
+    SetFootRequest(request_.asked());
     const auto leave = [this] {
       if (!left_) context().back();
       left_ = true;
