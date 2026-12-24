@@ -13,6 +13,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/KitControls.hpp"
+#include "sidecar/bot/DiffLines.hpp"
 #include "sidecar/Screen.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/RunSheets.hpp"
@@ -75,12 +76,6 @@ Row* AddRow(Group& card, const std::string& title, const std::string& note = {},
 // True the first time a keyed row is drawn. Its button is made then and not again, or the
 // new one would take the focus away.
 bool FirstDrawn(Row& row);
-
-// Another's lines that were put in and taken out, each with its sign beside its colour,
-// and how many the same were left out between. A screen reader says `added` and `removed`
-// before such a line, "Added" and "Removed" unless they are given.
-Gtk::Widget* MakeDiff(const std::vector<urnet::SidecarDiffLine>& lines,
-                      const std::string& added = {}, const std::string& removed = {});
 
 // One file of a change, whole, once its controller has read it.
 class DiffSheet : public LiveSheet {

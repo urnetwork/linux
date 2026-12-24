@@ -108,6 +108,7 @@ src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
 src/sidecar/bot/BotWords.cpp
 src/sidecar/bot/CreateHarness.cpp
+src/sidecar/bot/DiffLines.cpp
 src/sidecar/bot/ExitsScreen.cpp
 src/sidecar/bot/FeedParts.cpp
 src/sidecar/bot/FeedScreen.cpp
