@@ -63,6 +63,10 @@ button.ur-bot-session, button.ur-bot-line {
   background: none; background-image: none; border: none; box-shadow: none; border-radius: 8px;
   min-height: 32px; padding: 0 8px; font-weight: 400;
 }
+/* a file on a card: its words stand in line with the rows around it */
+button.ur-bot-filecard {
+  background-image: none; border-radius: 8px; margin: -4px -8px; padding: 4px 8px; font-weight: 400;
+}
 button.ur-bot-session { margin-left: -8px; }
 button.ur-bot-session:dir(rtl) { margin-left: 0; margin-right: -8px; }
 /* its words stand in line with the cards around it, and its ground goes past them */
