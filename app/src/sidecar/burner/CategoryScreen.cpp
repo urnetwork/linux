@@ -30,7 +30,8 @@ Words Unconfirmed() {
           "Couldn’t confirm the change. Check the category before trying again."};
 }
 
-Words Refusal(const std::string&) {
+Words Refusal(const std::string& errorId) {
+  if (const Words why = UnlockWords(errorId); why.key) return why;
   return {"burner_unavailable", "Mail isn’t available right now."};
 }
 
@@ -42,6 +43,17 @@ Words LoginRefusal(const std::string& errorId) {
     return {"burner_logins_not_consented", "This device can’t read your logins."};
   }
   return Refusal(errorId);
+}
+
+// What stands in the place of a secret that could not be read or made.
+ReadWords SecretWords(const std::optional<urnet::SidecarReadState>& read) {
+  ReadWords words;
+  words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
+  words.unavailable = T_("sidecar_state_unavailable", "Not available right now");
+  if (const Words why = UnlockWords(read ? read->error_id : ""); why.key) {
+    words.failed = words.unavailable = Say_(why);
+  }
+  return words;
 }
 
 bool Running(const std::optional<urnet::SidecarMailTask>& task) {
@@ -126,9 +138,7 @@ class LoginSheet : public Sheet {
     if (form.entry_id.empty() || (form.notes && form.notes->state == "empty")) {
       notesRead_->Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
     } else if (form.notes) {
-      ReadWords words;
-      words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
-      const ReadView view = ViewOf(form.notes, words);
+      const ReadView view = ViewOf(form.notes, SecretWords(form.notes));
       notesRead_->Show(view);
       if (view.body == ReadBody::Content && !filled_) FillNotes();
     }
@@ -279,10 +289,7 @@ class PasswordSheet : public Sheet {
   void Show(const urnet::SidecarMailPasswordRotation& rotation) {
     const bool running = Running(rotation.task);
     const bool done = rotation.task && rotation.task->state == urnet::SidecarMailTaskDone;
-    ReadWords words;
-    words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
-    words.unavailable = T_("sidecar_state_unavailable", "Not available right now");
-    const ReadView view = ViewOf(rotation.drawn, words);
+    const ReadView view = ViewOf(rotation.drawn, SecretWords(rotation.drawn));
     read_->Show(view);
     const bool drawn = view.body == ReadBody::Content;
     // one that was sent keeps its outcome over a sheet that was hidden, and not its
@@ -761,9 +768,10 @@ class CategoryScreen : public Screen {
     const std::string state = shows && reveal->read            ? reveal->read->state
                               : shows || Locked(login, secret) ? "unavailable"
                                                                : "";
+    const Words why = UnlockWords(shows && reveal->read ? reveal->read->error_id : "");
     const std::string key = login + "\n" + secret;
     rows.push_back(
-        {key, state, [this, login, secret, name, state](Row& row) {
+        {key, state + (why.key ? why.key : ""), [this, login, secret, name, state, why](Row& row) {
            row.SetTitle(name);
            row.SetBusy(state == "loading");
            if (state == "loading") return;
@@ -771,6 +779,10 @@ class CategoryScreen : public Screen {
            if (state.empty()) {
              row.SetNote("");
              row.SetAction({T_("burner_category_show", "Show"), toggle});
+           } else if (why.key) {
+             // `ur` asked for the computer's unlock and showed nothing
+             row.SetNote(Say_(why));
+             row.SetAction({T_("retry", "Retry"), toggle});
            } else if (state == "content") {
              row.SetNote("");
              row.SetAction({T_("bittensor_key_hide", "Hide"), toggle});

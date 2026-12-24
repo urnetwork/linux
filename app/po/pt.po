@@ -1839,11 +1839,6 @@ msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "A remoção de um dispositivo precisa da sua assinatura"
 
-#. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
-msgctxt "approval_more_below"
-msgid "More below"
-msgstr "Há mais abaixo"
-
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
 msgid "Devices to remove"
@@ -8464,6 +8459,11 @@ msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
 msgstr "O seu saldo de computação e onde foi gasto nos últimos 30 dias e desde o início."
 
+#. Account > Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.
+msgctxt "coming_connected_apps_line"
+msgid "The sites you signed in to with URnetwork, with a way to revoke each one."
+msgstr "Os sites em que iniciou sessão com o URnetwork, com a opção de revogar cada um."
+
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
 msgctxt "coming_plans_line"
 msgid "Your own ChatGPT and Grok plans: sign in once, and use their models in the Bot on all your devices."
@@ -8833,15 +8833,10 @@ msgctxt "compute_pay_check_failed"
 msgid "That couldn’t be checked just now. Try again in a moment."
 msgstr "Não foi possível verificar agora. Tente de novo daqui a pouco."
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.
 msgctxt "compute_pay_close_page"
-msgid "If a payment page is still open in your browser, close it. Paying there is a separate charge."
-msgstr "Se ainda tiver uma página de pagamento aberta no navegador, feche-a. Um pagamento nessa página é cobrado à parte."
-
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.
-msgctxt "compute_pay_credit_came"
-msgid "Credit was added to the balance."
-msgstr "Foi adicionado crédito ao saldo."
+msgid "If a payment page is still open in your browser, close it. Paying there charges you again."
+msgstr "Se ainda tiver uma página de pagamento aberta no navegador, feche-a. Se pagar aí, ser-lhe-á cobrado de novo."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
 msgctxt "compute_pay_daily_limit"
@@ -18176,11 +18171,6 @@ msgctxt "private_address_unreadable"
 msgid "This address can’t be read. Make sure you know where it goes."
 msgstr "Não é possível ler este endereço. Certifique-se de que sabe para onde vai."
 
-#. T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.
-msgctxt "private_already_sent"
-msgid "Already sent to {}"
-msgstr "Já enviado para {}"
-
 #. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.
 msgctxt "private_call_length"
 msgid "Characters: {}"
@@ -19055,10 +19045,10 @@ msgctxt "programs_left_out"
 msgid "Left out"
 msgstr "Não incluído"
 
-#. The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
+#. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
 msgctxt "programs_link_warning"
-msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
-msgstr "Qualquer pessoa com o link vê o nome do programa, a sua descrição e o nome da sua rede. Só os membros da sua rede que iniciem sessão podem ver os seus agentes e importá-lo, enquanto um dispositivo verificado disponibilizar o link."
+msgid "Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link."
+msgstr "Qualquer pessoa com o link pode ler a descrição. Após entrar, pode importar enquanto um dispositivo verificado disponibilizar o link."
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -26116,11 +26106,6 @@ msgstr "Este login mudou enquanto o desbloqueio era pedido, então nada foi most
 msgctxt "unlock_failed"
 msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
 msgstr "O pedido de desbloqueio do sistema falhou, então nada foi mostrado. Tente novamente."
-
-#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
-msgctxt "unlock_keys_lost"
-msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
-msgstr "As senhas não podem ser mostradas enquanto “{}” estiver sem suas chaves neste computador. Primeiro abra essa rede ou comece-a do zero."
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
 msgctxt "unlock_keys_lost_other"

@@ -273,7 +273,6 @@ approval_kind_recovery_rebind
 approval_kind_recovery_unseen
 approval_kind_recovery_window
 approval_kind_revocation_proposal
-approval_more_below
 approval_old_devices
 approval_outcome_cosign
 approval_outcome_not_here
@@ -2031,7 +2030,6 @@ post_quantum_identity_explanation
 post_quantum_no_exits
 post_quantum_no_exits_pick_location
 post_quantum_no_exits_turn_off
-private_already_sent
 private_commits
 private_context
 private_copies
@@ -2859,6 +2857,18 @@ unclaimed
 unencrypted_dns
 unknown
 unlink_referral_network
+unlock_changed
+unlock_failed
+unlock_keys_lost_other
+unlock_never_asks
+unlock_no_agent
+unlock_no_display
+unlock_not_installed
+unlock_not_set_up
+unlock_other_asked
+unlock_still_open
+unlock_too_many
+unlock_unsupported
 unpaid_data_provided
 unpaid_data_provided_help
 unstable_providers_warning

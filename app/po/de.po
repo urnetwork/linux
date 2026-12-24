@@ -1839,11 +1839,6 @@ msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "Geräteentfernung braucht deine Unterschrift"
 
-#. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
-msgctxt "approval_more_below"
-msgid "More below"
-msgstr "Mehr weiter unten"
-
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
 msgid "Devices to remove"
@@ -5160,7 +5155,7 @@ msgstr "Keine passenden veröffentlichten Endpunkte."
 #. Android Account Bridge BR1 ownership label for one of the person's other devices.
 msgctxt "bridge_own_device"
 msgid "Your other device"
-msgstr "Dein anderes Gerät"
+msgstr "Ihr anderes Gerät"
 
 #. Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.
 msgctxt "bridge_own_only"
@@ -5310,7 +5305,7 @@ msgstr "Mitglieder mit verifiziertem Gerät"
 #. Android Bridge BR5. Review and save sign-in to request approval for the new routes.
 msgctxt "bridge_visitor_grant"
 msgid "Review and save sign-in to request approval for the new routes."
-msgstr "Prüfe und speichere die Anmeldung, um die Freigabe der neuen Routen zu beantragen."
+msgstr "Prüfen und speichern Sie die Anmeldung, um die Freigabe der neuen Routen zu beantragen."
 
 #. Android Bridge BR5. Invited accounts
 msgctxt "bridge_visitor_invited"
@@ -5345,7 +5340,7 @@ msgstr "Besucher zahlen für Daten"
 #. Android Bridge BR5. Visitor payments are still ending. Review and save again to finish.
 msgctxt "bridge_visitor_pending"
 msgid "Visitor payments are still ending. Review and save again to finish."
-msgstr "Die Zahlungen werden noch beendet. Prüfe und speichere erneut, um den Vorgang abzuschließen."
+msgstr "Die Zahlungen werden noch beendet. Prüfen und speichern Sie erneut, um den Vorgang abzuschließen."
 
 #. Android Bridge BR5. Public
 msgctxt "bridge_visitor_public"
@@ -5355,7 +5350,7 @@ msgstr "Öffentlich"
 #. Android Bridge BR5. Change sign-in on the device publishing this name.
 msgctxt "bridge_visitor_publisher"
 msgid "Change sign-in on the device publishing this name."
-msgstr "Ändere die Anmeldung auf dem Gerät, das diesen Namen veröffentlicht."
+msgstr "Ändern Sie die Anmeldung auf dem Gerät, das diesen Namen veröffentlicht."
 
 #. Android Bridge BR5. Required
 msgctxt "bridge_visitor_required"
@@ -8257,7 +8252,7 @@ msgstr "Maschine, Datenträger und Netzwerk"
 #. A step of making a cloud machine: it is given what it was made for.
 msgctxt "cloud_make_designate"
 msgid "Put it to use"
-msgstr "In Betrieb nehmen"
+msgstr "Ihrem Zweck zuweisen"
 
 #. A step of making a cloud machine: it joins the person's network.
 msgctxt "cloud_make_enroll"
@@ -8554,10 +8549,15 @@ msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
 msgstr "Dein Rechenguthaben und wofür es in den letzten 30 Tagen und insgesamt ausgegeben wurde."
 
+#. Account > Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.
+msgctxt "coming_connected_apps_line"
+msgid "The sites you signed in to with URnetwork, with a way to revoke each one."
+msgstr "Die Websites, bei denen du dich mit URnetwork angemeldet hast, mit der Möglichkeit, jede einzeln zu widerrufen."
+
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
 msgctxt "coming_plans_line"
 msgid "Your own ChatGPT and Grok plans: sign in once, and use their models in the Bot on all your devices."
-msgstr "Deine eigenen ChatGPT- und Grok-Abos: einmal anmelden und ihre Modelle im Bot auf allen deinen Geräten nutzen."
+msgstr "Ihre eigenen ChatGPT- und Grok-Abos: einmal anmelden und ihre Modelle im Bot auf allen Ihren Geräten nutzen."
 
 #. A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.
 msgctxt "coming_soon"
@@ -8923,15 +8923,10 @@ msgctxt "compute_pay_check_failed"
 msgid "That couldn’t be checked just now. Try again in a moment."
 msgstr "Das ließ sich gerade nicht prüfen. Versuche es gleich noch einmal."
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.
 msgctxt "compute_pay_close_page"
-msgid "If a payment page is still open in your browser, close it. Paying there is a separate charge."
-msgstr "Falls in deinem Browser noch eine Zahlungsseite offen ist, schließe sie. Eine Zahlung dort wird extra berechnet."
-
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.
-msgctxt "compute_pay_credit_came"
-msgid "Credit was added to the balance."
-msgstr "Es wurde Guthaben aufgeladen."
+msgid "If a payment page is still open in your browser, close it. Paying there charges you again."
+msgstr "Falls in deinem Browser noch eine Zahlungsseite offen ist, schließe sie. Wenn du dort bezahlst, wird dir noch einmal etwas berechnet."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
 msgctxt "compute_pay_daily_limit"
@@ -16012,7 +16007,7 @@ msgstr "URnetwork – {}"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. When the way the person chose, {way} (such as "office, an exit of your network"), is away: calls wait for it and never leave another way; the person picks one, the app never does.
 msgctxt "models_exits_away"
 msgid "{} is away. Calls never leave another way: choose one."
-msgstr "{} ist nicht erreichbar. Anfragen gehen nie über einen anderen Weg: Wähle einen."
+msgstr "{} ist nicht erreichbar. Anfragen gehen nie über einen anderen Weg: Wählen Sie einen."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.
 msgctxt "models_exits_device"
@@ -16022,22 +16017,22 @@ msgstr "Dieses Gerät"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.
 msgctxt "models_exits_enclave"
 msgid "{}, your enclave"
-msgstr "{}, deine Enklave"
+msgstr "{}, Ihre Enklave"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: an exit of the person's network by its name {name} (a computer they or their Team run as an exit, such as "office").
 msgctxt "models_exits_exit"
 msgid "{}, an exit of your network"
-msgstr "{}, ein Ausgang deines Netzwerks"
+msgstr "{}, ein Ausgang Ihres Netzwerks"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under the way in force: the person has not chosen one, so the default holds.
 msgctxt "models_exits_not_chosen"
 msgid "The default, since you haven’t chosen"
-msgstr "Die Standardeinstellung, da du nichts gewählt hast"
+msgstr "Die Standardeinstellung, da Sie nichts gewählt haben"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork when it cannot be picked: the network's settings offer no automatic exit.
 msgctxt "models_exits_refused_egress_mode"
 msgid "Your network offers no automatic exit"
-msgstr "Dein Netzwerk bietet keinen automatischen Ausgang"
+msgstr "Ihr Netzwerk bietet keinen automatischen Ausgang"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device on the web app ur.io, where it cannot be picked: a web page opens no connection of its own. ur.io is a domain name.
 msgctxt "models_exits_refused_page"
@@ -16047,7 +16042,7 @@ msgstr "Nicht auf ur.io: Eine Seite öffnet keine eigene Verbindung"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a way that cannot be picked: the Team's compute policy does not allow it.
 msgctxt "models_exits_refused_policy"
 msgid "Your Team’s policy doesn’t allow this"
-msgstr "Die Richtlinie deines Teams erlaubt das nicht"
+msgstr "Die Richtlinie Ihres Teams erlaubt das nicht"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The row's title: where calls to remote models leave from.
 msgctxt "models_exits_row"
@@ -16057,12 +16052,12 @@ msgstr "Ausgang über"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.
 msgctxt "models_exits_sees_device"
 msgid "The company sees this device’s address, through your VPN while it is on"
-msgstr "Das Unternehmen sieht die Adresse dieses Geräts, über dein VPN, solange es aktiv ist"
+msgstr "Das Unternehmen sieht die Adresse dieses Geräts, über Ihr VPN, solange es aktiv ist"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.
 msgctxt "models_exits_sees_enclave"
 msgid "The company sees your enclave’s address"
-msgstr "Das Unternehmen sieht die Adresse deiner Enklave"
+msgstr "Das Unternehmen sieht die Adresse Ihrer Enklave"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.
 msgctxt "models_exits_sees_exit"
@@ -16072,7 +16067,7 @@ msgstr "Das Unternehmen sieht die Adresse eines Ausgangs, nicht die dieses Gerä
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.
 msgctxt "models_exits_tee"
 msgid "The provider never sees your address: URnetwork’s broker calls it"
-msgstr "Der Anbieter sieht deine Adresse nie: Der Broker von URnetwork ruft ihn auf"
+msgstr "Der Anbieter sieht Ihre Adresse nie: Der Broker von URnetwork ruft ihn auf"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The sheet's title.
 msgctxt "models_exits_title"
@@ -17199,7 +17194,7 @@ msgstr "Weiter nutzen"
 #. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
 msgctxt "overrun_keep_effect"
 msgid "Your network’s calls can go to {}. If one charges past a budget again, you’re told."
-msgstr "Aufrufe deines Netzwerks können an {} gehen. Überschreitet einer erneut ein Budget, wirst du informiert."
+msgstr "Aufrufe Ihres Netzwerks können an {} gehen. Überschreitet einer erneut ein Budget, werden Sie informiert."
 
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
 msgctxt "overrun_kept"
@@ -17841,7 +17836,7 @@ msgstr "Immer warten"
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. Under the reset time: nothing happens until the person picks.
 msgctxt "plan_limit_nothing_yet"
 msgid "Nothing runs and nothing is charged until you choose."
-msgstr "Bis du wählst, läuft nichts und es wird nichts berechnet."
+msgstr "Bis Sie wählen, läuft nichts und es wird nichts berechnet."
 
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A choice's button: the run carries on with the paid model {model}, at {input} for input and {output} for output per million tokens (amounts such as "$0.60").
 msgctxt "plan_limit_paid"
@@ -17861,7 +17856,7 @@ msgstr "Das Unternehmen hat nicht angegeben, wann es zurückgesetzt wird"
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. The card's title: the person's plan at {name}, ChatGPT or Grok, reached its limit.
 msgctxt "plan_limit_title"
 msgid "Your {} plan reached its limit"
-msgstr "Dein {}-Abo hat sein Limit erreicht"
+msgstr "Ihr {}-Abo hat sein Limit erreicht"
 
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A choice's button: the run waits until the plan's limit resets.
 msgctxt "plan_limit_wait"
@@ -17988,7 +17983,7 @@ msgstr "Weiter zu {}"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Above a short code shown for Grok's sign-in: open the address {address} (a web address) in any browser, on any device, and type the code there.
 msgctxt "plans_device_code"
 msgid "Open {} in any browser and enter this code:"
-msgstr "Öffne {} in einem beliebigen Browser und gib diesen Code ein:"
+msgstr "Öffnen Sie {} in einem beliebigen Browser und geben Sie diesen Code ein:"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and remove it.
 msgctxt "plans_disconnect"
@@ -17998,7 +17993,7 @@ msgstr "Trennen"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices and is removed.
 msgctxt "plans_disconnect_body"
 msgid "This ends the login at {} on all your devices, and removes it."
-msgstr "Damit endet die Anmeldung bei {} auf allen deinen Geräten und wird entfernt."
+msgstr "Damit endet die Anmeldung bei {} auf allen Ihren Geräten und wird entfernt."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).
 msgctxt "plans_disconnect_title"
@@ -18043,12 +18038,12 @@ msgstr "Diese Enklave ist gestoppt."
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
 msgid "Your plans couldn’t be read."
-msgstr "Deine Abos konnten nicht gelesen werden."
+msgstr "Ihre Abos konnten nicht gelesen werden."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.
 msgctxt "plans_gateway_recorded"
 msgid "URnetwork keeps a full, encrypted copy of these calls in your own vault."
-msgstr "URnetwork bewahrt eine vollständige, verschlüsselte Kopie dieser Anfragen in deinem eigenen Tresor auf."
+msgstr "URnetwork bewahrt eine vollständige, verschlüsselte Kopie dieser Anfragen in Ihrem eigenen Tresor auf."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. One row under that heading: the app {harness} (such as Codex) on the computer {device} (its name, such as "laptop"); On or Off follows beside it.
 msgctxt "plans_gateway_row"
@@ -18063,12 +18058,12 @@ msgstr "Andere Apps, die es nutzen dürfen"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.
 msgctxt "plans_gateway_warning"
 msgid "{} gives this login to one app, and may block your account for using it in another."
-msgstr "{} gibt diese Anmeldung einer einzigen App und kann dein Konto sperren, wenn du sie in einer anderen nutzt."
+msgstr "{} gibt diese Anmeldung einer einzigen App und kann Ihr Konto sperren, wenn Sie sie in einer anderen nutzen."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.
 msgctxt "plans_grok_notice"
 msgid "xAI’s page will say Grok Build, not URnetwork. xAI hasn’t approved URnetwork, and may block this or suspend your Grok account."
-msgstr "Auf der Seite von xAI steht Grok Build, nicht URnetwork. xAI hat URnetwork nicht genehmigt und kann dies blockieren oder dein Grok-Konto sperren."
+msgstr "Auf der Seite von xAI steht Grok Build, nicht URnetwork. xAI hat URnetwork nicht genehmigt und kann dies blockieren oder Ihr Grok-Konto sperren."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
 msgctxt "plans_limit_reached"
@@ -18083,7 +18078,7 @@ msgstr "Limit erreicht. Zurückgesetzt: {}"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.
 msgctxt "plans_off"
 msgid "Your network’s policy turned this plan off."
-msgstr "Die Richtlinie deines Netzwerks hat dieses Abo ausgeschaltet."
+msgstr "Die Richtlinie Ihres Netzwerks hat dieses Abo ausgeschaltet."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.
 msgctxt "plans_refused"
@@ -18093,7 +18088,7 @@ msgstr "{}: Das hat nicht geklappt"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company no longer accepts the login; Replace (another key) signs in again.
 msgctxt "plans_rejected"
 msgid "This login stopped working. Replace it to sign in again."
-msgstr "Diese Anmeldung funktioniert nicht mehr. Ersetze sie, um dich erneut anzumelden."
+msgstr "Diese Anmeldung funktioniert nicht mehr. Ersetzen Sie sie, um sich erneut anzumelden."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and sign in again.
 msgctxt "plans_replace"
@@ -18103,12 +18098,12 @@ msgstr "Ersetzen"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices, and they then sign in again.
 msgctxt "plans_replace_body"
 msgid "This ends the login at {} on all your devices. Then you sign in again."
-msgstr "Damit endet die Anmeldung bei {} auf allen deinen Geräten. Danach meldest du dich erneut an."
+msgstr "Damit endet die Anmeldung bei {} auf allen Ihren Geräten. Danach melden Sie sich erneut an."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Replace: the plan {name} (ChatGPT or Grok, product names).
 msgctxt "plans_replace_title"
 msgid "Replace your {} login?"
-msgstr "Deine {}-Anmeldung ersetzen?"
+msgstr "Ihre {}-Anmeldung ersetzen?"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button on a device that has no copy of the login yet: sign in on this device instead of waiting.
 msgctxt "plans_sign_in_here"
@@ -18118,7 +18113,7 @@ msgstr "Hier anmelden"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).
 msgctxt "plans_signing_in_browser"
 msgid "Finish signing in on the {} page."
-msgstr "Schließe die Anmeldung auf der Seite von {} ab."
+msgstr "Schließen Sie die Anmeldung auf der Seite von {} ab."
 
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.
 msgctxt "plans_wait_limit"
@@ -18128,7 +18123,7 @@ msgstr "Warten, bis das Limit zurückgesetzt wird"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line on a device still waiting for another of the person's devices to share the login with it.
 msgctxt "plans_waiting_for_copy"
 msgid "Waiting for another of your devices"
-msgstr "Warten auf ein anderes deiner Geräte"
+msgstr "Warten auf ein anderes Ihrer Geräte"
 
 #. Used in Shared/Views/SolanaSignMessageSheet.swift.
 msgctxt "please_install_phantom_or_solflare_to_use_this"
@@ -18265,11 +18260,6 @@ msgstr "Diese Adresse ist eine Zahl, kein Name. Vergewissere dich, dass du weiß
 msgctxt "private_address_unreadable"
 msgid "This address can’t be read. Make sure you know where it goes."
 msgstr "Diese Adresse lässt sich nicht lesen. Stelle sicher, dass du weißt, wohin sie führt."
-
-#. T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.
-msgctxt "private_already_sent"
-msgid "Already sent to {}"
-msgstr "Bereits gesendet an {}"
 
 #. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.
 msgctxt "private_call_length"
@@ -19145,10 +19135,10 @@ msgctxt "programs_left_out"
 msgid "Left out"
 msgstr "Weggelassen"
 
-#. The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
+#. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
 msgctxt "programs_link_warning"
-msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
-msgstr "Wer den Link hat, sieht den Namen des Programms, seine Beschreibung und den Namen deines Netzwerks. Nur angemeldete Mitglieder deines Netzwerks können seine Agenten sehen und es importieren, solange ein verifiziertes Gerät den Link bereitstellt."
+msgid "Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link."
+msgstr "Wer den Link hat, sieht die Beschreibung. Angemeldete Personen können importieren, solange ein verifiziertes Gerät den Link bereitstellt."
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -19515,7 +19505,7 @@ msgstr "Das läuft nur, solange URnetwork geöffnet ist."
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
-msgstr "Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich."
+msgstr "Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen Sie."
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the member's programs.
 msgctxt "programs_search"
@@ -19655,7 +19645,7 @@ msgstr "Vertrauen"
 #. Android Programs, T13 through T18. Read all instructions. Trusted runs can act with your permissions.
 msgctxt "programs_trust_warning"
 msgid "Read all instructions. Trusted runs can act with your permissions."
-msgstr "Alle Anweisungen lesen. Vertrauenswürdige Läufe können deine Berechtigungen nutzen."
+msgstr "Alle Anweisungen lesen. Vertrauenswürdige Läufe können Ihre Berechtigungen nutzen."
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: files, such as pictures or archives, that the safety check can't look into.
 msgctxt "programs_unread_files"
@@ -28068,11 +28058,6 @@ msgstr "Diese Anmeldung wurde geändert, während du zum Entsperren aufgefordert
 msgctxt "unlock_failed"
 msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
 msgstr "Die Abfrage des Systems zum Entsperren ist fehlgeschlagen, daher wurde nichts angezeigt. Versuche es noch einmal."
-
-#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
-msgctxt "unlock_keys_lost"
-msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
-msgstr "Passwörter können nicht angezeigt werden, solange „{}“ auf diesem Computer seine Schlüssel verloren hat. Öffne es zuerst wieder oder starte es neu."
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
 msgctxt "unlock_keys_lost_other"

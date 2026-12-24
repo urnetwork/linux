@@ -426,6 +426,55 @@ inline Line AddressResult(const std::string& result, const std::string& errorId)
   return {{"burner_create_refused", "Couldn’t create the address."}, Say::Danger};
 }
 
+// Why `ur` did not unlock a login's secret for the person (SidecarUnlock*), in the place of
+// what they asked for. None for any other refusal: the ones that the person knows, such as
+// Cancel, never come to a screen.
+inline Words UnlockWords(const std::string& errorId) {
+  if (errorId == "UNLOCK_CHANGED")
+    return {"unlock_changed",
+            "This login changed while you were asked to unlock, so nothing was shown. Try again."};
+  if (errorId == "UNLOCK_OTHER_ASKED")
+    return {"unlock_other_asked",
+            "Another program on this computer asked for a saved login at the same moment, so "
+            "nothing was shown. Try again."};
+  if (errorId == "UNLOCK_STILL_OPEN")
+    return {"unlock_still_open",
+            "An earlier unlock prompt is still on the screen. Close it, then try again."};
+  if (errorId == "UNLOCK_TOO_MANY")
+    return {"unlock_too_many",
+            "Too many unlock prompts in a short time. Wait a few minutes, then try again."};
+  if (errorId == "UNLOCK_KEYS_LOST_OTHER")
+    return {"unlock_keys_lost_other",
+            "Passwords can't be shown while another network on this computer has lost its keys. "
+            "Open or start it new first."};
+  if (errorId == "UNLOCK_NO_DISPLAY")
+    return {"unlock_no_display",
+            "There is no screen here to ask you to unlock on. Sign in at the computer itself, then "
+            "try again."};
+  if (errorId == "UNLOCK_NO_AGENT")
+    return {"unlock_no_agent",
+            "Nothing on this desktop can ask for your password. In a terminal, run ur burner "
+            "password with the login’s name."};
+  if (errorId == "UNLOCK_NOT_SET_UP")
+    return {"unlock_not_set_up",
+            "Your account on this computer has no password to unlock with. Set one in the system’s "
+            "settings, then try again."};
+  if (errorId == "UNLOCK_NOT_INSTALLED")
+    return {"unlock_not_installed",
+            "Showing this needs the URnetwork package for your system. It installs the part that "
+            "asks for your password."};
+  if (errorId == "UNLOCK_NEVER_ASKS")
+    return {"unlock_never_asks",
+            "This computer is set to allow this without asking you, so nothing was shown. Its "
+            "administrator can change that."};
+  if (errorId == "UNLOCK_UNSUPPORTED")
+    return {"unlock_unsupported",
+            "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."};
+  if (errorId == "UNLOCK_FAILED")
+    return {"unlock_failed", "The system’s unlock prompt failed, so nothing was shown. Try again."};
+  return {};
+}
+
 // Whether an indexer receives the mail (SidecarMailIndexer*).
 inline Words IndexerWords(const std::string& indexer) {
   if (indexer == "standing") return {"burner_indexer_standing", "Indexer set up"};

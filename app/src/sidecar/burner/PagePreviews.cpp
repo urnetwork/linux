@@ -447,6 +447,13 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("category-unavailable", category, drawCategory,
       Category(
           R"(,"reveal":{"number":1,"entry_id":"e1","secret":"password","read":{"state":"unavailable","stale":"none"}})"));
+  // `ur` asked for the computer's unlock, and why nothing shows
+  add("category-unlock-later", category, drawCategory,
+      Category(
+          R"(,"reveal":{"number":1,"entry_id":"e1","secret":"password","read":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_TOO_MANY"}})"));
+  add("category-unlock-never", category, drawCategory,
+      Category(
+          R"(,"reveal":{"number":1,"entry_id":"e1","secret":"code","read":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_NO_AGENT"}})"));
   add("category-locked", category, drawCategory,
       With(
           R"("label":"p4k2.lee.ur.xyz","name":"p4k2.lee.ur.xyz","state":"paused","can_manage":true,"vault_error_id":"vault_locked",
@@ -490,6 +497,9 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
           R"(,"drawn":{"state":"content","stale":"none"},"draw_number":1,"can_rotate":true,"task":{"state":"unknown"})"));
   add("password-unavailable", category, drawCategory,
       rotation(R"(,"drawn":{"state":"unavailable","stale":"none"})"));
+  add("password-keys-lost", category, drawCategory,
+      rotation(
+          R"(,"drawn":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_KEYS_LOST_OTHER"})"));
   add("category-loading", category, drawCategory, Only(kReading));
   add("category-failed", category, drawCategory, Only(kFailed));
 

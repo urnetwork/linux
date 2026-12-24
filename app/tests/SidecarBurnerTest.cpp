@@ -7,6 +7,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -186,6 +187,22 @@ struct WholeController {
 };
 
 }  // namespace
+
+UR_TEST(BurnerSaysWhyTheComputerDidNotUnlock) {
+  std::set<std::string> said;
+  for (const char* id :
+       {"CHANGED", "OTHER_ASKED", "STILL_OPEN", "TOO_MANY", "KEYS_LOST_OTHER", "NO_DISPLAY",
+        "NO_AGENT", "NOT_SET_UP", "NOT_INSTALLED", "NEVER_ASKS", "UNSUPPORTED", "FAILED"}) {
+    const Words why = UnlockWords(std::string("UNLOCK_") + id);
+    UR_EXPECT_TRUE_MSG(id, why.key != nullptr);
+    if (why.key) said.insert(why.key);
+  }
+  UR_EXPECT_EQ(said.size(), size_t{12});
+  // any other refusal keeps its own words
+  for (const char* id : {"", "MAIL_OFFLINE", "not_consented", "UNLOCK_DECLINED"}) {
+    UR_EXPECT_TRUE_MSG(id, UnlockWords(id).key == nullptr);
+  }
+}
 
 UR_TEST(BurnerDigitsAloneReadFromTheLeft) {
   // in an app or a mail read from the right these would stand as "302 418"

@@ -26,6 +26,7 @@ Words Refusal(const std::string& errorId) {
   if (errorId == urnet::SidecarMailErrorNotConsented) {
     return {"burner_logins_not_consented", "This device can’t read your logins."};
   }
+  if (const Words why = UnlockWords(errorId); why.key) return why;
   return {"burner_unavailable", "Mail isn’t available right now."};
 }
 
