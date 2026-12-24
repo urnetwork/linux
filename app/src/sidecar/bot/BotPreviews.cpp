@@ -795,7 +795,8 @@ void AddBotPreviews(Areas& areas) {
     sample.thread->steering = urnet::StringList{"Also say what the store costs at a start."};
     sample.run->notice.emplace();
     sample.run->notice->id = urnet::SidecarBotNoticeSendFailed;
-    sample.run->notice->text = "The device is offline.";
+    // the core's own words, which the page never shows
+    sample.run->notice->text = "the harness config cannot be read now: no config follower";
     sample.run->draft = "And run the whole suite once more.";
     sample.run->can_send = true;
     return sample;

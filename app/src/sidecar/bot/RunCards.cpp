@@ -69,10 +69,8 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
     return T_("bot_run_approval_elsewhere",
               "Decide on another of your devices, with a presence key, "
               "or with ur approve. The run waits until then.");
-  if (outcome == "refused") {
-    const std::string why = Shown(approval.outcome_text);
-    return why.empty() ? T_("something_went_wrong", "Something went wrong.") : why;
-  }
+  // outcome_text is the core's own line, for a log
+  if (outcome == "refused") return T_("something_went_wrong", "Something went wrong.");
   return T_("settings_approvals_recorded", "Decision recorded");
 }
 

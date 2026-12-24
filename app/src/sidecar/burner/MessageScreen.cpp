@@ -502,7 +502,7 @@ class MessageScreen : public Screen {
       filesTitle_->set_text(
           Format(TN_("burner_attachments", "{} attachment", "{} attachments", snapshot.file_count),
                  CountText(snapshot.file_count)));
-      filesNote_->set_text(BytesText(snapshot.file_byte_count));
+      filesNote_->set_text(StoredSize(snapshot.file_byte_count));
     }
     std::vector<KeyedRows::Item> rows;
     for (const urnet::SidecarMailFile& file : files_.rows()) {
@@ -518,7 +518,7 @@ class MessageScreen : public Screen {
                         } else {
                           row.SetIcon("mail-attachment-symbolic");
                         }
-                        row.SetValue(JoinFacts({file.format, BytesText(file.byte_count)}));
+                        row.SetValue(JoinFacts({file.format, StoredSize(file.byte_count)}));
                         row.OnPress(file.can_save ? [this, file] { OpenFile(file); }
                                                   : std::function<void()>());
                       }});

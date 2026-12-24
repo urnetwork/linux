@@ -417,7 +417,7 @@ class ComposeScreen : public Screen {
   void DrawAttached(const ComposeSnapshot& snapshot) {
     attach_->set_visible(snapshot.can_attach);
     const Glib::ustring attach = Format(T_("burner_attach_files", "Attach files (up to {})"),
-                                        BytesText(snapshot.files_max_byte_count));
+                                        StoredSize(snapshot.files_max_byte_count));
     if (attach_->get_label() != attach) attach_->set_label(attach);
     if (!snapshot.can_attach) notPicked_->set_visible(false);
     const std::string receiver = CalledText(snapshot.receiver);
@@ -439,7 +439,7 @@ class ComposeScreen : public Screen {
                // one that is on its way, or missing, has no size and no format
                row.SetNote(file.reading   ? T_("burner_attach_adding", "Attaching…")
                            : file.missing ? T_("burner_attach_missing", "Not attached")
-                                          : JoinFacts({file.format, BytesText(file.byte_count)}));
+                                          : JoinFacts({file.format, StoredSize(file.byte_count)}));
                row.SetBusy(file.reading);
                if (file.reading || locked) {
                  row.SetValue({});
@@ -489,7 +489,7 @@ class ComposeScreen : public Screen {
     if (snapshot.attach_error_id == urnet::SidecarMailAttachTooLarge) {
       return Format(
           T_("burner_attach_too_large", "{0} isn’t attached. All files together can be up to {1}."),
-          name, BytesText(snapshot.files_max_byte_count));
+          name, StoredSize(snapshot.files_max_byte_count));
     }
     if (snapshot.attach_error_id == urnet::SidecarMailAttachTooMany) {
       return Format(

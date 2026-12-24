@@ -243,8 +243,6 @@ static std::string DecimalText(std::string number) {
   return InOwnDigits(number);
 }
 
-std::string BytesText(int64_t count) { return DecimalText(FormatByteCountCompact(count)); }
-
 std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
   if (!size) return {};
   const char* unit = size->unit == urnet::SidecarMailSizeByte       ? "B"
@@ -255,7 +253,7 @@ std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
                                  static_cast<double>(size->tenths) / 10);
   const std::string text = DecimalText(number);
   g_free(number);
-  return text + " " + unit;
+  return text + "\u00a0" + unit;
 }
 
 std::string MailTime(int64_t millis, const std::string& heading) {

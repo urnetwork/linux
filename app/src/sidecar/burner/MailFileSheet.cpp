@@ -42,7 +42,7 @@ MailFileSheet::MailFileSheet(Gtk::Widget& over, const urnet::SidecarMailFile& fi
     : Sheet(over, file.name.empty() ? T_("burner_attachment", "Attachment") : TheirText(file.name)),
       file_(file),
       ways_(std::move(ways)) {
-  auto* facts = MakeNote(JoinFacts({file.format, BytesText(file.byte_count)}));
+  auto* facts = MakeNote(JoinFacts({file.format, StoredSize(file.byte_count)}));
   facts->set_margin(0);
   column().append(*facts);
   if (file.disagrees) column().append(*Told(OtherKind(file), Tone::Danger));
