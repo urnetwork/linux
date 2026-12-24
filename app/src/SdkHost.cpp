@@ -1235,6 +1235,8 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
   plain.threadProblems = snapshot->ThreadProblems;
   plain.threadAmber = snapshot->ThreadAmber;
   plain.threadVersion = snapshot->ThreadVersion;
+  plain.threadKept = snapshot->KeptId;
+  plain.threadNothingLeft = snapshot->NothingLeft;
   if (snapshot->Programs) {
     for (const urnet::NetworkMenuProgram& program : *snapshot->Programs) {
       networkmenu::Program row;

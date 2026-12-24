@@ -463,8 +463,20 @@ UR_TEST(TrayNetworkMenu_LeftOpenIsAReadOnlyVersionedDestination) {
   snapshot.threadProblems = 0;
   ++snapshot.threadVersion;
   rows.Set(MenuOf(snapshot));
-  // the counts don't know the folders with unsaved work, so it doesn't say that nothing is left
+  // three zeros don't say that nothing is left: only the sdk does
   UR_EXPECT_TRUE(rows.leftOpen()[0].label == "Left open");
+  const auto says = [&](const char* kept, bool nothing) {
+    snapshot.threadKept = kept;
+    snapshot.threadNothingLeft = nothing;
+    ++snapshot.threadVersion;
+    rows.Set(MenuOf(snapshot));
+    return rows.leftOpen()[0].label;
+  };
+  UR_EXPECT_TRUE(says("kept", false) == "Unsaved work");
+  UR_EXPECT_TRUE(says("unread", false) == "Couldn’t check for unsaved work");
+  UR_EXPECT_TRUE(says("one of a later sdk", false) == "Left open");
+  UR_EXPECT_TRUE(says("none", false) == "Left open");
+  UR_EXPECT_TRUE(says("none", true) == "Nothing left behind");
   const auto quiet = rows.leftOpen()[0].id;
   rows.NoteDisplayed(quiet);
   UR_EXPECT_TRUE(rows.Destination(quiet).has_value());

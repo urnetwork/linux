@@ -68,6 +68,9 @@ inline constexpr Text kBridgeText{"account_bridge", "Bridge"};
 inline constexpr Text kOfflineText{"network_menu_offline", "Offline"};
 inline constexpr Text kListenersText{"network_menu_listeners", "Listeners"};
 inline constexpr Text kThreadTitle{"bot_thr_title", "Left open"};
+inline constexpr Text kThreadZero{"bot_thr_zero", "Nothing left behind"};
+inline constexpr Text kThreadKept{"kept_title", "Unsaved work"};
+inline constexpr Text kThreadKeptUnread{"bot_thr_kept_unread", "Couldn’t check for unsaved work"};
 inline constexpr Text kThreadUnavailable{"bot_thr_unavailable", "Unavailable"};
 inline constexpr Text kProgramsText{"bot_programs_title", "Programs"};
 inline constexpr Text kNoProgramsText{"network_menu_programs_empty", "No programs running"};
@@ -169,6 +172,8 @@ struct Snapshot {
   int64_t threadProblems = 0;
   bool threadAmber = false;
   int64_t threadVersion = 0;
+  std::string threadKept;  // of folders with unsaved work: "kept", "unread", or neither
+  bool threadNothingLeft = false;
 };
 
 // What the platform lends the words: the catalog (T_ at run time), and the
@@ -372,9 +377,14 @@ inline std::string ThreadIndicator(const Snapshot& s, const Words& words) {
   if (s.threadQuestions) add(words.questions(s.threadQuestions));
   if (s.threadWork) add(words.unmerged(s.threadWork));
   if (s.threadProblems) add(words.problems(s.threadProblems));
-  // Three counts of zero don't say that nothing is left behind: this computer may keep folders
-  // with unsaved work, and somebody may wipe it on that word. The page knows.
-  if (label.empty()) return words.lookup(kThreadTitle);
+  if (label.empty()) {
+    // Three counts of zero don't say that nothing is left behind: somebody may wipe the
+    // computer on that word, so only the sdk says so (decision 1273).
+    if (s.threadNothingLeft) return words.lookup(kThreadZero);
+    if (s.threadKept == "kept") return words.lookup(kThreadKept);
+    if (s.threadKept == "unread") return words.lookup(kThreadKeptUnread);
+    return words.lookup(kThreadTitle);
+  }
   // dbusmenu hosts render plain labels and may disable menu icons.
   return s.threadAmber ? "🟠 " + label : label;
 }
