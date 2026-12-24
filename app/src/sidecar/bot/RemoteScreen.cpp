@@ -279,6 +279,8 @@ void RemoteScreen::DrawHead(const urnet::SidecarThreadSnapshot& snapshot) {
   const std::string why = snapshot.read && snapshot.read->state == urnet::SidecarReadUnavailable
                               ? LinkWords(snapshot.read->error_id, NameOf(session_))
                               : "";
+  PasswordRefused(snapshot.link_error_id == urnet::SidecarUnlockNotInstalled ||
+                  (snapshot.read && snapshot.read->error_id == urnet::SidecarUnlockNotInstalled));
   list_->ShowRead(ReadViewFor(&snapshot, ReadWords{gone, gone, why.empty() ? gone : why}),
                   [this] { Act([](const auto& c) { c.refresh(); }); });
   list_->ShowNote(

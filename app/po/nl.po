@@ -12023,10 +12023,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "Een andere gebruiker op dit apparaat is via URnetwork verbonden. Verbreek de verbinding vanuit diens sessie, of neem hem over met beheerdersrechten."
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "De URnetwork-systeemservice draait niet. Installeer of start deze en probeer het opnieuw."
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "De URnetwork-systeemservice draait niet. Open Verbinden om hem in te stellen."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -16852,6 +16852,186 @@ msgstr "Opensourcesoftware"
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "Koppel een andere manier om in te loggen op je account."
+
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "De app downloadt de service uit onze releases en controleert de handtekening. Daarna vraagt je systeem één keer om het wachtwoord van een beheerder, omdat de service voor de hele computer draait."
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "De app downloadt de service uit onze releases en controleert de handtekening. De app draait in een sandbox en kan de service niet installeren, dus je opent het pakket in je software-app of voert een opdracht uit."
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "Er is geen uitgebrachte service voor deze build van de app. Installeer de service van dezelfde build."
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "Voer deze opdracht uit in een terminal. Er wordt om het wachtwoord van een beheerder gevraagd."
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "Rond af in een terminal"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "Opdracht kopiëren"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "Je kunt nu verder. Druk opnieuw op wat je wilde."
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "Service klaar"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "Service downloaden"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "Dit pakket is niet het pakket dat wij hebben ondertekend, dus er is niets geïnstalleerd. Probeer het opnieuw."
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "De download is niet voltooid. Controleer je verbinding en probeer het opnieuw."
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "De installatie is niet voltooid."
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "De service is geïnstalleerd, maar antwoordt niet. Start de computer opnieuw op of probeer het opnieuw."
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "Je bureaublad heeft geen venster dat om het wachtwoord vraagt."
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "De service voor deze versie van de app is nog niet uit. Werk de app bij of probeer het later opnieuw."
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "Toegang tot de service nodig"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "Beantwoord het venster van je systeem. Als je dit venster sluit, gaat het werk door."
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "Service installeren"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork verbindt deze computer via een systeemservice. Installeer die om te kunnen verbinden."
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "De service heeft systemd nodig, dat deze computer niet gebruikt. Verbinden en opgeslagen wachtwoorden werken hier niet. De rest van de app wel."
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "Kan de service niet installeren"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "Pakket openen"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "Het pakket is gecontroleerd. Open het in je software-app en installeer het daar, of voer deze opdracht uit in een terminal."
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "Open het pakket"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "Het volgende venster is van je systeem, niet van URnetwork. Het vraagt één keer om het wachtwoord van een beheerder, om de service te installeren. De naam urnetwork-install kan erin staan."
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "Klaar om te installeren"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "De geïnstalleerde service is een oudere die dit account niet antwoordt. Werk hem bij om te verbinden."
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "De service is klaar. Sluit de app en open hem opnieuw om de service te gebruiken."
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "Open de app opnieuw"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "Het volgende venster is van je systeem, niet van URnetwork. Het vraagt één keer om het wachtwoord van een beheerder, om de service te starten."
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "Service starten"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "De app kan de service op dit systeem niet installeren. Verbinden en opgeslagen wachtwoorden werken hier niet. De rest van de app wel."
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "Sommige handelingen, zoals een opgeslagen wachtwoord tonen, vragen eerst om het wachtwoord van deze computer. De service toont dat venster. Installeer hem om ze te gebruiken."
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "De geïnstalleerde service is te oud om naar het wachtwoord van deze computer te vragen. Werk hem bij om opgeslagen wachtwoorden te zien."
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "Werk de app bij"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "Dit gaat vanzelf verder zodra de service er is."
 
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
@@ -26273,7 +26453,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork gebruikt een Windows-service om verkeer te vervoeren. Eén klik – Windows vraagt om beheerdersrechten."
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "VPN-dienst instellen"
@@ -26283,12 +26463,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "Starten"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "De service is geïnstalleerd, maar draait niet."
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "VPN-dienst starten"
@@ -26328,7 +26508,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "De geïnstalleerde service heeft een andere versie dan deze app."
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "VPN-dienst bijwerken"

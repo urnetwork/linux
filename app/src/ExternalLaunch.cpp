@@ -4,13 +4,16 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ExternalLaunch.hpp"
 
+#include <fcntl.h>
 #include <sys/wait.h>
+#include <unistd.h>
 
 #include <memory>
 #include <string>
 #include <vector>
 
 #include <gio/gio.h>
+#include <gio/gunixfdlist.h>
 #include <glib.h>
 #include <gtk/gtk.h>
 
@@ -215,6 +218,43 @@ bool OpenUri(const std::string& uri) {
   }
   if (bus != nullptr) g_object_unref(bus);
   return started;
+}
+
+bool OpenFile(const std::string& path) {
+  const int file = open(path.c_str(), O_RDONLY | O_CLOEXEC);
+  if (file < 0) {
+    g_warning("external launch: a file to open is not there");
+    return false;
+  }
+  GUnixFDList* files = g_unix_fd_list_new_from_array(&file, 1);  // owns it now
+  GDBusConnection* bus = SessionBus();
+  const bool portal = PortalOnBus(bus);
+  if (portal) {
+    GVariantBuilder options;
+    g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+    g_dbus_connection_call_with_unix_fd_list(
+        bus, kPortalName, kPortalPath, kPortalOpenUri, "OpenFile",
+        g_variant_new("(sha{sv})", "", 0, &options), G_VARIANT_TYPE("(o)"),
+        G_DBUS_CALL_FLAGS_NONE, kPortalTimeoutMillis, files, nullptr,
+        +[](GObject* source, GAsyncResult* result, gpointer) {
+          GError* error = nullptr;
+          GVariant* reply = g_dbus_connection_call_with_unix_fd_list_finish(
+              G_DBUS_CONNECTION(source), nullptr, result, &error);
+          if (reply != nullptr) {
+            g_variant_unref(reply);
+            return;
+          }
+          ReportFailure(std::string("the portal did not open the file: ") +
+                        (error ? error->message : "unknown"));
+          if (error) g_error_free(error);
+        },
+        nullptr);
+  } else {
+    g_warning("external launch: refused a file: no desktop portal to open it");
+  }
+  g_object_unref(files);
+  if (bus != nullptr) g_object_unref(bus);
+  return portal;
 }
 
 bool RunCommand(const std::vector<std::string>& argv) {

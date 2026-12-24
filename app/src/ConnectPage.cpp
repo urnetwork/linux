@@ -2487,7 +2487,8 @@ void ConnectPage::ApplyConnectStatus() {
   }
   kit::SetTextOrCollapse(*daemonNoticeText_, notice);
   kit::SetTextOrCollapse(*serviceKeepsStoppingText_,
-                         serviceKeepsStopping_
+                         serviceKeepsStopping_ &&
+                                 !(serviceBanner_ && serviceBanner_->get_visible())
                              ? T_("vpn_tunnel_keeps_stopping",
                                   "The VPN keeps stopping as it starts. URnetwork will keep "
                                   "trying, less often.")
@@ -2646,6 +2647,14 @@ void ConnectPage::SetTapPending(connect_tap::Pending pending) {
 void ConnectPage::SetDaemonNotice(const Glib::ustring& notice) {
   daemonNotice_ = notice;
   ApplyConnectStatus();
+}
+
+void ConnectPage::SetServiceBanner(Gtk::Widget& banner) {
+  serviceBanner_ = &banner;
+  banner.set_margin(12);
+  paneAContent_->prepend(banner);
+  banner.property_visible().signal_changed().connect(
+      sigc::mem_fun(*this, &ConnectPage::ApplyConnectStatus));
 }
 
 void ConnectPage::SetFailsafeArmed(bool armed) {
