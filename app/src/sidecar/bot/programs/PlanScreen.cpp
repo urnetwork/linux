@@ -99,6 +99,22 @@ Tone StepTone(const std::string& state) {
   return Tone::Neutral;
 }
 
+// The sdk's constants for both come with a later library than this app is built with.
+constexpr const char* kRunNotHere = "run_not_here";
+constexpr const char* kNotKnown = "not_known";
+
+std::string UnavailableWords(const Snapshot* snapshot) {
+  const std::string error = snapshot && snapshot->read ? snapshot->read->error_id : std::string();
+  if (error == kRunNotHere)
+    return T_("bot_work_not_here",
+              "This run isn’t on this device, or it’s over. Open its session here to follow its "
+              "plan.");
+  if (error == kNotKnown)
+    return T_("bot_work_not_known",
+              "This run hasn’t sent a plan yet. It shows here when the agent next changes it.");
+  return T_("bot_work_unavailable", "The plan isn’t available right now");
+}
+
 }  // namespace
 
 // ---- the cells -----------------------------------------------------------------------
@@ -269,8 +285,7 @@ void PlanScreen::OpenRun() {
 
 void PlanScreen::Draw(const Snapshot* snapshot) {
   shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
-  const std::string unavailable =
-      T_("bot_work_unavailable", "The plan isn’t available right now");
+  const std::string unavailable = UnavailableWords(snapshot);
   read_.Show(ReadViewFor(snapshot, ReadWords{unavailable, unavailable, unavailable}));
   if (snapshot && snapshot->items) {
     if (snapshot->items->step_key != step_) {
