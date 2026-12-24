@@ -16012,6 +16012,653 @@ msgctxt "gift_redeem_error_welcome_offer"
 msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
 msgstr "لا يمكن استرداد هذه الهدية المخفّضة بحساب حصل بالفعل على عرض الترحيب. شاركها مع شخص آخر."
 
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button at an error: the source uses a library that go.mod does not name yet. It adds that and builds again.
+msgctxt "go_app_add_module"
+msgid "Add module"
+msgstr "إضافة وحدة"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, asked before: package is the name of the library.
+msgctxt "go_app_add_module_body"
+msgid "This adds the module that has {} to go.mod, and builds again."
+msgstr "يضيف هذا الوحدة التي تحتوي على {} إلى go.mod ويعيد البناء."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What Add module does when the source uses several libraries that go.mod does not name, asked before: packages is the list of their names, with commas.
+msgctxt "go_app_add_modules_body"
+msgid "This adds the modules that have these packages to go.mod, and builds again: {}"
+msgstr "يضيف هذا إلى go.mod الوحدات التي تحتوي على هذه الحزم، ويعيد البناء: {}"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An agent built it, by its name.
+msgctxt "go_app_agent_built"
+msgid "{} built this. It may do no more than that agent’s run until you allow it here."
+msgstr "بنى {} هذا. لا يمكنه فعل أكثر مما يفعله تشغيل ذلك الوكيل حتى تسمح به هنا."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the person had allowed the file that ran before. Each can be kept.
+msgctxt "go_app_allowed_before"
+msgid "Allowed before"
+msgstr "ما سُمح به من قبل"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under it.
+msgctxt "go_app_allowed_before_body"
+msgid "This is a new file, so none of this counts for it. Turn on what it may keep."
+msgstr "هذا ملف جديد، فلا ينطبق عليه شيء من هذا. فعّل ما يمكنه الاحتفاظ به."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_agents"
+msgid "Runs agents."
+msgstr "يشغّل الوكلاء."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_calendars"
+msgid "Reads and changes calendars."
+msgstr "يقرأ التقاويم ويغيّرها."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_dial"
+msgid "Connects to your network’s devices."
+msgstr "يتصل بأجهزة شبكتك."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_dns"
+msgid "Reads and changes DNS records."
+msgstr "يقرأ سجلات DNS ويغيّرها."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. An enclave is a protected computer in the cloud; see programs_place_enclave.
+msgctxt "go_app_area_enclaves"
+msgid "Creates and uses enclaves."
+msgstr "ينشئ بيئات معزولة ويستخدمها."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. EVS is the network’s own encrypted file storage; keep the name.
+msgctxt "go_app_area_evs"
+msgid "Reads and writes files in EVS."
+msgstr "يقرأ الملفات ويكتبها في EVS."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_fetch"
+msgid "Opens web pages."
+msgstr "يفتح صفحات الويب."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_mail"
+msgid "Sends mail."
+msgstr "يرسل البريد."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.
+msgctxt "go_app_area_models"
+msgid "Asks AI models."
+msgstr "يسأل نماذج الذكاء الاصطناعي."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do, by a name that this version of the app does not know.
+msgctxt "go_app_area_other"
+msgid "Uses “{}”, which this app doesn’t know."
+msgstr "يستخدم “{}”، وهو ما لا يعرفه هذا التطبيق."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. The record is the list of what agents and apps did.
+msgctxt "go_app_area_record"
+msgid "Reads the record of what was done."
+msgstr "يقرأ سجل ما تم فعله."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_search"
+msgid "Searches the web."
+msgstr "يبحث في الويب."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.
+msgctxt "go_app_area_tls"
+msgid "Publishes web addresses."
+msgstr "ينشر عناوين ويب."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.
+msgctxt "go_app_ask_folder_read"
+msgid "{0} wants to read the folder {1}."
+msgstr "يريد {0} قراءة المجلد {1}."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.
+msgctxt "go_app_ask_folder_write"
+msgid "{0} wants to read and write the folder {1}."
+msgstr "يريد {0} قراءة المجلد {1} والكتابة فيه."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing an email address.
+msgctxt "go_app_ask_mail"
+msgid "{0} wants to send mail to {1}."
+msgstr "يريد {0} إرسال بريد إلى {1}."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person, for anything else. name is the Go app, thing what it wants to use. What that is stands under it.
+msgctxt "go_app_ask_thing"
+msgid "{0} wants to use {1}."
+msgstr "يريد {0} استخدام {1}."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a question that can’t be answered now.
+msgctxt "go_app_asks_offline"
+msgid "You can answer once {} is on."
+msgstr "يمكنك الإجابة عندما يعمل {}."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a question: the Go app that asks runs on another device.
+msgctxt "go_app_asks_on"
+msgid "It asks on {}."
+msgstr "السؤال من {}."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field, when what was typed is no amount.
+msgctxt "go_app_budget_bad"
+msgid "Enter an amount, such as 2.50."
+msgstr "أدخل مبلغًا، مثل 2.50."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. On the sheet where the amount is typed.
+msgctxt "go_app_budget_body"
+msgid "What {} may spend in a day on AI models, web search and enclaves. It comes out of your balance."
+msgstr "ما يمكن أن ينفقه {} في اليوم على نماذج الذكاء الاصطناعي والبحث في الويب والبيئات المعزولة. يُخصم من رصيدك."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The field where the amount is typed.
+msgctxt "go_app_budget_field"
+msgid "USD per day"
+msgstr "USD في اليوم"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person set no budget.
+msgctxt "go_app_budget_none"
+msgid "None, so it can’t spend"
+msgstr "لا شيء، لذلك لا يمكنه الإنفاق"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the source, and the title of the page it is on. A verb.
+msgctxt "go_app_build"
+msgid "Build"
+msgstr "بناء"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the source again after it changed.
+msgctxt "go_app_build_again"
+msgid "Build again"
+msgstr "البناء مرة أخرى"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The build ended for another reason than an error in the source.
+msgctxt "go_app_build_failed"
+msgid "The build didn’t finish."
+msgstr "لم يكتمل البناء."
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It is being built now.
+msgctxt "go_app_building"
+msgid "Building"
+msgstr "جارٍ البناء"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: when it was built.
+msgctxt "go_app_built_at"
+msgid "Built"
+msgstr "وقت البناء"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Who built it: an agent of the person’s, by its name.
+msgctxt "go_app_built_by"
+msgid "Built by {}"
+msgstr "بناه {}"
+
+#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.
+msgctxt "go_app_cannot_build_tools"
+msgid "This app came without the Go compiler. You can build this in URnetwork on another device of yours."
+msgstr "جاء هذا التطبيق بلا مترجم Go. يمكنك بناء هذا في URnetwork على جهاز آخر من أجهزتك."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A file of the source: its words changed.
+msgctxt "go_app_changed"
+msgid "Changed"
+msgstr "تغيّر"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the files of the source that changed since the file that ran before.
+msgctxt "go_app_changes"
+msgid "What changed in the source"
+msgstr "ما تغيّر في المصدر"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it turns the source into a file that runs.
+msgctxt "go_app_compiling"
+msgid "Compiling"
+msgstr "جارٍ الترجمة البرمجية"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The network’s storage is on this device alone, a phone for example. devices are the other devices it runs on, by their names, joined such as “nas and dana-laptop”.
+msgctxt "go_app_data_here"
+msgid "Its data is stored on this device. While this app is closed, what it saves waits, and it can read only what was kept on {}."
+msgstr "بياناته مخزّنة على هذا الجهاز. ما دام هذا التطبيق مغلقًا، ينتظر ما يحفظه، ولا يمكنه قراءة إلا ما حُفظ على {}."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the last things it did.
+msgctxt "go_app_did"
+msgid "What it did"
+msgstr "ما فعله"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: no.
+msgctxt "go_app_dont_allow"
+msgid "Don’t allow"
+msgstr "عدم السماح"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says no.
+msgctxt "go_app_dont_publish"
+msgid "Don’t publish"
+msgstr "عدم النشر"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. On a phone.
+msgctxt "go_app_ends_with_app"
+msgid "It stops when you close this app."
+msgstr "يتوقف عندما تغلق هذا التطبيق."
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_changed"
+msgid "This changed in the meantime. Look at it again."
+msgstr "تغيّر هذا في هذه الأثناء. انظر إليه مرة أخرى."
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done, when no more is known.
+msgctxt "go_app_error_failed"
+msgid "That didn’t work."
+msgstr "لم ينجح ذلك."
+
+#. Android Go apps (T74, T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_gone"
+msgid "This question was answered elsewhere, or the Go app ended."
+msgstr "أُجيب عن هذا السؤال في مكان آخر، أو انتهى تطبيق Go."
+
+#. Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.
+msgctxt "go_app_error_name"
+msgid "Another device or service has this address."
+msgstr "لدى جهاز آخر أو خدمة أخرى هذا العنوان."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it does not run.
+msgctxt "go_app_error_newer"
+msgid "This file needs a newer version of the app."
+msgstr "يحتاج هذا الملف إلى إصدار أحدث من التطبيق."
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_offline"
+msgid "That device is off."
+msgstr "ذلك الجهاز مغلق."
+
+#. Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.
+msgctxt "go_app_error_rules"
+msgid "Your network’s rules don’t allow this."
+msgstr "لا تسمح قواعد شبكتك بهذا."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the errors that the compiler found in the source.
+msgctxt "go_app_errors"
+msgid "Errors"
+msgstr "الأخطاء"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The name of the group of the errors that are of no file.
+msgctxt "go_app_errors_no_file"
+msgid "No file"
+msgstr "بلا ملف"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No error has what was searched for, which is query.
+msgctxt "go_app_errors_none_found"
+msgid "No errors match “{}”."
+msgstr "لا توجد أخطاء تطابق “{}”."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the errors, where there are more than a hundred.
+msgctxt "go_app_errors_search"
+msgid "Search errors"
+msgstr "البحث في الأخطاء"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it gets the modules, the libraries that the source uses.
+msgctxt "go_app_fetching"
+msgid "Fetching {} module"
+msgid_plural "Fetching {} modules"
+msgstr[0] "لا وحدات لجلبها"
+msgstr[1] "جارٍ جلب وحدة واحدة"
+msgstr[2] "جارٍ جلب وحدتين"
+msgstr[3] "جارٍ جلب {} وحدات"
+msgstr[4] "جارٍ جلب {} وحدة"
+msgstr[5] "جارٍ جلب {} وحدة"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The same, before it is known how many there are.
+msgctxt "go_app_fetching_some"
+msgid "Fetching modules"
+msgstr "جارٍ جلب الوحدات"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside the errors: the file from the build before stays and can still run.
+msgctxt "go_app_file_kept"
+msgid "The file you built before is still here."
+msgstr "الملف الذي بنيته من قبل لا يزال هنا."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: which version of the Go language built it.
+msgctxt "go_app_go_version"
+msgid "Go version"
+msgstr "إصدار Go"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It runs on other devices too, by their names, joined such as “nas and dana-laptop”.
+msgctxt "go_app_goes_on"
+msgid "It runs on {} too. You can close this app."
+msgstr "يعمل أيضًا على {}. يمكنك إغلاق هذا التطبيق."
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A warning.
+msgctxt "go_app_hole"
+msgid "Built with a Go version that has a known security hole."
+msgstr "بُني بإصدار من Go فيه ثغرة أمنية معروفة."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: yes, it goes on.
+msgctxt "go_app_keep_running"
+msgid "Keep running"
+msgstr "مواصلة التشغيل"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the facts of the file that was built last.
+msgctxt "go_app_last_build"
+msgid "Last build"
+msgstr "آخر بناء"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It ran on a device that is off now, whose state is from time, a date or “9 min. ago”.
+msgctxt "go_app_last_seen"
+msgid "As of {}"
+msgstr "الحالة حتى {}"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what it printed.
+msgctxt "go_app_log"
+msgid "Log"
+msgstr "السجل"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log: it ran on another device.
+msgctxt "go_app_log_elsewhere"
+msgid "Its log is on {}, and this app can’t read it from here yet."
+msgstr "سجله على {}، ولا يمكن لهذا التطبيق قراءته من هنا بعد."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.
+msgctxt "go_app_log_empty"
+msgid "It has printed nothing yet."
+msgstr "لم يُخرج شيئًا بعد."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.
+msgctxt "go_app_log_failed"
+msgid "The log couldn’t be read."
+msgstr "تعذّرت قراءة السجل."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No line has what was searched for, which is query.
+msgctxt "go_app_log_none_found"
+msgid "No lines match “{}”."
+msgstr "لا توجد أسطر تطابق “{}”."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the log.
+msgctxt "go_app_log_search"
+msgid "Search the log"
+msgstr "البحث في السجل"
+
+#. Android Go apps (T74, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the Go app is able to do, or what the person allowed it.
+msgctxt "go_app_may"
+msgid "What it may do"
+msgstr "ما يُسمح له به"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It uses nothing that needs the person’s permission.
+msgctxt "go_app_may_nothing"
+msgid "It asks for nothing."
+msgstr "لا يطلب شيئًا."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Over the names of the libraries that the build needs and could not download.
+msgctxt "go_app_modules_missing"
+msgid "These modules aren’t kept on this device and couldn’t be fetched."
+msgstr "هذه الوحدات غير محفوظة على هذا الجهاز وتعذّر جلبها."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a list of files that is cut.
+msgctxt "go_app_more_files"
+msgid "{} more file is in this folder."
+msgid_plural "{} more files are in this folder."
+msgstr[0] "لا ملفات أخرى في هذا المجلد."
+msgstr[1] "ملف آخر واحد في هذا المجلد."
+msgstr[2] "ملفان آخران في هذا المجلد."
+msgstr[3] "{} ملفات أخرى في هذا المجلد."
+msgstr[4] "{} ملفًا آخر في هذا المجلد."
+msgstr[5] "{} ملف آخر في هذا المجلد."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It can use what is paid from the balance.
+msgctxt "go_app_needs_budget"
+msgid "It can use things you pay for. Without a daily budget it can’t spend anything."
+msgstr "يمكنه استخدام أشياء تدفع مقابلها. من دون ميزانية يومية لا يمكنه إنفاق شيء."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the menu of the Programs page, and the title of the sheet it opens: it makes a new Go app, as a folder with a first source file.
+msgctxt "go_app_new"
+msgid "New Go app"
+msgstr "تطبيق Go جديد"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In that sheet, over the field for its name. main.go and go.mod are file names.
+msgctxt "go_app_new_body"
+msgid "You get a folder with a main.go and a go.mod, ready to build."
+msgstr "ستحصل على مجلد فيه main.go وgo.mod جاهز للبناء."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: nothing was made, and the folder that is there was not changed.
+msgctxt "go_app_new_exists"
+msgid "There is already a folder with this name."
+msgstr "يوجد مجلد بهذا الاسم بالفعل."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
+msgctxt "go_app_new_full"
+msgid "Your network’s storage is full."
+msgstr "مساحة تخزين شبكتك ممتلئة."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: no folder can have the name that was typed. Keep the four signs.
+msgctxt "go_app_new_name"
+msgid "Use a shorter name, without / \\ : @ and without a dot at the start."
+msgstr "استخدم اسمًا أقصر، بدون / \\ : @ وبدون نقطة في البداية."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
+msgctxt "go_app_new_offline"
+msgid "Your network’s storage can’t be reached now."
+msgstr "لا يمكن الوصول إلى مساحة تخزين شبكتك الآن."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
+msgctxt "go_app_new_team"
+msgid "An Owner or Admin has to make your team’s first private repository."
+msgstr "على المالك أو المسؤول إنشاء أول مستودع خاص لفريقك."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
+msgctxt "go_app_no_source"
+msgid "Add a Go file and a go.mod."
+msgstr "أضف ملف Go وملف go.mod."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The page of a folder that has no go.mod file, which marks a folder of Go source.
+msgctxt "go_app_not_found"
+msgid "There is no Go app here. A Go app is a folder with a go.mod file."
+msgstr "لا يوجد تطبيق Go هنا. تطبيق Go هو مجلد يحتوي على ملف go.mod."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person allowed it nothing yet.
+msgctxt "go_app_nothing_allowed"
+msgid "You haven’t allowed anything yet. It asks when it needs something."
+msgstr "لم تسمح بشيء بعد. سيسأل عندما يحتاج إلى شيء."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No warning: this app builds with a newer version of the Go language.
+msgctxt "go_app_older_go"
+msgid "This app builds with a newer Go version now."
+msgstr "يبني هذا التطبيق الآن بإصدار أحدث من Go."
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says yes.
+msgctxt "go_app_publish"
+msgid "Publish"
+msgstr "نشر"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. After the person chose who may open the address: the request itself is left to approve on a page of its own.
+msgctxt "go_app_publish_left"
+msgid "One step is left: check the request and approve it."
+msgstr "بقيت خطوة واحدة: راجع الطلب ووافق عليه."
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the choice of how long the address stays up.
+msgctxt "go_app_publish_long"
+msgid "For how long?"
+msgstr "إلى متى؟"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question: host is a whole web address such as api.example.ur.network.
+msgctxt "go_app_publish_title"
+msgid "Publish {}?"
+msgstr "نشر {}؟"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the choice of who can visit the address.
+msgctxt "go_app_publish_who"
+msgid "Who may open it?"
+msgstr "من يمكنه فتحه؟"
+
+#. Android Go apps (T74, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: it may read and change the folder.
+msgctxt "go_app_read_and_write"
+msgid "Read and write"
+msgstr "القراءة والكتابة"
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the same source again with a newer Go version.
+msgctxt "go_app_rebuild"
+msgid "Rebuild"
+msgstr "إعادة البناء"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. How a thing it did ended: it was not allowed.
+msgctxt "go_app_refused"
+msgid "Refused"
+msgstr "مرفوض"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button and the title of the sheet where another device is picked. It is followed by a list of devices.
+msgctxt "go_app_run_on"
+msgid "Keep running on"
+msgstr "مواصلة التشغيل على"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person’s devices could not be read.
+msgctxt "go_app_run_on_failed"
+msgid "Your devices couldn’t be read."
+msgstr "تعذّرت قراءة أجهزتك."
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the one yes covers. hosts are web addresses.
+msgctxt "go_app_run_on_hosts"
+msgid "This also lets it publish {} from there."
+msgstr "يسمح له هذا أيضًا بنشر {} من هناك."
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. None of the person’s computers has the command. ur.io/cli is a web address.
+msgctxt "go_app_run_on_none"
+msgid "None of your computers runs ur. Install it there from ur.io/cli."
+msgstr "لا يعمل ur على أي من أجهزة الكمبيوتر لديك. ثبّته هناك من ur.io/cli."
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button of that sheet, for the device that is picked.
+msgctxt "go_app_run_on_start"
+msgid "Run on {}"
+msgstr "التشغيل على {}"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title of the card before the first run of name.
+msgctxt "go_app_run_title"
+msgid "Run {}?"
+msgstr "تشغيل {}؟"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside a device that can’t be picked.
+msgctxt "go_app_runs_there"
+msgid "It runs there already"
+msgstr "يعمل هناك بالفعل"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The row that opens the source and the build. A noun: the files the person wrote.
+msgctxt "go_app_source"
+msgid "Source"
+msgstr "المصدر"
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The source is not what the file was built from any more.
+msgctxt "go_app_source_moved"
+msgid "The source has changed since this was built."
+msgstr "تغيّر المصدر منذ هذا البناء."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: what it spent since midnight.
+msgctxt "go_app_spent_today"
+msgid "Spent today"
+msgstr "أُنفق اليوم"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it ended because of an error.
+msgctxt "go_app_state_failed"
+msgid "Ended with an error"
+msgstr "انتهى بخطأ"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it ended by itself, with no error.
+msgctxt "go_app_state_finished"
+msgid "Finished"
+msgstr "انتهى"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: there is source, and nothing was built from it.
+msgctxt "go_app_state_not_built"
+msgid "Not built yet"
+msgstr "لم يُبنَ بعد"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it was built and never ran.
+msgctxt "go_app_state_not_run"
+msgid "Not run yet"
+msgstr "لم يُشغَّل بعد"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it runs now.
+msgctxt "go_app_state_running"
+msgid "Running"
+msgstr "قيد التشغيل"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state on one other device: that device was told to run it and does not yet.
+msgctxt "go_app_state_starting"
+msgid "Waiting to start"
+msgstr "في انتظار البدء"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: the person ended it.
+msgctxt "go_app_state_stopped"
+msgid "Stopped"
+msgstr "متوقف"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it waits for an answer from the person.
+msgctxt "go_app_state_waiting"
+msgid "Waiting for you"
+msgstr "في انتظارك"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question at the top of its page.
+msgctxt "go_app_still_needed"
+msgid "Still needed?"
+msgstr "ألا يزال مطلوبًا؟"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it is asked.
+msgctxt "go_app_still_needed_body"
+msgid "For an hour it has printed nothing and nobody has opened it."
+msgstr "منذ ساعة لم يُخرج شيئًا ولم يفتحه أحد."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it is asked, of one that runs on another device.
+msgctxt "go_app_still_needed_on"
+msgid "For an hour it has printed nothing on {}, and nobody has opened it."
+msgstr "منذ ساعة لم يُخرج شيئًا على {} ولم يفتحه أحد."
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. People outside the network can open the address.
+msgctxt "go_app_strangers"
+msgid "Strangers can reach it, so whatever it sends or spends waits for you."
+msgstr "يمكن للغرباء الوصول إليه، لذلك ينتظرك كل ما يرسله أو ينفقه."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it downloads the compiler, which the first build here needs.
+msgctxt "go_app_tools"
+msgid "Downloading the build tools"
+msgstr "جارٍ تنزيل أدوات البناء"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Before the first build here: how much is downloaded once. size is such as “62 MB”.
+msgctxt "go_app_tools_first"
+msgid "The first build here downloads the build tools once: {}."
+msgstr "يُنزّل البناء الأول هنا أدوات البناء مرة واحدة: {}."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside something the Go app did, such as mail it sent: it began, and the app does not know whether it was done.
+msgctxt "go_app_uncertain"
+msgid "May have been done"
+msgstr "ربما تم ذلك"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. How long the address stays up, or something is allowed.
+msgctxt "go_app_until"
+msgid "Until {}"
+msgstr "حتى {}"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, while name does not run.
+msgctxt "go_app_withdraw_body"
+msgid "{} asks again the next time it needs this."
+msgstr "سيسأل {} مجددًا في المرة القادمة التي يحتاج فيها إلى هذا."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, while name runs.
+msgctxt "go_app_withdraw_stops"
+msgid "{} stops now. It asks again the next time it needs this."
+msgstr "يتوقف {} الآن. سيسأل مجددًا في المرة القادمة التي يحتاج فيها إلى هذا."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Asked before a permission is taken away.
+msgctxt "go_app_withdraw_title"
+msgid "Withdraw this permission?"
+msgstr "سحب هذا الإذن؟"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The list, or the page of one of them, could not be read.
+msgctxt "go_apps_failed"
+msgid "The Go apps couldn’t be read."
+msgstr "تعذّرت قراءة تطبيقات Go."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No Go app has what was searched for, which is query.
+msgctxt "go_apps_none_found"
+msgid "No Go apps match “{}”."
+msgstr "لا توجد تطبيقات Go تطابق “{}”."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the list, where there are more than a hundred.
+msgctxt "go_apps_search"
+msgid "Search Go apps"
+msgstr "البحث في تطبيقات Go"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The heading of their group on the Programs page, under the programs.
+msgctxt "go_apps_title"
+msgid "Go apps"
+msgstr "تطبيقات Go"
+
 #. Confirmation button that leaves the seedphrase screen after the warning.
 msgctxt "go_back"
 msgid "Go Back"

@@ -14,6 +14,7 @@ namespace {
 
 using Controller = urnet::SidecarProgramsViewController;
 using ProgramController = urnet::SidecarProgramViewController;
+using GoAppsController = urnet::SidecarGoAppsViewController;
 
 // A card of a program's own rows.
 class ProgramCard : public KeyedGroup {
@@ -49,10 +50,23 @@ struct ProgramsScreen::Told {
 };
 
 ProgramsScreen::ProgramsScreen(const ScreenContext& context, BotLinkPtr link)
-    : BotScreen(context, T_("bot_programs_title", "Programs"), std::move(link)),
+    : GoAppHost(context, T_("bot_programs_title", "Programs"), std::move(link)),
       told_(std::make_shared<Told>()),
       sections_([this] { return Gtk::make_managed<ProgramCard>(acts_); }),
       rows_(ListWindow::Newest::Top, T_("bot_programs_title", "Programs")),
+      goApps_({[this](std::function<void(const GoAppsController&)> act) {
+                 AskGoApps(std::move(act));
+               },
+               [this](const std::string& key) { OpenGoAppOf(key); }},
+              true),
+      goAppsLink_([this] { this->context().open(GoAppsRoute()); }),
+      newGoApp_(*this, {[this](const std::string& name) {
+                          AskGoApps([name](const GoAppsController& c) { c.makeGoApp(name); });
+                        },
+                        [this] {
+                          AskGoApps([](const GoAppsController& c) { c.dismissMake(); });
+                        },
+                        [this](const std::string& key) { OpenGoAppOf(key); }}),
       page_(inner(), {*this, context, link_,
                       [this](std::function<void(const ProgramController&)> act) {
                         if (program_) program_->Act(std::move(act));
@@ -116,6 +130,7 @@ ProgramsScreen::ProgramsScreen(const ScreenContext& context, BotLinkPtr link)
   column().AddBlock(sections_);
   externalTitle_ = column().AddTitle(T_("programs_external", "External agents"));
   column().AddCard(external_);
+  column().AddTitle(static_cast<Gtk::Widget&>(goApps_));
 
   rows_.failed = T_("programs_failed", "Couldn't load your programs.");
   rows_.MakeCards([](Row&, const RowT&) {},
@@ -160,14 +175,22 @@ ProgramsScreen::ProgramsScreen(const ScreenContext& context, BotLinkPtr link)
       [this](const urnet::SidecarMemorySnapshot* snapshot) {
         if (!page_.program().empty()) page_.DrawMemory(snapshot);
       });
+  goAppsHeld_ = &Hold<GoAppsController, urnet::SidecarGoAppsSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openGoAppsViewController(api);
+      },
+      [this](const urnet::SidecarGoAppsSnapshot* snapshot) { DrawGoApps(snapshot); });
+  HoldGoApp();
   DrawParts();
   if (route().screen == "T14") OpenProgram(route().argument);
+  if (route().screen == "T76") OpenGoAppOf(route().argument);
 }
 
 // ---- one program -----------------------------------------------------------------------
 
 void ProgramsScreen::OpenProgram(const std::string& program) {
   if (program.empty() || program == page_.program()) return;
+  LeaveGoApp();
   const RowT* row = held_.Find(program);
   page_.Enter(program, row ? row->name : std::string());
   {
@@ -184,21 +207,39 @@ void ProgramsScreen::OpenProgram(const std::string& program) {
   DrawParts();
 }
 
-void ProgramsScreen::CloseProgram() {
+void ProgramsScreen::LeaveProgram() {
+  if (page_.program().empty()) return;
   {
     std::scoped_lock lock(told_->lock);
     told_->program.clear();
   }
-  program_->Close();
-  memory_->Close();
+  if (program_) program_->Close();
+  if (memory_) memory_->Close();
   page_.Leave();
-  CloseInner();
+}
+
+// The one or the other stands in the pane beside the list.
+void ProgramsScreen::OpenGoAppOf(const std::string& key) {
+  LeaveProgram();
+  OpenGoApp(key, goApps_.NameOf(key));
 }
 
 void ProgramsScreen::DrawParts() {
+  if (isGoAppOpen()) {
+    DrawGoAppParts(parts_);
+    return;
+  }
   const bool open = !page_.program().empty();
-  if (open) OpenInner(page_.program(), page_.title(), [this] { CloseProgram(); });
-  const std::string parts = open ? "program " + page_.menuKey() : std::string("list");
+  if (open) {
+    OpenInner(page_.program(), page_.title(), [this] {
+      LeaveProgram();
+      CloseInner();
+    });
+  }
+  const bool makes = goApps_.shown() && goApps_.shown()->can_make;
+  const std::string parts = open    ? "program " + page_.menuKey()
+                            : makes ? std::string("list, and a new Go app")
+                                    : std::string("list");
   if (std::exchange(parts_, parts) != parts) {
     if (open) {
       SetBarAction(nullptr);
@@ -207,12 +248,15 @@ void ProgramsScreen::DrawParts() {
       SetBarAction(MakeIconButton("list-add-symbolic",
                                   T_("programs_new_template", "New from template"),
                                   [this] { context().open(TemplatesRoute()); }));
-      SetMenu({{T_("programs_import_file", "Import from a file"),
-                [this] { context().open(ProgramImportRoute()); }},
-               {T_("skills_featured", "Featured skills"),
-                [this] { context().open(SkillsRoute()); }},
-               {T_("skills_link", "Import from a link"),
-                [this] { context().open(SkillLinkRoute()); }}});
+      std::vector<Action> menu;
+      if (makes) menu.push_back({T_("go_app_new", "New Go app"), [this] { newGoApp_.Open(); }});
+      menu.push_back({T_("programs_import_file", "Import from a file"),
+                      [this] { context().open(ProgramImportRoute()); }});
+      menu.push_back({T_("skills_featured", "Featured skills"),
+                      [this] { context().open(SkillsRoute()); }});
+      menu.push_back({T_("skills_link", "Import from a link"),
+                      [this] { context().open(SkillLinkRoute()); }});
+      SetMenu(menu);
     }
   }
   ShowFoot(open ? page_.foot() : std::vector<FootButton>{});
@@ -221,7 +265,8 @@ void ProgramsScreen::DrawParts() {
 // The row whose page is open says so, and with none open the list has its bar again.
 void ProgramsScreen::OnInner() {
   DrawRows();
-  if (page_.program().empty()) DrawParts();
+  goApps_.SetOpen(goApp().key());
+  if (page_.program().empty() && !isGoAppOpen()) DrawParts();
 }
 
 // ---- the list --------------------------------------------------------------------------
@@ -242,6 +287,7 @@ void ProgramsScreen::Draw(const urnet::SidecarProgramsSnapshot* snapshot) {
       head_.SetUnder(kGapBlock);
       externalTitle_ = head_.AddTitle(T_("programs_external", "External agents"));
       head_.AddCard(external_);
+      head_.AddCard(goAppsLink_);
       rows_.SetHead(head_);
       SetBody(rows_);
     }
@@ -332,6 +378,17 @@ void ProgramsScreen::DrawExternal() {
   });
 }
 
+void ProgramsScreen::DrawGoApps(const urnet::SidecarGoAppsSnapshot* snapshot) {
+  goApps_.Show(snapshot, goApp().key());
+  goAppsLink_.Show(goApps_.shown());
+  if (snapshot) newGoApp_.Show(snapshot->make);
+  DrawParts();
+}
+
+void ProgramsScreen::AskGoApps(std::function<void(const GoAppsController&)> act) {
+  if (goAppsHeld_) goAppsHeld_->Act(std::move(act));
+}
+
 void ProgramsScreen::AskStop(const std::string& program, const std::string& name) {
   Confirm(*this,
           {Format(T_("programs_stop_title", "Stop {}?"), Within(name)),
@@ -346,7 +403,7 @@ void ProgramsScreen::AskStop(const std::string& program, const std::string& name
 #ifdef UR_DEVELOPER_SHELL
 void ProgramsScreen::ShowSample(const urnet::SidecarProgramsSnapshot& list,
                                 const std::optional<urnet::SidecarProgramSnapshot>& program) {
-  BotScreen::ShowSample(list);
+  GoAppHost::ShowSample(list);
   if (!program) return;
   page_.Enter(program->program_id, {});
   urnet::SidecarMemorySnapshot memory;
@@ -368,6 +425,16 @@ void ProgramsScreen::ShowSample(const urnet::SidecarProgramsSnapshot& list,
       page_.Draw(&sample);
     });
   });
+}
+
+void ProgramsScreen::ShowGoApps(const urnet::SidecarGoAppsSnapshot& list,
+                                const std::optional<urnet::SidecarGoAppSnapshot>& app,
+                                const std::optional<urnet::SidecarGoAppLogSnapshot>& log) {
+  DrawGoApps(&list);
+  if (!app) return;
+  if (!isGoAppOpen()) OpenGoAppOf(app->key);
+  goApp().Draw(&*app);
+  if (log) goApp().DrawLog(&*log);
 }
 #endif
 

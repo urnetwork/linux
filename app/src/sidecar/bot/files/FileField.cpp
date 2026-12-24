@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/files/FileField.hpp"
 
+#include <algorithm>
 #include <utility>
 
 #include "I18n.hpp"
@@ -143,6 +144,14 @@ void FileField::ShowCursor(double within) {
         },
         Glib::PRIORITY_LOW);
   });
+}
+
+void FileField::GoToLine(int64_t line) {
+  auto buffer = text_.get_buffer();
+  const auto last = static_cast<int64_t>(buffer->get_line_count());
+  buffer->place_cursor(
+      buffer->get_iter_at_line(static_cast<int>(std::clamp<int64_t>(line, 1, last) - 1)));
+  ShowCursor(0.2);
 }
 
 void FileField::MeasureNumbers() {
