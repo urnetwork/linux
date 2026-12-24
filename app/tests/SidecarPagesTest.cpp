@@ -201,6 +201,13 @@ void ATeamIsBoughtOnceWhatItMeansWasInView(Shell& shell) {
          "what isn't for sale yet has neither a price nor a button");
 }
 
+// The sdk may name a row that this app has no page for.
+void ATeamHasNoRowThatLeadsNowhere(Shell& shell) {
+  Shown team(shell, "team", 900);
+  Expect(Says(*team.page, "Auth keys"), "a Team's row with a page is shown");
+  Expect(!Says(*team.page, "a_row_without_a_page"), "and one without is left out");
+}
+
 void SeatsAreAskedForBeforeTheyCost(Shell& shell) {
   Shown seats(shell, "team-seats", 800);
   Expect(Says(*seats.page, "4 of 6 seats used"), "the seats are counted");
@@ -248,7 +255,8 @@ extern "C" int __wrap_main(int, char**) {
        {TheWordsAreTakenAsWrittenOnceAllOfThemWereInView, TheWordsGoWhenThePageIsOutOfSight,
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
         ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
-        SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView})
+        ATeamHasNoRowThatLeadsNowhere, SeatsAreAskedForBeforeTheyCost,
+        WhatIsLeftOpenIsFinishedOnceAllOfItWasInView})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
