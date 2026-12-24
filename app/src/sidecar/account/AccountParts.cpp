@@ -24,6 +24,7 @@ LineField::LineField(const Glib::ustring& label, Kind kind)
   name->set_wrap(true);
   append(*name);
   entry_.add_css_class("ur-input");
+  entry_.add_css_class("ur-sc-input");
   urnw::kit::SetAccessibleLabel(entry_, label);
   if (kind != Kind::Text) entry_.set_input_hints(Gtk::InputHints::NO_SPELLCHECK);
   // written left to right in every language
@@ -129,6 +130,22 @@ CodePicture::CodePicture(const std::string& text, const Glib::ustring& name) {
     }
     cr->fill();
   });
+}
+
+Gtk::Label* MakeSafetyNumber() {
+  auto* number = MakeParagraph({});
+  number->add_css_class("ur-sc-code");
+  number->set_direction(Gtk::TextDirection::LTR);
+  number->set_halign(Gtk::Align::START);
+  number->set_visible(false);
+  return number;
+}
+
+void ShowSafetyNumber(Gtk::Label& number, const std::string& lines) {
+  number.set_text(lines);
+  number.set_visible(!lines.empty());
+  urnw::kit::SetAccessibleLabel(
+      number, std::string(T_("team_wait_number", "Safety number")) + " " + lines);
 }
 
 void ShowCopyRow(Row& row, const Glib::ustring& name, const std::string& text,

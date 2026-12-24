@@ -5698,6 +5698,11 @@ msgctxt "bot_thr_ignored"
 msgid "Ignored files, not archived"
 msgstr "무시된 파일, 보관 안 함"
 
+#. Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.
+msgctxt "bot_thr_kept_unread"
+msgid "Couldn’t check for unsaved work"
+msgstr "저장되지 않은 작업이 있는지 확인할 수 없음"
+
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_lost"
 msgid "Its branch or folder is gone"
@@ -15772,6 +15777,673 @@ msgctxt "gift_redeem_error_welcome_offer"
 msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
 msgstr "이 할인 선물은 이미 웰컴 오퍼를 받은 계정에서 사용할 수 없습니다. 다른 사람에게 선물하세요."
 
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button at an error: the source uses a library that go.mod does not name yet. It adds that and builds again.
+msgctxt "go_app_add_module"
+msgid "Add module"
+msgstr "모듈 추가"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, asked before: package is the name of the library.
+msgctxt "go_app_add_module_body"
+msgid "This adds the module that has {} to go.mod, and builds again."
+msgstr "{}이(가) 있는 모듈을 go.mod에 추가하고 다시 빌드합니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What Add module does when the source uses several libraries that go.mod does not name, asked before: packages is the list of their names, with commas.
+msgctxt "go_app_add_modules_body"
+msgid "This adds the modules that have these packages to go.mod, and builds again: {}"
+msgstr "다음 패키지가 있는 모듈을 go.mod에 추가하고 다시 빌드합니다: {}"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An agent built it, by its name.
+msgctxt "go_app_agent_built"
+msgid "{} built this. It may do no more than that agent’s run until you allow it here."
+msgstr "{}이(가) 빌드했습니다. 여기서 허용하기 전에는 그 에이전트의 실행보다 더 많은 일을 할 수 없습니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the person had allowed the file that ran before. Each can be kept.
+msgctxt "go_app_allowed_before"
+msgid "Allowed before"
+msgstr "이전에 허용됨"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under it.
+msgctxt "go_app_allowed_before_body"
+msgid "This is a new file, so none of this counts for it. Turn on what it may keep."
+msgstr "새 파일이므로 이 중 어느 것도 적용되지 않습니다. 유지할 항목을 켜세요."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_agents"
+msgid "Runs agents."
+msgstr "에이전트를 실행합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_calendars"
+msgid "Reads and changes calendars."
+msgstr "캘린더를 읽고 변경합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_dial"
+msgid "Connects to your network’s devices."
+msgstr "네트워크의 기기에 연결합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_dns"
+msgid "Reads and changes DNS records."
+msgstr "DNS 레코드를 읽고 변경합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. An enclave is a protected computer in the cloud; see programs_place_enclave.
+msgctxt "go_app_area_enclaves"
+msgid "Creates and uses enclaves."
+msgstr "엔클레이브를 만들고 사용합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. EVS is the network’s own encrypted file storage; keep the name.
+msgctxt "go_app_area_evs"
+msgid "Reads and writes files in EVS."
+msgstr "EVS의 파일을 읽고 씁니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_fetch"
+msgid "Opens web pages."
+msgstr "웹페이지를 엽니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_mail"
+msgid "Sends mail."
+msgstr "메일을 보냅니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.
+msgctxt "go_app_area_models"
+msgid "Asks AI models."
+msgstr "AI 모델에 질문합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do, by a name that this version of the app does not know.
+msgctxt "go_app_area_other"
+msgid "Uses “{}”, which this app doesn’t know."
+msgstr "이 앱이 모르는 “{}”을(를) 사용합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. The record is the list of what agents and apps did.
+msgctxt "go_app_area_record"
+msgid "Reads the record of what was done."
+msgstr "수행된 작업의 기록을 읽습니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_search"
+msgid "Searches the web."
+msgstr "웹을 검색합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.
+msgctxt "go_app_area_tls"
+msgid "Publishes web addresses."
+msgstr "웹 주소를 게시합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.
+msgctxt "go_app_ask_folder_read"
+msgid "{0} wants to read the folder {1}."
+msgstr "{0}이(가) {1} 폴더를 읽으려고 합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.
+msgctxt "go_app_ask_folder_write"
+msgid "{0} wants to read and write the folder {1}."
+msgstr "{0}이(가) {1} 폴더를 읽고 쓰려고 합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing an email address.
+msgctxt "go_app_ask_mail"
+msgid "{0} wants to send mail to {1}."
+msgstr "{0}이(가) {1}(으)로 메일을 보내려고 합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person, for anything else. name is the Go app, thing what it wants to use. What that is stands under it.
+msgctxt "go_app_ask_thing"
+msgid "{0} wants to use {1}."
+msgstr "{0}이(가) {1}을(를) 사용하려고 합니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a question that can’t be answered now.
+msgctxt "go_app_asks_offline"
+msgid "You can answer once {} is on."
+msgstr "{}이(가) 켜지면 답할 수 있습니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a question: the Go app that asks runs on another device.
+msgctxt "go_app_asks_on"
+msgid "It asks on {}."
+msgstr "{}에서 묻고 있습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field, when what was typed is no amount.
+msgctxt "go_app_budget_bad"
+msgid "Enter an amount, such as 2.50."
+msgstr "2.50과 같은 금액을 입력하세요."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. On the sheet where the amount is typed.
+msgctxt "go_app_budget_body"
+msgid "What {} may spend in a day on AI models, web search and enclaves. It comes out of your balance."
+msgstr "{}이(가) 하루에 AI 모델, 웹 검색, 엔클레이브에 쓸 수 있는 금액입니다. 잔액에서 사용됩니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The field where the amount is typed.
+msgctxt "go_app_budget_field"
+msgid "USD per day"
+msgstr "하루 USD"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person set no budget.
+msgctxt "go_app_budget_none"
+msgid "None, so it can’t spend"
+msgstr "없음, 지출할 수 없음"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the source, and the title of the page it is on. A verb.
+msgctxt "go_app_build"
+msgid "Build"
+msgstr "빌드"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the source again after it changed.
+msgctxt "go_app_build_again"
+msgid "Build again"
+msgstr "다시 빌드"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The build ended for another reason than an error in the source.
+msgctxt "go_app_build_failed"
+msgid "The build didn’t finish."
+msgstr "빌드가 끝나지 않았습니다."
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It is being built now.
+msgctxt "go_app_building"
+msgid "Building"
+msgstr "빌드 중"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: when it was built.
+msgctxt "go_app_built_at"
+msgid "Built"
+msgstr "빌드 시각"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Who built it: an agent of the person’s, by its name.
+msgctxt "go_app_built_by"
+msgid "Built by {}"
+msgstr "{}이(가) 빌드함"
+
+#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.
+msgctxt "go_app_cannot_build_tools"
+msgid "This app came without the Go compiler. You can build this in URnetwork on another device of yours."
+msgstr "이 앱에는 Go 컴파일러가 포함되어 있지 않습니다. 내 다른 기기의 URnetwork에서 빌드할 수 있습니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A file of the source: its words changed.
+msgctxt "go_app_changed"
+msgid "Changed"
+msgstr "변경됨"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the files of the source that changed since the file that ran before.
+msgctxt "go_app_changes"
+msgid "What changed in the source"
+msgstr "소스에서 변경된 내용"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title of a row in the settings of the storage. Beside it stands how much of the disk the compiler takes, and Remove.
+msgctxt "go_app_compiler"
+msgid "Go compiler"
+msgstr "Go 컴파일러"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why the Go compiler wasn't removed in the settings of the storage: a build uses it now.
+msgctxt "go_app_compiler_busy"
+msgid "A Go app is being built. Try again after that."
+msgstr "Go 앱을 빌드하는 중입니다. 끝난 뒤 다시 시도하세요."
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the row of the Go compiler in the settings of the storage, which has a Remove button. The app gets the compiler ready by itself again.
+msgctxt "go_app_compiler_note"
+msgid "It builds your Go apps. If you remove it, the next build gets it ready again, which takes a minute or more."
+msgstr "Go 앱을 빌드합니다. 삭제하면 다음 빌드 때 다시 준비되며 1분 이상 걸립니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it turns the source into a file that runs.
+msgctxt "go_app_compiling"
+msgid "Compiling"
+msgstr "컴파일 중"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The network’s storage is on this device alone, a phone for example. devices are the other devices it runs on, by their names, joined such as “nas and dana-laptop”.
+msgctxt "go_app_data_here"
+msgid "Its data is stored on this device. While this app is closed, what it saves waits, and it can read only what was kept on {}."
+msgstr "데이터는 이 기기에 저장되어 있습니다. 이 앱이 닫혀 있는 동안 저장하는 내용은 대기하고 {}에 보관된 것만 읽을 수 있습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the last things it did.
+msgctxt "go_app_did"
+msgid "What it did"
+msgstr "한 일"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: no.
+msgctxt "go_app_dont_allow"
+msgid "Don’t allow"
+msgstr "허용 안 함"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says no.
+msgctxt "go_app_dont_publish"
+msgid "Don’t publish"
+msgstr "게시 안 함"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. On a phone.
+msgctxt "go_app_ends_with_app"
+msgid "It stops when you close this app."
+msgstr "이 앱을 닫으면 중지됩니다."
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_changed"
+msgid "This changed in the meantime. Look at it again."
+msgstr "그사이에 변경되었습니다. 다시 확인하세요."
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done, when no more is known.
+msgctxt "go_app_error_failed"
+msgid "That didn’t work."
+msgstr "작동하지 않았습니다."
+
+#. Android Go apps (T74, T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_gone"
+msgid "This question was answered elsewhere, or the Go app ended."
+msgstr "이 질문은 다른 곳에서 답했거나 Go 앱이 종료되었습니다."
+
+#. Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.
+msgctxt "go_app_error_name"
+msgid "Another device or service has this address."
+msgstr "다른 기기나 서비스가 이 주소를 사용하고 있습니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it does not run.
+msgctxt "go_app_error_newer"
+msgid "This file needs a newer version of the app."
+msgstr "이 파일에는 더 새로운 버전의 앱이 필요합니다."
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_offline"
+msgid "That device is off."
+msgstr "그 기기는 꺼져 있습니다."
+
+#. Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.
+msgctxt "go_app_error_rules"
+msgid "Your network’s rules don’t allow this."
+msgstr "네트워크 규칙에서 허용하지 않습니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the errors that the compiler found in the source.
+msgctxt "go_app_errors"
+msgid "Errors"
+msgstr "오류"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The name of the group of the errors that are of no file.
+msgctxt "go_app_errors_no_file"
+msgid "No file"
+msgstr "파일 없음"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No error has what was searched for, which is query.
+msgctxt "go_app_errors_none_found"
+msgid "No errors match “{}”."
+msgstr "“{}”와(과) 일치하는 오류가 없습니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the errors, where there are more than a hundred.
+msgctxt "go_app_errors_search"
+msgid "Search errors"
+msgstr "오류 검색"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it gets the modules, the libraries that the source uses.
+msgctxt "go_app_fetching"
+msgid "Fetching {} module"
+msgid_plural "Fetching {} modules"
+msgstr[0] "모듈 {}개 가져오는 중"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The same, before it is known how many there are.
+msgctxt "go_app_fetching_some"
+msgid "Fetching modules"
+msgstr "모듈 가져오는 중"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside the errors: the file from the build before stays and can still run.
+msgctxt "go_app_file_kept"
+msgid "The file you built before is still here."
+msgstr "이전에 빌드한 파일은 그대로 있습니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: which version of the Go language built it.
+msgctxt "go_app_go_version"
+msgid "Go version"
+msgstr "Go 버전"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It runs on other devices too, by their names, joined such as “nas and dana-laptop”.
+msgctxt "go_app_goes_on"
+msgid "It runs on {} too. You can close this app."
+msgstr "{}에서도 실행 중입니다. 이 앱을 닫아도 됩니다."
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A warning.
+msgctxt "go_app_hole"
+msgid "Built with a Go version that has a known security hole."
+msgstr "알려진 보안 결함이 있는 Go 버전으로 빌드되었습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: yes, it goes on.
+msgctxt "go_app_keep_running"
+msgid "Keep running"
+msgstr "계속 실행"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the facts of the file that was built last.
+msgctxt "go_app_last_build"
+msgid "Last build"
+msgstr "마지막 빌드"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It ran on a device that is off now, whose state is from time, a date or “9 min. ago”.
+msgctxt "go_app_last_seen"
+msgid "As of {}"
+msgstr "{} 기준"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what it printed.
+msgctxt "go_app_log"
+msgid "Log"
+msgstr "로그"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log: it ran on another device.
+msgctxt "go_app_log_elsewhere"
+msgid "Its log is on {}, and this app can’t read it from here yet."
+msgstr "로그는 {}에 있으며 이 앱은 아직 여기서 읽을 수 없습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.
+msgctxt "go_app_log_empty"
+msgid "It has printed nothing yet."
+msgstr "아직 출력한 내용이 없습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.
+msgctxt "go_app_log_failed"
+msgid "The log couldn’t be read."
+msgstr "로그를 읽을 수 없습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No line has what was searched for, which is query.
+msgctxt "go_app_log_none_found"
+msgid "No lines match “{}”."
+msgstr "“{}”와(과) 일치하는 줄이 없습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the log.
+msgctxt "go_app_log_search"
+msgid "Search the log"
+msgstr "로그 검색"
+
+#. Android Go apps (T74, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the Go app is able to do, or what the person allowed it.
+msgctxt "go_app_may"
+msgid "What it may do"
+msgstr "할 수 있는 일"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It uses nothing that needs the person’s permission.
+msgctxt "go_app_may_nothing"
+msgid "It asks for nothing."
+msgstr "아무것도 요청하지 않습니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Over the names of the libraries that the build needs and could not download.
+msgctxt "go_app_modules_missing"
+msgid "These modules aren’t kept on this device and couldn’t be fetched."
+msgstr "이 모듈들은 이 기기에 없으며 가져올 수도 없었습니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a list of files that is cut.
+msgctxt "go_app_more_files"
+msgid "{} more file is in this folder."
+msgid_plural "{} more files are in this folder."
+msgstr[0] "이 폴더에 파일이 {}개 더 있습니다."
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It can use what is paid from the balance.
+msgctxt "go_app_needs_budget"
+msgid "It can use things you pay for. Without a daily budget it can’t spend anything."
+msgstr "유료 항목을 사용할 수 있습니다. 일일 예산이 없으면 아무것도 지출할 수 없습니다."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the menu of the Programs page, and the title of the sheet it opens: it makes a new Go app, as a folder with a first source file.
+msgctxt "go_app_new"
+msgid "New Go app"
+msgstr "새 Go 앱"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In that sheet, over the field for its name. main.go and go.mod are file names.
+msgctxt "go_app_new_body"
+msgid "You get a folder with a main.go and a go.mod, ready to build."
+msgstr "main.go와 go.mod가 들어 있어 바로 빌드할 수 있는 폴더가 만들어집니다."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: nothing was made, and the folder that is there was not changed.
+msgctxt "go_app_new_exists"
+msgid "There is already a folder with this name."
+msgstr "이 이름의 폴더가 이미 있습니다."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
+msgctxt "go_app_new_full"
+msgid "Your network’s storage is full."
+msgstr "네트워크의 저장 공간이 가득 찼습니다."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: no folder can have the name that was typed. Keep the four signs.
+msgctxt "go_app_new_name"
+msgid "Use a shorter name, without / \\ : @ and without a dot at the start."
+msgstr "/ \\ : @가 없고 점으로 시작하지 않는 더 짧은 이름을 사용하세요."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
+msgctxt "go_app_new_offline"
+msgid "Your network’s storage can’t be reached now."
+msgstr "지금은 네트워크의 저장 공간에 연결할 수 없습니다."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
+msgctxt "go_app_new_team"
+msgid "An Owner or Admin has to make your team’s first private repository."
+msgstr "팀의 첫 비공개 저장소는 소유자 또는 관리자가 만들어야 합니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
+msgctxt "go_app_no_source"
+msgid "Add a Go file and a go.mod."
+msgstr "Go 파일과 go.mod를 추가하세요."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The page of a folder that has no go.mod file, which marks a folder of Go source.
+msgctxt "go_app_not_found"
+msgid "There is no Go app here. A Go app is a folder with a go.mod file."
+msgstr "여기에는 Go 앱이 없습니다. Go 앱은 go.mod 파일이 있는 폴더입니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person allowed it nothing yet.
+msgctxt "go_app_nothing_allowed"
+msgid "You haven’t allowed anything yet. It asks when it needs something."
+msgstr "아직 아무것도 허용하지 않았습니다. 필요할 때 물어봅니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No warning: this app builds with a newer version of the Go language.
+msgctxt "go_app_older_go"
+msgid "This app builds with a newer Go version now."
+msgstr "이제 이 앱은 더 새로운 Go 버전으로 빌드합니다."
+
+#. Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the app does once after it was updated, for about a minute, with a progress bar: it gets its own compiler ready, before anybody pressed Build.
+msgctxt "go_app_preparing"
+msgid "Getting ready to build, once after an update"
+msgstr "빌드 준비 중(업데이트 후 한 번)"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says yes.
+msgctxt "go_app_publish"
+msgid "Publish"
+msgstr "게시"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. After the person chose who may open the address: the request itself is left to approve on a page of its own.
+msgctxt "go_app_publish_left"
+msgid "One step is left: check the request and approve it."
+msgstr "한 단계가 남았습니다. 요청을 확인하고 승인하세요."
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the choice of how long the address stays up.
+msgctxt "go_app_publish_long"
+msgid "For how long?"
+msgstr "얼마 동안인가요?"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question: host is a whole web address such as api.example.ur.network.
+msgctxt "go_app_publish_title"
+msgid "Publish {}?"
+msgstr "{}을(를) 게시할까요?"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the choice of who can visit the address.
+msgctxt "go_app_publish_who"
+msgid "Who may open it?"
+msgstr "누가 열 수 있나요?"
+
+#. Android Go apps (T74, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: it may read and change the folder.
+msgctxt "go_app_read_and_write"
+msgid "Read and write"
+msgstr "읽기 및 쓰기"
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the same source again with a newer Go version.
+msgctxt "go_app_rebuild"
+msgid "Rebuild"
+msgstr "새로 빌드"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. How a thing it did ended: it was not allowed.
+msgctxt "go_app_refused"
+msgid "Refused"
+msgstr "거부됨"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button and the title of the sheet where another device is picked. It is followed by a list of devices.
+msgctxt "go_app_run_on"
+msgid "Keep running on"
+msgstr "계속 실행할 기기"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person’s devices could not be read.
+msgctxt "go_app_run_on_failed"
+msgid "Your devices couldn’t be read."
+msgstr "기기를 읽을 수 없습니다."
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the one yes covers. hosts are web addresses.
+msgctxt "go_app_run_on_hosts"
+msgid "This also lets it publish {} from there."
+msgstr "그곳에서 {}을(를) 게시하는 것도 허용합니다."
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. None of the person’s computers has the command. ur.io/cli is a web address.
+msgctxt "go_app_run_on_none"
+msgid "None of your computers runs ur. Install it there from ur.io/cli."
+msgstr "ur을 실행하는 컴퓨터가 없습니다. ur.io/cli에서 설치하세요."
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button of that sheet, for the device that is picked.
+msgctxt "go_app_run_on_start"
+msgid "Run on {}"
+msgstr "{}에서 실행"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title of the card before the first run of name.
+msgctxt "go_app_run_title"
+msgid "Run {}?"
+msgstr "{}을(를) 실행할까요?"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside a device that can’t be picked.
+msgctxt "go_app_runs_there"
+msgid "It runs there already"
+msgstr "이미 그곳에서 실행 중"
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on one of them. The device is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow"
+msgid "It runs slowly on {}, where ur interprets Go apps and doesn’t compile them."
+msgstr "{}에서는 느리게 실행됩니다. 그 기기의 ur은 Go 앱을 컴파일하지 않고 해석해서 실행합니다."
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on the device in the person's hands. That is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow_here"
+msgid "It runs slowly on this device, where ur interprets Go apps and doesn’t compile them."
+msgstr "이 기기에서는 느리게 실행됩니다. 여기서는 ur이 Go 앱을 컴파일하지 않고 해석해서 실행합니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The row that opens the source and the build. A noun: the files the person wrote.
+msgctxt "go_app_source"
+msgid "Source"
+msgstr "소스"
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The source is not what the file was built from any more.
+msgctxt "go_app_source_moved"
+msgid "The source has changed since this was built."
+msgstr "이 빌드 이후 소스가 변경되었습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: what it spent since midnight.
+msgctxt "go_app_spent_today"
+msgid "Spent today"
+msgstr "오늘 지출"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it ended because of an error.
+msgctxt "go_app_state_failed"
+msgid "Ended with an error"
+msgstr "오류로 종료됨"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it ended by itself, with no error.
+msgctxt "go_app_state_finished"
+msgid "Finished"
+msgstr "완료됨"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: there is source, and nothing was built from it.
+msgctxt "go_app_state_not_built"
+msgid "Not built yet"
+msgstr "아직 빌드하지 않음"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it was built and never ran.
+msgctxt "go_app_state_not_run"
+msgid "Not run yet"
+msgstr "아직 실행하지 않음"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it runs now.
+msgctxt "go_app_state_running"
+msgid "Running"
+msgstr "실행 중"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state on one other device: that device was told to run it and does not yet.
+msgctxt "go_app_state_starting"
+msgid "Waiting to start"
+msgstr "시작 대기 중"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: the person ended it.
+msgctxt "go_app_state_stopped"
+msgid "Stopped"
+msgstr "중지됨"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it waits for an answer from the person.
+msgctxt "go_app_state_waiting"
+msgid "Waiting for you"
+msgstr "확인을 기다리는 중"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question at the top of its page.
+msgctxt "go_app_still_needed"
+msgid "Still needed?"
+msgstr "아직 필요한가요?"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it is asked.
+msgctxt "go_app_still_needed_body"
+msgid "For an hour it has printed nothing and nobody has opened it."
+msgstr "한 시간 동안 출력한 내용이 없고 아무도 열지 않았습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it is asked, of one that runs on another device.
+msgctxt "go_app_still_needed_on"
+msgid "For an hour it has printed nothing on {}, and nobody has opened it."
+msgstr "{}에서 한 시간 동안 출력한 내용이 없고 아무도 열지 않았습니다."
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. People outside the network can open the address.
+msgctxt "go_app_strangers"
+msgid "Strangers can reach it, so whatever it sends or spends waits for you."
+msgstr "모르는 사람도 접근할 수 있으므로 보내거나 지출하는 것은 확인을 기다립니다."
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it downloads the compiler, which the first build here needs.
+msgctxt "go_app_tools"
+msgid "Downloading the build tools"
+msgstr "빌드 도구 다운로드 중"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Before the first build here: how much is downloaded once. size is such as “62 MB”.
+msgctxt "go_app_tools_first"
+msgid "The first build here downloads the build tools once: {}."
+msgstr "여기서 처음 빌드할 때 빌드 도구를 한 번 다운로드합니다: {}."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside something the Go app did, such as mail it sent: it began, and the app does not know whether it was done.
+msgctxt "go_app_uncertain"
+msgid "May have been done"
+msgstr "실행되었을 수 있음"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. How long the address stays up, or something is allowed.
+msgctxt "go_app_until"
+msgid "Until {}"
+msgstr "{}까지"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, while name does not run.
+msgctxt "go_app_withdraw_body"
+msgid "{} asks again the next time it needs this."
+msgstr "{}이(가) 다음에 필요할 때 다시 묻습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, while name runs.
+msgctxt "go_app_withdraw_stops"
+msgid "{} stops now. It asks again the next time it needs this."
+msgstr "{}이(가) 지금 중지됩니다. 다음에 필요할 때 다시 묻습니다."
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Asked before a permission is taken away.
+msgctxt "go_app_withdraw_title"
+msgid "Withdraw this permission?"
+msgstr "이 권한을 철회할까요?"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The list, or the page of one of them, could not be read.
+msgctxt "go_apps_failed"
+msgid "The Go apps couldn’t be read."
+msgstr "Go 앱을 읽을 수 없습니다."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No Go app has what was searched for, which is query.
+msgctxt "go_apps_none_found"
+msgid "No Go apps match “{}”."
+msgstr "“{}”와(과) 일치하는 Go 앱이 없습니다."
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the list, where there are more than a hundred.
+msgctxt "go_apps_search"
+msgid "Search Go apps"
+msgstr "Go 앱 검색"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The heading of their group on the Programs page, under the programs.
+msgctxt "go_apps_title"
+msgid "Go apps"
+msgstr "Go 앱"
+
 #. Confirmation button that leaves the seedphrase screen after the warning.
 msgctxt "go_back"
 msgid "Go Back"
@@ -16495,6 +17167,11 @@ msgstr "운동에 동참하세요"
 msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "가입하기 URnetwork"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
+msgctxt "kept_title"
+msgid "Unsaved work"
+msgstr "저장되지 않은 작업"
 
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"
@@ -18414,6 +19091,16 @@ msgctxt "one_gib_per_day"
 msgid "1 GiB/Day"
 msgstr "1 GiB/일"
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.
+msgctxt "only_device_hosted"
+msgid "If you lose this device, you can’t use Burner and Bot on this account again. Create a recovery code."
+msgstr "이 기기를 잃어버리면 이 계정에서 Burner와 Bot을 다시 사용할 수 없습니다. 복구 코드를 만드세요."
+
+#. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.
+msgctxt "only_device_store_computer"
+msgid "If you lose this computer, its mail and sessions are lost."
+msgstr "이 컴퓨터를 잃어버리면 컴퓨터의 메일과 세션이 사라집니다."
+
 #. Call to action
 msgctxt "open_nested_link"
 msgid "Connect to {0} and open link {1}"
@@ -18464,10 +19151,10 @@ msgctxt "other_device_compromise"
 msgid "Someone may have used it"
 msgstr "다른 사람이 사용했을 수 있어요"
 
-#. Settings > Other devices: under the reason "Someone may have used it"
+#. Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.
 msgctxt "other_device_compromise_effect"
-msgid "What the device did since you last had it is undone too."
-msgstr "마지막으로 가지고 있던 때 이후 기기가 한 일도 취소됩니다."
+msgid "What it did since you last had it no longer counts."
+msgstr "마지막으로 가지고 있던 때 이후 기기가 한 일은 더 이상 인정되지 않습니다."
 
 #. Settings > Other devices: asks before a device is revoked. {name} is the device
 msgctxt "other_device_confirm"
@@ -18488,6 +19175,16 @@ msgstr "서명했습니다. 다른 관리자가 서명할 때까지 {}은(는) �
 msgctxt "other_device_done"
 msgid "{} no longer has access."
 msgstr "{}에는 더 이상 접근 권한이 없습니다."
+
+#. Other devices, removing one: the answer for a device the person no longer has.
+msgctxt "other_device_gone"
+msgid "Lost or stolen"
+msgstr "분실 또는 도난"
+
+#. Other devices, removing one: the answer for a device the person still has.
+msgctxt "other_device_have"
+msgid "I still have it"
+msgstr "아직 가지고 있어요"
 
 #. Android Settings L18 other-device revocation review. Inactive
 msgctxt "other_device_inactive"
@@ -18544,15 +19241,25 @@ msgctxt "other_device_no_key_here"
 msgid "This needs a presence check, and this device has no key for it. Use another device."
 msgstr "사용자 확인이 필요하지만 이 기기에는 키가 없습니다. 다른 기기를 사용하세요."
 
+#. Other devices, under the date "When did you last have this device?".
+msgctxt "other_device_not_sure"
+msgid "Not sure? Choose the last day you’re certain you had it. What it did after that no longer counts."
+msgstr "확실하지 않나요? 분명히 가지고 있던 마지막 날을 선택하세요. 그 이후에 기기가 한 일은 더 이상 인정되지 않습니다."
+
 #. Android Settings L18 other-device revocation review. Paused until confirmed
 msgctxt "other_device_park"
 msgid "Paused until confirmed"
 msgstr "확인될 때까지 일시 중지"
 
-#. Android Settings L18 device review guidance. This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it.
+#. Other devices: the chosen time would pause this device as well, because the other device added it after that time. Shown where no third device can remove it.
 msgctxt "other_device_parks_self"
-msgid "This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it."
-msgstr "이 기기도 일시 중지됩니다. 다른 기기를 더 늦게까지 가지고 있었다면 그 시각을 선택하거나, ‘기기를 분실했어요’를 선택하거나, 다른 기기에서 액세스를 취소하세요."
+msgid "This would pause this device too. Pick a later time if you still had the other device then."
+msgstr "이 기기도 일시 중지됩니다. 그때 다른 기기를 아직 가지고 있었다면 더 늦은 시각을 선택하세요."
+
+#. other_device_parks_self, where the person has a third device that can remove the lost one.
+msgctxt "other_device_parks_self_another"
+msgid "This would pause this device too. Pick a later time if you still had the other device then, or remove it from another device."
+msgstr "이 기기도 일시 중지됩니다. 그때 다른 기기를 아직 가지고 있었다면 더 늦은 시각을 선택하거나, 또 다른 기기에서 제거하세요."
 
 #. Android Settings L18 other-device revocation review. Waiting for another admin
 msgctxt "other_device_pending"
@@ -18569,10 +19276,20 @@ msgctxt "other_device_presence_required"
 msgid "Presence check required"
 msgstr "사용자 확인이 필요합니다"
 
+#. Other devices, removing one: the question whose answers are other_device_gone and other_device_have. Neither is chosen in advance.
+msgctxt "other_device_question"
+msgid "Do you still have this device?"
+msgstr "이 기기를 아직 가지고 있나요?"
+
 #. Android Settings L18 device review guidance. The network did not accept this plan.
 msgctxt "other_device_refused"
 msgid "The network did not accept this plan."
 msgstr "네트워크에서 이 계획을 수락하지 않았습니다."
+
+#. The kind of removal, as a fact, for a device the person still has: what the device did before still counts.
+msgctxt "other_device_removal_ordinary"
+msgid "Ordinary removal"
+msgstr "일반 제거"
 
 #. Android Settings L18 other-device revocation review. May hold a readable backup. Review this device too.
 msgctxt "other_device_reseal"
@@ -18633,6 +19350,11 @@ msgstr "네트워크에 연결할 수 없어 계획을 확인할 수 없습니�
 msgctxt "other_device_void"
 msgid "Stops working"
 msgstr "작동 중지"
+
+#. Other devices, on a device that was already removed the ordinary way: reports it as lost or stolen afterwards.
+msgctxt "other_device_was_gone"
+msgid "It was lost or stolen"
+msgstr "분실하거나 도난당했어요"
 
 #. Settings > Other devices: there is none but this one
 msgctxt "other_devices_none"
@@ -21934,6 +22656,96 @@ msgctxt "reconnect_tunnel_status_indicator"
 msgid "VPN tunnel disconnected 😓"
 msgstr "VPN 터널 연결 해제됨 😓"
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. The recovery code: 12 words a person wrote down, which open their data when a device lost its keys and let a new device in. Here the label of the field that takes it, the title of the page that makes one, and that page's row in Settings.
+msgctxt "recovery_code"
+msgid "Recovery code"
+msgstr "복구 코드"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the recovery code, 12 words that the person wrote down, counts from now on.
+msgctxt "recovery_code_active"
+msgid "Your recovery code is active."
+msgstr "복구 코드가 활성화되었습니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words, which stay on the page: the app doesn't know yet whether they count, since it has no answer.
+msgctxt "recovery_code_active_unknown"
+msgid "We can’t tell yet whether this code is active. Keep these words until this page says so."
+msgstr "이 코드가 활성화되었는지 아직 알 수 없습니다. 이 페이지에서 확인될 때까지 이 단어들을 보관하세요."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code: every word is on the list, but together they are no code, as when two are swapped.
+msgctxt "recovery_code_checksum"
+msgid "These words don’t make a valid recovery code. Check each word and the order."
+msgstr "이 단어들은 올바른 복구 코드가 아닙니다. 각 단어와 순서를 확인하세요."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A button: makes a recovery code, 12 words that the page then shows.
+msgctxt "recovery_code_create"
+msgid "Create a recovery code"
+msgstr "복구 코드 만들기"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.
+msgctxt "recovery_code_create_new"
+msgid "Create a new code"
+msgstr "새 코드 만들기"
+
+#. The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.
+msgctxt "recovery_code_free_plan"
+msgid "These 12 words open the mail and sessions on this device if it loses its keys. They can’t bring them back if you lose the device."
+msgstr "이 기기가 키를 잃으면 이 12개 단어로 기기의 메일과 세션을 열 수 있습니다. 기기 자체를 잃어버리면 되찾을 수 없습니다."
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A question, when the person goes back while the 12 words of a new code are shown and the code isn't in force. The buttons under it are "Stay" and "Leave".
+msgctxt "recovery_code_leave"
+msgid "Leave without turning this code on?"
+msgstr "이 코드를 활성화하지 않고 나갈까요?"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the question "Leave without turning this code on?": the 12 words on this page then never work.
+msgctxt "recovery_code_leave_words"
+msgid "These words won’t work."
+msgstr "이 단어들은 쓸 수 없게 됩니다."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.
+msgctxt "recovery_code_length"
+msgid "A recovery code has 12 words."
+msgstr "복구 코드는 12개의 단어로 되어 있습니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.
+msgctxt "recovery_code_needs_admin"
+msgid "Another admin must approve this code. Until then it isn’t active."
+msgstr "다른 관리자가 이 코드를 승인해야 합니다. 그때까지는 활성화되지 않습니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the 12 words that were just shown don't count. Under it a button makes a new code.
+msgctxt "recovery_code_not_active"
+msgid "This code isn’t active. Create a new one."
+msgstr "이 코드는 활성화되지 않았습니다. 새로 만드세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: a real code, but not the one that is in effect for this person.
+msgctxt "recovery_code_not_yours"
+msgid "This isn’t your active recovery code."
+msgstr "활성 상태인 내 복구 코드가 아닙니다."
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "These words won't work.", or after "This code isn't active. Create a new one.": the code the person had before stays in force.
+msgctxt "recovery_code_old_stays"
+msgid "Your old code stays active."
+msgstr "이전 코드는 계속 활성화되어 있습니다."
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the 12 words of a new code, or under the line that this code isn't in force yet, when the person has an older code. "This one" is the new code.
+msgctxt "recovery_code_old_until"
+msgid "Your old code works until this one is active."
+msgstr "이 코드가 활성화될 때까지 이전 코드를 쓸 수 있습니다."
+
+#. The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.
+msgctxt "recovery_code_three_days"
+msgid "A second device gets you back in at once. With the words alone it takes three days."
+msgstr "두 번째 기기가 있으면 바로 다시 사용할 수 있습니다. 단어만으로는 3일이 걸립니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.
+msgctxt "recovery_code_use"
+msgid "Use your recovery code"
+msgstr "복구 코드 사용"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.
+msgctxt "recovery_code_word"
+msgid "Word {} isn’t on the list. Check its spelling."
+msgstr "{}번째 단어가 목록에 없습니다. 철자를 확인하세요."
+
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeem"
 msgid "Redeem"
@@ -23087,6 +23899,86 @@ msgctxt "set_coldkey_to_get_paid"
 msgid "Set your Bittensor coldkey to get paid"
 msgstr "지급을 받으려면 Bittensor coldkey를 설정하세요"
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that begins it.
+msgctxt "set_up_action"
+msgid "Set up"
+msgstr "설정"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.
+msgctxt "set_up_error_failed"
+msgid "Couldn’t set up Burner and Bot. Try again."
+msgstr "Burner와 Bot을 설정하지 못했습니다. 다시 시도하세요."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
+msgctxt "set_up_error_presence"
+msgid "We couldn’t confirm it’s you. Try again."
+msgstr "본인인지 확인하지 못했습니다. 다시 시도하세요."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.
+msgctxt "set_up_error_sign_in"
+msgid "Sign in again to set up Burner and Bot."
+msgstr "Burner와 Bot을 설정하려면 다시 로그인하세요."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
+msgctxt "set_up_free_plan_computer"
+msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
+msgstr "사용 중인 플랜에서는 메일과 세션이 기기마다 따로 저장됩니다. 기기 간에 공유되지 않습니다. 이 컴퓨터를 잃어버리면 사라집니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
+msgctxt "set_up_intro"
+msgid "This device creates the keys to your mail, passwords and bot sessions. URnetwork can’t read them or restore them."
+msgstr "이 기기에서 메일, 비밀번호, Bot 세션의 키를 만듭니다. URnetwork는 이를 읽거나 복원할 수 없습니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.
+msgctxt "set_up_later"
+msgid "Later"
+msgstr "나중에"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "Later" was pressed beside "I wrote them down", under the 12 words of a new recovery code, over the buttons "Back" and "Continue without them": what going on without the words costs. "These words" are the 12 words shown on the same page.
+msgctxt "set_up_later_text"
+msgid "If you lose access on all your devices, nothing can be brought back without these words."
+msgstr "모든 기기에서 접근할 수 없게 되면 이 단어 없이는 아무것도 복구할 수 없습니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the name of the device that was first. If the person doesn't know that device, somebody else may be signed in to their account. To approve is to let a device or a request in.
+msgctxt "set_up_not_yours"
+msgid "Not yours? Don’t approve anything, and change your password."
+msgstr "내 기기가 아닌가요? 아무것도 승인하지 말고 비밀번호를 변경하세요."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Two devices of the same person were set up at the same time, and the other one was sooner. So this one isn't the first device.
+msgctxt "set_up_other_first"
+msgid "Another of your devices started first."
+msgstr "다른 내 기기가 먼저 시작했습니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, to a member who isn't an Owner, before anybody set it up. Owner is a role in the team.
+msgctxt "set_up_owner_first"
+msgid "An Owner must set up Burner and Bot first."
+msgstr "먼저 소유자가 Burner와 Bot을 설정해야 합니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under "Another of your devices started first." {device} is the name of that device, such as Pixel 9.
+msgctxt "set_up_started_by"
+msgid "Started by {}."
+msgstr "시작한 기기: {}."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its title, and the line on the Burner, Bot and Storage screens until it is done, over a button Set up.
+msgctxt "set_up_title"
+msgid "Set up Burner and Bot"
+msgstr "Burner 및 Bot 설정"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that sets everything up without the 12 words of a recovery code, under set_up_later_text, beside "Back". "Them" are the words.
+msgctxt "set_up_without_words"
+msgid "Continue without them"
+msgstr "단어 없이 계속"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words of the person's new recovery code, which are drawn under it. 12 is the number of words.
+msgctxt "set_up_words"
+msgid "Write down these 12 words and keep them safe. They are shown only once."
+msgstr "이 단어 12개를 적어 안전하게 보관하세요. 한 번만 표시됩니다."
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button under the 12 words of a new recovery code: the person says that they wrote the words down.
+msgctxt "set_up_wrote_down"
+msgid "I wrote them down"
+msgstr "적었습니다"
+
 #. Account Screen
 msgctxt "settings"
 msgid "Settings"
@@ -24168,8 +25060,8 @@ msgstr "갱신 정보를 불러오지 못했습니다. 알고 있는 정보만 �
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "{date}에 종료"
+msgid "Ends on {}"
+msgstr "{}에 종료"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24238,8 +25130,8 @@ msgstr "Pro 구독은 Google Play에서 청구됩니다. 변경하거나 취소�
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "{date}에 갱신"
+msgid "Renews on {}"
+msgstr "{}에 갱신"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"
@@ -25550,6 +26442,26 @@ msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "저장된 비밀"
 
+#. Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.
+msgctxt "storage_left_delete_body"
+msgid "It’s from an earlier sign-in and may belong to someone else who used this device. Other devices may still need it."
+msgstr "이전 로그인에서 남은 것으로, 이 기기를 사용한 다른 사람의 것일 수 있습니다. 다른 기기에서 아직 필요할 수 있습니다."
+
+#. Asked once, before a storage from an earlier sign-in is deleted from this device.
+msgctxt "storage_left_delete_title"
+msgid "Delete this storage for good?"
+msgstr "이 저장소를 영구적으로 삭제할까요?"
+
+#. A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
+msgctxt "storage_left_person"
+msgid "Only the person who left it here can open or delete it, after signing in on this device."
+msgstr "여기에 남겨 둔 사람만 이 기기에서 로그인한 후 열거나 삭제할 수 있습니다."
+
+#. Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.
+msgctxt "storage_left_row"
+msgid "Storage from an earlier sign-in"
+msgstr "이전 로그인의 저장소"
+
 #. Moving storage, under "Merge" for the network's mail addresses
 msgctxt "storage_merge_addresses"
 msgid "Addresses from both. One that’s on both keeps the destination’s settings."
@@ -25719,6 +26631,21 @@ msgstr "저장 공간을 아직 옮기는 중입니다. {} 기기가 온라인 �
 msgctxt "storage_moving_waits_unnamed"
 msgid "Your storage is still moving. It continues when the device that holds it is online."
 msgstr "저장 공간을 아직 옮기는 중입니다. 저장 공간이 있는 기기가 온라인 상태가 되면 계속됩니다."
+
+#. Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.
+msgctxt "storage_old_delete_body"
+msgid "It holds what this device stored before it started over: files, mail, saved logins and sessions."
+msgstr "이 기기가 새로 시작하기 전에 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다."
+
+#. The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.
+msgctxt "storage_old_delete_final"
+msgid "After this, your recovery code can’t bring it back."
+msgstr "그 후에는 복구 코드로도 되돌릴 수 없습니다."
+
+#. A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.
+msgctxt "storage_old_row"
+msgid "Storage of the old device"
+msgstr "이전 기기의 저장소"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -25894,6 +26821,11 @@ msgstr "그대로 둠"
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
 msgstr "{0} 저장됨 · 디스크 여유 공간 {1}"
+
+#. On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.
+msgctxt "storage_start_own"
+msgid "This device was the only one with your network’s storage, so it started a new one. The old storage stays here until you open it again or delete it."
+msgstr "네트워크의 저장소가 이 기기에만 있었기 때문에 새 저장소를 시작했습니다. 이전 저장소는 다시 열거나 삭제할 때까지 여기에 남습니다."
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
 msgctxt "storage_store_cap"
@@ -27235,10 +28167,110 @@ msgctxt "team_person_no_email"
 msgid "No email address"
 msgstr "이메일 주소 없음"
 
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.
+msgctxt "team_plan_becomes_team"
+msgid "The network stays a team for good, even when its plan ends."
+msgstr "요금제가 끝나도 네트워크는 계속 팀으로 남습니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.
+msgctxt "team_plan_buy"
+msgid "Buy the Team plan"
+msgstr "Team 요금제 구매"
+
+#. The Team plan (A4 in DESIGN-UI.md): nothing could be read.
+msgctxt "team_plan_failed"
+msgid "The Team plan couldn’t be read."
+msgstr "Team 요금제를 읽을 수 없습니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.
+msgctxt "team_plan_first_seats"
+msgid "The first {} seats together"
+msgstr "첫 {}석 묶음"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.
+msgctxt "team_plan_from_before"
+msgid "This plan is from before seats were sold. Its price follows the people in the team."
+msgstr "이 요금제는 좌석 판매 이전에 만들어졌습니다. 요금은 팀 인원에 따라 정해집니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.
+msgctxt "team_plan_further_seat"
+msgid "Each further seat"
+msgstr "추가 좌석당"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be removed: the App Store or Google Play bills them all.
+msgctxt "team_plan_in_store"
+msgid "The store bills these seats. They end with its subscription."
+msgstr "이 좌석은 스토어에서 청구하며, 스토어 구독이 끝나면 함께 종료됩니다."
+
+#. Account Team (A4): neutral title for Team plan information when the current network kind is unknown.
+msgctxt "team_plan_info"
+msgid "About the Team plan"
+msgstr "Team 요금제 안내"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.
+msgctxt "team_plan_least"
+msgid "No more seats can be removed. The rest are in use or part of the plan."
+msgstr "더 줄일 수 있는 좌석이 없습니다. 나머지는 사용 중이거나 요금제에 포함되어 있습니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.
+msgctxt "team_plan_none"
+msgid "This team has no plan. It has the limits of Community."
+msgstr "이 팀에는 요금제가 없습니다. Community 한도가 적용됩니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.
+msgctxt "team_plan_on_web"
+msgid "More seats are sold on ur.io."
+msgstr "추가 좌석은 ur.io에서 구매할 수 있습니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.
+msgctxt "team_plan_other_team"
+msgid "You already made another network a team. A person can do this once."
+msgstr "이미 다른 네트워크를 팀으로 바꾸셨습니다. 한 사람당 한 번만 할 수 있습니다."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.
+msgctxt "team_plan_payment_due"
+msgid "The last payment failed. Update the payment method to change the seats."
+msgstr "마지막 결제에 실패했습니다. 좌석을 변경하려면 결제 수단을 업데이트하세요."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_beside"
+msgid "Your UR Pro goes on and isn’t credited. End it once the Team plan is on, or you pay for both."
+msgstr "UR Pro는 계속되며 적립되지 않습니다. Team 요금제가 켜지면 종료하세요. 그러지 않으면 둘 다 결제됩니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends"
+msgid "Your UR Pro ends. Its unused time, {}, comes off your next Team bill."
+msgstr "UR Pro가 종료됩니다. 남은 기간의 금액 {}은 다음 Team 청구서에서 차감됩니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends_no_amount"
+msgid "Your UR Pro ends. Its unused time comes off your next Team bill."
+msgstr "UR Pro가 종료됩니다. 남은 기간의 금액은 다음 Team 청구서에서 차감됩니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_goes_on"
+msgid "The unused time of your UR Pro, {}, comes off your next Team bill. Apple keeps billing it until you end it in your Apple subscriptions."
+msgstr "UR Pro의 남은 기간 금액 {}은 다음 Team 청구서에서 차감됩니다. Apple 구독에서 직접 종료할 때까지 Apple이 계속 청구합니다."
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
 msgstr "함께 계획하기"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment by the month, whose transfer goes on past the team's data at a price. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_billed"
+msgid "When the team’s data for the month is used up, transfer goes on at {} a TiB."
+msgstr "팀의 이번 달 데이터를 모두 쓰면 이후 전송은 TiB당 {}로 계속됩니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.
+msgctxt "team_plan_transfer_stops"
+msgid "When the team’s data for the month is used up, transfer stops until the next month."
+msgstr "팀의 이번 달 데이터를 모두 쓰면 다음 달까지 전송이 중단됩니다."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_stops_month"
+msgid "When the team’s data for the month is used up, transfer stops until the next month. With the monthly plan it goes on, at {} a TiB."
+msgstr "팀의 이번 달 데이터를 모두 쓰면 다음 달까지 전송이 중단됩니다. 월간 요금제에서는 TiB당 {}로 계속됩니다."
 
 #. Team, identity provider (TM8). The button, and the title of its sheet.
 msgctxt "team_provider_connect"
@@ -27365,15 +28397,120 @@ msgctxt "team_scope_policy"
 msgid "Access rules"
 msgstr "액세스 규칙"
 
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): beside a person who joined while every seat was taken.
+msgctxt "team_seat_waiting"
+msgid "Waiting for a seat"
+msgstr "좌석 대기 중"
+
+#. Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.
+msgctxt "team_seat_waiting_self"
+msgid "Every seat in the team is taken. You get access once one is free or added."
+msgstr "팀의 좌석이 모두 찼습니다. 좌석이 비거나 추가되면 접근할 수 있습니다."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.
+msgctxt "team_seats_add"
+msgid "Add seats"
+msgstr "좌석 추가"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change: how many the team has with it.
+msgctxt "team_seats_after"
+msgid "Seats after this: {}"
+msgstr "변경 후 좌석: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): another change isn't finished.
+msgctxt "team_seats_busy"
+msgid "Another change of the seats is still running. Try again in a moment."
+msgstr "다른 좌석 변경이 아직 진행 중입니다. 잠시 후 다시 시도하세요."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.
+msgctxt "team_seats_changed"
+msgid "The seats or their price changed. Check them, then continue."
+msgstr "좌석이나 가격이 바뀌었습니다. 확인한 후 계속하세요."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
+msgctxt "team_seats_charge_now"
+msgid "Charged now: {}"
+msgstr "지금 청구되는 금액: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
+msgctxt "team_seats_for_waiting"
+msgid "Add seats for everyone who waits"
+msgstr "대기 중인 모든 사람의 좌석 추가"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many the team has from the next period on. {date} is a date, such as 24 January.
+msgctxt "team_seats_from"
+msgid "Seats from {0}: {1}"
+msgstr "{0}부터 좌석: {1}"
+
 #. Team, inviting someone (TM2). Shown when no paid seat is free.
 msgctxt "team_seats_full"
-msgid "Every seat is taken. The invitation works once a seat is free."
-msgstr "좌석이 모두 찼습니다. 좌석이 비면 초대를 사용할 수 있습니다."
+msgid "Every seat is taken. Whoever accepts the invitation waits until one is free or added."
+msgstr "좌석이 모두 찼습니다. 초대를 수락한 사람은 좌석이 비거나 추가될 때까지 기다립니다."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why seats were not removed. {count} is how many are taken.
+msgctxt "team_seats_in_use"
+msgid "Seats in use: {}. Remove a person first."
+msgstr "사용 중인 좌석: {}. 먼저 사람을 제거하세요."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change that costs nothing now.
+msgctxt "team_seats_no_charge"
+msgid "Nothing is charged now."
+msgstr "지금은 청구되지 않습니다."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): after more seats were paid for.
+msgctxt "team_seats_now"
+msgid "Seats now: {}"
+msgstr "현재 좌석: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that agrees to more seats and pays for them. {amount} is money, such as $6.45.
+msgctxt "team_seats_pay"
+msgid "Pay {}"
+msgstr "{} 결제"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the card was refused.
+msgctxt "team_seats_refused"
+msgid "The card was refused. Nothing was charged, and the seats stay as they are."
+msgstr "카드가 거부되었습니다. 청구된 금액은 없으며 좌석은 그대로입니다."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.
+msgctxt "team_seats_remove"
+msgid "Remove seats"
+msgstr "좌석 줄이기"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_renewal"
+msgid "From {} on, they’re billed with the plan."
+msgstr "{}부터는 요금제와 함께 청구됩니다."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_stay"
+msgid "Removed seats stay until {}. Nothing is refunded."
+msgstr "줄인 좌석은 {}까지 유지됩니다. 환불되지 않습니다."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
+msgctxt "team_seats_title"
+msgid "Seats"
+msgstr "좌석"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.
+msgctxt "team_seats_too_few"
+msgid "Fewest seats you need: {}"
+msgstr "필요한 최소 좌석 수: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.
+msgctxt "team_seats_too_many"
+msgid "That’s more seats than a plan can have."
+msgstr "한 요금제에서 가질 수 있는 좌석 수를 넘었습니다."
 
 #. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
 msgctxt "team_seats_used"
 msgid "{0} of {1} seats used"
 msgstr "좌석 {1}개 중 {0}개 사용 중"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many people wait for one.
+msgctxt "team_seats_waiting"
+msgid "Waiting for a seat: {}"
+msgstr "좌석 대기 중: {}"
 
 #. Team. Beside a new key, client secret, token or webhook secret with a Copy button.
 msgctxt "team_secret_once"
@@ -29187,6 +30324,86 @@ msgctxt "wait_for_refresh"
 msgid "Wait for refresh"
 msgstr "갱신 기다리기"
 
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.
+msgctxt "waiting_ask_admin"
+msgid "Ask an Owner, Admin or IT admin to approve this device. Compare this number with them:"
+msgstr "소유자, 관리자 또는 IT 관리자에게 이 기기를 승인해 달라고 요청하세요. 이 번호를 함께 비교하세요:"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.
+msgctxt "waiting_code_admin"
+msgid "Your code was accepted. An admin must approve this device too."
+msgstr "코드가 승인되었습니다. 관리자도 이 기기를 승인해야 합니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.
+msgctxt "waiting_code_after"
+msgid "Your recovery code lets this device in after {} hours. Until then your other devices can stop it. You’ll need the code again then."
+msgstr "복구 코드를 사용하면 {}시간 후에 이 기기가 승인됩니다. 그 전까지는 다른 내 기기에서 중지할 수 있습니다. 그때 코드가 다시 필요합니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The wait is over. Above the field for the code.
+msgctxt "waiting_code_again"
+msgid "Enter your recovery code once more to finish."
+msgstr "완료하려면 복구 코드를 한 번 더 입력하세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The server lets the device in by itself on {from}, a date with its time, such as Dec 26, 8:20 PM. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts"
+msgid "You’re let in on {}, unless another device stops it. The app can stay closed. Then enter your 12 words once more."
+msgstr "다른 기기가 중지하지 않으면 이 기기는 {}에 승인됩니다. 앱은 닫아 두어도 됩니다. 그런 다음 12개 단어를 한 번 더 입력하세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The network's storage is on another device of the person, and only that device can let this one in, while its app is open. {from} is a date with its time, such as Dec 26, 8:20 PM. {until} is the last day on which it still works, a date alone, such as Dec 30, and that whole day counts. 'Open it' is the app on that other device. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts_holder"
+msgid "You’re let in from {0}, once the device that keeps your storage is open, unless another device stops it. Open it by {1}. Then enter your 12 words once more."
+msgstr "다른 기기가 중지하지 않으면 {0}부터, 저장 공간을 보관하는 기기에서 앱이 열려 있을 때 이 기기가 승인됩니다. 늦어도 {1}까지 그 기기에서 앱을 여세요. 그런 다음 12개 단어를 한 번 더 입력하세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The request ran out, or the code was replaced meanwhile. Above the field for the code.
+msgctxt "waiting_code_ended"
+msgid "This didn’t go through. Enter your recovery code again."
+msgstr "완료되지 않았습니다. 복구 코드를 다시 입력하세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code, where it counts at once.
+msgctxt "waiting_code_now"
+msgid "Your recovery code lets this device in."
+msgstr "복구 코드로 이 기기를 승인할 수 있습니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field, at the second entry: another code than the first one.
+msgctxt "waiting_code_other"
+msgid "Enter the same code as the first time."
+msgstr "처음과 같은 코드를 입력하세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A warning: the server may not be the one that the person thinks it is. Nothing can be entered after it. Burner and Bot are product names.
+msgctxt "waiting_code_other_network"
+msgid "Your recovery code doesn’t match what the server shows. Don’t enter it again, and don’t use Burner or Bot on this device."
+msgstr "복구 코드가 서버에 표시된 내용과 일치하지 않습니다. 다시 입력하지 말고 이 기기에서 Burner나 Bot을 사용하지 마세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: the network does not take the code at the moment.
+msgctxt "waiting_code_refused"
+msgid "Your recovery code can’t let this device in right now."
+msgstr "지금은 복구 코드로 이 기기를 승인할 수 없습니다."
+
+#. A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.
+msgctxt "waiting_code_removed"
+msgid "This device was removed from your network. Sign in on it again, then enter your 12 words."
+msgstr "이 기기가 네트워크에서 제거되었습니다. 이 기기에서 다시 로그인한 다음 12개 단어를 입력하세요."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.
+msgctxt "waiting_code_stopped"
+msgid "Another device stopped this. This device is still waiting."
+msgstr "다른 기기가 이를 중지했습니다. 이 기기는 아직 대기 중입니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device was not let in within seven days, as far as the network shows: a server that hides entries can make it look so, so the text never says as a fact that the request ran out. Above the button Look again and the field for the 12 words, which starts it all again.
+msgctxt "waiting_code_unanswered"
+msgid "Your network shows no answer to this request, and its seven days are over. Look again, or enter your 12 words to ask anew. The three days start over."
+msgstr "네트워크에 이 요청에 대한 응답이 없고 7일이 지났습니다. 다시 확인하거나 12개 단어를 입력해 새로 요청하세요. 3일이 처음부터 다시 시작됩니다."
+
+#. The page Other devices, on a device that is in its network. A device that waits to be let in, which is to approve it. It is an old device that has no number to compare. "There" is on that device.
+msgctxt "waiting_device_not_provable"
+msgid "This device can’t be approved. Sign out there, and sign in again."
+msgstr "이 기기는 승인할 수 없습니다. 그 기기에서 로그아웃한 후 다시 로그인하세요."
+
+#. The page Other devices: why a waiting device can't be opened, a sentence of its own ({message}), after the name of the device it is about ({device}). For example: "Mara’s laptop: This device is no longer waiting."
+msgctxt "waiting_device_says"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Something waits for a person to approve it. Apple, Windows, Linux: the upgrade sheet, a purchase waiting for approval (Shared/Views/UpgradeSubscriptionSheet.swift). Android: the Support tab, the status of an agent's message that waits for the person's approval before it is sent.
 msgctxt "waiting_for_approval"
 msgid "Waiting for approval"
@@ -29201,6 +30418,46 @@ msgstr "익스텐더 {}를 통해 이 출구를 기다리는 중입니다."
 msgctxt "waiting_for_wallet_signature"
 msgid "Waiting for wallet signature..."
 msgstr "지갑 서명을 기다리는 중..."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device approved it, and its keys are on their way.
+msgctxt "waiting_let_in"
+msgid "This device was let in. Setting it up…"
+msgstr "이 기기가 승인되었습니다. 설정하는 중…"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.
+msgctxt "waiting_line_admin"
+msgid "An admin must let this device in."
+msgstr "관리자가 이 기기를 승인해야 합니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.
+msgctxt "waiting_line_device"
+msgid "Another of your devices must let this one in."
+msgstr "다른 내 기기에서 이 기기를 승인해야 합니다."
+
+#. A button under waiting_code_unanswered, on the page of a device that waits to be let into its network: it asks the network once more whether the request was answered.
+msgctxt "waiting_look_again"
+msgid "Look again"
+msgstr "다시 확인"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number that the person compares, while there is no connection.
+msgctxt "waiting_no_number"
+msgid "The number shows once you’re connected."
+msgstr "연결되면 번호가 표시됩니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number. The rest of the app is the VPN, earnings and payments.
+msgctxt "waiting_nobody"
+msgid "Nobody can let this device in: no other device is signed in, and there is no recovery code. The rest of the app works as before."
+msgstr "이 기기를 승인할 수 있는 대상이 없습니다. 로그인된 다른 기기도, 복구 코드도 없습니다. 앱의 나머지 기능은 이전과 같이 작동합니다."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the number, above a command to copy. ur is the name of the command-line program, always in lower case.
+msgctxt "waiting_or_ur"
+msgid "Or on a computer with ur, run:"
+msgstr "또는 ur이 있는 컴퓨터에서 실행하세요:"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above a number of 60 digits. {settings} and {devices} are the names of the two pages as the app shows them. Burner is a product name.
+msgctxt "waiting_where"
+msgid "On a device where Burner opens, go to {0}, {1}, and choose this device. Approve it only if it shows this number:"
+msgstr "Burner가 열리는 기기에서 {0}, {1}(으)로 이동해 이 기기를 선택하세요. 이 번호가 표시될 때만 승인하세요:"
 
 #. Account Screen
 msgctxt "wallet"

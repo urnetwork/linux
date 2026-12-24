@@ -231,6 +231,8 @@ UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {
   UR_EXPECT_TRUE(WordsForBusy("start")->key == std::string("ur_starting"));
   UR_EXPECT_TRUE(WordsForBusy("restart")->key == std::string("ur_restarting"));
   UR_EXPECT_TRUE(WordsForBusy("pair")->key == std::string("sidecar_state_setting_up"));
+  // what another person pressed runs on: that, and no more
+  UR_EXPECT_TRUE(WordsForBusy("other")->key == std::string("ur_busy_other"));
   UR_EXPECT_FALSE(WordsForActionError("").has_value());
   UR_EXPECT_TRUE(WordsForActionError("pair_limit")->key == std::string("ur_set_up_limit"));
   // a failure this app has no words for is still a failure

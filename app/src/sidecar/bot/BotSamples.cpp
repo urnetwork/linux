@@ -235,6 +235,12 @@ urnet::SidecarLeftOpenSnapshot LeftOpenListOf() {
   closed.can_finish = closed.can_drop = false;
   closed.can_restore = true;
   closed.restore_until_millis = Now() + 20LL * 24 * 60 * kMinuteMillis;
+  auto& dropped = row("open6", "closed", urnet::SidecarLeftOpenQuestion,
+                      "Send the release notes to the mailing list", 45);
+  dropped.state = urnet::SidecarLeftOpenStateDropped;
+  dropped.closed_millis = Now() - 20 * kMinuteMillis;
+  dropped.closed_by = "started";
+  dropped.can_finish = dropped.can_drop = dropped.can_restore = false;
   SampleRows(open.list, open.rows, rows);
   open.open_count = 4;
   return open;
@@ -335,7 +341,8 @@ urnet::SidecarAttachedRunsSnapshot AttachedOf(size_t open) {
     made.session = "api";
     made.project = "example/limiter";
     made.harness = "Codex";
-    made.model = "GPT-5.5";
+    made.model = "gpt-5.5";
+    made.model_name = "GPT-5.5";
     made.effort = "high";
     made.task = task;
     made.state = state;
@@ -392,7 +399,8 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
       made.device = "dana-laptop";
       made.project = project;
       made.harness = "Codex";
-      made.model = "GPT-5.5";
+      made.model = "gpt-5.5";
+      made.model_name = "GPT-5.5";
       made.effort = "high";
       made.permission = permission;
       made.busy = busy;

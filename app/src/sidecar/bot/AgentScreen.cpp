@@ -321,8 +321,7 @@ void AgentScreen::DrawThread() {
         if (shown_->thread_read) {
           view = ReadViewOf(*shown_->thread_read,
                             ReadWords{T_("bot_agent_no_threads", "No threads yet"),
-                                      T_("something_went_wrong", "Something went wrong.")},
-                            UnavailableLine({}), LockedLine());
+                                      T_("something_went_wrong", "Something went wrong.")});
         }
         sheet.Show(shown_->thread ? &*shown_->thread : nullptr, view);
       });

@@ -130,7 +130,9 @@ class FormFields : public Gtk::Box {
                         "You send the invitation yourself. Their first device waits for "
                         "approval.")));
     full_ = MakeNote(
-        T_("team_seats_full", "Every seat is taken. The invitation works once a seat is free."));
+        T_("team_seats_full",
+           "Every seat is taken. Whoever accepts the invitation waits until one is free or "
+           "added."));
     append(*full_);
   }
 
@@ -208,8 +210,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
       const Read& read = ReadOf(*snapshot);
       if (read)
         view = ReadViewOf(*read,
-                          TeamReadWords(read, T_("compute_breakdown_empty", "Nothing to show.")),
-                          UnavailableLine({}), LockedLine());
+                          TeamReadWords(read, T_("compute_breakdown_empty", "Nothing to show.")));
     }
     read_.Show(view);
     if (snapshot && view.body == ReadBody::Content) {

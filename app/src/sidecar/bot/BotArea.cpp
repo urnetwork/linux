@@ -19,6 +19,7 @@
 #include "sidecar/bot/compute/ComputePreviews.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/files/FileArea.hpp"
+#include "sidecar/bot/goapps/GoAppsArea.hpp"
 #include "sidecar/bot/programs/ProgramsArea.hpp"
 
 namespace urnw::sidecar {
@@ -55,6 +56,7 @@ void AddBot(Areas& areas) {
   });
   bot::AddFiles(areas);
   bot::AddPrograms(areas, link);
+  bot::AddGoApps(areas, link);
 #ifdef UR_DEVELOPER_SHELL
   bot::AddBotPreviews(areas);
   bot::AddModelPreviews(areas);

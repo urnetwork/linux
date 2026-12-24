@@ -7,6 +7,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/storage/CapChoices.hpp"
+#include "sidecar/storage/GoCompiler.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -16,6 +17,8 @@ namespace {
 
 using Controller = urnet::SidecarStorageViewController;
 using Snapshot = urnet::SidecarStorageSnapshot;
+using CompilerController = urnet::SidecarGoCompilerViewController;
+using CompilerSnapshot = urnet::SidecarGoCompilerSnapshot;
 
 bool IsStore(const urnet::SidecarStoragePart& part) {
   return part.id == urnet::SidecarStoragePartStore;
@@ -122,6 +125,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     read_.OnRetry([this] { Refresh(); });
 
     content_.set_margin(0);
+    content_.SetUnder(0);
     content_.AddCard(attention_);
     content_.AddCard(partsUnread_);
     content_.AddCard(where_);
@@ -129,6 +133,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     content_.AddBlock(about_);
     partTitle_ = content_.AddTitle(T_("manage_devices_this_device", "This device"));
     content_.AddCard(part_);
+    compiler_.emplace(content_, [this] {
+      if (compilerHolder_) compilerHolder_->Act([](const CompilerController& c) { c.remove(); });
+    });
     content_.AddCard(more_);
 
     inner().AddCard(innerNotice_);
@@ -152,6 +159,11 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageViewController(api);
     });
+    compilerHolder_ = &Hold<CompilerController, CompilerSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openGoCompilerViewController(api);
+        },
+        [this](const CompilerSnapshot* compiler) { ShowCompiler(compiler); });
   }
 
 #ifdef UR_DEVELOPER_SHELL
@@ -159,6 +171,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     page_ = cap ? Page::Cap : Page::Export;
     ShowPage();
   }
+  void ShowCompilerSample(const CompilerSnapshot& compiler) { ShowCompiler(&compiler); }
 #endif
 
  protected:
@@ -263,10 +276,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     about_.set_visible(!about.empty());
   }
 
+  // of this device too, whatever part of the storage it has
+  void ShowCompiler(const CompilerSnapshot* compiler) {
+    compiler_->Show(compiler);
+    partTitle_->set_visible(compiler_->isShown() || (shown_ && shown_->part));
+  }
+
   void DrawPart(const Snapshot& storage) {
     std::vector<std::string> keys;
     if (storage.part) keys.push_back(storage.part->id);
-    partTitle_->set_visible(!keys.empty());
+    partTitle_->set_visible(!keys.empty() || compiler_->isShown());
     part_.Show(keys, [this, &storage](Row& row, size_t) {
       const auto& part = *storage.part;
       const bool store = IsStore(part);
@@ -472,6 +491,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard notice_;
   Column content_;
   ReadBox read_;
+  std::optional<GoCompiler> compiler_;
+  ControllerHolder<CompilerController, CompilerSnapshot>* compilerHolder_ = nullptr;
   Gtk::Box attention_{Gtk::Orientation::VERTICAL, 0};
   Glib::ustring attentionTitle_;
   MessageCard partsUnread_;
@@ -530,6 +551,21 @@ void AddPreviews(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+
+  const auto compiler = [&add, island](const std::string& name, const std::string& error) {
+    add(name, [island, error](const ScreenContext& context) -> Screen* {
+      CompilerSnapshot kept;
+      kept.kept_byte_count = 412'000'000;
+      kept.can_remove = true;
+      kept.error_id = error;
+      auto* screen = Gtk::make_managed<StorageScreen>(context);
+      screen->ShowSample(island);
+      screen->ShowCompilerSample(kept);
+      return screen;
+    });
+  };
+  compiler("storage-compiler", {});
+  compiler("storage-compiler-busy", urnet::SidecarGoAppErrorNotAllowed);
 
   Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
   indexer.part->id = "cache";

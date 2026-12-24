@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/bot/BotLink.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
 
 namespace urnw::sidecar::bot {
@@ -142,8 +143,8 @@ void AttachedSendSheet::Show(const Send& send) {
                             Shown(session.project.empty() ? session.session : session.project)}));
     row.ShowWhole();
     // what the run may do there is part of the choice: all of it, always
-    row.SetNote(JoinFacts({Shown(session.harness), Shown(session.model), Shown(session.effort),
-                           Shown(session.permission)}));
+    row.SetNote(JoinFacts({Shown(session.harness), NameOfModel(session.model_name, session.model),
+                           Shown(session.effort), Shown(session.permission)}));
     row.SetNoteLines(-1);
     if (session.busy) {
       row.SetStatus(Dot::Working, T_("attached_busy", "Busy"));

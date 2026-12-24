@@ -8,6 +8,9 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/Measure.hpp"
+#include "sidecar/MoreBelow.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/EffectCard.hpp"
 
 namespace urnw::sidecar::bot {
@@ -39,6 +42,17 @@ std::string StateWords(const std::string& state) {
   if (state == urnet::SidecarLeftOpenStateFinishing) return T_("bot_thr_finishing", "Finishing");
   if (state == urnet::SidecarLeftOpenStateGone)
     return T_("bot_thr_lost", "Its branch or folder is gone");
+  return {};
+}
+
+// What became of an agent's action that the person dropped. "" for anything else.
+std::string DropWords(const urnet::SidecarLeftOpenRow& row) {
+  if (row.drop_unconfirmed)
+    return T_("bot_thr_drop_unconfirmed",
+              "The request is taken back. The other device hasn’t confirmed it yet.");
+  if (row.closed_by == "taken_back") return T_("bot_thr_drop_taken", "Its request was taken back.");
+  if (row.closed_by == "started")
+    return T_("bot_thr_drop_late", "The action had already started.");
   return {};
 }
 
@@ -145,6 +159,9 @@ std::string NoteWords(const urnet::SidecarLeftOpenNote& note) {
                      "After this you’re asked to close pull request {}. "
                      "Restore can’t reopen it."),
                   text);
+  if (id == "action_dropped")
+    return T_("bot_thr_note_action_dropped",
+              "An approval given later does nothing. The agent has to ask again.");
   if (id == "drop_waits")
     return Format(T_("bot_thr_note_waits", "{} does this, and asks there first."), text);
   if (id == "archived")
@@ -278,6 +295,7 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
                  }}) {
   head_.SetUnder(12);
   head_.AddCard(said_);
+  head_.AddCard(kept_);
   head_.AddCard(requests_);
   head_.AddBlock(waits_);
   using Providers = urnet::SidecarModelProvidersViewController;
@@ -355,6 +373,7 @@ void LeftOpenScreen::MakeItem() {
   inner().AddBlock(*untrusted_);
   title_ = MakeHeading();
   inner().AddBlock(*title_);
+  inner().AddCard(dropped_);
   inner().AddCard(facts_);
   inner().AddCard(held_);
   runsTitle_ = inner().AddTitle({});
@@ -425,6 +444,39 @@ void LeftOpenScreen::MakeReview() {
   effects_.onAtNewest = [this](bool at) {
     Act([at](const Controller& c) { c.setAtNewestOfReview(at); });
   };
+  effects_.set_vexpand(true);
+  reviewCover_.set_child(effects_);
+  reviewMore_ = MakeMoreBelow([this] { effects_.JumpToFoot(); });
+  reviewMore_->add_css_class("on-page");
+  reviewMore_->set_visible(false);
+  reviewCover_.add_overlay(*reviewMore_);
+  reviewCover_.signal_get_child_position().connect(
+      [this](Gtk::Widget* child, Gdk::Rectangle& at) {
+        if (child != reviewMore_) return false;
+        const int wide = reviewCover_.get_width(), high = reviewCover_.get_height();
+        const int line = MeasureOf(*reviewMore_, Gtk::Orientation::VERTICAL, wide, true);
+        // no line over it is cut in part
+        const int from = std::max(
+            static_cast<int>(WholeLinesTo(effects_, reviewCover_, std::max(high - line, 0))), 0);
+        at = Gdk::Rectangle(0, from, wide, high - from);
+        return true;
+      },
+      false);
+  effects_.onPlace = [this](double viewEnd, double height, bool isThrough) {
+    if (!reviewIsWhole_) return;
+    const bool waited = seen_.isWaiting();
+    seen_.LaidOut(viewEnd, height, isThrough);
+    ShowMoreOfReview();
+    if (reviewMore_->get_visible()) reviewCover_.queue_allocate();
+    if (seen_.isWaiting() != waited) DrawFoot();
+  };
+}
+
+void LeftOpenScreen::ShowMoreOfReview() {
+  const bool isMore = reviewIsWhole_ && seen_.isMore();
+  // the arrow keys go on from where it was
+  if (!isMore && reviewMore_->has_focus()) effects_.child_focus(Gtk::DirectionType::TAB_FORWARD);
+  reviewMore_->set_visible(isMore);
 }
 
 const LeftOpenScreen::Review* LeftOpenScreen::review() const {
@@ -534,8 +586,27 @@ void LeftOpenScreen::DrawHead() {
                      }});
     }
   });
-  read_.Show(ReadViewFor(shown, ReadWords{T_("bot_thr_zero", "Nothing left behind"),
-                                          T_("something_went_wrong", "Something went wrong.")}));
+  // what this computer keeps isn't in the list, whatever became of the list's own read
+  const std::string kept = shown ? KeptWords(shown->kept_id) : std::string();
+  kept_.Show(kept.empty() ? std::vector<std::string>{} : std::vector<std::string>{"kept"},
+             [&](Row& row, size_t) {
+               row.SetTitle(kept);
+               row.ShowWhole();
+               row.SetValue(shown->kept_id == urnet::SidecarLeftOpenKeptWork
+                                ? CountText(shown->kept_count)
+                                : std::string());
+               row.SetGo();
+               row.OnPress([this] { context().open({"T85"}); });
+             });
+  ReadView read =
+      ReadViewFor(shown, ReadWords{T_("bot_thr_zero", "Nothing left behind"),
+                                   T_("something_went_wrong", "Something went wrong.")});
+  // an empty list alone doesn't say that nothing is left behind: it only stays empty
+  if (shown && shown->read && shown->read->state == urnet::SidecarReadEmpty &&
+      !shown->nothing_left) {
+    read.body = ReadBody::Content;
+  }
+  read_.Show(read);
 }
 
 // Its words, where it is, and since when it waits.
@@ -543,10 +614,12 @@ void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
   row.SetTitle(Shown(value.title));
   // a question and a problem say what they are in their title, where work has a name
   row.SetTitleLines(value.kind == urnet::SidecarLeftOpenWork ? 1 : 2);
-  row.SetNote(JoinFacts(
+  const std::string dropped = DropWords(value);
+  const std::string facts = JoinFacts(
       {value.untrusted ? T_("bot_thr_untrusted", "Untrusted content") : "", StateWords(value.state),
        value.kind == urnet::SidecarLeftOpenProblem ? ReportsText(value.run_count) : std::string(),
-       Shown(value.branch), Shown(value.device_name), Shown(value.from_name)}));
+       Shown(value.branch), Shown(value.device_name), Shown(value.from_name)});
+  row.SetNote(dropped.empty() ? facts : facts.empty() ? dropped : facts + "\n" + dropped);
   if (value.amber && value.since_millis > 0) {
     row.SetStatus(Dot::Caution, AgoText(value.since_millis), true);
   } else {
@@ -579,6 +652,7 @@ void LeftOpenScreen::DrawItem() {
   untrusted_->set_visible(item && item->row->untrusted);
   Say(*title_, item ? Shown(item->row->title) : "");
   if (!item) {
+    dropped_.Show("");
     facts_.Show({});
     held_.Show("");
     runsTitle_->set_visible(false);
@@ -587,6 +661,7 @@ void LeftOpenScreen::DrawItem() {
     return;
   }
   const RowT& row = *item->row;
+  dropped_.Show(DropWords(row));
   FactsCard::Facts facts;
   const auto add = [&facts](const char* label, const std::string& value) {
     if (value.find_first_not_of(" \t\n") != std::string::npos) facts.emplace_back(label, value);
@@ -643,7 +718,8 @@ void LeftOpenScreen::DrawReview() {
     reviewQuery_ = now.query;
     searchReview_->set_text(now.query);
   }
-  OpenInner(key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); }, &effects_);
+  OpenInner(
+      key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); }, &reviewCover_);
 
   reviewUntrusted_->set_visible(now.untrusted);
   Say(*reviewTitle_, Shown(now.title));
@@ -653,6 +729,11 @@ void LeftOpenScreen::DrawReview() {
       ReadViewFor(&now, ReadWords{"", T_("something_went_wrong", "Something went wrong.")});
   if (state == urnet::SidecarReadEmpty) view.body = ReadBody::Content;
   reviewRead_.Show(view);
+  // what is loading asks for nothing yet, and what changed is read again
+  seen_.Show(content ? key + " " + std::to_string(now.version) : std::string());
+  reviewIsWhole_ = content && now.query.empty() && now.filter.empty();
+  ShowMoreOfReview();
+  effects_.Measure();
 
   // how much it takes: the conflicts first, then what is committed, or what is lost
   FactsCard::Facts facts;
@@ -820,10 +901,10 @@ void LeftOpenScreen::DrawFoot() {
     } else {
       act = {VerbWords(*now),
              [this] {
-               if (!review()) return;
+               if (!review() || !seen_.isSeen()) return;
                Act([version = review()->version](const Controller& c) { c.confirm(version); });
              },
-             false, now->can_confirm};
+             false, now->can_confirm && !seen_.isWaiting()};
     }
     buttons.push_back({ButtonKind::Primary, std::move(act), now->confirming});
   } else if (shown && shown->item && shown->item->row) {

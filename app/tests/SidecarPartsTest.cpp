@@ -3,7 +3,8 @@
 // it keeps them while the person is on the page, whatever becomes of the window, and lets
 // them go when the page is left. What an approval holds (settings/ApprovalLines.hpp):
 // nothing of it is left out, not even what this build has no words for. A windowed list
-// that goes to a row and says what is in view (WindowedList.hpp).
+// that goes to a row and says what is in view (WindowedList.hpp). The app's Go compiler
+// (storage/GoCompiler.hpp): it goes without a question.
 // The app's own objects draw them; a runner with no display skips it (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
@@ -16,11 +17,13 @@
 #include <string>
 #include <vector>
 
+#include "DrawnFrames.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
+#include "sidecar/storage/GoCompiler.hpp"
 
 using namespace urnw::sidecar;
 
@@ -37,6 +40,7 @@ void Settle() {
   bool over = false;
   Glib::signal_timeout().connect_once([&over] { over = true; }, 200);
   while (!over) g_main_context_iteration(nullptr, TRUE);
+  urnw::testing::DrawFrames(4);  // on a busy machine that time is over before the first
 }
 
 bool Says(Gtk::Widget& widget, const Glib::ustring& text) {
@@ -315,6 +319,70 @@ void ADisclosureIsNamed() {
          "an id names nothing");
 }
 
+Gtk::Button* ButtonOf(Gtk::Widget& from, const Glib::ustring& label) {
+  if (auto* button = dynamic_cast<Gtk::Button*>(&from);
+      button && button->get_mapped() && button->get_label() == label)
+    return button;
+  for (Gtk::Widget* child = from.get_first_child(); child; child = child->get_next_sibling()) {
+    if (auto* button = ButtonOf(*child, label)) return button;
+  }
+  return nullptr;
+}
+
+void TheGoCompilerGoesWithoutAQuestion() {
+  Gtk::Window window;
+  window.set_default_size(700, 500);
+  Column column;
+  window.set_child(column);
+  int removed = 0;
+  storage::GoCompiler compiler(column, [&] { ++removed; });
+  window.present();
+  urnet::SidecarGoCompilerSnapshot kept;
+  compiler.Show(&kept);
+  Settle();
+  Expect(!compiler.isShown() && !Says(column, "Go compiler"),
+         "where none is kept there is no row for it");
+  kept.kept_byte_count = 412'000'000;
+  kept.can_remove = true;
+  compiler.Show(&kept);
+  Settle();
+  Expect(Says(column, "Go compiler") && Says(column, StoredSize(412'000'000)),
+         "one that is kept says what it takes");
+  auto* remove = ButtonOf(column, "Remove");
+  Expect(remove && remove->is_sensitive(), "and can be removed");
+  if (remove) g_signal_emit_by_name(remove->gobj(), "clicked");
+  Settle();
+  Expect(removed == 1, "at once: the next build puts it back");
+  kept.error_id = urnet::SidecarGoAppErrorNotAllowed;
+  compiler.Show(&kept);
+  Settle();
+  Expect(Says(column, JoinFacts({StoredSize(412'000'000),
+                                 "A Go app is being built. Try again after that."})),
+         "while a Go app is being built it says why it stays");
+}
+
+// Large text and a long language: the buttons of an attention card go under each other and
+// break their words, and none makes the page wider than its window.
+void ActionsKeepToThePage() {
+  Gtk::Window window;
+  auto* card = MakeAttention({"none \u2192 quarantine", "Move from monitoring to quarantine?", "",
+                              {{"Approve and copy the value of the record", [] {}},
+                               {"Not now", [] {}}}});
+  window.set_child(*card);
+  window.set_default_size(220, 400);
+  window.present();
+  Settle();
+  Expect(card->get_width() <= 220, "a card with long actions is no wider than its page");
+  auto* first = ButtonOf(*card, "Approve and copy the value of the record");
+  auto* second = ButtonOf(*card, "Not now");
+  Expect(first && second, "and has them all");
+  if (!first || !second) return;
+  double x = 0, y = 0;
+  Expect(second->translate_coordinates(*first, 0, 0, x, y) && y >= first->get_height(),
+         "the second under the first");
+  Expect(first->get_height() > second->get_height(), "whose words go on in a next line");
+}
+
 }  // namespace
 
 // The program's own main: the app's is linked too, and never called (meson.build).
@@ -334,6 +402,8 @@ extern "C" int __wrap_main(int, char**) {
   EverySentenceIsSaid();
   ADisclosureIsNamed();
   AListGoesToARow();
+  TheGoCompilerGoesWithoutAQuestion();
+  ActionsKeepToThePage();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

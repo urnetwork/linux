@@ -8,6 +8,8 @@ namespace urnw::sidecar {
 
 void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
+  account::AddSetUp(areas);
+  account::AddWaiting(areas);
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
   account::AddTeamWaiting(areas);
@@ -16,6 +18,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamDomains(areas);
   account::AddTeamAudit(areas);
   account::AddTeamJoin(areas);
+  account::AddTeamPlan(areas);
   account::AddBridge(areas);
   account::AddBridgeSignIn(areas);
 }

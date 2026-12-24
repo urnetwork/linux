@@ -46,10 +46,14 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     const bool sending = shown && snapshot->state_id == urnet::SidecarTeamStepSending;
     canJoin_ = shown && !joined && !sending && snapshot->can_join;
     if (joined) invite_.Clear();
-    joined_.Show(joined ? T_("team_join_done",
-                             "You’re in the team. This device gets access once someone there "
-                             "approves it.")
-                        : "");
+    joined_.Show(!joined ? ""
+                 : snapshot->waiting_for_seat
+                     ? T_("team_seat_waiting_self",
+                          "Every seat in the team is taken. You get access once one is free or "
+                          "added.")
+                     : T_("team_join_done",
+                          "You’re in the team. This device gets access once someone there "
+                          "approves it."));
     invite_.set_visible(shown && !joined);
     invite_.set_sensitive(!sending);
     invite_.SetWrong(shown && !snapshot->invite_error_id.empty(),
@@ -137,6 +141,9 @@ void AddPreviews(Areas& areas) {
   none.sign_in_reason_id = urnet::SidecarTeamJoinNoAddress;
   add("team-join-no-address", none);
   add("team-joined", Sample(urnet::SidecarTeamStepDone));
+  Snapshot waits = Sample(urnet::SidecarTeamStepDone);
+  waits.waiting_for_seat = true;
+  add("team-joined-waits", waits);
 }
 #endif
 

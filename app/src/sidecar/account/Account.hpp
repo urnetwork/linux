@@ -22,8 +22,14 @@ inline constexpr const char* kTeamSignIn = "TM8";
 inline constexpr const char* kTeamDomains = "TM9";
 inline constexpr const char* kTeamAudit = "team_audit";
 inline constexpr const char* kTeamWebhooks = "team_webhooks";
+// the plan and its seats (A4), also of a network that is no Team yet
+inline constexpr const char* kTeamPlan = "A4";
 // the person's own new device, by its approval's id and its own: "approval/sidecar"
 inline constexpr const char* kDeviceApproval = "device_approval";
+// this device's first set-up, and a recovery code made later
+inline constexpr const char* kSetUp = "set_up";
+// this device, until it was let in
+inline constexpr const char* kWaiting = "waiting";
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in, by its port and name: "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
@@ -32,6 +38,8 @@ inline constexpr const char* kBridgeSignIn = "BR5";
 std::string BridgeAudience(const std::string& id);
 
 void AddConnectedApps(Areas& areas);
+void AddSetUp(Areas& areas);
+void AddWaiting(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);
@@ -40,6 +48,7 @@ void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
+void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
 

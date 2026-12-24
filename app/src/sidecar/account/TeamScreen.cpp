@@ -49,6 +49,7 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
+  if (id == urnet::SidecarTeamRowBilling) return kTeamPlan;
   return {};
 }
 
@@ -73,12 +74,12 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(waits_);
     column().AddCard(join_);
     column().AddCard(standing_);
-    soon_ = column().AddNote(T_("coming_soon", "Coming soon"));
     plan_ = MakeParagraph(
         T_("team_create_features",
            "Add people and devices, give each role its own address range, and use your own sign-in "
            "and domain. Each seat increases the team’s limits by about one Pro plan."));
     column().AddBlock(*plan_);
+    column().AddCard(aboutPlan_);
     column().AddCard(team_);
     // the sdk's order, which it keeps
     for (const char* id : {urnet::SidecarTeamSectionPeople, urnet::SidecarTeamSectionAccess,
@@ -116,8 +117,14 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
                             "This network is a team now. Sign in again to see its people and "
                             "settings.")
                        : "");
-    soon_->set_visible(personal);
     plan_->set_visible(personal);
+    // whether it is for sale, and at what price, is that page's to say
+    aboutPlan_.Show(personal ? std::vector<std::string>{"plan"} : std::vector<std::string>{},
+                    [this](Row& row, size_t) {
+                      row.SetTitle(T_("team_plan_info", "About the Team plan"));
+                      row.SetGo();
+                      row.OnPress([this] { this->context().open(Route{kTeamPlan}); });
+                    });
     ShowTeam(now, member);
     ShowSections(now, member);
     ShowMore(now, &now == snapshot);
@@ -185,7 +192,9 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       std::vector<const TeamRow*> rows;
       for (const auto& each : ValuesOf(now.sections)) {
         if (!member || each.id != id) continue;
-        for (const TeamRow& row : ValuesOf(each.rows)) rows.push_back(&row);
+        for (const TeamRow& row : ValuesOf(each.rows)) {
+          if (Leads(row.id)) rows.push_back(&row);
+        }
       }
       std::vector<std::string> keys;
       // a row that comes to work or stops is another one: it is pressed, or it is not
@@ -193,6 +202,16 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       section.rows->Show(keys, [&](Row& row, size_t i) { DrawRow(row, *rows[i], now); });
       if (section.title) section.title->set_visible(!rows.empty());
     }
+  }
+
+  // Whether the row does something here. One that the sdk names and this app has no page for
+  // is left out, instead of an arrow that leads nowhere.
+  bool Leads(const std::string& id) const {
+    if (id == urnet::SidecarTeamRowCharges) return true;
+    if (id == urnet::SidecarTeamRowDevices) {
+      return static_cast<bool>(this->context().host.window().showDevices);
+    }
+    return !RowPage(id).empty();
   }
 
   void DrawRow(Row& row, const TeamRow& state, const Snapshot& now) {
@@ -209,9 +228,9 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     row.SetGo(Tally(state));
     row.OnPress([this, id = state.id] {
       if (id == urnet::SidecarTeamRowDevices) {
-        if (this->context().host.window().showDevices) this->context().host.window().showDevices();
-      } else if (const std::string page = RowPage(id); !page.empty()) {
-        this->context().open(Route{page});
+        this->context().host.window().showDevices();
+      } else {
+        this->context().open(Route{RowPage(id)});
       }
     });
   }
@@ -294,8 +313,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   std::string shownWaits_ = "?";
   KeyedGroup join_;
   MessageCard standing_;
-  Gtk::Label* soon_ = nullptr;
   Gtk::Label* plan_ = nullptr;
+  KeyedGroup aboutPlan_;
   KeyedGroup team_;
   std::map<std::string, Section> sections_;
   KeyedGroup more_;
@@ -328,8 +347,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
     ReadView view = UnavailableView({});
     if (snapshot) {
       view = snapshot->networks_read
-                 ? ReadViewOf(*snapshot->networks_read, TeamReadWords(snapshot->networks_read),
-                              UnavailableLine({}), LockedLine())
+                 ? ReadViewOf(*snapshot->networks_read, TeamReadWords(snapshot->networks_read))
                  : ReadView{};
     }
     read_.Show(view);
@@ -423,11 +441,12 @@ Snapshot SampleTeam(const char* role) {
     removals.count = 1;
     snapshot.attention = {removals, waiting};
     add(urnet::SidecarTeamSectionAccess, {SampleRow(urnet::SidecarTeamRowAuthKeys, 4),
-                                          SampleRow(urnet::SidecarTeamRowOauthClients)});
+                                          SampleRow(urnet::SidecarTeamRowOauthClients),
+                                          SampleRow("a_row_without_a_page")});
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider),
          SampleRow(urnet::SidecarTeamRowCustomDomain, 1), SampleRow(urnet::SidecarTeamRowAuditLog),
-         SampleRow(urnet::SidecarTeamRowCharges)});
+         SampleRow(urnet::SidecarTeamRowBilling), SampleRow(urnet::SidecarTeamRowCharges)});
   } else {
     add(urnet::SidecarTeamSectionSettings, {SampleRow(urnet::SidecarTeamRowCharges)});
   }

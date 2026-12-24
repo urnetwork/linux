@@ -325,6 +325,7 @@ void WindowedListBase::Apply(bool reset, const std::vector<RowSplice>& splices,
   window_.SetEnds(older, newer);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? above_ : below_, older);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? below_ : above_, newer);
+  Measure();
 }
 
 void WindowedListBase::Regroup(const std::function<Glib::ustring(const void*)>& groupOf) {
@@ -459,6 +460,21 @@ void WindowedListBase::Scrolled() {
     if (onAtNewest) onAtNewest(atNewest_);
   }
   LookInSight();
+  Measure();
+}
+
+void WindowedListBase::Measure() {
+  if (!onPlace) return;
+  placing_.Once(*this, [this] {
+    const auto place = scroller_.get_vadjustment();
+    const double end = place->get_value() + place->get_page_size();
+    onPlace(end, place->get_upper(), window_.isThrough(end + 1 >= place->get_upper()));
+  });
+}
+
+void WindowedListBase::JumpToFoot() {
+  const auto place = scroller_.get_vadjustment();
+  place->set_value(place->get_upper());
 }
 
 // After the layout that a scroll or new rows ask for.

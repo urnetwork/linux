@@ -34,6 +34,9 @@ std::string OfText(int64_t done, int64_t total);
 
 // A model as every screen names it; its full id where the sdk has no name for it.
 std::string NameOfModel(const std::string& name, const std::string& id);
+// Whether this computer keeps folders whose work isn't saved, or couldn't be asked
+// (SidecarLeftOpenKept*). "" where there is nothing to say of it.
+std::string KeptWords(const std::string& keptId);
 
 // Where an approval that this device may not decide can be answered. It names no more
 // devices than the sdk gives, and never says that one of them is on.

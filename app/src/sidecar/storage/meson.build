@@ -1,4 +1,5 @@
 sidecar_sources += files(
+  'GoCompiler.cpp',
   'StorageArea.cpp',
   'StorageMoveScreen.cpp',
   'StoragePairScreen.cpp',

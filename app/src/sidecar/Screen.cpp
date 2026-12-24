@@ -3,6 +3,8 @@
 
 #include <adwaita.h>
 
+#include <utility>
+
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
@@ -246,12 +248,14 @@ void Screen::SetCanGoBack(bool can) {
 void Screen::ShowPanes() {
   const bool open = static_cast<bool>(closeInner_);
   panes_.SetOpen(open && (!needsSidecar_ || context_.host.attached().sidecar));
-  back_->set_visible(canGoBack_ || open || stepBack_);
+  back_->set_visible(!isListBeside_ && (canGoBack_ || open || stepBack_));
 }
 
 void Screen::OnForm(ListAndDetail::Form form) {
+  form_ = form;
   // beside the list, the list's own Back is the one
   innerBack_->set_visible(form != ListAndDetail::Form::Beside);
+  if (beside_) beside_->SetListBeside(form == ListAndDetail::Form::Beside);
   if (form != ListAndDetail::Form::Detail) return;
   // the keyboard was in the list, which is out of sight now
   GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(gobj()));
@@ -349,15 +353,35 @@ void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
     innerBody_.add(*page);
   }
   innerBody_.set_visible_child(*page);
-  if (opens) {
+  if (another) {
+    // the row that it was opened from: beside the list each one after it too
     GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(gobj()));
-    g_set_weak_pointer(&openedFrom_, root ? gtk_root_get_focus(root) : nullptr);
-    MoveParts(innerBar_, detail_);
+    GtkWidget* focus = root ? gtk_root_get_focus(root) : nullptr;
+    if (opens || (focus && gtk_widget_is_ancestor(focus, GTK_WIDGET(list_.gobj()))))
+      g_set_weak_pointer(&openedFrom_, focus);
+  }
+  if (opens) {
+    innerBar_.set_visible(!beside_);
+    if (!beside_) MoveParts(innerBar_, detail_);
     ShowPanes();
   }
   if (!another) return;
   OnInner();
   Announce(*this, title);
+}
+
+void Screen::OpenBeside(const std::string& key, const Glib::ustring& name, Screen& page,
+                        std::function<void()> back) {
+  // one at a time: the one before it was asked for its end
+  if (beside_ && beside_ != &page) innerBody_.remove(*beside_);
+  beside_ = &page;
+  page.SetListBeside(isInnerBeside());
+  OpenInner(key, name, std::move(back), &page);
+}
+
+void Screen::SetListBeside(bool beside) {
+  isListBeside_ = beside;
+  ShowHostState();
 }
 
 void Screen::CloseInner() {
@@ -369,6 +393,7 @@ void Screen::CloseInner() {
   innerKey_.clear();
   MoveParts(bar_, list_);
   ShowPanes();
+  if (Screen* page = std::exchange(beside_, nullptr)) innerBody_.remove(*page);
   OnInner();
   // the row it was opened from, where it is still there
   if (inside && openedFrom_ && gtk_widget_is_ancestor(openedFrom_, GTK_WIDGET(list_.gobj()))) {
@@ -492,7 +517,8 @@ void Screen::ShowHostState() {
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
   }
-  const bool over = needsSidecar_ && attached && !said;
+  // and beside its list the list says it for both
+  const bool over = needsSidecar_ && attached && !said && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || attached) {
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});

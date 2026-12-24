@@ -385,6 +385,21 @@ UR_TEST(ANewestFirstListTurnsBothEndsAround) {
 
 // The kit's "shown" cases (Android's kit-vectors.json), from the state on: which
 // state a read is in is decided and tested in the sdk.
+UR_TEST(AListIsGoneThroughAtItsFootOrHundredsOfRowsOn) {
+  ListWindow window(ListWindow::Newest::Top);
+  window.SetEnds(ListEnd::None, ListEnd::None);
+  UR_EXPECT_FALSE(window.isThrough(false));
+  UR_EXPECT_TRUE(window.isThrough(true));
+  // more rows are still to come under the last one
+  for (const ListEnd below : {ListEnd::More, ListEnd::Loading, ListEnd::Failed}) {
+    window.SetEnds(below, ListEnd::None);
+    UR_EXPECT_FALSE(window.isThrough(true));
+  }
+  // so far on that its first rows are no longer held
+  window.SetEnds(ListEnd::More, ListEnd::More);
+  UR_EXPECT_TRUE(window.isThrough(false));
+}
+
 UR_TEST(EachStateOfAReadHasItsOwnWords) {
   const ReadWords words{"No sessions yet", "Sessions couldn't be read", "", "Only an admin can see this", ""};
   const auto view = [&words](const Read& read) {
@@ -410,6 +425,17 @@ UR_TEST(EachStateOfAReadHasItsOwnWords) {
     UR_EXPECT_TRUE(old.stale != Staleness::None);
     UR_EXPECT_TRUE(view({"empty", stale}).message == "No sessions yet");
   }
+  // what is wrong with the person's storage says more than the page's own words, but not
+  // than who may see it
+  const std::string storage = WordsForStorage("storage_switching")->english;
+  const auto moving = [&](const char* state) {
+    return ReadViewOf(Read{state}, words, "Not available right now", "Unlock this device", storage);
+  };
+  UR_EXPECT_TRUE(moving("failed").message == storage && moving("unavailable").message == storage);
+  UR_EXPECT_TRUE(moving("not_allowed").message == "Only an admin can see this");
+  UR_EXPECT_TRUE(moving("locked").message == "Unlock this device");
+  UR_EXPECT_TRUE(moving("empty").message == "No sessions yet");
+  UR_EXPECT_FALSE(WordsForStorage("something_new").has_value());
   // a state this app does not know is never drawn as empty
   for (const char* state : {"unavailable", "", "something_new"}) {
     UR_EXPECT_TRUE(view({state}).message == "Not available right now");

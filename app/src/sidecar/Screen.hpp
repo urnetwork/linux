@@ -149,6 +149,13 @@ class Screen : public Gtk::Box {
   Column& inner() { return inner_; }
   void OpenInner(const std::string& key, const Glib::ustring& title, std::function<void()> back,
                  Gtk::Widget* page = nullptr);
+  // The same for a screen of its own, such as the editor beside a list of errors: it keeps
+  // its bar and its foot, and this one's stay with the list. `back` is asked for its end as
+  // for a page. CloseInner lets it go.
+  void OpenBeside(const std::string& key, const Glib::ustring& name, Screen& page,
+                  std::function<void()> back);
+  // Whether the open page stands beside the first, and not over it.
+  bool isInnerBeside() const { return form_ == ListAndDetail::Form::Beside; }
   void CloseInner();
   // For pages named after an address: where that is too long for the bar, its end stays,
   // which says whose it is.
@@ -251,11 +258,12 @@ class Screen : public Gtk::Box {
   };
   void MakePage(ReadPage& page);
   // the one that is asked about: the open page, and without one the first
-  const ReadPage& ReadNow() const { return closeInner_ ? open_ : first_; }
+  const ReadPage& ReadNow() const { return closeInner_ && !beside_ ? open_ : first_; }
   void MeasureAfterLayout();
   void Measure();
   double RequestEnd(const ReadPage& page) const;
   void OnForm(ListAndDetail::Form form);
+  void SetListBeside(bool beside);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
   void ActOnHost(const std::string& action);
@@ -292,7 +300,10 @@ class Screen : public Gtk::Box {
   AfterPaint measuring_;
   Gtk::Widget* afterRequest_ = nullptr;  // on it, or null: the request is all of it
   ListAndDetail panes_{list_, detail_};
+  ListAndDetail::Form form_ = ListAndDetail::Form::List;
   std::function<void()> closeInner_;  // while the inner page is open
+  Screen* beside_ = nullptr;          // that page, where it is a screen of its own
+  bool isListBeside_ = false;         // this one is such a page, and its list is in sight
   std::function<void()> stepBack_;
   std::string innerKey_;
   GtkWidget* openedFrom_ = nullptr;  // what had the focus then, held weakly

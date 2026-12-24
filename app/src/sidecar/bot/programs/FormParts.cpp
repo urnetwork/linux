@@ -13,6 +13,7 @@ FormField::FormField(const Glib::ustring& name, std::function<void(const std::st
     : Gtk::Box(Gtk::Orientation::VERTICAL, 4) {
   append(*MakeWords(name, "ur-sc-detail"));
   entry_.add_css_class("ur-input");
+  entry_.add_css_class("ur-sc-input");
   kit::SetAccessibleLabel(entry_, name);
   entry_.signal_changed().connect([this, changed = std::move(changed)] {
     if (setting_) return;

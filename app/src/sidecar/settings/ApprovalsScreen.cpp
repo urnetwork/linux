@@ -290,12 +290,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       const auto& worker = workers[index];
       row.SetTitle(worker.device_id);
       row.ShowWhole();
-      row.SetNote(JoinFacts({Format(T_("approval_device_added", "Added {}"),
-                                    InSentence(AgoText(worker.admitted_at_millis))),
-                             worker.changed_at_millis
-                                 ? Format(T_("bot_sessions_last_active", "Last active {}"),
-                                          InSentence(AgoText(worker.changed_at_millis)))
-                                 : std::string()}));
+      row.SetNote(Format(T_("approval_device_added", "Added {}"),
+                         InSentence(AgoText(worker.admitted_at_millis))));
     });
   }
 

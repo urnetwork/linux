@@ -5707,6 +5707,11 @@ msgctxt "bot_thr_ignored"
 msgid "Ignored files, not archived"
 msgstr "अनदेखी फ़ाइलें, संग्रहित नहीं होतीं"
 
+#. Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.
+msgctxt "bot_thr_kept_unread"
+msgid "Couldn’t check for unsaved work"
+msgstr "बिना सेव किए काम की जाँच नहीं हो सकी"
+
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_lost"
 msgid "Its branch or folder is gone"
@@ -15808,6 +15813,675 @@ msgctxt "gift_redeem_error_welcome_offer"
 msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
 msgstr "जिस खाते को पहले ही स्वागत ऑफ़र मिल चुका है, उससे यह छूट वाला उपहार रिडीम नहीं किया जा सकता। इसे किसी और के साथ शेयर करें।"
 
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button at an error: the source uses a library that go.mod does not name yet. It adds that and builds again.
+msgctxt "go_app_add_module"
+msgid "Add module"
+msgstr "मॉड्यूल जोड़ें"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, asked before: package is the name of the library.
+msgctxt "go_app_add_module_body"
+msgid "This adds the module that has {} to go.mod, and builds again."
+msgstr "इससे {} वाला मॉड्यूल go.mod में जुड़ जाता है और फिर से बिल्ड होता है।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What Add module does when the source uses several libraries that go.mod does not name, asked before: packages is the list of their names, with commas.
+msgctxt "go_app_add_modules_body"
+msgid "This adds the modules that have these packages to go.mod, and builds again: {}"
+msgstr "इससे इन पैकेज वाले मॉड्यूल go.mod में जुड़ जाते हैं और फिर से बिल्ड होता है: {}"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An agent built it, by its name.
+msgctxt "go_app_agent_built"
+msgid "{} built this. It may do no more than that agent’s run until you allow it here."
+msgstr "इसे {} ने बनाया है। जब तक आप यहाँ अनुमति नहीं देते, यह उस एजेंट के रन से ज़्यादा कुछ नहीं कर सकता।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the person had allowed the file that ran before. Each can be kept.
+msgctxt "go_app_allowed_before"
+msgid "Allowed before"
+msgstr "पहले अनुमति दी गई"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under it.
+msgctxt "go_app_allowed_before_body"
+msgid "This is a new file, so none of this counts for it. Turn on what it may keep."
+msgstr "यह नई फ़ाइल है, इसलिए इनमें से कुछ भी इस पर लागू नहीं होता। जो यह रख सकता है उसे चालू करें।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_agents"
+msgid "Runs agents."
+msgstr "एजेंट चलाता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_calendars"
+msgid "Reads and changes calendars."
+msgstr "कैलेंडर पढ़ता और बदलता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_dial"
+msgid "Connects to your network’s devices."
+msgstr "आपके नेटवर्क के डिवाइस से कनेक्ट करता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_dns"
+msgid "Reads and changes DNS records."
+msgstr "DNS रिकॉर्ड पढ़ता और बदलता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. An enclave is a protected computer in the cloud; see programs_place_enclave.
+msgctxt "go_app_area_enclaves"
+msgid "Creates and uses enclaves."
+msgstr "एन्क्लेव बनाता और इस्तेमाल करता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. EVS is the network’s own encrypted file storage; keep the name.
+msgctxt "go_app_area_evs"
+msgid "Reads and writes files in EVS."
+msgstr "EVS में फ़ाइलें पढ़ता और लिखता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_fetch"
+msgid "Opens web pages."
+msgstr "वेब पेज खोलता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_mail"
+msgid "Sends mail."
+msgstr "मेल भेजता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.
+msgctxt "go_app_area_models"
+msgid "Asks AI models."
+msgstr "AI मॉडल से पूछता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do, by a name that this version of the app does not know.
+msgctxt "go_app_area_other"
+msgid "Uses “{}”, which this app doesn’t know."
+msgstr "“{}” का इस्तेमाल करता है, जिसे यह ऐप नहीं जानता।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. The record is the list of what agents and apps did.
+msgctxt "go_app_area_record"
+msgid "Reads the record of what was done."
+msgstr "जो किया गया उसका रिकॉर्ड पढ़ता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
+msgctxt "go_app_area_search"
+msgid "Searches the web."
+msgstr "वेब पर खोजता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.
+msgctxt "go_app_area_tls"
+msgid "Publishes web addresses."
+msgstr "वेब पते प्रकाशित करता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.
+msgctxt "go_app_ask_folder_read"
+msgid "{0} wants to read the folder {1}."
+msgstr "{0} फ़ोल्डर {1} को पढ़ना चाहता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.
+msgctxt "go_app_ask_folder_write"
+msgid "{0} wants to read and write the folder {1}."
+msgstr "{0} फ़ोल्डर {1} को पढ़ना और उसमें लिखना चाहता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing an email address.
+msgctxt "go_app_ask_mail"
+msgid "{0} wants to send mail to {1}."
+msgstr "{0} {1} को मेल भेजना चाहता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person, for anything else. name is the Go app, thing what it wants to use. What that is stands under it.
+msgctxt "go_app_ask_thing"
+msgid "{0} wants to use {1}."
+msgstr "{0} {1} का इस्तेमाल करना चाहता है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a question that can’t be answered now.
+msgctxt "go_app_asks_offline"
+msgid "You can answer once {} is on."
+msgstr "{} चालू होने पर आप जवाब दे सकते हैं।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a question: the Go app that asks runs on another device.
+msgctxt "go_app_asks_on"
+msgid "It asks on {}."
+msgstr "यह {} से पूछ रहा है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field, when what was typed is no amount.
+msgctxt "go_app_budget_bad"
+msgid "Enter an amount, such as 2.50."
+msgstr "कोई राशि डालें, जैसे 2.50।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. On the sheet where the amount is typed.
+msgctxt "go_app_budget_body"
+msgid "What {} may spend in a day on AI models, web search and enclaves. It comes out of your balance."
+msgstr "{} एक दिन में AI मॉडल, वेब खोज और एन्क्लेव पर कितना खर्च कर सकता है। यह आपके बैलेंस से जाता है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The field where the amount is typed.
+msgctxt "go_app_budget_field"
+msgid "USD per day"
+msgstr "USD प्रति दिन"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person set no budget.
+msgctxt "go_app_budget_none"
+msgid "None, so it can’t spend"
+msgstr "कोई नहीं, इसलिए खर्च नहीं कर सकता"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the source, and the title of the page it is on. A verb.
+msgctxt "go_app_build"
+msgid "Build"
+msgstr "बिल्ड करें"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the source again after it changed.
+msgctxt "go_app_build_again"
+msgid "Build again"
+msgstr "फिर से बिल्ड करें"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The build ended for another reason than an error in the source.
+msgctxt "go_app_build_failed"
+msgid "The build didn’t finish."
+msgstr "बिल्ड पूरा नहीं हुआ।"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It is being built now.
+msgctxt "go_app_building"
+msgid "Building"
+msgstr "बिल्ड हो रहा है"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: when it was built.
+msgctxt "go_app_built_at"
+msgid "Built"
+msgstr "बिल्ड का समय"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Who built it: an agent of the person’s, by its name.
+msgctxt "go_app_built_by"
+msgid "Built by {}"
+msgstr "{} ने बिल्ड किया"
+
+#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.
+msgctxt "go_app_cannot_build_tools"
+msgid "This app came without the Go compiler. You can build this in URnetwork on another device of yours."
+msgstr "इस ऐप में Go कंपाइलर नहीं है। आप इसे अपने किसी दूसरे डिवाइस पर URnetwork में बिल्ड कर सकते हैं।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A file of the source: its words changed.
+msgctxt "go_app_changed"
+msgid "Changed"
+msgstr "बदला गया"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the files of the source that changed since the file that ran before.
+msgctxt "go_app_changes"
+msgid "What changed in the source"
+msgstr "सोर्स में क्या बदला"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title of a row in the settings of the storage. Beside it stands how much of the disk the compiler takes, and Remove.
+msgctxt "go_app_compiler"
+msgid "Go compiler"
+msgstr "Go कंपाइलर"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why the Go compiler wasn't removed in the settings of the storage: a build uses it now.
+msgctxt "go_app_compiler_busy"
+msgid "A Go app is being built. Try again after that."
+msgstr "एक Go ऐप बिल्ड हो रहा है। उसके बाद फिर कोशिश करें।"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the row of the Go compiler in the settings of the storage, which has a Remove button. The app gets the compiler ready by itself again.
+msgctxt "go_app_compiler_note"
+msgid "It builds your Go apps. If you remove it, the next build gets it ready again, which takes a minute or more."
+msgstr "यह आपके Go ऐप बिल्ड करता है। इसे हटाने पर अगला बिल्ड इसे फिर से तैयार करेगा, जिसमें एक मिनट या उससे ज़्यादा लगता है।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it turns the source into a file that runs.
+msgctxt "go_app_compiling"
+msgid "Compiling"
+msgstr "कंपाइल हो रहा है"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The network’s storage is on this device alone, a phone for example. devices are the other devices it runs on, by their names, joined such as “nas and dana-laptop”.
+msgctxt "go_app_data_here"
+msgid "Its data is stored on this device. While this app is closed, what it saves waits, and it can read only what was kept on {}."
+msgstr "इसका डेटा इस डिवाइस पर रखा है। यह ऐप बंद रहने पर, यह जो सहेजता है वह इंतज़ार करता है, और यह केवल वही पढ़ सकता है जो {} पर रखा गया है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the last things it did.
+msgctxt "go_app_did"
+msgid "What it did"
+msgstr "इसने क्या किया"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: no.
+msgctxt "go_app_dont_allow"
+msgid "Don’t allow"
+msgstr "अनुमति न दें"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says no.
+msgctxt "go_app_dont_publish"
+msgid "Don’t publish"
+msgstr "प्रकाशित न करें"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. On a phone.
+msgctxt "go_app_ends_with_app"
+msgid "It stops when you close this app."
+msgstr "इस ऐप को बंद करने पर यह रुक जाता है।"
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_changed"
+msgid "This changed in the meantime. Look at it again."
+msgstr "इस बीच यह बदल गया। इसे फिर से देखें।"
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done, when no more is known.
+msgctxt "go_app_error_failed"
+msgid "That didn’t work."
+msgstr "यह नहीं हो सका।"
+
+#. Android Go apps (T74, T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_gone"
+msgid "This question was answered elsewhere, or the Go app ended."
+msgstr "इस सवाल का जवाब कहीं और दिया जा चुका है, या Go ऐप बंद हो गया है।"
+
+#. Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.
+msgctxt "go_app_error_name"
+msgid "Another device or service has this address."
+msgstr "यह पता किसी और डिवाइस या सेवा के पास है।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it does not run.
+msgctxt "go_app_error_newer"
+msgid "This file needs a newer version of the app."
+msgstr "इस फ़ाइल के लिए ऐप का नया वर्शन चाहिए।"
+
+#. Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.
+msgctxt "go_app_error_offline"
+msgid "That device is off."
+msgstr "वह डिवाइस बंद है।"
+
+#. Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.
+msgctxt "go_app_error_rules"
+msgid "Your network’s rules don’t allow this."
+msgstr "आपके नेटवर्क के नियम इसकी अनुमति नहीं देते।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the errors that the compiler found in the source.
+msgctxt "go_app_errors"
+msgid "Errors"
+msgstr "गड़बड़ियाँ"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The name of the group of the errors that are of no file.
+msgctxt "go_app_errors_no_file"
+msgid "No file"
+msgstr "कोई फ़ाइल नहीं"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No error has what was searched for, which is query.
+msgctxt "go_app_errors_none_found"
+msgid "No errors match “{}”."
+msgstr "“{}” से मेल खाने वाली कोई गड़बड़ी नहीं है।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the errors, where there are more than a hundred.
+msgctxt "go_app_errors_search"
+msgid "Search errors"
+msgstr "गड़बड़ियाँ खोजें"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it gets the modules, the libraries that the source uses.
+msgctxt "go_app_fetching"
+msgid "Fetching {} module"
+msgid_plural "Fetching {} modules"
+msgstr[0] "{} मॉड्यूल लाया जा रहा है"
+msgstr[1] "{} मॉड्यूल लाए जा रहे हैं"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The same, before it is known how many there are.
+msgctxt "go_app_fetching_some"
+msgid "Fetching modules"
+msgstr "मॉड्यूल लाए जा रहे हैं"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside the errors: the file from the build before stays and can still run.
+msgctxt "go_app_file_kept"
+msgid "The file you built before is still here."
+msgstr "आपने पहले जो फ़ाइल बनाई थी, वह अब भी यहाँ है।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: which version of the Go language built it.
+msgctxt "go_app_go_version"
+msgid "Go version"
+msgstr "Go वर्शन"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It runs on other devices too, by their names, joined such as “nas and dana-laptop”.
+msgctxt "go_app_goes_on"
+msgid "It runs on {} too. You can close this app."
+msgstr "यह {} पर भी चलता है। आप यह ऐप बंद कर सकते हैं।"
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A warning.
+msgctxt "go_app_hole"
+msgid "Built with a Go version that has a known security hole."
+msgstr "इसे ऐसे Go वर्शन से बनाया गया है जिसमें सुरक्षा की एक ज्ञात खामी है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: yes, it goes on.
+msgctxt "go_app_keep_running"
+msgid "Keep running"
+msgstr "चलने दें"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the facts of the file that was built last.
+msgctxt "go_app_last_build"
+msgid "Last build"
+msgstr "पिछला बिल्ड"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It ran on a device that is off now, whose state is from time, a date or “9 min. ago”.
+msgctxt "go_app_last_seen"
+msgid "As of {}"
+msgstr "{} तक की स्थिति"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what it printed.
+msgctxt "go_app_log"
+msgid "Log"
+msgstr "लॉग"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log: it ran on another device.
+msgctxt "go_app_log_elsewhere"
+msgid "Its log is on {}, and this app can’t read it from here yet."
+msgstr "इसका लॉग {} पर है, और यह ऐप उसे अभी यहाँ से नहीं पढ़ सकता।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.
+msgctxt "go_app_log_empty"
+msgid "It has printed nothing yet."
+msgstr "इसने अभी कुछ नहीं छापा है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.
+msgctxt "go_app_log_failed"
+msgid "The log couldn’t be read."
+msgstr "लॉग पढ़ा नहीं जा सका।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No line has what was searched for, which is query.
+msgctxt "go_app_log_none_found"
+msgid "No lines match “{}”."
+msgstr "“{}” से मेल खाने वाली कोई पंक्ति नहीं है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the log.
+msgctxt "go_app_log_search"
+msgid "Search the log"
+msgstr "लॉग में खोजें"
+
+#. Android Go apps (T74, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the Go app is able to do, or what the person allowed it.
+msgctxt "go_app_may"
+msgid "What it may do"
+msgstr "यह क्या कर सकता है"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It uses nothing that needs the person’s permission.
+msgctxt "go_app_may_nothing"
+msgid "It asks for nothing."
+msgstr "यह कुछ नहीं माँगता।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Over the names of the libraries that the build needs and could not download.
+msgctxt "go_app_modules_missing"
+msgid "These modules aren’t kept on this device and couldn’t be fetched."
+msgstr "ये मॉड्यूल इस डिवाइस पर नहीं रखे गए हैं और लाए नहीं जा सके।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under a list of files that is cut.
+msgctxt "go_app_more_files"
+msgid "{} more file is in this folder."
+msgid_plural "{} more files are in this folder."
+msgstr[0] "इस फ़ोल्डर में {} और फ़ाइल है।"
+msgstr[1] "इस फ़ोल्डर में {} और फ़ाइलें हैं।"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. It can use what is paid from the balance.
+msgctxt "go_app_needs_budget"
+msgid "It can use things you pay for. Without a daily budget it can’t spend anything."
+msgstr "यह ऐसी चीज़ें इस्तेमाल कर सकता है जिनका भुगतान आप करते हैं। दैनिक बजट के बिना यह कुछ खर्च नहीं कर सकता।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the menu of the Programs page, and the title of the sheet it opens: it makes a new Go app, as a folder with a first source file.
+msgctxt "go_app_new"
+msgid "New Go app"
+msgstr "नया Go ऐप"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In that sheet, over the field for its name. main.go and go.mod are file names.
+msgctxt "go_app_new_body"
+msgid "You get a folder with a main.go and a go.mod, ready to build."
+msgstr "आपको main.go और go.mod वाला फ़ोल्डर मिलता है, जो बिल्ड के लिए तैयार है।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: nothing was made, and the folder that is there was not changed.
+msgctxt "go_app_new_exists"
+msgid "There is already a folder with this name."
+msgstr "इस नाम का फ़ोल्डर पहले से है।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
+msgctxt "go_app_new_full"
+msgid "Your network’s storage is full."
+msgstr "आपके नेटवर्क का स्टोरेज भर गया है।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: no folder can have the name that was typed. Keep the four signs.
+msgctxt "go_app_new_name"
+msgid "Use a shorter name, without / \\ : @ and without a dot at the start."
+msgstr "छोटा नाम रखें, जिसमें / \\ : @ न हों और शुरू में डॉट न हो।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
+msgctxt "go_app_new_offline"
+msgid "Your network’s storage can’t be reached now."
+msgstr "अभी आपके नेटवर्क के स्टोरेज तक नहीं पहुँचा जा सकता।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
+msgctxt "go_app_new_team"
+msgid "An Owner or Admin has to make your team’s first private repository."
+msgstr "आपकी टीम की पहली निजी रिपॉज़िटरी मालिक या एडमिन को बनानी होगी।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
+msgctxt "go_app_no_source"
+msgid "Add a Go file and a go.mod."
+msgstr "एक Go फ़ाइल और एक go.mod जोड़ें।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The page of a folder that has no go.mod file, which marks a folder of Go source.
+msgctxt "go_app_not_found"
+msgid "There is no Go app here. A Go app is a folder with a go.mod file."
+msgstr "यहाँ कोई Go ऐप नहीं है। Go ऐप वह फ़ोल्डर है जिसमें go.mod फ़ाइल होती है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person allowed it nothing yet.
+msgctxt "go_app_nothing_allowed"
+msgid "You haven’t allowed anything yet. It asks when it needs something."
+msgstr "आपने अभी कुछ भी अनुमति नहीं दी है। ज़रूरत होने पर यह पूछता है।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No warning: this app builds with a newer version of the Go language.
+msgctxt "go_app_older_go"
+msgid "This app builds with a newer Go version now."
+msgstr "यह ऐप अब Go के नए वर्शन से बिल्ड करता है।"
+
+#. Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the app does once after it was updated, for about a minute, with a progress bar: it gets its own compiler ready, before anybody pressed Build.
+msgctxt "go_app_preparing"
+msgid "Getting ready to build, once after an update"
+msgstr "बिल्ड की तैयारी हो रही है, अपडेट के बाद एक बार"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says yes.
+msgctxt "go_app_publish"
+msgid "Publish"
+msgstr "प्रकाशित करें"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. After the person chose who may open the address: the request itself is left to approve on a page of its own.
+msgctxt "go_app_publish_left"
+msgid "One step is left: check the request and approve it."
+msgstr "एक कदम बाकी है: अनुरोध देखें और मंज़ूरी दें।"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the choice of how long the address stays up.
+msgctxt "go_app_publish_long"
+msgid "For how long?"
+msgstr "कितने समय के लिए?"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question: host is a whole web address such as api.example.ur.network.
+msgctxt "go_app_publish_title"
+msgid "Publish {}?"
+msgstr "{} प्रकाशित करें?"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over the choice of who can visit the address.
+msgctxt "go_app_publish_who"
+msgid "Who may open it?"
+msgstr "इसे कौन खोल सकता है?"
+
+#. Android Go apps (T74, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An answer: it may read and change the folder.
+msgctxt "go_app_read_and_write"
+msgid "Read and write"
+msgstr "पढ़ना और लिखना"
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that builds the same source again with a newer Go version.
+msgctxt "go_app_rebuild"
+msgid "Rebuild"
+msgstr "दोबारा बनाएँ"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. How a thing it did ended: it was not allowed.
+msgctxt "go_app_refused"
+msgid "Refused"
+msgstr "अस्वीकार किया गया"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button and the title of the sheet where another device is picked. It is followed by a list of devices.
+msgctxt "go_app_run_on"
+msgid "Keep running on"
+msgstr "यहाँ चलाते रहें"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The person’s devices could not be read.
+msgctxt "go_app_run_on_failed"
+msgid "Your devices couldn’t be read."
+msgstr "आपके डिवाइस पढ़े नहीं जा सके।"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the one yes covers. hosts are web addresses.
+msgctxt "go_app_run_on_hosts"
+msgid "This also lets it publish {} from there."
+msgstr "इससे यह वहाँ से {} भी प्रकाशित कर सकता है।"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. None of the person’s computers has the command. ur.io/cli is a web address.
+msgctxt "go_app_run_on_none"
+msgid "None of your computers runs ur. Install it there from ur.io/cli."
+msgstr "आपके किसी भी कंप्यूटर पर ur नहीं चलता। इसे वहाँ ur.io/cli से इंस्टॉल करें।"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button of that sheet, for the device that is picked.
+msgctxt "go_app_run_on_start"
+msgid "Run on {}"
+msgstr "{} पर चलाएँ"
+
+#. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title of the card before the first run of name.
+msgctxt "go_app_run_title"
+msgid "Run {}?"
+msgstr "{} चलाएँ?"
+
+#. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside a device that can’t be picked.
+msgctxt "go_app_runs_there"
+msgid "It runs there already"
+msgstr "वहाँ पहले से चल रहा है"
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on one of them. The device is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow"
+msgid "It runs slowly on {}, where ur interprets Go apps and doesn’t compile them."
+msgstr "{} पर यह धीमे चलता है, क्योंकि वहाँ ur Go ऐप को इंटरप्रेट करता है, कंपाइल नहीं।"
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on the device in the person's hands. That is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow_here"
+msgid "It runs slowly on this device, where ur interprets Go apps and doesn’t compile them."
+msgstr "इस डिवाइस पर यह धीमे चलता है, क्योंकि यहाँ ur Go ऐप को इंटरप्रेट करता है, कंपाइल नहीं।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The row that opens the source and the build. A noun: the files the person wrote.
+msgctxt "go_app_source"
+msgid "Source"
+msgstr "सोर्स"
+
+#. Android Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The source is not what the file was built from any more.
+msgctxt "go_app_source_moved"
+msgid "The source has changed since this was built."
+msgstr "इस बिल्ड के बाद सोर्स बदल गया है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A label: what it spent since midnight.
+msgctxt "go_app_spent_today"
+msgid "Spent today"
+msgstr "आज का खर्च"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it ended because of an error.
+msgctxt "go_app_state_failed"
+msgid "Ended with an error"
+msgstr "गड़बड़ी के साथ बंद हुआ"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it ended by itself, with no error.
+msgctxt "go_app_state_finished"
+msgid "Finished"
+msgstr "पूरा हुआ"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: there is source, and nothing was built from it.
+msgctxt "go_app_state_not_built"
+msgid "Not built yet"
+msgstr "अभी बिल्ड नहीं हुआ"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it was built and never ran.
+msgctxt "go_app_state_not_run"
+msgid "Not run yet"
+msgstr "अभी चलाया नहीं गया"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it runs now.
+msgctxt "go_app_state_running"
+msgid "Running"
+msgstr "चल रहा है"
+
+#. Android Go apps (T76, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state on one other device: that device was told to run it and does not yet.
+msgctxt "go_app_state_starting"
+msgid "Waiting to start"
+msgstr "शुरू होने की प्रतीक्षा में"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: the person ended it.
+msgctxt "go_app_state_stopped"
+msgid "Stopped"
+msgstr "रोका गया"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Its state: it waits for an answer from the person.
+msgctxt "go_app_state_waiting"
+msgid "Waiting for you"
+msgstr "आपका इंतज़ार है"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question at the top of its page.
+msgctxt "go_app_still_needed"
+msgid "Still needed?"
+msgstr "अब भी ज़रूरत है?"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it is asked.
+msgctxt "go_app_still_needed_body"
+msgid "For an hour it has printed nothing and nobody has opened it."
+msgstr "एक घंटे से इसने कुछ नहीं छापा और किसी ने इसे नहीं खोला।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why it is asked, of one that runs on another device.
+msgctxt "go_app_still_needed_on"
+msgid "For an hour it has printed nothing on {}, and nobody has opened it."
+msgstr "एक घंटे से इसने {} पर कुछ नहीं छापा और किसी ने इसे नहीं खोला।"
+
+#. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. People outside the network can open the address.
+msgctxt "go_app_strangers"
+msgid "Strangers can reach it, so whatever it sends or spends waits for you."
+msgstr "अजनबी इस तक पहुँच सकते हैं, इसलिए यह जो भेजता या खर्च करता है, वह आपका इंतज़ार करता है।"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it downloads the compiler, which the first build here needs.
+msgctxt "go_app_tools"
+msgid "Downloading the build tools"
+msgstr "बिल्ड टूल डाउनलोड हो रहे हैं"
+
+#. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Before the first build here: how much is downloaded once. size is such as “62 MB”.
+msgctxt "go_app_tools_first"
+msgid "The first build here downloads the build tools once: {}."
+msgstr "यहाँ पहला बिल्ड, बिल्ड टूल एक बार डाउनलोड करता है: {}।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside something the Go app did, such as mail it sent: it began, and the app does not know whether it was done.
+msgctxt "go_app_uncertain"
+msgid "May have been done"
+msgstr "शायद हो चुका है"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. How long the address stays up, or something is allowed.
+msgctxt "go_app_until"
+msgid "Until {}"
+msgstr "{} तक"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, while name does not run.
+msgctxt "go_app_withdraw_body"
+msgid "{} asks again the next time it needs this."
+msgstr "{} अगली बार ज़रूरत होने पर फिर पूछता है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What that does, while name runs.
+msgctxt "go_app_withdraw_stops"
+msgid "{} stops now. It asks again the next time it needs this."
+msgstr "{} अभी रुक जाता है। अगली बार ज़रूरत होने पर यह फिर पूछता है।"
+
+#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Asked before a permission is taken away.
+msgctxt "go_app_withdraw_title"
+msgid "Withdraw this permission?"
+msgstr "यह अनुमति वापस लें?"
+
+#. Android Go apps (T13, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The list, or the page of one of them, could not be read.
+msgctxt "go_apps_failed"
+msgid "The Go apps couldn’t be read."
+msgstr "Go ऐप्स पढ़े नहीं जा सके।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. No Go app has what was searched for, which is query.
+msgctxt "go_apps_none_found"
+msgid "No Go apps match “{}”."
+msgstr "“{}” से मेल खाने वाला कोई Go ऐप नहीं है।"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The search field over the list, where there are more than a hundred.
+msgctxt "go_apps_search"
+msgid "Search Go apps"
+msgstr "Go ऐप्स खोजें"
+
+#. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The heading of their group on the Programs page, under the programs.
+msgctxt "go_apps_title"
+msgid "Go apps"
+msgstr "Go ऐप्स"
+
 #. Confirmation button that leaves the seedphrase screen after the warning.
 msgctxt "go_back"
 msgid "Go Back"
@@ -16537,6 +17211,11 @@ msgstr "आंदोलन में शामिल हों"
 msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "शामिल हों URnetwork"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
+msgctxt "kept_title"
+msgid "Unsaved work"
+msgstr "बिना सेव किया काम"
 
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"
@@ -18465,6 +19144,16 @@ msgctxt "one_gib_per_day"
 msgid "1 GiB/Day"
 msgstr "1 GiB/दिन"
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.
+msgctxt "only_device_hosted"
+msgid "If you lose this device, you can’t use Burner and Bot on this account again. Create a recovery code."
+msgstr "अगर यह डिवाइस खो गया, तो आप इस खाते पर Burner और Bot फिर कभी इस्तेमाल नहीं कर पाएँगे। एक रिकवरी कोड बनाएँ।"
+
+#. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.
+msgctxt "only_device_store_computer"
+msgid "If you lose this computer, its mail and sessions are lost."
+msgstr "अगर यह कंप्यूटर खो गया, तो इसके ईमेल और सत्र चले जाएँगे।"
+
 #. Call to action
 msgctxt "open_nested_link"
 msgid "Connect to {0} and open link {1}"
@@ -18515,10 +19204,10 @@ msgctxt "other_device_compromise"
 msgid "Someone may have used it"
 msgstr "शायद किसी ने इसका इस्तेमाल किया है"
 
-#. Settings > Other devices: under the reason "Someone may have used it"
+#. Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.
 msgctxt "other_device_compromise_effect"
-msgid "What the device did since you last had it is undone too."
-msgstr "जब यह आख़िरी बार आपके पास था, उसके बाद का इसका काम भी रद्द होगा।"
+msgid "What it did since you last had it no longer counts."
+msgstr "जब यह आख़िरी बार आपके पास था, उसके बाद इसने जो किया वह अब नहीं गिना जाएगा।"
 
 #. Settings > Other devices: asks before a device is revoked. {name} is the device
 msgctxt "other_device_confirm"
@@ -18539,6 +19228,16 @@ msgstr "हस्ताक्षर हो गया। दूसरे व्�
 msgctxt "other_device_done"
 msgid "{} no longer has access."
 msgstr "{} के पास अब पहुँच नहीं है।"
+
+#. Other devices, removing one: the answer for a device the person no longer has.
+msgctxt "other_device_gone"
+msgid "Lost or stolen"
+msgstr "खो गया या चोरी हो गया"
+
+#. Other devices, removing one: the answer for a device the person still has.
+msgctxt "other_device_have"
+msgid "I still have it"
+msgstr "यह अब भी मेरे पास है"
 
 #. Android Settings L18 other-device revocation review. Inactive
 msgctxt "other_device_inactive"
@@ -18595,15 +19294,25 @@ msgctxt "other_device_no_key_here"
 msgid "This needs a presence check, and this device has no key for it. Use another device."
 msgstr "मौजूदगी की पुष्टि चाहिए और इस डिवाइस में उसकी कुंजी नहीं है। दूसरा डिवाइस इस्तेमाल करें।"
 
+#. Other devices, under the date "When did you last have this device?".
+msgctxt "other_device_not_sure"
+msgid "Not sure? Choose the last day you’re certain you had it. What it did after that no longer counts."
+msgstr "पक्का याद नहीं? वह आख़िरी दिन चुनें जब यह पक्के तौर पर आपके पास था। उसके बाद इसने जो किया वह अब नहीं गिना जाएगा।"
+
 #. Android Settings L18 other-device revocation review. Paused until confirmed
 msgctxt "other_device_park"
 msgid "Paused until confirmed"
 msgstr "पुष्टि तक रोका गया"
 
-#. Android Settings L18 device review guidance. This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it.
+#. Other devices: the chosen time would pause this device as well, because the other device added it after that time. Shown where no third device can remove it.
 msgctxt "other_device_parks_self"
-msgid "This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it."
-msgstr "इससे यह डिवाइस भी रुक जाएगा। अगर दूसरा डिवाइस बाद तक आपके पास था तो बाद का समय चुनें, “यह खो गया है” चुनें या किसी और डिवाइस से उसकी पहुँच रद्द करें।"
+msgid "This would pause this device too. Pick a later time if you still had the other device then."
+msgstr "इससे यह डिवाइस भी रुक जाएगा। अगर दूसरा डिवाइस तब भी आपके पास था, तो बाद का समय चुनें।"
+
+#. other_device_parks_self, where the person has a third device that can remove the lost one.
+msgctxt "other_device_parks_self_another"
+msgid "This would pause this device too. Pick a later time if you still had the other device then, or remove it from another device."
+msgstr "इससे यह डिवाइस भी रुक जाएगा। अगर दूसरा डिवाइस तब भी आपके पास था, तो बाद का समय चुनें, या उसे किसी और डिवाइस से हटाएँ।"
 
 #. Android Settings L18 other-device revocation review. Waiting for another admin
 msgctxt "other_device_pending"
@@ -18620,10 +19329,20 @@ msgctxt "other_device_presence_required"
 msgid "Presence check required"
 msgstr "आपकी मौजूदगी की पुष्टि ज़रूरी है"
 
+#. Other devices, removing one: the question whose answers are other_device_gone and other_device_have. Neither is chosen in advance.
+msgctxt "other_device_question"
+msgid "Do you still have this device?"
+msgstr "क्या यह डिवाइस अब भी आपके पास है?"
+
 #. Android Settings L18 device review guidance. The network did not accept this plan.
 msgctxt "other_device_refused"
 msgid "The network did not accept this plan."
 msgstr "नेटवर्क ने यह योजना स्वीकार नहीं की।"
+
+#. The kind of removal, as a fact, for a device the person still has: what the device did before still counts.
+msgctxt "other_device_removal_ordinary"
+msgid "Ordinary removal"
+msgstr "सामान्य तरीके से हटाना"
 
 #. Android Settings L18 other-device revocation review. May hold a readable backup. Review this device too.
 msgctxt "other_device_reseal"
@@ -18684,6 +19403,11 @@ msgstr "योजना जाँचने के लिए नेटवर्�
 msgctxt "other_device_void"
 msgid "Stops working"
 msgstr "काम करना बंद कर देगा"
+
+#. Other devices, on a device that was already removed the ordinary way: reports it as lost or stolen afterwards.
+msgctxt "other_device_was_gone"
+msgid "It was lost or stolen"
+msgstr "यह खो गया या चोरी हो गया था"
 
 #. Settings > Other devices: there is none but this one
 msgctxt "other_devices_none"
@@ -22001,6 +22725,96 @@ msgctxt "reconnect_tunnel_status_indicator"
 msgid "VPN tunnel disconnected 😓"
 msgstr "VPN टनल डिस्कनेक्ट हो गया 😓"
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. The recovery code: 12 words a person wrote down, which open their data when a device lost its keys and let a new device in. Here the label of the field that takes it, the title of the page that makes one, and that page's row in Settings.
+msgctxt "recovery_code"
+msgid "Recovery code"
+msgstr "रिकवरी कोड"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the recovery code, 12 words that the person wrote down, counts from now on.
+msgctxt "recovery_code_active"
+msgid "Your recovery code is active."
+msgstr "आपका रिकवरी कोड चालू है।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words, which stay on the page: the app doesn't know yet whether they count, since it has no answer.
+msgctxt "recovery_code_active_unknown"
+msgid "We can’t tell yet whether this code is active. Keep these words until this page says so."
+msgstr "अभी पता नहीं कि यह कोड चालू है या नहीं। जब तक यह पेज पुष्टि न करे, ये शब्द सँभालकर रखें।"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code: every word is on the list, but together they are no code, as when two are swapped.
+msgctxt "recovery_code_checksum"
+msgid "These words don’t make a valid recovery code. Check each word and the order."
+msgstr "इन शब्दों से मान्य रिकवरी कोड नहीं बनता। हर शब्द और उनका क्रम देखें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A button: makes a recovery code, 12 words that the page then shows.
+msgctxt "recovery_code_create"
+msgid "Create a recovery code"
+msgstr "रिकवरी कोड बनाएँ"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.
+msgctxt "recovery_code_create_new"
+msgid "Create a new code"
+msgstr "नया कोड बनाएँ"
+
+#. The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.
+msgctxt "recovery_code_free_plan"
+msgid "These 12 words open the mail and sessions on this device if it loses its keys. They can’t bring them back if you lose the device."
+msgstr "अगर यह डिवाइस अपनी कुंजियाँ खो दे, तो ये 12 शब्द इस पर रखे ईमेल और सत्र खोल देते हैं। अगर डिवाइस ही खो जाए, तो ये उन्हें वापस नहीं ला सकते।"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A question, when the person goes back while the 12 words of a new code are shown and the code isn't in force. The buttons under it are "Stay" and "Leave".
+msgctxt "recovery_code_leave"
+msgid "Leave without turning this code on?"
+msgstr "इस कोड को चालू किए बिना छोड़ें?"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the question "Leave without turning this code on?": the 12 words on this page then never work.
+msgctxt "recovery_code_leave_words"
+msgid "These words won’t work."
+msgstr "ये शब्द काम नहीं करेंगे।"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.
+msgctxt "recovery_code_length"
+msgid "A recovery code has 12 words."
+msgstr "रिकवरी कोड में 12 शब्द होते हैं।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.
+msgctxt "recovery_code_needs_admin"
+msgid "Another admin must approve this code. Until then it isn’t active."
+msgstr "किसी दूसरे एडमिन को इस कोड को मंज़ूरी देनी होगी। तब तक यह चालू नहीं है।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the 12 words that were just shown don't count. Under it a button makes a new code.
+msgctxt "recovery_code_not_active"
+msgid "This code isn’t active. Create a new one."
+msgstr "यह कोड चालू नहीं है। नया कोड बनाएँ।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: a real code, but not the one that is in effect for this person.
+msgctxt "recovery_code_not_yours"
+msgid "This isn’t your active recovery code."
+msgstr "यह आपका सक्रिय रिकवरी कोड नहीं है।"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "These words won't work.", or after "This code isn't active. Create a new one.": the code the person had before stays in force.
+msgctxt "recovery_code_old_stays"
+msgid "Your old code stays active."
+msgstr "आपका पुराना कोड चालू रहता है।"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the 12 words of a new code, or under the line that this code isn't in force yet, when the person has an older code. "This one" is the new code.
+msgctxt "recovery_code_old_until"
+msgid "Your old code works until this one is active."
+msgstr "यह कोड चालू होने तक आपका पुराना कोड काम करता है।"
+
+#. The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.
+msgctxt "recovery_code_three_days"
+msgid "A second device gets you back in at once. With the words alone it takes three days."
+msgstr "दूसरे डिवाइस से आपको तुरंत फिर से एक्सेस मिल जाता है। सिर्फ़ शब्दों से इसमें तीन दिन लगते हैं।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.
+msgctxt "recovery_code_use"
+msgid "Use your recovery code"
+msgstr "अपना रिकवरी कोड इस्तेमाल करें"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.
+msgctxt "recovery_code_word"
+msgid "Word {} isn’t on the list. Check its spelling."
+msgstr "शब्द {} सूची में नहीं है। उसकी वर्तनी देखें।"
+
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeem"
 msgid "Redeem"
@@ -23159,6 +23973,86 @@ msgctxt "set_coldkey_to_get_paid"
 msgid "Set your Bittensor coldkey to get paid"
 msgstr "भुगतान पाने के लिए अपना Bittensor coldkey सेट करें"
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that begins it.
+msgctxt "set_up_action"
+msgid "Set up"
+msgstr "सेट करें"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.
+msgctxt "set_up_error_failed"
+msgid "Couldn’t set up Burner and Bot. Try again."
+msgstr "Burner और Bot सेट अप नहीं हो सके। दोबारा कोशिश करें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
+msgctxt "set_up_error_presence"
+msgid "We couldn’t confirm it’s you. Try again."
+msgstr "पुष्टि नहीं हो सकी कि यह आप ही हैं। दोबारा कोशिश करें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.
+msgctxt "set_up_error_sign_in"
+msgid "Sign in again to set up Burner and Bot."
+msgstr "Burner और Bot सेट अप करने के लिए फिर से साइन इन करें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
+msgctxt "set_up_free_plan_computer"
+msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
+msgstr "आपके प्लान में हर डिवाइस अपने ईमेल और सत्र अपने पास रखता है। वे डिवाइसों के बीच साझा नहीं होते। अगर यह कंप्यूटर खो गया, तो वे चले जाएँगे।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
+msgctxt "set_up_intro"
+msgid "This device creates the keys to your mail, passwords and bot sessions. URnetwork can’t read them or restore them."
+msgstr "यह डिवाइस आपके ईमेल, पासवर्ड और Bot सत्रों की कुंजियाँ बनाता है। URnetwork उन्हें न पढ़ सकता है, न वापस ला सकता है।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.
+msgctxt "set_up_later"
+msgid "Later"
+msgstr "बाद में"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "Later" was pressed beside "I wrote them down", under the 12 words of a new recovery code, over the buttons "Back" and "Continue without them": what going on without the words costs. "These words" are the 12 words shown on the same page.
+msgctxt "set_up_later_text"
+msgid "If you lose access on all your devices, nothing can be brought back without these words."
+msgstr "अगर आपके सभी डिवाइसों पर एक्सेस चला जाए, तो इन शब्दों के बिना कुछ भी वापस नहीं लाया जा सकता।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the name of the device that was first. If the person doesn't know that device, somebody else may be signed in to their account. To approve is to let a device or a request in.
+msgctxt "set_up_not_yours"
+msgid "Not yours? Don’t approve anything, and change your password."
+msgstr "आपका नहीं है? कुछ भी मंज़ूर न करें और अपना पासवर्ड बदलें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Two devices of the same person were set up at the same time, and the other one was sooner. So this one isn't the first device.
+msgctxt "set_up_other_first"
+msgid "Another of your devices started first."
+msgstr "आपके किसी दूसरे डिवाइस ने पहले शुरू किया।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, to a member who isn't an Owner, before anybody set it up. Owner is a role in the team.
+msgctxt "set_up_owner_first"
+msgid "An Owner must set up Burner and Bot first."
+msgstr "पहले किसी मालिक को Burner और Bot सेट अप करने होंगे।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under "Another of your devices started first." {device} is the name of that device, such as Pixel 9.
+msgctxt "set_up_started_by"
+msgid "Started by {}."
+msgstr "{} ने शुरू किया।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its title, and the line on the Burner, Bot and Storage screens until it is done, over a button Set up.
+msgctxt "set_up_title"
+msgid "Set up Burner and Bot"
+msgstr "Burner और Bot सेट अप करें"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that sets everything up without the 12 words of a recovery code, under set_up_later_text, beside "Back". "Them" are the words.
+msgctxt "set_up_without_words"
+msgid "Continue without them"
+msgstr "इनके बिना जारी रखें"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words of the person's new recovery code, which are drawn under it. 12 is the number of words.
+msgctxt "set_up_words"
+msgid "Write down these 12 words and keep them safe. They are shown only once."
+msgstr "ये 12 शब्द लिख लें और सुरक्षित रखें। ये सिर्फ़ एक बार दिखाए जाते हैं।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button under the 12 words of a new recovery code: the person says that they wrote the words down.
+msgctxt "set_up_wrote_down"
+msgid "I wrote them down"
+msgstr "मैंने लिख लिया"
+
 #. Account Screen
 msgctxt "settings"
 msgid "Settings"
@@ -24241,8 +25135,8 @@ msgstr "नवीनीकरण विवरण लोड नहीं हो �
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "{date} को समाप्त होगा"
+msgid "Ends on {}"
+msgstr "{} को समाप्त होगा"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24311,8 +25205,8 @@ msgstr "आपकी Pro सदस्यता Google Play के माध्�
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "{date} को नवीनीकृत होगा"
+msgid "Renews on {}"
+msgstr "{} को नवीनीकृत होगा"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"
@@ -25627,6 +26521,26 @@ msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "सहेजा गया सीक्रेट"
 
+#. Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.
+msgctxt "storage_left_delete_body"
+msgid "It’s from an earlier sign-in and may belong to someone else who used this device. Other devices may still need it."
+msgstr "यह पिछले साइन-इन का है और किसी और का हो सकता है जिसने यह डिवाइस इस्तेमाल किया था। दूसरे डिवाइसों को इसकी अब भी ज़रूरत हो सकती है।"
+
+#. Asked once, before a storage from an earlier sign-in is deleted from this device.
+msgctxt "storage_left_delete_title"
+msgid "Delete this storage for good?"
+msgstr "इस स्टोरेज को हमेशा के लिए मिटाएँ?"
+
+#. A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
+msgctxt "storage_left_person"
+msgid "Only the person who left it here can open or delete it, after signing in on this device."
+msgstr "इसे सिर्फ़ वही व्यक्ति खोल या मिटा सकता है जिसने इसे यहाँ छोड़ा था, इस डिवाइस पर साइन इन करने के बाद।"
+
+#. Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.
+msgctxt "storage_left_row"
+msgid "Storage from an earlier sign-in"
+msgstr "पिछले साइन-इन का स्टोरेज"
+
 #. Moving storage, under "Merge" for the network's mail addresses
 msgctxt "storage_merge_addresses"
 msgid "Addresses from both. One that’s on both keeps the destination’s settings."
@@ -25796,6 +26710,21 @@ msgstr "आपका स्टोरेज अभी भी दूसरी ज�
 msgctxt "storage_moving_waits_unnamed"
 msgid "Your storage is still moving. It continues when the device that holds it is online."
 msgstr "आपका स्टोरेज अभी भी दूसरी जगह ले जाया जा रहा है। जिस डिवाइस पर वह रखा है, उसके ऑनलाइन होने पर यह जारी रहेगा।"
+
+#. Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.
+msgctxt "storage_old_delete_body"
+msgid "It holds what this device stored before it started over: files, mail, saved logins and sessions."
+msgstr "इसमें वह सब है जो इस डिवाइस ने नए सिरे से शुरू करने से पहले सहेजा था: फ़ाइलें, मेल, सहेजे गए लॉगिन और सत्र।"
+
+#. The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.
+msgctxt "storage_old_delete_final"
+msgid "After this, your recovery code can’t bring it back."
+msgstr "इसके बाद आपका रिकवरी कोड उसे वापस नहीं ला सकता।"
+
+#. A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.
+msgctxt "storage_old_row"
+msgid "Storage of the old device"
+msgstr "पुराने डिवाइस का स्टोरेज"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -25971,6 +26900,11 @@ msgstr "वहीं रहता है"
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
 msgstr "{0} स्टोर किया गया · डिस्क पर {1} खाली"
+
+#. On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.
+msgctxt "storage_start_own"
+msgid "This device was the only one with your network’s storage, so it started a new one. The old storage stays here until you open it again or delete it."
+msgstr "आपके नेटवर्क का स्टोरेज सिर्फ़ इसी डिवाइस पर था, इसलिए इसने नया स्टोरेज शुरू किया। पुराना स्टोरेज तब तक यहीं रहेगा जब तक आप उसे दोबारा नहीं खोलते या मिटाते नहीं।"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
 msgctxt "storage_store_cap"
@@ -27320,10 +28254,110 @@ msgctxt "team_person_no_email"
 msgid "No email address"
 msgstr "कोई ईमेल पता नहीं"
 
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.
+msgctxt "team_plan_becomes_team"
+msgid "The network stays a team for good, even when its plan ends."
+msgstr "नेटवर्क हमेशा के लिए टीम रहता है, उसका प्लान खत्म होने पर भी।"
+
+#. The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.
+msgctxt "team_plan_buy"
+msgid "Buy the Team plan"
+msgstr "Team प्लान खरीदें"
+
+#. The Team plan (A4 in DESIGN-UI.md): nothing could be read.
+msgctxt "team_plan_failed"
+msgid "The Team plan couldn’t be read."
+msgstr "Team प्लान पढ़ा नहीं जा सका।"
+
+#. The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.
+msgctxt "team_plan_first_seats"
+msgid "The first {} seats together"
+msgstr "पहली {} सीटें एक साथ"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.
+msgctxt "team_plan_from_before"
+msgid "This plan is from before seats were sold. Its price follows the people in the team."
+msgstr "यह प्लान सीटें बिकने से पहले का है। इसकी कीमत टीम के लोगों के हिसाब से होती है।"
+
+#. The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.
+msgctxt "team_plan_further_seat"
+msgid "Each further seat"
+msgstr "हर अतिरिक्त सीट"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be removed: the App Store or Google Play bills them all.
+msgctxt "team_plan_in_store"
+msgid "The store bills these seats. They end with its subscription."
+msgstr "इन सीटों का शुल्क स्टोर लेता है। ये उसकी सदस्यता के साथ खत्म होती हैं।"
+
+#. Account Team (A4): neutral title for Team plan information when the current network kind is unknown.
+msgctxt "team_plan_info"
+msgid "About the Team plan"
+msgstr "Team प्लान के बारे में"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.
+msgctxt "team_plan_least"
+msgid "No more seats can be removed. The rest are in use or part of the plan."
+msgstr "और सीटें नहीं हटाई जा सकतीं। बाकी इस्तेमाल में हैं या प्लान का हिस्सा हैं।"
+
+#. The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.
+msgctxt "team_plan_none"
+msgid "This team has no plan. It has the limits of Community."
+msgstr "इस टीम का कोई प्लान नहीं है। इस पर Community की सीमाएँ लागू हैं।"
+
+#. The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.
+msgctxt "team_plan_on_web"
+msgid "More seats are sold on ur.io."
+msgstr "और सीटें ur.io पर मिलती हैं।"
+
+#. The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.
+msgctxt "team_plan_other_team"
+msgid "You already made another network a team. A person can do this once."
+msgstr "आप पहले ही एक दूसरे नेटवर्क को टीम बना चुके हैं। एक व्यक्ति यह एक बार कर सकता है।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.
+msgctxt "team_plan_payment_due"
+msgid "The last payment failed. Update the payment method to change the seats."
+msgstr "पिछला भुगतान नहीं हो पाया। सीटें बदलने के लिए भुगतान का तरीका अपडेट करें।"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_beside"
+msgid "Your UR Pro goes on and isn’t credited. End it once the Team plan is on, or you pay for both."
+msgstr "आपका UR Pro जारी रहता है और उसका पैसा नहीं घटता। Team प्लान चालू होने पर इसे खत्म करें, वरना आप दोनों के लिए भुगतान करेंगे।"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends"
+msgid "Your UR Pro ends. Its unused time, {}, comes off your next Team bill."
+msgstr "आपका UR Pro खत्म हो जाता है। उसका बचा हुआ समय, {}, आपके अगले Team बिल से घटाया जाता है।"
+
+#. The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends_no_amount"
+msgid "Your UR Pro ends. Its unused time comes off your next Team bill."
+msgstr "आपका UR Pro खत्म हो जाता है। उसका बचा हुआ समय आपके अगले Team बिल से घटाया जाता है।"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_goes_on"
+msgid "The unused time of your UR Pro, {}, comes off your next Team bill. Apple keeps billing it until you end it in your Apple subscriptions."
+msgstr "आपके UR Pro का बचा हुआ समय, {}, आपके अगले Team बिल से घटाया जाता है। जब तक आप इसे Apple सदस्यताओं में खत्म नहीं करते, Apple इसका शुल्क लेता रहता है।"
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
 msgstr "हमारे साथ योजना बनाएँ"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment by the month, whose transfer goes on past the team's data at a price. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_billed"
+msgid "When the team’s data for the month is used up, transfer goes on at {} a TiB."
+msgstr "महीने का टीम डेटा खत्म होने पर ट्रांसफ़र {} प्रति TiB पर जारी रहता है।"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.
+msgctxt "team_plan_transfer_stops"
+msgid "When the team’s data for the month is used up, transfer stops until the next month."
+msgstr "महीने का टीम डेटा खत्म होने पर ट्रांसफ़र अगले महीने तक रुक जाता है।"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_stops_month"
+msgid "When the team’s data for the month is used up, transfer stops until the next month. With the monthly plan it goes on, at {} a TiB."
+msgstr "महीने का टीम डेटा खत्म होने पर ट्रांसफ़र अगले महीने तक रुक जाता है। मासिक प्लान में यह {} प्रति TiB पर जारी रहता है।"
 
 #. Team, identity provider (TM8). The button, and the title of its sheet.
 msgctxt "team_provider_connect"
@@ -27450,15 +28484,120 @@ msgctxt "team_scope_policy"
 msgid "Access rules"
 msgstr "एक्सेस के नियम"
 
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): beside a person who joined while every seat was taken.
+msgctxt "team_seat_waiting"
+msgid "Waiting for a seat"
+msgstr "सीट का इंतज़ार"
+
+#. Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.
+msgctxt "team_seat_waiting_self"
+msgid "Every seat in the team is taken. You get access once one is free or added."
+msgstr "टीम की सभी सीटें भरी हैं। कोई सीट खाली होने या जुड़ने पर आपको पहुँच मिलेगी।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.
+msgctxt "team_seats_add"
+msgid "Add seats"
+msgstr "सीटें जोड़ें"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change: how many the team has with it.
+msgctxt "team_seats_after"
+msgid "Seats after this: {}"
+msgstr "इसके बाद सीटें: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): another change isn't finished.
+msgctxt "team_seats_busy"
+msgid "Another change of the seats is still running. Try again in a moment."
+msgstr "सीटों में एक और बदलाव अभी चल रहा है। थोड़ी देर में फिर कोशिश करें।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.
+msgctxt "team_seats_changed"
+msgid "The seats or their price changed. Check them, then continue."
+msgstr "सीटें या उनकी कीमत बदल गई। इन्हें देखें, फिर जारी रखें।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
+msgctxt "team_seats_charge_now"
+msgid "Charged now: {}"
+msgstr "अभी लिया जाएगा: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
+msgctxt "team_seats_for_waiting"
+msgid "Add seats for everyone who waits"
+msgstr "इंतज़ार कर रहे सभी लोगों के लिए सीटें जोड़ें"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many the team has from the next period on. {date} is a date, such as 24 January.
+msgctxt "team_seats_from"
+msgid "Seats from {0}: {1}"
+msgstr "{0} से सीटें: {1}"
+
 #. Team, inviting someone (TM2). Shown when no paid seat is free.
 msgctxt "team_seats_full"
-msgid "Every seat is taken. The invitation works once a seat is free."
-msgstr "सभी सीटें भरी हैं। कोई सीट खाली होने पर न्योता काम करेगा।"
+msgid "Every seat is taken. Whoever accepts the invitation waits until one is free or added."
+msgstr "सभी सीटें भरी हैं। न्योता स्वीकार करने वाला कोई सीट खाली होने या जुड़ने तक इंतज़ार करता है।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why seats were not removed. {count} is how many are taken.
+msgctxt "team_seats_in_use"
+msgid "Seats in use: {}. Remove a person first."
+msgstr "इस्तेमाल हो रही सीटें: {}। पहले किसी व्यक्ति को हटाएँ।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change that costs nothing now.
+msgctxt "team_seats_no_charge"
+msgid "Nothing is charged now."
+msgstr "अभी कोई पैसा नहीं लिया जाएगा।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): after more seats were paid for.
+msgctxt "team_seats_now"
+msgid "Seats now: {}"
+msgstr "अब सीटें: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that agrees to more seats and pays for them. {amount} is money, such as $6.45.
+msgctxt "team_seats_pay"
+msgid "Pay {}"
+msgstr "{} चुकाएँ"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the card was refused.
+msgctxt "team_seats_refused"
+msgid "The card was refused. Nothing was charged, and the seats stay as they are."
+msgstr "कार्ड स्वीकार नहीं हुआ। कोई पैसा नहीं कटा और सीटें वैसी ही हैं।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.
+msgctxt "team_seats_remove"
+msgid "Remove seats"
+msgstr "सीटें हटाएँ"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_renewal"
+msgid "From {} on, they’re billed with the plan."
+msgstr "{} से इनका शुल्क प्लान के साथ लिया जाएगा।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_stay"
+msgid "Removed seats stay until {}. Nothing is refunded."
+msgstr "हटाई गई सीटें {} तक रहती हैं। कोई पैसा वापस नहीं होता।"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
+msgctxt "team_seats_title"
+msgid "Seats"
+msgstr "सीटें"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.
+msgctxt "team_seats_too_few"
+msgid "Fewest seats you need: {}"
+msgstr "कम से कम इतनी सीटें चाहिए: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.
+msgctxt "team_seats_too_many"
+msgid "That’s more seats than a plan can have."
+msgstr "एक प्लान में इतनी सीटें नहीं हो सकतीं।"
 
 #. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
 msgctxt "team_seats_used"
 msgid "{0} of {1} seats used"
 msgstr "{1} में से {0} सीटें इस्तेमाल में"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many people wait for one.
+msgctxt "team_seats_waiting"
+msgid "Waiting for a seat: {}"
+msgstr "सीट का इंतज़ार: {}"
 
 #. Team. Beside a new key, client secret, token or webhook secret with a Copy button.
 msgctxt "team_secret_once"
@@ -29274,6 +30413,86 @@ msgctxt "wait_for_refresh"
 msgid "Wait for refresh"
 msgstr "रीफ़्रेश की प्रतीक्षा करें"
 
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.
+msgctxt "waiting_ask_admin"
+msgid "Ask an Owner, Admin or IT admin to approve this device. Compare this number with them:"
+msgstr "किसी मालिक, व्यवस्थापक या आईटी व्यवस्थापक से इस डिवाइस को मंज़ूर करने के लिए कहें। उनके साथ इस संख्या का मिलान करें:"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.
+msgctxt "waiting_code_admin"
+msgid "Your code was accepted. An admin must approve this device too."
+msgstr "आपका कोड स्वीकार हो गया। किसी व्यवस्थापक को भी इस डिवाइस को मंज़ूरी देनी होगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.
+msgctxt "waiting_code_after"
+msgid "Your recovery code lets this device in after {} hours. Until then your other devices can stop it. You’ll need the code again then."
+msgstr "आपका रिकवरी कोड {} घंटे बाद इस डिवाइस को मंज़ूरी देता है। तब तक आपके दूसरे डिवाइस इसे रोक सकते हैं। तब आपको कोड की फिर से ज़रूरत होगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The wait is over. Above the field for the code.
+msgctxt "waiting_code_again"
+msgid "Enter your recovery code once more to finish."
+msgstr "पूरा करने के लिए अपना रिकवरी कोड एक बार और डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The server lets the device in by itself on {from}, a date with its time, such as Dec 26, 8:20 PM. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts"
+msgid "You’re let in on {}, unless another device stops it. The app can stay closed. Then enter your 12 words once more."
+msgstr "अगर कोई दूसरा डिवाइस इसे न रोके, तो इस डिवाइस को {} पर मंज़ूरी मिल जाएगी। ऐप बंद रह सकता है। इसके बाद अपने 12 शब्द एक बार और डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The network's storage is on another device of the person, and only that device can let this one in, while its app is open. {from} is a date with its time, such as Dec 26, 8:20 PM. {until} is the last day on which it still works, a date alone, such as Dec 30, and that whole day counts. 'Open it' is the app on that other device. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts_holder"
+msgid "You’re let in from {0}, once the device that keeps your storage is open, unless another device stops it. Open it by {1}. Then enter your 12 words once more."
+msgstr "अगर कोई दूसरा डिवाइस इसे न रोके, तो {0} से, जैसे ही आपका स्टोरेज रखने वाले डिवाइस पर ऐप खुला होगा, इस डिवाइस को मंज़ूरी मिल जाएगी। वहाँ ऐप को ज़्यादा से ज़्यादा {1} तक खोलें। इसके बाद अपने 12 शब्द एक बार और डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The request ran out, or the code was replaced meanwhile. Above the field for the code.
+msgctxt "waiting_code_ended"
+msgid "This didn’t go through. Enter your recovery code again."
+msgstr "यह पूरा नहीं हुआ। अपना रिकवरी कोड फिर से डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code, where it counts at once.
+msgctxt "waiting_code_now"
+msgid "Your recovery code lets this device in."
+msgstr "आपका रिकवरी कोड इस डिवाइस को मंज़ूरी देता है।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field, at the second entry: another code than the first one.
+msgctxt "waiting_code_other"
+msgid "Enter the same code as the first time."
+msgstr "वही कोड डालें जो पहली बार डाला था।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A warning: the server may not be the one that the person thinks it is. Nothing can be entered after it. Burner and Bot are product names.
+msgctxt "waiting_code_other_network"
+msgid "Your recovery code doesn’t match what the server shows. Don’t enter it again, and don’t use Burner or Bot on this device."
+msgstr "आपका रिकवरी कोड उससे मेल नहीं खाता जो सर्वर दिखा रहा है। इसे फिर से न डालें, और इस डिवाइस पर Burner या Bot का इस्तेमाल न करें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: the network does not take the code at the moment.
+msgctxt "waiting_code_refused"
+msgid "Your recovery code can’t let this device in right now."
+msgstr "आपका रिकवरी कोड अभी इस डिवाइस को मंज़ूरी नहीं दे सकता।"
+
+#. A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.
+msgctxt "waiting_code_removed"
+msgid "This device was removed from your network. Sign in on it again, then enter your 12 words."
+msgstr "यह डिवाइस आपके नेटवर्क से हटा दिया गया। इस पर फिर से साइन इन करें, फिर अपने 12 शब्द डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.
+msgctxt "waiting_code_stopped"
+msgid "Another device stopped this. This device is still waiting."
+msgstr "किसी दूसरे डिवाइस ने इसे रोक दिया। यह डिवाइस अब भी इंतज़ार कर रहा है।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device was not let in within seven days, as far as the network shows: a server that hides entries can make it look so, so the text never says as a fact that the request ran out. Above the button Look again and the field for the 12 words, which starts it all again.
+msgctxt "waiting_code_unanswered"
+msgid "Your network shows no answer to this request, and its seven days are over. Look again, or enter your 12 words to ask anew. The three days start over."
+msgstr "आपका नेटवर्क इस अनुरोध का कोई जवाब नहीं दिखाता और इसके सात दिन पूरे हो गए हैं। फिर से देखें या नया अनुरोध करने के लिए अपने 12 शब्द डालें। तीन दिन फिर से शुरू होते हैं।"
+
+#. The page Other devices, on a device that is in its network. A device that waits to be let in, which is to approve it. It is an old device that has no number to compare. "There" is on that device.
+msgctxt "waiting_device_not_provable"
+msgid "This device can’t be approved. Sign out there, and sign in again."
+msgstr "इस डिवाइस को मंज़ूरी नहीं दी जा सकती। उस पर साइन आउट करें और फिर से साइन इन करें।"
+
+#. The page Other devices: why a waiting device can't be opened, a sentence of its own ({message}), after the name of the device it is about ({device}). For example: "Mara’s laptop: This device is no longer waiting."
+msgctxt "waiting_device_says"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Something waits for a person to approve it. Apple, Windows, Linux: the upgrade sheet, a purchase waiting for approval (Shared/Views/UpgradeSubscriptionSheet.swift). Android: the Support tab, the status of an agent's message that waits for the person's approval before it is sent.
 msgctxt "waiting_for_approval"
 msgid "Waiting for approval"
@@ -29288,6 +30507,46 @@ msgstr "एक्सटेंडर {} के ज़रिए इस एग्�
 msgctxt "waiting_for_wallet_signature"
 msgid "Waiting for wallet signature..."
 msgstr "वॉलेट हस्ताक्षर की प्रतीक्षा है..."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device approved it, and its keys are on their way.
+msgctxt "waiting_let_in"
+msgid "This device was let in. Setting it up…"
+msgstr "इस डिवाइस को मंज़ूरी मिल गई। सेट अप हो रहा है…"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.
+msgctxt "waiting_line_admin"
+msgid "An admin must let this device in."
+msgstr "किसी व्यवस्थापक को इस डिवाइस को मंज़ूरी देनी होगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.
+msgctxt "waiting_line_device"
+msgid "Another of your devices must let this one in."
+msgstr "आपके किसी दूसरे डिवाइस को इसे मंज़ूरी देनी होगी।"
+
+#. A button under waiting_code_unanswered, on the page of a device that waits to be let into its network: it asks the network once more whether the request was answered.
+msgctxt "waiting_look_again"
+msgid "Look again"
+msgstr "फिर से देखें"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number that the person compares, while there is no connection.
+msgctxt "waiting_no_number"
+msgid "The number shows once you’re connected."
+msgstr "कनेक्ट होने पर संख्या दिखेगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number. The rest of the app is the VPN, earnings and payments.
+msgctxt "waiting_nobody"
+msgid "Nobody can let this device in: no other device is signed in, and there is no recovery code. The rest of the app works as before."
+msgstr "इस डिवाइस को कोई भी मंज़ूरी नहीं दे सकता: कोई दूसरा डिवाइस साइन इन नहीं है और कोई रिकवरी कोड नहीं है। बाकी ऐप पहले की तरह काम करता है।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the number, above a command to copy. ur is the name of the command-line program, always in lower case.
+msgctxt "waiting_or_ur"
+msgid "Or on a computer with ur, run:"
+msgstr "या ur वाले कंप्यूटर पर यह चलाएँ:"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above a number of 60 digits. {settings} and {devices} are the names of the two pages as the app shows them. Burner is a product name.
+msgctxt "waiting_where"
+msgid "On a device where Burner opens, go to {0}, {1}, and choose this device. Approve it only if it shows this number:"
+msgstr "जिस डिवाइस पर Burner खुलता है, उस पर {0}, {1} में जाएँ और यह डिवाइस चुनें। इसे तभी मंज़ूर करें, जब वह यह संख्या दिखाए:"
 
 #. Account Screen
 msgctxt "wallet"

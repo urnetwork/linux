@@ -1,5 +1,6 @@
-// Other devices: the person's others, and taking one away. Why it goes, what that
-// undoes, whole, and only then the button that does it.
+// Other devices: those that wait to be let in, the person's others, and taking one away.
+// Whether the person still has it, what taking it away undoes, whole, and only then the
+// button that does it.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
 #include <chrono>
@@ -9,6 +10,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/Account.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -20,6 +22,9 @@ using Snapshot = urnet::SidecarOtherDevicesSnapshot;
 using Device = urnet::SidecarOtherDeviceRow;
 using Revocation = urnet::SidecarDeviceRevocation;
 using Line = urnet::SidecarRevokeRow;
+using WaitingController = urnet::SidecarWaitingDevicesViewController;
+using WaitingSnapshot = urnet::SidecarWaitingDevicesSnapshot;
+using WaitingDevice = urnet::SidecarWaitingDeviceRow;
 
 std::string DeviceName(const std::string& name) {
   return name.empty() ? T_("remote_harnesses_unnamed", "Unnamed device")
@@ -80,9 +85,13 @@ std::string KindWords(const std::string& kind) {
 
 std::string RefusalWords(const Revocation& revocation) {
   if (revocation.refusal_id == urnet::SidecarCodeRevokeParksSelf)
-    return T_("other_device_parks_self",
-              "This would pause this device too. Pick a later time if you still had the other "
-              "device then, choose “It’s lost”, or use another device to revoke it.");
+    return revocation.another_can_revoke
+               ? T_("other_device_parks_self_another",
+                    "This would pause this device too. Pick a later time if you still had the "
+                    "other device then, or remove it from another device.")
+               : T_("other_device_parks_self",
+                    "This would pause this device too. Pick a later time if you still had the "
+                    "other device then.");
   if (revocation.refusal_id == urnet::SidecarCodeRevokeStale)
     return T_("other_device_stale_plan", "Something changed. Check the device list again.");
   if (revocation.refusal_id == urnet::SidecarCodeUnavailable)
@@ -90,6 +99,34 @@ std::string RefusalWords(const Revocation& revocation) {
   return revocation.refusal_text.empty()
              ? T_("other_device_refused", "The network did not accept this plan.")
              : revocation.refusal_text;
+}
+
+std::string ReasonWords(const std::string& reason) {
+  return reason == urnet::SidecarRevokeCompromise
+             ? T_("other_device_gone", "Lost or stolen")
+             : T_("other_device_removal_ordinary", "Ordinary removal");
+}
+
+// The day it was added: when it was last used nobody knows.
+std::string AddedText(int64_t atMillis) {
+  return atMillis ? Format(T_("approval_device_added", "Added {}"), InSentence(DayText(atMillis)))
+                  : std::string();
+}
+
+// Why the last press on a device that waits led to no request.
+std::string WaitingErrorWords(const std::string& error) {
+  if (error == urnet::SidecarWaitingDeviceApproved)
+    return T_("team_wait_admitted", "This device is already approved.");
+  if (error == urnet::SidecarWaitingDeviceGone)
+    return T_("team_wait_gone", "This device is no longer waiting.");
+  if (error == urnet::SidecarWaitingDeviceOther)
+    return T_("team_wait_other", "An Owner, Admin or IT admin has to approve this device.");
+  if (error == urnet::SidecarWaitingDeviceUnproven)
+    return T_("waiting_device_not_provable",
+              "This device can’t be approved. Sign out there, and sign in again.");
+  if (error == urnet::SidecarWaitingDeviceOffline)
+    return T_("load_failed", "Couldn't load. Check your connection and try again.");
+  return T_("something_went_wrong", "Something went wrong.");
 }
 
 int64_t NowMillis() {
@@ -173,13 +210,16 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
       : ListScreen(context, T_("other_device_title", "Other devices")),
         plan_(ListWindow::Newest::Top, T_("other_device_title", "Other devices")) {
     head().AddCard(outcome_);
+    waitingTitle_ = head().AddTitle(T_("waiting_for_approval", "Waiting for approval"));
+    head().AddCard(waiting_);
+    head().AddCard(waitingError_);
+    // the others have a name of their own only beside these
+    devicesTitle_ = head().AddTitle(T_("other_device_title", "Other devices"));
     head().AddBlock(read());
+    ShowWaiting(nullptr);
     list().MakeCards([this](Row& row, const Device& device) {
       row.SetTitle(DeviceName(device.name));
-      row.SetNote(device.changed_at_millis
-                      ? Format(T_("bot_sessions_last_active", "Last active {}"),
-                               InSentence(AgoText(device.changed_at_millis)))
-                      : std::string());
+      row.SetNote(AddedText(device.admitted_at_millis));
       const std::string state =
           device.state_id == urnet::SidecarDeviceLive ? "" : StateWords(device.state_id);
       row.SetSelected(device.key == openKey());
@@ -192,12 +232,17 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
       row.OnPress([this, key = device.key] { Act([key](const Controller& c) { c.choose(key); }); });
     });
 
-    // why, and for a device someone may have used, since when
+    // whether the person still has it, and for one that is lost or stolen, since when
     inner().AddCard(refusal_);
     reading_ = MakeSkeletonRows(4);
     inner().AddBlock(*reading_);
+    question_ = inner().AddTitle({});
+    gone_ = inner().AddNote(GoneEffect());
     inner().AddCard(reasons_);
     inner().AddCard(held_);
+    notSure_ = inner().AddNote(T_("other_device_not_sure",
+                                  "Not sure? Choose the last day you’re certain you had it. What "
+                                  "it did after that no longer counts."));
 
     // what taking it away does
     planHead_.SetUnder(kGapBlock);
@@ -208,9 +253,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     cosign_ = planHead_.AddNote(T_("other_device_admin_approval",
                                    "Another admin must approve. Until then the device would be "
                                    "paused and receive nothing new."));
-    lost_ = planHead_.AddNote(T_("other_device_lost_effect",
-                                 "The device will receive nothing new and cannot act for you. It "
-                                 "keeps what it already downloaded."));
+    lost_ = planHead_.AddNote(LostEffect());
     plan_.SetHead(planHead_);
     plan_.failed = T_("other_device_plan_failed", "Couldn’t load more.");
     plan_.onOlder = [this] { Act([](const Controller& c) { c.loadMorePlan(); }); };
@@ -221,6 +264,50 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openOtherDevicesViewController(api);
     });
+    waitingHolder_ = &Hold<WaitingController, WaitingSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openWaitingDevicesViewController(api);
+        },
+        [this](const WaitingSnapshot* waiting) { ShowWaiting(waiting); });
+  }
+
+  // The devices that wait, which have a controller of their own. Whose one is nobody has
+  // signed, so its row doesn't say: the request's page does, with the number.
+  void ShowWaiting(const WaitingSnapshot* snapshot) {
+    const std::vector<WaitingDevice> none;
+    const std::vector<WaitingDevice>& devices = snapshot ? ValuesOf(snapshot->rows) : none;
+    const std::string opening = snapshot ? snapshot->opening_key : std::string();
+    std::vector<std::string> keys;
+    for (const WaitingDevice& device : devices) keys.push_back(device.key);
+    waiting_.Show(keys, [&](Row& row, size_t index) {
+      const WaitingDevice& device = devices[index];
+      row.SetTitle(DeviceName(device.name));
+      row.SetNote(AddedText(device.created_at_millis));
+      row.SetGo({});
+      row.SetBusy(device.key == opening);
+      row.OnPress(opening.empty() ? std::function<void()>([this, key = device.key] {
+        ActOnWaiting([key](const WaitingController& c) { c.open(key); });
+      })
+                                  : std::function<void()>());
+    });
+    const bool failed = snapshot && !snapshot->error_id.empty();
+    waitingError_.Show(failed ? Format(T_("waiting_device_says", "{0}: {1}"),
+                                       InSentence(DeviceName(snapshot->error_name)),
+                                       WaitingErrorWords(snapshot->error_id))
+                              : std::string(),
+                       Action{T_("dismiss", "Dismiss"), [this] {
+                                ActOnWaiting([](const WaitingController& c) { c.shown(); });
+                              }});
+    waitingTitle_->set_visible(!devices.empty() || failed);
+    devicesTitle_->set_visible(!devices.empty() || failed);
+
+    const std::string approval = snapshot ? snapshot->approval_id : std::string();
+    if (approval == approval_) return;
+    approval_ = approval;
+    if (approval.empty()) return;
+    // told before the page goes, so that coming back doesn't open it again
+    ActOnWaiting([](const WaitingController& c) { c.shown(); });
+    context().open({account::kDeviceApproval, approval + "/" + snapshot->approval_key});
   }
 
  protected:
@@ -237,11 +324,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
       return;
     }
     const Revocation& revocation = *snapshot->revocation;
-    if (device_ != revocation.device_key) {
-      device_ = revocation.device_key;
-      reason_ = revocation.reason_id.empty() ? urnet::SidecarRevokeLost : revocation.reason_id;
-      heldAt_ = revocation.held_at_millis;
-    }
+    device_ = revocation.device_key;
     title_ = DeviceName(revocation.device_name);
     const std::string& step = revocation.step_id;
     revoking_ = step == urnet::SidecarRevokeStepRevoking;
@@ -250,15 +333,16 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
       return;
     }
     const bool refused = step == urnet::SidecarRevokeStepRefused;
-    choosing_ = step == urnet::SidecarRevokeStepReason;
-    reading_->set_visible(!refused && !choosing_);
+    const bool asks = step == urnet::SidecarRevokeStepReason;
+    reading_->set_visible(!refused && !asks);
+    // the same question to this device has the same answer
     std::optional<Action> again;
     if (revocation.refusal_id != urnet::SidecarCodeRevokeParksSelf) {
       again = Action{T_("retry", "Retry"),
                      [this] { Act([](const Controller& c) { c.previewAgain(); }); }};
     }
     refusal_.Show(refused ? RefusalWords(revocation) : "", again);
-    ShowReason();
+    ShowReason(revocation, asks);
     OpenInner(device_, title_, Leave());
   }
 
@@ -267,62 +351,78 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     return [this] { Act([](const Controller& c) { c.back(); }); };
   }
 
-  void ShowReason() {
-    const std::vector<std::string> reasons = {urnet::SidecarRevokeLost,
-                                              urnet::SidecarRevokeCompromise};
-    reasons_.Show(choosing_ ? reasons : std::vector<std::string>{}, [&](Row& row, size_t index) {
-      row.SetTitle(index == 0 ? T_("other_device_lost", "It’s lost")
-                              : T_("other_device_compromise", "Someone may have used it"));
-      row.ShowWhole();
-      row.SetNote(index == 0 ? T_("other_device_lost_effect",
-                                  "The device will receive nothing new and cannot act for you. It "
-                                  "keeps what it already downloaded.")
-                             : T_("other_device_compromise_effect",
-                                  "What the device did since you last had it is undone too."));
-      row.SetChoice(reasons[index] == reason_);
-      row.OnPress([this, id = reasons[index]] {
-        reason_ = id;
-        ShowReason();
-      });
-    });
-    const bool used = reason_ == urnet::SidecarRevokeCompromise;
-    held_.Show(choosing_ && used ? std::vector<std::string>{"held"} : std::vector<std::string>{},
-               [this](Row& row, size_t) {
+  static std::string GoneEffect() {
+    return T_("other_device_compromise_effect",
+              "What it did since you last had it no longer counts.");
+  }
+
+  void ActOnWaiting(std::function<void(const WaitingController&)> act) {
+    if (waitingHolder_) waitingHolder_->Act(std::move(act));
+  }
+
+  // The controller holds the answers: none is chosen before the person gives it. Of a device
+  // that already went the ordinary way only the time is left to ask.
+  void ShowReason(const Revocation& revocation, bool asks) {
+    question_->set_text(revocation.removed
+                            ? T_("other_device_was_gone", "It was lost or stolen")
+                            : T_("other_device_question", "Do you still have this device?"));
+    question_->set_visible(asks);
+    gone_->set_visible(asks && revocation.removed);
+    const std::vector<std::string> reasons = {urnet::SidecarRevokeCompromise,
+                                              urnet::SidecarRevokeLost};
+    reasons_.Show(
+        asks && !revocation.removed ? reasons : std::vector<std::string>{},
+        [&](Row& row, size_t index) {
+          row.SetTitle(index == 0 ? T_("other_device_gone", "Lost or stolen")
+                                  : T_("other_device_have", "I still have it"));
+          row.ShowWhole();
+          row.SetNoteLines(-1);
+          row.SetNote(index == 0 ? GoneEffect() : LostEffect());
+          row.SetChoice(reasons[index] == revocation.reason_id);
+          row.OnPress([this, id = reasons[index]] {
+            Act([id](const Controller& c) { c.answer(id); });
+          });
+        });
+    const bool gone = asks && revocation.reason_id == urnet::SidecarRevokeCompromise;
+    const int64_t heldAt = revocation.held_at_millis;
+    held_.Show(gone ? std::vector<std::string>{"held"} : std::vector<std::string>{},
+               [this, heldAt](Row& row, size_t) {
                  row.SetTitle(T_("other_device_last_held", "When did you last have this device?"));
                  row.ShowWhole();
-                 row.SetGo(heldAt_ ? TimeText(heldAt_) : std::string());
-                 row.OnPress([this] { PickTime(); });
+                 row.SetGo(heldAt ? TimeText(heldAt) : std::string());
+                 row.OnPress([this, heldAt] { PickTime(heldAt); });
                });
-    if (!choosing_) {
+    notSure_->set_visible(gone);
+    if (!asks) {
       ShowFoot({});
       return;
     }
     ShowFoot({{ButtonKind::Primary,
                {T_("continue_txt", "Continue"),
-                [this, used] {
-                  Act([reason = reason_, held = used ? heldAt_ : 0](const Controller& c) {
-                    c.preview(reason, held, 0);
-                  });
-                },
-                false, !used || heldAt_ != 0}}});
+                [this] { Act([](const Controller& c) { c.preview(0); }); }, false,
+                revocation.can_preview}}});
   }
 
-  void PickTime() {
+  void PickTime(int64_t heldAt) {
     auto* sheet =
-        new HeldTimeSheet(*this, heldAt_, [this, alive = alive(), device = device_](int64_t held) {
+        new HeldTimeSheet(*this, heldAt, [this, alive = alive(), device = device_](int64_t held) {
           // of the device it was asked for, and no other
           if (alive.expired() || device_ != device) return;
-          heldAt_ = held;
-          ShowReason();
+          Act([held](const Controller& c) { c.setHeldAt(held); });
         });
     sheet->present();
   }
 
+  static std::string LostEffect() {
+    return T_("other_device_lost_effect",
+              "The device will receive nothing new and cannot act for you. It keeps what it "
+              "already downloaded.");
+  }
+
   void ShowPlan(const Revocation& revocation) {
     const bool used = revocation.reason_id == urnet::SidecarRevokeCompromise;
-    FactsCard::Facts facts = {{T_("approval_field_reason", "Reason"),
-                               used ? T_("other_device_compromise", "Someone may have used it")
-                                    : T_("other_device_lost", "It’s lost")}};
+    FactsCard::Facts facts = {
+        {T_("approval_field_reason", "Reason"), ReasonWords(revocation.reason_id)}};
     if (used)
       facts.emplace_back(T_("other_device_last_held", "When did you last have this device?"),
                          TimeText(revocation.held_at_millis));
@@ -355,7 +455,10 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     }
     ShowFoot({{ButtonKind::Primary,
                {T_("agent_prefs_revoke", "Revoke"),
-                [this, version = revocation.version] { AskRevoke(version); }, true,
+                [this, version = revocation.version, removed = revocation.removed] {
+                  AskRevoke(version, removed);
+                },
+                true,
                 revocation.can_revoke},
                revoking_}});
     OpenInner(device_, title_, Leave(), &plan_);
@@ -377,11 +480,14 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     row.set_sensitive(!revoking_);
   }
 
-  void AskRevoke(int64_t version) {
+  void AskRevoke(int64_t version, bool removed) {
     Confirm(*this,
-            {Format(T_("other_device_confirm", "Revoke {}?"), InSentence(title_)),
-             T_("other_device_confirm_body",
-                "This can’t be undone. To use the device again, it has to be added anew."),
+            {removed ? std::string(T_("other_device_was_gone", "It was lost or stolen"))
+                     : Format(T_("other_device_confirm", "Revoke {}?"), InSentence(title_)),
+             removed ? GoneEffect()
+                     : std::string(T_("other_device_confirm_body",
+                                      "This can’t be undone. To use the device again, it has to "
+                                      "be added anew.")),
              T_("agent_prefs_revoke", "Revoke"), true},
             // the version of the plan the person read
             [this, version] { Act([version](const Controller& c) { c.revoke(version); }); });
@@ -389,17 +495,24 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
 
   std::string device_;  // the open one's key
   std::string title_;
-  std::string reason_;
-  int64_t heldAt_ = 0;
-  bool choosing_ = false;
   bool revoking_ = false;
   bool drawnRevoking_ = false;
 
   MessageCard outcome_;
+  Gtk::Label* waitingTitle_ = nullptr;
+  KeyedGroup waiting_;
+  MessageCard waitingError_;
+  Gtk::Label* devicesTitle_ = nullptr;
+  ControllerHolder<WaitingController, WaitingSnapshot>* waitingHolder_ = nullptr;
+  std::string approval_;  // the request whose page was opened
+
   MessageCard refusal_;
   Gtk::Widget* reading_ = nullptr;
+  Gtk::Label* question_ = nullptr;
+  Gtk::Label* gone_ = nullptr;
   KeyedGroup reasons_;
   KeyedGroup held_;
+  Gtk::Label* notSure_ = nullptr;
 
   Column planHead_;
   Gtk::Label* presence_ = nullptr;
@@ -421,14 +534,15 @@ Snapshot Sample() {
     device.name = name;
     device.state_id = state;
     device.can_revoke = can;
-    device.changed_at_millis = 1'766'000'000'000;
+    device.admitted_at_millis = 1'766'000'000'000;
     rows.push_back(device);
   };
   add("1", "sam-phone", urnet::SidecarDeviceLive, true);
   add("2", "nas", urnet::SidecarDeviceLive, true);
   add("3", "travel-laptop-with-a-long-name-from-the-office", urnet::SidecarDeviceParked, true);
   add("4", "", urnet::SidecarDevicePending, false);
-  add("5", "old-phone", urnet::SidecarDeviceRevoked, false);
+  // it went the ordinary way, and can still be reported as lost or stolen
+  add("5", "old-phone", urnet::SidecarDeviceRevoked, true);
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
   return snapshot;
 }
@@ -443,9 +557,24 @@ Snapshot SampleStep(const char* step, const char* reason) {
   revocation.step_id = step;
   revocation.reason_id = reason;
   revocation.held_at_millis = 1'765'900'000'000;
-  revocation.can_revoke = true;
+  revocation.can_preview = revocation.can_revoke = true;
   revocation.signature_count = 1;
   return snapshot;
+}
+
+WaitingSnapshot SampleWaiting() {
+  WaitingSnapshot waiting;
+  waiting.rows = urnet::SidecarWaitingDeviceRowList{};
+  for (const auto& [key, name] :
+       {std::pair{"11", "sam-laptop"}, {"12", "a-new-phone-with-a-long-name-from-the-office"},
+        {"13", ""}}) {
+    WaitingDevice device;
+    device.key = key;
+    device.name = name;
+    device.created_at_millis = 1'766'000'000'000;
+    waiting.rows->push_back(device);
+  }
+  return waiting;
 }
 #endif
 
@@ -458,6 +587,32 @@ void AddOtherDevices(Areas& areas) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<OtherDevicesScreen>(sample)});
   };
   add("devices", Sample());
+  const auto addWaiting = [&areas](const std::string& name, const WaitingSnapshot& waiting) {
+    areas.AddPreview(name, {Section::Account, {}, [waiting](const ScreenContext& context) {
+                              auto* screen = Gtk::make_managed<OtherDevicesScreen>(context);
+                              screen->ShowSample(Sample());
+                              screen->ShowWaiting(&waiting);
+                              return screen;
+                            }});
+  };
+  addWaiting("devices-waiting", SampleWaiting());
+  WaitingSnapshot opening = SampleWaiting();
+  opening.opening_key = "11";
+  addWaiting("devices-waiting-opening", opening);
+  WaitingSnapshot unproven = SampleWaiting();
+  unproven.error_id = urnet::SidecarWaitingDeviceUnproven;
+  unproven.error_name = "sam-laptop";
+  addWaiting("devices-waiting-refused", unproven);
+  Snapshot question = SampleStep(urnet::SidecarRevokeStepReason, "");
+  question.revocation->can_preview = false;
+  question.revocation->held_at_millis = 0;
+  add("device-question", question);
+  Snapshot removed =
+      SampleStep(urnet::SidecarRevokeStepReason, urnet::SidecarRevokeCompromise);
+  removed.revocation->removed = true;
+  removed.revocation->can_preview = false;
+  removed.revocation->held_at_millis = 0;
+  add("device-was-gone", removed);
   add("device-reason", SampleStep(urnet::SidecarRevokeStepReason, urnet::SidecarRevokeCompromise));
   Snapshot plan = SampleStep(urnet::SidecarRevokeStepPlan, urnet::SidecarRevokeCompromise);
   plan.revocation->asks_presence = true;
@@ -484,6 +639,10 @@ void AddOtherDevices(Areas& areas) {
   Snapshot refused = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);
   refused.revocation->refusal_id = urnet::SidecarCodeRevokeStale;
   add("device-refused", refused);
+  Snapshot parks = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeCompromise);
+  parks.revocation->refusal_id = urnet::SidecarCodeRevokeParksSelf;
+  parks.revocation->another_can_revoke = true;
+  add("device-refused-here", parks);
 #endif
 }
 

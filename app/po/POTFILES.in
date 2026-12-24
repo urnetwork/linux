@@ -128,6 +128,7 @@ src/sidecar/burner/SearchScreen.cpp
 src/sidecar/burner/SentBody.cpp
 # the sidecar's Bot
 src/sidecar/bot/AgentScreen.cpp
+src/sidecar/bot/ApprovalParts.cpp
 src/sidecar/bot/AttachedParts.cpp
 src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
@@ -140,6 +141,7 @@ src/sidecar/bot/HarnessesScreen.cpp
 src/sidecar/bot/InstructionsScreen.cpp
 src/sidecar/bot/LeftOpenScreen.cpp
 src/sidecar/bot/QuestionParts.cpp
+src/sidecar/bot/RemoteScreen.cpp
 src/sidecar/bot/RunCards.cpp
 src/sidecar/bot/RunComposer.cpp
 src/sidecar/bot/RunDeadline.cpp
@@ -174,6 +176,17 @@ src/sidecar/bot/compute/ProvidersScreen.cpp
 src/sidecar/bot/compute/WaysView.cpp
 src/sidecar/bot/files/FileCard.cpp
 src/sidecar/bot/files/FileScreen.cpp
+# the Bot's Go apps
+src/sidecar/bot/goapps/GoAppAsks.cpp
+src/sidecar/bot/goapps/GoAppBuildScreen.cpp
+src/sidecar/bot/goapps/GoAppLog.cpp
+src/sidecar/bot/goapps/GoAppNew.cpp
+src/sidecar/bot/goapps/GoAppPage.cpp
+src/sidecar/bot/goapps/GoAppParts.cpp
+src/sidecar/bot/goapps/GoAppsGroup.cpp
+src/sidecar/bot/goapps/GoAppSheets.cpp
+src/sidecar/bot/goapps/GoAppsScreen.cpp
+src/sidecar/bot/goapps/GoAppWords.cpp
 # the Bot's programs, templates and skills
 src/sidecar/bot/programs/ArchiveScreen.cpp
 src/sidecar/bot/programs/FormParts.cpp
@@ -208,16 +221,20 @@ src/sidecar/account/AccountParts.cpp
 src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
+src/sidecar/account/SetUpScreen.cpp
 src/sidecar/account/TeamAccessScreen.cpp
 src/sidecar/account/TeamAuditScreen.cpp
 src/sidecar/account/TeamDomainsScreen.cpp
 src/sidecar/account/TeamJoinScreen.cpp
 src/sidecar/account/TeamPeopleScreen.cpp
+src/sidecar/account/TeamPlanScreen.cpp
 src/sidecar/account/TeamScreen.cpp
 src/sidecar/account/TeamSignInScreen.cpp
 src/sidecar/account/TeamWaitingScreen.cpp
 src/sidecar/account/TeamWords.cpp
+src/sidecar/account/WaitingScreen.cpp
 # the sidecar's Storage
+src/sidecar/storage/GoCompiler.cpp
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp
@@ -233,4 +250,5 @@ src/sidecar/settings/DisclosuresScreen.cpp
 src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyScreen.cpp
+src/sidecar/settings/PrivateInput.cpp
 src/sidecar/settings/SettingsRows.cpp
