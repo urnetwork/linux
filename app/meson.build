@@ -367,6 +367,18 @@ sidecar_parts_tests = executable('sidecar-parts-tests',
   build_rpath : sdk_root,
   install : false)
 test('sidecar-parts', sidecar_parts_tests, protocol : 'exitcode', timeout : 60)
+
+# A sheet that approves only once its text's end was on screen, made the same way.
+sidecar_sheet_tests = executable('sidecar-sheet-tests',
+  sources : ['tests/SidecarSheetTest.cpp'],
+  objects : gui.extract_all_objects(recursive : false),
+  include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+  dependencies : gui_deps,
+  cpp_args : sdk_warn_args + i18n_args + exhaustive_switch_args,
+  link_args : '-Wl,--wrap=main',
+  build_rpath : sdk_root,
+  install : false)
+test('sidecar-sheet', sidecar_sheet_tests, protocol : 'exitcode', timeout : 90)
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +
           '(pass -Dgui=enabled to require the GUI)')
@@ -904,6 +916,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SidecarStateTest.cpp',
     'tests/SidecarNavigationTest.cpp',
     'tests/SidecarKitTest.cpp',
+    # reads every source of the sidecar for text for the screen that leaves it
+    'tests/SidecarPlainTextTest.cpp',
     'tests/StatusStripPresentationTest.cpp',
     'tests/ConnectionHealthWiringTest.cpp',
     'tests/DaemonStatusPollWiringTest.cpp',
@@ -1231,6 +1245,16 @@ location_override_tests = executable('location-override-tests',
   cpp_args : exhaustive_switch_args,
   install : false)
 test('location-override', location_override_tests, protocol : 'exitcode')
+
+# What a click on one of the sidecar's notifications opens; glib keeps it out of the
+# unit binary.
+sidecar_notice_target_tests = executable('sidecar-notice-target-tests',
+  sources : ['tests/main.cpp', 'tests/SidecarNoticeTargetTest.cpp'],
+  include_directories : include_directories('src', 'tests'),
+  dependencies : [gio],
+  cpp_args : exhaustive_switch_args,
+  install : false)
+test('sidecar-notice-target', sidecar_notice_target_tests, protocol : 'exitcode')
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.

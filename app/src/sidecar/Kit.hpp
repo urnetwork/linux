@@ -18,6 +18,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -32,6 +33,8 @@
 #include "sidecar/Sentence.hpp"
 
 namespace urnw::sidecar {
+
+class CodeText;
 
 // Installs the parts' stylesheet, once. The shell calls it as it opens: an app
 // whose gate stays closed never loads it.
@@ -171,6 +174,9 @@ class Row : public Gtk::ListBoxRow {
   explicit Row(const Glib::ustring& title = {});
 
   void SetTitle(const Glib::ustring& title);
+  // An exact text in the title's place, such as a command or a path that the person
+  // confirms: whole, and wrapped as CodeText does.
+  void SetExact(const Glib::ustring& text);
   void SetNote(const Glib::ustring& note);  // "" for none
   // Its title is what the person decides by, such as an answer or a price: it wraps
   // to as many lines as it needs, at every text size.
@@ -180,6 +186,7 @@ class Row : public Gtk::ListBoxRow {
   // decorative: a 24 icon, or an avatar of 40 at most
   void SetIcon(Gtk::Widget& icon);
   void SetIcon(const char* iconName);
+  void ClearIcon();
 
   // ---- its end: the last one set wins ----
   // Set again with what it shows already, an end stays as it is. An action and a
@@ -220,12 +227,15 @@ class Row : public Gtk::ListBoxRow {
   SplitBox split_;
   Gtk::Box words_{Gtk::Orientation::VERTICAL, 2};
   Gtk::Label title_;
+  CodeText* exact_ = nullptr;
   Gtk::Label note_;
   Gtk::Image chevron_;
   Gtk::Spinner spinner_;
   Gtk::Switch* switch_ = nullptr;
   Gtk::Image* check_ = nullptr;
   std::string endId_ = "value ";
+  // what the end's button does now: a press in progress keeps the button it is on
+  std::shared_ptr<std::function<void()>> act_;
   Glib::ustring endReading_;
   std::function<void()> press_;
   std::function<void(bool)> onToggled_;

@@ -31,6 +31,8 @@ class QuestionParts : public Gtk::Box {
   explicit QuestionParts(Actions actions);
 
   void Set(const urnet::SidecarRunQuestion& question, bool enabled);
+  // The last of the recommended answer, or null: of the last part that has one.
+  Gtk::Widget* recommended() const { return recommended_; }
 
  private:
   struct Answer {
@@ -43,6 +45,7 @@ class QuestionParts : public Gtk::Box {
   std::string digest_;
   std::vector<Answer> options_;
   std::vector<AnswerField*> fields_;
+  Gtk::Widget* recommended_ = nullptr;
 };
 
 }  // namespace urnw::sidecar::bot

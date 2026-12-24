@@ -24,6 +24,11 @@ std::string WorkProgressWords(const urnet::SidecarWorkStatus& status);
 // "Working · running go test", "Offline · last seen 9 min. ago". "" where what it does
 // now isn't known, which is neither idle nor offline.
 std::string WorkActivityWords(const urnet::SidecarWorkStatus& status);
+// The word and the dot of a SidecarWorkActivity*. "" and none for one that isn't known.
+std::string WorkActivityWord(const std::string& activity);
+std::optional<Dot> WorkDot(const std::string& activity);
+// The bar in the form the sdk chose; none where it has none.
+std::optional<ProgressBar> WorkBar(const urnet::SidecarWorkStatus& status);
 
 class WorkLine : public Gtk::Button {
  public:

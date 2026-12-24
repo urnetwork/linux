@@ -284,7 +284,8 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
 
   row.SetTitle(SessionName(value.label, value.key));
   // the current one is in use here, which that word says already
-  std::string where = DeviceName(value.here ? "" : value.device_name, value.here);
+  std::string where =
+      value.current ? "" : DeviceName(value.here ? "" : value.device_name, value.here);
   if (!value.current && !value.holder_device_id.empty()) {
     where = Format(T_("bot_sessions_join_holder", "In use on {}"),
                    InSentence(DeviceName(value.holder_name, false)));
@@ -293,14 +294,13 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
   }
   row.SetNoteLines(-1);
   row.SetNote(JoinFacts(
-      {value.current ? T_("bot_sessions_current", "Current") : "",
+      {AgoText(value.last_millis), value.current ? T_("bot_sessions_current", "Current") : "",
        value.action == "unavailable" ? T_("remote_harnesses_state_unknown", "Status unknown") : "",
        where,
        // how full its context is shows only once it is a reason to compact
        value.context_near_full ? Format(T_("bot_sessions_context_used", "{} of its context used"),
                                         PercentText(value.context_percent))
-                               : "",
-       AgoText(value.last_millis)}));
+                               : ""}));
 
   std::function<void()> press;
   std::string act;

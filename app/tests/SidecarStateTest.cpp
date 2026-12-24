@@ -6,7 +6,9 @@
 #include "TestHarness.hpp"
 
 #include <deque>
+#include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <sstream>
@@ -329,6 +331,42 @@ UR_TEST(DrawingMayCloseThePage) {
   p.Turn();
   UR_EXPECT_TRUE(p.drawn == Calls{"closing"});
   UR_EXPECT_TRUE(p.sdk->calls.back() == "close");
+}
+
+// "Copied!" only of a text that is on the clipboard: one that is refused leaves it unsaid.
+UR_TEST(ACopyThatTheClipboardRefusesNeverSaysCopied) {
+  for (const bool takes : {true, false}) {
+    std::vector<std::string> told;
+    int puts = 0;
+    const bool copied = CopyAndSay(
+        [&] {
+          UR_EXPECT_TRUE(told.empty());
+          ++puts;
+          return takes;
+        },
+        [&](const Words& words) { told.push_back(words.key); });
+    UR_EXPECT_EQ(1, puts);
+    UR_EXPECT_TRUE(copied == takes);
+    UR_EXPECT_TRUE(told == (takes ? std::vector<std::string>{"copied"} : std::vector<std::string>{}));
+  }
+}
+
+// Every copy of the sidecar's screens goes that way: no other file reaches for the
+// clipboard or has the word.
+UR_TEST(OnlyTheKitCopiesAndSaysSo) {
+  int read = 0;
+  for (const auto& entry :
+       std::filesystem::recursive_directory_iterator(std::string(UR_SRC_DIR) + "/sidecar")) {
+    const std::string name = entry.path().filename().string();
+    if (!entry.is_regular_file() || name == "KitControls.cpp" || name == "StateWords.hpp") continue;
+    std::ifstream in(entry.path(), std::ios::binary);
+    const std::string source{std::istreambuf_iterator<char>(in), {}};
+    ++read;
+    for (const char* own : {"get_clipboard", "gdk_clipboard", "\"copied\", \"Copied!\""}) {
+      if (source.find(own) != std::string::npos) UR_FAIL(name + " has " + own + " of its own");
+    }
+  }
+  UR_EXPECT_TRUE(read > 20);
 }
 
 // ---- the sign-in a launch starts with ----------------------------------------------

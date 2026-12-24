@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: MPL-2.0
+#ifdef UR_DEVELOPER_SHELL
+
+#include "sidecar/bot/compute/ComputePreviews.hpp"
+
+#include <string>
+#include <utility>
+
+#include "sidecar/bot/BotSamples.hpp"
+#include "sidecar/bot/compute/CloudMachinesScreen.hpp"
+#include "sidecar/bot/compute/CloudSetupScreen.hpp"
+
+namespace urnw::sidecar::bot {
+namespace {
+
+using Read = urnet::SidecarReadState;
+
+Read ReadOf(const std::string& state = "content") { return SampleRead<Read>(state); }
+
+urnet::SidecarCloudMachine CloudMachineOf(const std::string& state) {
+  urnet::SidecarCloudMachine machine;
+  machine.key = "c1";
+  machine.cloud_id = urnet::SidecarCloudGoogle;
+  machine.account_name = "acme-agents-prod";
+  machine.region_id = "europe-west4";
+  machine.kind_id = urnet::SidecarCloudKindIndexerEnclave;
+  machine.size_id = "cpu-4";
+  machine.disk_byte_count = int64_t{100} << 30;
+  machine.confidential_id = "tdx";
+  machine.state_id = state;
+  machine.holds_store = true;
+  machine.monthly_micros = 187'400'000;
+  return machine;
+}
+
+urnet::SidecarCloudSetupSnapshot CloudSetupOf(const std::string& step) {
+  urnet::SidecarCloudSetupSnapshot sample;
+  sample.version = 1;
+  sample.read = sample.regions_read = sample.price_read = ReadOf();
+  sample.step_id = step;
+  sample.can_go_back = step != urnet::SidecarCloudSetupCloud;
+  const auto kind = [](const char* id) {
+    urnet::SidecarCloudKind made;
+    made.id = id;
+    return made;
+  };
+  urnet::SidecarCloudOffer google;
+  google.cloud_id = urnet::SidecarCloudGoogle;
+  google.kinds = urnet::SidecarCloudKindList{kind(urnet::SidecarCloudKindIndexer),
+                                             kind(urnet::SidecarCloudKindIndexerEnclave),
+                                             kind(urnet::SidecarCloudKindAgentsEnclave)};
+  google.size_ids = urnet::StringList{"cpu-2", "cpu-4", "cpu-8"};
+  urnet::SidecarCloudOffer amazon = google;
+  amazon.cloud_id = urnet::SidecarCloudAmazon;
+  sample.offers = urnet::SidecarCloudOfferList{google, amazon};
+  auto& choice = sample.choice.emplace();
+  choice.cloud_id = urnet::SidecarCloudGoogle;
+  choice.kind_id = urnet::SidecarCloudKindIndexerEnclave;
+  choice.store_on = sample.can_hold_store = sample.can_sign_in = true;
+  choice.region_id = "europe-west4";
+  choice.size_id = "cpu-4";
+  choice.disk_gib = 100;
+  if (step == urnet::SidecarCloudSetupPlace) {
+    sample.account_name = "acme-agents-prod";
+    auto& price = sample.price.emplace();
+    price.version = 1;
+    price.monthly_micros = 187'400'000;
+    price.confidential_id = "tdx";
+    urnet::SidecarCloudRegion region;
+    region.id = choice.region_id;
+    region.hour_nano_usd = 24 * kCent;
+    region.round_trip_micros = 23'400;
+    sample.regions = urnet::SidecarCloudRegionList{region};
+  }
+  if (step != urnet::SidecarCloudSetupMaking) return sample;
+  sample.act_id = urnet::SidecarCloudSetupActCreate;
+  sample.machine = CloudMachineOf(urnet::SidecarCloudMachineCreating);
+  sample.waits_for_approval = true;
+  sample.makes = urnet::SidecarCloudMakeList{
+      {urnet::SidecarCloudMakeInvite, urnet::SidecarCloudMakeDone},
+      {urnet::SidecarCloudMakeCreate, urnet::SidecarCloudMakeDone},
+      {urnet::SidecarCloudMakeBoot, urnet::SidecarCloudMakeDone},
+      {urnet::SidecarCloudMakeEnroll, urnet::SidecarCloudMakeDone},
+      {urnet::SidecarCloudMakeEvidence, urnet::SidecarCloudMakeDone},
+      {urnet::SidecarCloudMakeAdmit, urnet::SidecarCloudMakeCurrent},
+      {urnet::SidecarCloudMakeDesignate, urnet::SidecarCloudMakeWaiting}};
+  return sample;
+}
+
+urnet::SidecarCloudMachinesSnapshot CloudMachinesOf() {
+  urnet::SidecarCloudMachinesSnapshot sample;
+  sample.version = 1;
+  sample.read = sample.machine_read = sample.price_read = ReadOf();
+  auto machine = CloudMachineOf(urnet::SidecarCloudMachineRunning);
+  auto making = CloudMachineOf(urnet::SidecarCloudMachineCreating);
+  making.key = "c2";
+  making.cloud_id = urnet::SidecarCloudAmazon;
+  making.kind_id = urnet::SidecarCloudKindIndexer;
+  making.region_id = "us-east-2";
+  sample.machines = urnet::SidecarCloudMachineList{machine, making};
+  sample.machine = machine;
+  sample.machine_key = machine.key;
+  sample.size_ids = urnet::StringList{"cpu-2", "cpu-4", "cpu-8"};
+  sample.size_id = "cpu-8";
+  sample.disk_gib = 100;
+  auto& price = sample.price.emplace();
+  price.version = 1;
+  price.monthly_micros = 341'900'000;
+  sample.can_resize = true;
+  return sample;
+}
+
+}  // namespace
+
+void AddCloudPreviews(Areas& areas) {
+  using Setup = urnet::SidecarCloudSetupSnapshot;
+  const auto setup = [&areas](const char* name, const char* step) {
+    AddPage<CloudSetupScreen, Setup>(areas, name, Section::Account,
+                                     [step] { return CloudSetupOf(step); });
+  };
+  setup("compute-cloud", urnet::SidecarCloudSetupCloud);
+  setup("compute-cloud-account", urnet::SidecarCloudSetupAccount);
+  setup("compute-cloud-kind", urnet::SidecarCloudSetupKind);
+  setup("compute-cloud-place", urnet::SidecarCloudSetupPlace);
+  setup("compute-cloud-making", urnet::SidecarCloudSetupMaking);
+  AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
+      areas, "compute-cloud-machines", Section::Account, CloudMachinesOf);
+}
+
+}  // namespace urnw::sidecar::bot
+
+#endif  // UR_DEVELOPER_SHELL

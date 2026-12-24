@@ -1,0 +1,118 @@
+// The rows that a page of the Bot's programs holds of one of the sdk's lists
+// (sidecar/bot/programs/HeldRows.hpp), and the steps of its file and link (ArchiveStep.hpp).
+// SPDX-License-Identifier: MPL-2.0
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "TestHarness.hpp"
+#include "sidecar/bot/programs/ArchiveStep.hpp"
+#include "sidecar/bot/programs/HeldRows.hpp"
+
+using namespace urnw::sidecar;
+using namespace urnw::sidecar::bot;
+
+namespace {
+
+struct Edit {
+  int64_t start = 0;
+  int64_t removed = 0;
+  int64_t added = 0;
+};
+struct List {
+  bool reset = false;
+  std::optional<std::vector<Edit>> edits;
+  bool has_older = false;
+  std::string older;
+};
+struct Value {
+  std::string key;
+  int version = 0;
+};
+using Rows = std::vector<Value>;
+
+std::string Keys(const HeldRows<Value>& held) {
+  std::string keys;
+  for (const Value& row : held.rows()) keys += row.key + std::to_string(row.version) + " ";
+  return keys;
+}
+
+std::optional<List> Of(std::vector<Edit> edits, bool reset = false) {
+  List list;
+  list.reset = reset;
+  list.edits = std::move(edits);
+  return list;
+}
+
+}  // namespace
+
+UR_TEST(HeldRowsTakeASnapshotsEditsInOrder) {
+  HeldRows<Value> held;
+  UR_EXPECT_TRUE(held.Show(Of({{0, 0, 3}}, true), std::optional<Rows>({{"a", 1}, {"b", 1}, {"c", 1}})));
+  UR_EXPECT_TRUE(Keys(held) == "a1 b1 c1 ");
+  // one goes, one changes and one comes after it
+  UR_EXPECT_TRUE(held.Show(Of({{0, 1, 0}, {0, 1, 2}}), std::optional<Rows>({{"b", 2}, {"d", 1}})));
+  UR_EXPECT_TRUE(Keys(held) == "b2 d1 c1 ");
+  UR_EXPECT_TRUE(held.Find("d") && held.Find("d")->version == 1);
+  UR_EXPECT_TRUE(!held.Find("a"));
+}
+
+UR_TEST(HeldRowsStartAgainOnAReset) {
+  HeldRows<Value> held;
+  held.Show(Of({{0, 0, 2}}, true), std::optional<Rows>({{"a", 1}, {"b", 1}}));
+  UR_EXPECT_TRUE(held.Show(Of({{0, 0, 1}}, true), std::optional<Rows>({{"z", 1}})));
+  UR_EXPECT_TRUE(Keys(held) == "z1 ");
+  // a list of none has neither edits nor rows
+  UR_EXPECT_TRUE(held.Show(Of({}, true), std::optional<Rows>()));
+  UR_EXPECT_TRUE(held.rows().empty());
+}
+
+UR_TEST(HeldRowsStayAsTheyAreWhereEditsDoNotFit) {
+  HeldRows<Value> held;
+  held.Show(Of({{0, 0, 2}}, true), std::optional<Rows>({{"a", 1}, {"b", 1}}));
+  UR_EXPECT_TRUE(!held.Show(Of({{5, 1, 0}}), std::optional<Rows>()));
+  UR_EXPECT_TRUE(Keys(held) == "a1 b1 ");
+  // a snapshot whose list was read before
+  UR_EXPECT_TRUE(held.Show(std::optional<List>(), std::optional<Rows>()));
+  UR_EXPECT_TRUE(Keys(held) == "a1 b1 ");
+}
+
+// ---- a program's file and its link -------------------------------------------------
+
+UR_TEST(ArchiveOfTheWholeProgramStandsUnderItsChoices) {
+  ArchiveState state;
+  UR_EXPECT_TRUE(state.step() == ArchiveStep::Choices);
+  state.contents = true;
+  UR_EXPECT_TRUE(state.step() == ArchiveStep::Choices);
+  UR_EXPECT_TRUE(state.leaves());
+  // once it was sent, what it was asked with stands and the choices are gone
+  state.sent = true;
+  UR_EXPECT_TRUE(state.step() == ArchiveStep::Contents);
+  UR_EXPECT_TRUE(state.leaves());
+}
+
+UR_TEST(ArchiveOfASmallerProgramTakesEachStepInTurn) {
+  ArchiveState state;
+  state.forGoal = true;
+  UR_EXPECT_TRUE(state.step() == ArchiveStep::Choices);
+  UR_EXPECT_TRUE(state.leaves());
+  state.editorTerms = true;
+  UR_EXPECT_TRUE(state.step() == ArchiveStep::Editor);
+  UR_EXPECT_TRUE(!state.leaves());
+  state.proposal = true;
+  UR_EXPECT_TRUE(state.step() == ArchiveStep::Proposal);
+  state.contents = true;
+  UR_EXPECT_TRUE(state.step() == ArchiveStep::Contents);
+  UR_EXPECT_TRUE(!state.leaves());
+  state.done = true;
+  UR_EXPECT_TRUE(state.leaves());
+}
+
+UR_TEST(LinkIsForNobodyKnownUntilTheReviewSaysWhom) {
+  UR_EXPECT_TRUE(LinkForOf("team") == LinkFor::Team);
+  UR_EXPECT_TRUE(LinkForOf("anyone") == LinkFor::AnyAccount);
+  UR_EXPECT_TRUE(LinkForOf("") == LinkFor::Unsaid);
+  // a word of a later version is no team
+  UR_EXPECT_TRUE(LinkForOf("members") == LinkFor::Unsaid);
+}

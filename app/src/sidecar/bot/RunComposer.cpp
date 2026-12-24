@@ -87,7 +87,7 @@ void Quiet(Gtk::Label& label, const char* style = "ur-sc-detail") {
 
 // ---- the field -----------------------------------------------------------------------
 
-Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
+Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8), scroller_(kFieldMaxHeight) {
   text_.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
   text_.set_accepts_tab(false);
   text_.set_top_margin(kFieldEdge);
@@ -113,9 +113,6 @@ Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
       [this](guint key, guint, Gdk::ModifierType state) { return Pressed(key, state); }, false);
   text_.add_controller(keys_);
 
-  scroller_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller_.set_propagate_natural_height(true);
-  scroller_.set_max_content_height(kFieldMaxHeight);
   scroller_.set_child(text_);
   hint_.add_css_class("ur-sc-body");
   hint_.add_css_class("ur-bot-muted");
@@ -282,11 +279,34 @@ void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
                                : Format(T_("bot_run_reply_to", "Reply to {}"), InSentence(name)),
                   snapshot.can_queue ? T_("bot_run_steer", "Send now to steer") : "",
                   snapshot.can_send, !snapshot.sending_mode.empty()});
-  std::vector<Action> more;
-  if (snapshot.can_queue) {
-    more.push_back({T_("bot_run_queue", "Queue"), actions_.queue, false, snapshot.can_send});
+  run_ = snapshot.session ? snapshot.session->run_id : "";
+  canQueue_ = snapshot.can_queue;
+  canSend_ = snapshot.can_send;
+  canStop_ = snapshot.can_stop;
+  // asked for, Stop is on its way until the run itself ends, or it is known that it failed
+  if (!canStop_ || run_ != stopping_ ||
+      (snapshot.notice && snapshot.notice->id == urnet::SidecarBotNoticeStopFailed)) {
+    stopping_.clear();
   }
-  if (snapshot.can_stop) more.push_back({T_("bot_run_stop", "Stop"), actions_.stop, true});
+  ShowMenu();
+}
+
+void RunFoot::ShowMenu() {
+  std::vector<Action> more;
+  if (canQueue_) more.push_back({T_("bot_run_queue", "Queue"), actions_.queue, false, canSend_});
+  if (canStop_) {
+    more.push_back({T_("bot_run_stop", "Stop"),
+                    [this] {
+                      stopping_ = run_;
+                      actions_.stop();
+                      // once the menu that this came from has closed
+                      menuDue_ = Glib::signal_idle().connect([this] {
+                        ShowMenu();
+                        return false;
+                      });
+                    },
+                    true, stopping_.empty()});
+  }
   composer_.SetMenu(more);
 }
 

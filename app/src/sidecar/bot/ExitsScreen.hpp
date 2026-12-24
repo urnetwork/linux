@@ -9,6 +9,7 @@
 
 #include "sidecar/KitControls.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/compute/WaysView.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -26,11 +27,8 @@ class ExitsScreen final : public BotScreen<urnet::SidecarModelSettingsViewContro
  private:
   bool opened_ = false;
   bool shownOnce_ = false;  // the ways were there to choose from
-  Filters* providers_ = nullptr;
-  Gtk::Label* tee_ = nullptr;
   MessageCard failed_;
-  KeyedGroup rows_;
-  HeadRead read_;
+  WaysView ways_;
 };
 
 }  // namespace urnw::sidecar::bot

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+#include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
 
 #include "sidecar/Navigation.hpp"
@@ -62,6 +63,14 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 .ur-sc-chevron { color: $textFaint; }
 /* a sheet is raised over the page, and its cards are sunk into it in light */
 .ur-sc-sheet { background-color: $raised; }
+/* over words that go on under it */
+button.ur-sc-button.text.ur-sc-more, button.ur-sc-button.text.ur-sc-more:hover, button.ur-sc-button.text.ur-sc-more:active {
+  background-color: $card; border-radius: 0; font-size: 9pt; font-weight: 400;
+}
+.ur-sc-sheet button.ur-sc-button.text.ur-sc-more, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:hover, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:active {
+  background-color: $raised;
+}
+button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 .ur-sc-sheet headerbar { background: none; box-shadow: none; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:hover { background-color: $sheetCardHover; }
@@ -70,6 +79,8 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 .ur-sc-attention { background-color: $card; border: 1px solid $amber; border-radius: 12px; padding: 12px 16px; }
 .ur-sc-attention .ur-sc-body.title { color: $amber; }
 entry.ur-input.error, entry.ur-input.error:focus-within { border-bottom: 1px solid $danger; }
+/* the arrows of its lines that go on; the text has its own */
+.ur-sc-codetext { color: $textMuted; }
 .ur-sc-codeblock { background-color: alpha($line, .06); border-radius: 8px; padding: 8px 12px; }
 
 button.ur-sc-button {
@@ -656,6 +667,21 @@ void Row::Read() {
 
 void Row::SetTitle(const Glib::ustring& title) {
   title_.set_text(title);
+  title_.set_visible(true);
+  if (exact_) exact_->set_visible(false);
+  Read();
+}
+
+void Row::SetExact(const Glib::ustring& text) {
+  if (!exact_) {
+    exact_ = Gtk::make_managed<CodeText>();
+    words_.insert_child_after(*exact_, title_);
+  }
+  exact_->SetText(text);
+  exact_->set_visible(true);
+  // for its reading alone
+  title_.set_text(text);
+  title_.set_visible(false);
   Read();
 }
 
@@ -681,6 +707,10 @@ void Row::SetIcon(Gtk::Widget& icon) {
   icon_.set_visible(true);
 }
 
+void Row::ClearIcon() {
+  while (auto* child = icon_.get_first_child()) icon_.remove(*child);
+  icon_.set_visible(false);
+}
 void Row::SetIcon(const char* iconName) {
   auto* image = Gtk::make_managed<Gtk::Image>();
   image->set_from_icon_name(iconName);
@@ -791,10 +821,21 @@ void Row::SetChoice(bool chosen) {
 
 void Row::SetAction(const Action& action) {
   chevron_.set_visible(false);
-  endId_ = "action";
-  auto* button = MakeButton(ButtonKind::Text, action);
   // "Remove, sam-phone": the word alone names no row
-  shipped::SetAccessibleLabel(*button, action.label + ", " + title_.get_text());
+  const Glib::ustring name = action.label + ", " + title_.get_text();
+  const std::string id = "action " + std::string(action.danger ? "!" : "") + name.raw();
+  if (HasEnd(id)) {
+    *act_ = action.run;
+    if (auto* button = split_.end()) button->set_sensitive(action.enabled);
+    return;
+  }
+  act_ = std::make_shared<std::function<void()>>(action.run);
+  Action shown = action;
+  shown.run = [act = act_] {
+    if (const auto run = *act) run();
+  };
+  auto* button = MakeButton(ButtonKind::Text, shown);
+  shipped::SetAccessibleLabel(*button, name);
   SetEnd(button, {});
 }
 
@@ -895,16 +936,9 @@ Gtk::Label* MakeParagraph(const Glib::ustring& text) {
 }
 
 Gtk::Widget* MakeCode(const Glib::ustring& text) {
-  auto* label = Gtk::make_managed<Gtk::Label>(text);
-  Style(*label, "ur-sc-code");
-  label->add_css_class("ur-sc-codeblock");
-  // from the left in every language: the groups of a number to compare have no letter to
-  // say so, and stood in reverse order in Arabic
-  label->set_direction(Gtk::TextDirection::LTR);
-  Wrap(*label);
-  label->set_wrap_mode(Pango::WrapMode::CHAR);
-  label->set_selectable(true);
-  return label;
+  auto* code = Gtk::make_managed<CodeText>(text);
+  code->add_css_class("ur-sc-codeblock");
+  return code;
 }
 
 Gtk::Widget* MakeFact(const Glib::ustring& name, Gtk::Label& value) {

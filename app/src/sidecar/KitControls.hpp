@@ -13,7 +13,9 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/AfterPaint.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/SeenToEnd.hpp"
 
 namespace urnw::sidecar {
 
@@ -60,7 +62,7 @@ class Choice : public Gtk::Widget {
 // Its children in a line that wraps to the next where the width ends.
 class WrapBox : public Gtk::Widget {
  public:
-  WrapBox() = default;
+  WrapBox();
   ~WrapBox() override;
   void Append(Gtk::Widget& child);
   void Clear();
@@ -149,17 +151,43 @@ class FoldSection : public Gtk::Box {
 class Sheet : public Gtk::Window {
  public:
   Sheet(Gtk::Widget& over, const Glib::ustring& title);
+  ~Sheet() override;
   Gtk::Box& column() { return column_; }
-  // Cancel, and the one primary. `run` decides whether the sheet closes.
+  // Cancel, and the one primary. `run` decides whether the sheet closes. One that
+  // `approves` waits until the end of the column was on the screen.
   void SetFoot(const Action& primary);
   // Or a foot of the caller's own.
   void SetFoot(Gtk::Widget& foot);
   Gtk::Button* primary() const { return primary_; }
+  // `accept` says yes to what the sheet says, and `text` is all of that: the button waits
+  // until its end was on the screen (SeenToEnd.hpp), and "More below" leads there. Another
+  // text starts again, and "" asks for nothing. `can` is whether it is on besides.
+  void SetAccept(Gtk::Button& accept, const std::string& text, bool can);
+  // For the press on it.
+  bool isRead() const { return text_.empty() || read_.isSeen(); }
+  std::function<void()> onRead;  // its end was reached
+  // For a sheet that goes on with something else.
+  void SetHeading(const Glib::ustring& title);
 
  private:
+  void HeadWords(bool scrolls);
+  void MeasureLater();
+  void Measure();
+  void ShowAccept();
+
   Gtk::Box column_{Gtk::Orientation::VERTICAL, 16};
   Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* primary_ = nullptr;
+  Gtk::Label* heading_ = nullptr;
+  Gtk::Box* root_ = nullptr;
+  Gtk::ScrolledWindow* scroller_ = nullptr;
+  Gtk::Button* more_ = nullptr;
+  Gtk::Button* accept_ = nullptr;
+  bool can_ = false;
+  std::string text_;
+  SeenToEnd read_;
+  AfterPaint measuring_;
+  std::vector<sigc::connection> placed_;  // it was laid out, scrolled, or came
 };
 
 // A sheet that a controller's snapshot opens and closes. Its owner holds it, makes
@@ -171,9 +199,12 @@ class LiveSheet : public Sheet {
   LiveSheet(Gtk::Widget& over, const Glib::ustring& title, std::function<void()> left);
   // Hidden as if closed, and nobody is told: what it asked is answered.
   void Finish();
+  // While what it waits for must not be left: neither its button nor Escape closes it.
+  void SetHeld(bool held);
 
  private:
   const std::function<void()> left_;
+  bool held_ = false;
 };
 
 // Asks before what can't be undone or costs money. `body` says what goes and what
@@ -187,9 +218,9 @@ struct Question {
 };
 void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed);
 
-// To the clipboard, and says so. A secret is marked, so clipboard histories that
-// know the mark leave it out.
-void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret = false);
+// To the clipboard, and says so once it is there; false where the clipboard refused
+// it. A secret is marked, so clipboard histories that know the mark leave it out.
+bool CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret = false);
 
 // The size of what is stored (KitRules.hpp), with this machine's decimal mark.
 std::string StoredSize(int64_t byteCount);

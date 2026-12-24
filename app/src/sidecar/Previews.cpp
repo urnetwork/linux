@@ -2,6 +2,7 @@
 // (URNETWORK_PREVIEW_UI=sidecar.kit, .controls, .reads, .list, .account; bin/linux-check
 // --screens). Compiled into a developer's build alone (the developer_shell option).
 // SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
 #include <memory>
 
 #include "PaneKit.hpp"
@@ -135,16 +136,18 @@ class ControlsPreview : public Screen {
             [] {});
   }
   void OpenSheet() {
-    auto* sheet = new Sheet(*this, "Move 3 repos to nas");
+    auto* sheet = new Sheet(*this, "Move 14 repos to nas");
     auto* group = Gtk::make_managed<Group>();
-    for (const char* name : {"api", "docs", "site"}) {
-      auto* row = Gtk::make_managed<Row>(name);
+    for (int repo = 1; repo <= 14; ++repo) {
+      auto* row = Gtk::make_managed<Row>("api-" + std::to_string(repo));
       row->SetValue("400 MB");
       group->Add(*row);
     }
     sheet->column().append(*group);
     sheet->column().append(*MakeNote("They stay on this device until nas has all of them."));
-    sheet->SetFoot({"Move", [sheet] { sheet->close(); }});
+    Action move{"Move", [sheet] { sheet->close(); }};
+    move.approves = true;
+    sheet->SetFoot(move);
     sheet->signal_hide().connect([sheet] { delete sheet; });
     sheet->present();
   }
@@ -325,10 +328,17 @@ std::string TextOf(GtkWidget* widget) {
   return {};
 }
 
+// Words, a name or a number. A mark such as a status dot is drawn from any font that has it.
+bool IsWritten(const std::string& text) {
+  const Glib::ustring written(text);
+  return std::any_of(written.begin(), written.end(),
+                     [](gunichar each) { return g_unichar_isalnum(each) != FALSE; });
+}
+
 void ReportFontsUnder(GtkWidget* widget, const Glib::ustring& system) {
   if (!gtk_widget_get_mapped(widget)) return;
   const std::string text = TextOf(widget);
-  if (!text.empty()) {
+  if (IsWritten(text)) {
     const char* family = pango_font_description_get_family(
         pango_context_get_font_description(gtk_widget_get_pango_context(widget)));
     if (!family || system == family) {

@@ -118,10 +118,10 @@ void MakeLine(Gtk::Label& label, const char* style) {
 AgentStrip::AgentStrip() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   scroller_.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::NEVER);
   scroller_.set_propagate_natural_height(true);
-  // under the cards, so it never lies over their words
-  scroller_.set_overlay_scrolling(false);
+  // the bar has room under the cards, so it never lies over their words. One that takes
+  // its own room is not counted in the height, and the cards would be cut by it.
   scroller_.set_child(line_);
-  line_.set_margin_bottom(4);
+  line_.set_margin_bottom(12);
   append(scroller_);
   scroller_.get_hadjustment()->signal_value_changed().connect([this] { Scrolled(); });
   scroller_.get_hadjustment()->signal_changed().connect([this] { Scrolled(); });

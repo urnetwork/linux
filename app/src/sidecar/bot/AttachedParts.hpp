@@ -17,6 +17,7 @@
 
 #include "sidecar/Area.hpp"
 #include "sidecar/ControllerHolder.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
@@ -95,6 +96,7 @@ class AttachedCards : public Gtk::Box {
   KeyedGroup runs_;
   std::unique_ptr<AttachedRunsHolder> holder_;
   std::vector<sigc::connection> connections_;
+  std::unique_ptr<InSight> sight_;
 };
 
 // A task for the one open session that a list of models (T4) offers: an open harness

@@ -71,18 +71,18 @@ class WindowedListBase::Holder : public Gtk::Box {
   void Unbind() {
     changed_.disconnect();
     grown_.disconnect();
-    if (item_ && item_->key == kHead && list_.head_.get_parent() == this) remove(list_.head_);
+    if (item_ && item_->kept && item_->kept->get_parent() == this) remove(*item_->kept);
     item_.reset();
   }
 
  private:
   void Draw() {
     if (!item_) return;
-    if (item_->key == kHead && list_.head_.get_parent() != this) {
+    if (item_->kept && item_->kept->get_parent() != this) {
       // the cell it was in before may not have been told yet
-      if (auto* before = dynamic_cast<Gtk::Box*>(list_.head_.get_parent()))
-        before->remove(list_.head_);
-      append(list_.head_);
+      if (auto* before = dynamic_cast<Gtk::Box*>(item_->kept->get_parent()))
+        before->remove(*item_->kept);
+      append(*item_->kept);
     }
     DrawTitle();
     if (item_->row && !row_) {
@@ -223,6 +223,7 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   parts->append(above_);
   parts->append(rows_);
   parts->append(below_);
+  parts->append(tailLine_);
   auto factory = Gtk::SignalListItemFactory::create();
   factory->signal_setup().connect([this](const Glib::RefPtr<Gtk::ListItem>& cell) {
     cell->set_child(*Gtk::make_managed<Holder>(*this, *cell));
@@ -270,11 +271,17 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   signal_map().connect(sigc::mem_fun(*this, &WindowedListBase::LookInSight));
 }
 
-void WindowedListBase::SetHead(Gtk::Widget& head) {
-  head_.append(head);
+void WindowedListBase::SetHead(Gtk::Widget& head) { Keep(head_, head, kHead, headLine_); }
+
+void WindowedListBase::SetTail(Gtk::Widget& tail) { Keep(tail_, tail, kTail, tailLine_); }
+
+void WindowedListBase::Keep(Gtk::Box& box, Gtk::Widget& child, const char* key,
+                            const Glib::RefPtr<Gio::ListStore<Item>>& line) {
+  box.append(child);
   auto item = Item::Make();
-  item->key = kHead;
-  headLine_->append(item);
+  item->key = key;
+  item->kept = &box;
+  line->append(item);
 }
 
 WindowedListBase::~WindowedListBase() {

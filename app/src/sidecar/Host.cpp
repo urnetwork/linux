@@ -5,6 +5,7 @@
 #include <exception>
 #include <utility>
 
+#include "ClientEvents.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 #include "sidecar/StateWords.hpp"
@@ -252,6 +253,7 @@ Host::Host(SdkHost& sdk) : sdk_(sdk) {
 Host::~Host() {
   // nobody hears of the end
   stateChanged_.clear();
+  accountChanged_.clear();
   sidecarChanged_.clear();
   CloseDaemon();
   loops_.worker([shell = shell_] { shell->Close(); });
@@ -298,6 +300,12 @@ std::function<std::optional<Host::Member>()> Host::member() const {
     if (!member) return std::nullopt;
     return Member{*claims->NetworkId, *member};
   };
+}
+
+void Host::SetAccount(Account account) {
+  if (account == account_) return;
+  account_ = std::move(account);
+  accountChanged_.emit();
 }
 
 void Host::DeviceChanged() {
@@ -407,6 +415,15 @@ void Host::OnRead(Reading reading) {
   state.actionError = std::move(reading.actionError);
   Publish(std::move(state));
   if (!another) return;
+  if (attached_.sidecar) {
+    // the notices come in the person's language; before any controller asks for one
+    loops_.worker([sidecar = attached_.sidecar, locale = ClientEventLocale()] {
+      try {
+        sidecar->setDisclosureLocale(locale);
+      } catch (const std::exception&) {
+      }
+    });
+  }
   sidecarChanged_.emit();
   DeviceChanged();
 }

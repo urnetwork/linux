@@ -172,4 +172,13 @@ inline std::optional<Words> WordsForActionError(std::string_view error) {
   return Words{"sidecar_state_unavailable", "Not available right now"};
 }
 
+// Puts a text on the clipboard with `put`, which answers whether the clipboard took it,
+// and has `say` tell the person so: only of a text that is there.
+template <typename Put, typename Say>
+bool CopyAndSay(const Put& put, const Say& say) {
+  if (!put()) return false;
+  say(Words{"copied", "Copied!"});
+  return true;
+}
+
 }  // namespace urnw::sidecar

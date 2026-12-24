@@ -1,11 +1,58 @@
-// Burner's screens: B1 to B13 and the mail records (DESIGN-UI.md Burner).
+// Burner's screens: B1 to B26, mail and logins (DESIGN-UI.md Burner).
 // Its sources are listed in this directory's meson.build, its tests there too, and
 // its strings in the block of po/POTFILES.in with its name.
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/Areas.hpp"
+#include "sidecar/burner/BurnerRules.hpp"
+#include "sidecar/burner/BurnerScreens.hpp"
 
 namespace urnw::sidecar {
 
-void AddBurner(Areas& areas) { (void)areas; }
+namespace burner {
+
+void OpenPairing(const ScreenContext& context) {
+  context.follow(Section::Account, {Route{"ST3"}, Route{"ST18"}});
+}
+
+void OpenStoreIndexer(const ScreenContext& context) { context.open({place::kIndexer}); }
+
+void OpenTeam(const ScreenContext& context) { context.follow(Section::Account, {Route{"TM1"}}); }
+
+}  // namespace burner
+
+void AddBurner(Areas& areas) {
+  namespace place = burner::place;
+  const auto shared = std::make_shared<burner::Shared>();
+  areas.AddScreen("B1", burner::MakeHome);
+  // a list, and a message from it, which knows the ones beside it
+  const auto lists = [shared](const ScreenContext& context) {
+    return burner::MakeMailList(context, shared);
+  };
+  for (const char* list : {place::kAllInboxes, place::kInbox, place::kCategoryInbox}) {
+    areas.AddScreen(list, lists);
+  }
+  areas.AddScreen(place::kMessage, [shared](const ScreenContext& context) {
+    return burner::MakeMessage(context, shared);
+  });
+  for (const char* compose : {place::kCompose, place::kReply, place::kForward, place::kKept}) {
+    areas.AddScreen(compose, burner::MakeCompose);
+  }
+  areas.AddScreen(place::kOutbox, burner::MakeOutbox);
+  areas.AddScreen(place::kCategory, burner::MakeCategory);
+  areas.AddScreen(place::kNewCategory, burner::MakeNewCategory);
+  areas.AddScreen(place::kGroup, burner::MakeGroup);
+  areas.AddScreen(place::kNewGroup, burner::MakeNewGroup);
+  areas.AddScreen(place::kMailTools, burner::MakeMailTools);
+  areas.AddScreen(place::kIndexer, burner::MakeIndexer);
+  areas.AddScreen(place::kRecords, burner::MakeRecords);
+  areas.AddScreen(place::kSearch, burner::MakeSearchScreen);
+  for (const char* senders : {place::kCleanup, place::kBlockSender, place::kChangeSender}) {
+    areas.AddScreen(senders, burner::MakeCleanup);
+  }
+  areas.AddScreen(place::kBlocked, burner::MakeBlocked);
+#ifdef UR_DEVELOPER_SHELL
+  burner::AddPreviews(areas);
+#endif
+}
 
 }  // namespace urnw::sidecar

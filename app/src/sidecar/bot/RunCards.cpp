@@ -96,7 +96,7 @@ class ApprovalCard : public Card {
     if (detail.can_deny)
       acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
     if (detail.can_approve)
-      acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled});
+      acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled, {}, true});
     card_.Show(T_("bot_agents_needs_approval", "Needs your approval"),
                approval.tainted
                    ? T_("private_outside", "This run read outside content. Check the destination.")
@@ -161,6 +161,7 @@ class DeliveryCard : public Card {
     append(said_);
     append(card_);
     append(problem_);
+    said_.onWaiting = [this] { ShowCard(); };
   }
   void Set(const urnet::SidecarDelivery& delivery) {
     const std::string digest = (delivery.review ? Digest(*delivery.review) : "") + delivery.text;
@@ -192,7 +193,10 @@ class DeliveryCard : public Card {
          [this, key = delivery.key, revision = delivery.revision] {
            actions_.sendDelivery(key, revision);
          },
-         false, delivery.can_send && !delivery.acting},
+         false,
+         delivery.can_send && !delivery.acting,
+         {},
+         true},
     };
     if (actions_.openRun && !delivery.run_id.empty()) {
       actions.push_back({T_("delivery_review_open", "Open run"),
@@ -200,14 +204,25 @@ class DeliveryCard : public Card {
     }
     actions.push_back({T_("delivery_request", "The whole request"),
                        [this, text = delivery.text] { actions_.showDelivery(text); }});
-    card_.Show(T_("delivery_review_failed", "Didn’t pass review"), JoinFacts({act, until}), {},
-               std::move(actions));
+    said_.SetRequest(digest);
+    title_ = JoinFacts({act, until});
+    asked_ = std::move(actions);
+    ShowCard();
     problem_.Show(DeliveryProblem(delivery.problem));
   }
 
  private:
+  // It is sent only by who saw the end of what it is.
+  void ShowCard() {
+    std::vector<Action> actions = WhenSeen(asked_, said_);
+    for (Action& action : actions) action.approves = false;
+    card_.Show(T_("delivery_review_failed", "Didn’t pass review"), title_, {}, std::move(actions));
+  }
+
   GivingWay said_;
   Group what_;
+  std::string title_;
+  std::vector<Action> asked_;
   AttentionCard card_;
   FailedLine problem_;
   std::string digest_;
@@ -315,7 +330,7 @@ class RequestCard : public Card {
         return [this, key, yes] { actions_.confirm(key, yes); };
       };
       return {{T_("no", "No"), answer(false), false, enabled},
-              {T_("yes", "Yes"), answer(true), false, enabled}};
+              {T_("yes", "Yes"), answer(true), false, enabled, {}, true}};
     }
     if (kind == urnet::SidecarRunRequestInput) return {};
     if (kind == urnet::SidecarRunRequestDisclosure) {
@@ -416,6 +431,19 @@ class RequestCard : public Card {
 
 // ---- a question -----------------------------------------------------------------------
 
+// All that a question says, without what is chosen in it.
+std::string SaidIn(const urnet::SidecarRunQuestion& question) {
+  std::string all = question.tainted ? "tainted" : "";
+  for (const auto& part : ValuesOf(question.parts)) {
+    all += "\n" + part.header + "\n" + part.question;
+    for (const auto& option : ValuesOf(part.options)) {
+      all += "\n" + option.label + "\n" + option.description + "\n" + option.preview;
+      if (option.recommended) all += "\nrecommended";
+    }
+  }
+  return all;
+}
+
 // One question of the run (T32) with its suggested answers, and under them the
 // person's own words. What is chosen is the controller's.
 class QuestionCard : public Card {
@@ -433,6 +461,7 @@ class QuestionCard : public Card {
     said_.words().append(parts_);
     said_.words().append(*(note_ = MakeNote({})));
     said_.SetName(T_("bot_run_request_title", "The agent asks"));
+    said_.onWaiting = [this] { acts_.Set(WhenSeen(asked_, said_)); };
     append(said_);
     append(failed_);
     append(acts_);
@@ -440,6 +469,7 @@ class QuestionCard : public Card {
 
   void Set(const urnet::SidecarRunQuestion& question) {
     key_ = question.key;
+    said_.SetRequest(SaidIn(question));
     untrusted_->set_visible(question.tainted);
     const bool enabled = question.state != urnet::SidecarRunQuestionSending;
     parts_.Set(question, enabled);
@@ -461,9 +491,16 @@ class QuestionCard : public Card {
     }
     if (question.can_send_recommended) {
       acts.push_back({T_("plan_use_recommendation", "Use the recommended answer"),
-                      [this] { actions_.sendRecommended(key_); }, false, enabled});
+                      [this] { actions_.sendRecommended(key_); },
+                      false,
+                      enabled,
+                      {},
+                      true});
     }
-    acts_.Set(std::move(acts));
+    asked_ = std::move(acts);
+    // other answers may follow the one that is recommended
+    said_.SetEnd(question.can_send_recommended ? parts_.recommended() : nullptr);
+    acts_.Set(WhenSeen(asked_, said_));
   }
 
  private:
@@ -473,6 +510,7 @@ class QuestionCard : public Card {
   QuestionParts parts_;
   Gtk::Label* note_ = nullptr;
   FailedLine failed_;
+  std::vector<Action> asked_;
   ActionLine acts_;
 };
 

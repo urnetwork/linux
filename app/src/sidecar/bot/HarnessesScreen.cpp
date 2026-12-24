@@ -43,6 +43,7 @@ bool KeyShows(const urnet::SidecarHarnessKey& key) {
 
 HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("bot_harnesses_title", "Harnesses"), std::move(link)),
+      plans_(&PlansFor(link_, context)),
       rows_(ListWindow::Newest::Top, T_("remote_harnesses_devices", "Your other devices")) {
   auto* here = head_.AddGroup();
   here_ = Gtk::make_managed<Row>(T_("bot_run_this_device", "This device"));
@@ -87,16 +88,11 @@ HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
   Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openHarnessesViewController(api);
   });
-  plans_ = &Hold<Plans, urnet::SidecarComputePlansSnapshot>(
-      [member = context.host.member()](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-        return OpenPlans(sidecar, api, member);
-      },
-      [this](const urnet::SidecarComputePlansSnapshot* snapshot) { DrawPlans(snapshot); });
+  plansChanged_ = plans_->signal_changed().connect([this] { ShowCreate(plans_->snapshot()); });
+  ShowCreate(plans_->snapshot());
 }
 
-void HarnessesScreen::ActPlans(std::function<void(const Plans&)> action) {
-  if (plans_) plans_->Act(std::move(action));
-}
+HarnessesScreen::~HarnessesScreen() { plansChanged_.disconnect(); }
 
 void HarnessesScreen::Draw(const Snapshot* snapshot) {
   if (snapshot) rows_.Show(*snapshot);
@@ -273,40 +269,14 @@ void HarnessesScreen::DrawKey() {
 
 // ---- a new one in the cloud (T3) -----------------------------------------------------------
 
-void HarnessesScreen::DrawPlans(const urnet::SidecarComputePlansSnapshot* snapshot) {
-  if (!snapshot) {
-    // nothing can be bought from here
+// Where nothing can be bought there is no button.
+void HarnessesScreen::ShowCreate(bool can) {
+  if (!can) {
     ShowButton(std::nullopt);
-  } else {
-    ShowButton(Action{T_("bot_harnesses_create", "Create remote harness"), [this] {
-                        ActPlans(
-                            [](const Plans& c) { c.openEnclave(urnet::SidecarComputeSheetTask); });
-                      }});
+    return;
   }
-  const bool launches =
-      snapshot && snapshot->sheet == urnet::SidecarComputeSheetTask && snapshot->launch;
-  Keep(
-      createSheet_, launches,
-      [this] {
-        CreateHarnessSheet::Actions actions;
-        actions.act = [this](std::function<void(const Plans&)> action) {
-          ActPlans(std::move(action));
-        };
-        actions.openCloud = [this] {
-          createSheet_->Finish();
-          ActPlans([](const Plans& c) { c.dismiss(); });
-          context().open(CloudRoute());
-        };
-        return std::make_unique<CreateHarnessSheet>(
-            *this, std::move(actions), [this] { ActPlans([](const Plans& c) { c.dismiss(); }); });
-      },
-      [&](CreateHarnessSheet& sheet) { sheet.Show(*snapshot); });
-  // the month that is set aside doesn't fit in the balance: what pays for it is the
-  // plans' own page, and this sheet comes back once it is paid for
-  const std::string sheet = snapshot && !launches ? snapshot->sheet : "";
-  if (sheet == plansSheet_) return;
-  plansSheet_ = sheet;
-  if (!sheet.empty()) context().open(PlansRoute(sheet));
+  ShowButton(Action{T_("bot_harnesses_create", "Create remote harness"),
+                    [this] { plans_->OpenEnclave(false); }});
 }
 
 #ifdef UR_DEVELOPER_SHELL
@@ -319,11 +289,15 @@ void HarnessesScreen::ShowSample(const Sample& sample) {
     Glib::signal_idle().connect_once([this, plans, alive = alive()] {
       if (alive.expired()) return;
       DrawAgents();
-      if (plans) DrawPlans(&*plans);
+      if (!plans) return;
+      const auto nothing = [](std::function<void(const PlanSheet::Controller&)>) {};
+      sampleSheet_ = std::make_unique<PlanSheet>(
+          *this, PlanSheet::Actions{nothing, [](const std::string&) {}, [] {}, [] {}});
+      sampleSheet_->Show(*plans);
+      sampleSheet_->present();
     });
   });
-  const urnet::SidecarComputePlansSnapshot none;
-  DrawPlans(&none);
+  ShowCreate(true);
 }
 #endif
 

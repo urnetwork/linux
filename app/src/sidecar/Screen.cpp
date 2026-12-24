@@ -218,13 +218,14 @@ void Screen::SetTitleWidget(Gtk::Widget* widget) {
 void Screen::SetCanGoBack(bool can) {
   canGoBack_ = can;
   ShowPanes();
+  OnCanGoBack(can);
 }
 
 // Without a sidecar the first page says why, and what was open says nothing.
 void Screen::ShowPanes() {
   const bool open = static_cast<bool>(closeInner_);
   panes_.SetOpen(open && (!needsSidecar_ || context_.host.attached().sidecar));
-  back_->set_visible(canGoBack_ || open);
+  back_->set_visible(canGoBack_ || open || stepBack_);
 }
 
 void Screen::OnForm(ListAndDetail::Form form) {
@@ -239,10 +240,22 @@ void Screen::OnForm(ListAndDetail::Form form) {
   }
 }
 
+void Screen::SetStepBack(std::function<void()> back) {
+  const bool same = static_cast<bool>(stepBack_) == static_cast<bool>(back);
+  stepBack_ = std::move(back);
+  if (!same) ShowPanes();
+}
+
+void Screen::ShowTop() {
+  auto* scroller =
+      dynamic_cast<Gtk::ScrolledWindow*>(column_.get_ancestor(Gtk::ScrolledWindow::get_type()));
+  if (scroller) scroller->get_vadjustment()->set_value(0);
+}
+
 bool Screen::GoBack() {
-  if (!closeInner_) return false;
+  if (!closeInner_ && !stepBack_) return false;
   // its own copy: what it asks may close the page at once
-  const auto back = closeInner_;
+  const auto back = closeInner_ ? closeInner_ : stepBack_;
   back();
   return true;
 }
@@ -394,6 +407,16 @@ void Screen::SetBody(Gtk::Widget& body) {
   body.set_vexpand(true);
   body_.add(body);
   body_.set_visible_child(body);
+}
+
+void Screen::ShowBody(Gtk::Widget* body) {
+  if (!body) {
+    body_.set_visible_child(*body_.get_first_child());
+  } else if (body->get_parent()) {
+    body_.set_visible_child(*body);
+  } else {
+    SetBody(*body);
+  }
 }
 
 void Screen::ShowsWithoutSidecar() {

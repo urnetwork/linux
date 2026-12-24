@@ -73,6 +73,8 @@ class WindowedListBase : public Gtk::Box {
   // Stands over the rows and scrolls with them: a search, filters, what the read
   // shows. Set once.
   void SetHead(Gtk::Widget& head);
+  // The same under the rows: what a list of settings goes on with. Set once.
+  void SetTail(Gtk::Widget& tail);
 
   // Rows that stand where the person can see them, from the top, each time that
   // changes: what is made ready past the edge is not among them. For read marks.
@@ -106,6 +108,7 @@ class WindowedListBase : public Gtk::Box {
     std::string key;
     std::shared_ptr<const void> row;
     ListEnd end = ListEnd::None;
+    Gtk::Box* kept = nullptr;  // the list's head or tail, which is one widget for good
     Glib::ustring group;  // the name over the rows it is one of, "" for none
     // of its card
     bool first = false;
@@ -144,12 +147,15 @@ class WindowedListBase : public Gtk::Box {
   static constexpr const char* kAbove = "above";
   static constexpr const char* kBelow = "below";
   static constexpr const char* kHead = "head";
+  static constexpr const char* kTail = "tail";
 
   const std::string& TextOf(const std::string& key) const;
   void Redraw(const std::string& key);
   void SetEndLine(const Glib::RefPtr<Gio::ListStore<Item>>& line, ListEnd end);
   void Shape();
   void AskAgain(bool above);
+  static void Keep(Gtk::Box& box, Gtk::Widget& child, const char* key,
+                   const Glib::RefPtr<Gio::ListStore<Item>>& line);
   void Scrolled();
   void KeepNewest();
   void LookInSight();
@@ -162,7 +168,9 @@ class WindowedListBase : public Gtk::Box {
   std::unique_ptr<Gtk::Widget> foot_;  // what keeps a short list at the end
   Gtk::ListView* view_ = nullptr;
   Gtk::Box head_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box tail_{Gtk::Orientation::VERTICAL, 0};
   Glib::RefPtr<Gio::ListStore<Item>> headLine_ = Gio::ListStore<Item>::create();
+  Glib::RefPtr<Gio::ListStore<Item>> tailLine_ = Gio::ListStore<Item>::create();
   Glib::RefPtr<Gio::ListStore<Item>> above_ = Gio::ListStore<Item>::create();
   Glib::RefPtr<Gio::ListStore<Item>> rows_ = Gio::ListStore<Item>::create();
   Glib::RefPtr<Gio::ListStore<Item>> below_ = Gio::ListStore<Item>::create();

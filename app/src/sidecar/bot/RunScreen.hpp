@@ -12,6 +12,7 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/InSight.hpp"
 #include "sidecar/Screen.hpp"
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotLink.hpp"
@@ -24,8 +25,10 @@
 #include "sidecar/bot/RunSecrets.hpp"
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
+#include "sidecar/bot/files/AnswerFiles.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "sidecar/bot/WorkLine.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -95,12 +98,13 @@ class RunScreen final : public Screen, private BotLink::Run {
   // Where the head and the deadline stand, and how much of the page each part takes.
   void Place();
   void Fit();
+  Gtk::Widget* FirstWaiting() const;
   void DrawFoot();
   void DrawSheets();
   void DrawSheetsLater();
   void FollowDraft();
   void OpenCommand(const urnet::SidecarBotRunOpen& open);
-  void TellFirstPass();
+  void TellFirstPass(const urnet::SidecarBotRunFirstPass& first);
   LeftOpenFact LeftOpenWords() const;
 
   // a follower's snapshot, where it is of the session that shows
@@ -125,6 +129,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   const std::shared_ptr<Told> told_;  // what a controller is told anew as it starts
   const std::shared_ptr<ThreadLinks> links_ = std::make_shared<ThreadLinks>();
+  AnswerFiles files_;
 
   // the session that shows, "" for none
   std::string agent_;
@@ -151,11 +156,14 @@ class RunScreen final : public Screen, private BotLink::Run {
   Gtk::Box body_{Gtk::Orientation::VERTICAL, 0};
   SizeWatch watched_{body_};
   Gtk::Box overPlace_{Gtk::Orientation::VERTICAL, 0};  // where over_ stands but in a low window
+  FirstSuggestion* suggestion_ = nullptr;
   Gtk::Box over_{Gtk::Orientation::VERTICAL, 8};       // under the bar, over the transcript
   Gtk::Widget* overColumn_ = nullptr;
   WorkLine* work_ = nullptr;
   std::unique_ptr<DeadlineCard> due_;
   ThreadList* list_ = nullptr;
+  std::unique_ptr<ThreadPage> page_;
+  Gtk::Box waitingPlace_{Gtk::Orientation::VERTICAL, 0};
   Gtk::ScrolledWindow waitingRoom_;
   Gtk::Box waiting_{Gtk::Orientation::VERTICAL, 12};
   // what the run waits for before it goes on, then what it only tells, then what it asks
@@ -172,6 +180,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   bool partsShown_ = false;
   bool footShown_ = false;
   bool low_ = false;    // no room for the head, the deadline and what is typed
+  bool under_ = false;  // what waits scrolls with the transcript
   bool short_ = false;  // none for a card and its actions over the transcript
   bool wide_ = true;
 
@@ -206,6 +215,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   std::unique_ptr<ThreadHolder> threadHolder_;
   std::unique_ptr<PlanHolder> planHolder_;
   std::vector<sigc::connection> connections_;
+  std::unique_ptr<InSight> sight_;
 };
 
 }  // namespace urnw::sidecar::bot

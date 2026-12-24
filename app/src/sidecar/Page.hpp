@@ -68,6 +68,10 @@ class KeyedGroup : public Group {
   void Show(const std::vector<std::string>& keys,
             const std::function<void(Row& row, size_t index)>& draw);
 
+ protected:
+  // For a card whose rows are more than the kit's: `draw` gets what is made here.
+  virtual Row* MakeRow() { return Gtk::make_managed<Row>(); }
+
  private:
   std::vector<std::pair<std::string, Row*>> rows_;
 };
@@ -119,6 +123,8 @@ class Foot : public Gtk::Box {
  public:
   Foot();
   void Show(const std::vector<FootButton>& buttons, const Glib::ustring& why = {});
+  // The filled one, or null.
+  Gtk::Button* primary() const;
 
  private:
   struct Shown {

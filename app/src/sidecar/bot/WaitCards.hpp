@@ -13,6 +13,7 @@
 
 #include "sidecar/Area.hpp"
 #include "sidecar/ControllerHolder.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/RunCards.hpp"
@@ -53,6 +54,7 @@ class WaitCards : public Gtk::Box {
   std::unique_ptr<ApprovalsHolder> approvals_;
   std::unique_ptr<DeliveriesHolder> deliveries_;
   std::vector<sigc::connection> connections_;
+  std::unique_ptr<InSight> sight_;
 };
 
 }  // namespace urnw::sidecar::bot

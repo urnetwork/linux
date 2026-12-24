@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
+#include <clocale>
 #include <cmath>
 #include <optional>
 #include <set>
