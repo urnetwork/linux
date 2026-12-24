@@ -51,7 +51,8 @@ inline constexpr const char* kChangeSender = "B25-change";  // a decision's key,
 inline constexpr const char* kCompose = "compose";          // the address it goes out from
 inline constexpr const char* kReply = "reply";              // a message's id
 inline constexpr const char* kForward = "forward";
-inline constexpr const char* kKept = "kept";  // its key in the Outbox
+inline constexpr const char* kFromLink = "from-link";  // a message's id, its link's number
+inline constexpr const char* kKept = "kept";           // its key in the Outbox
 inline constexpr const char* kOutbox = "outbox";
 }  // namespace place
 
@@ -224,6 +225,14 @@ inline std::string NamesText(const std::vector<std::string>& names, int64_t more
   }
   if (more > 0 && !text.empty()) text += comma + "+" + InOwnDigits(std::to_string(more));
   return text;
+}
+
+// What a login is called: its site, else who signs in with it, else its address.
+inline std::string LoginTitle(const std::string& name, const std::string& username,
+                              const std::string& address) {
+  const std::string site = TheirText(name);
+  if (!site.empty()) return site;
+  return AddressText(username.empty() ? address : username);
 }
 
 // ---- a card's rows between two snapshots ---------------------------------------------
@@ -550,6 +559,51 @@ inline Words ActWords(const std::string& act) {
   if (act == "flag") return {"burner_flag", "Flag"};
   if (act == "unflag") return {"burner_unflag", "Remove flag"};
   return {"burner_mark_unread", "Mark as unread"};
+}
+
+// What the page leaves out of a message as it was sent (SidecarMailLeftOut*), in one line.
+inline Words LeftOutWords(const std::string& leftOut) {
+  if (leftOut == "text")
+    return {"burner_left_out_text",
+            "This is only the message’s text. This device can’t show it as it was sent."};
+  if (leftOut == "end")
+    return {"burner_left_out_end", "This message is longer than this device can show."};
+  if (leftOut == "parts")
+    return {"burner_left_out_parts", "Some parts of this message can’t be shown here."};
+  return {nullptr, nullptr};
+}
+
+// The pictures of a message that are on the web (SidecarMailWebPictures*): what is said over
+// it, and what the person can do. Nothing asks for them until they do.
+struct WebPictures {
+  Words words{nullptr, nullptr};
+  Words act{nullptr, nullptr};
+};
+inline WebPictures WebPictureWords(const std::string& state) {
+  if (state == "offered" || state == "loading")
+    return {{"burner_load_images_note",
+             "Loading images from the web tells the sender that you opened this message, and "
+             "when."},
+            {"burner_load_images", "Load images"}};
+  if (state == "failed")
+    return {{"burner_load_images_failed", "Some images couldn’t be loaded."}, {"retry", "Retry"}};
+  if (state == "off")
+    return {{"burner_load_images_off", "This device can’t load images from the web."}, {}};
+  return {};
+}
+
+// A file that isn't what its name says: whether both kinds have a name to tell them by.
+inline bool NamesBothKinds(const std::string& format, const std::string& nameFormat) {
+  return !format.empty() && !nameFormat.empty() && format != nameFormat;
+}
+
+// What is written in the form when the person leaves it: on this device, or while the app is
+// open alone.
+inline Words KeepsWords(bool kept) {
+  if (kept)
+    return {"burner_keeps_draft_saved",
+            "If you leave, this waits in the Outbox until you send or discard it."};
+  return {"burner_keeps_draft", "If you leave, this waits in the Outbox while the app is open."};
 }
 
 // What became of Unsubscribe (SidecarMailUnsubscribe*); none while it is only offered.

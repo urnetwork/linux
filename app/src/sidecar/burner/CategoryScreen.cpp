@@ -491,16 +491,16 @@ class CategoryScreen : public Screen {
     more_ = Gtk::make_managed<MoreRows>(
         [this] { Act([](const Category& category) { category.loadMoreLogins(); }); });
     page_->AddBlock(*more_);
-    page_->AddTitle(T_("burner_folder_inbox", "Inbox"));
+    inbox_ = page_->AddTitle(T_("burner_folder_inbox", "Inbox"));
     mail_ = Gtk::make_managed<MailCard>();
     mail_->onOpen = [this](const std::string& key) {
       this->context().open({place::kMessage, key});
     };
     page_->AddCard(*mail_);
-    auto* card = page_->AddGroup();
+    allCard_ = page_->AddGroup();
     all_ = Gtk::make_managed<Row>(T_("burner_category_open_inbox", "All its mail"));
     all_->OnPress([this] { this->context().open({place::kCategoryInbox, held_.label}); });
-    card->Add(*all_);
+    allCard_->Add(*all_);
     // what is secret goes with the page's sight, as it does in the controller
     signal_unmap().connect([this] {
       secret_.clear();
@@ -552,13 +552,22 @@ class CategoryScreen : public Screen {
     mailRows_.Take(snapshot->mail_list, snapshot->mail);
     if (alone_ && held_.reveal) secretNumber_ = held_.reveal->number;
 
+    // logins that no category holds: one of them, or all, with no address and no mail
+    const bool logins = snapshot->state == urnet::SidecarMailCategoryLogins;
     ReadWords words;
-    words.empty = T_("burner_category_unavailable", "Category isn’t available.");
+    words.empty = logins ? T_("burner_category_login_unavailable", "Login isn’t available.")
+                         : T_("burner_category_unavailable", "Category isn’t available.");
     words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
     const ReadView view = ViewOf(snapshot->read, words);
     read_->Show(view);
     shown_ = view.body == ReadBody::Content;
-    if (!snapshot->name.empty()) SetTitle(InSentence(snapshot->name));
+    if (!snapshot->name.empty()) {
+      SetTitle(InSentence(snapshot->name));
+    } else if (logins) {
+      SetTitle(T_("burner_logins", "Logins"));
+    }
+    inbox_->set_visible(!logins);
+    allCard_->set_visible(!logins);
     ShowSaid(*said_, TaskText(snapshot->task, {Unconfirmed(), Refusal}));
     DrawMenu();
     DrawAddresses();
@@ -669,8 +678,10 @@ class CategoryScreen : public Screen {
   // ---- logins ----
   void DrawLogins() {
     const bool vault = held_.vault_error_id.empty();
-    // how many there are is not known where they could not be read
-    sites_->set_visible(vault || held_.can_add_login);
+    // how many there are is not known where they could not be read, and a page of one login
+    // has nothing to count
+    const bool one = held_.state == urnet::SidecarMailCategoryLogins && !held_.name.empty();
+    sites_->set_visible(!one && (vault || held_.can_add_login));
     sites_->SetTitle(Format(TN_("burner_sites", "{} site", "{} sites", held_.login_count),
                             CountText(held_.login_count)));
     sites_->SetAction(
@@ -723,10 +734,9 @@ class CategoryScreen : public Screen {
     rows.push_back(
         {login.key, version + (held_.can_edit_logins ? "e" : ""),
          [this, login, archived](Row& row) {
-           const std::string name = TheirText(login.name);
-           row.SetTitle(name.empty() ? AddressText(login.address) : name);
+           row.SetTitle(LoginTitle(login.name, login.username, login.address));
            row.ShowWhole();
-           row.SetNote(JoinFacts({AddressText(login.username),
+           row.SetNote(JoinFacts({login.name.empty() ? "" : AddressText(login.username),
                                   login.has_passkey ? T_("burner_category_passkey", "Passkey") : "",
                                   archived ? T_("burner_category_burned", "Burned") : ""}));
            row.SetMenu(LoginMenu(login));
@@ -772,9 +782,12 @@ class CategoryScreen : public Screen {
              }});
       }
     }
-    menu.push_back({T_("burner_login_mail_from", "Who has sent mail"), [this, key = login.key] {
-                      Act([key](const Category& category) { category.showUses(key); });
-                    }});
+    // with no address of its own nobody has written to it
+    if (!login.address.empty()) {
+      menu.push_back({T_("burner_login_mail_from", "Who has sent mail"), [this, key = login.key] {
+                        Act([key](const Category& category) { category.showUses(key); });
+                      }});
+    }
     return menu;
   }
 
@@ -948,6 +961,8 @@ class CategoryScreen : public Screen {
   KeyedRows* logins_ = nullptr;
   MoreRows* more_ = nullptr;
   MailCard* mail_ = nullptr;
+  Gtk::Label* inbox_ = nullptr;
+  Group* allCard_ = nullptr;
   Row* all_ = nullptr;
   SheetSlot<LoginSheet> form_;
   SheetSlot<AddressSheet> rotation_;

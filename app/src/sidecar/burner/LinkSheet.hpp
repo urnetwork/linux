@@ -14,7 +14,9 @@ namespace urnw::sidecar::burner {
 
 class LinkSheet : public Sheet {
  public:
-  LinkSheet(Gtk::Widget& over, const std::string& url, const std::string& host)
+  // `otherHost`: the place that the link's own words name, where it opens another.
+  LinkSheet(Gtk::Widget& over, const std::string& url, const std::string& host,
+            const std::string& otherHost = {})
       : Sheet(over, T_("burner_link_title", "Open this link?")) {
     if (!host.empty()) {
       auto* whose = Gtk::make_managed<Gtk::Label>(AddressText(host));
@@ -23,6 +25,16 @@ class LinkSheet : public Sheet {
       whose->set_xalign(0);
       WrapWhole(*whose);
       column().append(*whose);
+    }
+    if (!otherHost.empty()) {
+      auto* other = Gtk::make_managed<Gtk::Label>(
+          Format(T_("burner_link_other", "The text says {0}, but this opens {1}."),
+                 AddressText(otherHost), AddressText(host)));
+      other->add_css_class("ur-sc-body");
+      other->set_xalign(0);
+      WrapWhole(*other);
+      SetTone(*other, Tone::Danger);
+      column().append(*other);
     }
     column().append(*MakeCode(SanitizeExternalDisplayText(url)));
     auto* line = MakeNote(

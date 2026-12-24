@@ -368,6 +368,8 @@ void ShowSaid(Gtk::Label& label, const Glib::ustring& words);
 
 // A login that this device can't read, in words.
 std::string VaultText(const std::string& errorId);
+// What a login, or a category's logins, hold, never a value: "Password, Code, Notes".
+std::string HoldsText(bool password, bool passkey, bool code, bool notes);
 
 // ---- sheets -------------------------------------------------------------------------
 

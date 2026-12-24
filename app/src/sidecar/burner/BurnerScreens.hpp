@@ -70,6 +70,12 @@ Screen* PreviewMailList(const ScreenContext& context, const std::string& mail);
 Screen* PreviewEditInbox(const ScreenContext& context, const std::string& mail,
                          const std::string& edit);
 Screen* PreviewMessage(const ScreenContext& context, const std::string& message);
+// With one of its files open; `copy` is what became of reading it, "" for not yet asked.
+Screen* PreviewMessageFile(const ScreenContext& context, const std::string& message,
+                           const std::string& file, const std::string& copy);
+// With one of its links pressed.
+Screen* PreviewMessageLink(const ScreenContext& context, const std::string& message,
+                           const std::string& link);
 Screen* PreviewCompose(const ScreenContext& context, const std::string& compose);
 Screen* PreviewOutbox(const ScreenContext& context, const std::string& outbox);
 Screen* PreviewCategory(const ScreenContext& context, const std::string& category,

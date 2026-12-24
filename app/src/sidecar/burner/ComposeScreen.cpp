@@ -1,6 +1,7 @@
 // New message (B12): one being written, an answer, one sent on, or one the Outbox
 // holds, and what became of it once it went. Nothing is sent but at the person's press.
 // SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -215,6 +216,9 @@ class ComposeScreen : public Screen {
             compose.reply(route.argument);
           } else if (route.screen == place::kForward) {
             compose.forward(route.argument);
+          } else if (route.screen == place::kFromLink) {
+            compose.writeFromLink(PartOf(route.argument, 0),
+                                  g_ascii_strtoll(PartOf(route.argument, 1).c_str(), nullptr, 10));
           } else {
             compose.write(route.argument);
           }
@@ -268,6 +272,10 @@ class ComposeScreen : public Screen {
     auto* fields = Gtk::make_managed<Column>();
     fields->set_margin(16);
     fields->SetUnder(0);
+    fromLink_ = Line({T_("burner_from_link", "A link filled this in. Check it before you send it."),
+                      Tone::Caution});
+    fromLink_->set_margin_bottom(12);
+    fields->AddBlock(*fromLink_);
     auto* card = fields->AddGroup();
     from_ = Gtk::make_managed<Row>(T_("burner_from", "From"));
     card->Add(*from_);
@@ -305,6 +313,20 @@ class ComposeScreen : public Screen {
     Flush(*copies_);
     copies_->set_margin_start(16);
     fields->AddBlock(*copies_);
+    attach_ = MakeButton(ButtonKind::Text, {{}, [this] { Attach(); }});
+    Flush(*attach_);
+    attach_->set_margin_start(16);
+    fields->AddBlock(*attach_);
+    // only the device that has the mail sends files, and it is another
+    attachElsewhere_ = MakeNote({});
+    fields->AddBlock(*attachElsewhere_);
+    notPicked_ =
+        Line({T_("burner_attach_failed", "A file couldn’t be attached. Try again."), Tone::Danger});
+    notPicked_->set_margin_start(16);
+    notPicked_->set_visible(false);
+    fields->AddBlock(*notPicked_);
+    attached_ = Gtk::make_managed<KeyedRows>();
+    fields->AddCard(*attached_);
     gtk_box_append(form_->gobj(), Clamped(*fields));
 
     text_ = Gtk::make_managed<Gtk::TextView>();
@@ -355,8 +377,7 @@ class ComposeScreen : public Screen {
     notes->set_margin(16);
     files_ =
         notes->AddNote(T_("burner_files_stay", "The files that came with it don’t go along yet."));
-    notes->AddNote(
-        T_("burner_keeps_draft", "If you leave, this waits in the Outbox while the app is open."));
+    keepsLine_ = notes->AddNote({});
     gtk_box_append(form_->gobj(), Clamped(*notes));
   }
 
@@ -386,6 +407,104 @@ class ComposeScreen : public Screen {
     ShowCopies(locked);
     DrawFrom(snapshot);
     files_->set_visible(snapshot.leaves_files);
+    fromLink_->set_visible(snapshot.from_link);
+    keptHere_ = snapshot.kept;
+    keepsLine_->set_text(Say_(KeepsWords(snapshot.kept)));
+    DrawAttached(snapshot);
+  }
+
+  // What goes along, and before one is chosen how much one message takes.
+  void DrawAttached(const ComposeSnapshot& snapshot) {
+    attach_->set_visible(snapshot.can_attach);
+    const Glib::ustring attach = Format(T_("burner_attach_files", "Attach files (up to {})"),
+                                        StoredSize(snapshot.files_max_byte_count));
+    if (attach_->get_label() != attach) attach_->set_label(attach);
+    if (!snapshot.can_attach) notPicked_->set_visible(false);
+    const std::string receiver = CalledText(snapshot.receiver);
+    shipped::SetTextOrCollapse(
+        *attachElsewhere_,
+        snapshot.files_on_receiver
+            ? Format(T_("burner_attach_other_device", "Only {} can send files."),
+                     receiver.empty() ? T_("burner_provider_other_device", "another device")
+                                      : receiver)
+            : "");
+    std::vector<KeyedRows::Item> rows;
+    if (snapshot.files) {
+      for (const auto& file : *snapshot.files) {
+        rows.push_back(
+            {file.id, StampOf(file) + (snapshot.locked ? "locked" : ""),
+             [this, file, locked = snapshot.locked](Row& row) {
+               row.SetTitle(TheirText(file.name));
+               row.SetIcon("mail-attachment-symbolic");
+               // one that is on its way, or missing, has no size and no format
+               row.SetNote(file.reading   ? T_("burner_attach_adding", "Attaching…")
+                           : file.missing ? T_("burner_attach_missing", "Not attached")
+                                          : JoinFacts({file.format, StoredSize(file.byte_count)}));
+               row.SetBusy(file.reading);
+               if (file.reading || locked) {
+                 row.SetValue({});
+               } else {
+                 row.SetAction({T_("remove", "Remove"), [this, id = file.id] {
+                                  Act([id](const Compose& compose) { compose.removeFile(id); });
+                                }});
+               }
+             }});
+      }
+    }
+    attached_->Show(rows);
+  }
+
+  // The system's own dialog, and the sdk copies what was chosen beside the draft.
+  void Attach() {
+    auto* window = dynamic_cast<Gtk::Window*>(get_root());
+    if (!window) return;
+    notPicked_->set_visible(false);
+    auto dialog = Gtk::FileDialog::create();
+    dialog->set_title(attach_->get_label());
+    dialog->open_multiple(*window, [this, dialog, alive = std::weak_ptr<bool>(alive_)](
+                                       const Glib::RefPtr<Gio::AsyncResult>& result) {
+      std::vector<Glib::RefPtr<Gio::File>> files;
+      try {
+        files = dialog->open_multiple_finish(result);
+      } catch (const Glib::Error&) {
+        return;  // closed without one
+      }
+      if (alive.expired()) return;
+      for (const auto& file : files) {
+        const std::string path = file ? file->get_path() : std::string();
+        if (path.empty()) {  // no folder of this computer has it
+          notPicked_->set_visible(true);
+          Announce(*notPicked_, notPicked_->get_text());
+          continue;
+        }
+        const std::string name = Glib::filename_display_basename(path);
+        Act([name, path](const Compose& compose) { compose.attachFile(name, path); });
+      }
+    });
+  }
+
+  // Why the last file isn't attached, and what Send waits for; "" for nothing.
+  static std::string AttachText(const ComposeSnapshot& snapshot) {
+    const std::string name = InSentence(snapshot.attach_error_name);
+    if (snapshot.attach_error_id == urnet::SidecarMailAttachTooLarge) {
+      return Format(
+          T_("burner_attach_too_large", "{0} isn’t attached. All files together can be up to {1}."),
+          name, StoredSize(snapshot.files_max_byte_count));
+    }
+    if (snapshot.attach_error_id == urnet::SidecarMailAttachTooMany) {
+      return Format(
+          T_("burner_attach_too_many", "{0} isn’t attached. The maximum number of files is {1}."),
+          name, CountText(snapshot.file_max_count));
+    }
+    if (!snapshot.attach_error_id.empty()) {
+      return T_("burner_attach_failed", "A file couldn’t be attached. Try again.");
+    }
+    if (snapshot.files && std::any_of(snapshot.files->begin(), snapshot.files->end(),
+                                      [](const auto& file) { return file.missing; })) {
+      return T_("burner_attach_missing_help",
+                "To send, remove each file that isn’t attached, or attach it again.");
+    }
+    return {};
   }
 
   void ShowCopies(bool locked) {
@@ -485,14 +604,12 @@ class ComposeScreen : public Screen {
   }
 
   void AskDiscard() {
-    Confirm(
-        *this,
-        {T_("burner_discard_title", "Discard this message?"),
-         T_("burner_keeps_draft", "If you leave, this waits in the Outbox while the app is open."),
-         T_("burner_discard", "Discard"), true},
-        [this, alive = std::weak_ptr<bool>(alive_)] {
-          if (!alive.expired()) Leave();
-        });
+    Confirm(*this,
+            {T_("burner_discard_title", "Discard this message?"), Say_(KeepsWords(keptHere_)),
+             T_("burner_discard", "Discard"), true},
+            [this, alive = std::weak_ptr<bool>(alive_)] {
+              if (!alive.expired()) Leave();
+            });
   }
 
   void Leave() {
@@ -582,6 +699,9 @@ class ComposeScreen : public Screen {
                               CountText(snapshot.recipient_max_count)),
                        Tone::Danger},
                       {}});
+    }
+    if (const std::string attach = AttachText(snapshot); !attach.empty()) {
+      told.push_back({{attach, Tone::Danger}, {}});
     }
     if (snapshot.text_full)
       told.push_back({{T_("burner_text_full",
@@ -747,6 +867,13 @@ class ComposeScreen : public Screen {
   Numbered bodyText_;
   Gtk::Label* hint_ = nullptr;
   Gtk::Label* files_ = nullptr;
+  Gtk::Label* fromLink_ = nullptr;
+  Gtk::Button* attach_ = nullptr;
+  Gtk::Label* attachElsewhere_ = nullptr;
+  Gtk::Label* notPicked_ = nullptr;
+  KeyedRows* attached_ = nullptr;
+  Gtk::Label* keepsLine_ = nullptr;
+  bool keptHere_ = false;
   Column* other_ = nullptr;
   Column* sent_ = nullptr;
   ReadBox* read_ = nullptr;

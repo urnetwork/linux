@@ -104,6 +104,15 @@ textview.ur-bn-text {
 }
 textview.ur-bn-text > text { background: none; color: $text; }
 textview.ur-bn-text:disabled > text { color: $textMuted; }
+/* a message as it was sent */
+.ur-bn-quote { background-color: $controlLine; min-width: 2px; }
+.ur-bn-quoted { color: $textMuted; }
+.ur-bn-pre { font-family: monospace; }
+.ur-bn-picture { background-color: alpha($line, .06); border-radius: 8px; }
+button.ur-bn-picturelink {
+  background: none; border: none; box-shadow: none; border-radius: 8px; padding: 0; min-height: 0;
+  min-width: 0;
+}
 /* words alone at the edge of the text over them */
 button.ur-sc-button.text.ur-bn-flush { padding: 0; }
 button.ur-sc-button.text.ur-bn-flush:hover, button.ur-sc-button.text.ur-bn-flush:active {
@@ -938,6 +947,15 @@ std::string VaultText(const std::string& errorId) {
   return errorId == urnet::SidecarMailErrorNotConsented
              ? T_("burner_logins_not_consented", "This device can’t read your logins.")
              : T_("burner_logins_failed", "Couldn’t read your logins.");
+}
+
+std::string HoldsText(bool password, bool passkey, bool code, bool notes) {
+  std::vector<std::string> holds;
+  if (password) holds.push_back(T_("password_label", "Password"));
+  if (passkey) holds.push_back(T_("burner_category_passkey", "Passkey"));
+  if (code) holds.push_back(T_("burner_code", "Code"));
+  if (notes) holds.push_back(T_("burner_notes", "Notes"));
+  return NamesText(holds, 0);
 }
 
 void Flush(Gtk::Button& button) {

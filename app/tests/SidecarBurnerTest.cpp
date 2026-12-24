@@ -144,6 +144,36 @@ UR_TEST(BurnerUnknownIdsNeverReadAsDoneOrAsNothing) {
   UR_EXPECT_TRUE(!LabelWords("new_state"));
 }
 
+UR_TEST(BurnerSaysWhatAMessageLeavesOut) {
+  UR_EXPECT_TRUE(std::string(LeftOutWords("text").key) == "burner_left_out_text");
+  UR_EXPECT_TRUE(std::string(LeftOutWords("end").key) == "burner_left_out_end");
+  UR_EXPECT_TRUE(std::string(LeftOutWords("parts").key) == "burner_left_out_parts");
+  UR_EXPECT_TRUE(LeftOutWords("").key == nullptr);
+}
+
+UR_TEST(BurnerImagesFromTheWebAreOfferedWithWhatTheirSenderLearns) {
+  // the note stands as long as the button does, also while they load
+  for (const char* state : {"offered", "loading"}) {
+    UR_EXPECT_TRUE(std::string(WebPictureWords(state).words.key) == "burner_load_images_note");
+    UR_EXPECT_TRUE(std::string(WebPictureWords(state).act.key) == "burner_load_images");
+  }
+  UR_EXPECT_TRUE(std::string(WebPictureWords("failed").act.key) == "retry");
+  // a device with no way to load them offers none
+  UR_EXPECT_TRUE(std::string(WebPictureWords("off").words.key) == "burner_load_images_off");
+  UR_EXPECT_TRUE(WebPictureWords("off").act.key == nullptr);
+  for (const char* state : {"", "loaded", "new_state"}) {
+    UR_EXPECT_TRUE(WebPictureWords(state).words.key == nullptr);
+    UR_EXPECT_TRUE(WebPictureWords(state).act.key == nullptr);
+  }
+}
+
+UR_TEST(BurnerNamesTwoKindsOfAFileOnlyWhereBothHaveOne) {
+  UR_EXPECT_TRUE(NamesBothKinds("EXE", "PDF"));
+  UR_EXPECT_TRUE(!NamesBothKinds("", "PDF"));
+  UR_EXPECT_TRUE(!NamesBothKinds("EXE", ""));
+  UR_EXPECT_TRUE(!NamesBothKinds("PDF", "PDF"));
+}
+
 UR_TEST(BurnerAddressReadsLeftToRightAndMovesNothing) {
   UR_EXPECT_TRUE(AddressText("sam@lee") == "\u2066sam@\u200Blee\u2069");
   // an override in a name from a stranger does not reach the page
@@ -239,6 +269,13 @@ UR_TEST(BurnerTextThatLeavesTheScreenHasNoMarks) {
     UR_EXPECT_TRUE_MSG(key, from != std::string::npos &&
                                 source.find_first_not_of(" \n", from + call.size()) == at);
   }
+}
+
+UR_TEST(BurnerLoginIsCalledByItsSiteElseByWhoSignsIn) {
+  UR_EXPECT_TRUE(LoginTitle("Bank", "sam", "bank@lee.ur.xyz") == TheirText("Bank"));
+  UR_EXPECT_TRUE(LoginTitle("", "sam@example.com", "bank@lee.ur.xyz") ==
+                 AddressText("sam@example.com"));
+  UR_EXPECT_TRUE(LoginTitle("", "", "bank@lee.ur.xyz") == AddressText("bank@lee.ur.xyz"));
 }
 
 UR_TEST(BurnerDigitsAloneReadFromTheLeft) {

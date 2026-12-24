@@ -24,8 +24,7 @@ class OutboxScreen : public Screen {
     column().AddBlock(*read_);
     rows_ = Gtk::make_managed<KeyedRows>();
     page_->AddCard(*rows_);
-    // the app alone holds it, while it is open
-    page_->AddNote(T_("burner_outbox_line", "Kept only while the app is open."));
+    line_ = page_->AddNote({});
   }
 
   void Connect() {
@@ -44,6 +43,10 @@ class OutboxScreen : public Screen {
       read_->Show(ViewOf(std::nullopt, words));
       return;
     }
+    // on this device, or by the app alone while it is open
+    line_->set_text(snapshot->kept
+                        ? T_("burner_outbox_kept", "What you haven’t sent is kept on this device.")
+                        : T_("burner_outbox_line", "Kept only while the app is open."));
     held_.Take(snapshot->list, snapshot->rows);
     if (held_.empty()) {
       read_->ShowMessage(T_("burner_outbox_empty", "Nothing is waiting to go out."));
@@ -80,6 +83,7 @@ class OutboxScreen : public Screen {
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
   KeyedRows* rows_ = nullptr;
+  Gtk::Label* line_ = nullptr;
 };
 
 }  // namespace

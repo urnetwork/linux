@@ -86,6 +86,36 @@ void AddPreviews(Areas& areas) {
     "receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
   AddHome(areas, "home-off", std::string("{\"version\":1,") + kContent + R"(,"body":"off"})", {},
           R"({"version":1,"need_count":0,"can_turn_on":true})");
+  // the logins the person saved stay theirs while mail is off
+  const std::string off = std::string("{\"version\":1,") + kContent + R"(,"body":"off")";
+  const std::string saved = R"("logins":[
+      {"key":"e1","version":1,"page_key":"login:e1","name":"Bank","username":"sam","has_password":true,"has_code":true},
+      {"key":"e2","version":1,"page_key":"login:e2","name":"","username":"sam@example.com","has_password":true,"has_notes":true},
+      {"key":"e3","version":1,"page_key":"login:e3","name":"Market","username":"sam","has_passkey":true},
+      {"key":"e4","version":1,"page_key":"login:e4","name":"Old forum","username":"lee","has_password":true,"group":"archived"}])";
+  AddHome(areas, "home-off-logins",
+          off + R"(,"login_count":4,"add_login_key":"logins","login_list":)" + List(4) + "," +
+              saved + "}",
+          {}, R"({"version":1,"need_count":0,"can_turn_on":true})");
+  std::string many;
+  for (int at = 1; at <= 14; ++at) {
+    const std::string key = std::to_string(at);
+    many += std::string(at == 1 ? "" : ",") + R"({"key":"e)" + key +
+            R"(","version":1,"page_key":"login:e)" + key + R"(","name":"site-)" + key +
+            R"(.example","username":"sam","has_password":true})";
+  }
+  AddHome(areas, "home-off-many",
+          off + R"(,"login_count":14,"add_login_key":"logins","login_list":)" + List(14) +
+              R"(,"logins":[)" + many + "]}");
+  AddHome(areas, "home-off-no-match",
+          off + R"(,"query":"zebra","login_count":14,"add_login_key":"logins"})");
+  AddHome(areas, "home-off-never", off + R"(,"logins_need_mail":true})", {},
+          R"({"version":1,"need_count":0,"can_turn_on":true})");
+  AddHome(areas, "home-off-not-read", off + R"(,"logins_error_id":"MAIL_OFFLINE"})");
+  AddHome(areas, "home-off-not-consented", off + R"(,"logins_error_id":"MAIL_NOT_CONSENTED"})");
+  std::string beside = FullHome();
+  beside.insert(beside.size() - 1, R"(,"login_count":4,"login_list":)" + List(4) + "," + saved);
+  AddHome(areas, "home-logins", beside);
   std::string offline = FullHome();
   offline.replace(
       offline.find(kContent), std::string(kContent).size(),

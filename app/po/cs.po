@@ -6539,6 +6539,51 @@ msgctxt "burner_archive"
 msgid "Archive"
 msgstr "Archivovat"
 
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. What a screen reader says of the spinner on a file's row, while the file is being attached.
+msgctxt "burner_attach_adding"
+msgid "Attaching…"
+msgstr "Připojování…"
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In red above Send, after the person chose files: at least one could not be read, and is not attached.
+msgctxt "burner_attach_failed"
+msgid "A file couldn’t be attached. Try again."
+msgstr "Soubor se nepodařilo připojit. Zkuste to znovu."
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button under the address fields that opens the system's own file dialog. {size} is a size with its unit, such as 35 MB: the most that all files of one email can be together.
+msgctxt "burner_attach_files"
+msgid "Attach files (up to {})"
+msgstr "Připojit soubory (max. {})"
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line of a file's row, under its name, with a Remove button at its end: the person chose this file, and the app closed before it was copied into the message, so it is not part of it.
+msgctxt "burner_attach_missing"
+msgid "Not attached"
+msgstr "Nepřipojeno"
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line beside the Send button, which is off while one or more files of the email say burner_attach_missing: what the person does so the email can be sent.
+msgctxt "burner_attach_missing_help"
+msgid "To send, remove each file that isn’t attached, or attach it again."
+msgstr "Chcete-li e-mail odeslat, odeberte každý nepřipojený soubor nebo ho připojte znovu."
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In red above Send, under burner_not_sent: a file of the email is no longer on this device as it was attached, so nothing was sent.
+msgctxt "burner_attach_not_sent"
+msgid "A file couldn’t be read. Remove it and attach it again."
+msgstr "Soubor se nepodařilo načíst. Odeberte ho a připojte znovu."
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the button that attaches files, on a device that reads the email of another of the person's devices. {device} is that device's name, or burner_provider_other_device where it has none.
+msgctxt "burner_attach_other_device"
+msgid "Only {} can send files."
+msgstr "Soubory může posílat jen {}."
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In red above Send, after the person chose a file: it was not attached, since the files of the email would be too large together. {name} is the file's name. {size} is a size with its unit, such as 35 MB.
+msgctxt "burner_attach_too_large"
+msgid "{0} isn’t attached. All files together can be up to {1}."
+msgstr "Soubor {0} není připojen. Všechny soubory dohromady mohou mít nejvýš {1}."
+
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In red above Send, after the person chose a file: it was not attached, since the email has as many files as it can. {name} is the file's name. {count} is a number, today 50.
+msgctxt "burner_attach_too_many"
+msgid "{0} isn’t attached. The maximum number of files is {1}."
+msgstr "Soubor {0} není připojen. Nejvyšší počet souborů je {1}."
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In place of the name of a file that came with an email, where it has none.
 msgctxt "burner_attachment"
 msgid "Attachment"
@@ -7180,6 +7225,46 @@ msgctxt "burner_edit_message"
 msgid "Edit message"
 msgstr "Upravit zprávu"
 
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. On the sheet of a file that came with the email: the file could not be read after Save or Open.
+msgctxt "burner_file_failed"
+msgid "The file couldn’t be read. Try again."
+msgstr "Soubor se nepodařilo načíst. Zkuste to znovu."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In red on the sheet of a file that came with the email, above its Save button: the file's name ends as one format and its content is another. Both placeholders are short names of file formats, such as PDF or EXE.
+msgctxt "burner_file_name_says"
+msgid "Its name says {0}, but it’s really {1}."
+msgstr "Podle názvu je to {0}, ale ve skutečnosti je to {1}."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In red on the sheet of a file that came with the email, above its Save button: the content of the file is another kind of file than its name says, and the kinds have no short names to show.
+msgctxt "burner_file_other_kind"
+msgid "It’s not the kind of file its name says."
+msgstr "Není to ten typ souboru, který uvádí název."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. On the sheet of a file that came with the email, after Save or Open: the app is getting the file, which can take a while from another device.
+msgctxt "burner_file_reading"
+msgid "Getting the file…"
+msgstr "Načítání souboru…"
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In red on the sheet of a file that came with the email, above its Save button, for a program, a script or a document with macros. The app does not open such a file, it only saves it.
+msgctxt "burner_file_runs"
+msgid "This file can run code. Save it only if you trust who sent it."
+msgstr "Tento soubor může spustit kód. Uložte ho, jen pokud odesílateli důvěřujete."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. On the sheet of a file that came with the email: the file was read, and could not be written where the person chose.
+msgctxt "burner_file_save_failed"
+msgid "The file wasn’t saved. Try again."
+msgstr "Soubor nebyl uložen. Zkuste to znovu."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. On the sheet of a file that came with the email: the file is saved where the person chose.
+msgctxt "burner_file_saved"
+msgid "Saved"
+msgstr "Uloženo"
+
+#. Reading an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown once as the person opens or saves a file that came with an email, where the disk it is on (such as a USB stick) can't hold the mark that the system puts on downloaded files. Without it macOS and Windows don't warn before the file opens. The file is there: this is no error.
+msgctxt "burner_file_unmarked"
+msgid "This disk can’t mark the file as downloaded, so you won’t get a warning before it opens. Open it only if you trust who sent it."
+msgstr "Tento disk nedokáže soubor označit jako stažený, takže před otevřením nedostanete varování. Otevřete ho, jen pokud odesílateli důvěřujete."
+
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The person is sending on an email that came with files. Only its words go.
 msgctxt "burner_files_stay"
 msgid "The files that came with it don’t go along yet."
@@ -7254,6 +7339,11 @@ msgstr "Přeposlaná zpráva"
 msgctxt "burner_from"
 msgid "From"
 msgstr "Od"
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. On top of a new email that a link in another email filled in: its address, subject and text are the link's, and not the person's.
+msgctxt "burner_from_link"
+msgid "A link filled this in. Check it before you send it."
+msgstr "Tuto zprávu vyplnil odkaz. Před odesláním ji zkontrolujte."
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In place of an email this device no longer holds. Also in place of an unsent email the app no longer keeps.
 msgctxt "burner_gone"
@@ -7400,6 +7490,16 @@ msgstr "Skupiny"
 msgctxt "burner_groups_empty"
 msgid "Shared addresses for the people on your network."
 msgstr "Sdílené adresy pro lidi ve vaší síti."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Stands for an image of an email that has no words of its own, for a screen reader and where the image is not shown.
+msgctxt "burner_image"
+msgid "Image"
+msgstr "Obrázek"
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In the place of an image that came inside the email and could not be read this time. A Retry button follows.
+msgctxt "burner_image_failed"
+msgid "This image couldn’t be loaded."
+msgstr "Tento obrázek se nepodařilo načíst."
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading of a box on an email that is in the Spam folder. Why it is there follows.
 msgctxt "burner_in_spam"
@@ -7661,6 +7761,11 @@ msgctxt "burner_keeps_draft"
 msgid "If you leave, this waits in the Outbox while the app is open."
 msgstr "Když odejdete, zpráva počká ve složce K odeslání, dokud je aplikace otevřená."
 
+#. Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A line under the form, and in the question before the unfinished email is thrown away. Leaving the screen keeps the unfinished email in the Outbox (burner_outbox) on this device, also after the app closes. Nothing sends it but the person.
+msgctxt "burner_keeps_draft_saved"
+msgid "If you leave, this waits in the Outbox until you send or discard it."
+msgstr "Když odejdete, zpráva počká ve složce K odeslání, dokud ji neodešlete nebo nezahodíte."
+
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A short label on an email: a member of the person's own network sent it.
 msgctxt "burner_label_member"
 msgid "Member"
@@ -7676,6 +7781,21 @@ msgctxt "burner_label_validated"
 msgid "Validated"
 msgstr "Ověřeno"
 
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a very long email, which is cut at the end.
+msgctxt "burner_left_out_end"
+msgid "This message is longer than this device can show."
+msgstr "Tato zpráva je delší, než zařízení dokáže zobrazit."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email that has a form, a drawing or a picture which this app does not show.
+msgctxt "burner_left_out_parts"
+msgid "Some parts of this message can’t be shown here."
+msgstr "Některé části této zprávy zde nelze zobrazit."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email whose layout could not be read, so its plain text shows instead.
+msgctxt "burner_left_out_text"
+msgid "This is only the message’s text. This device can’t show it as it was sent."
+msgstr "Toto je jen text zprávy. Zařízení ji neumí zobrazit tak, jak byla odeslána."
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the web address the question is about.
 msgctxt "burner_link_line"
 msgid "It opens in your browser. Check that you know who it belongs to."
@@ -7686,6 +7806,11 @@ msgctxt "burner_link_open"
 msgid "Open link"
 msgstr "Otevřít odkaz"
 
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Asked before a link of an email opens, in red: the words of the link name one website and the link opens another. Both placeholders are website names, such as bank.example.
+msgctxt "burner_link_other"
+msgid "The text says {0}, but this opens {1}."
+msgstr "V textu je {0}, ale odkaz otevře {1}."
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A question, after the person tapped a web address in an email. The address follows.
 msgctxt "burner_link_title"
 msgid "Open this link?"
@@ -7695,6 +7820,26 @@ msgstr "Otevřít tento odkaz?"
 msgctxt "burner_live_from"
 msgid "Live from {}"
 msgstr "Živě z {}"
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button above an email whose images are on the web and not in the email. It loads them for this email alone. The line above it, burner_load_images_note, says what the sender learns.
+msgctxt "burner_load_images"
+msgid "Load images"
+msgstr "Načíst obrázky"
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Above an email after Load images: some of its images did not come this time. A Retry button follows, which asks for those again.
+msgctxt "burner_load_images_failed"
+msgid "Some images couldn’t be loaded."
+msgstr "Některé obrázky se nepodařilo načíst."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Above the Load images button. The app has not fetched the email's images, which are on the web. Fetching them shows the sender that the email was opened, and at what time. It does not show the sender where the person is.
+msgctxt "burner_load_images_note"
+msgid "Loading images from the web tells the sender that you opened this message, and when."
+msgstr "Načtením obrázků z webu se odesílatel dozví, že jste tuto zprávu otevřeli a kdy."
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Above an email whose images are on the web, on a device that has no private way to fetch them. There is no button.
+msgctxt "burner_load_images_off"
+msgid "This device can’t load images from the web."
+msgstr "Toto zařízení nemůže načítat obrázky z webu."
 
 #. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.
 msgctxt "burner_login_mail_from"
@@ -7890,6 +8035,11 @@ msgstr "K odeslání"
 msgctxt "burner_outbox_empty"
 msgid "Nothing is waiting to go out."
 msgstr "Nic nečeká na odeslání."
+
+#. The Outbox of the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line under the list: emails the person wrote and has not sent are kept on this device, also after the app closes.
+msgctxt "burner_outbox_kept"
+msgid "What you haven’t sent is kept on this device."
+msgstr "Co jste neodeslali, zůstává v tomto zařízení."
 
 #. The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Above the list: once the app closes, what is in it is gone.
 msgctxt "burner_outbox_line"
@@ -8665,6 +8815,11 @@ msgstr "z {}"
 msgctxt "burner_settings"
 msgid "Burner settings"
 msgstr "Nastavení Burner"
+
+#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In the email's menu, with a check mark while it is on: the plain text shows in place of the email as it was sent.
+msgctxt "burner_show_as_text"
+msgid "Show as text"
+msgstr "Zobrazit jako text"
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. How many sites use one, on its row.
 msgctxt "burner_sites"

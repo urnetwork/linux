@@ -95,6 +95,9 @@ std::string SendRefusalText(const std::string& errorId) {
   if (errorId == "MAIL_INVALID" || errorId == "MAIL_REFUSED") {
     return T_("burner_check_message_refused", "This can’t be sent as it is.");
   }
+  if (errorId == urnet::SidecarMailErrorFiles) {
+    return T_("burner_attach_not_sent", "A file couldn’t be read. Remove it and attach it again.");
+  }
   if (errorId == kMailBusy) return T_("burner_send_busy", "Not sent yet. Try again in a moment.");
   return T_("burner_unavailable", "Mail isn’t available right now.");
 }
