@@ -28,7 +28,8 @@ LineField::LineField(const Glib::ustring& label, Kind kind)
   urnw::kit::SetAccessibleLabel(entry_, label);
   if (kind != Kind::Text) entry_.set_input_hints(Gtk::InputHints::NO_SPELLCHECK);
   // written left to right in every language
-  if (kind == Kind::Address || kind == Kind::Email) entry_.set_direction(Gtk::TextDirection::LTR);
+  if (kind == Kind::Address || kind == Kind::Email || kind == Kind::Exact)
+    entry_.set_direction(Gtk::TextDirection::LTR);
   if (kind == Kind::Address) entry_.set_input_purpose(Gtk::InputPurpose::URL);
   if (kind == Kind::Email) entry_.set_input_purpose(Gtk::InputPurpose::EMAIL);
   if (kind == Kind::Number) entry_.set_input_purpose(Gtk::InputPurpose::DIGITS);
@@ -95,6 +96,24 @@ void LineField::SetWrong(bool wrong, const Glib::ustring& why) {
                               -1);
   why_.set_text(why);
   why_.set_visible(wrong && !why.empty());
+}
+
+Gtk::PasswordEntry* MakeSecretEntry(const Glib::ustring& name) {
+  auto* entry = Gtk::make_managed<Gtk::PasswordEntry>();
+  entry->set_show_peek_icon(true);
+  entry->add_css_class("ur-input");
+  entry->add_css_class("ur-sc-input");
+  entry->set_direction(Gtk::TextDirection::LTR);
+  urnw::kit::SetAccessibleLabel(*entry, name);
+  // an input method learns nothing from it, shown or hidden
+  if (GtkEditable* inside = gtk_editable_get_delegate(GTK_EDITABLE(entry->gobj()));
+      GTK_IS_TEXT(inside)) {
+    gtk_text_set_input_hints(
+        GTK_TEXT(inside),
+        static_cast<GtkInputHints>(GTK_INPUT_HINT_PRIVATE | GTK_INPUT_HINT_NO_SPELLCHECK |
+                                   GTK_INPUT_HINT_NO_EMOJI));
+  }
+  return entry;
 }
 
 // ---- a code for a camera ---------------------------------------------------------------

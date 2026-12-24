@@ -47,6 +47,8 @@ struct CardActions {
   std::function<void(const std::string& key)> cancel;
   std::function<void(const std::string& key)> readNotice;
   std::function<void(const std::string& plan, bool wait)> setAlwaysWait;
+  // the page of one of the person's own provider keys
+  std::function<void(const std::string& key)> openKey;
 
   std::function<void(const std::string& key, int64_t part, int64_t option, bool chosen)> choosePart;
   std::function<void(const std::string& key, int64_t part, bool chosen, const std::string& text)>

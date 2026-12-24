@@ -119,7 +119,9 @@ PickerScreen::PickerScreen(const ScreenContext& context, BotLinkPtr link)
   acts_.download = [this](const std::string& key) {
     Act([key](const Controller& c) { c.download(key); });
   };
-  acts_.fix = [this](const std::string& fix) { OpenFix(fix); };
+  acts_.fix = [this](const std::string& fix, const std::string& provider) {
+    OpenFix(fix, provider);
+  };
   acts_.openSession = [this](const std::string& offer) { OpenSession(offer); };
   // the list over all of a person's models has its settings; a program's and a caller's
   // choice are one pick
@@ -190,6 +192,7 @@ void PickerScreen::MakeHead() {
 // how its tags are made.
 void PickerScreen::MakeTail() {
   tail_.AddCard(google_);
+  tail_.AddCard(ownKey_);
   searchesTitle_ = tail_.AddTitle(T_("compute_service_web_search", "Web search"));
   tail_.AddCard(searches_);
   showAll_ = Gtk::make_managed<Row>(T_("bot_agents_show_all", "Show all"));
@@ -345,6 +348,14 @@ void PickerScreen::DrawTail(const Snapshot& snapshot) {
                  row.SetTitle(T_("google_plan_title", "Google AI"));
                  row.SetAction({T_("plans_connect", "Connect"),
                                 [this] { OpenFix(urnet::SidecarModelFixGoogle); }});
+               });
+  // a person's own way to pay for a model, so not in a program's list
+  ownKey_.Show(content && use_ == urnet::SidecarModelUsePersonal ? std::vector<std::string>{"key"}
+                                                                : std::vector<std::string>{},
+               [this](Row& row, size_t) {
+                 row.SetTitle(T_("provider_keys_add", "Add a provider key"));
+                 row.SetGo();
+                 row.OnPress([this] { context().open(ProviderKeyRoute({})); });
                });
 
   const auto& searches = ValuesOf(snapshot.search);
@@ -596,10 +607,11 @@ void PickerScreen::Finish(const Snapshot& snapshot) {
   });
 }
 
-void PickerScreen::OpenFix(const std::string& fix) {
+void PickerScreen::OpenFix(const std::string& fix, const std::string& provider) {
   if (fix == urnet::SidecarModelFixProviders) context().open(ProvidersRoute());
   if (fix == urnet::SidecarModelFixPlans) context().open(PersonalPlansRoute());
   if (fix == urnet::SidecarModelFixGoogle) context().open(PersonalPlansRoute("google"));
+  if (fix == urnet::SidecarModelFixKey) context().open(ProviderKeyRoute(provider));
 }
 
 void PickerScreen::OpenSession(const std::string& offer) {

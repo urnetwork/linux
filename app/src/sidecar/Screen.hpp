@@ -214,6 +214,21 @@ class Screen : public Gtk::Box {
     });
     return holder;
   }
+  // The same on `ur daemon` itself, for what is there only while no sidecar is attached.
+  template <typename Controller, typename Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldByDaemon(
+      std::function<Controller(const urnet::SidecarDaemon&)> open,
+      std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    ControllerHolder<Controller, Snapshot>& holder = Hold<Controller, Snapshot>(
+        {}, std::move(draw), std::move(beforeStart));
+    holder.Open([with = context_.host.daemon(), open = std::move(open)] {
+      Controller made;
+      with([&](const urnet::SidecarDaemon& daemon) { made = open(daemon); });
+      return made;
+    });
+    return holder;
+  }
 
  private:
   struct HeldBase {
@@ -232,7 +247,7 @@ class Screen : public Gtk::Box {
             draw(snapshot.get());
           }, std::move(beforeStart)) {}
     void Attach(const Attached& attached) override {
-      if (!open) return;  // HoldByApi's
+      if (!open) return;  // HoldByApi's and HoldByDaemon's
       if (attached.sidecar) {
         holder.Open([attached, open = open] { return open(*attached.sidecar, *attached.api); });
       } else {

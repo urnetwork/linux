@@ -357,6 +357,12 @@ PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPt
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
   plans_.SetUnder(0);
   column().AddBlock(plans_);
+  keys_ = Gtk::make_managed<ProviderKeysPart>(
+      [this](std::function<void(const urnet::SidecarProviderKeysViewController&)> act) {
+        if (keysHolder_) keysHolder_->Act(std::move(act));
+      },
+      [this](const std::string& key) { this->context().open(ProviderKeyRoute(key)); });
+  column().AddBlock(*keys_);
 
   inner().AddCard(machinesError_);
   inner().AddBlock(machinesRead_);
@@ -376,6 +382,18 @@ PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPt
   Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openPersonalPlansViewController(api);
   });
+  keysHolder_ =
+      &Hold<urnet::SidecarProviderKeysViewController, urnet::SidecarProviderKeysSnapshot>(
+          [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+            return sidecar.openProviderKeysViewController(api);
+          },
+          [this](const urnet::SidecarProviderKeysSnapshot* snapshot) {
+            keys_->Show(snapshot);
+            // an entry about the keys starts at them, once they are there to go to
+            if (asked_ || route().argument != kKeysSection || !snapshot) return;
+            if (ValuesOf(snapshot->keys).empty()) return;
+            asked_ = keys_->child_focus(Gtk::DirectionType::TAB_FORWARD);
+          });
 }
 
 void PersonalPlansScreen::Draw(const Snapshot* snapshot) {
@@ -383,9 +401,11 @@ void PersonalPlansScreen::Draw(const Snapshot* snapshot) {
   DrawMachines(snapshot);
   DrawStep(snapshot && snapshot->step ? &*snapshot->step : nullptr);
   // an entry about one plan starts with that plan's connect, once
-  if (!asked_ && !route().argument.empty() && snapshot && !ValuesOf(snapshot->plans).empty()) {
+  const std::string& plan = route().argument;
+  if (!asked_ && !plan.empty() && plan != kKeysSection && snapshot &&
+      !ValuesOf(snapshot->plans).empty()) {
     asked_ = true;
-    Act([plan = route().argument](const Controller& c) { c.connect(plan); });
+    Act([plan](const Controller& c) { c.connect(plan); });
   }
 }
 

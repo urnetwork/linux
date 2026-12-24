@@ -63,7 +63,7 @@ class PickerScreen final
   void DrawSheets();
   // The pick is saved, or the caller's model chosen: this page has nothing left to ask.
   void Finish(const Snapshot& snapshot);
-  void OpenFix(const std::string& fix);
+  void OpenFix(const std::string& fix, const std::string& provider = {});
   void OpenSession(const std::string& offer);
 
   std::string use_;
@@ -87,6 +87,7 @@ class PickerScreen final
   WindowedList<urnet::SidecarModelRow> rows_;
   Column tail_;
   KeyedGroup google_;
+  KeyedGroup ownKey_;
   Gtk::Label* searchesTitle_ = nullptr;
   KeyedGroup searches_;
   Group options_;

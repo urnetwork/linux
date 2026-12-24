@@ -187,6 +187,10 @@ void ModelSettingsScreen::MakeList() {
   content_.AddBlock(*cache_);
 
   auto* more = content_.AddGroup();
+  auto* tuning = Gtk::make_managed<Row>(T_("tuning_title", "Tuning"));
+  tuning->SetGo();
+  tuning->OnPress([this] { context().open(TuningRoute()); });
+  more->Add(*tuning);
   auto* plans = Gtk::make_managed<Row>(T_("account_plans", "Plans"));
   plans->SetGo();
   plans->OnPress([this] { context().open(PersonalPlansRoute()); });
