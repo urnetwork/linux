@@ -103,6 +103,10 @@ std::string ModelLocalNoneWords(const std::string& none) {
     return T_("models_local_none_system",
               "AI models can’t run here, because this computer’s system can’t keep them away "
               "from your files.");
+  // the read failed, and the next one may work
+  if (none == urnet::SidecarModelLocalNoneUnread)
+    return T_("models_local_none_unread",
+              "Couldn’t check whether AI models can run on this device.");
   return T_("models_local_none", "AI models can’t run on this device.");
 }
 

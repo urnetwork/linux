@@ -20901,7 +20901,7 @@ msgctxt "models_holder"
 msgid "anonymous holder"
 msgstr "익명 보유자"
 
-#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device, or what the device can do couldn't be read. Models of the network and of providers still work. Never name a date or promise it for later.
+#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device. Models of the network and of providers still work. Never name a date or promise it for later.
 msgctxt "models_local_none"
 msgid "AI models can’t run on this device."
 msgstr "이 기기에서는 AI 모델을 실행할 수 없습니다."
@@ -20915,6 +20915,11 @@ msgstr "앱에서 AI 모델을 실행하는 부분이 없습니다. 앱을 다�
 msgctxt "models_local_none_system"
 msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
 msgstr "이 컴퓨터의 시스템은 AI 모델을 내 파일과 분리할 수 없으므로 여기에서 실행할 수 없습니다."
+
+#. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
+msgctxt "models_local_none_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "이 기기에서 AI 모델을 실행할 수 있는지 확인할 수 없습니다."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.
 msgctxt "models_not_allowed"
