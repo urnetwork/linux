@@ -64,7 +64,7 @@ void KeyedGroup::Show(const std::vector<std::string>& keys,
         std::find_if(rows_.begin() + static_cast<std::ptrdiff_t>(std::min(i, rows_.size())),
                      rows_.end(), [&](const auto& row) { return row.first == keys[i]; });
     if (held == rows_.end()) {
-      auto* row = Gtk::make_managed<Row>();
+      auto* row = MakeRow();
       insert(*row, static_cast<int>(i));
       rows_.insert(rows_.begin() + static_cast<std::ptrdiff_t>(i), {keys[i], row});
     } else if (held != rows_.begin() + static_cast<std::ptrdiff_t>(i)) {

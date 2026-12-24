@@ -51,6 +51,10 @@ struct BotLink {
   // T1: it hands the choice over and goes back. Who opens it says what for.
   std::function<void(const std::string& model)> takesModel;
 
+  // The reviewer (T69), opened for a template that isn't installed: nothing is saved
+  // there, and the accepted choice comes back with the quote it was accepted for.
+  std::function<void(const std::string& model, const std::string& quote)> takesReviewer;
+
   // The feed (T5) while it stands beside the run: it writes to one agent there.
   std::function<void(const std::string& agent)> writeTo;
 
@@ -148,6 +152,8 @@ inline LeftOpenItem LeftOpenItemOf(const Route& route) {
 }
 // Settings' page of the secrets that were found and saved (T40, T41).
 inline Route PrivacyRoute() { return {"privacy"}; }
+// Settings' page of what was kept from checked runs (T30).
+inline Route MemoryRoute() { return {"memory"}; }
 // The person's own instructions (T34).
 inline Route InstructionsRoute() { return {"T34"}; }
 // Where calls leave from (T24), for one provider or "" for all; `away` is the way of it
@@ -184,5 +190,44 @@ inline ProgramModel ProgramModelOf(const Route& route) {
   model.pick = rest;
   return model;
 }
+// Every program, one of them over the list, and what is done with it (T13 to T18, T25).
+inline Route ProgramsRoute() { return {"T13"}; }
+inline Route ProgramRoute(const std::string& program) { return {"T14", program}; }
+inline Route ProgramPlanRoute(const std::string& program, const std::string& run) {
+  return {"T25", "program/" + program + "/" + run};
+}
+inline Route ProgramExportRoute(const std::string& program) { return {"T15", program}; }
+inline Route ProgramShareRoute(const std::string& program) { return {"T16", program}; }
+inline Route ProgramImportRoute() { return {"T17"}; }
+inline Route ProgramScheduleRoute(const std::string& program) { return {"T18", program}; }
+// Its model, mentor and fallback, picked together for one version of it (T4), as the
+// page's `models` name it. And who reviews what it delivers (T69).
+inline Route ProgramModelRoute(const std::string& program, const std::string& version,
+                               const std::string& task, const std::string& pick) {
+  // last the model it has, whose name may hold a slash
+  return {"T4", "program/" + program + "/" + version + "/" + task + "/" + pick};
+}
+inline Route ProgramReviewerRoute(const std::string& program) { return {"T69", program}; }
+// To choose one for a template and hand it to BotLink::takesReviewer. `model` is the one it
+// has now, "" for none chosen.
+inline Route TemplateReviewerRoute(const std::string& model) {
+  return {"T69", "template/" + model};
+}
+// Templates to start from (T50, T51); the update and the drafts of a program that was
+// made from one, its checks (T52) and what the template's evaluation found (T53).
+inline Route TemplatesRoute() { return {"T50"}; }
+inline Route TemplateUpdateRoute(const std::string& program) { return {"T51", "update/" + program}; }
+inline Route TemplateDraftsRoute(const std::string& program) { return {"T51", "drafts/" + program}; }
+inline Route TemplateChecksRoute(const std::string& program) { return {"T52", program}; }
+inline Route TemplateReportRoute(const std::string& program) { return {"T53", program}; }
+// Skills to add (T54); one of the release's, one from a link, or a copy of either whose
+// values can be changed (T55, T56); and one that was imported (T57, T58).
+inline Route SkillsRoute() { return {"T54"}; }
+inline Route SkillRoute(const std::string& skill) { return {"T55", "skill/" + skill}; }
+inline Route SkillLinkRoute(const std::string& link = {}) { return {"T56", "link/" + link}; }
+inline Route SkillCopyRoute(const std::string& name, bool featured) {
+  return {"T56", (featured ? "copy-featured/" : "copy/") + name};
+}
+inline Route SkillImportRoute(const std::string& name) { return {"T57", name}; }
 
 }  // namespace urnw::sidecar::bot

@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/bot/programs/ProgramWords.hpp"
+
+#include <algorithm>
+#include <clocale>
+
+#include "DisplayText.hpp"
+#include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/bot/BotParts.hpp"
+#include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/FeedParts.hpp"
+#include "sidecar/bot/WorkLine.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::bot {
+
+std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
+std::string Within(const std::string& text) { return InSentence(Shown(text)); }
+
+std::optional<std::string> After(const std::string& argument, const std::string& mark) {
+  if (argument.compare(0, mark.size(), mark) != 0) return std::nullopt;
+  return argument.substr(mark.size());
+}
+
+std::string JoinLines(const std::vector<std::string>& lines) {
+  std::string joined;
+  for (const std::string& line : lines) {
+    if (line.empty()) continue;
+    if (!joined.empty()) joined += "\n";
+    joined += line;
+  }
+  return joined;
+}
+
+std::string Counted(const std::string& name, int64_t count) {
+  return Format(T_("bot_sessions_group_count", "{0} ({1})"), name, CountText(count));
+}
+
+std::string ProgramGroupWords(const std::string& id) {
+  if (id == urnet::SidecarProgramSectionRunning) return T_("programs_section_running", "Running");
+  if (id == urnet::SidecarProgramSectionScheduled)
+    return T_("programs_section_scheduled", "Scheduled");
+  if (id == urnet::SidecarProgramSectionFavorites)
+    return T_("programs_section_favorites", "Favorites");
+  if (id == urnet::SidecarProgramSectionRecent) return T_("programs_section_recent", "Recent");
+  if (id == urnet::SidecarProgramSectionOther)
+    return T_("programs_section_other", "Other programs");
+  if (id == urnet::SidecarProgramNeedsYou) return T_("programs_group_needs_you", "Needs you");
+  if (id == urnet::SidecarProgramActive) return T_("program_status_working", "Working");
+  if (id == urnet::SidecarProgramIdle) return T_("program_status_idle", "Idle");
+  if (id == urnet::SidecarProgramOffline) return T_("program_status_offline", "Offline");
+  if (id == urnet::SidecarProgramNotRunning)
+    return T_("programs_group_not_running", "Not running");
+  return T_("program_status_unavailable", "Program status unavailable");
+}
+
+std::string ProgramFromWords(const std::string& kind, const std::string& source) {
+  std::string from;
+  if (kind == urnet::SidecarProgramKindPrompt) from = T_("programs_prompt", "From a prompt");
+  if (kind == urnet::SidecarProgramKindImport) from = T_("programs_imported", "Imported");
+  if (kind == urnet::SidecarProgramKindDerived)
+    from = T_("programs_derived", "From another program");
+  return JoinFacts({from, Shown(source)});
+}
+
+std::string ProgramPlaceWords(const urnet::SidecarProgramPlace& place) {
+  if (!place.name.empty()) return Shown(place.name);
+  if (place.kind == urnet::SidecarProgramPlaceThisDevice)
+    return T_("manage_devices_this_device", "This device");
+  if (place.kind == urnet::SidecarProgramPlaceEnclave)
+    return T_("programs_place_enclave", "Enclave");
+  return T_("programs_place_device", "Another device");
+}
+
+std::string ProgramNextWords(bool paused, int64_t nextRunAtMillis) {
+  if (paused) return T_("programs_row_schedule_paused", "Schedule paused");
+  if (nextRunAtMillis == 0) return {};
+  return Format(T_("programs_row_next_run", "Next run {}"), ClockText(nextRunAtMillis));
+}
+
+bool ShowsWork(const urnet::SidecarWorkStatus& status) {
+  return status.state == urnet::SidecarWorkRun && status.kind != urnet::SidecarWorkKindNoGoal;
+}
+
+std::string ProgramRowWords(const urnet::SidecarProgramRow& row) {
+  const urnet::SidecarWorkStatus status = row.status.value_or(urnet::SidecarWorkStatus{});
+  const bool running = row.agents_running > 0;
+  std::vector<std::string> places;
+  for (const auto& place : ValuesOf(row.places)) {
+    const std::string words = ProgramPlaceWords(place);
+    if (std::find(places.begin(), places.end(), words) == places.end()) places.push_back(words);
+  }
+  return JoinFacts(
+      {row.failed.empty() ? "" : T_("connected_apps_unconfirmed", "Couldn’t confirm the change"),
+       row.favorite && row.group != urnet::SidecarProgramSectionFavorites
+           ? T_("programs_favorite", "Favorite")
+           : "",
+       // where any other came from is on its own page
+       row.kind == urnet::SidecarProgramKindImport ? ProgramFromWords(row.kind, row.source)
+                                                   : std::string(),
+       // no agents and no spend say nothing of a program that isn't running
+       running ? Format(TN_("programs_row_agents", "{0} of {1} agent running",
+                            "{0} of {1} agents running",
+                            static_cast<unsigned long>(row.agents_total)),
+                        CountText(row.agents_running), CountText(row.agents_total))
+               : std::string(),
+       running ? NamesText(places) : std::string(),
+       row.has_spend_today && (running || row.spend_today_nano_usd > 0)
+           ? Format(T_("programs_row_spend_today", "{} today"),
+                    MoneyText(row.spend_today_nano_usd, Money::Balance))
+           : std::string(),
+       ProgramNextWords(row.schedule_paused, row.next_run_at_millis),
+       row.problem_count == 0
+           ? std::string()
+           : Counted(T_("programs_open_problems", "Open problems"), row.problem_count),
+       ShowsWork(status) ? std::string() : WorkProgressWords(status),
+       status.state == urnet::SidecarWorkRun && !ShowsWork(status) ? WorkActivityWords(status)
+                                                                   : std::string()});
+}
+
+std::string WaitedWords(const urnet::SidecarWorkWait& wait) {
+  const int64_t now = g_get_real_time() / 1000;
+  const std::string time = WaitText(std::max<int64_t>(now - wait.started_at_millis, 60'000));
+  const std::string& cause = wait.cause;
+  if (cause == "person") return Format(T_("bot_waited_person", "Waited {} for you"), time);
+  if (cause == "approval")
+    return Format(T_("bot_waited_approval", "Waited {} for an approval"), time);
+  if (cause == "job") return Format(T_("bot_waited_job", "Waited {} for a command"), time);
+  if (cause == "agent") return Format(T_("bot_waited_agent", "Waited {} for another agent"), time);
+  if (cause == "provider")
+    return Format(T_("bot_waited_provider", "Waited {} for a model or service"), time);
+  if (cause == "store") return Format(T_("bot_waited_store", "Waited {} for storage"), time);
+  if (cause == "session")
+    return Format(T_("bot_waited_session", "Waited {} for another session"), time);
+  if (cause == "device") return Format(T_("bot_waited_device", "Waited {} for a device"), time);
+  if (cause == "key") return Format(T_("bot_waited_key", "Waited {} for other work"), time);
+  if (cause == "host") return Format(T_("bot_waited_host", "Waited {} for a busy computer"), time);
+  return Format(T_("bot_waited_other", "Waited {}"), time);
+}
+
+std::string EdgeWords(const std::vector<urnet::SidecarProgramEdge>& edges,
+                      const std::string& from) {
+  std::vector<std::string> facts;
+  for (const auto& edge : edges) {
+    if (edge.from != from) continue;
+    facts.push_back(edge.launches
+                        ? Format(T_("programs_node_launches", "launches {}"), Within(edge.to))
+                        : Format(T_("programs_node_messages", "messages {}"), Within(edge.to)));
+  }
+  return JoinFacts(facts);
+}
+
+std::string NodeWords(const urnet::SidecarProgramNode& node) {
+  return JoinFacts({Shown(node.role), Shown(node.model),
+                    node.place ? ProgramPlaceWords(*node.place) : std::string()});
+}
+
+std::string ReviewerWords(const urnet::SidecarProgramReviewAgent& reviewer) {
+  if (reviewer.reviewer == urnet::SidecarReviewerNone) return T_("off", "Off");
+  if (reviewer.reviewer == urnet::SidecarReviewerAuto) {
+    return JoinFacts({T_("dev_ip_family_auto", "Automatic"), Shown(reviewer.reviewer_model)});
+  }
+  return Shown(reviewer.reviewer_model);
+}
+
+std::string ReviewerPriceWords(const urnet::SidecarProgramReviewAgent& reviewer) {
+  return JoinFacts({reviewer.hold_nano_usd == 0
+                        ? std::string()
+                        : Format(T_("programs_review_hold", "Two checks reserve {}"),
+                                 MoneyText(reviewer.hold_nano_usd, Money::Exact)),
+                    reviewer.same_family
+                        ? T_("programs_review_same_family",
+                             "Same family as the worker: no other is allowed here")
+                        : ""});
+}
+
+std::string MeasuredText(int64_t millis) {
+  if (millis >= 60'000) return WaitText(millis);
+  const int64_t tenths = (std::max<int64_t>(0, millis) + 50) / 100;
+  std::string number = std::to_string(tenths / 10);
+  if (tenths % 10 != 0) {
+    const lconv* locale = std::localeconv();
+    number += locale && *locale->decimal_point ? locale->decimal_point : ".";
+    number += std::to_string(tenths % 10);
+  }
+  return Format(T_("bot_run_duration", "{} s"), InOwnDigits(number));
+}
+
+std::string TemplateCheckWords(const std::string& state) {
+  if (state == urnet::SidecarTemplateCheckPaused) return T_("burner_paused", "Paused");
+  if (state == urnet::SidecarTemplateCheckFindings) return T_("templates_findings", "Findings");
+  if (state == urnet::SidecarTemplateCheckPassing) return T_("templates_passing", "Passing");
+  if (state == urnet::SidecarTemplateCheckUnavailable)
+    return T_("templates_unavailable", "Unavailable");
+  return {};
+}
+
+std::string PullWords(const std::string& ci) {
+  return ci == "passing" ? std::string(T_("templates_passing", "Passing")) : Shown(ci);
+}
+
+void ShowStepState(Row& row, const std::string& state) {
+  const std::string word =
+      state == urnet::SidecarWorkStepUnknown ? T_("plan_other", "Other") : StepWord(state);
+  if (state == urnet::SidecarWorkStepDoing) {
+    row.SetStatus(Dot::Working, word);
+  } else if (state == urnet::SidecarWorkStepBlocked) {
+    row.SetStatus(Dot::Waiting, word);
+  } else if (state == urnet::SidecarWorkStepDone) {
+    row.SetStatus(Dot::Good, word);
+  } else if (state == urnet::SidecarWorkStepFailed) {
+    row.SetStatus(Dot::Failed, word);
+  } else {
+    row.SetValue(word);
+  }
+}
+
+}  // namespace urnw::sidecar::bot

@@ -15,8 +15,9 @@
 #include "sidecar/bot/RunScreen.hpp"
 #include "sidecar/bot/SessionsScreen.hpp"
 #include "sidecar/bot/compute/ComputeArea.hpp"
-#include "sidecar/bot/files/FileArea.hpp"
 #include "sidecar/bot/compute/ComputePreviews.hpp"
+#include "sidecar/bot/files/FileArea.hpp"
+#include "sidecar/bot/programs/ProgramsArea.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -46,6 +47,7 @@ void AddBot(Areas& areas) {
   areas.AddScreen("T36", Linked<bot::LeftOpenScreen>(link));
   bot::AddCompute(areas, link);
   bot::AddFiles(areas);
+  bot::AddPrograms(areas, link);
 #ifdef UR_DEVELOPER_SHELL
   bot::AddBotPreviews(areas);
   bot::AddModelPreviews(areas);

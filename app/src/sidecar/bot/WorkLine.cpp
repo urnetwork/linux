@@ -25,7 +25,11 @@ std::string OutcomeWord(const std::string& outcome) {
   return {};
 }
 
-std::optional<Dot> DotOf(const std::string& activity) {
+bool Over(const Status& status) { return status.outcome != urnet::SidecarWorkOutcomeNone; }
+
+}  // namespace
+
+std::optional<Dot> WorkDot(const std::string& activity) {
   if (activity == urnet::SidecarWorkActivityWorking) return Dot::Working;
   if (activity == urnet::SidecarWorkActivityWaiting) return Dot::Waiting;
   if (activity == urnet::SidecarWorkActivityIdle) return Dot::Idle;
@@ -33,7 +37,7 @@ std::optional<Dot> DotOf(const std::string& activity) {
   return std::nullopt;
 }
 
-std::string ActivityWord(const std::string& activity) {
+std::string WorkActivityWord(const std::string& activity) {
   if (activity == urnet::SidecarWorkActivityWorking) return T_("program_status_working", "Working");
   if (activity == urnet::SidecarWorkActivityWaiting) return T_("program_status_waiting", "Waiting");
   if (activity == urnet::SidecarWorkActivityIdle) return T_("program_status_idle", "Idle");
@@ -41,7 +45,7 @@ std::string ActivityWord(const std::string& activity) {
   return {};
 }
 
-std::optional<ProgressBar> BarOf(const Status& status) {
+std::optional<ProgressBar> WorkBar(const Status& status) {
   if (status.bar == urnet::SidecarWorkBarFilled) {
     return ProgressBar{ProgressBar::Form::Filled, {{status.fraction, status.failed_fraction}}};
   }
@@ -56,10 +60,6 @@ std::optional<ProgressBar> BarOf(const Status& status) {
   if (status.bar == urnet::SidecarWorkBarStriped) return ProgressBar{};
   return std::nullopt;
 }
-
-bool Over(const Status& status) { return status.outcome != urnet::SidecarWorkOutcomeNone; }
-
-}  // namespace
 
 std::string WorkProgressWords(const Status& status) {
   if (status.state == urnet::SidecarWorkLoading)
@@ -118,7 +118,7 @@ std::string WorkProgressWords(const Status& status) {
 }
 
 std::string WorkActivityWords(const Status& status) {
-  const std::string word = ActivityWord(status.activity);
+  const std::string word = WorkActivityWord(status.activity);
   if (word.empty()) return {};
   // since when it does nothing, or isn't seen: at work, the last thing it did is now
   std::string since;
@@ -174,10 +174,10 @@ void WorkLine::Draw() {
   if (!shows) return;
   const std::string words = WorkProgressWords(*status);
   // how it ended, or an activity that isn't known: no dot says either
-  const auto dot = DotOf(status->activity);
+  const auto dot = WorkDot(status->activity);
   const std::string activity = Over(*status) || !dot ? "" : WorkActivityWords(*status);
   const bool activityAlone = low_ && !activity.empty();
-  const auto bar = BarOf(*status);
+  const auto bar = WorkBar(*status);
   progress_.set_visible(bar.has_value());
   words_.set_visible(!bar && !activityAlone);
   if (bar) {
