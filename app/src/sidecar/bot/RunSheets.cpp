@@ -229,24 +229,13 @@ void OutputSheet::Show(const urnet::SidecarThreadOutput& output) {
 
 // ---- a time for the deadline -----------------------------------------------------------------
 
-DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int64_t)> picked,
-                   std::function<void()> left)
-    : LiveSheet(
-          over,
-          Format(T_("bot_deadline_datetime", "Date and time ({})"), InSentence(LocalZone().name)),
-          std::move(left)),
+TimeOfDay::TimeOfDay(const Glib::ustring& name)
+    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8),
       hour_(Gtk::Adjustment::create(0, 0, 23)),
       minute_(Gtk::Adjustment::create(0, 0, 59)) {
-  const int64_t now = g_get_real_time() / G_USEC_PER_SEC;
-  const auto at = Glib::DateTime::create_now_local(std::max(dueMillis / 1000, now));
-  calendar_.select_day(at);
-  kit::SetAccessibleLabel(calendar_, T_("programs_date", "Date"));
-  calendar_.add_css_class("ur-bot-day");
-  column().append(calendar_);
-  auto* time = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  time->set_halign(Gtk::Align::CENTER);
-  // hours stand before minutes in every language
-  time->set_direction(Gtk::TextDirection::LTR);
+  EnsureBotCss();
+  set_halign(Gtk::Align::CENTER);
+  set_direction(Gtk::TextDirection::LTR);
   for (Gtk::SpinButton* spin : {&hour_, &minute_}) {
     spin->signal_output().connect(
         [spin] {
@@ -259,22 +248,42 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
     spin->set_orientation(Gtk::Orientation::VERTICAL);
     spin->set_wrap(true);
     spin->set_numeric(true);
+    spin->set_width_chars(3);
     spin->get_adjustment()->set_step_increment(1);
-    kit::SetAccessibleLabel(*spin, T_("programs_time", "Time"));
+    kit::SetAccessibleLabel(*spin, name);
   }
-  hour_.set_value(at.get_hour());
-  minute_.set_value(at.get_minute());
-  time->append(hour_);
+  append(hour_);
   auto* colon = Gtk::make_managed<Gtk::Label>(":");
   colon->add_css_class("ur-sc-body");
-  time->append(*colon);
-  time->append(minute_);
-  column().append(*time);
+  append(*colon);
+  append(minute_);
+}
+
+void TimeOfDay::Set(int hour, int minute) {
+  hour_.set_value(hour);
+  minute_.set_value(minute);
+}
+
+DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int64_t)> picked,
+                   std::function<void()> left)
+    : LiveSheet(
+          over,
+          Format(T_("bot_deadline_datetime", "Date and time ({})"), InSentence(LocalZone().name)),
+          std::move(left)),
+      time_(T_("programs_time", "Time")) {
+  const int64_t now = g_get_real_time() / G_USEC_PER_SEC;
+  const auto at = Glib::DateTime::create_now_local(std::max(dueMillis / 1000, now));
+  calendar_.select_day(at);
+  kit::SetAccessibleLabel(calendar_, T_("programs_date", "Date"));
+  calendar_.add_css_class("ur-bot-day");
+  column().append(calendar_);
+  time_.Set(at.get_hour(), at.get_minute());
+  column().append(time_);
   SetFoot({T_("save", "Save"), [this, picked = std::move(picked)] {
              const auto day = calendar_.get_date();
              const auto due = Glib::DateTime::create_local(
-                 day.get_year(), day.get_month(), day.get_day_of_month(), hour_.get_value_as_int(),
-                 minute_.get_value_as_int(), 0);
+                 day.get_year(), day.get_month(), day.get_day_of_month(), time_.hour(),
+                 time_.minute(), 0);
              picked(due.to_unix() * 1000);
              close();
            }});
