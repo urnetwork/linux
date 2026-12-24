@@ -110,8 +110,12 @@ class ApprovalCard : public Card {
         parts ? std::string() : detail.text, std::move(acts), true, DigestOf(parts));
     std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
     // the system's prompt, which follows Approve, has the same code
-    if (detail.asks_unlock && detail.can_approve && !detail.unlock_code.empty())
-      line += (line.empty() ? "" : "\n") + settings::ApprovalUnlockCode(detail.unlock_code);
+    if (detail.asks_unlock && (detail.can_approve || !approval.deciding_id.empty())) {
+      const std::string ask = settings::ApprovalAskWords(
+          detail.unlock_code,
+          detail.asks_key && approval.deciding_id == urnet::SidecarDecisionApprove);
+      line += (line.empty() || ask.empty() ? "" : "\n") + ask;
+    }
     if (line_->get_text().raw() != line && !approval.outcome_id.empty()) Announce(*this, line);
     SetWords(*line_, line);
     line_->set_visible(!line.empty());

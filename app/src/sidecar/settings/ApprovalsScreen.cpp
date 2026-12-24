@@ -345,8 +345,11 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     }
     std::vector<ApprovalSentence> reasons = ApprovalReasonsOf(detail);
     // the system's prompt, which follows Approve, has the same code
-    if (detail.asks_unlock && detail.offers_approve && !detail.unlock_code.empty())
-      reasons.push_back({ApprovalUnlockCode(detail.unlock_code), {}});
+    if (detail.asks_unlock && detail.offers_approve) {
+      const std::string ask = ApprovalAskWords(
+          detail.unlock_code, detail.asks_key && deciding == urnet::SidecarDecisionApprove);
+      if (!ask.empty()) reasons.push_back({ask, {}});
+    }
     ShowReasons(std::move(reasons), buttons);
   }
 
@@ -590,6 +593,20 @@ void AddPreviews(Areas& areas) {
   add("approval-unlock-too-many", unlock);
   unlock.outcome_unlock_id = urnet::SidecarUnlockNotInstalled;
   add("approval-unlock-no-service", unlock);
+  // one that the approval key approves, while the key waits for the finger
+  Snapshot keyed = unlock;
+  keyed.outcome_id.clear();
+  keyed.outcome_unlock_id.clear();
+  keyed.detail->asks_key = true;
+  keyed.detail->meanings =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteKeyLasting)};
+  add("approval-key", keyed);
+  keyed.deciding_id = urnet::SidecarDecisionApprove;
+  add("approval-key-waits", keyed);
+  keyed.deciding_id.clear();
+  keyed.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
+  keyed.outcome_unlock_id = urnet::SidecarUnlockNoKey;
+  add("approval-key-none", keyed);
   // one that lasts, for which the unlock is not enough here
   Snapshot lasting = record;
   lasting.detail->reasons =

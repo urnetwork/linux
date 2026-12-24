@@ -9,6 +9,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 
 namespace urnw::sidecar::settings {
 namespace {
@@ -18,24 +19,9 @@ std::string Until(int64_t millis) {
   return Format(T_("approval_key_until", "Works until {}."), LocalDateTime(millis / 1000));
 }
 
-// Why the key signs nothing now, a SidecarPresenceKey* value.
-std::string KeyWords(const std::string& state) {
-  if (state == urnet::SidecarPresenceKeyUnsupported)
-    return T_("approval_key_no_security",
-              "No security key with a fingerprint reader answered. Plug one in, then try again.");
-  if (state == urnet::SidecarPresenceKeyLost)
-    return T_("approval_key_lost",
-              "The approval key is gone from this device, so it can’t approve. Remove it on "
-              "another device of yours that has an approval key, then add a new one here.");
-  if (state == urnet::SidecarPresenceKeyRefused)
-    return T_("approval_key_refused", "Not confirmed. Nothing changed. You can try again.");
-  return T_("approval_key_failed",
-            "The approval key can’t be used right now. Nothing changed. Try again.");
-}
-
 std::string OutcomeOf(const ApprovalKeyPart::Snapshot& now) {
   if (now.outcome_id == urnet::SidecarPresenceKeyOutcomeNotConfirmed) {
-    return KeyWords(now.outcome_presence_id.empty() ? urnet::SidecarPresenceKeyRefused
+    return ApprovalKeyWords(now.outcome_presence_id.empty() ? urnet::SidecarPresenceKeyRefused
                                                     : now.outcome_presence_id);
   }
   if (now.outcome_id == urnet::SidecarPresenceKeyOutcomeRefused)
@@ -92,7 +78,7 @@ void ApprovalKeyPart::ShowOwn(const Snapshot& now) {
     message =
         T_("approval_key_removing", "Removed here. It ends once your network has recorded that.");
   } else if (!state.empty() && !holds && !canAdd) {
-    message = KeyWords(state);
+    message = ApprovalKeyWords(state);
   }
   const bool helps = !message.empty() && state != urnet::SidecarPresenceKeyLost &&
                      state != urnet::SidecarPresenceKeyAdding &&

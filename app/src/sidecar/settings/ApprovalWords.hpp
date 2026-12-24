@@ -35,4 +35,11 @@ std::string ApprovalUnlockWords(const std::string& unlock);
 // What stands beside Approve where the system's own prompt follows it: the code it shows.
 std::string ApprovalUnlockCode(const std::string& code);
 
+// Why this computer's approval key signed nothing, a SidecarPresenceKey* value.
+std::string ApprovalKeyWords(const std::string& key);
+
+// What stands beside Approve where the system asks for the person: the code, and what to do
+// with the approval key while that is asked too.
+std::string ApprovalAskWords(const std::string& code, bool key);
+
 }  // namespace urnw::sidecar::settings

@@ -420,6 +420,17 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line) {
   if (id == "instead_key")
     return T_("approval_note_instead_key",
               "Add an approval key to this computer, then approve it here.");
+  if (id == "key_approves")
+    return T_("approval_note_key_approves",
+              "Your approval key on this computer approves this request.");
+  if (id == "key_lasting")
+    return T_("approval_note_key_lasting",
+              "An unlock on this computer approves one act at a time. This request allows more "
+              "than that. Your approval key on this computer approves this request.");
+  if (id == "key_policy")
+    return T_("approval_note_key_policy",
+              "Your network’s rules don’t accept an unlock on this computer for this request. "
+              "Your approval key on this computer approves this request.");
   if (id == "link_host")
     return T_("approval_note_link_host", "The host name in this link isn’t valid.");
   if (id == "link_unknown")
@@ -573,6 +584,24 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
                       : text;
 }
 
+std::string ApprovalKeyWords(const std::string& key) {
+  if (key == "unsupported")
+    return T_("approval_key_no_security",
+              "No security key with a fingerprint reader answered. Plug one in, then try again.");
+  if (key == "locked_out")
+    return T_("approval_key_locked_security",
+              "The security key is locked after too many tries. Unlock it with its PIN, then try "
+              "again.");
+  if (key == "lost")
+    return T_("approval_key_lost",
+              "The approval key is gone from this device, so it can’t approve. Remove it on "
+              "another device of yours that has an approval key, then add a new one here.");
+  if (key == "refused")
+    return T_("approval_key_refused", "Not confirmed. Nothing changed. You can try again.");
+  return T_("approval_key_failed",
+            "The approval key can’t be used right now. Nothing changed. Try again.");
+}
+
 std::string ApprovalUnlockWords(const std::string& unlock) {
   if (unlock.empty() || unlock == "UNLOCK_DECLINED" || unlock == "UNLOCK_ENDED" ||
       unlock == "UNLOCK_TIMED_OUT") {
@@ -595,6 +624,10 @@ std::string ApprovalUnlockWords(const std::string& unlock) {
     return T_("approval_unlock_keys_lost",
               "Nothing can be approved here while a network on this computer has lost its keys. "
               "Open or start it new first.");
+  if (unlock == "UNLOCK_NO_KEY")
+    return ApprovalKeyWords("unsupported");
+  if (unlock == "UNLOCK_KEY_LOCKED")
+    return ApprovalKeyWords("locked_out");
   if (unlock == "UNLOCK_NO_DISPLAY")
     return T_("unlock_no_display",
               "There is no screen here to ask you to unlock on. Sign in at the computer itself, "
@@ -625,6 +658,16 @@ std::string ApprovalUnlockCode(const std::string& code) {
   return Format(T_("approval_unlock_code",
                    "Your system’s prompt will show this code: {}. Unlock only if it matches."),
                 code);
+}
+
+std::string ApprovalAskWords(const std::string& code, bool key) {
+  std::string words = code.empty() ? "" : ApprovalUnlockCode(code);
+  // no window of the system says that the key waits
+  if (key) {
+    words += words.empty() ? "" : "\n";
+    words += T_("approval_key_touch", "Put your finger on the security key when it blinks.");
+  }
+  return words;
 }
 
 }  // namespace urnw::sidecar::settings
