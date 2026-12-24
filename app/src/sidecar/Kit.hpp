@@ -72,6 +72,9 @@ void SetButtonBusy(Gtk::Button& button, bool busy);
 
 // Lets a button's words take more than one line: for buttons that share a width.
 void WrapButton(Gtk::Button& button);
+// Other content in place of the words of a MakeButton, whose name for a screen reader went
+// with them.
+void SetButtonContent(Gtk::Button& button, Gtk::Widget& content, const Glib::ustring& name);
 
 // An icon alone, named to a screen reader and by its tooltip.
 Gtk::Button* MakeIconButton(const char* iconName, const Glib::ustring& name,

@@ -59,6 +59,22 @@ std::string SessionErrorWords(const std::string& errorId, const std::string& oth
   return other;
 }
 
+namespace {
+// All that comes with it, whose end the button waits for: "" while it is found out, and
+// another model starts nothing again.
+std::string Comes(const urnet::SidecarSessionSwitch& switching) {
+  if (switching.state == urnet::SidecarSessionSwitchFinding ||
+      switching.state == urnet::SidecarSessionSwitchPlanning ||
+      switching.state == urnet::SidecarSessionSwitchRefused) {
+    return {};
+  }
+  return nlohmann::json{switching.key,           switching.here,    switching.device_name,
+                        switching.old_model_here, switching.tainted, switching.private_,
+                        switching.limited_use,   switching.cut}
+      .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+}
+}  // namespace
+
 SwitchSheet::SwitchSheet(Gtk::Widget& over, const urnet::SidecarSessionSwitch& switching,
                          Actions actions, std::function<void()> left)
     : LiveSheet(over,
@@ -67,8 +83,10 @@ SwitchSheet::SwitchSheet(Gtk::Widget& over, const urnet::SidecarSessionSwitch& s
                 std::move(left)),
       actions_(std::move(actions)) {
   column().append(parts_);
-  SetFoot({T_("bot_sessions_switch_action", "Switch this device to it"),
-           [this] { actions_.confirm(plan_); }});
+  Action act{T_("bot_sessions_switch_action", "Switch this device to it"),
+             [this] { actions_.confirm(plan_); }};
+  act.approves = true;
+  SetFoot(act);
 }
 
 void SwitchSheet::Show(const urnet::SidecarSessionSwitch& switching) {
@@ -76,7 +94,7 @@ void SwitchSheet::Show(const urnet::SidecarSessionSwitch& switching) {
   const bool sending = switching.state == urnet::SidecarSessionSwitchSending;
   SetButtonBusy(*primary(), sending);
   primary()->set_visible(switching.state != urnet::SidecarSessionSwitchRefused);
-  primary()->set_sensitive(switching.can_switch && !sending);
+  SetAccept(*primary(), Comes(switching), switching.can_switch && !sending);
   const std::string digest =
       nlohmann::json(switching).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
   if (digest == digest_) return;

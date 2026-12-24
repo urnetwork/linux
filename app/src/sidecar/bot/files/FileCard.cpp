@@ -35,7 +35,7 @@ FileCard::FileCard(const urnet::FileEditorCard& card, std::function<void()> open
   words->append(*MakeWords(Shown(card.name), "ur-sc-body", false));
   const auto note = [&](const std::string& text) {
     if (text.empty()) return;
-    words->append(*MakeWords(text, "ur-sc-note", false));
+    words->append(*MakeWords(text, "ur-sc-detail", false));
     read += ". " + text;
   };
   note(JoinFacts({Shown(card.path), Shown(card.why)}));

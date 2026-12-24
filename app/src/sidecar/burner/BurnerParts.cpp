@@ -975,6 +975,8 @@ void WrapWhole(Gtk::Label& label) {
 void SetSheetDone(Sheet& sheet, const Action& done) {
   sheet.SetFoot(done);
   if (auto* cancel = sheet.primary()->get_prev_sibling()) cancel->set_visible(false);
+  // alone it stands at both edges of what is over it
+  sheet.primary()->set_margin_start(sheet.primary()->get_margin_end());
 }
 
 }  // namespace urnw::sidecar::burner

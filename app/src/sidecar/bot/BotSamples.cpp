@@ -286,6 +286,8 @@ urnet::SidecarLeftOpenSnapshot LeftOpenReviewOf(const std::string& verb) {
         effect(urnet::SidecarLeftOpenEffectFile, "services/limiter/internal/window/clock.go");
     change.change = "untracked";
     change.byte_count = 2'410;
+    change.preview =
+        "package window\n\n// A clock that a test can set.\ntype Clock func() time.Time";
     effect(urnet::SidecarLeftOpenEffectIgnoredFile, "services/limiter/coverage.out").byte_count =
         1'240'000;
   } else {

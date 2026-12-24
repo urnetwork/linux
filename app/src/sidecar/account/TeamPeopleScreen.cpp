@@ -156,6 +156,7 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
       face.act = Action{T_("remove", "Remove"),
                         [this, id] { Act([id](const Controller& c) { c.confirmRemoval(id); }); },
                         true, step == urnet::SidecarTeamStepConfirm};
+      face.act->approves = !checking;
       face.busy = step == urnet::SidecarTeamStepSending;
     }
     face.left = [this, id] { Act([id](const Controller& c) { c.cancelRemoval(id); }); };
@@ -190,6 +191,8 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
     words.append(*MakeParagraph(
         T_("team_remove_effect",
            "They lose access to this team on all their devices. They keep their own account.")));
+    words.append(*MakeParagraph(
+        T_("team_remove_invites", "Open invites they sent or received end too.")));
     std::vector<std::pair<Glib::ustring, Glib::ustring>> facts = {
         {T_("team_remove_devices", "Devices that lose access"), CountText(removal.device_count)}};
     if (0 < removal.agent_count)

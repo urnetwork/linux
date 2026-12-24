@@ -70,7 +70,11 @@ ModelResetSheet::ModelResetSheet(Gtk::Widget& over, ModelSettingsAct act,
   FootButtonOf(foot_, ButtonKind::Secondary, T_("cancel", "Cancel"), [this] { close(); });
   reset_ = FootButtonOf(
       foot_, ButtonKind::Primary, T_("picker_reset", "Reset to recommended"),
-      [this] { act_([revision = revision_](const Controller& c) { c.confirmReset(revision); }); });
+      [this] {
+        // the press asks again: rows that have just changed weren't laid out yet
+        if (!isRead()) return;
+        act_([revision = revision_](const Controller& c) { c.confirmReset(revision); });
+      });
   SetFoot(foot_);
 }
 
@@ -79,6 +83,8 @@ void ModelResetSheet::Show(const urnet::SidecarModelResetReview& review) {
   const auto& rows = ValuesOf(review.rows);
   std::vector<std::string> keys;
   for (const auto& row : rows) keys.push_back(row.task);
+  // each model with its price and who would see the work: all of it is agreed to
+  std::string asked;
   rows_.Show(keys, [&](Row& line, size_t index) {
     const auto& row = rows[index];
     std::vector<std::string> facts = {
@@ -89,6 +95,7 @@ void ModelResetSheet::Show(const urnet::SidecarModelResetReview& review) {
     line.SetTitle(ModelTaskWords(row.task));
     line.SetNote(JoinFacts(facts));
     line.SetNoteLines(-1);
+    asked += row.task + "\n" + JoinFacts(facts) + "\n";
   });
   // rows that were read stay to be read, whatever became of the next read
   read_.set_visible(rows.empty());
@@ -103,7 +110,7 @@ void ModelResetSheet::Show(const urnet::SidecarModelResetReview& review) {
   changed_.Show(
       review.changed ? T_("models_changed", "This model changed. Check it and choose again.") : "");
   SetButtonBusy(*reset_, review.saving);
-  reset_->set_sensitive(!review.revision.empty() && !review.saving);
+  SetAccept(*reset_, asked, !review.revision.empty() && !review.saving);
 }
 
 // ---- the page --------------------------------------------------------------------------------

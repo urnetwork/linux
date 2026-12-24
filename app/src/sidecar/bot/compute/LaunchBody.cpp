@@ -251,7 +251,7 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
           row.OnPress([this] { actions_.openCloud(); });
           return;
         }
-        row.SetTitle(Shown(seller.provider_name));
+        row.SetTitle(Shown(seller.provider_name.empty() ? seller.provider : seller.provider_name));
         row.SetNote(JoinFacts({hour, more, claim, HolderWords(seller.provider)}));
         row.SetChoice(seller.chosen);
         row.OnPress([this, provider = seller.provider] {

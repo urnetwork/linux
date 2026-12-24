@@ -254,11 +254,36 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
 
 // ---- a field that grows -----------------------------------------------------------
 
-GrowingField::GrowingField(int most) {
+GrowingField::GrowingField(int most) : most_(most) {
   set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   set_propagate_natural_height(true);
   set_max_content_height(most);
   get_vadjustment()->signal_changed().connect(sigc::mem_fun(*this, &GrowingField::Laid));
+}
+
+void GrowingField::GiveWay() {
+  gives_ = true;
+  queue_resize();
+}
+
+// A page or a sheet that scrolls gives each thing its least. A scrolled window's is the
+// height of its bar, which cuts even the first line.
+void GrowingField::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum,
+                                 int& natural, int& minimumBaseline, int& naturalBaseline) const {
+  Gtk::ScrolledWindow::measure_vfunc(orientation, forSize, minimum, natural, minimumBaseline,
+                                     naturalBaseline);
+  const auto* text = dynamic_cast<const Gtk::TextView*>(get_child());
+  if (orientation != Gtk::Orientation::VERTICAL || !text) return;
+  // a text that wasn't laid out yet doesn't know that it has a line
+  PangoLayout* first =
+      gtk_widget_create_pango_layout(const_cast<GtkWidget*>(text->Gtk::Widget::gobj()), "X");
+  int line = 0;
+  pango_layout_get_pixel_size(first, nullptr, &line);
+  g_object_unref(first);
+  line = std::min(line + text->get_top_margin() + text->get_bottom_margin(), most_);
+  natural = std::max(natural, line);
+  minimum = std::max(minimum, gives_ ? line : natural);
+  natural = std::max(natural, minimum);
 }
 
 // A text knows its height once it is laid out at its width, which is after the field
@@ -390,6 +415,8 @@ FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
   title_.add_css_class("ur-sc-detail");
   title_.set_xalign(0);
   title_.set_wrap(true);
+  // on one line where there is room: a label that may wrap asks for less than that
+  title_.set_natural_wrap_mode(Gtk::NaturalWrapMode::NONE);
   count_.add_css_class("ur-sc-detail");
   chevron_.set_from_icon_name("pan-end-symbolic");
   chevron_.add_css_class("ur-sc-chevron");

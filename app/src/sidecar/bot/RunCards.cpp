@@ -416,6 +416,7 @@ class RequestCard : public Card {
       field_ = Gtk::make_managed<AnswerField>(
           request.placeholder.empty() ? T_("bot_thr_reply", "Reply") : Shown(request.placeholder),
           [this, key = request.key](const std::string& text) { actions_.setText(key, text); });
+      field_->GiveWay();
       append(*field_);
       append(*(send_ = Gtk::make_managed<ActionLine>()));
     }
