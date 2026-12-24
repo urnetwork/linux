@@ -36,8 +36,10 @@
 #include "sidecar/Area.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/Host.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/Navigation.hpp"
+#include "sidecar/SeenToEnd.hpp"
 
 namespace urnw::sidecar {
 
@@ -121,8 +123,17 @@ class Screen : public Gtk::Box {
   // sight it also stands over the foot, in three lines at most, so nobody presses the
   // primary without a sign of it. "" for none.
   void SetFootWarning(const Glib::ustring& text);
+  // What an agent asks for on the page that OpenInner opened, by all that the page says
+  // of it: what `approves` it waits until the page's end was on screen, and where more
+  // follows a press over the foot leads there. "" where nothing asks.
+  void SetFootRequest(const std::string& request);
+  const SeenToEnd& request() const { return request_; }
+  // Whether it was seen changed.
+  virtual void OnRequestSeen() {}
   // A body that scrolls itself, a WindowedList, in the column's place.
   void SetBody(Gtk::Widget& body);
+  // The column or such a body, on a screen that has both. Null for the column.
+  void ShowBody(Gtk::Widget* body);
   // A page of the screen's own over its first: a row's detail, which the same
   // controller holds. `back` asks for its end, and the snapshot that follows calls
   // CloseInner. The foot is the screen's, for either page. `page` is one that scrolls
@@ -134,8 +145,16 @@ class Screen : public Gtk::Box {
   void OpenInner(const std::string& key, const Glib::ustring& title, std::function<void()> back,
                  Gtk::Widget* page = nullptr);
   void CloseInner();
+  // For pages named after an address: where that is too long for the bar, its end stays,
+  // which says whose it is.
+  void KeepTitleEnd() { innerTitle_.set_ellipsize(Pango::EllipsizeMode::START); }
   const std::string& openKey() const { return innerKey_; }
   virtual void OnInner() {}
+  // For a page that goes in steps: Back asks for the one before. Null on the first, where
+  // Back is the shell's.
+  void SetStepBack(std::function<void()> back);
+  // Another step starts at the top of the page.
+  void ShowTop();
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
 
@@ -191,7 +210,9 @@ class Screen : public Gtk::Box {
   void MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title);
   void MoveParts(Gtk::Box& bar, Gtk::Box& side);
   void ShowPanes();
-  void ShowFootWarning();
+  void MeasureAfterLayout();
+  void StopWaitingForLayout();
+  void MeasureInner();
   void OnForm(ListAndDetail::Form form);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
@@ -204,6 +225,12 @@ class Screen : public Gtk::Box {
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label footWarning_;
+  SeenToEnd request_;
+  std::string asked_;
+  Gtk::Box moreSlot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Button* more_ = nullptr;               // in it, "More below"
+  Glib::RefPtr<Gdk::FrameClock> measuredBy_;  // whose frame is waited for
+  gulong afterPaint_ = 0;
   Gtk::Box list_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* back_ = nullptr;
@@ -222,11 +249,15 @@ class Screen : public Gtk::Box {
   Gtk::ScrolledWindow* innerPage_ = nullptr;  // once one was opened
   ListAndDetail panes_{list_, detail_};
   std::function<void()> closeInner_;  // while the inner page is open
+  std::function<void()> stepBack_;
   std::string innerKey_;
   GtkWidget* openedFrom_ = nullptr;  // what had the focus then, held weakly
   bool canGoBack_ = false;
   bool needsSidecar_ = true;
   std::vector<std::unique_ptr<HeldBase>> held_;
+  InSight inSight_{*this, [this](bool shown) {
+                     for (const auto& held : held_) held->SetShown(shown);
+                   }};
   std::vector<sigc::connection> connections_;
 };
 

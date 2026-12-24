@@ -43,6 +43,7 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "WindowGeometry.hpp"
+#include "sidecar/NoticeTarget.hpp"
 
 namespace urnw {
 
@@ -430,6 +431,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     if (onboarding_) onboarding_->OnBalanceChanged();
     // a converted guest's purchase continues once the server stops reporting a guest
     guestUpgrade_.Poll(balance_.IsGuest());
+    TellSidecarAccount();
     ApplyStatusStripDetails();  // the strip's Network field names a guest
     UpdateBalanceNotice();  // a Pro upgrade or a settled poll moves the gate
     // Earnings gates its upgrade door and its plan-flavoured copy on the
@@ -2816,6 +2818,13 @@ void MainWindow::BuildHome() {
   };
   shell_->Navigate("connect");
   sidecar_ = std::make_unique<sidecar::Host>(host_);
+  sidecar_->SetAccountSteps({[this](std::function<void(bool added)> then) {
+                               signInAdded_ = false;
+                               signInThen_ = std::move(then);
+                               OpenGuestConversion();
+                             },
+                             [this] { balance_.FetchNow(); }});
+  TellSidecarAccount();
   sidecar_->signal_state().connect([this] {
     ApplySections();
     ApplySidecarSettings();
@@ -3029,6 +3038,7 @@ void MainWindow::OpenGuestConversion() {
     guestConversionSheet_ = std::make_unique<GuestConversionSheet>(*this, host_, balance_);
     guestConversionSheet_->on_done = [this] {
       guestUpgrade_.ConversionDone();
+      signInAdded_ = true;
       if (shell_) {
         shell_->snackbar().Show(
             T_("sign_in_method_added_successfully", "Sign-in method added successfully"),
@@ -3040,9 +3050,30 @@ void MainWindow::OpenGuestConversion() {
     guestConversionSheet_->signal_hide().connect([this] {
       guestUpgrade_.ConversionClosed();
       guestUpgrade_.Poll(balance_.IsGuest());
+      if (const auto then = std::exchange(signInThen_, {})) then(signInAdded_);
     });
   }
   guestConversionSheet_->Open();
+}
+
+void MainWindow::TellSidecarAccount() {
+  if (!sidecar_) return;
+  sidecar::Host::Account account;
+  if (balance_.HasFetched()) {
+    account.guest = balance_.IsGuest();
+    account.proStore = balance_.SubscriptionStoreFamily();
+  }
+  if (const auto& windows = balance_.ProWindows()) {
+    auto& renewals = account.proRenewals.emplace();
+    for (const plan_alerts::ProWindow& window : *windows) {
+      // a family member's Pro is billed to the organizer
+      if (plan_alerts::StoreSharedByFamily(window.store)) continue;
+      if (!window.autoRenew || window.cancelAtPeriodEnd || !window.endUnix) continue;
+      auto& end = renewals[urnet::classifySubscriptionStore(window.store)];
+      end = std::max(end, *window.endUnix * 1000);
+    }
+  }
+  sidecar_->SetAccount(std::move(account));
 }
 
 void MainWindow::DivertGuestToConversion(std::function<void()> checkout) {
@@ -4471,6 +4502,15 @@ void MainWindow::OpenTrialReminder() {
   present();
   if (!host_.IsLoggedIn() || !shell_) return;
   shell_->Navigate("account");
+}
+
+void MainWindow::OpenSidecarNotice(const Glib::VariantBase& target) {
+  const auto place = sidecar::PlaceOf(const_cast<GVariant*>(target.gobj()));
+  if (!place) return;
+  present();
+  if (sections_ && sections_->HasScreen(place->route)) {
+    sections_->Follow(place->section, {place->route});
+  }
 }
 
 // The app's actions are on the session bus, so any process can ask this with

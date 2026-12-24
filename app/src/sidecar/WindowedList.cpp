@@ -71,18 +71,18 @@ class WindowedListBase::Holder : public Gtk::Box {
   void Unbind() {
     changed_.disconnect();
     grown_.disconnect();
-    if (item_ && item_->key == kHead && list_.head_.get_parent() == this) remove(list_.head_);
+    if (item_ && item_->kept && item_->kept->get_parent() == this) remove(*item_->kept);
     item_.reset();
   }
 
  private:
   void Draw() {
     if (!item_) return;
-    if (item_->key == kHead && list_.head_.get_parent() != this) {
+    if (item_->kept && item_->kept->get_parent() != this) {
       // the cell it was in before may not have been told yet
-      if (auto* before = dynamic_cast<Gtk::Box*>(list_.head_.get_parent()))
-        before->remove(list_.head_);
-      append(list_.head_);
+      if (auto* before = dynamic_cast<Gtk::Box*>(item_->kept->get_parent()))
+        before->remove(*item_->kept);
+      append(*item_->kept);
     }
     DrawTitle();
     if (item_->row && !row_) {
@@ -122,8 +122,10 @@ class WindowedListBase::Holder : public Gtk::Box {
     const bool shows = list_.groupsShown_ && item_->row && item_->first && !item_->group.empty();
     if (shows && !title_) {
       title_ = MakeSectionTitle({});
-      title_->set_margin_start(2 * kEdge);
-      title_->set_margin_end(2 * kEdge);
+      // over what it names: a row's words on a card stand further in
+      const int edge = list_.cards_ ? 2 * kEdge : kEdge;
+      title_->set_margin_start(edge);
+      title_->set_margin_end(edge);
       title_->set_margin_top(kTitleGap);
       title_->set_margin_bottom(kUnderTitle);
       prepend(*title_);
@@ -221,6 +223,7 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   parts->append(above_);
   parts->append(rows_);
   parts->append(below_);
+  parts->append(tailLine_);
   auto factory = Gtk::SignalListItemFactory::create();
   factory->signal_setup().connect([this](const Glib::RefPtr<Gtk::ListItem>& cell) {
     cell->set_child(*Gtk::make_managed<Holder>(*this, *cell));
@@ -266,11 +269,17 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   signal_unrealize().connect([this] { StopKeeping(*this); }, false);
 }
 
-void WindowedListBase::SetHead(Gtk::Widget& head) {
-  head_.append(head);
+void WindowedListBase::SetHead(Gtk::Widget& head) { Keep(head_, head, kHead, headLine_); }
+
+void WindowedListBase::SetTail(Gtk::Widget& tail) { Keep(tail_, tail, kTail, tailLine_); }
+
+void WindowedListBase::Keep(Gtk::Box& box, Gtk::Widget& child, const char* key,
+                            const Glib::RefPtr<Gio::ListStore<Item>>& line) {
+  box.append(child);
   auto item = Item::Make();
-  item->key = kHead;
-  headLine_->append(item);
+  item->key = key;
+  item->kept = &box;
+  line->append(item);
 }
 
 WindowedListBase::~WindowedListBase() {

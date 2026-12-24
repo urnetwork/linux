@@ -14,6 +14,8 @@
 
 namespace urnw::sidecar::bot {
 
+class Plans;  // compute/Plans.hpp
+
 struct BotLink {
   // T1, while it is there.
   class Run {
@@ -49,12 +51,31 @@ struct BotLink {
   // T1: it hands the choice over and goes back. Who opens it says what for.
   std::function<void(const std::string& model)> takesModel;
 
+  // The reviewer (T69), opened for a template that isn't installed: nothing is saved
+  // there, and the accepted choice comes back with the quote it was accepted for.
+  std::function<void(const std::string& model, const std::string& quote)> takesReviewer;
+
   // The feed (T5) while it stands beside the run: it writes to one agent there.
   std::function<void(const std::string& agent)> writeTo;
 
   // What is typed to the agents (T6), which the feed's page and its pane beside the run
   // share.
   std::string feedDraft;
+
+  // The plans and their sheets (T63 to T68), made with the first page that uses them.
+  std::shared_ptr<Plans> plans;
+
+  // The machine that a cloud account's setup is making (CL6), for a page that is opened on
+  // it again: for the sign-in it was asked in, and for what.
+  struct Made {
+    std::optional<uint64_t> signIn;
+    std::string purpose;
+    std::string key;
+  };
+  Made cloudMade;
+  std::string CloudMade(const std::optional<uint64_t>& signIn, const std::string& purpose) const {
+    return cloudMade.signIn == signIn && cloudMade.purpose == purpose ? cloudMade.key : "";
+  }
 };
 
 using BotLinkPtr = std::shared_ptr<BotLink>;
@@ -71,13 +92,26 @@ inline Route ModelChoiceRoute() { return {"T4", "choice"}; }
 inline Route FileRoute(const std::string& agent, const std::string& path) {
   return {"T43", agent + "/" + path};
 }
+// The person's draft of a file there (T44).
+inline Route FileDraftRoute(const std::string& agent, const std::string& draft,
+                            const std::string& path) {
+  return {"T44", agent + "/" + draft + "/" + path};
+}
+// The files that the person's own words may mean (T46).
+inline Route FilesRoute(const std::string& agent, const std::string& words) {
+  return {"T46", agent + "/" + words};
+}
 // The plans' own pages (T63 to T66), by the SidecarComputeSheet* that asks for one, and
 // the setup of a cloud account of the person's own (CL1).
 inline Route PlansRoute(const std::string& sheet) { return {"T63", sheet}; }
-inline Route CloudRoute() { return {"CL1"}; }
-// An agent's card (T8), its reviewer (T72) and its amplifiers (T31).
+inline Route CloudSetupRoute(const std::string& purpose = {}, const std::string& machine = {}) {
+  return {"CL1", machine.empty() ? purpose : purpose + "/" + machine};
+}
+// The machines that were made there (CL10), at one of them.
+inline Route CloudMachinesRoute(const std::string& machine = {}) { return {"CL10", machine}; }
+// An agent's card (T8), its reviewer (T69) and its amplifiers (T31).
 inline Route AgentRoute(const std::string& name) { return {"T8", name}; }
-inline Route ReviewerRoute(const std::string& agent) { return {"T72", agent}; }
+inline Route ReviewerRoute(const std::string& agent) { return {"T69", "agent/" + agent}; }
 inline Route AmplifiersRoute(const std::string& agentId) { return {"T31", agentId}; }
 // The feed (T5), and to write to one agent there.
 inline Route FeedRoute(const std::string& to = {}) { return {"T5", to}; }
@@ -118,6 +152,8 @@ inline LeftOpenItem LeftOpenItemOf(const Route& route) {
 }
 // Settings' page of the secrets that were found and saved (T40, T41).
 inline Route PrivacyRoute() { return {"privacy"}; }
+// Settings' page of what was kept from checked runs (T30).
+inline Route MemoryRoute() { return {"memory"}; }
 // The person's own instructions (T34).
 inline Route InstructionsRoute() { return {"T34"}; }
 // Where calls leave from (T24), for one provider or "" for all; `away` is the way of it
@@ -127,5 +163,71 @@ inline Route ExitsRoute(const std::string& provider = {}, const std::string& awa
 }
 // The runs that were sent to harnesses open elsewhere (T19), at one of them.
 inline Route AttachedRunsRoute(const std::string& run = {}) { return {"T19", run}; }
+// The picker (T4) on a type of task, the settings of the models (T49), the providers and one
+// of them (T60), and the plans of other companies, one of them to connect at once (A6, T61).
+inline Route ModelsRoute(const std::string& task = {}) { return {"T4", task}; }
+inline Route ModelSettingsRoute() { return {"T49"}; }
+inline Route ProvidersRoute(const std::string& provider = {}) { return {"T60", provider}; }
+inline Route PersonalPlansRoute(const std::string& plan = {}) { return {"A6", plan}; }
+// The picker for a version of a program: "program/<id>/<version>/<task>/<pick>", where the
+// pick is the model it has now, whose name may have a slash.
+struct ProgramModel {
+  std::string program;  // "" for a route of something else
+  std::string version;
+  std::string task;
+  std::string pick;
+};
+inline ProgramModel ProgramModelOf(const Route& route) {
+  ProgramModel model;
+  constexpr const char* kProgram = "program/";
+  if (route.argument.rfind(kProgram, 0) != 0) return model;
+  std::string rest = route.argument.substr(std::char_traits<char>::length(kProgram));
+  for (std::string* part : {&model.program, &model.version, &model.task}) {
+    const size_t slash = rest.find('/');
+    *part = rest.substr(0, slash);
+    rest = slash == std::string::npos ? "" : rest.substr(slash + 1);
+  }
+  model.pick = rest;
+  return model;
+}
+// Every program, one of them over the list, and what is done with it (T13 to T18, T25).
+inline Route ProgramsRoute() { return {"T13"}; }
+inline Route ProgramRoute(const std::string& program) { return {"T14", program}; }
+inline Route ProgramPlanRoute(const std::string& program, const std::string& run) {
+  return {"T25", "program/" + program + "/" + run};
+}
+inline Route ProgramExportRoute(const std::string& program) { return {"T15", program}; }
+inline Route ProgramShareRoute(const std::string& program) { return {"T16", program}; }
+inline Route ProgramImportRoute() { return {"T17"}; }
+inline Route ProgramScheduleRoute(const std::string& program) { return {"T18", program}; }
+// Its model, mentor and fallback, picked together for one version of it (T4), as the
+// page's `models` name it. And who reviews what it delivers (T69).
+inline Route ProgramModelRoute(const std::string& program, const std::string& version,
+                               const std::string& task, const std::string& pick) {
+  // last the model it has, whose name may hold a slash
+  return {"T4", "program/" + program + "/" + version + "/" + task + "/" + pick};
+}
+inline Route ProgramReviewerRoute(const std::string& program) { return {"T69", program}; }
+// To choose one for a template and hand it to BotLink::takesReviewer. `model` is the one it
+// has now, "" for none chosen.
+inline Route TemplateReviewerRoute(const std::string& model) {
+  return {"T69", "template/" + model};
+}
+// Templates to start from (T50, T51); the update and the drafts of a program that was
+// made from one, its checks (T52) and what the template's evaluation found (T53).
+inline Route TemplatesRoute() { return {"T50"}; }
+inline Route TemplateUpdateRoute(const std::string& program) { return {"T51", "update/" + program}; }
+inline Route TemplateDraftsRoute(const std::string& program) { return {"T51", "drafts/" + program}; }
+inline Route TemplateChecksRoute(const std::string& program) { return {"T52", program}; }
+inline Route TemplateReportRoute(const std::string& program) { return {"T53", program}; }
+// Skills to add (T54); one of the release's, one from a link, or a copy of either whose
+// values can be changed (T55, T56); and one that was imported (T57, T58).
+inline Route SkillsRoute() { return {"T54"}; }
+inline Route SkillRoute(const std::string& skill) { return {"T55", "skill/" + skill}; }
+inline Route SkillLinkRoute(const std::string& link = {}) { return {"T56", "link/" + link}; }
+inline Route SkillCopyRoute(const std::string& name, bool featured) {
+  return {"T56", (featured ? "copy-featured/" : "copy/") + name};
+}
+inline Route SkillImportRoute(const std::string& name) { return {"T57", name}; }
 
 }  // namespace urnw::sidecar::bot

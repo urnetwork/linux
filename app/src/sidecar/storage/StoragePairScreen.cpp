@@ -50,8 +50,8 @@ std::string CannotPair(const std::string& reason) {
               "A store indexer replaces pairing with shared storage for all your devices.");
   if (reason == urnet::SidecarPairingReasonHosted)
     return T_("storage_hosted_line",
-              "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can "
-              "read it.");
+              "Compute plans and Team keep a hosted copy of your storage, encrypted so only your "
+              "devices can read it.");
   return T_("storage_unread", "Your storage couldn’t be read.");
 }
 

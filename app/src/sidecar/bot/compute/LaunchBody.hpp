@@ -1,16 +1,14 @@
-// A new harness in the cloud (T3): an enclave of the person's own, on the machine and
-// the seller they choose, in three steps on one sheet: the choice, the terms that this
-// device was answered with whatever has to be read before them, and the start. The
-// button starts the terms on the sheet and nothing else. GTK main loop only.
+// The start of an enclave of the person's own (T3, T67): a saved one or a new one, its
+// machine, who runs it and whether its month is set aside, and then the terms that this
+// device was answered, with what has to be read first. In a sheet of its own (T3) and in
+// the plans' (T67). GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <functional>
 #include <string>
+#include <vector>
 
-#include <gtkmm.h>
-
-#include "sidecar/Host.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
@@ -23,34 +21,34 @@ struct SidecarComputePlansSnapshot;
 
 namespace urnw::sidecar::bot {
 
-// The controller of the plans, told what this build is and who is signed in: a
-// disclosure is accepted by a member. On the worker.
-urnet::SidecarComputePlansViewController OpenPlans(
-    const urnet::Sidecar& sidecar, const urnet::Api& api,
-    const std::function<std::optional<Host::Member>()>& member);
-
-class CreateHarnessSheet : public LiveSheet {
+class LaunchBody : public Column {
  public:
   using Controller = urnet::SidecarComputePlansViewController;
   struct Actions {
     std::function<void(std::function<void(const Controller&)>)> act;
     std::function<void()> openCloud;  // a cloud account of the person's own
   };
-  CreateHarnessSheet(Gtk::Widget& over, Actions actions, std::function<void()> left);
+  explicit LaunchBody(Actions actions);
   // A snapshot whose `launch` is there.
   void Show(const urnet::SidecarComputePlansSnapshot& snapshot);
+  // All that the person accepts there, "" while nothing asks. The page says once its end
+  // was on the screen, and only then can it be accepted.
+  const std::string& request() const { return request_; }
+  void TellSeen();
 
  private:
   void MakeChoice();
+  void DrawEnclaves(const urnet::SidecarComputePlansSnapshot& snapshot, bool shows);
   void DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, bool shows);
   void DrawTerms(const urnet::SidecarComputeLaunch& launch);
-  void DrawFoot(const urnet::SidecarComputePlansSnapshot& snapshot);
 
   const Actions actions_;
-  Column body_;
   Gtk::Widget* loading_ = nullptr;
   MessageCard failed_;
-  KeyedGroup enclaves_;
+  Gtk::Label* runningTitle_ = nullptr;
+  KeyedGroup running_;
+  Gtk::Label* stoppedTitle_ = nullptr;
+  KeyedGroup stopped_;
   Gtk::Box naming_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Entry name_;
   bool named_ = false;
@@ -69,15 +67,9 @@ class CreateHarnessSheet : public LiveSheet {
 
   Column terms_;
   std::string termsDigest_;
-  std::string told_;  // the disclosure that is known to have been shown
-
-  Gtk::Box foot_{Gtk::Orientation::VERTICAL, 8};
-  Gtk::Label* state_ = nullptr;
-  FailedLine why_;
-  Gtk::Label* reason_ = nullptr;
-  Gtk::Button* next_ = nullptr;
-  Gtk::Button* leave_ = nullptr;
-  std::string offer_;
+  std::string request_;
+  std::optional<urnet::SidecarComputeDisclosure> asks_;
+  std::string told_;  // the disclosure that the controller was told was seen
 };
 
 }  // namespace urnw::sidecar::bot

@@ -204,9 +204,13 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   }
   stateConnection_ = host_.signal_state().connect(sigc::mem_fun(*this, &ShellFrame::ShowState));
   ShowState();
+  for (const Areas::Follower& make : areas_.followers()) {
+    followers_.push_back(make(host_, notices_));
+  }
 }
 
 ShellFrame::~ShellFrame() {
+  followers_.clear();
   stateConnection_.disconnect();
   textConnection_.disconnect();
   dropping_.disconnect();
@@ -257,7 +261,8 @@ Gtk::Stack& ShellFrame::PlaceForAppPage(const std::string& tag) {
 // ---- screens -----------------------------------------------------------------------
 
 ScreenContext ShellFrame::ContextFor(const Route& route) {
-  return {host_, route, [this, route](Route next) { OpenFrom(route, std::move(next)); },
+  return {host_, notices_, route,
+          [this, route](Route next) { OpenFrom(route, std::move(next)); },
           [this](Section section, std::vector<Route> routes) { Follow(section, std::move(routes)); },
           [this] { Back(); }};
 }

@@ -136,16 +136,18 @@ class ControlsPreview : public Screen {
             [] {});
   }
   void OpenSheet() {
-    auto* sheet = new Sheet(*this, "Move 3 repos to nas");
+    auto* sheet = new Sheet(*this, "Move 14 repos to nas");
     auto* group = Gtk::make_managed<Group>();
-    for (const char* name : {"api", "docs", "site"}) {
-      auto* row = Gtk::make_managed<Row>(name);
+    for (int repo = 1; repo <= 14; ++repo) {
+      auto* row = Gtk::make_managed<Row>("api-" + std::to_string(repo));
       row->SetValue("400 MB");
       group->Add(*row);
     }
     sheet->column().append(*group);
     sheet->column().append(*MakeNote("They stay on this device until nas has all of them."));
-    sheet->SetFoot({"Move", [sheet] { sheet->close(); }});
+    Action move{"Move", [sheet] { sheet->close(); }};
+    move.approves = true;
+    sheet->SetFoot(move);
     sheet->signal_hide().connect([sheet] { delete sheet; });
     sheet->present();
   }

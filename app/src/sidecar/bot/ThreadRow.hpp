@@ -17,10 +17,12 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 #include <gtkmm.h>
 
 namespace urnet {
+struct FileEditorNamed;
 struct SidecarThreadRow;
 }
 
@@ -44,6 +46,11 @@ struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
   // Redacts what is selected in a text of the run (T39), while that can be done: null
   // then, and without this none of its texts offers it.
   std::function<std::function<void(const Glib::ustring& selected)>()> redact;
+  // The files that a finished answer names (T43): null until they are read, which `came`
+  // tells. Without this it shows none.
+  using Files = std::vector<urnet::FileEditorNamed>;
+  std::function<const Files*(const std::string& text, std::function<void()> came)> files;
+  std::function<void(const std::string& path)> openFile;
   std::set<std::string> unfolded;  // the rows shown whole, by key
 };
 

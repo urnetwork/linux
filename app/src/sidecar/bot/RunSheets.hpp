@@ -65,9 +65,10 @@ class ModelChangeSheet : public LiveSheet {
 class NoticeText : public Gtk::Box {
  public:
   explicit NoticeText(std::function<void()> retry);
-  // `heading` is what stands over it already.
+  // `heading` is what stands over it already, and `digest` all that it says.
   void Show(const std::optional<urnet::SidecarDisclosureText>& notice,
             const std::optional<urnet::SidecarReadState>& read, const Glib::ustring& heading);
+  const std::string& digest() const { return digest_; }
 
  private:
   void AddLines(const Glib::ustring& title, const std::vector<std::string>& lines);
@@ -117,6 +118,19 @@ class OutputSheet : public LiveSheet {
   int64_t nextOffset_ = 0;
 };
 
+// A time of day, hours before minutes in every language.
+class TimeOfDay : public Gtk::Box {
+ public:
+  explicit TimeOfDay(const Glib::ustring& name);
+  void Set(int hour, int minute);
+  int hour() const { return hour_.get_value_as_int(); }
+  int minute() const { return minute_.get_value_as_int(); }
+
+ private:
+  Gtk::SpinButton hour_;
+  Gtk::SpinButton minute_;
+};
+
 // Another time for the deadline: a day and a time of day, in this machine's zone. The
 // controller refuses one that is past.
 class DueSheet : public LiveSheet {
@@ -126,8 +140,7 @@ class DueSheet : public LiveSheet {
 
  private:
   Gtk::Calendar calendar_;
-  Gtk::SpinButton hour_;
-  Gtk::SpinButton minute_;
+  TimeOfDay time_;
 };
 
 // Whether the next session tries several ways at once, and the model that goes on

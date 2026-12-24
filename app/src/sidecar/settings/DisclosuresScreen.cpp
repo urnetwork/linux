@@ -80,6 +80,7 @@ class DisclosuresScreen : public ListScreen<Controller, Snapshot, Service> {
     notice_.Show(notice, dismiss);
     if (!snapshot || !snapshot->detail || !snapshot->detail->text) {
       ShowFoot({});
+      SetFootRequest({});
       CloseInner();
       return;
     }
@@ -94,8 +95,10 @@ class DisclosuresScreen : public ListScreen<Controller, Snapshot, Service> {
     const bool needed = service.standing_id == urnet::SidecarDisclosureNeeded;
     const std::string updated =
         service.changed ? T_("settings_disclosure_changed", "Updated text") : "";
-    row.SetTitle(service.label_text.empty() ? service.disclosure_id : service.label_text);
-    row.SetNote(JoinFacts({service.summary, needed ? updated : ""}));
+    const bool named = !DisclosureSubject(service.disclosure_id).empty();
+    row.SetTitle(DisclosureTitle(service.disclosure_id, service.label_text));
+    row.SetNote(
+        JoinFacts({named ? service.label_text : "", service.summary, needed ? updated : ""}));
     if (needed) {
       row.SetChip(T_("disclosures_to_read", "To read"), Tone::Caution);
     } else if (!updated.empty()) {
@@ -141,14 +144,19 @@ class DisclosuresScreen : public ListScreen<Controller, Snapshot, Service> {
                 acknowledge);
       };
       ShowFoot({{ButtonKind::Primary,
-                 {act, network ? std::function<void()>(ask) : std::function<void()>(acknowledge),
-                  false, detail.can_acknowledge},
+                 {act,
+                  network ? std::function<void()>(ask) : std::function<void()>(acknowledge),
+                  false,
+                  detail.can_acknowledge,
+                  {},
+                  true},
                  detail.acknowledging}});
+      SetFootRequest(text_.Words());
     } else {
       ShowFoot({});
+      SetFootRequest({});
     }
-    OpenInner(detail.key,
-              detail.text->label_text.empty() ? detail.text->id : detail.text->label_text,
+    OpenInner(detail.key, DisclosureTitle(detail.text->id, detail.text->label_text),
               [this] { Act([](const Controller& c) { c.closeDetail(); }); });
   }
 
@@ -178,12 +186,12 @@ Snapshot Sample() {
     service.changed = changed;
     rows.push_back(service);
   };
-  add("support", "person", "Support", "What you send is read by URnetwork's support.",
+  add("support:urnetwork", "person", "", "What you send is read by URnetwork's support.",
       "acknowledged", false);
-  add("search", "person", "Web search", "The search provider sees what an agent searches for.",
-      "needed", true);
-  add("models", "person", "Models", "A model provider sees the conversation.", "acknowledged",
-      true);
+  add("search:parallel", "person", "Parallel",
+      "The search provider sees what an agent searches for.", "needed", true);
+  add("inference:sample", "person", "No TEE", "A model provider sees the conversation.",
+      "acknowledged", true);
   add("mail", urnet::SidecarDisclosureGroupNetwork, "Mail",
       "Mail servers on the way see who writes to whom.", "needed", false);
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
