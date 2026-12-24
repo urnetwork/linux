@@ -5037,6 +5037,16 @@ msgctxt "bot_work_no_goal_reported"
 msgid "No goal reported"
 msgstr "لم يُبلَّغ عن هدف"
 
+#. The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the run is not on this device and its session isn't open here either, or the run has ended.
+msgctxt "bot_work_not_here"
+msgid "This run isn’t on this device, or it’s over. Open its session here to follow its plan."
+msgstr "هذا التشغيل ليس على هذا الجهاز، أو أنه انتهى. افتح جلسته هنا لمتابعة خطته."
+
+#. The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the session is open here and the other device or computer has an earlier version of the app, which says nothing of a plan until the agent changes it. Whether the run has a plan is not known until then.
+msgctxt "bot_work_not_known"
+msgid "This run hasn’t sent a plan yet. It shows here when the agent next changes it."
+msgstr "لم يرسل هذا التشغيل خطة بعد. ستظهر هنا عندما يغيّرها الوكيل في المرة القادمة."
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".
 msgctxt "bot_work_of"
 msgid "{0} of {1}"
@@ -19132,6 +19142,51 @@ msgctxt "programs_choose_plan_model"
 msgid "Use {0} for {1} in {2} with my plan"
 msgstr "استخدام {0} للوكيل {1} في {2} ضمن خطتي"
 
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or wrote to calendars.
+msgctxt "programs_count_calendar"
+msgid "Calendar events"
+msgstr "أحداث التقويم"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or from mailboxes.
+msgctxt "programs_count_mail"
+msgid "Emails"
+msgstr "رسائل البريد الإلكتروني"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Messages in the program’s past sessions: what the person and the agents wrote and what the tools answered.
+msgctxt "programs_count_messages"
+msgid "Messages"
+msgstr "الرسائل"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Files that stay out, such as pictures: the safety check can’t look into them and nobody chose them.
+msgctxt "programs_count_omitted"
+msgid "Files left out"
+msgstr "ملفات مستبعدة"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Web pages the agents read.
+msgctxt "programs_count_pages"
+msgid "Web pages"
+msgstr "صفحات الويب"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Sessions that the person kept private, so they are not in the file.
+msgctxt "programs_count_private"
+msgid "Private sessions left out"
+msgstr "جلسات خاصة مستبعدة"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. How many times the agents read a file.
+msgctxt "programs_count_reads"
+msgid "File reads"
+msgstr "قراءات الملفات"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Searches the agents made on the web.
+msgctxt "programs_count_searches"
+msgid "Web searches"
+msgstr "عمليات البحث على الويب"
+
+#. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Those of the messages that hold words from outside, such as a web page or an email, which nobody has checked.
+msgctxt "programs_count_untrusted"
+msgid "Messages with outside text"
+msgstr "رسائل فيها نص خارجي"
+
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.
 msgctxt "programs_daily"
 msgid "Daily"
@@ -19396,10 +19451,15 @@ msgctxt "programs_left_out"
 msgid "Left out"
 msgstr "ما لم يُضمَّن"
 
-#. The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
+#. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
 msgstr "كل من لديه الرابط يرى اسم البرنامج ووصفه واسم شبكتك. وحدهم أعضاء شبكتك الذين يسجّلون الدخول يمكنهم رؤية وكلائه واستيراده، ما دام جهاز موثّق يخدم الرابط."
+
+#. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
+msgctxt "programs_link_warning_accounts"
+msgid "Anyone with the link sees the program’s name, its description and your network’s name. Anyone who signs in with a URnetwork account, in any network, can see its agents and import it, while a verified device serves the link."
+msgstr "كل من لديه الرابط يرى اسم البرنامج ووصفه واسم شبكتك. وكل من يسجّل الدخول بحساب URnetwork، في أي شبكة، يمكنه رؤية وكلائه واستيراده، ما دام جهاز موثّق يخدم الرابط."
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -19807,10 +19867,40 @@ msgctxt "programs_served_by"
 msgid "Served by"
 msgstr "الأجهزة التي تقدّمه"
 
-#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.
-msgctxt "programs_share_anyone"
-msgid "Anyone with the link"
-msgstr "أي شخص لديه الرابط"
+#. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.
+msgctxt "programs_share_accounts_history"
+msgid "Anyone with a URnetwork account could then read its past sessions and their files."
+msgstr "يمكن عندها لأي شخص لديه حساب URnetwork قراءة جلساته السابقة وملفاتها."
+
+#. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.
+msgctxt "programs_share_accounts_notice"
+msgid "They read each agent’s full instructions. The file is shared as written: names, addresses, folder names and notes in it are not removed."
+msgstr "يمكنهم قراءة التعليمات الكاملة لكل وكيل. يُشارَك الملف كما كُتب: لا تُزال منه الأسماء والعناوين وأسماء المجلدات والملاحظات."
+
+#. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.
+msgctxt "programs_share_closed"
+msgid "Nobody can open it now: your network has turned sharing off, or this device hasn’t read its setting yet"
+msgstr "لا يمكن لأحد فتحه الآن: أوقفت شبكتك المشاركة، أو لم يقرأ هذا الجهاز إعدادها بعد"
+
+#. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.
+msgctxt "programs_share_held"
+msgid "Your network’s setting lets only its members open it now"
+msgstr "إعداد شبكتك يسمح الآن لأعضائها فقط بفتحه"
+
+#. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The button beside a link that anyone with a URnetwork account may open: from then on only the network’s own members can. Also the button of the question that follows (programs_share_narrow_title).
+msgctxt "programs_share_narrow"
+msgid "Members only"
+msgstr "للأعضاء فقط"
+
+#. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Under programs_share_narrow_title: what changes and what doesn’t. A link can never be opened to more people again; that takes a new link.
+msgctxt "programs_share_narrow_body"
+msgid "Everyone else is refused from now on. What someone already opened or saved can’t be taken back. To share it with any account again, make a new link."
+msgstr "يُرفض كل من سواهم من الآن فصاعدًا. لا يمكن استرجاع ما فتحه أحد أو حفظه بالفعل. لمشاركته مع أي حساب مرة أخرى، أنشئ رابطًا جديدًا."
+
+#. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The question before a link that anyone with a URnetwork account may open is left to the network’s own members alone.
+msgctxt "programs_share_narrow_title"
+msgid "Leave this link to your network’s members only?"
+msgstr "هل تريد قصر هذا الرابط على أعضاء شبكتك فقط؟"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.
 msgctxt "programs_share_none"
@@ -24957,7 +25047,7 @@ msgstr "المهارات"
 
 #. Android personal skill review, licence.
 msgctxt "skills_licence"
-msgid "Licence"
+msgid "License"
 msgstr "الترخيص"
 
 #. Android personal skill review, limit.

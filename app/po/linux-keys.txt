@@ -797,6 +797,8 @@ bot_work_minutes_left
 bot_work_needs_you
 bot_work_new_goal
 bot_work_no_goal_reported
+bot_work_not_here
+bot_work_not_known
 bot_work_of
 bot_work_on_device
 bot_work_on_other_device
@@ -2140,6 +2142,15 @@ programs_catch
 programs_cheapest_by
 programs_choose_model
 programs_choose_plan_model
+programs_count_calendar
+programs_count_mail
+programs_count_messages
+programs_count_omitted
+programs_count_pages
+programs_count_private
+programs_count_reads
+programs_count_searches
+programs_count_untrusted
 programs_daily
 programs_daily_at
 programs_date
@@ -2189,6 +2200,7 @@ programs_input_unfit
 programs_inputs
 programs_left_out
 programs_link_warning
+programs_link_warning_accounts
 programs_local_month_saving
 programs_manifest
 programs_merge
@@ -2268,6 +2280,8 @@ programs_section_recent
 programs_section_running
 programs_section_scheduled
 programs_served_by
+programs_share_accounts_history
+programs_share_accounts_notice
 programs_share_none
 programs_share_not_always
 programs_share_unproved
