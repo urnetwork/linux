@@ -98,7 +98,7 @@ GoAppAllowed GoAppAllowedWords(const urnet::SidecarGoAppPermission& permission) 
   words.thing = permission.thing.empty() ? area : Shown(permission.thing);
   words.allows = JoinFacts({isFolder                   ? GoAppAccessWords(permission.access_id)
                             : permission.thing.empty() ? std::string()
-                                                       : area,
+                                                       : WithoutFullStop(area),
                             Shown(permission.device_name),
                             GoAppUntilWords(permission.expires_at_millis)});
   return words;
