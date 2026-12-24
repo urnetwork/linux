@@ -186,8 +186,8 @@ void PickerScreen::MakeHead() {
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
 }
 
-// What stands under the list: why no model of this computer is in it, the web searches a run can use, what the list holds, and
-// how its tags are made.
+// What stands under the list: why no model of this computer is in it, the web searches a run
+// can use, what the list holds, and how its tags are made.
 void PickerScreen::MakeTail() {
   localNone_ = tail_.AddNote({});
   tail_.AddCard(google_);
