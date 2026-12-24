@@ -964,6 +964,85 @@ void AYesOrNoHasNoFirst() {
   Expect(answered == "request1 no", "and each gives its own answer: " + answered);
 }
 
+// What is chosen from scrolls with what is asked, over Cancel alone (T22, T23, T70). A
+// choice that decides waits until the end of what is asked was in view, not of the choices.
+void AChoiceScrollsWithWhatIsAsked() {
+  std::string answered;
+  bot::CardActions actions;
+  actions.choose = [&answered](const std::string& key, const std::string& option) {
+    answered = key + " " + option;
+  };
+  actions.cancel = [&answered](const std::string& key) { answered = key + " cancelled"; };
+  bot::RunCards cards(std::move(actions));
+  urnet::SidecarRunRequest request;
+  request.key = "request1";
+  request.kind = urnet::SidecarRunRequestSelect;
+  request.title = "Which release goes out?";
+  for (int i = 0; i < 40; ++i) request.message += "What to know, line " + std::to_string(i) + "\n";
+  request.message += "the last of it";
+  request.can_answer = request.can_cancel = true;
+  urnet::SidecarRunRequestOptionList options;
+  for (int i = 0; i < 9; ++i) {
+    urnet::SidecarRunRequestOption option;
+    option.option = "release " + std::to_string(i);
+    options.push_back(option);
+  }
+  request.options = options;
+  const auto show = [&cards](const urnet::SidecarRunRequest& what) {
+    cards.Begin();
+    cards.Show(what);
+    cards.End();
+  };
+  show(request);
+  cards.SetRoom(240);
+  NarrowPage page(cards);
+  Gtk::Widget* card = cards.get_first_child();
+  Expect(card && card->get_height() == 240, "a long question takes its room");
+  Expect(NamesOfButtons(cards) == std::vector<std::string>{"More below", "Cancel"},
+         "only Cancel stands under it");
+  Gtk::Button* cancel = ButtonNamed(cards, "Cancel");
+  Gtk::Button* more = ButtonNamed(cards, "More below");
+  std::vector<Row*> rows;
+  Find(static_cast<Gtk::Widget&>(cards), rows);
+  Expect(StandsWhole(cards, "the last of it") && rows.size() == 9, "all of it is there");
+  if (!cancel || !more || rows.size() != 9) return;
+  Expect(cancel->get_sensitive() && !rows.front()->get_sensitive(),
+         "nothing can be chosen yet, and Cancel works");
+  g_signal_emit_by_name(rows.front()->gobj(), "activate");
+  Frames(5);
+  Expect(answered.empty(), "a press on a choice does nothing: " + answered);
+  g_signal_emit_by_name(more->gobj(), "clicked");
+  Settle();
+  Expect(rows.front()->get_sensitive() && rows.back()->get_sensitive() && more->get_child_visible(),
+         "at the end of what is asked it can be chosen, though not all choices are in view");
+  g_signal_emit_by_name(rows.front()->gobj(), "activate");
+  Frames(5);
+  Expect(answered == "request1 release 0", "and the choice is told: " + answered);
+  request.sending = true;
+  show(request);
+  Expect(!rows.front()->get_sensitive(), "once");
+  request.sending = false;
+  request.can_cancel = false;
+  show(request);
+  Settle();
+  Expect(rows.front()->get_sensitive() && !cancel->get_mapped(),
+         "one that can't be cancelled has no Cancel");
+  request.key = "request2";
+  show(request);
+  Settle();
+  rows.clear();
+  Find(static_cast<Gtk::Widget&>(cards), rows);
+  Expect(rows.size() == 9 && !rows.front()->get_sensitive(), "another one is read first");
+
+  // a plan at its limit asks nothing that its answers don't say
+  request.purpose = urnet::SidecarRunPurposePlanLimit;
+  show(request);
+  Settle();
+  rows.clear();
+  Find(static_cast<Gtk::Widget&>(cards), rows);
+  Expect(rows.size() == 9 && rows.front()->get_sensitive(), "a plan's limit is answered at once");
+}
+
 void APromptOfAnotherHarnessStandsWhole() {
   bot::AttachedAsk ask([](std::function<void(const urnet::SidecarAttachedRunsViewController&)>) {});
   urnet::SidecarAttachedRun run;
@@ -1168,7 +1247,9 @@ void WhatIsCutEndsOnAWholeLine() {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
   label->set_xalign(0);
   words.words().append(*label);
-  auto* tail = Gtk::make_managed<Gtk::Label>("and what follows it");
+  std::string after = "and what follows it";
+  for (int i = 0; i < 20; ++i) after += "\nchoice " + std::to_string(i);
+  auto* tail = Gtk::make_managed<Gtk::Label>(after);
   words.words().append(*tail);
   words.SetRequest(text);
   words.set_vexpand(true);
@@ -1205,9 +1286,19 @@ void WhatIsCutEndsOnAWholeLine() {
   words.SetEnd(label);
   g_signal_emit_by_name(more->gobj(), "clicked");
   Settle();
-  Expect(words.seen().isSeen() && !more->get_child_visible() &&
+  double endLeft = 0, endAt = 0;
+  label->translate_coordinates(words, 0, label->get_height(), endLeft, endAt);
+  double coverLeft = 0, coverAt = 0;
+  more->translate_coordinates(words, 0, 0, coverLeft, coverAt);
+  Expect(words.seen().isSeen() && more->get_child_visible() && endAt <= coverAt + 1 &&
              place->get_value() + place->get_page_size() + 1 < place->get_upper(),
-         "where only a part is decided on, its end is enough");
+         "where only a part is decided on, its end is enough, in view over the line that says "
+         "that more follows");
+  g_signal_emit_by_name(more->gobj(), "clicked");
+  Settle();
+  Expect(!more->get_child_visible() &&
+             place->get_value() + place->get_page_size() + 1 >= place->get_upper(),
+         "from where that line leads to the end of the rest");
   words.SetRequest("another");
   Settle();
   Expect(place->get_value() == 0 && words.seen().isWaiting(), "another request shows from its top");
@@ -1246,6 +1337,7 @@ extern "C" int __wrap_main(int, char**) {
   ARowShowsAnExactTextWhole();
   ANumberToCompareReadsFromTheLeft();
   AYesOrNoHasNoFirst();
+  AChoiceScrollsWithWhatIsAsked();
   APromptOfAnotherHarnessStandsWhole();
   WhatASendNeedsStandsWhole();
   TheDeadlinesClockHasOneKindOfDigits();

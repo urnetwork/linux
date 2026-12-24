@@ -82,7 +82,8 @@ class GivingWay : public Gtk::Widget {
   // All that the words say now. Another request shows from its top, and its end wasn't
   // seen yet.
   void SetRequest(const std::string& request);
-  // The last of what is decided on, where more follows it in the words; null for all.
+  // The last of what is decided on, where more follows it in the words, such as what is
+  // chosen from; null for all.
   void SetEnd(Gtk::Widget* end);
   const SeenToEnd& seen() const { return seen_; }
   // what waits for their end is to be dimmed now, or not any more
@@ -97,6 +98,7 @@ class GivingWay : public Gtk::Widget {
  private:
   void Look(bool laidOut);
   double End();
+  void Lead();
 
   Gtk::ScrolledWindow scroller_;
   Gtk::Box words_{Gtk::Orientation::VERTICAL, 8};
@@ -104,6 +106,7 @@ class GivingWay : public Gtk::Widget {
   Gtk::Widget* end_ = nullptr;
   std::string request_;
   SeenToEnd seen_;
+  int cut_ = 0;  // where "More below" begins, in the view
   bool waiting_ = false;
   bool allocates_ = false;
   sigc::connection moved_;
