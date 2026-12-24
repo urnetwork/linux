@@ -99,13 +99,12 @@ Tone StepTone(const std::string& state) {
   return Tone::Neutral;
 }
 
-// The sdk's constants for both come with a later library than this app is built with.
-constexpr const char* kRunNotHere = "run_not_here";
+// The sdk's constant for it comes with a later library than this app is built with.
 constexpr const char* kNotKnown = "not_known";
 
 std::string UnavailableWords(const Snapshot* snapshot) {
   const std::string error = snapshot && snapshot->read ? snapshot->read->error_id : std::string();
-  if (error == kRunNotHere)
+  if (error == urnet::SidecarPlanRunNotHere)
     return T_("bot_work_not_here",
               "This run isn’t on this device, or it’s over. Open its session here to follow its "
               "plan.");

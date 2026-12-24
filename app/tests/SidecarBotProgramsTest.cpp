@@ -7,11 +7,13 @@
 #include <vector>
 
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 #include "sidecar/bot/programs/ArchiveStep.hpp"
 #include "sidecar/bot/programs/HeldRows.hpp"
 
 using namespace urnw::sidecar;
 using namespace urnw::sidecar::bot;
+namespace wiring = urnw::testing::wiring;
 
 namespace {
 
@@ -115,4 +117,24 @@ UR_TEST(LinkIsForNobodyKnownUntilTheReviewSaysWhom) {
   UR_EXPECT_TRUE(LinkForOf("") == LinkFor::Unsaid);
   // a word of a later version is no team
   UR_EXPECT_TRUE(LinkForOf("members") == LinkFor::Unsaid);
+}
+
+// No link is made before the page has said who can open it; a file has no such page.
+UR_TEST(NoLinkLeavesBeforeThePageSaysWhomItIsFor) {
+  UR_EXPECT_TRUE(!MayLeave(true, LinkFor::Unsaid));
+  UR_EXPECT_TRUE(MayLeave(true, LinkFor::Team));
+  UR_EXPECT_TRUE(MayLeave(true, LinkFor::AnyAccount));
+  UR_EXPECT_TRUE(MayLeave(false, LinkFor::Unsaid));
+}
+
+// The page needs the app, so its source is read: the button is off by that rule, and its
+// press asks it again before the link is made.
+UR_TEST(TheSharePageAsksWhomItsLinkIsForTwice) {
+  const std::string page = wiring::ReadCode("sidecar/bot/programs/ArchiveScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(page, "void ArchiveScreen::DrawFoot("),
+      "if (review && !MayLeave(shares_, AudienceOf(shown))) review->can_act = false;"));
+  UR_EXPECT_TRUE(wiring::Before(page, "!MayLeave(shares_, AudienceOf(*shown_))) return;",
+                                "c.share(version)"));
+  UR_EXPECT_TRUE(wiring::CountOf(page, "c.share(") == 1);
 }

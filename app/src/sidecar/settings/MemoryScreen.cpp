@@ -31,18 +31,6 @@ std::string KindWords(const std::string& kind) {
   return T_("plan_other", "Other");
 }
 
-std::string Problem(const std::string& reason) {
-  if (reason.empty()) return {};
-  if (reason == urnet::SidecarMemoryChanged)
-    return T_("amp_memory_changed", "It changed since you opened it. This is how it is now.");
-  if (reason == urnet::SidecarMemoryNotAllowed) return T_("models_not_allowed", "Not allowed");
-  if (reason == urnet::SidecarMemoryOffline)
-    return T_("load_failed", "Couldn't load. Check your connection and try again.");
-  if (reason == urnet::SidecarMemoryTextInvalid)
-    return T_("amp_text_invalid", "Too long, or empty.");
-  return T_("connected_apps_unconfirmed", "Couldn’t confirm the change");
-}
-
 class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
  public:
   explicit MemoryScreen(const ScreenContext& context)
@@ -109,9 +97,11 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     ShowRows(snapshot, {T_("amp_nothing_remembered", "Nothing remembered yet"),
                         T_("load_failed", "Couldn't load. Check your connection and try again.")});
     canAct_ = snapshot && snapshot->can_act;
-    problem_.Show(snapshot ? Problem(snapshot->failed_reason) : "");
+    problem_.Show(snapshot ? MemoryProblemWords(snapshot->failed_reason) : "");
+    // whether it is on isn't known before it was read
+    const bool isRead = snapshot && snapshot->read && WasRead(*snapshot->read);
     enabled_.Show(
-        snapshot ? std::vector<std::string>{"enabled"} : std::vector<std::string>{},
+        isRead ? std::vector<std::string>{"enabled"} : std::vector<std::string>{},
         [this, snapshot](Row& row, size_t) {
           row.SetTitle(T_("amp_memory", "Memory"));
           row.SetNote(
@@ -306,6 +296,18 @@ Snapshot Sample(int count) {
 #endif
 
 }  // namespace
+
+std::string MemoryProblemWords(const std::string& reason) {
+  if (reason.empty()) return {};
+  if (reason == urnet::SidecarMemoryChanged)
+    return T_("amp_memory_changed", "It changed since you opened it. This is how it is now.");
+  if (reason == urnet::SidecarMemoryNotAllowed) return T_("models_not_allowed", "Not allowed");
+  if (reason == urnet::SidecarMemoryOffline)
+    return T_("load_failed", "Couldn't load. Check your connection and try again.");
+  if (reason == urnet::SidecarMemoryTextInvalid)
+    return T_("amp_text_invalid", "Too long, or empty.");
+  return T_("connected_apps_unconfirmed", "Couldn’t confirm the change");
+}
 
 void AddMemory(Areas& areas) {
   areas.AddScreen("memory", MakesScreen<MemoryScreen>());
