@@ -8,6 +8,7 @@
 
 #include "sidecar/bot/BotSamples.hpp"
 #include "sidecar/bot/compute/AgentSettingsScreen.hpp"
+#include "sidecar/bot/compute/AmplifiersScreen.hpp"
 #include "sidecar/bot/compute/ModelSettingsScreen.hpp"
 #include "sidecar/bot/compute/PickerScreen.hpp"
 #include "sidecar/bot/compute/ProvidersScreen.hpp"
@@ -197,6 +198,51 @@ urnet::SidecarAgentSettingsSnapshot AgentSettingsOf() {
   return sample;
 }
 
+// An agent with no mentor of its own, and one that is suggested.
+urnet::SidecarMentorSnapshot MentorOf() {
+  urnet::SidecarMentorSnapshot sample;
+  sample.version = 1;
+  sample.read = ReadOf();
+  sample.agent = "limiter-fix";
+  sample.worker = "qwen3-coder-30b";
+  sample.revision = 1;
+  sample.default_ = urnet::SidecarMentorNone;
+  sample.suggestion.emplace();
+  sample.suggestion->model = "claude-opus-4.8";
+  sample.suggestion->tag = "19×";
+  sample.suggestion->projected = true;
+  sample.suggestion->reason = "It is the strongest reviewer of code for what it costs.";
+  sample.suggestion->price = "$5 in, $25 out per million tokens";
+  sample.review.emplace();
+  sample.review->version = 1;
+  sample.review->stage = urnet::SidecarReviewStageForm;
+  return sample;
+}
+
+urnet::SidecarMentorSnapshot MentorTermsOf() {
+  urnet::SidecarMentorSnapshot sample = MentorOf();
+  sample.terms.emplace();
+  sample.terms->model = "claude-opus-4.8";
+  sample.terms->price = "$5 in, $25 out per million tokens";
+  sample.terms->label = "Company sees it";
+  sample.terms->worker_label = "Verified TEE";
+  sample.review->stage = urnet::SidecarReviewStageReview;
+  urnet::SidecarReviewAsk ask;
+  ask.key = "mentor";
+  ask.kind = urnet::SidecarReviewAskMentor;
+  ask.disclosure.emplace();
+  ask.disclosure->id = "inference:anthropic";
+  ask.disclosure->text_version = 1;
+  ask.disclosure->label_text = "Company sees it";
+  ask.disclosure->summary = "Anthropic reads what the mentor is asked.";
+  ask.disclosure->exposed =
+      urnet::StringList{"What the agent was asked, and what it did since the mentor last looked",
+                        "The lines of the files it changed, and the output of its tests"};
+  ask.disclosure->private_ = urnet::StringList{"Your name, your account and your address"};
+  sample.review->asks = urnet::SidecarReviewAskList{ask};
+  return sample;
+}
+
 }  // namespace
 
 urnet::SidecarModelProvidersSnapshot ProvidersOf(bool open) {
@@ -272,6 +318,24 @@ void AddModelPreviews(Areas& areas) {
                                          [] { return ProvidersOf(false); });
   AddPage<ProvidersScreen, ProviderList>(areas, "compute-provider", Section::Account,
                                          [] { return ProvidersOf(true); });
+  const auto memory = [](AmplifiersScreen& screen) {
+    urnet::SidecarMemorySnapshot sample;
+    sample.version = 1;
+    // nothing is remembered yet, and it can be turned off all the same
+    sample.read = ReadOf("empty");
+    sample.enabled = sample.can_act = true;
+    screen.ShowSampleMemory(sample);
+  };
+  AddPage<AmplifiersScreen, urnet::SidecarMentorSnapshot>(
+      areas, "compute-amplifiers", Section::Bot, MentorOf,
+      [memory](AmplifiersScreen& screen, const auto&) { memory(screen); });
+  AddPage<AmplifiersScreen, urnet::SidecarMentorSnapshot>(
+      areas, "compute-mentor", Section::Bot, MentorOf,
+      [memory](AmplifiersScreen& screen, const auto&) {
+        memory(screen);
+        // a sheet stands over the window that the page is in
+        screen.signal_map().connect([&screen] { screen.ShowSample(MentorTermsOf()); });
+      });
   AddPage<AgentSettingsScreen, Agents>(areas, "compute-agent-settings", Section::Account,
                                        AgentSettingsOf);
 }

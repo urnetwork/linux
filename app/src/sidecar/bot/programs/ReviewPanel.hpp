@@ -64,6 +64,8 @@ class ReviewFoot : public Gtk::Box {
   // `act` names the change, "Trust" or "Save", and `danger` is for one that ends
   // something. False where there is nothing to press: it waits elsewhere, or is done.
   bool Show(const urnet::SidecarReview* review, const Glib::ustring& act, bool danger = false);
+  // Its one button, or null: for Sheet::SetAccept, after each Show.
+  Gtk::Button* primary() const { return foot_.primary(); }
 
  private:
   const Acts acts_;
