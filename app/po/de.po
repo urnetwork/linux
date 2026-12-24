@@ -5077,6 +5077,11 @@ msgctxt "bot_run_incomplete"
 msgid "Earlier messages aren’t here yet"
 msgstr "Frühere Nachrichten sind noch nicht hier"
 
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.
+msgctxt "bot_run_maybe_charged"
+msgid "The first try may have been charged. Trying again may cost you a second time."
+msgstr "Der erste Versuch wurde vielleicht schon berechnet. Ein neuer Versuch kann ein zweites Mal kosten."
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.
 msgctxt "bot_run_model_failed"
 msgid "The model didn’t change"
