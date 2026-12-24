@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "I18n.hpp"
@@ -18,6 +19,10 @@ SeedphraseSheet::SeedphraseSheet(Gtk::Window& parent, const std::string& seedphr
   set_default_size(440, -1);
   set_resizable(false);
   add_css_class("ur-sheet");
+  // the account's only sign-in, shown once: only the button below closes it
+  Dismissal dismissal;
+  dismissal.allowed = [] { return false; };
+  CloseOnDismiss(*this, std::move(dismissal));
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);

@@ -328,7 +328,7 @@ class SettingsDeviceNameSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");  // sheets sit ABOVE the page: #151515
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     box->set_margin(24);
@@ -475,7 +475,7 @@ class SettingsExcludedExitLocationsSheet : public Gtk::Window {
     set_default_size(kSheetBlocked, 560);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
     scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -512,6 +512,7 @@ class SettingsExcludedExitLocationsSheet : public Gtk::Window {
     box->append(*kit::MakeDivider());
 
     search_ = Gtk::make_managed<Gtk::SearchEntry>();
+    DismissOnStopSearch(*search_);
     search_->set_placeholder_text(
         T_("search_exit_locations_placeholder", "Search countries, regions and cities"));
     // a placeholder is NOT an accessible name
@@ -658,7 +659,7 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     set_default_size(kSheetBlocked, 560);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
     scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -690,6 +691,7 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     box->append(*pickerLabel);
 
     search_ = Gtk::make_managed<Gtk::SearchEntry>();
+    DismissOnStopSearch(*search_);
     search_->set_placeholder_text(T_("search_placeholder", "Search for all locations"));
     // a placeholder is NOT an accessible name
     kit::SetAccessibleLabel(*search_,
@@ -2638,7 +2640,7 @@ void SettingsPage::ConfirmUninstallService() {
   confirmDialog_->set_title(T_("svc_service_label", "VPN service"));
   confirmDialog_->set_resizable(false);
   confirmDialog_->add_css_class("ur-sheet");
-  AddEscapeToClose(*confirmDialog_);
+  CloseOnDismiss(*confirmDialog_);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);

@@ -69,7 +69,7 @@ RedeemCodeSheet::RedeemCodeSheet(Gtk::Window& parent, SdkHost& host,
   set_default_size(420, -1);
   set_resizable(false);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
   BuildUi();
 }
 

@@ -458,10 +458,13 @@ inline void Wipe(std::string& secret) {
 // The sheet's steps: the name, the request out, the key shown once.
 enum class CreateStep { Name, Creating, Created };
 
+// How long a create that doesn't answer holds its sheet open.
+inline constexpr int kCreateHoldMs = 60 * 1000;
+
 // The create sheet's state, from the press that opens it to its close. The
 // key the server returns is held here while the sheet shows it, and wiped as
 // the sheet closes, however it closes; the sheet stays open while the request
-// is out, so the key always has somewhere to show.
+// is out, so the key has somewhere to show, for kCreateHoldMs at most.
 class CreateFlow {
  public:
   ~CreateFlow() { Wipe(key_); }
@@ -473,6 +476,8 @@ class CreateFlow {
     step_ = CreateStep::Name;
     failed_ = false;
     copied_ = false;
+    taken_ = false;
+    waited_ = false;
   }
 
   bool IsOpen() const { return open_; }
@@ -491,6 +496,7 @@ class CreateFlow {
     if (!CanSubmit(typed)) return std::nullopt;
     step_ = CreateStep::Creating;
     failed_ = false;
+    waited_ = false;
     return NameToCreate(typed);
   }
 
@@ -520,14 +526,22 @@ class CreateFlow {
   std::optional<std::string> Copy() {
     if (step_ != CreateStep::Created || key_.empty()) return std::nullopt;
     copied_ = true;
+    taken_ = true;
     return key_;
   }
   // The moment is over: the button reads Copy key again.
   void EndCopied() { copied_ = false; }
   const Text& CopyLabel() const { return copied_ ? kCopiedText : kCopyText; }
 
-  // The sheet may close: not while the create is out.
-  bool CanClose() const { return step_ != CreateStep::Creating; }
+  // The create has been out for kCreateHoldMs: the sheet holds no longer.
+  void Waited() { waited_ = true; }
+
+  // The sheet may close: not while the create is out, for kCreateHoldMs at most.
+  bool CanClose() const { return step_ != CreateStep::Creating || waited_; }
+
+  // Escape or a click outside may close it: not while it shows a key that was
+  // never copied either, which is shown this once.
+  bool CanDismiss() const { return CanClose() && (step_ != CreateStep::Created || taken_); }
 
   // The sheet closed (Done, Escape, the window manager, a sign-out): the key
   // is wiped.
@@ -537,6 +551,8 @@ class CreateFlow {
     step_ = CreateStep::Name;
     failed_ = false;
     copied_ = false;
+    taken_ = false;
+    waited_ = false;
   }
 
  private:
@@ -545,6 +561,8 @@ class CreateFlow {
   CreateStep step_ = CreateStep::Name;
   bool failed_ = false;
   bool copied_ = false;
+  bool taken_ = false;   // the key was copied while the sheet showed it
+  bool waited_ = false;  // the create has been out for kCreateHoldMs
 };
 
 }  // namespace urnw::api_keys

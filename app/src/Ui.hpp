@@ -80,8 +80,35 @@ class ToastSlot {
   void Forget();
   void* toast_ = nullptr;  // the AdwToast shown last, cleared when it is finalized
 };
-// Close (hide) the window on Escape, matching sheet behavior elsewhere.
-void AddEscapeToClose(Gtk::Window& window);
+// How a dialog closes when it is dismissed, by Escape or by a click outside
+// it (mmm/DESIGNSTYLE.md "Dialogs close with a click outside or Escape").
+struct Dismissal {
+  // what its Cancel, Close or x runs; hides the window when unset
+  std::function<void()> close;
+  // whether it may close now; always, when unset. Only a secret shown once, an
+  // open card page or a request whose answer only the dialog shows says no,
+  // and the visible button stays the way out.
+  std::function<bool()> allowed;
+  // a step back inside the dialog that Escape takes before it closes; a click
+  // outside closes it at once
+  std::function<bool()> step_back;
+};
+// Closes the dialog on Escape and on a click outside it. Every dialog calls it
+// once, before it shows (DialogDismissWiringTest finds one that doesn't).
+void CloseOnDismiss(Gtk::Window& window, Dismissal dismissal = {});
+// The same for an AdwMessageDialog: libadwaita brings its Escape, and the click
+// gives the same close response.
+void CloseOnDismiss(GtkWidget* messageDialog);
+// A search field keeps Escape for itself (stop-search): it dismisses the dialog
+// the field is in.
+void DismissOnStopSearch(Gtk::SearchEntry& search);
+// Keeps what the user typed into `field` when the dialog is dismissed with the
+// field on screen, and puts it back when the dialog opens again in this session
+// as it opened then. Never for a password, a code, a key or card data.
+void KeepDraft(Gtk::Window& window, const std::string& name, Gtk::Entry& field);
+void KeepDraft(Gtk::Window& window, const std::string& name, Gtk::TextView& field);
+// The account signed out: its drafts go with it.
+void ForgetDrafts();
 
 // Entrance animation: fade the widget in (and slide it up by slideOffset px
 // when nonzero) with a ~300ms cubic ease-out, starting after delayMs. The

@@ -405,6 +405,42 @@ UR_TEST(ApiKeys_TheKeyIsShownOnceAndWipedWhenTheSheetCloses) {
   UR_EXPECT_TEXT("Copy key", flow.CopyLabel().english);
 }
 
+// Escape and a click outside leave a key that was never copied; Done and the
+// window's x close it.
+UR_TEST(ApiKeys_AKeyNeverCopiedIsNotDismissed) {
+  k::CreateFlow flow;
+  flow.Open();
+  UR_EXPECT_TRUE(flow.CanDismiss());
+  flow.Submit("home server");
+  UR_EXPECT_FALSE(flow.CanDismiss());
+  flow.Settle(true, "urn_k3y-secret-0001");
+  UR_EXPECT_TRUE(flow.CanClose());
+  UR_EXPECT_FALSE(flow.CanDismiss());
+  flow.Copy();
+  flow.EndCopied();  // the button's moment is over, the key is still copied
+  UR_EXPECT_TRUE(flow.CanDismiss());
+  // the next key is another one
+  flow.Close();
+  flow.Open();
+  flow.Submit("home server");
+  flow.Settle(true, "urn_k3y-secret-0002");
+  UR_EXPECT_FALSE(flow.CanDismiss());
+}
+
+// A create that hangs holds its sheet for kCreateHoldMs, and the next one anew.
+UR_TEST(ApiKeys_ACreateThatHangsLetsTheSheetGo) {
+  k::CreateFlow flow;
+  flow.Open();
+  flow.Submit("home server");
+  UR_EXPECT_FALSE(flow.CanClose());
+  flow.Waited();
+  UR_EXPECT_TRUE(flow.CanClose());
+  UR_EXPECT_TRUE(flow.CanDismiss());
+  flow.Settle(false, std::string());
+  flow.Submit("home server");
+  UR_EXPECT_FALSE(flow.CanClose());
+}
+
 UR_TEST(ApiKeys_AFailedCreateReturnsToTheName) {
   k::CreateFlow flow;
   flow.Open();

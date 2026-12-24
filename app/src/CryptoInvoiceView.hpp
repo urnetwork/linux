@@ -66,6 +66,8 @@ class RefundCodeView : public Gtk::Box {
 
   // Shows `code` (trimmed), or hides the block for "".
   void SetCode(const std::string& code);
+  // Whether it shows a code that was neither copied nor saved yet.
+  bool Unsaved() const { return !code_.empty() && !taken_; }
 
  private:
   void Copy();
@@ -76,6 +78,7 @@ class RefundCodeView : public Gtk::Box {
   // a write that failed (a cancel is never one)
   Gtk::Label* saveFailed_ = nullptr;
   std::string code_;
+  bool taken_ = false;  // copied or saved
   sigc::connection reset_;  // "Copied" back to "Copy"
   // the save dialog's completion outlives a view that went meanwhile
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);

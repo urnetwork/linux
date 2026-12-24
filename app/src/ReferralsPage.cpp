@@ -164,7 +164,7 @@ class ReferralNetworkSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
@@ -195,6 +195,7 @@ class ReferralNetworkSheet : public Gtk::Window {
     kit::SetAccessibleLabel(
         *code_, T_("enter_network_referral_code", "Enter network referral code"));
     code_->signal_changed().connect([this] { Gate(); });
+    KeepDraft(*this, "referral-network", *code_);
     box->append(*code_);
 
     unlink_ = Gtk::make_managed<Gtk::Button>(

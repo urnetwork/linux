@@ -612,18 +612,14 @@ void ApiKeysPage::OpenCreateSheet() {
   // hide-on-close, not destroy: a unique_ptr owns this window
   createDialog_->set_hide_on_close(true);
   createDialog_->add_css_class("ur-sheet");
-  // Escape and the window manager close it, except while the request is out:
-  // its key must have somewhere to show
+  // The window manager closes it, except while the request is out: its key
+  // must have somewhere to show. Escape and a click outside also leave a key
+  // that was never copied: it is shown this once.
   {
-    auto keys = Gtk::EventControllerKey::create();
-    keys->signal_key_pressed().connect(
-        [this](guint keyval, guint, Gdk::ModifierType) -> bool {
-          if (keyval != GDK_KEY_Escape) return false;
-          CloseCreateSheet(false);
-          return true;
-        },
-        false);
-    createDialog_->add_controller(keys);
+    Dismissal dismissal;
+    dismissal.close = [this] { CloseCreateSheet(false); };
+    dismissal.allowed = [this] { return createFlow_.CanDismiss(); };
+    CloseOnDismiss(*createDialog_, std::move(dismissal));
     createDialog_->signal_close_request().connect(
         [this]() -> bool { return !createFlow_.CanClose(); }, false);
   }
@@ -664,6 +660,7 @@ void ApiKeysPage::OpenCreateSheet() {
     kit::SetAccessibleLabel(*sheet_.name, Lookup(api_keys::kNameLabelText));
     sheet_.name->signal_changed().connect([this] { RenderCreateSheet(); });
     sheet_.name->signal_activate().connect([this] { SubmitCreate(); });
+    KeepDraft(*createDialog_, "api-key-name", *sheet_.name);
     sheet_.nameStep->append(*sheet_.name);
     sheet_.failure = MakeNote({});
     sheet_.failure->set_max_width_chars(kSheetProseChars);
@@ -744,6 +741,18 @@ void ApiKeysPage::SubmitCreate() {
   if (!sent) {
     // no service or a create already out: the name step again, with the failure
     createFlow_.Settle(false, std::string());
+  } else {
+    // a call that hangs doesn't hold the sheet for longer
+    createHold_.disconnect();
+    auto alive = alive_;
+    createHold_ = Glib::signal_timeout().connect(
+        [this, alive]() -> bool {
+          if (!*alive) return false;
+          createFlow_.Waited();
+          RenderCreateSheet();
+          return false;  // one shot
+        },
+        api_keys::kCreateHoldMs);
   }
   RenderCreateSheet();
 }
@@ -751,6 +760,7 @@ void ApiKeysPage::SubmitCreate() {
 // The binding's answer, on the main loop: the key into the sheet, or the
 // failure under the name.
 void ApiKeysPage::SettleCreate(bool ok, std::string apiKey) {
+  createHold_.disconnect();
   createFlow_.Settle(ok, std::move(apiKey));
   RenderCreateSheet();
   if (createFlow_.Step() == api_keys::CreateStep::Created && sheet_.copy != nullptr) {
@@ -773,7 +783,7 @@ void ApiKeysPage::RenderCreateSheet() {
   sheet_.keyStep->set_visible(created);
 
   sheet_.name->set_sensitive(!creating);
-  sheet_.cancel->set_sensitive(!creating);
+  sheet_.cancel->set_sensitive(createFlow_.CanClose());
   sheet_.create->set_sensitive(createFlow_.CanSubmit(sheet_.name->get_text().raw()));
   sheet_.spinner->set_visible(creating);
   if (creating) {
@@ -843,6 +853,7 @@ void ApiKeysPage::CloseCreateSheet(bool force) {
 // to Create API key.
 void ApiKeysPage::CreateSheetHidden() {
   copiedTimer_.disconnect();
+  createHold_.disconnect();
   createFlow_.Close();
   if (sheet_.key != nullptr) sheet_.key->set_text({});
   EndSheet();
@@ -884,7 +895,7 @@ void ApiKeysPage::ShowDeleteConfirmation(const api_keys::DeleteConfirmation& con
   // hide-on-close, not destroy: a unique_ptr owns this window
   confirmDialog_->set_hide_on_close(true);
   confirmDialog_->add_css_class("ur-sheet");
-  AddEscapeToClose(*confirmDialog_);
+  CloseOnDismiss(*confirmDialog_);
   // Closed without Delete (Cancel, Escape, the window manager): nothing is
   // sent. The focus goes back to the row that asked.
   {

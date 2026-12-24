@@ -545,7 +545,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   std::unique_ptr<GuestConversionSheet> guestConversionSheet_;  // lazily built
   GuestUpgradeContinuation guestUpgrade_;
   std::unique_ptr<OnboardingWindow> onboarding_;
+  void EnsureOnboarding();
   void OpenOnboardingIfPending();
+  // the introduction was closed before its end: not again before the next start
+  bool onboardingClosed_ = false;
   // urnetwork://onboarding/<connect|widgets|offer|feedback> (the campaign
   // emails' buttons): Connect, Account (the closest page to Widgets), the
   // offer page (the upgrade sheet when no offer is active), the feedback form

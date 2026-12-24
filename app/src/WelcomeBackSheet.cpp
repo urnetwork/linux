@@ -69,7 +69,7 @@ WelcomeBackSheet::WelcomeBackSheet(Gtk::Window& parent) {
   set_resizable(false);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
   root->set_margin(kInset);

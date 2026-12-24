@@ -9,9 +9,11 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "ApiFailureText.hpp"
 #include "BittensorKeyAuth.hpp"
 #include "BittensorKeyText.hpp"
 #include "I18n.hpp"
+#include "KeyedFlow.hpp"
 #include "PaneKit.hpp"
 #include "Ui.hpp"
 
@@ -137,15 +139,12 @@ BittensorKeyScreen::BittensorKeyScreen(Gtk::Window& parent, BittensorKeyHost& ho
 
   // the window's close, the window manager's included, goes through the flow
   signal_close_request().connect([this]() -> bool { return OnCloseRequest(); }, false);
-  auto escape = Gtk::EventControllerKey::create();
-  escape->signal_key_pressed().connect(
-      [this](guint keyval, guint, Gdk::ModifierType) -> bool {
-        if (keyval != GDK_KEY_Escape) return false;
-        close();
-        return true;
-      },
-      false);
-  add_controller(escape);
+  // a phrase not saved yet is only in memory and goes with the screen: Escape
+  // and a click outside leave it, Cancel is the way out
+  Dismissal dismissal;
+  dismissal.close = [this] { close(); };
+  dismissal.allowed = [this] { return !host_.Screen().save_now; };
+  CloseOnDismiss(*this, std::move(dismissal));
   // no general capture API here: the words hide whenever this window isn't
   // the focused one
   property_is_active().signal_changed().connect([this] {
@@ -166,6 +165,7 @@ BittensorKeyScreen::~BittensorKeyScreen() {
   *alive_ = false;
   countdown_.disconnect();
   copiedReset_.disconnect();
+  slowTimer_.disconnect();
 }
 
 // ---- the screen ------------------------------------------------------------------
@@ -185,6 +185,9 @@ void BittensorKeyScreen::BuildMain(Gtk::Box& column) {
         T_("bittensor_key_signing",
            "Setting up payouts: signing your network's payout consent with this key."),
         "ur-body"));
+    stillWorking_[0] = MakeLine(T_(kStillWorking.key, kStillWorking.english), "ur-caption");
+    stillWorking_[0]->set_visible(false);
+    busy.content->append(*stillWorking_[0]);
     busyBanner_ = busy.root;
     page.append(*busyBanner_);
   }
@@ -419,6 +422,9 @@ void BittensorKeyScreen::BuildConfirm(Gtk::Box& column) {
   }
   confirmButton_->signal_clicked().connect([this] { OnSubmit(); });
   page.append(*confirmButton_);
+  stillWorking_[1] = MakeLine(T_(kStillWorking.key, kStillWorking.english), "ur-caption");
+  stillWorking_[1]->set_visible(false);
+  page.append(*stillWorking_[1]);
   confirmCancel_ = MakeQuietButton(T_("cancel", "Cancel"));
   confirmCancel_->signal_clicked().connect([this] { host_.CancelConfirmation(); });
   page.append(*confirmCancel_);
@@ -447,6 +453,23 @@ void BittensorKeyScreen::Apply() {
   } else {
     ApplyMain(screen);
   }
+  ApplySigning(screen.busy);
+}
+
+// A signing on its way holds the window: past the keyed calls' while it says
+// that it is still working. The sdk ends it after two calls of a minute each.
+void BittensorKeyScreen::ApplySigning(bool signing) {
+  if (signing == signing_) return;
+  signing_ = signing;
+  slowTimer_.disconnect();
+  for (Gtk::Label* line : stillWorking_) line->set_visible(false);
+  if (!signing) return;
+  slowTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        for (Gtk::Label* line : stillWorking_) line->set_visible(true);
+        return false;
+      },
+      static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
 }
 
 void BittensorKeyScreen::ApplyMain(const urnet::BittensorLocalKeyScreen& screen) {

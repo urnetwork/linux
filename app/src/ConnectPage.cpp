@@ -3255,6 +3255,7 @@ void ConnectPage::ResetForSignOut() {
   // account's id, and a menu would rule on its connection
   quickToast_.Dismiss();
   if (rowMenu_) rowMenu_->popdown();
+  if (dnsSheet_) dnsSheet_->ForgetEdits();
   selectedConnectionId_.clear();
   OnConnectionsClearFilters();
   // what the service did to the leaving account's session is not the next one's
