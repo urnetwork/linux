@@ -30558,7 +30558,7 @@ msgctxt "team_remove_effect"
 msgid "They lose access to this team on all their devices. They keep their own account."
 msgstr ""
 
-#. Team. After team_remove_effect, under the question whether to remove a person: the invites that nobody has accepted yet, both those the person made and those sent to them.
+#. Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.
 msgctxt "team_remove_invites"
 msgid "Open invites they sent or received end too."
 msgstr ""
