@@ -144,6 +144,8 @@ ArchiveScreen::ArchiveScreen(const ScreenContext& context, BotLinkPtr link, bool
                    }}),
       foot_({[this] { Act([](const Controller& c) { c.review(); }); },
              [this](int64_t version) {
+               // the press asks again
+               if (!shown_ || !MayLeave(shares_, AudienceOf(*shown_))) return;
                if (shares_) {
                  Act([version](const Controller& c) { c.share(version); });
                } else {
@@ -591,7 +593,7 @@ void ArchiveScreen::DrawFoot(const Snapshot& shown, const ArchiveState& state) {
                                            T_("programs_propose", "Propose changes")));
   auto review = reviews ? shown.review : std::nullopt;
   // no link before the page has said whom it is for
-  if (review && shares_ && AudienceOf(shown) == LinkFor::Unsaid) review->can_act = false;
+  if (review && !MayLeave(shares_, AudienceOf(shown))) review->can_act = false;
   foot_.set_visible(foot_.Show(review ? &*review : nullptr, ActWords()));
   feet_.set_visible(problem_.get_visible() || saved_->get_visible() || other_.get_visible() ||
                     editorFoot_.get_visible() || foot_.get_visible());
