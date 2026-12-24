@@ -101,6 +101,27 @@ src/sidecar/SectionTabs.cpp
 src/sidecar/ShellFrame.cpp
 src/sidecar/WindowedList.cpp
 # the sidecar's Burner
+src/sidecar/burner/BlockedScreen.cpp
+src/sidecar/burner/BurnerParts.cpp
+src/sidecar/burner/CategoryScreen.cpp
+src/sidecar/burner/CleanupScreen.cpp
+src/sidecar/burner/ComposeScreen.cpp
+src/sidecar/burner/ComposeWords.cpp
+src/sidecar/burner/EditInboxSheet.cpp
+src/sidecar/burner/GroupScreen.cpp
+src/sidecar/burner/HomeScreen.cpp
+src/sidecar/burner/IndexerScreen.cpp
+src/sidecar/burner/LinkSheet.hpp
+src/sidecar/burner/MailListScreen.cpp
+src/sidecar/burner/MailRow.cpp
+src/sidecar/burner/MailToolsScreen.cpp
+src/sidecar/burner/MessageScreen.cpp
+src/sidecar/burner/NewCategoryScreen.cpp
+src/sidecar/burner/NewGroupScreen.cpp
+src/sidecar/burner/OutboxScreen.cpp
+src/sidecar/burner/PeoplePicker.cpp
+src/sidecar/burner/RecordsScreen.cpp
+src/sidecar/burner/SearchScreen.cpp
 # the sidecar's Bot
 src/sidecar/bot/AgentScreen.cpp
 src/sidecar/bot/AttachedParts.cpp

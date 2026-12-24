@@ -223,6 +223,7 @@ void Screen::SetTitleWidget(Gtk::Widget* widget) {
 void Screen::SetCanGoBack(bool can) {
   canGoBack_ = can;
   ShowPanes();
+  OnCanGoBack(can);
 }
 
 // Without a sidecar the first page says why, and what was open says nothing.

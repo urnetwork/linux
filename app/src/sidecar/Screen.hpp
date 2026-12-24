@@ -90,6 +90,8 @@ class Screen : public Gtk::Box {
   // ---- the shell's ----
   // Whether Back leads anywhere: not beside the list it was opened from.
   void SetCanGoBack(bool can);
+  // Told after each SetCanGoBack: beside its list a page leaves out what the list offers.
+  virtual void OnCanGoBack(bool can) { (void)can; }
   // Back, where a page of the screen's own is open over its first: asks to close it
   // and answers true. False where Back is the shell's.
   bool GoBack();

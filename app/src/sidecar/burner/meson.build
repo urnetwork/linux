@@ -1,3 +1,28 @@
-sidecar_sources += files('BurnerArea.cpp')
+sidecar_sources += files(
+  'BlockedScreen.cpp',
+  'BurnerArea.cpp',
+  'BurnerParts.cpp',
+  'CategoryScreen.cpp',
+  'CleanupScreen.cpp',
+  'ComposeScreen.cpp',
+  'ComposeWords.cpp',
+  'EditInboxSheet.cpp',
+  'GroupScreen.cpp',
+  'HomeScreen.cpp',
+  'IndexerScreen.cpp',
+  'MailListScreen.cpp',
+  'MailRow.cpp',
+  'MailToolsScreen.cpp',
+  'MessageScreen.cpp',
+  'NewCategoryScreen.cpp',
+  'NewGroupScreen.cpp',
+  'OutboxScreen.cpp',
+  'PeoplePicker.cpp',
+  'RecordsScreen.cpp',
+  'SearchScreen.cpp',
+)
+if developer_shell
+  sidecar_sources += files('BurnerPreviews.cpp', 'PagePreviews.cpp')
+endif
 # tests/, one line each: GTK-free, in the unit binary
-sidecar_test_sources += files()
+sidecar_test_sources += files('../../../tests/SidecarBurnerTest.cpp')
