@@ -12230,6 +12230,21 @@ msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "Typ {} om te bevestigen."
 
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title where this device can't tell whether it was the person's own account or a Team. On a computer it is also said once on the sign-in screen.
+msgctxt "deleted_network_either"
+msgid "Your account or team was deleted"
+msgstr "Je account of team is verwijderd"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. In place of its text and buttons while the data and keys are being erased from this device. On a computer also at the end of the dialog that deletes the account.
+msgctxt "deleted_network_erasing"
+msgid "Erasing…"
+msgstr "Wissen…"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something on this device. Under it: Try again, Not now. On a computer it is also said once on the sign-in screen, alone, after a deletion the person confirmed there.
+msgctxt "deleted_network_failed"
+msgid "Something couldn’t be erased. You can’t open it any more."
+msgstr "Iets kon niet worden gewist. Je kunt het niet meer openen."
+
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
 msgctxt "delivery_changed"
 msgid "It changed before your answer reached it. Read it again."

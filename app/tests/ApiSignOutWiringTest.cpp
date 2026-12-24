@@ -267,10 +267,9 @@ UR_TEST(ApiSignOut_TheSignInPageSaysWhyOnce) {
   const size_t signedOut = apply.find("} else {");
   UR_EXPECT_TRUE(signedOut != std::string::npos);
   const std::string out = apply.substr(signedOut);
-  UR_EXPECT_TRUE(Before(out, "loginError_.set_text(\"\");", "if (signInNotice_.Take()) {"));
-  UR_EXPECT_TRUE(Before(out, "if (signInNotice_.Take()) {",
-                        "SetLoginNotice(\n          T_(\"sessions_signed_out_remotely\", \"This session was "
-                        "signed out from another device.\"));"));
+  UR_EXPECT_TRUE(Before(out, "loginError_.set_text(\"\");", "if (const auto notice = signInNotice_.Take()) {"));
+  UR_EXPECT_TRUE(Before(out, "if (const auto notice = signInNotice_.Take()) {",
+                        "SetLoginNotice(T_(notice->key, notice->english));"));
   UR_EXPECT_TRUE(Contains(apply.substr(0, signedOut), "signInNotice_.Drop();"));
   UR_EXPECT_EQ(1u, CountOf(window, "signInNotice_.Take()"));
   // the notice voice of the sign-in page's line, not its error voice

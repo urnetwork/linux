@@ -72,6 +72,11 @@ class Host {
   // Each answers in the state.
   void Restart();
   void Pair();
+  // Erases what this computer keeps of a network whose deletion the person confirmed here,
+  // before they are signed out. `then` hears once, on the main loop, the refusal's code: ""
+  // where nothing is left, and see EraseRules.hpp.
+  void EraseDeletedNetwork(const std::string& networkId,
+                           std::function<void(const std::string& code)> then);
   // The app's own tunnel may have another device, which forwards for the sidecar.
   void DeviceChanged();
   // Whether the window shows. The shell's icons are followed only while it does.

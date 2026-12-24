@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <utility>
 #include <langinfo.h>
 
 #include <glibmm/datetime.h>
@@ -43,6 +44,7 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "WindowGeometry.hpp"
+#include "sidecar/EraseRules.hpp"
 #include "sidecar/NoticeTarget.hpp"
 
 // meson passes the release's version to both binaries; the same fallback as in SdkHost.cpp
@@ -59,6 +61,9 @@ namespace {
 constexpr const char* kPreviewServiceVersion = "URNETWORK_PREVIEW_SERVICE_VERSION";
 #endif
 constexpr const char* kOnboardingPendingKey = "onboarding_pending";
+// `ur` asks the server whether the network is gone, removes its data and answers. After this
+// long the sign-out goes on, and the sign-in page says that something may have stayed.
+constexpr int kEraseTimeoutMs = 120000;
 // the auth code sign-in's line for a sign-in whose outcome is unknown
 constexpr ApiLine kCodeSignInUnconfirmedLine{
     "auth_code_outcome_unknown",
@@ -2757,6 +2762,34 @@ void MainWindow::BuildHome() {
   };
   // Back up first, from the sign-out and account-deletion warnings
   accountPage_->on_back_up_bittensor_key = [this] { OpenEarningsKeyScreen(); };
+  accountPage_->on_deletion_sent = [this] {
+    deletingHere_ = true;
+    heldSignOut_.reset();
+  };
+  accountPage_->on_deletion_failed = [this] {
+    deletingHere_ = false;
+    if (const auto held = std::exchange(heldSignOut_, std::nullopt)) OnAuthLogout(*held);
+  };
+  // the account was deleted here: what this computer keeps of it goes before the sign-out,
+  // which would end `ur`'s way to ask the server whether it is gone (D-UI-141)
+  accountPage_->on_erase_deleted = [this](const std::string& networkId,
+                                          std::function<void()> then) {
+    const auto finish = [this, then = std::move(then)](const std::string& code) {
+      deletingHere_ = false;
+      heldSignOut_.reset();
+      if (signedIn_ && sidecar::SaysSomethingStayed(code)) {
+        g_warning("account: the deleted network wasn't erased from this computer (%s)",
+                  code.c_str());
+        signInNotice_.ArmEraseFailed();
+      }
+      then();
+    };
+    const uint32_t flow =
+        eraseFlow_.Begin(kEraseTimeoutMs, [finish] { finish(sidecar::kEraseNoAnswer); });
+    sidecar_->EraseDeletedNetwork(networkId, [this, flow, finish](const std::string& code) {
+      if (eraseFlow_.Settle(flow, "erase deleted network")) finish(code);
+    });
+  };
   shell_->SetPage("api_keys", *apiKeysPage_);
   supportPage_ = Gtk::make_managed<SupportPage>(host_);
   supportPage_->on_snackbar = [this](const Glib::ustring& message, bool error) {
@@ -3439,6 +3472,12 @@ void MainWindow::OnAuthLogout(const auth_logout::Report& report) {
               report.cause.c_str());
     return;
   }
+  if (deletingHere_) {
+    g_message("auth: a sign-out waits for the account's deletion (cause \"%s\")",
+              report.cause.c_str());
+    heldSignOut_ = report;
+    return;
+  }
   g_message("auth: the server rejected this sign-in (cause \"%s\"); signing out",
             report.cause.c_str());
   signInNotice_.Arm(report.cause);
@@ -3616,10 +3655,12 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     passwordError_.set_text("");
     loginError_.set_text("");
     // ...saying why, once, when the server confirmed another device signed
-    // this session out (OnAuthLogout); the line goes with the next gesture
-    if (signInNotice_.Take()) {
-      SetLoginNotice(
-          T_("sessions_signed_out_remotely", "This session was signed out from another device."));
+    // this session out or that the account is gone (OnAuthLogout), or what stayed
+    // here of one deleted here; the line goes with the next gesture
+    deletingHere_ = false;
+    heldSignOut_.reset();
+    if (const auto notice = signInNotice_.Take()) {
+      SetLoginNotice(T_(notice->key, notice->english));
     }
   }
 }

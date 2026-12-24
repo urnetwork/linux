@@ -8,6 +8,7 @@
 #include "ClientEvents.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
+#include "sidecar/EraseRules.hpp"
 #include "sidecar/StateWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -394,6 +395,37 @@ void Host::ReadShell(bool ask) {
       }
       if (std::exchange(readAgain_, false)) ReadShell(std::exchange(askAgain_, false));
     });
+  });
+}
+
+void Host::EraseDeletedNetwork(const std::string& networkId,
+                               std::function<void(const std::string& code)> then) {
+  const auto answer = [main = loops_.main, alive = std::weak_ptr<bool>(alive_),
+                       then = std::move(then)](std::string code) {
+    main([alive, then, code = std::move(code)] {
+      if (!alive.expired()) then(code);
+    });
+  };
+  const Erase erase = EraseOf(attached_.sidecar != nullptr, state_.open, state_.reason);
+  if (erase != Erase::Ask) {
+    answer(erase == Erase::Nothing ? "" : kEraseUnreachable);
+    return;
+  }
+  loops_.worker([attached = attached_, networkId, answer] {
+    try {
+      attached.sidecar->eraseDeletedNetwork(
+          *attached.api, networkId,
+          [answer](std::optional<urnet::SidecarResult> result, std::optional<std::string>) {
+            if (result && result->ok) {
+              answer("");
+            } else {
+              const std::string code = result ? result->code.value_or("") : "";
+              answer(code.empty() ? "failed" : code);
+            }
+          });
+    } catch (const std::exception&) {
+      answer("failed");
+    }
   });
 }
 
