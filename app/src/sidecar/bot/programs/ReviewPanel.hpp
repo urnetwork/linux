@@ -72,6 +72,7 @@ class ReviewFoot : public Gtk::Box {
   // The same in a sheet, after Show: `said` is all that the act agrees to, without what the
   // person sets there. The act's own press asks the sheet's isRead().
   void HoldIn(Sheet& sheet, const urnet::SidecarReview* review, const std::string& said);
+  // Its one button, or null.
   Gtk::Button* primary() const { return foot_.primary(); }
 
  private:
