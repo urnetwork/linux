@@ -33,6 +33,10 @@ class Host;
 class Notices;
 class Screen;
 
+namespace bot {
+struct BotLink;
+}
+
 struct ScreenContext {
   Host& host;
   Notices& notices;
@@ -85,6 +89,10 @@ class Areas {
     return found == previews_.end() ? nullptr : &found->second;
   }
 #endif
+
+  // What the Bot's screens share (bot/BotLink.hpp), for one of their parts on a page of
+  // another area. MakeAreas makes it before any area is added.
+  std::shared_ptr<bot::BotLink> bot;
 
  private:
   std::map<std::string, Factory> screens_;

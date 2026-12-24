@@ -33,7 +33,7 @@ Areas::Factory Linked(const bot::BotLinkPtr& link) {
 }  // namespace
 
 void AddBot(Areas& areas) {
-  const auto link = std::make_shared<bot::BotLink>();
+  const bot::BotLinkPtr link = areas.bot;
   areas.AddScreen("T1", Linked<bot::RunScreen>(link));
   areas.AddScreen("T2", Linked<bot::HarnessesScreen>(link));
   areas.AddScreen("T5", Linked<bot::FeedScreen>(link));
