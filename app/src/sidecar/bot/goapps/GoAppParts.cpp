@@ -46,12 +46,16 @@ void GoAppHole::Show(const urnet::SidecarGoAppSnapshot& snapshot, const GoAppAct
   const bool shows = snapshot.file && snapshot.file->has_hole;
   set_visible(shows);
   if (!shows) return;
-  Action rebuild = GoAppBuildAgain(act);
-  rebuild.label = T_("go_app_rebuild", "Rebuild");
-  rebuild.enabled = snapshot.can_build;
+  std::vector<Action> actions;
+  if (GoAppCannotBuildWords(snapshot.build).empty()) {
+    Action rebuild = GoAppBuildAgain(act);
+    rebuild.label = T_("go_app_rebuild", "Rebuild");
+    rebuild.enabled = snapshot.can_build;
+    actions.push_back(std::move(rebuild));
+  }
   AttentionCard::Show(
       T_("go_app_hole", "Built with a Go version that has a known security hole."), {}, {},
-      {std::move(rebuild)});
+      std::move(actions));
 }
 
 }  // namespace urnw::sidecar::bot

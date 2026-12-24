@@ -2732,6 +2732,7 @@ go_app_build_failed
 go_app_building
 go_app_built_at
 go_app_built_by
+go_app_cannot_build_tools
 go_app_changed
 go_app_changes
 go_app_compiling

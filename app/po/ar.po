@@ -16187,6 +16187,11 @@ msgctxt "go_app_built_by"
 msgid "Built by {}"
 msgstr "بناه {}"
 
+#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.
+msgctxt "go_app_cannot_build_tools"
+msgid "This app came without the Go compiler. You can build this in URnetwork on another device of yours."
+msgstr "جاء هذا التطبيق بلا مترجم Go. يمكنك بناء هذا في URnetwork على جهاز آخر من أجهزتك."
+
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A file of the source: its words changed.
 msgctxt "go_app_changed"
 msgid "Changed"

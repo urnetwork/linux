@@ -176,4 +176,11 @@ std::string GoAppProblemWords(const urnet::SidecarGoAppSnapshot& snapshot) {
   return JoinFacts({T_("go_app_error_failed", "That didn’t work."), Shown(snapshot.error_text)});
 }
 
+std::string GoAppCannotBuildWords(const std::optional<urnet::SidecarGoAppBuild>& build) {
+  if (!build || build->cannot_build_id.empty()) return {};
+  return T_("go_app_cannot_build_tools",
+            "This app came without the Go compiler. You can build this in URnetwork on another "
+            "device of yours.");
+}
+
 }  // namespace urnw::sidecar::bot

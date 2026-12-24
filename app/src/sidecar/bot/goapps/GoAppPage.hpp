@@ -88,6 +88,7 @@ class GoAppPage {
   Gtk::Label* agent_ = nullptr;
   Gtk::Label* goesOn_ = nullptr;
   Gtk::Label* data_ = nullptr;
+  Gtk::Label* cannotBuild_ = nullptr;
   KeyedGroup addresses_;
   Gtk::Label* strangers_ = nullptr;
   GoAppHole hole_;

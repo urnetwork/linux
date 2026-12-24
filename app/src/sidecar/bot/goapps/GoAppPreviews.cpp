@@ -114,6 +114,7 @@ void AddGoAppPreviews(Areas& areas) {
     app.error_text = "exit status 2";
     return app;
   }, GoAppLogOfLines());
+  one("bot-go-app-no-tools", [] { return GoAppNoToolsOf(true); }, GoAppLogOfLines());
   one("bot-go-app-review", GoAppReviewOf, GoAppLogOfLines());
   one("bot-go-app-publish", GoAppAskingOf, GoAppLogOfLines(),
       [](ProgramsScreen& screen) { screen.goAppSheets().OpenPublish("q2"); });
@@ -132,6 +133,7 @@ void AddGoAppPreviews(Areas& areas) {
   };
   build("bot-go-app-build", [] { return GoAppRunningOf(); });
   build("bot-go-app-build-runs", GoAppBuildingOf);
+  build("bot-go-app-build-no-tools", [] { return GoAppNoToolsOf(false); });
   build("bot-go-app-errors", [] { return GoAppFaultyOf(); });
   build("bot-go-app-errors-many", [] { return GoAppFaultyOf(140); });
   build("bot-go-app-modules", [] {

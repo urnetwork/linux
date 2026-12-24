@@ -487,6 +487,28 @@ void WhatNoCoreHasYetSaysSo(Shell& shell) {
   Expect(one.page.foot().empty() && one.page.menu().empty(), "and offers nothing");
 }
 
+constexpr const char* kNoTools =
+    "This app came without the Go compiler. You can build this in URnetwork on another device of "
+    "yours.";
+
+void AComputerWithoutTheCompilerStillRunsWhatAnotherBuilt(Shell& shell) {
+  auto app = GoAppNoToolsOf(true);
+  One one(shell, app);
+  Expect(Says(one.column, kNoTools), "the page says where it can be built");
+  Expect(Says(one.column, "Built with a Go version that has a known security hole.") &&
+             !ButtonOf(one.column, "Rebuild"),
+         "a known hole is said, with no Rebuild that couldn't work");
+  Expect(one.page.foot().size() == 1 && one.page.foot().front().action.label == "Run" &&
+             one.page.foot().front().action.enabled,
+         "Run stays");
+  Expect(one.page.menu().empty(), "and nothing else offers a build");
+  app.build->cannot_build_id.clear();
+  app.can_build = true;
+  one.Show(app);
+  Expect(!Says(one.column, kNoTools) && Works(one.column, "Rebuild"),
+         "with the compiler it is Rebuild that stands there");
+}
+
 // ---- its source and build ------------------------------------------------------------
 
 struct Build {
@@ -541,6 +563,14 @@ void AFileWithNoAddressOpensNothing(Shell& shell) {
   Expect(build.screen->editor() == nullptr, "a file without an address is only named");
 }
 
+void WithoutTheCompilerTheSourceStaysOpen(Shell& shell) {
+  Build build(shell, GoAppNoToolsOf(false));
+  Expect(Says(*build.screen, kNoTools), "the build's page says where it can be built");
+  Expect(!ButtonOf(*build.screen, "Build"), "and has no Build");
+  PressRow(*build.screen, "main.go");
+  Expect(build.screen->editor() != nullptr, "the source opens all the same");
+}
+
 void ManyErrorsStandByFileWithASearch(Shell& shell) {
   Build build(shell, GoAppFaultyOf(140));
   Expect(Says(*build.screen, "Errors (140)"), "all of them are counted");
@@ -569,6 +599,7 @@ extern "C" int __wrap_main(int, char**) {
         StopAsksNothingFirst, AWithdrawalSaysThatItStopsAndAsksFirst,
         ARunIsForTheFileThatWasShown, WhereElseItRunsIsForThePickedDevice,
         ABudgetStaysUntilItIsSaved, TheAppsOwnLinesAreNoneOfTheGoApps, WhatNoCoreHasYetSaysSo,
+        AComputerWithoutTheCompilerStillRunsWhatAnotherBuilt, WithoutTheCompilerTheSourceStaysOpen,
         AnErrorOpensItsLineBesideTheErrors, AMissingPackageIsAddedOnceThePersonSaysSo,
         AFileWithNoAddressOpensNothing, ManyErrorsStandByFileWithASearch}) {
     each(shell);

@@ -42,6 +42,7 @@ GoAppPage::GoAppPage(Column& into, Screen screen)
   agent_ = content_.AddNote({});
   goesOn_ = content_.AddNote({});
   data_ = content_.AddNote({});
+  cannotBuild_ = content_.AddNote({});
   content_.AddCard(addresses_);
   strangers_ = content_.AddNote(T_(
       "go_app_strangers", "Strangers can reach it, so whatever it sends or spends waits for you."));
@@ -213,6 +214,7 @@ void GoAppPage::DrawNow() {
                                   "{}."),
                                others)
                       : std::string());
+  SetNote(*cannotBuild_, GoAppCannotBuildWords(shown.build));
 }
 
 // Each address whole, with who may open it and until when.

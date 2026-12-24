@@ -42,6 +42,8 @@ GoAppBuildScreen::GoAppBuildScreen(const ScreenContext& context, BotLinkPtr link
   content_.SetUnder(0);
   content_.AddBlock(problem_);
 
+  cannotBuild_ = content_.AddNote({});
+
   // what it does now, or for want of what the last one ended
   building_.AddBlock(build_);
   content_.AddCard(building_);
@@ -154,6 +156,7 @@ void GoAppBuildScreen::OnInner() {
 
 void GoAppBuildScreen::DrawBuild() {
   const urnet::SidecarGoAppBuild build = shown_->build.value_or(urnet::SidecarGoAppBuild{});
+  SetNote(*cannotBuild_, GoAppCannotBuildWords(build));
   build_.Show(build);
   building_.set_visible(!build.phase_id.empty());
   const bool ended = build.phase_id.empty();

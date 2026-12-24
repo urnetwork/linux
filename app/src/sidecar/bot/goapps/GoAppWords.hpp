@@ -68,4 +68,7 @@ std::string GoAppPhaseWords(const urnet::SidecarGoAppBuild& build);
 // more than that it didn't work. "" for nothing, and where a field says it.
 std::string GoAppProblemWords(const urnet::SidecarGoAppSnapshot& snapshot);
 
+// Why nothing can be built on this computer, which stands where Build would. "" while it can.
+std::string GoAppCannotBuildWords(const std::optional<urnet::SidecarGoAppBuild>& build);
+
 }  // namespace urnw::sidecar::bot

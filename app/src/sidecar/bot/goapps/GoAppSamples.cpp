@@ -280,6 +280,23 @@ urnet::SidecarGoAppSnapshot GoAppBuildingOf() {
   return app;
 }
 
+urnet::SidecarGoAppSnapshot GoAppNoToolsOf(bool built) {
+  auto app = GoAppRunningOf();
+  app.runs.reset();
+  app.addresses.reset();
+  app.build->cannot_build_id = urnet::SidecarGoAppCannotBuildTools;
+  app.can_build = app.can_stop = app.can_run_on = false;
+  app.can_run = built;
+  app.state_id = built ? urnet::SidecarGoAppStateStopped : urnet::SidecarGoAppStateNotBuilt;
+  app.primary_id = app.build_primary_id = built ? urnet::SidecarGoAppDoRun : "";
+  if (built) {
+    app.file->has_hole = true;
+  } else {
+    app.file.reset();
+  }
+  return app;
+}
+
 urnet::SidecarGoAppSnapshot GoAppReviewOf() {
   auto app = GoAppRunningOf();
   app.state_id = urnet::SidecarGoAppStateStopped;

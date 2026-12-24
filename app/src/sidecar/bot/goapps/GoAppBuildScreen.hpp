@@ -61,6 +61,7 @@ class GoAppBuildScreen final
   Column content_;
   ReadBox read_{content_, 6};
   FailedLine problem_;
+  Gtk::Label* cannotBuild_ = nullptr;
   Group building_;
   GoAppBuildLine build_;
   Gtk::Label* toolsFirst_ = nullptr;
