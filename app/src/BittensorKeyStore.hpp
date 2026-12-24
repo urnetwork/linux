@@ -39,6 +39,10 @@ namespace urnw {
 // taken one at a time. While `mayAskToUnlock` says no, a read doesn't ask the
 // desktop to unlock a collection, and a locked one answers that it can't be read
 // now (which the sign-out's question takes for no warning, as the SDK has it).
+// In a sandbox, where a read itself may ask, it answers the last address it read.
 urnet::BittensorLocalKeyStore NewBittensorKeyStore(std::function<bool()> mayAskToUnlock);
+
+// That last address goes with a deleted network, after its flow has closed.
+void ForgetLastBittensorKeyAddress(const std::string& networkId);
 
 }  // namespace urnw

@@ -69,6 +69,14 @@ UR_TEST(ServicePrompts_TheRememberedSessionNeverUnlocksAKeyring) {
   UR_EXPECT_FALSE(Contains(store, "SECRET_SEARCH_UNLOCK"));
   UR_EXPECT_TRUE(Before(FunctionBody(store, "bool SecretServiceRpcSessionStore::Save("),
                         "if (KeyringWouldAsk()) {", "secret_password_store_sync("));
+  // nor a sandbox's portal, which asks at the first call of any kind
+  for (const char* call : {"Load(", "Save(", "Remove("}) {
+    const std::string body =
+        FunctionBody(store, "bool SecretServiceRpcSessionStore::" + std::string(call));
+    UR_EXPECT_TRUE(Contains(body, "if (LeftAlone(diagnostic)) return false;"));
+    UR_EXPECT_TRUE(body.find("LeftAlone(") < body.find("KeyringWouldAsk("));
+    UR_EXPECT_TRUE(body.find("LeftAlone(") < body.find("secret_password_"));
+  }
 }
 
 // The wizard is the sdk's. Only its button brings the system's window, and a page's acts

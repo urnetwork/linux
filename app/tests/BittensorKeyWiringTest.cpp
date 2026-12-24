@@ -114,9 +114,19 @@ UR_TEST(BittensorKeyWiring_TheStoreIsTheSecretService) {
                           "? urnet::BittensorLocalKeyStoreAbsent"));
   UR_EXPECT_TRUE(Contains(store, "bittensor_key::StoreFailureFor(bittensor_key::DbusErrorName(error))"));
   // the GTK loop never waits on an unlock prompt
-  const std::string flags = FunctionBody(store, "SecretSearchFlags SearchFlags(");
-  UR_EXPECT_TRUE(Contains(flags, "if (mayAskToUnlock && !g_main_context_is_owner(g_main_context_default())) {"));
-  UR_EXPECT_TRUE(Contains(flags, "flags |= SECRET_SEARCH_UNLOCK;"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(store, "bool MayAsk("),
+                          "return mayAskToUnlock && !g_main_context_is_owner(g_main_context_default());"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(store, "SecretSearchFlags SearchFlags("),
+                          "if (mayAsk) flags |= SECRET_SEARCH_UNLOCK;"));
+  // where the first call itself may ask, only a press makes one; the last address read
+  // stands in, and goes with a deleted network
+  UR_EXPECT_TRUE(Before(FunctionBody(ReadCode("BittensorKeyHost.cpp"), "void BittensorKeyForgetNetwork("),
+                        "flow.close();", "ForgetLastBittensorKeyAddress(networkId);"));
+  const std::string search = FunctionBody(store, "void SearchNetwork(");
+  UR_EXPECT_TRUE(Before(search, "const bool mayAsk = MayAsk(mayAskToUnlock);",
+                        "if (!mayAsk && KeyringAsksAtOnce()) {"));
+  UR_EXPECT_TRUE(Before(search, "if (!mayAsk && KeyringAsksAtOnce()) {",
+                        "secret_password_search_sync("));
   // a page that opens asks the desktop nothing: only a press lets the store ask
   const std::string code = ReadCode("BittensorKeyHost.cpp");
   UR_EXPECT_TRUE(Before(FunctionBody(code, "void BittensorKeyHost::Visit("), "*mayAsk_ = false;",

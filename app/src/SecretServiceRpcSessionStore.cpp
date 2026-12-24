@@ -7,6 +7,8 @@
 
 #include <stdexcept>
 
+#include "Keyring.hpp"
+
 namespace urnw {
 namespace {
 
@@ -52,6 +54,13 @@ std::string ErrorDiagnostic(const GError* error,
   return fallback;
 }
 
+// A connect does without the remembered session, so it never brings a password window.
+bool LeftAlone(std::string* diagnostic) {
+  if (!KeyringAsksAtOnce()) return false;
+  SetDiagnostic(diagnostic, "secret_service_locked");
+  return true;
+}
+
 // Whether the desktop's own keyring service would have to ask before it keeps
 // something: its default collection is locked, or there is none yet. False where no
 // such service answers: then there is nothing that asks (libsecret's own file in a
@@ -77,6 +86,7 @@ bool SecretServiceRpcSessionStore::Load(const std::string& instanceId,
     SetDiagnostic(diagnostic, "secret_invalid_identity");
     return false;
   }
+  if (LeftAlone(diagnostic)) return false;
   // a search, because a lookup unlocks what is locked
   GError* error = nullptr;
   GList* items = secret_password_search_sync(
@@ -151,6 +161,7 @@ bool SecretServiceRpcSessionStore::Save(
     return false;
   }
 
+  if (LeftAlone(diagnostic)) return false;
   if (KeyringWouldAsk()) {
     SetDiagnostic(diagnostic, "secret_service_locked");
     return false;
@@ -180,6 +191,7 @@ bool SecretServiceRpcSessionStore::Remove(const std::string& instanceId,
     SetDiagnostic(diagnostic, "secret_invalid_identity");
     return false;
   }
+  if (LeftAlone(diagnostic)) return false;
   // this never unlocks: what is locked is left
   GError* error = nullptr;
   const gboolean removed = secret_password_clear_sync(

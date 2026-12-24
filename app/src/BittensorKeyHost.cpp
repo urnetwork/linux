@@ -436,6 +436,7 @@ void BittensorKeyForgetNetwork(const std::string& networkId, std::function<void(
       }
       flow.close();
     }
+    ForgetLastBittensorKeyAddress(networkId);
     PostToMain([done] {
       if (done) done();
     });

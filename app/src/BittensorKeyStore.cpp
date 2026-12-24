@@ -10,6 +10,7 @@
 
 #include "BittensorKeyDbus.hpp"
 #include "BittensorKeyPlatform.hpp"
+#include "Keyring.hpp"
 
 namespace urnw {
 namespace {
@@ -49,11 +50,13 @@ std::string NotesPath() {
 // The GTK main loop never waits on a keyring prompt: there a read asks
 // nothing, and a locked item answers that the store can't answer now. Nor
 // does a store made not to ask.
-SecretSearchFlags SearchFlags(bool loadSecrets, bool mayAskToUnlock) {
+bool MayAsk(bool mayAskToUnlock) {
+  return mayAskToUnlock && !g_main_context_is_owner(g_main_context_default());
+}
+
+SecretSearchFlags SearchFlags(bool loadSecrets, bool mayAsk) {
   int flags = SECRET_SEARCH_ALL;
-  if (mayAskToUnlock && !g_main_context_is_owner(g_main_context_default())) {
-    flags |= SECRET_SEARCH_UNLOCK;
-  }
+  if (mayAsk) flags |= SECRET_SEARCH_UNLOCK;
   if (loadSecrets) flags |= SECRET_SEARCH_LOAD_SECRETS;
   return static_cast<SecretSearchFlags>(flags);
 }
@@ -78,13 +81,33 @@ struct Search {
 
 void SearchNetwork(const std::string& networkId, bool loadSecrets, bool mayAskToUnlock,
                    Search& out) {
+  const bool mayAsk = MayAsk(mayAskToUnlock);
+  if (!mayAsk && KeyringAsksAtOnce()) {
+    out.failure = urnet::BittensorLocalKeyStoreUnavailable;
+    return;
+  }
   GError* error = nullptr;
-  out.items = secret_password_search_sync(&kKeySchema, SearchFlags(loadSecrets, mayAskToUnlock),
+  out.items = secret_password_search_sync(&kKeySchema, SearchFlags(loadSecrets, mayAsk),
                                           nullptr, &error,
                                           "application", kApplicationAttribute, "network_id",
                                           networkId.c_str(), nullptr);
-  if (error != nullptr) out.failure = FailureAnswer(error);
+  if (error != nullptr) {
+    out.failure = FailureAnswer(error);
+  } else {
+    keyringOpened = true;
+  }
 }
+
+void WriteNote(const std::string& networkId, const std::string& name, const std::string& value) {
+  // a note that could not be written is read as before; the flow decides
+  // from what it reads
+  (void)bittensor_key::WriteNoteAt(NotesPath(), networkId, name, value);
+}
+
+// The last address read, or kNoKey: what the card shows where the keyring is left alone
+// until a press (Keyring.hpp). Every act reads the keyring itself.
+constexpr const char* kLastAddressNote = "last_address";
+constexpr const char* kNoKey = "none";
 
 // An item whose collection stayed locked (the prompt was dismissed, or it was
 // never asked, on the main loop) says nothing.
@@ -165,7 +188,15 @@ std::string KeyAddress(const std::string& networkId, bool mayAskToUnlock) {
   std::scoped_lock lock(StoreLock());
   Search search;
   SearchNetwork(networkId, false, mayAskToUnlock, search);
-  return AddressOf(search);
+  const std::string address = AddressOf(search);
+  if (KeyringAsksAtOnce()) {
+    const std::string last = bittensor_key::ReadNoteAt(NotesPath(), networkId, kLastAddressNote);
+    if (!last.empty()) return last == kNoKey ? std::string() : last;
+  } else if (KeyringInSandbox() && address != urnet::BittensorLocalKeyStoreUnavailable &&
+             address != urnet::BittensorLocalKeyStoreAbsent) {
+    WriteNote(networkId, kLastAddressNote, address.empty() ? kNoKey : address);
+  }
+  return address;
 }
 
 // No item is not a refusal; the flow reads again to see it gone.
@@ -179,6 +210,7 @@ bool DeleteKey(const std::string& networkId) {
     g_error_free(error);
     return false;
   }
+  keyringOpened = true;
   return true;
 }
 
@@ -201,11 +233,13 @@ urnet::BittensorLocalKeyStore NewBittensorKeyStore(std::function<bool()> mayAskT
     return bittensor_key::ReadNoteAt(NotesPath(), networkId, name);
   };
   store.write_note = [](std::string networkId, std::string name, std::string value) {
-    // a note that could not be written is read as before; the flow decides
-    // from what it reads
-    (void)bittensor_key::WriteNoteAt(NotesPath(), networkId, name, value);
+    WriteNote(networkId, name, value);
   };
   return store;
+}
+
+void ForgetLastBittensorKeyAddress(const std::string& networkId) {
+  WriteNote(networkId, kLastAddressNote, "");
 }
 
 }  // namespace urnw
