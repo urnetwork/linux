@@ -9345,7 +9345,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Jämför abonnemang och se vad krediter räcker till"
+msgstr "Jämför planer och se vad krediter räcker till"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -9410,7 +9410,7 @@ msgstr "{}/h"
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "Visa abonnemang"
+msgstr "Visa planer"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -9450,7 +9450,7 @@ msgstr "Bara denna enklav använder reserven. Vid tidigare stopp får du tillbak
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "Alla abonnemang omfattar IP-routning, TLS-kant, egna domäner, e-post och anslutna miljöer."
+msgstr "Alla planer omfattar IP-routning, TLS-kant, egna domäner, e-post och anslutna miljöer."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"

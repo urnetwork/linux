@@ -9356,22 +9356,22 @@ msgstr "为保留存储数据而预留"
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
 msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
-msgstr "{0} 截至 {1} 的剩余天数会加到此方案中。购买后，请在 App Store 中停止其续订。"
+msgstr "{0} 截至 {1} 的剩余天数会加到此套餐中。购买后，请在 App Store 中停止其续订。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
 msgid "{0}’s days until {1} are added to this plan."
-msgstr "{0} 截至 {1} 的剩余天数会加到此方案中。"
+msgstr "{0} 截至 {1} 的剩余天数会加到此套餐中。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
 msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
-msgstr "Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。"
+msgstr "Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
 msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
-msgstr "在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。"
+msgstr "在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
@@ -9406,7 +9406,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "比较方案并查看点数用途"
+msgstr "比较套餐并查看点数用途"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -9471,7 +9471,7 @@ msgstr "{}/小时"
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "查看方案"
+msgstr "查看套餐"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -9511,7 +9511,7 @@ msgstr "预留费用仅供此安全区使用。提前停止时会退回余额。
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "所有方案均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。"
+msgstr "所有套餐均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"

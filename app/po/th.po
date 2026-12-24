@@ -9316,7 +9316,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "เปรียบเทียบแผนและดูว่าใช้เครดิตทำอะไรได้บ้าง"
+msgstr "เปรียบเทียบแพ็กเกจและดูว่าใช้เครดิตทำอะไรได้บ้าง"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -9381,7 +9381,7 @@ msgstr "{}/ชม."
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "ดูแผน"
+msgstr "ดูแพ็กเกจ"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -9421,7 +9421,7 @@ msgstr "เอนเคลฟนี้เท่านั้นที่ใช้
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "ทุกแผนรวมการกำหนดเส้นทาง IP, TLS edge, โดเมนกำหนดเอง อีเมล และสภาพแวดล้อมที่เชื่อมต่อ"
+msgstr "ทุกแพ็กเกจรวมการกำหนดเส้นทาง IP, TLS edge, โดเมนกำหนดเอง อีเมล และสภาพแวดล้อมที่เชื่อมต่อ"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"
