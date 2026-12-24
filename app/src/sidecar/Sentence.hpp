@@ -24,7 +24,8 @@ inline std::string ValueText(T&& value) {
 }
 
 // A sentence of the catalog with its values in place. Every sidecar screen that fills
-// one in gets this one, not the one of I18n.hpp.
+// one in gets this one, not the one of I18n.hpp. What is copied, saved, put into a field or
+// sent takes urnw::Format, or the direction mark goes with it (SidecarPlainTextTest).
 template <typename... Args>
 inline std::string Format(const char* fmt, Args&&... args) {
   return InAppDirection(FormatArgs(fmt, {ValueText(std::forward<Args>(args))...}));
