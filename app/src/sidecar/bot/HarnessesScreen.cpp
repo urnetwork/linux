@@ -88,9 +88,7 @@ HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
     return sidecar.openHarnessesViewController(api);
   });
   plans_ = &Hold<Plans, urnet::SidecarComputePlansSnapshot>(
-      [member = context.host.member()](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-        return OpenPlans(sidecar, api, member);
-      },
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return OpenPlans(sidecar, api); },
       [this](const urnet::SidecarComputePlansSnapshot* snapshot) { DrawPlans(snapshot); });
 }
 

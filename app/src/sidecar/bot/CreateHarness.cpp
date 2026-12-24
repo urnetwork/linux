@@ -141,26 +141,11 @@ void ShowAll(Row& row) {
 
 }  // namespace
 
-urnet::SidecarComputePlansViewController OpenPlans(
-    const urnet::Sidecar& sidecar, const urnet::Api& api,
-    const std::function<std::optional<Host::Member>()>& member) {
+urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar,
+                                                   const urnet::Api& api) {
   auto plans = sidecar.openComputePlansViewController(api);
   if (!plans) return plans;
   plans.setBuild(urnet::ClientDistributionLinux, false);
-  // the generation of this device's own enrollment, which an answer goes with
-  const auto enrollment =
-      nlohmann::json::parse(sidecar.getEnrollment(), nullptr, /*allow_exceptions=*/false);
-  const auto who = member();
-  if (who && enrollment.is_object() && enrollment.value("enrolled", false)) {
-    const char* const* languages = g_get_language_names_with_category("LC_MESSAGES");
-    std::string locale = languages && *languages ? *languages : "en";
-    // "de_AT.UTF-8" is "de-AT" to the sdk
-    locale = locale.substr(0, locale.find_first_of(".@"));
-    for (char& c : locale) c = c == '_' ? '-' : c;
-    if (locale == "C" || locale == "POSIX") locale = "en";
-    plans.setMember(api, who->networkId, who->memberId, enrollment.value("generation", int64_t{0}),
-                    locale);
-  }
   return plans;
 }
 
