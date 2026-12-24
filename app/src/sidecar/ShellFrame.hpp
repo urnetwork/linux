@@ -27,6 +27,7 @@
 #include "sidecar/Host.hpp"
 #include "sidecar/ListBesidePage.hpp"
 #include "sidecar/Navigation.hpp"
+#include "sidecar/Notices.hpp"
 #include "sidecar/SectionTabs.hpp"
 
 namespace urnw::sidecar {
@@ -98,6 +99,7 @@ class ShellFrame {
   void ShowState();
 
   Host& host_;
+  Notices notices_{host_};
   const Areas areas_;
   const std::function<void(const Route&)> onAppPage_;
   const std::function<void(int)> foldAppPages_;
@@ -121,6 +123,7 @@ class ShellFrame {
   sigc::connection stateConnection_;
   sigc::connection textConnection_;
   sigc::connection dropping_;
+  std::vector<std::shared_ptr<void>> followers_;
 };
 
 }  // namespace urnw::sidecar

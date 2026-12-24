@@ -106,6 +106,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   static constexpr const char* kHotspotProxyLinkAction = "hotspot-proxy-link";
   static constexpr const char* kHotspotProxyLinkTargetType = "s";
   void OpenHotspotProxyLink(const Glib::VariantBase& target);
+  // A notification of the sidecar's (sidecar/NoticeTarget.hpp): the window, on the page
+  // it is about. Signed out, or the shell closed: the window alone.
+  void OpenSidecarNotice(const Glib::VariantBase& target);
   // Closing just hid the window to the tray: the first time ever, a
   // notification says the app is still running there (TrayPolicy.hpp).
   void NoteHiddenToTray();

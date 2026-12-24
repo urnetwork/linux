@@ -75,6 +75,7 @@ class Host {
   // Advanced Mode, which adds Developer to Account's list.
   void SetDeveloperRow(bool on);
 
+  std::optional<uint64_t> signIn() const { return signIn_; }
   const ShellState& state() const { return state_; }
   // For a controller's opener, on loops().worker.
   const Attached& attached() const { return attached_; }

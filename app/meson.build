@@ -1220,6 +1220,16 @@ location_override_tests = executable('location-override-tests',
   install : false)
 test('location-override', location_override_tests, protocol : 'exitcode')
 
+# What a click on one of the sidecar's notifications opens; glib keeps it out of the
+# unit binary.
+sidecar_notice_target_tests = executable('sidecar-notice-target-tests',
+  sources : ['tests/main.cpp', 'tests/SidecarNoticeTargetTest.cpp'],
+  include_directories : include_directories('src', 'tests'),
+  dependencies : [gio],
+  cpp_args : exhaustive_switch_args,
+  install : false)
+test('sidecar-notice-target', sidecar_notice_target_tests, protocol : 'exitcode')
+
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
 auth_session_python = find_program('python3')

@@ -48,6 +48,7 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
+#include "sidecar/NoticeTarget.hpp"
 
 // Where the message catalogs are installed: meson passes the configured
 // localedir (see meson.build). The fallback is the FHS default, so the file
@@ -351,6 +352,12 @@ int main(int argc, char** argv) {
         [&](const Glib::VariantBase& target) {
           if (window) window->OpenHotspotProxyLink(target);
         });
+    // the sidecar's notifications: a click opens the page one is about
+    app->add_action_with_parameter(urnw::sidecar::kOpenAction,
+                                   Glib::VariantType(urnw::sidecar::kOpenTargetType),
+                                   [&](const Glib::VariantBase& target) {
+                                     if (window) window->OpenSidecarNotice(target);
+                                   });
     // the connection reminder: a click shows the window on Connect, and the
     // target says which reminder it was (ReengageHost)
     app->add_action_with_parameter(
