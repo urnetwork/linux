@@ -30,10 +30,8 @@ std::string CloudDiskWords(int64_t gib);
 std::string CloudMoney(int64_t micros);
 // "$0.12 an hour · 23 ms". "" for a region that nobody compared.
 std::string CloudRegionWords(const urnet::SidecarCloudRegion& region);
-// Why an act or a machine failed: the app's words for the ids that it knows, and else the
-// cloud's own.
-std::string CloudErrorWords(const std::string& error, const std::string& text,
-                            const std::string& cloud);
+// Why an act or a machine failed, by its id alone: the text beside it is the core's, for a log.
+std::string CloudErrorWords(const std::string& error, const std::string& cloud);
 void ShowCloudState(Row& row, const std::string& state);
 // Where a machine is, how big, and about what it costs. A page whose title says the kind
 // leaves it out.
