@@ -30179,6 +30179,111 @@ msgctxt "team_billing"
 msgid "Billing"
 msgstr "صورت‌حساب"
 
+#. A change by the team’s admins that waits for another admin (TM7): the removal of a device that somebody else may have used.
+msgctxt "team_change_compromised"
+msgid "The device was lost or stolen, so what it signed is held back too."
+msgstr "دستگاه گم یا دزدیده شده بود، پس آنچه امضا کرده هم نگه داشته می‌شود."
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A device joins the team’s network.
+msgctxt "team_change_device_admit"
+msgid "Let a device in"
+msgstr "راه دادن یک دستگاه"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A device loses its access for good.
+msgctxt "team_change_device_revoke"
+msgid "Remove a device"
+msgstr "حذف یک دستگاه"
+
+#. A change by the team’s admins that waits for another admin (TM7): the day and the time when it is dropped if too few signed.
+msgctxt "team_change_ends"
+msgid "Ends by itself: {}"
+msgstr "خودبه‌خود پایان می‌یابد: {}"
+
+#. A change by the team’s admins that waits for another admin (TM7), beside a person: their role now and once the change counts, such as Admin and Member. Also two numbers. Each stands as it is, so use a form that needs no ending on it.
+msgctxt "team_change_from_to"
+msgid "Now {0}, then {1}"
+msgstr "اکنون: {0}، سپس: {1}"
+
+#. A change by the team’s admins (TM7), whose page is open: it was carried out, replaced by another, or it ended.
+msgctxt "team_change_gone"
+msgid "This change isn’t waiting anymore."
+msgstr "این تغییر دیگر منتظر نیست."
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A person joins the team.
+msgctxt "team_change_member_admit"
+msgid "Let a person in"
+msgstr "راه دادن یک نفر"
+
+#. A change by the team’s admins that waits for another admin (TM7): the label before how many admins every later change takes, now and then.
+msgctxt "team_change_needed"
+msgid "Admins who must sign"
+msgstr "تعداد مدیرانی که باید امضا کنند"
+
+#. A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it: their role has no say, or it is about them.
+msgctxt "team_change_not_counted"
+msgid "Your signature doesn’t count for this change."
+msgstr "امضای شما برای این تغییر حساب نمی‌شود."
+
+#. A change by the team’s admins, or of the access rules (TM7): why the person can’t sign or save it.
+msgctxt "team_change_not_shown"
+msgid "This app can’t show all of this change, so you can’t agree to it here. Update the app."
+msgstr "این برنامه نمی‌تواند همهٔ این تغییر را نشان دهد، پس اینجا نمی‌توانید با آن موافقت کنید. برنامه را به‌روزرسانی کنید."
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list, where this version of the app doesn’t know what it does.
+msgctxt "team_change_other"
+msgid "A change this app can’t show"
+msgstr "تغییری که این برنامه نمی‌تواند نشان دهد"
+
+#. A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.
+msgctxt "team_change_recovery"
+msgid "With a recovery key"
+msgstr "با کلید بازیابی"
+
+#. A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.
+msgctxt "team_change_recovery_wait"
+msgid "It was signed with a recovery key, so it takes effect three days later at the earliest, however many admins sign. An admin can stop it until then."
+msgstr "با کلید بازیابی امضا شده است، پس هر چند مدیر هم که امضا کنند، زودتر از سه روز پس از آن اجرا نمی‌شود. تا آن زمان یک مدیر می‌تواند جلوی آن را بگیرد."
+
+#. A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.
+msgctxt "team_change_role"
+msgid "Role"
+msgstr "نقش"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. Some people get another role.
+msgctxt "team_change_roles"
+msgid "Change roles"
+msgstr "تغییر نقش‌ها"
+
+#. A change by the team’s admins that waits for another admin (TM7): how many of them signed. Both are numbers.
+msgctxt "team_change_signatures"
+msgid "{0} of {1} signatures"
+msgstr "{0} از {1} امضا"
+
+#. A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it.
+msgctxt "team_change_signed"
+msgid "You signed this on this device."
+msgstr "شما این را روی این دستگاه امضا کرده‌اید."
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A person or a device has no access until somebody ends it.
+msgctxt "team_change_suspend"
+msgid "Suspend access"
+msgstr "تعلیق دسترسی"
+
+#. A change by the team’s admins that waits for another admin (TM7): the label before the tags that a new device gets. A tag is a word that devices carry and rules name.
+msgctxt "team_change_tags"
+msgid "Tags"
+msgstr "برچسب‌ها"
+
+#. Access rules (TM7): under the changes that wait for another admin. Both are numbers, and the first is 2 or more.
+msgctxt "team_change_takes"
+msgid "Changes like these need the signatures of {0} of the team’s {1} admins."
+msgstr "چنین تغییراتی به امضای {0} نفر از {1} مدیر تیم نیاز دارند."
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A person or a device gets its access back.
+msgctxt "team_change_unsuspend"
+msgid "End a suspension"
+msgstr "پایان دادن به تعلیق"
+
 #. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
 msgctxt "team_charges"
 msgid "Pay for data on other people’s sites"
@@ -30872,6 +30977,256 @@ msgstr "جستجوی نقش‌ها، گروه‌ها و برچسب‌ها"
 msgctxt "team_roles_upgrade"
 msgid "The team’s policy has rules that this version of the app can’t read. Update the app."
 msgstr "سیاست تیم قانون‌هایی دارد که این نسخهٔ برنامه نمی‌تواند بخواند. برنامه را به‌روز کنید."
+
+#. Check access (TM7): under an answer that was asked for a role, a group or a tag, and not for a device.
+msgctxt "team_rules_about_role"
+msgid "This answer is for someone who has only this role, group or tag. Others that they have can let them reach more."
+msgstr "این پاسخ برای کسی است که فقط این نقش، گروه یا برچسب را دارد. موارد دیگری که دارد می‌تواند دسترسی بیشتری به او بدهد."
+
+#. Access rules (TM7): in the question before a change is saved, over the rules that it adds.
+msgctxt "team_rules_added"
+msgid "Rules added"
+msgstr "قوانین افزوده‌شده"
+
+#. Check access (TM7): the answer, over its reason.
+msgctxt "team_rules_allowed"
+msgid "Yes, this is allowed"
+msgstr "بله، مجاز است"
+
+#. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before how many people must approve.
+msgctxt "team_rules_approvals_needed"
+msgid "Approvals needed"
+msgstr "تأییدهای لازم"
+
+#. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before who may approve it.
+msgctxt "team_rules_approvers"
+msgid "Who can approve"
+msgstr "چه کسی می‌تواند تأیید کند"
+
+#. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before the longest time the access lasts, such as 8 hours.
+msgctxt "team_rules_at_most"
+msgid "For at most"
+msgstr "حداکثر به مدت"
+
+#. Access rules (TM7): the title of the question before a change is saved. What it does, and the rules it adds and removes, stand below.
+msgctxt "team_rules_change"
+msgid "Change the access rules?"
+msgstr "قوانین دسترسی تغییر کند؟"
+
+#. Access rules (TM7): somebody else saved the rules while the person looked at the change, or there is nothing to change.
+msgctxt "team_rules_changed"
+msgid "Nothing was saved. The access rules changed, or they already say this. Check them again."
+msgstr "چیزی ذخیره نشد. قوانین دسترسی تغییر کرده‌اند، یا از قبل همین را می‌گویند. دوباره آن‌ها را ببینید."
+
+#. Access rules (TM7): the row and the title of the page that answers whether somebody can reach a device.
+msgctxt "team_rules_check"
+msgid "Check access"
+msgstr "بررسی دسترسی"
+
+#. Check access (TM7): what the page does. A port is a network port.
+msgctxt "team_rules_check_about"
+msgid "See whether a role, group, tag or device can reach a port on a device. The answer follows the access rules this device last checked."
+msgstr "ببینید آیا یک نقش، گروه، برچسب یا دستگاه به درگاهی روی یک دستگاه دسترسی دارد. پاسخ بر پایهٔ قوانین دسترسی‌ای است که این دستگاه آخرین بار بررسی کرده است."
+
+#. Check access (TM7): no answer came.
+msgctxt "team_rules_check_failed"
+msgid "This couldn’t be checked. Try again."
+msgstr "بررسی نشد. دوباره امتحان کنید."
+
+#. Check access (TM7): the label of the choice of the device that somebody wants to reach.
+msgctxt "team_rules_check_host"
+msgid "Device to reach"
+msgstr "دستگاه مقصد"
+
+#. Check access (TM7): the button that asks the question.
+msgctxt "team_rules_check_run"
+msgid "Check"
+msgstr "بررسی"
+
+#. Check access (TM7): the same device was chosen on both sides.
+msgctxt "team_rules_check_same"
+msgid "Choose two different devices."
+msgstr "دو دستگاه متفاوت انتخاب کنید."
+
+#. Check access (TM7): the search field in the choice of who asks for access.
+msgctxt "team_rules_check_search"
+msgid "Search roles, groups, tags and devices"
+msgstr "جستجوی نقش‌ها، گروه‌ها، برچسب‌ها و دستگاه‌ها"
+
+#. Check access (TM7): the label of the choice of who asks for access: a role, a group, a tag or a device.
+msgctxt "team_rules_check_who"
+msgid "Who"
+msgstr "چه کسی"
+
+#. Check access (TM7): the answer, over its reason.
+msgctxt "team_rules_denied"
+msgid "No, this isn’t allowed"
+msgstr "نه، مجاز نیست"
+
+#. Access rules (TM7): in the place of the list, for a policy without a rule.
+msgctxt "team_rules_empty"
+msgid "No rule lets anyone reach anything."
+msgstr "هیچ قانونی به کسی دسترسی به چیزی نمی‌دهد."
+
+#. Access rules (TM7): why the switch for people’s own Bot sessions can’t be changed.
+msgctxt "team_rules_enclaves_off"
+msgid "The network hasn’t turned on cloud computers, which this needs."
+msgstr "شبکه رایانه‌های ابری را که برای این لازم است روشن نکرده است."
+
+#. Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.
+msgctxt "team_rules_left_other"
+msgid "Other settings"
+msgstr "تنظیمات دیگر"
+
+#. Access rules (TM7): in the question before a change is saved, under settings that the save leaves out. Each stands with the person who signed it.
+msgctxt "team_rules_left_out"
+msgid "These settings aren’t saved again, because the person who signed them may no longer change them."
+msgstr "این تنظیمات دوباره ذخیره نمی‌شوند، چون کسی که آن‌ها را امضا کرده دیگر اجازهٔ تغییرشان را ندارد."
+
+#. Access rules (TM7): one of the settings that a save leaves out. Which services the network has turned on.
+msgctxt "team_rules_left_services"
+msgid "Service settings"
+msgstr "تنظیمات سرویس‌ها"
+
+#. Access rules (TM7): one of the settings that a save leaves out. How long earlier versions of files are kept.
+msgctxt "team_rules_left_versions"
+msgid "Rules for earlier versions"
+msgstr "قوانین نسخه‌های پیشین"
+
+#. Access rules (TM7): one rule in the list. Both are lists of what the policy writes, such as group:design or tag:db, in Latin letters.
+msgctxt "team_rules_line"
+msgid "{0} can reach {1}"
+msgstr "{0} به {1} دسترسی دارد"
+
+#. Access rules (TM7): under a list of roles, groups, tags or devices to choose from, which has only the first that match.
+msgctxt "team_rules_more"
+msgid "There are more. Search to find the rest."
+msgstr "موارد بیشتری هست. برای یافتن بقیه جستجو کنید."
+
+#. Access rules (TM7): why the switch for people’s own Bot sessions can’t be changed: it is on.
+msgctxt "team_rules_no_policy"
+msgid "The policy that every team starts with allows this. It can be changed once the team has a policy of its own."
+msgstr "سیاستی که هر تیم با آن شروع می‌کند این را مجاز می‌داند. وقتی تیم سیاست خودش را داشته باشد، می‌توان آن را تغییر داد."
+
+#. Access rules (TM7): why a change wasn’t saved.
+msgctxt "team_rules_not_here"
+msgid "This device can’t save the team’s access rules. Use another device."
+msgstr "این دستگاه نمی‌تواند قوانین دسترسی تیم را ذخیره کند. از دستگاه دیگری استفاده کنید."
+
+#. Check access (TM7): beside the name of a device that nobody has let into the team’s network.
+msgctxt "team_rules_not_let_in"
+msgid "Not let in"
+msgstr "هنوز راه داده نشده"
+
+#. Access rules (TM7): the row that chooses one role, group or tag whose rules alone are listed. What is chosen stands beside it.
+msgctxt "team_rules_of"
+msgid "Show rules for"
+msgstr "نمایش قوانینِ"
+
+#. Access rules (TM7): beside “Show rules for”, when no single one is chosen. Groups (people) and tags (devices) are never called roles.
+msgctxt "team_rules_of_all"
+msgid "All roles, groups and tags"
+msgstr "همهٔ نقش‌ها، گروه‌ها و برچسب‌ها"
+
+#. Access rules (TM7): a switch, and what a change of the rules does once it is on. Bot, a product name, is the app’s AI agent and is not translated. The team’s people, each their own sessions alone.
+msgctxt "team_rules_own_sessions"
+msgid "People can open their own Bot sessions on their other devices and cloud computers."
+msgstr "افراد می‌توانند نشست‌های Bot خودشان را روی دستگاه‌های دیگر و رایانه‌های ابری خود باز کنند."
+
+#. Access rules (TM7): turns the switch for people’s own Bot sessions on for all, where the rules let only some do it.
+msgctxt "team_rules_own_sessions_everyone"
+msgid "Allow for everyone"
+msgstr "اجازه برای همه"
+
+#. Access rules (TM7): turns the switch for people’s own Bot sessions off for all, where the rules let only some do it.
+msgctxt "team_rules_own_sessions_nobody"
+msgid "Turn off for everyone"
+msgstr "خاموش کردن برای همه"
+
+#. Access rules (TM7): under the switch for people’s own Bot sessions, and in the question before it is turned off. A session is a conversation with an AI agent that works.
+msgctxt "team_rules_own_sessions_off"
+msgid "When this is off, a person can’t watch or steer a session that runs on another of their devices or cloud computers. Their devices still sync their own sessions, so they can read them and continue them there."
+msgstr "وقتی این خاموش است، کسی نمی‌تواند نشستی را که روی دستگاه دیگر یا رایانهٔ ابری خودش اجرا می‌شود دنبال یا هدایت کند. دستگاه‌هایش همچنان نشست‌های خودش را همگام می‌کنند، پس می‌تواند آن‌ها را آنجا بخواند و ادامه دهد."
+
+#. Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.
+msgctxt "team_rules_own_sessions_some"
+msgid "The rules let only some people do this."
+msgstr "قوانین فقط به بعضی افراد این اجازه را می‌دهند."
+
+#. Access rules (TM7): one rule in the list, after whom it lets reach what. Port numbers of a network, separated by commas.
+msgctxt "team_rules_ports"
+msgid "Ports {}"
+msgstr "درگاه‌های {}"
+
+#. Check access (TM7): the label of the choice between TCP and UDP.
+msgctxt "team_rules_protocol"
+msgid "Protocol"
+msgstr "پروتکل"
+
+#. Access rules (TM7): in the question before a change is saved, over the rules that it removes.
+msgctxt "team_rules_removed"
+msgid "Rules removed"
+msgstr "قوانین حذف‌شده"
+
+#. Access rules (TM7): over the list of the rules.
+msgctxt "team_rules_rules"
+msgid "Rules"
+msgstr "قوانین"
+
+#. Access rules (TM7): after a change was saved.
+msgctxt "team_rules_saved"
+msgid "Saved. Each device follows the new rules as soon as it has them."
+msgstr "ذخیره شد. هر دستگاه به محض دریافت قوانین جدید از آن‌ها پیروی می‌کند."
+
+#. Access rules (TM7): the search field over the rules.
+msgctxt "team_rules_search"
+msgid "Search rules"
+msgstr "جستجوی قوانین"
+
+#. Check access (TM7): the answer, over its reason: neither yes nor no.
+msgctxt "team_rules_unknown"
+msgid "This device can’t tell"
+msgstr "این دستگاه نمی‌تواند تشخیص دهد"
+
+#. Access rules (TM7), one rule: the label before the devices that this access must go through.
+msgctxt "team_rules_via"
+msgid "Only through"
+msgstr "فقط از طریق"
+
+#. Check access (TM7): why the answer is yes: no rule allows it for good, and somebody gave leave for a while.
+msgctxt "team_rules_why_approved"
+msgid "Someone approved a request for it."
+msgstr "کسی درخواستی را برای این تأیید کرده است."
+
+#. Check access (TM7): why the answer is no. Which one and why stand below, such as “Laptop: Revoked”.
+msgctxt "team_rules_why_device"
+msgid "One of the two devices can’t be used right now."
+msgstr "یکی از دو دستگاه اکنون قابل استفاده نیست."
+
+#. Check access (TM7): why the answer is no.
+msgctxt "team_rules_why_none"
+msgid "No rule allows it."
+msgstr "هیچ قانونی اجازه نمی‌دهد."
+
+#. Check access (TM7): why the answer is no. The rule stands below.
+msgctxt "team_rules_why_own_devices"
+msgid "The rule lets people reach only their own devices."
+msgstr "این قانون به هر کس فقط به دستگاه‌های خودش دسترسی می‌دهد."
+
+#. Check access (TM7): why the answer is yes. The rule stands below.
+msgctxt "team_rules_why_rule"
+msgid "This rule allows it."
+msgstr "این قانون اجازه می‌دهد."
+
+#. Check access (TM7): why there is no yes or no.
+msgctxt "team_rules_why_sealed"
+msgid "Someone approved a request here, but this device can’t read what it allows."
+msgstr "کسی اینجا درخواستی را تأیید کرده است، اما این دستگاه نمی‌تواند بخواند چه چیزی را مجاز می‌کند."
+
+#. Check access (TM7): why there is no yes or no. The first “device” is the one to reach, and “this device” is the one the person holds.
+msgctxt "team_rules_why_shared"
+msgid "The rule opens this port only while the device shares a service on it, and this device can’t see whether it does."
+msgstr "این قانون درگاه را فقط تا وقتی باز می‌کند که آن دستگاه روی آن سرویسی به اشتراک بگذارد، و این دستگاه نمی‌تواند ببیند که چنین است یا نه."
 
 #. Team, a new OAuth client. What it may change: everything the team's admin API has.
 msgctxt "team_scope_all"

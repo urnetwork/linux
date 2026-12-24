@@ -30087,6 +30087,111 @@ msgctxt "team_billing"
 msgid "Billing"
 msgstr "การเรียกเก็บเงิน"
 
+#. A change by the team’s admins that waits for another admin (TM7): the removal of a device that somebody else may have used.
+msgctxt "team_change_compromised"
+msgid "The device was lost or stolen, so what it signed is held back too."
+msgstr "อุปกรณ์สูญหายหรือถูกขโมย สิ่งที่อุปกรณ์ลงนามไว้จึงถูกระงับด้วย"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A device joins the team’s network.
+msgctxt "team_change_device_admit"
+msgid "Let a device in"
+msgstr "ให้อุปกรณ์เข้ามา"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A device loses its access for good.
+msgctxt "team_change_device_revoke"
+msgid "Remove a device"
+msgstr "นำอุปกรณ์ออก"
+
+#. A change by the team’s admins that waits for another admin (TM7): the day and the time when it is dropped if too few signed.
+msgctxt "team_change_ends"
+msgid "Ends by itself: {}"
+msgstr "สิ้นสุดเอง: {}"
+
+#. A change by the team’s admins that waits for another admin (TM7), beside a person: their role now and once the change counts, such as Admin and Member. Also two numbers. Each stands as it is, so use a form that needs no ending on it.
+msgctxt "team_change_from_to"
+msgid "Now {0}, then {1}"
+msgstr "ตอนนี้: {0} จากนั้น: {1}"
+
+#. A change by the team’s admins (TM7), whose page is open: it was carried out, replaced by another, or it ended.
+msgctxt "team_change_gone"
+msgid "This change isn’t waiting anymore."
+msgstr "การเปลี่ยนแปลงนี้ไม่ได้รออยู่แล้ว"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A person joins the team.
+msgctxt "team_change_member_admit"
+msgid "Let a person in"
+msgstr "ให้บุคคลเข้ามา"
+
+#. A change by the team’s admins that waits for another admin (TM7): the label before how many admins every later change takes, now and then.
+msgctxt "team_change_needed"
+msgid "Admins who must sign"
+msgstr "จำนวนผู้ดูแลระบบที่ต้องลงนาม"
+
+#. A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it: their role has no say, or it is about them.
+msgctxt "team_change_not_counted"
+msgid "Your signature doesn’t count for this change."
+msgstr "ลายเซ็นของคุณไม่นับสำหรับการเปลี่ยนแปลงนี้"
+
+#. A change by the team’s admins, or of the access rules (TM7): why the person can’t sign or save it.
+msgctxt "team_change_not_shown"
+msgid "This app can’t show all of this change, so you can’t agree to it here. Update the app."
+msgstr "แอปนี้แสดงการเปลี่ยนแปลงนี้ได้ไม่ครบ คุณจึงยอมรับที่นี่ไม่ได้ โปรดอัปเดตแอป"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list, where this version of the app doesn’t know what it does.
+msgctxt "team_change_other"
+msgid "A change this app can’t show"
+msgstr "การเปลี่ยนแปลงที่แอปนี้แสดงไม่ได้"
+
+#. A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.
+msgctxt "team_change_recovery"
+msgid "With a recovery key"
+msgstr "ด้วยคีย์กู้คืน"
+
+#. A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.
+msgctxt "team_change_recovery_wait"
+msgid "It was signed with a recovery key, so it takes effect three days later at the earliest, however many admins sign. An admin can stop it until then."
+msgstr "ลงนามด้วยคีย์กู้คืน จึงมีผลเร็วที่สุดสามวันหลังจากนั้น ไม่ว่าจะมีผู้ดูแลระบบลงนามกี่คน ก่อนถึงเวลานั้นผู้ดูแลระบบหยุดได้"
+
+#. A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.
+msgctxt "team_change_role"
+msgid "Role"
+msgstr "บทบาท"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. Some people get another role.
+msgctxt "team_change_roles"
+msgid "Change roles"
+msgstr "เปลี่ยนบทบาท"
+
+#. A change by the team’s admins that waits for another admin (TM7): how many of them signed. Both are numbers.
+msgctxt "team_change_signatures"
+msgid "{0} of {1} signatures"
+msgstr "ลายเซ็น {0} จาก {1}"
+
+#. A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it.
+msgctxt "team_change_signed"
+msgid "You signed this on this device."
+msgstr "คุณลงนามเรื่องนี้บนอุปกรณ์นี้แล้ว"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A person or a device has no access until somebody ends it.
+msgctxt "team_change_suspend"
+msgid "Suspend access"
+msgstr "ระงับการเข้าถึง"
+
+#. A change by the team’s admins that waits for another admin (TM7): the label before the tags that a new device gets. A tag is a word that devices carry and rules name.
+msgctxt "team_change_tags"
+msgid "Tags"
+msgstr "แท็ก"
+
+#. Access rules (TM7): under the changes that wait for another admin. Both are numbers, and the first is 2 or more.
+msgctxt "team_change_takes"
+msgid "Changes like these need the signatures of {0} of the team’s {1} admins."
+msgstr "การเปลี่ยนแปลงแบบนี้ต้องมีลายเซ็นของผู้ดูแลระบบ {0} จาก {1} คนของทีม"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A person or a device gets its access back.
+msgctxt "team_change_unsuspend"
+msgid "End a suspension"
+msgstr "ยกเลิกการระงับ"
+
 #. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
 msgctxt "team_charges"
 msgid "Pay for data on other people’s sites"
@@ -30778,6 +30883,256 @@ msgstr "ค้นหาบทบาท กลุ่ม และแท็ก"
 msgctxt "team_roles_upgrade"
 msgid "The team’s policy has rules that this version of the app can’t read. Update the app."
 msgstr "นโยบายของทีมมีกฎที่แอปเวอร์ชันนี้อ่านไม่ได้ โปรดอัปเดตแอป"
+
+#. Check access (TM7): under an answer that was asked for a role, a group or a tag, and not for a device.
+msgctxt "team_rules_about_role"
+msgid "This answer is for someone who has only this role, group or tag. Others that they have can let them reach more."
+msgstr "คำตอบนี้สำหรับผู้ที่มีเพียงบทบาท กลุ่ม หรือแท็กนี้ สิ่งอื่นที่มีอาจให้เข้าถึงได้มากกว่านี้"
+
+#. Access rules (TM7): in the question before a change is saved, over the rules that it adds.
+msgctxt "team_rules_added"
+msgid "Rules added"
+msgstr "กฎที่เพิ่ม"
+
+#. Check access (TM7): the answer, over its reason.
+msgctxt "team_rules_allowed"
+msgid "Yes, this is allowed"
+msgstr "ใช่ อนุญาต"
+
+#. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before how many people must approve.
+msgctxt "team_rules_approvals_needed"
+msgid "Approvals needed"
+msgstr "จำนวนการอนุมัติที่ต้องใช้"
+
+#. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before who may approve it.
+msgctxt "team_rules_approvers"
+msgid "Who can approve"
+msgstr "ผู้ที่อนุมัติได้"
+
+#. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before the longest time the access lasts, such as 8 hours.
+msgctxt "team_rules_at_most"
+msgid "For at most"
+msgstr "นานที่สุด"
+
+#. Access rules (TM7): the title of the question before a change is saved. What it does, and the rules it adds and removes, stand below.
+msgctxt "team_rules_change"
+msgid "Change the access rules?"
+msgstr "เปลี่ยนกฎการเข้าถึงหรือไม่"
+
+#. Access rules (TM7): somebody else saved the rules while the person looked at the change, or there is nothing to change.
+msgctxt "team_rules_changed"
+msgid "Nothing was saved. The access rules changed, or they already say this. Check them again."
+msgstr "ไม่มีการบันทึก กฎการเข้าถึงเปลี่ยนไป หรือระบุเช่นนี้อยู่แล้ว โปรดดูอีกครั้ง"
+
+#. Access rules (TM7): the row and the title of the page that answers whether somebody can reach a device.
+msgctxt "team_rules_check"
+msgid "Check access"
+msgstr "ตรวจสอบการเข้าถึง"
+
+#. Check access (TM7): what the page does. A port is a network port.
+msgctxt "team_rules_check_about"
+msgid "See whether a role, group, tag or device can reach a port on a device. The answer follows the access rules this device last checked."
+msgstr "ดูว่าบทบาท กลุ่ม แท็ก หรืออุปกรณ์เข้าถึงพอร์ตบนอุปกรณ์ได้หรือไม่ คำตอบเป็นไปตามกฎการเข้าถึงที่อุปกรณ์นี้ตรวจสอบล่าสุด"
+
+#. Check access (TM7): no answer came.
+msgctxt "team_rules_check_failed"
+msgid "This couldn’t be checked. Try again."
+msgstr "ตรวจสอบไม่ได้ ลองอีกครั้ง"
+
+#. Check access (TM7): the label of the choice of the device that somebody wants to reach.
+msgctxt "team_rules_check_host"
+msgid "Device to reach"
+msgstr "อุปกรณ์ปลายทาง"
+
+#. Check access (TM7): the button that asks the question.
+msgctxt "team_rules_check_run"
+msgid "Check"
+msgstr "ตรวจสอบ"
+
+#. Check access (TM7): the same device was chosen on both sides.
+msgctxt "team_rules_check_same"
+msgid "Choose two different devices."
+msgstr "เลือกอุปกรณ์สองเครื่องที่ต่างกัน"
+
+#. Check access (TM7): the search field in the choice of who asks for access.
+msgctxt "team_rules_check_search"
+msgid "Search roles, groups, tags and devices"
+msgstr "ค้นหาบทบาท กลุ่ม แท็ก และอุปกรณ์"
+
+#. Check access (TM7): the label of the choice of who asks for access: a role, a group, a tag or a device.
+msgctxt "team_rules_check_who"
+msgid "Who"
+msgstr "ใคร"
+
+#. Check access (TM7): the answer, over its reason.
+msgctxt "team_rules_denied"
+msgid "No, this isn’t allowed"
+msgstr "ไม่ ไม่อนุญาต"
+
+#. Access rules (TM7): in the place of the list, for a policy without a rule.
+msgctxt "team_rules_empty"
+msgid "No rule lets anyone reach anything."
+msgstr "ไม่มีกฎใดให้ใครเข้าถึงสิ่งใด"
+
+#. Access rules (TM7): why the switch for people’s own Bot sessions can’t be changed.
+msgctxt "team_rules_enclaves_off"
+msgid "The network hasn’t turned on cloud computers, which this needs."
+msgstr "เครือข่ายยังไม่ได้เปิดใช้คอมพิวเตอร์คลาวด์ซึ่งจำเป็นสำหรับสิ่งนี้"
+
+#. Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.
+msgctxt "team_rules_left_other"
+msgid "Other settings"
+msgstr "การตั้งค่าอื่น"
+
+#. Access rules (TM7): in the question before a change is saved, under settings that the save leaves out. Each stands with the person who signed it.
+msgctxt "team_rules_left_out"
+msgid "These settings aren’t saved again, because the person who signed them may no longer change them."
+msgstr "การตั้งค่าเหล่านี้จะไม่ถูกบันทึกอีก เพราะผู้ที่ลงนามไม่มีสิทธิ์เปลี่ยนแล้ว"
+
+#. Access rules (TM7): one of the settings that a save leaves out. Which services the network has turned on.
+msgctxt "team_rules_left_services"
+msgid "Service settings"
+msgstr "การตั้งค่าบริการ"
+
+#. Access rules (TM7): one of the settings that a save leaves out. How long earlier versions of files are kept.
+msgctxt "team_rules_left_versions"
+msgid "Rules for earlier versions"
+msgstr "กฎสำหรับเวอร์ชันก่อนหน้า"
+
+#. Access rules (TM7): one rule in the list. Both are lists of what the policy writes, such as group:design or tag:db, in Latin letters.
+msgctxt "team_rules_line"
+msgid "{0} can reach {1}"
+msgstr "{0} เข้าถึง {1} ได้"
+
+#. Access rules (TM7): under a list of roles, groups, tags or devices to choose from, which has only the first that match.
+msgctxt "team_rules_more"
+msgid "There are more. Search to find the rest."
+msgstr "ยังมีอีก ค้นหาเพื่อดูส่วนที่เหลือ"
+
+#. Access rules (TM7): why the switch for people’s own Bot sessions can’t be changed: it is on.
+msgctxt "team_rules_no_policy"
+msgid "The policy that every team starts with allows this. It can be changed once the team has a policy of its own."
+msgstr "นโยบายที่ทุกทีมเริ่มต้นใช้อนุญาตสิ่งนี้ เปลี่ยนได้เมื่อทีมมีนโยบายของตนเอง"
+
+#. Access rules (TM7): why a change wasn’t saved.
+msgctxt "team_rules_not_here"
+msgid "This device can’t save the team’s access rules. Use another device."
+msgstr "อุปกรณ์นี้บันทึกกฎการเข้าถึงของทีมไม่ได้ ให้ใช้อุปกรณ์อื่น"
+
+#. Check access (TM7): beside the name of a device that nobody has let into the team’s network.
+msgctxt "team_rules_not_let_in"
+msgid "Not let in"
+msgstr "ยังไม่ได้รับอนุญาตให้เข้า"
+
+#. Access rules (TM7): the row that chooses one role, group or tag whose rules alone are listed. What is chosen stands beside it.
+msgctxt "team_rules_of"
+msgid "Show rules for"
+msgstr "แสดงกฎของ"
+
+#. Access rules (TM7): beside “Show rules for”, when no single one is chosen. Groups (people) and tags (devices) are never called roles.
+msgctxt "team_rules_of_all"
+msgid "All roles, groups and tags"
+msgstr "บทบาท กลุ่ม และแท็กทั้งหมด"
+
+#. Access rules (TM7): a switch, and what a change of the rules does once it is on. Bot, a product name, is the app’s AI agent and is not translated. The team’s people, each their own sessions alone.
+msgctxt "team_rules_own_sessions"
+msgid "People can open their own Bot sessions on their other devices and cloud computers."
+msgstr "ทุกคนเปิดเซสชัน Bot ของตนเองบนอุปกรณ์อื่นและคอมพิวเตอร์คลาวด์ของตนได้"
+
+#. Access rules (TM7): turns the switch for people’s own Bot sessions on for all, where the rules let only some do it.
+msgctxt "team_rules_own_sessions_everyone"
+msgid "Allow for everyone"
+msgstr "อนุญาตให้ทุกคน"
+
+#. Access rules (TM7): turns the switch for people’s own Bot sessions off for all, where the rules let only some do it.
+msgctxt "team_rules_own_sessions_nobody"
+msgid "Turn off for everyone"
+msgstr "ปิดสำหรับทุกคน"
+
+#. Access rules (TM7): under the switch for people’s own Bot sessions, and in the question before it is turned off. A session is a conversation with an AI agent that works.
+msgctxt "team_rules_own_sessions_off"
+msgid "When this is off, a person can’t watch or steer a session that runs on another of their devices or cloud computers. Their devices still sync their own sessions, so they can read them and continue them there."
+msgstr "เมื่อปิดอยู่ จะติดตามหรือสั่งงานเซสชันที่ทำงานบนอุปกรณ์อื่นหรือคอมพิวเตอร์คลาวด์ของตนไม่ได้ อุปกรณ์ยังคงซิงค์เซสชันของเจ้าของ จึงอ่านและทำต่อที่นั่นได้"
+
+#. Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.
+msgctxt "team_rules_own_sessions_some"
+msgid "The rules let only some people do this."
+msgstr "กฎให้เพียงบางคนทำสิ่งนี้ได้"
+
+#. Access rules (TM7): one rule in the list, after whom it lets reach what. Port numbers of a network, separated by commas.
+msgctxt "team_rules_ports"
+msgid "Ports {}"
+msgstr "พอร์ต {}"
+
+#. Check access (TM7): the label of the choice between TCP and UDP.
+msgctxt "team_rules_protocol"
+msgid "Protocol"
+msgstr "โปรโตคอล"
+
+#. Access rules (TM7): in the question before a change is saved, over the rules that it removes.
+msgctxt "team_rules_removed"
+msgid "Rules removed"
+msgstr "กฎที่นำออก"
+
+#. Access rules (TM7): over the list of the rules.
+msgctxt "team_rules_rules"
+msgid "Rules"
+msgstr "กฎ"
+
+#. Access rules (TM7): after a change was saved.
+msgctxt "team_rules_saved"
+msgid "Saved. Each device follows the new rules as soon as it has them."
+msgstr "บันทึกแล้ว อุปกรณ์แต่ละเครื่องจะทำตามกฎใหม่ทันทีที่ได้รับ"
+
+#. Access rules (TM7): the search field over the rules.
+msgctxt "team_rules_search"
+msgid "Search rules"
+msgstr "ค้นหากฎ"
+
+#. Check access (TM7): the answer, over its reason: neither yes nor no.
+msgctxt "team_rules_unknown"
+msgid "This device can’t tell"
+msgstr "อุปกรณ์นี้บอกไม่ได้"
+
+#. Access rules (TM7), one rule: the label before the devices that this access must go through.
+msgctxt "team_rules_via"
+msgid "Only through"
+msgstr "ผ่านทางนี้เท่านั้น"
+
+#. Check access (TM7): why the answer is yes: no rule allows it for good, and somebody gave leave for a while.
+msgctxt "team_rules_why_approved"
+msgid "Someone approved a request for it."
+msgstr "มีคนอนุมัติคำขอสำหรับเรื่องนี้แล้ว"
+
+#. Check access (TM7): why the answer is no. Which one and why stand below, such as “Laptop: Revoked”.
+msgctxt "team_rules_why_device"
+msgid "One of the two devices can’t be used right now."
+msgstr "ขณะนี้ใช้อุปกรณ์เครื่องหนึ่งในสองเครื่องนี้ไม่ได้"
+
+#. Check access (TM7): why the answer is no.
+msgctxt "team_rules_why_none"
+msgid "No rule allows it."
+msgstr "ไม่มีกฎใดอนุญาต"
+
+#. Check access (TM7): why the answer is no. The rule stands below.
+msgctxt "team_rules_why_own_devices"
+msgid "The rule lets people reach only their own devices."
+msgstr "กฎนี้ให้แต่ละคนเข้าถึงได้เฉพาะอุปกรณ์ของตนเอง"
+
+#. Check access (TM7): why the answer is yes. The rule stands below.
+msgctxt "team_rules_why_rule"
+msgid "This rule allows it."
+msgstr "กฎนี้อนุญาต"
+
+#. Check access (TM7): why there is no yes or no.
+msgctxt "team_rules_why_sealed"
+msgid "Someone approved a request here, but this device can’t read what it allows."
+msgstr "มีคนอนุมัติคำขอที่นี่ แต่อุปกรณ์นี้อ่านไม่ได้ว่าอนุญาตอะไร"
+
+#. Check access (TM7): why there is no yes or no. The first “device” is the one to reach, and “this device” is the one the person holds.
+msgctxt "team_rules_why_shared"
+msgid "The rule opens this port only while the device shares a service on it, and this device can’t see whether it does."
+msgstr "กฎนี้เปิดพอร์ตนี้เฉพาะเมื่ออุปกรณ์นั้นแชร์บริการอยู่บนพอร์ต และอุปกรณ์นี้มองไม่เห็นว่าเป็นเช่นนั้นหรือไม่"
 
 #. Team, a new OAuth client. What it may change: everything the team's admin API has.
 msgctxt "team_scope_all"

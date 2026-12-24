@@ -17,7 +17,8 @@ namespace {
 
 using Controller = urnet::SidecarTeamRolesViewController;
 using Snapshot = urnet::SidecarTeamRolesSnapshot;
-using Role = urnet::SidecarTeamAccessRoleRow;
+// not Role, which a widget has a type of
+using RoleRow = urnet::SidecarTeamAccessRoleRow;
 using RolePage = urnet::SidecarTeamAccessRolePage;
 using Rule = urnet::SidecarTeamAccessRuleRow;
 using Holder = urnet::SidecarTeamAccessHolderRow;
@@ -80,10 +81,12 @@ class NameLine {
 // What it can reach: its first rules, and how many there are.
 class Reaches {
  public:
-  explicit Reaches(Column& column)
-      : title_(column.AddTitle(T_("approval_field_reaches", "Can reach"))) {
+  Reaches(Column& column, std::function<void()> showAll)
+      : title_(column.AddTitle(T_("approval_field_reaches", "Can reach"))),
+        showAll_(std::move(showAll)) {
     column.AddCard(rules_);
     note_ = column.AddNote({});
+    column.AddCard(all_);
   }
   void Show(const urnet::SidecarTeamAccessRuleRowList& rules, int64_t total, bool has) {
     std::vector<std::string> keys;
@@ -101,19 +104,29 @@ class Reaches {
         shown == 0 ? std::string(T_("team_role_no_rules", "No rule lets it reach anything."))
                    : Format(T_("team_role_rules_shown", "The first {0} of {1} rules"),
                             CountText(shown), CountText(total)));
+    all_.Show(has && shown < total ? std::vector<std::string>{"all"} : std::vector<std::string>{},
+              [this](Row& row, size_t) {
+                row.SetTitle(T_("bot_agents_show_all", "Show all"));
+                row.SetGo();
+                row.OnPress([this] { showAll_(); });
+              });
   }
 
  private:
   Gtk::Label* const title_;
+  const std::function<void()> showAll_;
   KeyedGroup rules_;
+  KeyedGroup all_;
   Gtk::Label* note_ = nullptr;
 };
 
 // One role's page, with who has it: the holders are its rows, and all else is over them.
 class RoleParts {
  public:
-  RoleParts(std::function<void(const std::string& query)> onSearch)
-      : reaches_(head_),
+  // `onRules` shows every rule of the role with the key.
+  RoleParts(std::function<void(const std::string& query)> onSearch,
+            std::function<void(const std::string& key)> onRules)
+      : reaches_(head_, [this, onRules = std::move(onRules)] { onRules(key_); }),
         manages_(head_, T_("team_role_manages", "Can manage")),
         owners_(head_, T_("team_role_tag_owners", "Who may give this tag")) {
     head_.SetUnder(12);
@@ -127,9 +140,10 @@ class RoleParts {
   }
 
   void Show(const RolePage& page, const Snapshot& now) {
+    key_ = page.key;
     gone_.Show(page.row ? "" : T_("team_role_gone", "The policy doesn’t have this any more."));
-    const Role none;
-    const Role& role = page.row ? *page.row : none;
+    const RoleRow none;
+    const RoleRow& role = page.row ? *page.row : none;
     const bool has = page.row.has_value();
     const bool tag = IsPolicyTag(role);
     const bool group = IsPolicyGroup(role);
@@ -187,6 +201,7 @@ class RoleParts {
   Head head_{gone_, facts_};
   Gtk::Label* const directory_ =
       head_.AddNote(T_("team_role_directory", "Kept by the identity provider"));
+  std::string key_;  // of the role that is open
   Reaches reaches_;
   NameLine manages_;
   NameLine owners_;
@@ -195,13 +210,13 @@ class RoleParts {
   Gtk::Label* nobody_ = nullptr;
 };
 
-class TeamRolesScreen : public ListScreen<Controller, Snapshot, Role> {
+class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
  public:
   explicit TeamRolesScreen(const ScreenContext& context)
       : ListScreen(context, T_("team_roles", "Roles")),
         role_([this](const std::string& query) {
           Act([query](const Controller& c) { c.setHolderQuery(query); });
-        }) {
+        }, [this](const std::string& key) { this->context().open(Route{kTeamRules, key}); }) {
     search_ = MakeSearch(T_("team_roles_search", "Search roles, groups and tags"),
                          [this](const std::string& query) {
                            Act([query](const Controller& c) { c.setQuery(query); });
@@ -216,7 +231,7 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, Role> {
                                  "This team uses the policy that every team starts with."));
     default_->set_visible(false);
     list().MakeCards(
-        [this](Row& row, const Role& role) {
+        [this](Row& row, const RoleRow& role) {
           // the list's edits count every row, so one of a kind to come is there, unseen
           row.set_visible(IsKnownRole(role));
           row.SetTitle(RoleTitle(role));
@@ -227,7 +242,7 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, Role> {
               [this, key = role.key] { Act([key](const Controller& c) { c.openRole(key); }); });
         },
         // no roles, so they stand under words of their own
-        [](const Role& role) -> Glib::ustring {
+        [](const RoleRow& role) -> Glib::ustring {
           return IsPolicyGroup(role) || IsPolicyTag(role)
                      ? T_("team_roles_policy_groups", "Groups and tags in the policy")
                      : "";
@@ -297,9 +312,9 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, Role> {
 };
 
 #ifdef UR_DEVELOPER_SHELL
-Role SampleRole(const char* key, const char* kind, const char* name, int64_t people,
+RoleRow SampleRole(const char* key, const char* kind, const char* name, int64_t people,
                 int64_t devices, int64_t rules) {
-  Role role;
+  RoleRow role;
   role.key = key;
   role.kind_id = kind;
   (role.kind_id == urnet::SidecarTeamAccessBuiltIn ? role.role_id : role.name) = name;

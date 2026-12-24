@@ -31,7 +31,8 @@ std::string RowTitle(const std::string& id) {
   if (id == urnet::SidecarTeamRowWaiting) return T_("waiting_for_approval", "Waiting for approval");
   if (id == urnet::SidecarTeamRowAuthKeys) return T_("team_auth_keys", "Auth keys");
   if (id == urnet::SidecarTeamRowOauthClients) return T_("team_oauth_clients", "OAuth clients");
-  if (id == urnet::SidecarTeamRowRoles) return T_("team_roles_rules", "Roles and access rules");
+  if (id == urnet::SidecarTeamRowRoles) return T_("team_roles", "Roles");
+  if (id == urnet::SidecarTeamRowAccessRules) return T_("team_scope_policy", "Access rules");
   if (id == urnet::SidecarTeamRowIdentityProvider)
     return T_("team_identity_provider", "Identity provider");
   if (id == urnet::SidecarTeamRowCustomDomain) return T_("team_custom_domain", "Custom domain");
@@ -47,11 +48,18 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowAuthKeys) return kTeamAuthKeys;
   if (id == urnet::SidecarTeamRowOauthClients) return kTeamOauthClients;
   if (id == urnet::SidecarTeamRowRoles) return kTeamRoles;
+  if (id == urnet::SidecarTeamRowAccessRules) return kTeamRules;
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
   if (id == urnet::SidecarTeamRowBilling) return kTeamPlan;
   return {};
+}
+
+// Whether a row does something here. One of a later sdk has no page yet, and stays out.
+bool HasRow(const std::string& id) {
+  return id == urnet::SidecarTeamRowDevices || id == urnet::SidecarTeamRowCharges ||
+         !RowPage(id).empty();
 }
 
 std::string SectionTitle(const std::string& id) {
@@ -103,6 +111,15 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
         },
         [this](const urnet::SidecarTeamAskSnapshot* ask) {
           askDevice_ = ask ? ask->device_id : std::string();
+          ShowAsk();
+        });
+    // and who lets it in
+    Hold<urnet::SidecarWaitingViewController, urnet::SidecarWaitingSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openWaitingViewController(api);
+        },
+        [this](const urnet::SidecarWaitingSnapshot* waiting) {
+          letInBy_ = waiting ? waiting->by_id : std::string();
           ShowAsk();
         });
   }
@@ -157,10 +174,12 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     KeyedGroup* rows = nullptr;
   };
 
-  // The way to be let in, for a member's device that waits outside the Team's network.
+  // The way to be let in, for a member's device that waits outside the Team's network until
+  // an admin lets it in, whether it asked already or not.
   void ShowAsk() {
     const bool waits = askDevice_ == urnet::SidecarTeamAskWaits;
-    const bool asks = member_ && (waits || askDevice_ == urnet::SidecarTeamAskNone);
+    const bool asks = member_ && letInBy_ == urnet::SidecarWaitingByAdmin &&
+                      (waits || askDevice_ == urnet::SidecarTeamAskNone);
     ask_.Show(asks ? std::vector<std::string>{"ask"} : std::vector<std::string>{},
               [this, waits](Row& row, size_t) {
                 row.SetTitle(T_("team_ask", "Ask to be let in"));
@@ -225,7 +244,9 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       std::vector<const TeamRow*> rows;
       for (const auto& each : ValuesOf(now.sections)) {
         if (!member || each.id != id) continue;
-        for (const TeamRow& row : ValuesOf(each.rows)) rows.push_back(&row);
+        for (const TeamRow& row : ValuesOf(each.rows)) {
+          if (HasRow(row.id)) rows.push_back(&row);
+        }
       }
       std::vector<std::string> keys;
       // a row that comes to work or stops is another one: it is pressed, or it is not
@@ -334,6 +355,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   std::string shownWaits_ = "?";
   KeyedGroup ask_;
   std::string askDevice_;  // where this device stands, "" until it was read
+  std::string letInBy_;    // who lets it in, "" while that isn't known
   bool member_ = false;
   KeyedGroup join_;
   MessageCard standing_;

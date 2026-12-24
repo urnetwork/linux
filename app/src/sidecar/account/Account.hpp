@@ -20,6 +20,8 @@ inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 inline constexpr const char* kTeamAuthKeys = "TM4";
 inline constexpr const char* kTeamRoles = "TM5";
+// with a role's key as its argument, for the rules of that role alone
+inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
 inline constexpr const char* kTeamSignIn = "TM8";
 inline constexpr const char* kTeamDomains = "TM9";
@@ -58,6 +60,7 @@ void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamAsk(Areas& areas);
 void AddTeamRoles(Areas& areas);
+void AddTeamRules(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
