@@ -2767,8 +2767,11 @@ void MainWindow::BuildHome() {
     heldSignOut_.reset();
   };
   accountPage_->on_deletion_failed = [this] {
+    // the report that waits says what became of an answer that was lost
+    if (heldSignOut_ && heldSignOut_->cause == auth_logout::kNetworkDeleted) return true;
     deletingHere_ = false;
     if (const auto held = std::exchange(heldSignOut_, std::nullopt)) OnAuthLogout(*held);
+    return false;
   };
   // the account was deleted here: what this computer keeps of it goes before the sign-out,
   // which would end `ur`'s way to ask the server whether it is gone (D-UI-141)

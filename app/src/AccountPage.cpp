@@ -2175,9 +2175,10 @@ class AccountDeleteSheet : public Gtk::Window {
   // the request went out): the session is meaningless once the network is
   // gone, and a sign-in made since belongs to another network.
   std::function<void(const auth_logout::Report& signIn)> on_deleted;
-  // The deletion was sent, and ended without deleting anything as far as we know.
+  // The deletion was sent, and ended without deleting anything as far as we know: true where
+  // the server has told this sign-in meanwhile that the network is gone.
   std::function<void()> on_sent;
-  std::function<void()> on_failed;
+  std::function<bool()> on_failed;
   // What this computer keeps of the deleted network goes before that sign-out
   std::function<void(const std::string& networkId, std::function<void()> then)> on_erase;
   // Back up first: the Key screen of the network's one-tap key
@@ -2189,7 +2190,12 @@ class AccountDeleteSheet : public Gtk::Window {
     ++*epoch_;
     nameFlow_.Abandon();
     deleteFlow_.Abandon();
-    if (std::exchange(deleting_, false) && on_failed) on_failed();  // its answer is dropped
+    // its answer is dropped
+    if (std::exchange(deleting_, false) && on_failed && on_failed()) {
+      present();
+      Erase(signIn_);
+      return;
+    }
     erasing_ = false;
     cancel_->set_sensitive(true);
     backUpFirst_->set_sensitive(true);
@@ -2430,17 +2436,13 @@ class AccountDeleteSheet : public Gtk::Window {
     // its earnings are gone. A verdict they can act on beats a frozen dialog.
     const uint32_t flow = deleteFlow_.Begin(kApiTimeoutMs, [this] {
       deleting_ = false;
-      SetToned(*error_, kUrDanger,
-               T_("error_deleting_account",
-                  "Sorry, there was an error deleting your account."));
-      error_->set_visible(true);
-      Gate();
-      if (on_failed) on_failed();
+      Failed(T_("error_deleting_account", "Sorry, there was an error deleting your account."));
     });
     if (on_sent) on_sent();
     // The sign-in being deleted, read now: by the answer a server sign-out
     // and another sign-in may have landed, and only this one is signed out.
     const auth_logout::Report signIn = host_.SignInNow("account deleted");
+    signIn_ = signIn;
     // ...and its network, whose one-tap key goes with it
     if (const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt()) {
       deletedNetworkId_ = jwt->NetworkId.value_or(std::string());
@@ -2468,15 +2470,9 @@ class AccountDeleteSheet : public Gtk::Window {
               g_warning("account: networkDelete failed: %s",
                         err ? err->c_str()
                             : (serverError ? result->error->message.c_str() : "(no result)"));
-              // still signed in: the sheet stays open and the gate re-arms for a retry
-              SetToned(*error_, kUrDanger,
-                       Glib::ustring(account::DeleteAccountErrorText(
-                           T_("error_deleting_account",
-                              "Sorry, there was an error deleting your account."),
-                           outcome.detail)));
-              error_->set_visible(true);
-              Gate();
-              if (on_failed) on_failed();
+              Failed(account::DeleteAccountErrorText(
+                  T_("error_deleting_account", "Sorry, there was an error deleting your account."),
+                  outcome.detail));
               return;
             }
             // the network the server says it deleted
@@ -2486,6 +2482,17 @@ class AccountDeleteSheet : public Gtk::Window {
             Erase(signIn);
           });
         });
+  }
+
+  // Still signed in: the sheet stays open and the gate re-arms for a retry. Where the server
+  // says meanwhile that the network is gone, the answer was lost, and the erase comes.
+  void Failed(const Glib::ustring& words) {
+    SetToned(*error_, kUrDanger, words);
+    error_->set_visible(true);
+    Gate();
+    if (!on_failed || !on_failed()) return;
+    error_->set_visible(false);
+    Erase(signIn_);
   }
 
   // The deletion is done. The sheet stays and says so while this computer's part goes.
@@ -2526,6 +2533,7 @@ class AccountDeleteSheet : public Gtk::Window {
   std::string deletedNetworkId_;
   bool deleting_ = false;
   bool erasing_ = false;  // deleted, and this computer's part of it goes
+  auth_logout::Report signIn_;  // the one that the last deletion was sent with
   // the sdk's AccountDeletionViewController while the sheet shows, its
   // listener, and whether it is still the open one (false once closed)
   std::optional<urnet::AccountDeletionViewController> deletionVc_;
@@ -4682,9 +4690,7 @@ void AccountPage::ShowDeleteAccountSheet() {
     deleteSheet_->on_sent = [this] {
       if (on_deletion_sent) on_deletion_sent();
     };
-    deleteSheet_->on_failed = [this] {
-      if (on_deletion_failed) on_deletion_failed();
-    };
+    deleteSheet_->on_failed = [this] { return on_deletion_failed && on_deletion_failed(); };
     deleteSheet_->on_erase = [this](const std::string& networkId, std::function<void()> then) {
       if (on_erase_deleted) {
         on_erase_deleted(networkId, std::move(then));

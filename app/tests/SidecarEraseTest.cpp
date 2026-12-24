@@ -52,6 +52,13 @@ UR_TEST(SidecarErase_ComesBeforeTheSignOut) {
   // a deletion that failed lets the waiting sign-out go on
   UR_EXPECT_TRUE(wiring::Contains(
       window, "std::exchange(heldSignOut_, std::nullopt)) OnAuthLogout(*held);"));
+  // unless it says that the network is gone: then the answer was lost, and the erase comes
+  UR_EXPECT_TRUE(wiring::Before(
+      window, "heldSignOut_->cause == auth_logout::kNetworkDeleted) return true;",
+      "std::exchange(heldSignOut_, std::nullopt)) OnAuthLogout(*held);"));
+  const std::string failed = wiring::FunctionBody(page, "void Failed(const Glib::ustring& words) {");
+  UR_EXPECT_TRUE(wiring::Before(failed, "if (!on_failed || !on_failed()) return;",
+                                "Erase(signIn_);"));
   // and an erase nobody answers ends
   UR_EXPECT_TRUE(wiring::Contains(window, "eraseFlow_.Begin(kEraseTimeoutMs,"));
 }

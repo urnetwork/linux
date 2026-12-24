@@ -256,9 +256,10 @@ class AccountPage : public Gtk::Box {
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen
   std::function<void()> on_back_up_bittensor_key;
-  // The account's deletion went out, and it failed or was never answered.
+  // The account's deletion went out, and it failed or was never answered: true where the
+  // server has said meanwhile that the network is gone.
   std::function<void()> on_deletion_sent;
-  std::function<void()> on_deletion_failed;
+  std::function<bool()> on_deletion_failed;
   // The account was deleted: what this computer keeps of `networkId` goes, and `then`
   // signs out. Called once, on the main loop, also where something stayed.
   std::function<void(const std::string& networkId, std::function<void()> then)> on_erase_deleted;
