@@ -1,7 +1,9 @@
 // The words for where the sidecar stands: the state and reason ids the sdk
 // answers, to the catalog line that says each. Android's sidecarStateWords,
-// line for line, and a desktop's own: why `ur daemon` can't be reached, and what
-// helps (sidecar plan/DESKTOP-DAEMON.md).
+// line for line, and a desktop's own: why the daemon can't be reached, and what
+// helps (sidecar plan/DESKTOP-DAEMON.md). The app runs that daemon itself, or uses
+// the person's own `ur` where that runs: only then do the words speak of ur
+// (`inApp`, the snapshot's in_app).
 //
 // Ids to words, nothing more: which state holds, and what may be done in it, is
 // the sdk's to decide. An id the app does not know reads as not available,
@@ -96,10 +98,25 @@ inline constexpr Row kRows[] = {
     {"unavailable", "", {"sidecar_state_unavailable", "Not available right now"}},
 };
 
+// In place of the ones above where the app itself runs the daemon: there is no ur to
+// speak of.
+inline constexpr Row kInAppRows[] = {
+    {"unavailable", "no_daemon", {"sidecar_state_unavailable", "Not available right now"}},
+    {"unavailable", "start_failed", {"sidecar_state_open_failed", "Couldn’t start on this device"}},
+    {"unavailable", "no_sidecar", {"sidecar_state_open_failed", "Couldn’t start on this device"}},
+    {"unavailable", "refused", {"sidecar_state_unavailable", "Not available right now"}},
+    {"unavailable", "failed", {"sidecar_state_unavailable", "Not available right now"}},
+};
+
 }  // namespace state_words
 
 inline Words WordsForState(std::string_view state, std::string_view reason,
-                           std::string_view action = {}) {
+                           std::string_view action = {}, bool inApp = false) {
+  if (inApp) {
+    for (const state_words::Row& row : state_words::kInAppRows) {
+      if (state == row.state && reason == row.reason) return row.words;
+    }
+  }
   const Words* stateLine = nullptr;
   for (const state_words::Row& row : state_words::kRows) {
     if (state != row.state) continue;
@@ -151,6 +168,13 @@ inline constexpr IdRow kErrors[] = {
     {"restart_failed", {"ur_restart_failed", "Couldn't restart ur"}},
     {"daemon_lost", {"ur_ended", "ur stopped before this was done"}},
 };
+inline constexpr IdRow kInAppBusy[] = {
+    {"start", {"sidecar_state_starting", "Starting…"}},
+};
+inline constexpr IdRow kInAppErrors[] = {
+    {"pair_unready", {"sidecar_state_starting", "Starting…"}},
+    {"daemon_lost", {"sidecar_state_unavailable", "Not available right now"}},
+};
 
 }  // namespace state_words
 
@@ -161,13 +185,19 @@ inline std::optional<Words> WordsForAction(std::string_view action) {
 }
 
 // What is being done about it now, or none.
-inline std::optional<Words> WordsForBusy(std::string_view busy) {
+inline std::optional<Words> WordsForBusy(std::string_view busy, bool inApp = false) {
+  if (inApp) {
+    if (const auto words = state_words::Find(state_words::kInAppBusy, busy)) return words;
+  }
   return state_words::Find(state_words::kBusy, busy);
 }
 
 // Why the last action failed, or none.
-inline std::optional<Words> WordsForActionError(std::string_view error) {
+inline std::optional<Words> WordsForActionError(std::string_view error, bool inApp = false) {
   if (error.empty()) return std::nullopt;
+  if (inApp) {
+    if (const auto words = state_words::Find(state_words::kInAppErrors, error)) return words;
+  }
   if (const auto words = state_words::Find(state_words::kErrors, error)) return words;
   return Words{"sidecar_state_unavailable", "Not available right now"};
 }

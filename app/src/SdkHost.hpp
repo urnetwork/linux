@@ -599,9 +599,10 @@ class SdkHost {
   // App page worker only. Opens a distinct handle for the signed-in
   // device. Its owner closes it with the page or the session.
   urnet::Sidecar OpenDesktopSidecar(uint64_t epoch);
-  // The app's one hold on this computer's `ur daemon` for the sign-in `epoch`, or
-  // none where that is no longer the signed-in one. The caller closes it. Off the
-  // main loop.
+  // The app's one hold on the sidecar daemon for the sign-in `epoch`, or none where
+  // that is no longer the signed-in one. It runs in this process, unless the person's
+  // own `ur daemon` runs. The caller closes it; the daemon goes on until EndSidecar.
+  // Off the main loop.
   urnet::SidecarDaemon OpenSidecarDaemon(uint64_t epoch);
   // This app's own device, if it has one, as what forwards for the sidecar. Off the
   // main loop.
@@ -1046,6 +1047,11 @@ class SdkHost {
   // in its rpc, and the main loop must not (QuitSequence.hpp). Once only; a
   // second call runs nothing. Joined in ~SdkHost. Main loop.
   void ShutdownOffMainLoop(std::function<void()> done);
+  // Ends the sidecar daemon this process runs, on a thread of its own, then `done` on
+  // the main loop: it takes no new work, finishes the act under way and closes its
+  // files, within the sdk's bound (urnet::SidecarInAppCloseMillis). At once where none
+  // runs. For good, and once only. Joined in ~SdkHost. Main loop.
+  void EndSidecar(std::function<void()> done);
 
   // Daemon session: connect → hello (protocol enforced both ways) →
   // start_tunnel → bind the DeviceRemote to the daemon's device RPC. The
@@ -2661,6 +2667,8 @@ class SdkHost {
   ConnectCommandQueue commands_;
   // ShutdownOffMainLoop's thread, joined in ~SdkHost before the queue stops.
   std::thread shutdownWorker_;
+  // EndSidecar's thread, joined there too.
+  std::thread sidecarEnder_;
   std::function<void(ConnectReading)> onCommandsSettled_;
   std::function<void(ConnectReading)> onTapSettled_;
   // The reading the last command's worker took, and the sign-in it was taken

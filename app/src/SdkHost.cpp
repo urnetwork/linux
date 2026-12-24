@@ -41,6 +41,7 @@
 // The Secret Service backend for the remembered rpc session. GUI-ONLY: this is
 // the one translation unit that links libsecret, and urnetworkd (which builds
 // in a container that has no libsecret at all) never sees this header.
+#include "RuntimePaths.hpp"
 #include "SecretServiceRpcSessionStore.hpp"
 #include "SessionDestination.hpp"
 #include "SsoBridge.hpp"
@@ -723,6 +724,8 @@ SdkHost::~SdkHost() {
   // A quit's teardown first: it holds `this` and takes mutex_, which a
   // command may still hold. Unbounded, the trade the joins below make too.
   if (shutdownWorker_.joinable()) shutdownWorker_.join();
+  // The sidecar daemon's end holds nothing of this, and is bounded.
+  if (sidecarEnder_.joinable()) sidecarEnder_.join();
   // Then the connect commands' worker: its work holds `this` and takes
   // mutex_. Queued commands are dropped, and the one running finishes.
   commands_.Stop();
@@ -1297,6 +1300,24 @@ urnet::Sidecar SdkHost::OpenDesktopSidecar(uint64_t epoch) {
   return owner;
 }
 
+namespace {
+
+// Where the AppImage and the Flatpak ship what the sidecar daemon runs besides itself:
+// ur-engine, for local models, and go-apps, the compiler of a person's Go app
+// (packaging/lib/common.sh stage_app_helpers). Beside the program that runs and never
+// from the environment, which is not to name a program. "" where there is none, as in a
+// build tree.
+std::string SidecarHelperDirectory() {
+  const std::string programs = ExecutableDir();
+  if (programs.empty()) return {};
+  gchar* path = g_canonicalize_filename("../lib/urnetwork", programs.c_str());
+  std::string directory = path;
+  g_free(path);
+  return g_file_test(directory.c_str(), G_FILE_TEST_IS_DIR) ? directory : std::string();
+}
+
+}  // namespace
+
 urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
   urnet::Api api;
   urnet::LocalState local;
@@ -1306,8 +1327,16 @@ urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
     api = networkSpace_->getApi();
     local = asyncLocalState_->getLocalState();
   }
+  urnet::SidecarDaemonSettings settings;
+  if (const auto defaults = urnet::defaultSidecarDaemonSettings()) settings = *defaults;
+  // Burner, Bot and Storage run in this process: the app starts no `ur` (sidecar
+  // owner decisions 1226 and 1227)
+  settings.in_app = true;
+  if (const std::string helpers = SidecarHelperDirectory(); !helpers.empty()) {
+    settings.helper_directory = helpers;
+  }
   // no presence signer: on Linux the daemon's own authenticator holds the key
-  return api.openSidecarDaemon(local, {}, urnet::defaultSidecarDaemonSettings());
+  return api.openSidecarDaemon(local, {}, settings);
 }
 
 void SdkHost::GiveDeviceToSidecar(const urnet::Sidecar& sidecar) {
@@ -9368,6 +9397,22 @@ void SdkHost::ShutdownOffMainLoop(std::function<void()> done) {
       g_warning("sdkhost: the quit's teardown threw: %s", e.what());
     } catch (...) {
       g_warning("sdkhost: the quit's teardown threw");
+    }
+    if (done) PostToMain(done);
+  });
+}
+
+void SdkHost::EndSidecar(std::function<void()> done) {
+  if (sidecarEnder_.joinable()) return;
+  sidecarEnder_ = std::thread([done = std::move(done)] {
+    try {
+      if (!urnet::closeSidecarInApp(urnet::SidecarInAppCloseMillis)) {
+        g_warning("sdkhost: the sidecar did not end in time; the end of the process ends it");
+      }
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: ending the sidecar threw: %s", e.what());
+    } catch (...) {
+      g_warning("sdkhost: ending the sidecar threw");
     }
     if (done) PostToMain(done);
   });

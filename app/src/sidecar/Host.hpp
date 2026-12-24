@@ -1,10 +1,11 @@
 // The app's one sidecar, for the shell and every screen: which sign-in it belongs
 // to, whether the shell is open, the attached Sidecar, and the thread its
-// controllers run on. A desktop attaches to `ur daemon` (DESIGN.md §18.4,
-// sidecar plan/DESKTOP-DAEMON.md) through the sdk's SidecarDaemon, which finds,
-// starts and follows it: the app holds no key, no token and no state of its own,
-// so it needs no key store, and nothing to do at a wake or a clock change, which
-// the daemon follows itself.
+// controllers run on. The daemon runs in this app's own process (DESIGN.md §18.4,
+// sidecar plan/INAPP.md): the sdk's SidecarDaemon starts it where none runs, and
+// attaches to it over its socket as it does to the person's own `ur daemon`, which
+// it uses where that runs already. So this file holds no key and no state, and has
+// nothing to do at a wake or a clock change, which the daemon follows itself. It is
+// the process's and not a sign-in's: it ends with the app (SdkHost::EndSidecar).
 //
 // One Host for the app's life, on SdkHost's session, and one SidecarDaemon for
 // each sign-in. A sign-in, a sign-out or another server closes what belonged to

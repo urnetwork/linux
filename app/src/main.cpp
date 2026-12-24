@@ -189,8 +189,10 @@ int main(int argc, char** argv) {
   urnw::networkpage::Pages pages;
   // How the app ends (QuitSequence.hpp): the queued connect commands run
   // first, for at most kDrainMillis, then a Quit's teardown runs off the main
-  // loop, and the app ends when it is done or at kAnswerMillis, whichever is
-  // first. Nothing on the way blocks the main loop.
+  // loop, beside them the sidecar of this process ends, and the app ends when
+  // all of it is done or at kAnswerMillis, whichever is first. Nothing on the
+  // way blocks the main loop.
+  static_assert(urnet::SidecarInAppCloseMillis < urnw::QuitSequence::kAnswerMillis);
   urnw::QuitSequence quit;
   std::function<void(urnw::QuitSequence::Step)> applyQuitStep =
       [&](urnw::QuitSequence::Step step) {
@@ -221,6 +223,9 @@ int main(int argc, char** argv) {
     if (window) window->WithdrawSlowInternetNotice();
     // a connection up now ends with the app, and no reminder posts after
     if (window) window->NoteAppEnding();
+    // the person quit: nothing of the app stays in front of them while it ends
+    if (teardown && window) window->set_visible(false);
+    host->EndSidecar([&] { applyQuitStep(quit.OnSidecarEnded()); });
     // nothing connects behind the ending; a disconnect still queued runs
     host->RefuseConnects();
     Glib::signal_timeout().connect_once([&] { applyQuitStep(quit.OnAnswerCap()); },
@@ -573,5 +578,7 @@ int main(int argc, char** argv) {
       });
 
   const int status = app->run(argc, argv);
+  // an end that came another way than endApp: the loop is over, so this waits
+  if (!quit.Begun()) host->EndSidecar({});
   return startFailed ? urnw::startup_failure::kExitStatus : status;
 }

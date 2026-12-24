@@ -7,14 +7,17 @@
 // So an ending first lets the queued commands run, for at most kDrainMillis,
 // then the teardown starts, off the main loop (SdkHost::ShutdownOffMainLoop:
 // it takes the lock a held command keeps through its rpc, for up to the 60 s
-// rpc timeout). The main loop answers, and the app ends, once the teardown is
-// done or kAnswerMillis after the ending began, whichever is first, so no
-// ending waits longer than that and none blocks the main loop. A command still
-// held at kDrainMillis is lost, as before.
+// rpc timeout). Beside both, from the ending's first moment, the sidecar that
+// this process runs ends too (SdkHost::EndSidecar), in every ending: nothing of
+// it goes on without the app, and its files are to be whole and free. The main
+// loop answers, and the app ends, once all of it is done or kAnswerMillis after
+// the ending began, whichever is first, so no ending waits longer than that and
+// none blocks the main loop. A command still held at kDrainMillis is lost, as
+// before.
 //
 // A Quit tears down (Shutdown: the tunnel and the provider stop, auth stays).
 // A session ending (SIGTERM at a logout or shutdown, SIGINT, SIGHUP) only lets
-// the queued commands run, and leaves the daemon as they left it, as it did
+// the queued commands run, and leaves urnetworkd as they left it, as it did
 // before (the app was simply killed then).
 //
 // Pure and main loop owned (tests/QuitSequenceTest.cpp); main.cpp drives it.
@@ -49,7 +52,15 @@ class QuitSequence {
   // kDrainMillis passed: whatever the commands do, the teardown goes ahead.
   Step OnDrainCap() { return Advance(); }
   // The teardown finished.
-  Step OnTeardownDone() { return Answer(); }
+  Step OnTeardownDone() {
+    tornDown_ = true;
+    return Finish();
+  }
+  // The sidecar of this process ended, or none ran.
+  Step OnSidecarEnded() {
+    sidecarEnded_ = true;
+    return Finish();
+  }
   // kAnswerMillis passed: the app ends whatever is still running.
   Step OnAnswerCap() { return Answer(); }
 
@@ -58,9 +69,14 @@ class QuitSequence {
     Step step;
     if (!begun_ || drained_ || answered_) return step;
     drained_ = true;
-    if (!teardown_) return Answer();
+    if (!teardown_) return Finish();
     step.startTeardown = true;
     return step;
+  }
+  // Everything the ending waits for is done.
+  Step Finish() {
+    if (!drained_ || (teardown_ && !tornDown_) || !sidecarEnded_) return Step();
+    return Answer();
   }
   Step Answer() {
     Step step;
@@ -73,6 +89,8 @@ class QuitSequence {
   bool begun_ = false;
   bool teardown_ = false;
   bool drained_ = false;
+  bool tornDown_ = false;
+  bool sidecarEnded_ = false;
   bool answered_ = false;
 };
 
