@@ -29102,6 +29102,11 @@ msgctxt "team_remove_effect"
 msgid "They lose access to this team on all their devices. They keep their own account."
 msgstr "Pierde el acceso a este equipo en todos sus dispositivos. Conserva su propia cuenta."
 
+#. Team. After team_remove_effect, under the question whether to remove a person: the invites that nobody has accepted yet, both those the person made and those sent to them.
+msgctxt "team_remove_invites"
+msgid "Open invites they sent or received end too."
+msgstr "También terminan las invitaciones abiertas que envió o recibió."
+
 #. Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.
 msgctxt "team_remove_key_admits"
 msgid "A copy of an auth key can still add a device until the key expires."
