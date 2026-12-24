@@ -13,14 +13,27 @@ namespace {
 
 using Storage = urnet::SidecarKeptStorageRow;
 
+// Of a device that this one was before it lost its keys, and not one that was set aside.
 bool IsOldDevices(const Storage& storage) {
-  return storage.reason_id == urnet::SidecarKeptStorageStartOver;
+  return storage.reason_id == urnet::SidecarKeptStorageStartOver && !storage.set_aside;
+}
+
+// Why it is still here after a try to delete it.
+std::string ErrorText(const std::string& id) {
+  if (id.empty()) return {};
+  if (id == urnet::SidecarKeptStorageShared)
+    return T_("storage_kept_shared", "Others use it, so it stays here.");
+  if (id == urnet::SidecarKeptStorageUnread)
+    return T_("storage_kept_unread",
+              "It can’t be read right now, so it stays here. Try again later.");
+  return T_("storage_act_refused", "That change didn’t go through.");
 }
 
 }  // namespace
 
-LeftStorage::LeftStorage(Column& into, std::function<void(const std::string& key)> deletes)
-    : over_(into), deletes_(std::move(deletes)) {
+LeftStorage::LeftStorage(Column& into, std::function<void(const std::string& key)> deletes,
+                         std::function<void(const std::string& device)> uses)
+    : over_(into), deletes_(std::move(deletes)), uses_(std::move(uses)) {
   title_ = into.AddTitle(T_("storage_on_this_device", "On this device"));
   into.AddCard(own_);
   startedOwn_ = into.AddNote(
@@ -59,8 +72,11 @@ void LeftStorage::Show(const urnet::SidecarKeptStorageSnapshot* snapshot) {
 }
 
 void LeftStorage::DrawRow(Row& row, const Storage& storage) {
-  row.SetTitle(IsOldDevices(storage) ? T_("storage_old_row", "Storage of the old device")
-                                     : T_("storage_left_row", "Storage from an earlier sign-in"));
+  row.SetTitle(storage.set_aside
+                   ? T_("storage_aside_row", "Storage this device used before")
+                   : IsOldDevices(storage)
+                         ? T_("storage_old_row", "Storage of the old device")
+                         : T_("storage_left_row", "Storage from an earlier sign-in"));
   row.ShowWhole();
   row.SetNoteLines(-1);
   // when another person's was used last, and when this device left the others. Of one that
@@ -72,21 +88,34 @@ void LeftStorage::DrawRow(Row& row, const Storage& storage) {
           : DayText(storage.kept_at_millis);
   row.SetNote(JoinFacts(
       {when, storage.byte_count > 0 ? Size(storage.byte_count) : std::string(),
-       storage.error_id.empty()
-           ? std::string()
-           : std::string(T_("storage_act_refused", "That change didn’t go through."))}));
-  if (storage.can_delete) {
-    row.SetAction(
-        {T_("delete", "Delete"), [this, storage] { AskDelete(storage); }, true, !storage.deleting});
+       ErrorText(storage.error_id)}));
+  // one that this device can go back to opens the page that does it
+  std::function<void()> use;
+  if (storage.can_use && !storage.deleting && !storage.old_sidecar_id.empty())
+    use = [this, device = storage.old_sidecar_id] { uses_(device); };
+  const Action remove{
+      T_("delete", "Delete"), [this, storage] { AskDelete(storage); }, true, !storage.deleting};
+  if (use && storage.can_delete) {
+    row.SetMenu({{T_("storage_use", "Use this storage"), use}, remove});
+  } else if (use) {
+    row.SetGo();
+  } else if (storage.can_delete) {
+    row.SetAction(remove);
   } else {
     row.SetValue({});
   }
+  row.OnPress(std::move(use));
   row.SetBusy(storage.deleting);
 }
 
 void LeftStorage::AskDelete(const Storage& storage) {
   std::string body =
-      IsOldDevices(storage)
+      storage.set_aside
+          ? Format(T_("storage_aside_delete_body",
+                      "It holds what this device stored until {}: files, mail, saved logins and "
+                      "sessions."),
+                   InSentence(DayText(storage.kept_at_millis)))
+      : IsOldDevices(storage)
           ? T_("storage_old_delete_body",
                "It holds what this device stored before it started over: files, mail, saved logins "
                "and sessions.")
@@ -95,7 +124,10 @@ void LeftStorage::AskDelete(const Storage& storage) {
                "Other devices may still need it.");
   if (storage.can_use) {
     body += "\n\n";
-    body += T_("storage_old_delete_final", "After this, your recovery code can’t bring it back.");
+    body += storage.set_aside
+                ? T_("storage_aside_delete_final", "After this, this device can’t go back to it.")
+                : T_("storage_old_delete_final",
+                     "After this, your recovery code can’t bring it back.");
   }
   // one that went meanwhile takes no act: the controller knows the key no more
   Confirm(over_,
@@ -117,13 +149,19 @@ urnet::SidecarKeptStorageSnapshot SampleLeftStorage() {
     return storage;
   };
   urnet::SidecarKeptStorageSnapshot kept;
-  // as the core has it: nothing deletes the old device's yet
   kept.rows = urnet::SidecarKeptStorageRowList{
       sample("a", urnet::SidecarKeptStorageStartOver, 3'400'000'000),
+      sample("d", urnet::SidecarKeptStorageStartOver, 64'000'000),
       sample("b", urnet::SidecarKeptStorageSignOut, 0),
       sample("c", urnet::SidecarKeptStorageLeftSignedIn, 120'000'000)};
-  kept.rows->front().can_use = true;
-  kept.rows->at(1).error_id = "refused";
+  for (size_t i : {0, 1}) {
+    Storage& own = kept.rows->at(i);
+    own.can_use = own.can_delete = true;
+    own.old_sidecar_id = "0190a1f2-88f1-7a4f-9d10-2f6c1b7e000" + std::to_string(i);
+  }
+  kept.rows->at(1).set_aside = true;
+  kept.rows->at(1).error_id = urnet::SidecarKeptStorageShared;
+  kept.rows->at(2).error_id = "refused";
   return kept;
 }
 #endif

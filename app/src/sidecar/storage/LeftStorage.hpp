@@ -1,6 +1,7 @@
 // The last group of Storage: storage on this computer that isn't in use. An earlier
-// sign-in left it, it is the old device's from before this one started over, or another
-// person's who signed in here (owner decisions 1245 and 1255). It names nobody, since
+// sign-in left it, it is the old device's from before this one started over, it is the one
+// this device used until its person went back to an older one, or another person's who
+// signed in here (owner decisions 1245 and 1255). It names nobody, since
 // whoever is signed in now may be somebody else. GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -15,8 +16,10 @@ namespace urnw::sidecar::storage {
 
 class LeftStorage {
  public:
-  // At the end of `into`. `deletes` gets the key of what the person said goes for good.
-  LeftStorage(Column& into, std::function<void(const std::string& key)> deletes);
+  // At the end of `into`. `deletes` gets the key of what the person said goes for good, and
+  // `uses` the device that they press to go back to (account/TakeBackScreen.cpp).
+  LeftStorage(Column& into, std::function<void(const std::string& key)> deletes,
+              std::function<void(const std::string& device)> uses);
 
   // Hidden for null, and where nothing was left.
   void Show(const urnet::SidecarKeptStorageSnapshot* snapshot);
@@ -29,6 +32,7 @@ class LeftStorage {
 
   Column& over_;
   const std::function<void(const std::string& key)> deletes_;
+  const std::function<void(const std::string& device)> uses_;
   Gtk::Label* title_ = nullptr;
   KeyedGroup own_;
   Gtk::Label* startedOwn_ = nullptr;

@@ -138,6 +138,13 @@ std::string QuestionText(const Snapshot& now) {
                 "your list until you revoke it.");
       break;
   }
+  if (now.can_come_back) {
+    // the storage is the exception to "what it kept here is gone" (owner decision 1245)
+    text += "\n\n";
+    text += T_("lost_keys_start_kept",
+               "Storage that was only on this device stays here until you delete it. If you go "
+               "back, what this device has stored by then stays here too.");
+  }
   const std::string who = AdmitterText(now);
   return who.empty() ? text : text + "\n\n" + who;
 }
@@ -210,8 +217,9 @@ class LostKeysScreen : public ControllerScreen<Controller, Snapshot> {
     start_->set_visible(offers && !opens);
     startToo_->set_visible(offers && opens);
     for (Gtk::Button* button : {start_, startToo_}) {
-      button->set_sensitive(now.can_start_new);
-      SetButtonBusy(*button, now.state_id == urnet::SidecarLostKeysStarting);
+      const bool starting = now.state_id == urnet::SidecarLostKeysStarting;
+      SetButtonBusy(*button, starting);
+      button->set_sensitive(now.can_start_new && !starting);
     }
     DrawButtons();
     said_ = true;
@@ -286,11 +294,12 @@ class LostKeysScreen : public ControllerScreen<Controller, Snapshot> {
     openPass_->set_visible(pass);
     openCode_->set_visible(code && !pass);
     openCodeToo_->set_visible(code && pass);
-    openPass_->set_sensitive(can && HasText(pass_));
-    for (Gtk::Button* button : {openCode_, openCodeToo_}) button->set_sensitive(can && HasText(code_));
     SetButtonBusy(*openPass_, opening && used_ == &pass_);
     SetButtonBusy(*openCode_, opening && used_ == &code_);
     SetButtonBusy(*openCodeToo_, opening && used_ == &code_);
+    openPass_->set_sensitive(can && !opening && HasText(pass_));
+    for (Gtk::Button* button : {openCode_, openCodeToo_})
+      button->set_sensitive(can && !opening && HasText(code_));
   }
 
   static bool HasText(const LineField& field) {

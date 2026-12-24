@@ -239,8 +239,11 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
       return;
     }
     // attached, how the sidecar itself stands is what there is to say
-    reading.state = sidecar_->getState();
-    reading.reason = sidecar_->getStateReason();
+    Standing standing =
+        StandingOf(sidecar_->getState(), sidecar_->getStateReason(), snapshot->network_start,
+                   snapshot->waiting, snapshot->waiting_by);
+    reading.state = std::move(standing.state);
+    reading.reason = std::move(standing.reason);
   }
 
   // The shell reads its badges and its bar from the same one.

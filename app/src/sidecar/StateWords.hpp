@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace urnw::sidecar {
 
@@ -56,6 +57,21 @@ inline constexpr Row kRows[] = {
     {"unenrolled", "keystore_lost",
      {"sidecar_state_keystore_lost", "This device lost its keys for this network"}},
     {"unenrolled", "", {"sidecar_state_unenrolled", "Not set up on this device"}},
+    // attached, and not in the person's network yet (StandingOf)
+    {"set_up", "asked", {"sidecar_state_setting_up", "Setting up this device…"}},
+    {"set_up", "", {"set_up_title", "Set up Burner and Bot"}},
+    {"waiting", "device", {"waiting_line_device", "Another of your devices must let this one in."}},
+    {"waiting", "admin", {"waiting_line_admin", "An admin must let this device in."}},
+    {"waiting", "code", {"waiting_code_now", "Your recovery code lets this device in."}},
+    {"waiting", "nobody",
+     {"waiting_nobody",
+      "Nobody can let this device in: no other device is signed in, and there is no recovery "
+      "code. The rest of the app works as before."}},
+    {"waiting", "removed",
+     {"waiting_code_removed",
+      "This device was removed from your network. Sign in on it again, then enter your 12 "
+      "words."}},
+    {"waiting", "", {"waiting_for_approval", "Waiting for approval"}},
     {"unavailable", "not_preview",
      {"sidecar_state_not_preview", "Not available for this network yet"}},
     {"unavailable", "enroll_refused",
@@ -134,6 +150,28 @@ inline Words WordsForState(std::string_view state, std::string_view reason,
 // gap has none, and says nothing. The screens stay, with why over them.
 inline bool IsUrLost(std::string_view daemonState, std::string_view reason, std::string_view busy) {
   return daemonState == "reconnecting" && !reason.empty() && busy.empty();
+}
+
+// Where an attached sidecar stands: as it says itself, but on a computer that isn't in the
+// person's network yet. Then Burner, Bot and Storage have nothing to show, though it may be
+// online: nobody started the network (`networkStart`, the daemon's), or this computer
+// `waits` to be let in, and `waitsFor` says who can do that.
+struct Standing {
+  std::string state;
+  std::string reason;
+};
+inline Standing StandingOf(std::string state, std::string reason, std::string_view networkStart,
+                           bool waits, const std::string& waitsFor) {
+  // what stands in the way of the sidecar itself comes first
+  if (state != "online" && state != "offline" && state != "starting")
+    return {std::move(state), std::move(reason)};
+  if (networkStart == "absent") return {"set_up", ""};
+  if (networkStart == "asked" || networkStart == "return") return {"set_up", "asked"};
+  if (waits) return {"waiting", waitsFor};
+  return {std::move(state), std::move(reason)};
+}
+inline bool IsOutsideNetwork(std::string_view state) {
+  return state == "set_up" || state == "waiting";
 }
 
 namespace state_words {

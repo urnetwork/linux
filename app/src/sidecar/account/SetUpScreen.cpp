@@ -46,6 +46,10 @@ using CodeWordsPtr = std::shared_ptr<const CodeWords>;
 std::string ErrorText(const std::string& error) {
   if (error == urnet::SidecarSetUpErrorPresence)
     return T_("set_up_error_presence", "We couldn’t confirm it’s you. Try again.");
+  if (error == urnet::SidecarSetUpErrorNoUnlock)
+    return T_("set_up_error_no_unlock",
+              "This computer can’t check that it’s you, and a recovery code needs that. Continue "
+              "without the words for now, and make a code later on another device.");
   if (error == urnet::SidecarSetUpErrorOffline)
     return T_("sidecar_state_offline", "Offline. Reconnecting…");
   if (error == urnet::SidecarSetUpErrorSignIn)
@@ -119,6 +123,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit SetUpScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("set_up_title", "Set up Burner and Bot")) {
+    LeadsIntoNetwork();
     column().AddBlock(read_);
     line_ = AddParagraph();
     more_ = AddParagraph();
@@ -132,17 +137,18 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     error_->add_css_class("ur-sc-error");
     offline_ = column().AddNote(T_("sidecar_state_offline", "Offline. Reconnecting…"));
     // what an earlier sign-in, the old device or another person left here
-    left_.emplace(column(), [this](const std::string& key) {
-      if (kept_) kept_->Act([key](const KeptController& c) { c.delete_(key); });
-    });
+    left_.emplace(
+        column(),
+        [this](const std::string& key) {
+          if (kept_) kept_->Act([key](const KeptController& c) { c.delete_(key); });
+        },
+        [this](const std::string& device) { this->context().open({kTakeBack, device}); });
     SetFootRequestEnd(left_->title());
     Open([](const urnet::Sidecar& sidecar,
             const urnet::Api& api) { return sidecar.openSetUpViewController(api); },
          [none = network_.reader()](const Controller& c) { c.setOffline(none()); });
-    kept_ = &Hold<KeptController, KeptSnapshot>(
-        [](const urnet::Sidecar& sidecar, const urnet::Api&) {
-          return sidecar.openKeptStorageViewController();
-        },
+    kept_ = &HoldByDaemon<KeptController, KeptSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const KeptSnapshot* kept) { ShowKept(kept); });
   }
 
@@ -350,8 +356,10 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (At(urnet::SidecarSetUpOtherFirst) && canGoBack_) {
       foot.push_back({ButtonKind::Primary, Done()});
     }
-    // a code is turned on with this computer's own unlock
-    AsksPassword(At(urnet::SidecarSetUpWords) ||
+    // a code is turned on with this computer's own unlock, which it may have no way to ask for
+    const bool refused = now.error_id == urnet::SidecarSetUpErrorNoUnlock;
+    PasswordRefused(refused);
+    AsksPassword(refused || At(urnet::SidecarSetUpWords) ||
                  (At(urnet::SidecarSetUpDone) && now.can_create_code &&
                   now.code_id != urnet::SidecarSetUpCodeOn));
     SetStepBack(std::move(asksFirst));
@@ -457,6 +465,9 @@ void AddSamples(Areas& areas) {
   add("set-up-left", own, true);
   own.error_id = urnet::SidecarSetUpErrorPresence;
   add("set-up-free", own);
+  Snapshot noUnlock = Sample(urnet::SidecarSetUpWords);
+  noUnlock.error_id = urnet::SidecarSetUpErrorNoUnlock;
+  add("set-up-no-unlock", noUnlock);
   Snapshot signIn = Sample(urnet::SidecarSetUpIntro);
   signIn.error_id = urnet::SidecarSetUpErrorSignIn;
   add("set-up-sign-in", signIn);
@@ -486,9 +497,8 @@ void AddSamples(Areas& areas) {
 
 void AddSetUp(Areas& areas) {
   areas.AddScreen(kSetUp, MakesScreen<SetUpScreen>());
-  // TODO: Settings' row "recovery_code" opens this page too. It shows as soon as a screen has
-  // its id, and stays off until the sdk's controller has a way over `ur daemon`, which this
-  // app has its sidecar from: without one the page would read for ever.
+  // Settings' row for a code made later: the page goes by whether the network has started
+  areas.AddScreen("recovery_code", MakesScreen<SetUpScreen>());
 #ifdef UR_DEVELOPER_SHELL
   AddSamples(areas);
 #endif

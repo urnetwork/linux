@@ -105,6 +105,7 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
   explicit WaitingScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("waiting_for_approval", "Waiting for approval")),
         code_(T_("recovery_code", "Recovery code"), LineField::Kind::Secret) {
+    LeadsIntoNetwork();
     column().AddBlock(read_);
     line_ = MakeParagraph({});
     column().AddBlock(*line_);
@@ -138,6 +139,11 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
     does_ = column().AddNote({});
     admin_ = column().AddNote(T_("waiting_line_admin", "An admin must let this device in."));
     column().AddBlock(code_);
+    // this device started new after it lost its keys, and what it was before is still here
+    old_ = MakeButton(ButtonKind::Text, {T_("take_back_title", "Go back to the old device"),
+                                         [this] { this->context().open({kTakeBack}); }});
+    old_->set_halign(Gtk::Align::START);
+    column().AddBlock(*old_);
     offline_ = column().AddNote(T_("sidecar_state_offline", "Offline. Reconnecting…"));
 
     // the button waits for a word
@@ -217,8 +223,8 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
     const bool code = waits || letIn;
     SetHeard(*entered_, code || removed ? EnteredText(now) : std::string());
     look_->set_visible(code && now.can_look_again);
-    look_->set_sensitive(!now.offline);
     SetButtonBusy(*look_, now.looking);
+    look_->set_sensitive(!now.offline && !now.looking);
     notRead_->set_visible(code && now.can_look_again &&
                           now.error_id == urnet::SidecarWaitingErrorUnread);
 
@@ -245,6 +251,7 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
     if (asks_ && !error.empty() && said_ && fieldError_ != error) Announce(*this, error);
     fieldError_ = asks_ ? error : std::string();
     code_.SetWrong(!fieldError_.empty(), fieldError_);
+    old_->set_visible((waits || letIn) && now.has_old_device);
     offline_->set_visible(now.offline);
     said_ = drawn_;
     DrawFoot();
@@ -354,6 +361,7 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* does_ = nullptr;
   Gtk::Label* admin_ = nullptr;
   LineField code_;
+  Gtk::Button* old_ = nullptr;
   Gtk::Label* offline_ = nullptr;
   const NetworkWatch network_{
       [this](bool none) { Act([none](const Controller& c) { c.setOffline(none); }); }};
@@ -386,6 +394,7 @@ void AddSamples(Areas& areas) {
   add("waiting-offline", unread);
   Snapshot code = Sample(urnet::SidecarWaitingByCode);
   code.code_needs_admin = true;
+  code.has_old_device = true;
   add("waiting-code", code);
   Snapshot nobody = Sample(urnet::SidecarWaitingByNobody);
   nobody.can_enter_code = false;

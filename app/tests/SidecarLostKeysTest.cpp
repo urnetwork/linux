@@ -17,6 +17,16 @@ UR_TEST(SidecarLostKeysLeavesOnceItIsOver) {
   UR_EXPECT_TRUE(!IsLostKeysOver("choose", "unavailable"));
 }
 
+UR_TEST(SidecarTakeBackLeavesOnceItIsOver) {
+  UR_EXPECT_TRUE(IsTakeBackOver("returned", "content", ""));
+  // nothing was ever kept here
+  UR_EXPECT_TRUE(IsTakeBackOver("choose", "empty", ""));
+  // it went during the last try, which said why
+  UR_EXPECT_TRUE(!IsTakeBackOver("choose", "empty", "TAKE_BACK_REVOKED"));
+  UR_EXPECT_TRUE(!IsTakeBackOver("returning", "content", ""));
+  UR_EXPECT_TRUE(!IsTakeBackOver("choose", "unavailable", ""));
+}
+
 UR_TEST(SidecarLostKeysSaysWhatStartingNewCosts) {
   UR_EXPECT_TRUE(StartCostOf(false, false) == StartCost::Final);
   UR_EXPECT_TRUE(StartCostOf(false, true) == StartCost::Final);
@@ -45,7 +55,9 @@ UR_TEST(SidecarLostKeysHasThePageThatTakesTheCode) {
 
 // What is typed goes to the sdk as bytes that are wiped, and never to the clipboard.
 UR_TEST(SidecarLostKeysWipesWhatWasTyped) {
-  const std::string source = wiring::ReadCode("sidecar/account/LostKeysScreen.cpp");
-  UR_EXPECT_TRUE(source.find("api_keys::Wipe(*typed)") != std::string::npos);
-  UR_EXPECT_TRUE(source.find("CopyText") == std::string::npos);
+  for (const char* page : {"LostKeysScreen.cpp", "TakeBackScreen.cpp"}) {
+    const std::string source = wiring::ReadCode("sidecar/account/" + std::string(page));
+    UR_EXPECT_TRUE(source.find("api_keys::Wipe(*typed)") != std::string::npos);
+    UR_EXPECT_TRUE(source.find("CopyText") == std::string::npos);
+  }
 }

@@ -8,6 +8,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/storage/CapChoices.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
+#include "sidecar/account/Account.hpp"
 #include "sidecar/storage/LeftStorage.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
@@ -123,12 +124,18 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit StorageScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
+    ShowsNetwork();
     column().AddCard(notice_);
     column().AddBlock(read_);
     // there also while the network's own storage can't be read
-    left_.emplace(column(), [this](const std::string& key) {
-      if (leftHolder_) leftHolder_->Act([key](const LeftController& c) { c.delete_(key); });
-    });
+    left_.emplace(
+        column(),
+        [this](const std::string& key) {
+          if (leftHolder_) leftHolder_->Act([key](const LeftController& c) { c.delete_(key); });
+        },
+        [this](const std::string& device) {
+          this->context().open({account::kTakeBack, device});
+        });
     read_.OnRetry([this] { Refresh(); });
 
     content_.set_margin(0);
@@ -166,10 +173,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageViewController(api);
     });
-    leftHolder_ = &Hold<LeftController, LeftSnapshot>(
-        [](const urnet::Sidecar& sidecar, const urnet::Api&) {
-          return sidecar.openKeptStorageViewController();
-        },
+    leftHolder_ = &HoldByDaemon<LeftController, LeftSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const LeftSnapshot* left) { left_->Show(left); });
     compilerHolder_ = &Hold<CompilerController, CompilerSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {

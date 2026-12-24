@@ -187,6 +187,67 @@ void ACodeIsAskedForWhereOnlyItHelps(Shell& shell) {
   Expect(Says(*wrong.page, "Word 7 isn’t on the list."), "a mistyped word is named by its place");
 }
 
+// Going back loses nothing, so the page says what stays, and asks for a code only where one
+// opens the old device (owner decision 1245).
+void GoingBackSaysWhatStaysAndAsksOnlyForWhatOpens(Shell& shell) {
+  const std::string stays = "The two storages aren’t put together.";
+  const char* use = "Use this storage";
+  {
+    Shown back(shell, "take-back", 900);
+    Expect(Says(*back.page, stays) && Says(*back.page, "The old device then opens here again"),
+           "what stays and what comes back is said");
+    Expect(LabelOf(*back.page, "Recovery code") && !LabelOf(*back.page, "Old passphrase"),
+           "it asks for the code, which opens it");
+    Expect(ButtonOf(*back.page, use) && !Works(*back.page, use), "an empty field sends nothing");
+  }
+  {
+    Shown pass(shell, "take-back-pass", 900);
+    Expect(Says(*pass.page, "That isn’t the passphrase the old device had.") &&
+               !Says(*pass.page, stays),
+           "a wrong passphrase is said at its field, and nothing of a storage there isn't");
+  }
+  {
+    Shown aside(shell, "take-back-aside", 900);
+    Expect(Works(*aside.page, use) && !LabelOf(*aside.page, "Recovery code"),
+           "one that was set aside asks for nothing but the press");
+    Expect(!Says(*aside.page, "old device"), "and is no old device");
+  }
+  {
+    Shown shared(shell, "take-back-shared", 900);
+    Expect(Says(*shared.page, "Others use the storage on this device.") &&
+               !LabelOf(*shared.page, "Recovery code") && !ButtonOf(*shared.page, use),
+           "what stands in the way takes the fields' place");
+    Expect(Works(*shared.page, "Try again"), "and can be looked at again");
+  }
+  {
+    Shown late(shell, "take-back-admitted", 900);
+    Expect(!ButtonOf(*late.page, "Try again"), "but not where it is too late for good");
+  }
+  Shown gone(shell, "take-back-gone", 900);
+  Expect(Says(*gone.page, "The old device was removed from your network"),
+         "a way back that went says why");
+}
+
+void AStorageKeptHereCanBeUsedAgain(Shell& shell) {
+  Shown storage(shell, "storage-left", 1100);
+  Expect(Says(*storage.page, "Storage of the old device") &&
+             Says(*storage.page, "Storage this device used before") &&
+             Says(*storage.page, "Storage from an earlier sign-in"),
+         "each storage says whose it is");
+  Expect(Says(*storage.page, "Others use it, so it stays here."),
+         "and one that couldn't be deleted says why");
+  const auto rowOf = [&](const char* words) {
+    Gtk::Widget* at = LabelOf(*storage.page, words);
+    while (at && !dynamic_cast<Row*>(at)) at = at->get_parent();
+    return dynamic_cast<Row*>(at);
+  };
+  Row* old = rowOf("Storage of the old device");
+  Expect(old && old->get_activatable(), "the old device's opens the page that goes back to it");
+  Row* theirs = rowOf("Last used");
+  Expect(theirs && !theirs->get_activatable() && !ButtonOf(*theirs, "Delete"),
+         "another person's does nothing");
+}
+
 // ---- the Team's plan ---------------------------------------------------------------------
 
 void ATeamIsBoughtOnceWhatItMeansWasInView(Shell& shell) {
@@ -374,7 +435,8 @@ extern "C" int __wrap_main(int, char**) {
   for (const auto each :
        {TheWordsAreTakenAsWrittenOnceAllOfThemWereInView, TheWordsGoWhenThePageIsOutOfSight,
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
-        ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
+        ACodeIsAskedForWhereOnlyItHelps, GoingBackSaysWhatStaysAndAsksOnlyForWhatOpens,
+        AStorageKeptHereCanBeUsedAgain, ATeamIsBoughtOnceWhatItMeansWasInView,
         SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView,
         ASecondTrySaysThatItMayCostAgain, NobodyIsSignedOutWhileNothingAnswers,
         AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft,
