@@ -930,7 +930,7 @@ msgstr "وقتی نشست اجرا مشغول است"
 #. Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.
 msgctxt "agent_prefs_busy_help"
 msgid "Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device."
-msgstr "در حالت خودکار فقط کار مستقل در پوشه‌ای دیگر یا کار فقط‌خواندنی نشست تازه می‌گیرد. بقیه در صف می‌مانند. حداکثر ۲ نشست اضافه در هر دستگاه."
+msgstr "در حالت خودکار فقط کار مستقل در پوشه‌ای دیگر یا کار فقط‌خواندنی نشست تازه می‌گیرد. بقیه در صف می‌مانند. حداکثر دو نشست اضافه در هر دستگاه."
 
 #. Used and allowed UTF-8 bytes for personal instructions. Both counts are bytes, independent of the number of characters.
 msgctxt "agent_prefs_byte_count"
@@ -1010,7 +1010,7 @@ msgstr "این پوشه به‌طور دوره‌ای دوباره بررسی م
 #. T34 Agents settings after a completed scan. {files} and {repositories} are exact, already formatted nonnegative counts. Either can be zero.
 msgctxt "agent_prefs_index_totals"
 msgid "Files {0} · Repositories {1}"
-msgstr "فایل‌ها {0} · مخزن‌ها {1}"
+msgstr "فایل‌ها {0}، مخزن‌ها {1}"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Repository and file counts and indexing progress are unavailable on this device.
 msgctxt "agent_prefs_index_unavailable"
@@ -1283,7 +1283,7 @@ msgstr "مشکل و نحوهٔ رفع آن"
 #. The Bot shows how these amplifiers affect a run. Retries.
 msgctxt "amp_retries"
 msgid "When a check fails, the agent tries again with what went wrong, up to 3 times."
-msgstr "اگر بررسی ناموفق باشد عامل با توجه به خطا تا ۳ بار دیگر تلاش می‌کند."
+msgstr "اگر بررسی ناموفق باشد عامل با توجه به خطا تا سه بار دیگر تلاش می‌کند."
 
 #. Bot amplifier controls and checked run results. Retry model.
 msgctxt "amp_retry_model"
@@ -1838,6 +1838,11 @@ msgstr "بازیابی آغاز شد"
 msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "حذف دستگاه به امضای شما نیاز دارد"
+
+#. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
+msgctxt "approval_more_below"
+msgid "More below"
+msgstr "ادامه در پایین"
 
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
@@ -4636,7 +4641,7 @@ msgstr "پاسخ"
 #. Bot thread review (T35 through T37). Runs reporting this problem · {count}. Number of distinct runs reporting this one problem.
 msgctxt "bot_thr_reports"
 msgid "Runs reporting this problem · {}"
-msgstr "اجراهای گزارش‌دهندهٔ این مشکل · {}"
+msgstr "اجراهای گزارش‌دهندهٔ این مشکل: {}"
 
 #. Bot thread review (T35 through T37). Restore. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_restore"
@@ -5674,7 +5679,7 @@ msgstr "ایمیل انبوه"
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_capacity"
 msgid "{} blocked of 5,000"
-msgstr "{} از ۵٬۰۰۰ مسدود شده‌اند"
+msgstr "{} از پنج هزار مسدود شده‌اند"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_cleaned"
@@ -5684,7 +5689,7 @@ msgstr "{} فرستنده مسدود شد"
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_count"
 msgid "Block Wizard · {} senders to review"
-msgstr "راهنمای مسدودسازی · {} فرستنده برای بررسی"
+msgstr "راهنمای مسدودسازی، {} فرستنده برای بررسی"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_delivery"
@@ -5804,7 +5809,7 @@ msgstr "بررسی فرستنده‌ها"
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_stats"
 msgid "{0} emails in 60 days · {1} opened"
-msgstr "{0} ایمیل در ۶۰ روز · {1} مورد باز شده"
+msgstr "{0} ایمیل در شصت روز، {1} مورد باز شده"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_subscribe"
@@ -5814,7 +5819,7 @@ msgstr "اشتراک دوباره"
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_summary"
 msgid "{0} blocked · {1} kept · {2} later"
-msgstr "{0} مسدود · {1} نگه داشته · {2} بعداً"
+msgstr "{0} مسدود، {1} نگه داشته، {2} بعداً"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_timeout"
@@ -6433,7 +6438,7 @@ msgstr "در حال توقف…"
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.
 msgctxt "burner_indexer_unfunded"
 msgid "The balance doesn’t cover the next 30 days."
-msgstr "موجودی برای ۳۰ روز آینده کافی نیست."
+msgstr "موجودی برای سی روز آینده کافی نیست."
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The app could not find out whether there is one.
 msgctxt "burner_indexer_unknown"
@@ -6943,7 +6948,7 @@ msgstr "در حال بررسی رکوردهای ایمیل…"
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_current"
 msgid "Current value · {}"
-msgstr "مقدار کنونی · {}"
+msgstr "مقدار کنونی: {}"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_delegate"
@@ -6993,7 +6998,7 @@ msgstr "رفع مشکل"
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_fix_count"
 msgid "Mail records to fix · {}"
-msgstr "رکوردهای نیازمند اصلاح · {}"
+msgstr "رکوردهای نیازمند اصلاح: {}"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_fixed"
@@ -7023,7 +7028,7 @@ msgstr "از قرنطینه به رد پیام بروید؟ سرورهای در�
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_history"
 msgid "Changes in the last 30 days"
-msgstr "تغییرات ۳۰ روز گذشته"
+msgstr "تغییرات سی روز گذشته"
 
 #. Android mail history. A previous DNS check result shown with the public record name, type and time.
 msgctxt "burner_records_history_bogus"
@@ -7068,7 +7073,7 @@ msgstr "DMARC را به URnetwork هدایت کنید. با تأیید ایمی�
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_managed"
 msgid "Managed by URnetwork · {}"
-msgstr "مدیریت با URnetwork · {}"
+msgstr "مدیریت با URnetwork: {}"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_missing"
@@ -7203,7 +7208,7 @@ msgstr "گزارش‌های TLS · تشخیص مشکلات رمزگذاری"
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_unsigned"
 msgid "{0} unsigned emails from {1} in the last 30 days"
-msgstr "{0} ایمیل بدون امضا از {1} در ۳۰ روز گذشته"
+msgstr "{0} ایمیل بدون امضا از {1} در سی روز گذشته"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_wait"
@@ -7238,7 +7243,7 @@ msgstr "هنوز نمی‌توانید از نشانی یک دسته پاسخ د
 #. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.
 msgctxt "burner_rotate_address_line"
 msgid "The old address keeps receiving for 30 days. Mail already here stays."
-msgstr "نشانی قبلی تا ۳۰ روز دیگر دریافت می‌کند. ایمیل‌های موجود می‌مانند."
+msgstr "نشانی قبلی تا سی روز دیگر دریافت می‌کند. ایمیل‌های موجود می‌مانند."
 
 #. Burner, a product name, is the app's private email and password manager. Under a suggested new password: makes another random one in its place.
 msgctxt "burner_rotate_another"
@@ -7439,6 +7444,11 @@ msgstr "ارسال"
 msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "ارسال دوباره"
+
+#. Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.
+msgctxt "burner_send_busy"
+msgid "Not sent yet. Try again in a moment."
+msgstr "هنوز ارسال نشده است. کمی بعد دوباره امتحان کنید."
 
 #. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
 msgctxt "burner_send_when_approved"
@@ -8122,7 +8132,7 @@ msgstr "AP · Google Cloud. دستگاه‌های شما گزارش تراشه �
 #. An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.
 msgctxt "cloud_label_tdx"
 msgid "A1 · Google Cloud. Your devices check everything it boots."
-msgstr "A1 · Google Cloud. دستگاه‌های شما هر آنچه را راه‌اندازی می‌کند بررسی می‌کنند."
+msgstr "A1، Google Cloud. دستگاه‌های شما هر آنچه را راه‌اندازی می‌کند بررسی می‌کنند."
 
 #. The cloud machines page with none.
 msgctxt "cloud_machines_none"
@@ -8452,12 +8462,7 @@ msgstr "هر دستگاه در شبکه‌تان، نشانی‌هایش و هم
 #. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
 msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
-msgstr "موجودی پردازش شما و اینکه در 30 روز گذشته و از ابتدا صرف چه شده است."
-
-#. Account > Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.
-msgctxt "coming_connected_apps_line"
-msgid "The sites you signed in to with URnetwork, with a way to revoke each one."
-msgstr "سایت‌هایی که با URnetwork وارد آن‌ها شده‌اید، با امکان لغو دسترسی هر کدام."
+msgstr "موجودی پردازش شما و اینکه در سی روز گذشته و از ابتدا صرف چه شده است."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
 msgctxt "coming_plans_line"
@@ -8544,12 +8549,12 @@ msgstr "بر اساس عامل"
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.
 msgctxt "compute_by_agent_month"
 msgid "Agents show their last 30 days only."
-msgstr "برای عامل‌ها فقط ۳۰ روز گذشته نشان داده می‌شود."
+msgstr "برای عامل‌ها فقط سی روز گذشته نشان داده می‌شود."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 7 days only.
 msgctxt "compute_by_agent_week"
 msgid "Agents show their last 7 days only."
-msgstr "برای عامل‌ها فقط ۷ روز گذشته نشان داده می‌شود."
+msgstr "برای عامل‌ها فقط هفت روز گذشته نشان داده می‌شود."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI model.
 msgctxt "compute_by_model"
@@ -8645,8 +8650,8 @@ msgstr "هرکس این ماشین را در اختیار دارد می‌توا
 msgctxt "compute_inference_models"
 msgid "Local models free · {} remote model"
 msgid_plural "Local models free · {} remote models"
-msgstr[0] "مدل‌های محلی رایگان · {} مدل راه‌دور"
-msgstr[1] "مدل‌های محلی رایگان · {} مدل راه‌دور"
+msgstr[0] "مدل‌های محلی رایگان، {} مدل راه‌دور"
+msgstr[1] "مدل‌های محلی رایگان، {} مدل راه‌دور"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.
 msgctxt "compute_launch_already_running"
@@ -8828,10 +8833,15 @@ msgctxt "compute_pay_check_failed"
 msgid "That couldn’t be checked just now. Try again in a moment."
 msgstr "الان بررسی نشد. کمی بعد دوباره امتحان کنید."
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.
 msgctxt "compute_pay_close_page"
-msgid "If a payment page is still open in your browser, close it. Paying there charges you again."
-msgstr "اگر صفحهٔ پرداختی هنوز در مرورگرتان باز است، آن را ببندید. اگر آنجا پرداخت کنید، دوباره مبلغی از شما کسر می‌شود."
+msgid "If a payment page is still open in your browser, close it. Paying there is a separate charge."
+msgstr "اگر صفحهٔ پرداختی هنوز در مرورگرتان باز است، آن را ببندید. پرداخت در آنجا جداگانه حساب می‌شود."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.
+msgctxt "compute_pay_credit_came"
+msgid "Credit was added to the balance."
+msgstr "اعتبار به موجودی اضافه شد."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
 msgctxt "compute_pay_daily_limit"
@@ -8951,7 +8961,7 @@ msgstr "فروشگاه هنوز در حال تکمیل این خرید است. �
 #. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".
 msgctxt "compute_paygo_state"
 msgid "Adding {0} as you use it · {1} of {2} this month"
-msgstr "افزودن {0} هم‌زمان با استفاده · {1} از {2} در این ماه"
+msgstr "افزودن {0} هم‌زمان با استفاده، {1} از {2} در این ماه"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".
 msgctxt "compute_per_month"
@@ -9131,7 +9141,7 @@ msgstr "تغییر ذخیره نشد. دوباره امتحان کنید."
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.
 msgctxt "compute_reserve_needs"
 msgid "{} more is needed for the next 30 days."
-msgstr "برای ۳۰ روز آینده {} دیگر لازم است."
+msgstr "برای سی روز آینده {} دیگر لازم است."
 
 #. The compute balance page (T7 in DESIGN-UI.md): the title over what is set aside from the balance for enclaves (private servers) and stored files.
 msgctxt "compute_reserved"
@@ -9310,7 +9320,7 @@ msgstr "Burner را برای استفاده از نشانی در دستگاه‌
 #. Compute plans, balance and storage (T7 and T63–T68). Cached the first value · the second value tokens written to cache
 msgctxt "compute_tier_cache"
 msgid "Cached {0} · {1} tokens written to cache"
-msgstr "ذخیره در حافظهٔ نهان {0} · {1} توکن نوشته شد"
+msgstr "ذخیره در حافظهٔ نهان {0}، {1} توکن نوشته شد"
 
 #. Warning before a compute plan change can create an immediate prorated Stripe invoice.
 msgctxt "compute_tier_charge_now"
@@ -9350,7 +9360,7 @@ msgstr "شامل Pro و محیط ایزولهٔ ایمیل برای کل ماه"
 #. Compute plans, balance and storage (T7 and T63–T68). cpu-1 · Included in Compute Mini
 msgctxt "compute_tier_indexer"
 msgid "cpu-1 · Included in Compute Mini"
-msgstr "cpu-1 · در Compute Mini گنجانده شده"
+msgstr "cpu-1، در Compute Mini گنجانده شده"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Self-service cloud or credits for mail · Local models and storage islands · Pay per web search
 msgctxt "compute_tier_local"
@@ -9410,12 +9420,12 @@ msgstr "تمدید در {}"
 #. Compute plans, balance and storage (T7 and T63–T68). Reserve this month · the first value for 30 days
 msgctxt "compute_tier_reserve"
 msgid "Reserve this month · {} for 30 days"
-msgstr "رزرو این ماه · {} برای ۳۰ روز"
+msgstr "رزرو این ماه، {} برای سی روز"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value
 msgctxt "compute_tier_reserved"
 msgid "Reserved until {0} · {1}"
-msgstr "رزرو تا {0} · {1}"
+msgstr "رزرو تا {0}: {1}"
 
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.
 msgctxt "compute_tier_retention"
@@ -9440,7 +9450,7 @@ msgstr "ایمیل را شبانه‌روزی اجرا و از مدل‌های �
 #. Compute plans, balance and storage (T7 and T63–T68). Switching writes the first value tokens for the second value. Reading the current cache costs the third value. Cached so far · the fourth value
 msgctxt "compute_tier_switch"
 msgid "Switching writes {0} tokens for {1}. Reading the current cache costs {2}. Cached so far · {3}"
-msgstr "با تغییر مدل، نوشتن {0} توکن {1} هزینه دارد. خواندن حافظهٔ نهان فعلی {2} هزینه دارد. ذخیره‌شده تا کنون · {3}"
+msgstr "با تغییر مدل، نوشتن {0} توکن {1} هزینه دارد. خواندن حافظهٔ نهان فعلی {2} هزینه دارد. ذخیره‌شده تا کنون، {3}"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.
 msgctxt "compute_tier_team"
@@ -9465,12 +9475,12 @@ msgstr "{0} – {1}، روزهای UTC"
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 30 days.
 msgctxt "compute_window_month"
 msgid "Last 30 days"
-msgstr "۳۰ روز گذشته"
+msgstr "سی روز گذشته"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.
 msgctxt "compute_window_week"
 msgid "Last 7 days"
-msgstr "۷ روز گذشته"
+msgstr "هفت روز گذشته"
 
 #. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
 msgctxt "confirm_with_passkey"
@@ -9706,6 +9716,11 @@ msgstr "ورود ذخیره‌شده و همه مجوزهای پرداخت دا�
 msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{0} داده پرداخت‌شده در {1}"
+
+#. Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.
+msgctxt "connected_apps_no_matches"
+msgid "No matching sites."
+msgstr "سایتی پیدا نشد."
 
 #. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
 msgctxt "connected_apps_paying"
@@ -10794,7 +10809,7 @@ msgstr "مانع تحویل"
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_check"
 msgid "Reviewer · 1 check"
-msgstr "بازبین · ۱ بررسی"
+msgstr "بازبین · یک بررسی"
 
 #. T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the criterion the reviewer judged by, which it wrote itself, as a statement or a question, such as "The tests pass".
 msgctxt "delivery_review_criterion"
@@ -14382,7 +14397,7 @@ msgstr "کد نمایش‌یافته توسط Google را جای‌گذاری ک
 #. Android account plans and the Google AI connection screen. {share} left · Resets {reset} {share} is a formatted percentage. {reset} is the local reset time.
 msgctxt "google_plan_remaining"
 msgid "{0} left · Resets {1}"
-msgstr "مانده {0} · بازنشانی {1}"
+msgstr "مانده {0}، بازنشانی {1}"
 
 #. Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.
 msgctxt "google_plan_restart"
@@ -14531,7 +14546,7 @@ msgctxt "hotspot_proxy"
 msgid "Hotspot proxy"
 msgstr "پروکسی نقطه اتصال"
 
-#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.
+#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.
 msgctxt "hotspot_proxy_allow"
 msgid "Allow"
 msgstr "اجازه دادن"
@@ -15862,7 +15877,7 @@ msgstr "حفظ طولانی‌تر حافظه پنهان در صورت صرفه�
 #. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.
 msgctxt "models_cache_share"
 msgid "Read from cache in the last 30 days"
-msgstr "خوانده‌شده از حافظهٔ نهان در ۳۰ روز گذشته"
+msgstr "خوانده‌شده از حافظهٔ نهان در سی روز گذشته"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.
 msgctxt "models_change_failed"
@@ -16022,7 +16037,7 @@ msgstr "برای هر نوع کار"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".
 msgctxt "models_price"
 msgid "In {0} · Out {1} per million tokens"
-msgstr "ورودی {0} · خروجی {1} برای هر میلیون توکن"
+msgstr "ورودی {0}، خروجی {1} برای هر میلیون توکن"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A button under a local model: download its files to the phone.
 msgctxt "models_pull"
@@ -16639,6 +16654,11 @@ msgctxt "none"
 msgid "None"
 msgstr "هیچ"
 
+#. What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).
+msgctxt "not_available_yet"
+msgid "This isn’t available yet."
+msgstr "این هنوز در دسترس نیست."
+
 #. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
 msgctxt "not_now"
 msgid "Not now"
@@ -17059,7 +17079,7 @@ msgstr "دربارهٔ ادامهٔ استفاده از {} از مدیران ش�
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.
 msgctxt "overrun_calls_none"
 msgid "No call went past a budget in the last 30 days."
-msgstr "در ۳۰ روز گذشته هیچ فراخوانی از بودجه نگذشت."
+msgstr "در سی روز گذشته هیچ فراخوانی از بودجه نگذشت."
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
 msgctxt "overrun_calls_unread"
@@ -17079,7 +17099,7 @@ msgstr "ارائه‌دهنده تغییر کرده یا انتخاب تأیید
 #. Android Model providers and the charge summary on Compute balance. {provider} charged {amount}. {over} over budget · {budget} {provider} is a direct model provider name. {amount} is a USD amount already formatted. {over} is the excess in USD. {budget} is a budget description.
 msgctxt "overrun_charged"
 msgid "{0} charged {1}. {2} over budget · {3}"
-msgstr "هزینهٔ {0} برابر {1}. اضافه {2} · {3}"
+msgstr "هزینهٔ {0} برابر {1}. اضافه {2}، {3}"
 
 #. Android Model providers and the charge summary on Compute balance. Daily budget
 msgctxt "overrun_daily"
@@ -17134,7 +17154,7 @@ msgstr "هیچ ارائه‌دهنده‌ای متوقف یا موقتاً مت�
 #. Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.
 msgctxt "overrun_notice"
 msgid "{0} for a call · {1} had {2} left."
-msgstr "درخواست {0} · ماندهٔ {1} برابر {2} بود."
+msgstr "درخواست {0}، ماندهٔ {1} برابر {2} بود."
 
 #. Android Model providers and the charge summary on Compute balance. {provider} is paused for your network {provider} is a direct model provider name.
 msgctxt "overrun_pause_title"
@@ -17174,12 +17194,12 @@ msgstr "دوباره از {} استفاده شود؟"
 #. Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.
 msgctxt "overrun_served"
 msgid "Served {0} · Declared {1}"
-msgstr "اجرا {0} · اعلام {1}"
+msgstr "اجرا {0}، اعلام {1}"
 
 #. Android Model providers and the charge summary on Compute balance. {provider} · {count} over budget since your answer {provider} is a direct model provider name. {count} is the overrun count.
 msgctxt "overrun_since"
 msgid "{0} · {1} over budget since your answer"
-msgstr "{0} · {1} بار عبور پس از پاسخ"
+msgstr "{0}، {1} بار عبور پس از پاسخ"
 
 #. Android Model providers and the charge summary on Compute balance. Stop using
 msgctxt "overrun_stop"
@@ -17224,7 +17244,7 @@ msgstr "هزینهٔ {} از بودجهٔ شما گذشت"
 #. Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.
 msgctxt "overrun_total"
 msgid "Last 30 days · {0} over budget · {1} total excess"
-msgstr "۳۰ روز گذشته · {0} بار عبور · جمع اضافه {1}"
+msgstr "سی روز گذشته، {0} بار عبور، جمع اضافه {1}"
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.
 msgctxt "overrun_unread"
@@ -17489,7 +17509,7 @@ msgstr "پاسخ به پرسشی کوتاه"
 #. The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.
 msgctxt "picker_explanation"
 msgid "N× compares finished work for the money and time spent with Opus 5.5 working alone. Projections use published results and release prices. Measurements use 8 tasks run 3 times each. Lower prices can drive a high score, while slower runs lower it. Local models keep data on this device and charge no token fee. Their score counts electricity."
-msgstr "N× کار انجام‌شده در برابر هزینه و زمان را با عملکرد مستقل Opus 5.5 مقایسه می‌کند. برآوردها از نتایج منتشرشده و قیمت‌های نسخه استفاده می‌کنند. 8 کار هر کدام 3 بار سنجیده می‌شوند. هزینهٔ کمتر می‌تواند امتیاز را بالا ببرد و کندی آن را کاهش می‌دهد. مدل‌های محلی داده‌ها را روی این دستگاه نگه می‌دارند و هزینهٔ توکن ندارند. فقط برق محاسبه می‌شود."
+msgstr "N× کار انجام‌شده در برابر هزینه و زمان را با عملکرد مستقل Opus 5.5 مقایسه می‌کند. برآوردها از نتایج منتشرشده و قیمت‌های نسخه استفاده می‌کنند. هشت کار هر کدام سه بار سنجیده می‌شوند. هزینهٔ کمتر می‌تواند امتیاز را بالا ببرد و کندی آن را کاهش می‌دهد. مدل‌های محلی داده‌ها را روی این دستگاه نگه می‌دارند و هزینهٔ توکن ندارند. فقط برق محاسبه می‌شود."
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_files"
@@ -17586,7 +17606,7 @@ msgstr "نگهداری نرم‌افزار و سرویس‌ها"
 #. The Bot model picker, T4, T47 to T49. What went into a measured score. {price} is the cost per task in USD, {success} a percentage, and {time} minutes per completed task.
 msgctxt "picker_parts"
 msgid "{0} per finished task · {1} success · {2} min"
-msgstr "{0} برای هر کار تکمیل‌شده · موفقیت {1} · {2} دقیقه"
+msgstr "{0} برای هر کار تکمیل‌شده، موفقیت {1}، {2} دقیقه"
 
 #. The Bot model picker, T4, T47 to T49. Always qualify a modeled multiple with this word in the same badge. A measured value omits it.
 msgctxt "picker_projected"
@@ -17626,7 +17646,7 @@ msgstr "بازنشانی به پیشنهادها"
 #. The Bot model picker, T4, T47 to T49. The date and scope of an observed score. {date} is the signed results date.
 msgctxt "picker_rounds"
 msgid "Measured {} · 8 tasks, 3 rounds each"
-msgstr "سنجش {} · 8 کار، هر کدام 3 دور"
+msgstr "سنجش {}، هشت کار، هر کدام سه دور"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.
 msgctxt "picker_sources"
@@ -17868,12 +17888,12 @@ msgstr "کار روی بخش‌هایی که این پاسخ تغییر نمی�
 #. Android account plans replacement confirmation. Current account · {account} {account} is the displayed account name.
 msgctxt "plans_change_from"
 msgid "Current account · {}"
-msgstr "حساب فعلی · {}"
+msgstr "حساب فعلی: {}"
 
 #. Android account plans replacement confirmation. New account · {account} {account} is the displayed account name.
 msgctxt "plans_change_to"
 msgid "New account · {}"
-msgstr "حساب جدید · {}"
+msgstr "حساب جدید: {}"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.
 msgctxt "plans_connect"
@@ -18171,6 +18191,11 @@ msgctxt "private_address_unreadable"
 msgid "This address can’t be read. Make sure you know where it goes."
 msgstr "این نشانی خوانا نیست. مطمئن شوید می‌دانید به کجا می‌رود."
 
+#. T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.
+msgctxt "private_already_sent"
+msgid "Already sent to {}"
+msgstr "پیش‌تر فرستاده شده به: {}"
+
 #. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.
 msgctxt "private_call_length"
 msgid "Characters: {}"
@@ -18199,7 +18224,7 @@ msgstr "نسخه‌ها و خروجی‌های قبلی ممکن است هنوز
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
 msgid "{0} matches · {1} runs · {2} exports"
-msgstr "{0} مورد · {1} اجرا · {2} خروجی"
+msgstr "{0} مورد، {1} اجرا، {2} خروجی"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
 msgctxt "private_decision"
@@ -18785,7 +18810,7 @@ msgstr "جبران پس از قطع ارتباط"
 #. Android T18. Wait within the approved deadline. The interval starts at actual run start. Amount is the estimated saving in USD.
 msgctxt "programs_cheapest_by"
 msgid "Cheapest by the deadline · {0} from start · about {1} less per run"
-msgstr "ارزان‌ترین تا مهلت مقرر · {0} از شروع · حدود {1} کمتر در هر اجرا"
+msgstr "ارزان‌ترین تا مهلت مقرر، {0} از شروع، حدود {1} کمتر در هر اجرا"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The value of a row where no model is picked yet. Tapping it opens the list of models.
 msgctxt "programs_choose_model"
@@ -19045,10 +19070,10 @@ msgctxt "programs_left_out"
 msgid "Left out"
 msgstr "گنجانده نشده"
 
-#. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
+#. The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
-msgid "Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link."
-msgstr "هرکس پیوند را دارد توضیح را می‌بیند. کاربران واردشده تا وقتی دستگاه تأییدشده پیوند را ارائه کند می‌توانند وارد کنند."
+msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
+msgstr "هرکس پیوند را دارد نام برنامه، توضیح آن و نام شبکهٔ شما را می‌بیند. فقط اعضای شبکهٔ شما که وارد شوند می‌توانند عامل‌های آن را ببینند و آن را وارد کنند، تا وقتی دستگاه تأییدشده پیوند را ارائه کند."
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -19273,7 +19298,7 @@ msgstr "هر اجرا ابتدا روی نسخه‌هایی بدون اثر بی
 #. Program refinement, T14. About 6 to 8 times as many tokens and three times the wait. Not measured for this model.
 msgctxt "programs_refine_estimate"
 msgid "About 6 to 8 times as many tokens and three times the wait. Not measured for this model."
-msgstr "حدود ۶ تا ۸ برابر توکن و سه برابر زمان انتظار. برای این مدل اندازه‌گیری نشده است."
+msgstr "حدود شش تا هشت برابر توکن و سه برابر زمان انتظار. برای این مدل اندازه‌گیری نشده است."
 
 #. Program refinement, T14. Turn off refined runs?
 msgctxt "programs_refine_off"
@@ -21940,6 +21965,26 @@ msgctxt "sign_out"
 msgid "Sign out"
 msgstr "خروج از حساب"
 
+#. On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.
+msgctxt "sign_out_browser_still_listed"
+msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
+msgstr "داده‌های این مرورگر حذف شد. به شبکهٔ شما نتوانستیم خبر دهیم، پس این مرورگر تا وقتی آن را از دستگاه دیگری حذف نکنید در میان دستگاه‌های شما می‌ماند."
+
+#. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
+msgctxt "sign_out_remove_browser"
+msgid "Also remove this browser"
+msgstr "این مرورگر هم حذف شود"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.
+msgctxt "sign_out_remove_browser_detail"
+msgid "Deletes the email, chats and files it keeps for you. Anything that isn’t on another device yet is lost."
+msgstr "ایمیل‌ها، گفتگوها و فایل‌هایی را که برایتان نگه می‌دارد حذف می‌کند. هر چه هنوز روی دستگاه دیگری نباشد از دست می‌رود."
+
+#. On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.
+msgctxt "sign_out_remove_unavailable"
+msgid "This browser can’t be removed right now."
+msgstr "این مرورگر فعلاً قابل حذف نیست."
+
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
 msgid "Sign with Wallet"
@@ -22189,6 +22234,46 @@ msgstr "کپی عبارت بازیابی"
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
 msgstr "دادهٔ Pro شما برای این دوره تمام شده است. همچنان هر روز ساعت 00:00 UTC دادهٔ رایگان روزانهٔ خود را دریافت می‌کنید، دادهٔ Pro شما در آغاز دورهٔ بعدی اشتراکتان تمدید می‌شود و یک بستهٔ داده همین حالا دادهٔ بیشتری اضافه می‌کند."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body"
+msgid "The {} app connects your whole computer to URnetwork. The web app connects only this browser."
+msgstr "برنامهٔ {} کل رایانهٔ شما را به URnetwork وصل می‌کند. برنامهٔ وب فقط این مرورگر را وصل می‌کند."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body_none"
+msgid "The {} app connects your whole computer to URnetwork. The web app can’t connect this browser, but you can manage your account in it."
+msgstr "برنامهٔ {} کل رایانهٔ شما را به URnetwork وصل می‌کند. برنامهٔ وب نمی‌تواند این مرورگر را وصل کند، اما می‌توانید حسابتان را در آن مدیریت کنید."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_get"
+msgid "Get the {} app"
+msgstr "دریافت برنامهٔ {}"
+
+#. On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.
+msgctxt "site_desktop_linux"
+msgid "For Ubuntu 24.04 or later. There are also packages for Debian, Fedora, RHEL and Arch, and an install script for other systems."
+msgstr "برای Ubuntu 24.04 یا جدیدتر. بسته‌هایی برای Debian، Fedora، RHEL و Arch و یک اسکریپت نصب برای سیستم‌های دیگر هم هست."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.
+msgctxt "site_desktop_remember"
+msgid "Remember my choice"
+msgstr "انتخابم را به خاطر بسپار"
+
+#. ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_settings"
+msgid "Web app or {} app"
+msgstr "برنامهٔ وب یا برنامهٔ {}"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_title"
+msgid "URnetwork for {}"
+msgstr "URnetwork برای {}"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.
+msgctxt "site_desktop_web"
+msgid "Use the web app"
+msgstr "استفاده از برنامهٔ وب"
 
 #. Extension status: setup in flight
 msgctxt "site_ext_setting_up"
@@ -23626,7 +23711,7 @@ msgstr "در حال رونوشت"
 #. Account > Storage, Export: it is done; {size} is how much was written
 msgctxt "storage_export_done"
 msgid "Exported · {}"
-msgstr "برون‌بری شد · {}"
+msgstr "برون‌بری شد: {}"
 
 #. An export or a move that this phone runs itself: it goes on only while the app is open
 msgctxt "storage_export_open_app"
@@ -23646,7 +23731,7 @@ msgstr "در انتظار {}"
 #. Account > Storage, the Export row while it runs; {size} is how much was written so far
 msgctxt "storage_exporting"
 msgid "Copying · {}"
-msgstr "در حال رونوشت · {}"
+msgstr "در حال رونوشت: {}"
 
 #. Account > Storage, under "Storage full on nas": what still works
 msgctxt "storage_full_body"
@@ -24036,7 +24121,7 @@ msgstr "همان‌جا می‌ماند"
 #. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
-msgstr "{0} ذخیره‌شده · {1} آزاد روی دیسک"
+msgstr "{0} ذخیره‌شده، {1} آزاد روی دیسک"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
 msgctxt "storage_store_cap"
@@ -24052,8 +24137,8 @@ msgstr "{} آفلاین است"
 msgctxt "storage_sync_offline_waiting"
 msgid "{0} is offline · {1} change waiting"
 msgid_plural "{0} is offline · {1} changes waiting"
-msgstr[0] "{0} آفلاین است · {1} تغییر در انتظار"
-msgstr[1] "{0} آفلاین است · {1} تغییر در انتظار"
+msgstr[0] "{0} آفلاین است، {1} تغییر در انتظار"
+msgstr[1] "{0} آفلاین است، {1} تغییر در انتظار"
 
 #. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is reachable, and {count} changes are waiting to reach it.
 msgctxt "storage_sync_waiting_for_holder"
@@ -24252,6 +24337,11 @@ msgstr "ارسال نشد. متن و فایل‌های آن از این دستگ
 msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "هر چیزی می‌خواهید بپرسید، مشکلی را گزارش کنید یا لاگ پیوست کنید. پاسخ‌ها همین‌جا نشان داده می‌شوند."
+
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.
+msgctxt "support_empty_page"
+msgid "Ask anything or report a problem. Replies show up here."
+msgstr "هر چیزی می‌خواهید بپرسید یا مشکلی را گزارش کنید. پاسخ‌ها همین‌جا نشان داده می‌شوند."
 
 #. The Support tab (S1). The button that erases the person's own record of a deleted item.
 msgctxt "support_erase"
@@ -24470,7 +24560,7 @@ msgstr "ارسال‌شده توسط عامل"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.
 msgctxt "support_sent_by_agent_approved"
 msgid "sent by agent · approved by you"
-msgstr "ارسال‌شده توسط عامل · با تأیید شما"
+msgstr "ارسال‌شده توسط عامل، با تأیید شما"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The status chip beside an item's number: there is nothing left to do on it, such as an answered question.
 msgctxt "support_status_closed"
@@ -24895,6 +24985,11 @@ msgstr "دعوت برای یک نشانی ایمیل است و این ورود �
 msgctxt "team_join_open"
 msgid "Open the team"
 msgstr "باز کردن تیم"
+
+#. Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.
+msgctxt "team_join_sign_in"
+msgid "Sign in with the email address your invitation was sent to."
+msgstr "با نشانی ایمیلی وارد شوید که دعوت‌نامه‌تان به آن فرستاده شده است."
 
 #. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
 msgctxt "team_key_ephemeral"
@@ -25409,7 +25504,7 @@ msgstr "نصب شد"
 #. Android Programs private checks and evaluation report. 95% interval.
 msgctxt "templates_interval"
 msgid "95% interval"
-msgstr "بازه ۹۵٪"
+msgstr "بازه نود و پنج درصد"
 
 #. Android Programs gallery and install review. Kept as is.
 msgctxt "templates_kept"
@@ -25459,7 +25554,7 @@ msgstr "فایل‌ها"
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.
 msgctxt "templates_nine_in_ten"
 msgid "9 in 10 runs take up to {}"
-msgstr "۹ اجرا از هر ۱۰ اجرا حداکثر {} طول می‌کشد"
+msgstr "نُه اجرا از هر ده اجرا حداکثر {} طول می‌کشد"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.
 msgctxt "templates_no_checks"
@@ -26096,6 +26191,71 @@ msgstr "با لغو پیوند شبکهٔ دعوت‌کننده، دیگر نم�
 msgctxt "unlink_referral_network"
 msgid "Unlink referral network"
 msgstr "لغو پیوند شبکهٔ دعوت‌کننده"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).
+msgctxt "unlock_changed"
+msgid "This login changed while you were asked to unlock, so nothing was shown. Try again."
+msgstr "هنگامی که از شما خواسته شد قفل را باز کنید این ورود تغییر کرد، برای همین چیزی نشان داده نشد. دوباره امتحان کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).
+msgctxt "unlock_failed"
+msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
+msgstr "پنجره باز کردن قفل سیستم کار نکرد، برای همین چیزی نشان داده نشد. دوباره امتحان کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
+msgctxt "unlock_keys_lost"
+msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
+msgstr "تا وقتی «{}» کلیدهایش را در این رایانه از دست داده است، گذرواژه‌ها نشان داده نمی‌شوند. اول آن را باز کنید یا از نو شروع کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
+msgctxt "unlock_keys_lost_other"
+msgid "Passwords can't be shown while another network on this computer has lost its keys. Open or start it new first."
+msgstr "تا وقتی شبکه دیگری در این رایانه کلیدهایش را از دست داده است، گذرواژه‌ها نشان داده نمی‌شوند. اول آن را باز کنید یا از نو شروع کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).
+msgctxt "unlock_never_asks"
+msgid "This computer is set to allow this without asking you, so nothing was shown. Its administrator can change that."
+msgstr "این رایانه طوری تنظیم شده که این کار را بدون پرسیدن از شما مجاز بداند، برای همین چیزی نشان داده نشد. مدیر آن می‌تواند این را تغییر دهد."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).
+msgctxt "unlock_no_agent"
+msgid "Nothing on this desktop can ask for your password. In a terminal, run ur burner password with the login’s name."
+msgstr "در این میزکار چیزی نیست که بتواند گذرواژه شما را بپرسد. در پایانه، ur burner password را همراه نام ورود اجرا کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).
+msgctxt "unlock_no_display"
+msgid "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
+msgstr "اینجا صفحه‌ای نیست که باز کردن قفل از شما خواسته شود. روی خود رایانه وارد شوید و دوباره امتحان کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).
+msgctxt "unlock_not_installed"
+msgid "Showing this needs the URnetwork package for your system. It installs the part that asks for your password."
+msgstr "برای نشان دادن این، بسته URnetwork مخصوص سیستم شما لازم است. این بسته بخشی را نصب می‌کند که گذرواژه شما را می‌پرسد."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).
+msgctxt "unlock_not_set_up"
+msgid "Your account on this computer has no password to unlock with. Set one in the system’s settings, then try again."
+msgstr "حساب شما در این رایانه گذرواژه‌ای برای باز کردن قفل ندارد. در تنظیمات سیستم یکی بگذارید و دوباره امتحان کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).
+msgctxt "unlock_other_asked"
+msgid "Another program on this computer asked for a saved login at the same moment, so nothing was shown. Try again."
+msgstr "برنامه دیگری در این رایانه در همان لحظه یک ورود ذخیره‌شده را خواست، برای همین چیزی نشان داده نشد. دوباره امتحان کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).
+msgctxt "unlock_still_open"
+msgid "An earlier unlock prompt is still on the screen. Close it, then try again."
+msgstr "یک پنجره باز کردن قفل از قبل هنوز روی صفحه است. آن را ببندید و دوباره امتحان کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).
+msgctxt "unlock_too_many"
+msgid "Too many unlock prompts in a short time. Wait a few minutes, then try again."
+msgstr "درخواست‌های باز کردن قفل در مدت کوتاهی زیاد بود. چند دقیقه صبر کنید و دوباره امتحان کنید."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).
+msgctxt "unlock_unsupported"
+msgid "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
+msgstr "URnetwork نمی‌تواند در این رایانه باز کردن قفل را بخواهد، برای همین نمی‌تواند این را اینجا نشان دهد."
 
 #. Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.
 msgctxt "unpaid_data_provided"

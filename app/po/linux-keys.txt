@@ -299,6 +299,7 @@ approval_kind_recovery_rebind
 approval_kind_recovery_unseen
 approval_kind_recovery_window
 approval_kind_revocation_proposal
+approval_more_below
 approval_old_devices
 approval_outcome_cosign
 approval_outcome_not_here
@@ -825,6 +826,7 @@ burner_paused
 burner_search_past_week
 burner_search_title
 burner_send_again
+burner_send_busy
 burner_subject
 burner_today
 burner_unread
@@ -1899,6 +1901,7 @@ no_points_yet
 no_providers_found
 no_wallets_found_alert_content
 none
+not_available_yet
 not_now
 now
 of_total
@@ -2034,6 +2037,7 @@ post_quantum_identity_explanation
 post_quantum_no_exits
 post_quantum_no_exits_pick_location
 post_quantum_no_exits_turn_off
+private_already_sent
 private_commits
 private_context
 private_copies
