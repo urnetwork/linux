@@ -344,6 +344,7 @@ executable('urnetwork-gui',
     'src/CryptoInvoiceHost.cpp',
     'src/Onboarding.cpp',
     'src/PlanPicker.cpp',
+    'src/SkipTrialButton.cpp',
     'src/ProCelebration.cpp',
     'src/AuthViews.cpp',
     'src/ReferralCodeBox.cpp',
@@ -746,6 +747,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/CardPaymentReportTest.cpp',
     'tests/UsedBytesWiringTest.cpp',
     'tests/AccountPointsWiringTest.cpp',
+    'tests/SkipTrialWiringTest.cpp',
     'tests/StripeTrialDaysWiringTest.cpp',
     'tests/SolanaBridgeErrorTest.cpp',
     'tests/SnPayoutPresentationTest.cpp',
@@ -999,6 +1001,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PaymentPastDueTest.cpp',
     'tests/SubscriptionStateTest.cpp',
     'tests/PlanChangeTest.cpp',
+    'tests/TrialQuestionTest.cpp',
     'tests/TrialReminderTest.cpp',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
@@ -1223,6 +1226,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # wire's update_payment_url and payment_past_due.
               # PlanChangeTest reads the change to yearly's sheet, the window and
               # the Account plan pane the same way.
+              # TrialQuestionTest reads the upgrade sheet, the balance store, the
+              # plan picker, the offer card and the onboarding the same way.
               # SubscriptionStateTest reads the balance store's tracker, the
               # window and the Account plan pane the same way, and every source
               # for the balance reads; TrialReminderTest reads the window's
@@ -1236,6 +1241,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # StripeTrialDaysWiringTest reads the balance store's Stripe trial,
               # the plan picker, the offer card, the onboarding and the upgrade
               # sheet the same way.
+              # SkipTrialWiringTest reads the second button, the balance store, the
+              # onboarding and the upgrade sheet the same way.
               # SlowInternetWiringTest reads the slow-internet feed's host, window,
               # tray, Connect page and Settings call sites, meson.build and the
               # tray art the same way.

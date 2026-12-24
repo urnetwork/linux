@@ -19,6 +19,7 @@
 #include "ReferralPanel.hpp"
 #include "ReferralRoyalty.hpp"
 #include "RuntimePaths.hpp"
+#include "TrialQuestion.hpp"  // the line about the trial
 #include "Ui.hpp"
 #include "UrMotion.hpp"
 #include "UrTheme.hpp"
@@ -568,9 +569,16 @@ void OnboardingWindow::ApplyPrices() {
     offerTrial_->set_visible(!crypto_pay::IsCoin(method_) && 0 < tier.yearlyTrialDays);
   }
   if (offerCard_) offerCard_->Update(offer, tier);
+  if (offerTrialNote_) {
+    // one trial per account and per card, or that this account had its one
+    const trial_question::Copy* note = trial_question::NoteFor(tier.trialNoteKey);
+    offerTrialNote_->set_text(note ? T_(note->key, note->english) : "");
+    offerTrialNote_->set_visible(!crypto_pay::IsCoin(method_) && note != nullptr);
+  }
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
   // the buttons say Start free trial only while the server states a trial
   if (startButton_) startButton_->set_label(StartLabel());
+  ApplySkipTrial();
   // the intro surface's shown event, once the offer is actually on the page
   if (showOffer && step_ == kOnboardingStepWelcome && !introOfferShown_) {
     introOfferShown_ = true;
@@ -600,7 +608,7 @@ void OnboardingWindow::IssueOffer() {
       });
 }
 
-void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
+void OnboardingWindow::StartCheckout(bool yearly, const char* surface, bool skipTrial) {
   const bool coin = crypto_pay::IsCoin(method_);
   if (offerEnabled_ && balance_.OfferActive() && (yearly || coin)) {
     // the method's store: stripe for the card, the coin's market for a coin
@@ -631,7 +639,7 @@ void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
     checkout_->OpenCryptoCheckout(method_, crypto_pay::CoinPlan(ShowsOffer()));
     return;
   }
-  checkout_->OpenCheckout(yearly);
+  checkout_->OpenCheckout(yearly, skipTrial);
 }
 
 void OnboardingWindow::OnBalanceChanged() {
@@ -764,6 +772,10 @@ void OnboardingWindow::BuildWelcome() {
   welcomeFinePrint_->set_margin_top(8);
   welcomeFinePrint_->set_visible(false);
   top->append(*welcomeFinePrint_);
+  welcomeSkipTrial_ = Gtk::make_managed<SkipTrialButton>();
+  welcomeSkipTrial_->set_margin_top(16);
+  welcomeSkipTrial_->on_click = [this] { StartCheckout(true, "intro_step", /*skipTrial=*/true); };
+  top->append(*welcomeSkipTrial_);
   page->append(*top);
 
   // the other ways in, as quiet links at the bottom
@@ -798,6 +810,7 @@ void OnboardingWindow::SelectPlan(bool yearly) {
   // only the yearly plan carries the trial, and a coin pays: the button says
   // what the click does
   if (startButton_) startButton_->set_label(StartLabel());
+  ApplySkipTrial();
 }
 
 // ---- the payment method (mmm/ZCASH-CONTRACT.md §6.1, §6.3) ------------------------------
@@ -847,9 +860,22 @@ void OnboardingWindow::ApplyMethod() {
   if (offerCard_) offerCard_->SetCardTermsShown(!coin);
   ApplyOfferThen();
   if (offerTrial_) offerTrial_->set_visible(!coin && 0 < balance_.Tier().yearlyTrialDays);
+  if (offerTrialNote_) {
+    offerTrialNote_->set_visible(!coin && trial_question::NoteFor(balance_.Tier().trialNoteKey) != nullptr);
+  }
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
+  ApplySkipTrial();
   if (welcomeFinePrint_) welcomeFinePrint_->set_visible(coin);
   if (offerFinePrint_) offerFinePrint_->set_visible(coin);
+}
+
+void OnboardingWindow::ApplySkipTrial() {
+  const bool card = !crypto_pay::IsCoin(method_);
+  // the prices these pages show: no offer for the holdout
+  OfferView offer = balance_.Offer();
+  offer.active = ShowsOffer();
+  if (welcomeSkipTrial_) welcomeSkipTrial_->Update(balance_.SkipTrialButtonFor(yearly_, card), balance_.Tier(), offer);
+  if (offerSkipTrial_) offerSkipTrial_->Update(balance_.SkipTrialButtonFor(true, card), balance_.Tier(), offer);
 }
 
 void OnboardingWindow::ApplyOfferThen() {
@@ -1098,6 +1124,10 @@ void OnboardingWindow::BuildOffer() {
   offerCard_ = Gtk::make_managed<OfferCard>();
   offerCard_->set_margin_top(12);
   card->append(*offerCard_);
+  offerTrialNote_ = MakeLabel("", "ur-onb-body");
+  offerTrialNote_->add_css_class("ur-onb-muted");
+  offerTrialNote_->set_visible(false);
+  card->append(*offerTrialNote_);
   top->append(*card);
   page->append(*top);
 
@@ -1129,6 +1159,10 @@ void OnboardingWindow::BuildOffer() {
   offerFinePrint_->set_margin_top(8);
   offerFinePrint_->set_visible(false);
   page->append(*offerFinePrint_);
+  offerSkipTrial_ = Gtk::make_managed<SkipTrialButton>();
+  offerSkipTrial_->set_margin_top(16);
+  offerSkipTrial_->on_click = [this] { StartCheckout(true, "final_screen", /*skipTrial=*/true); };
+  page->append(*offerSkipTrial_);
 
   auto* keepFree = Gtk::make_managed<Gtk::Button>(
       T_("continue_with_free_plan", "Continue with the free plan"));
