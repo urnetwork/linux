@@ -22,6 +22,7 @@
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
 
@@ -250,6 +251,33 @@ void EverySentenceIsSaid() {
          "and so does one about a line without a word");
 }
 
+// Closing the prompt says nothing. Everything else that approved nothing says why, each in its own words.
+void AnUnlockSaysWhatCameOfIt() {
+  for (const char* quiet :
+       {urnet::SidecarUnlockDeclined, urnet::SidecarUnlockEnded, urnet::SidecarUnlockTimedOut}) {
+    Expect(settings::ApprovalUnlockWords(quiet).empty(), "a closed prompt says nothing");
+  }
+  std::vector<std::string> said;
+  for (const char* why :
+       {urnet::SidecarUnlockOtherAsked, urnet::SidecarUnlockStillOpen, urnet::SidecarUnlockTooMany,
+        urnet::SidecarUnlockNoDisplay, urnet::SidecarUnlockNoAgent, urnet::SidecarUnlockNotSetUp,
+        urnet::SidecarUnlockNotInstalled, urnet::SidecarUnlockNoKey,
+        urnet::SidecarUnlockKeyLocked, urnet::SidecarUnlockFailed}) {
+    const std::string words = settings::ApprovalUnlockWords(why);
+    Expect(!words.empty() && std::find(said.begin(), said.end(), words) == said.end(),
+           "each reason has words of its own");
+    said.push_back(words);
+  }
+  // beside Approve: the code that the system's prompt has, and the key's turn only while it waits
+  const std::string code = settings::ApprovalAskWords("K7Q2M4", false);
+  const std::string key = settings::ApprovalAskWords("K7Q2M4", true);
+  Expect(code.find("K7Q2M4") != std::string::npos && code.find('\n') == std::string::npos,
+         "the code stands beside Approve");
+  Expect(key.rfind(code + "\n", 0) == 0 && key.size() > code.size() + 1,
+         "and while the key waits, what to do with it");
+  Expect(settings::ApprovalAskWords("", false).empty(), "without a code there is no line");
+}
+
 // ---- a windowed list ----
 
 struct ListRow {
@@ -400,6 +428,7 @@ extern "C" int __wrap_main(int, char**) {
   AFieldSaysWhatIsWrong();
   NothingOfARequestIsLeftOut();
   EverySentenceIsSaid();
+  AnUnlockSaysWhatCameOfIt();
   ADisclosureIsNamed();
   AListGoesToARow();
   TheGoCompilerGoesWithoutAQuestion();
