@@ -23,11 +23,9 @@ struct SidecarComputePlansSnapshot;
 
 namespace urnw::sidecar::bot {
 
-// The controller of the plans, told what this build is and who is signed in: a
-// disclosure is accepted by a member. On the worker.
-urnet::SidecarComputePlansViewController OpenPlans(
-    const urnet::Sidecar& sidecar, const urnet::Api& api,
-    const std::function<std::optional<Host::Member>()>& member);
+// The controller of the plans, told what this build is. On the worker.
+urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar,
+                                                   const urnet::Api& api);
 
 class CreateHarnessSheet : public LiveSheet {
  public:

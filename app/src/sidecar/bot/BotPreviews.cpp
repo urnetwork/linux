@@ -491,29 +491,27 @@ HarnessesScreen::Sample HarnessesOf(int others) {
   page.key->state = urnet::SidecarHarnessKeyNone;
   using Agents = urnet::SidecarHarnessAgentRowList;
   urnet::SidecarHarnessRowList rows;
-  rows.push_back(
-      {"device:d2", 1, urnet::SidecarHarnessDevice, "workstation", urnet::SidecarHarnessWorking,
-       Agents{{"a1", "release-notes", "Claude Opus 5.5", urnet::SidecarHarnessAgentWorking},
-              {"a2", "Move the build to the new runners and keep the old ones until Friday",
-               "qwen3.5-coder-480b-a35b-instruct-fp8-tee", urnet::SidecarHarnessAgentWaiting}}});
-  rows.push_back(
-      {"device:d3", 1, urnet::SidecarHarnessDevice, "", urnet::SidecarHarnessNotAnswering, {}});
-  rows.push_back({"enclave:e1", 1, urnet::SidecarHarnessEnclave, "night-builds",
-                  urnet::SidecarHarnessReady,
-                  Agents{{"a3", "nightly", "Gemma 4 E4B", urnet::SidecarHarnessAgentIdle}}});
-  rows.push_back({"enclave:e2",
-                  1,
-                  urnet::SidecarHarnessEnclave,
-                  "experiments",
-                  urnet::SidecarHarnessStopped,
-                  {}});
+  const auto add = [&rows](const std::string& key, const char* kind, const std::string& name,
+                           const char* status, const Agents& agents) {
+    auto& row = rows.emplace_back();
+    row.key = key;
+    row.version = 1;
+    row.kind = kind;
+    row.name = name;
+    row.status = status;
+    if (!agents.empty()) row.agents = agents;
+  };
+  add("device:d2", urnet::SidecarHarnessDevice, "workstation", urnet::SidecarHarnessWorking,
+      {{"a1", "release-notes", "Claude Opus 5.5", urnet::SidecarHarnessAgentWorking},
+       {"a2", "Move the build to the new runners and keep the old ones until Friday",
+        "qwen3.5-coder-480b-a35b-instruct-fp8-tee", urnet::SidecarHarnessAgentWaiting}});
+  add("device:d3", urnet::SidecarHarnessDevice, "", urnet::SidecarHarnessNotAnswering, {});
+  add("enclave:e1", urnet::SidecarHarnessEnclave, "night-builds", urnet::SidecarHarnessReady,
+      {{"a3", "nightly", "Gemma 4 E4B", urnet::SidecarHarnessAgentIdle}});
+  add("enclave:e2", urnet::SidecarHarnessEnclave, "experiments", urnet::SidecarHarnessStopped, {});
   for (int i = 4; i < others; ++i) {
-    rows.push_back({"device:more" + std::to_string(i),
-                    1,
-                    urnet::SidecarHarnessDevice,
-                    "runner-" + std::to_string(i),
-                    urnet::SidecarHarnessReady,
-                    {}});
+    add("device:more" + std::to_string(i), urnet::SidecarHarnessDevice,
+        "runner-" + std::to_string(i), urnet::SidecarHarnessReady, {});
   }
   page.device_count = static_cast<int64_t>(rows.size()) - 2;
   page.enclave_count = 2;
