@@ -195,6 +195,8 @@ src/sidecar/bot/goapps/GoAppsGroup.cpp
 src/sidecar/bot/goapps/GoAppSheets.cpp
 src/sidecar/bot/goapps/GoAppsScreen.cpp
 src/sidecar/bot/goapps/GoAppWords.cpp
+# the Bot's unsaved work
+src/sidecar/bot/kept/KeptScreen.cpp
 # the Bot's programs, templates and skills
 src/sidecar/bot/programs/ArchiveScreen.cpp
 src/sidecar/bot/programs/FormParts.cpp

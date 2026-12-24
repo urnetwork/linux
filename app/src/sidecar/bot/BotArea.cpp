@@ -21,6 +21,8 @@
 #include "sidecar/bot/files/FileArea.hpp"
 #include "sidecar/bot/git/GitArea.hpp"
 #include "sidecar/bot/goapps/GoAppsArea.hpp"
+#include "sidecar/bot/kept/KeptPreviews.hpp"
+#include "sidecar/bot/kept/KeptScreen.hpp"
 #include "sidecar/bot/programs/ProgramsArea.hpp"
 
 namespace urnw::sidecar {
@@ -50,6 +52,7 @@ void AddBot(Areas& areas) {
   // the list, and one thing of it over the list
   areas.AddScreen("T35", Linked<bot::LeftOpenScreen>(link));
   areas.AddScreen("T36", Linked<bot::LeftOpenScreen>(link));
+  areas.AddScreen("T85", Linked<bot::KeptScreen>(link));
   bot::AddCompute(areas, link);
   // what a member asks an admin to buy (T66), over the approvals that wait
   areas.AddPart("plan_requests", [link](Gtk::Widget& over, const ScreenContext& context) {
@@ -67,6 +70,7 @@ void AddBot(Areas& areas) {
   bot::AddOwnPlanPreviews(areas);
   bot::AddProviderKeyPreviews(areas);
   bot::AddGitPreviews(areas);
+  bot::AddKeptPreviews(areas);
 #endif
 }
 

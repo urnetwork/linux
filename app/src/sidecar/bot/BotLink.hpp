@@ -213,6 +213,8 @@ inline Route ProviderKeysRoute() { return PersonalPlansRoute(kKeysSection); }
 // what is asked for.
 constexpr const char* kGitPerson = "person";
 inline Route GitRoute(bool person = false) { return {"T78", person ? kGitPerson : ""}; }
+// The folders of sessions whose work isn't saved, which this device keeps (T85).
+inline Route KeptRoute() { return {"T85"}; }
 // The picker for a version of a program: "program/<id>/<version>/<task>/<pick>", where the
 // pick is the model it has now, whose name may have a slash.
 struct ProgramModel {
