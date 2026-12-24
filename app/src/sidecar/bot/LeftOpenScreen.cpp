@@ -678,7 +678,8 @@ void LeftOpenScreen::DrawReview() {
     reviewQuery_ = now.query;
     searchReview_->set_text(now.query);
   }
-  OpenInner(key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); }, &reviewCover_);
+  OpenInner(
+      key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); }, &reviewCover_);
 
   reviewUntrusted_->set_visible(now.untrusted);
   Say(*reviewTitle_, Shown(now.title));
