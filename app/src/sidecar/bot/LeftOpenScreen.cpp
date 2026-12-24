@@ -10,6 +10,7 @@
 #include "I18n.hpp"
 #include "sidecar/Measure.hpp"
 #include "sidecar/MoreBelow.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/EffectCard.hpp"
 
 namespace urnw::sidecar::bot {

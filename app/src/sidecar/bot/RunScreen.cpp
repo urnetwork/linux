@@ -14,6 +14,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/SentDraft.hpp"
 
 namespace urnw::sidecar::bot {
