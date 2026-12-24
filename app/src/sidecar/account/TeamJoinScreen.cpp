@@ -26,6 +26,7 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(joined_);
+    column().AddCard(role_);
     column().AddBlock(invite_);
     column().AddCard(as_);
     invite_.onEdit = [this](const std::string& text) {
@@ -56,6 +57,10 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
                      : T_("team_join_done",
                           "You’re in the team. This device gets access once someone there "
                           "approves it."));
+    role_.Show(joined && !snapshot->role_id.empty()
+                   ? FactsCard::Facts{{T_("team_join_role", "Your role"),
+                                       TeamRole(snapshot->role_id)}}
+                   : FactsCard::Facts{});
     invite_.set_visible(shown && !joined);
     invite_.set_sensitive(!sending);
     invite_.SetWrong(shown && !snapshot->invite_error_id.empty(),
@@ -128,6 +133,7 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
 
   HeadRead read_;
   MessageCard joined_;
+  FactsCard role_;
   LineField invite_;
   KeyedGroup as_;
   JoinedInvite invited_;  // what the person joined with
@@ -157,7 +163,9 @@ void AddPreviews(Areas& areas) {
   none.addresses.reset();
   none.sign_in_reason_id = urnet::SidecarTeamJoinNoAddress;
   add("team-join-no-address", none);
-  add("team-joined", Sample(urnet::SidecarTeamStepDone));
+  Snapshot joined = Sample(urnet::SidecarTeamStepDone);
+  joined.role_id = urnet::SidecarTeamRoleMember;
+  add("team-joined", joined);
   Snapshot waits = Sample(urnet::SidecarTeamStepDone);
   waits.waiting_for_seat = true;
   add("team-joined-waits", waits);

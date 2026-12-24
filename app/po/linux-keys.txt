@@ -5178,6 +5178,7 @@ team_join_invalid
 team_join_invitation
 team_join_no_address
 team_join_open
+team_join_role
 team_key_ephemeral
 team_key_ephemeral_note
 team_key_still_waits

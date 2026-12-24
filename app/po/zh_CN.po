@@ -32328,6 +32328,11 @@ msgctxt "team_join_open"
 msgid "Open the team"
 msgstr "打开团队"
 
+#. Join a team (TM2 in DESIGN-UI.md), once the person joined: the label before the role that the invitation gave them, such as Member or Admin.
+msgctxt "team_join_role"
+msgid "Your role"
+msgstr "你的角色"
+
 #. Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.
 msgctxt "team_join_sign_in"
 msgid "Sign in with the email address your invitation was sent to."
