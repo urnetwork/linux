@@ -62,6 +62,7 @@
 #include "UrMotion.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/ShellFrame.hpp"
+#include "sidecar/account/DeletedNetwork.hpp"
 
 namespace urnw {
 
@@ -309,6 +310,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // its cause allows, the tunnel left as it is.
   void OnAccountSignInRequired(const auth_logout::Report& report);
   void ApplyAuthState(bool loggedIn);
+  // The deleted network's page in the sign-in page's place, or that page again.
+  void ShowDeletedNetwork();
   // ONE READING IN, EVERY WINDOW SURFACE OUT. There is no SetConnected(bool)
   // any more: a bool is what let this window's copy of "connected" age
   // independently of the page's, and of the stats copy beside it.
@@ -480,6 +483,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   ApiKeysPage* apiKeysPage_ = nullptr;      // reached from Account's API keys row
   // The sidecar, and the shell its gate opens; null while it is closed.
   std::unique_ptr<sidecar::Host> sidecar_;
+  // While nobody is signed in: the page of an account or Team that was deleted and still
+  // has its data here (S19). It stands in the sign-in page's place while it has something
+  // to say, and names the network by the sign-in that the server ended.
+  std::unique_ptr<sidecar::account::DeletedNetworkPane> deletedNetwork_;
+  std::string deletedNetworkName_;
   // what the system service needs: its banner and dialog
   std::unique_ptr<ServiceSetup> service_;
   std::unique_ptr<sidecar::ShellFrame> sections_;

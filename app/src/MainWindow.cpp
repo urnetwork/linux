@@ -394,6 +394,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // the Sessions controller's foreground (its visibility is the page's map)
     if (sessionsPage_) sessionsPage_->SetPresentationActive(windowVisible_);
     if (developerPage_) developerPage_->SetPresenting(windowVisible_);
+    if (deletedNetwork_) deletedNetwork_->SetShown(windowVisible_);
     // the slow numbers are read sooner while the window shows the pill's
     ScheduleSlowRefresh();
     // a window back in front reads the network's proxies again
@@ -434,7 +435,10 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // to finish whenever it shows
   stack_.property_visible_child_name().signal_changed().connect([this] {
     UpdateCarouselRunning();
-    if (stack_.get_visible_child_name() == "login") RefreshFinishSigningIn();
+    if (stack_.get_visible_child_name() == "login") {
+      RefreshFinishSigningIn();
+      ShowDeletedNetwork();
+    }
   });
 
   // Balance/plan changes land on the GTK loop already (the store marshals);
@@ -2897,6 +2901,10 @@ void MainWindow::BuildHome() {
                            },
                            [this] { PollDaemonHealth(); }});
   sidecar_ = std::make_unique<sidecar::Host>(host_);
+  deletedNetwork_ = std::make_unique<sidecar::account::DeletedNetworkPane>(
+      *sidecar_, [this] { ShowDeletedNetwork(); });
+  deletedNetwork_->SetShown(windowVisible_);
+  stack_.add(deletedNetwork_->page(), "deleted_network");
   sidecar_->SetAccountSteps({[this](std::function<void(bool added)> then) {
                                signInAdded_ = false;
                                signInThen_ = std::move(then);
@@ -3484,6 +3492,10 @@ void MainWindow::OnAuthLogout(const auth_logout::Report& report) {
   g_message("auth: the server rejected this sign-in (cause \"%s\"); signing out",
             report.cause.c_str());
   signInNotice_.Arm(report.cause);
+  // the page of what is left here names it, and the sign-out forgets it
+  if (report.cause == auth_logout::kNetworkDeleted) {
+    if (const auto claims = host_.ParseByJwt()) deletedNetworkName_ = claims->NetworkName;
+  }
   host_.Logout();
 }
 
@@ -3524,6 +3536,22 @@ void MainWindow::OnAccountSignInRequired(const auth_logout::Report& report) {
       }
       return;
   }
+}
+
+void MainWindow::ShowDeletedNetwork() {
+  const bool shows = deletedNetwork_ && deletedNetwork_->shows();
+  const Glib::ustring page = stack_.get_visible_child_name();
+  if (!shows) {
+    if (page == "deleted_network") stack_.set_visible_child("login");
+    return;
+  }
+  // only in the sign-in page's place, and never in the middle of a step after it
+  if (page != "login") return;
+  // it says what the notice says, and more
+  for (const auto& text : {auth_logout::kNetworkDeletedText, auth_logout::kEraseFailedText}) {
+    if (loginError_.get_text() == T_(text.key, text.english)) loginError_.set_text("");
+  }
+  stack_.set_visible_child("deleted_network");
 }
 
 void MainWindow::ApplyAuthState(bool loggedIn) {
@@ -3666,6 +3694,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
       SetLoginNotice(T_(notice->key, notice->english));
     }
   }
+  // one that shows at once finds the notice there
+  if (loggedIn) deletedNetworkName_.clear();
+  if (deletedNetwork_) deletedNetwork_->SetSignedOut(!loggedIn, deletedNetworkName_);
 }
 
 // The tray has no button in front of the user, so it must ask the page — the

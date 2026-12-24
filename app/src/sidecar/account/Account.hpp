@@ -43,6 +43,8 @@ void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddWaiting(Areas& areas);
 void AddLostKeys(Areas& areas);
+// its previews: the page stands outside the shell (DeletedNetwork.hpp)
+void AddDeletedNetwork(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);

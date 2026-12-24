@@ -13265,10 +13265,35 @@ msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "पुष्टि करने के लिए {} टाइप करें।"
 
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a person's own account.
+msgctxt "deleted_network_account"
+msgid "Your account was deleted"
+msgstr "आपका खाता मिटा दिया गया"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its text under the title and the network's name: what is still on this device, encrypted, with nothing left that opens it. "Its" is the account's or the team's.
+msgctxt "deleted_network_body"
+msgid "This device still has its data and keys. You can’t open them any more."
+msgstr "इसका डेटा और कुंजियाँ अब भी इस डिवाइस पर हैं। आप इन्हें अब नहीं खोल सकते।"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text while the device counts the bot sessions here whose work is saved nowhere else. The button waits for it.
+msgctxt "deleted_network_checking"
+msgid "Checking for unsaved work…"
+msgstr "बिना सेव किए काम की जाँच हो रही है…"
+
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title where this device can't tell whether it was the person's own account or a Team. On a computer it is also said once on the sign-in screen.
 msgctxt "deleted_network_either"
 msgid "Your account or team was deleted"
 msgstr "आपका खाता या आपकी टीम मिटा दी गई"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its button, in the destructive style: erases for good what this device keeps of that network. No other question follows.
+msgctxt "deleted_network_erase"
+msgid "Erase from this device"
+msgstr "इस डिवाइस से मिटाएँ"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After the erase: this device keeps nothing of that network. Under it: Done.
+msgctxt "deleted_network_erased"
+msgid "Erased from this device"
+msgstr "इस डिवाइस से मिटा दिया गया"
 
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. In place of its text and buttons while the data and keys are being erased from this device. On a computer also at the end of the dialog that deletes the account.
 msgctxt "deleted_network_erasing"
@@ -13279,6 +13304,35 @@ msgstr "मिटाया जा रहा है…"
 msgctxt "deleted_network_failed"
 msgid "Something couldn’t be erased. You can’t open it any more."
 msgstr "कुछ मिटाया नहीं जा सका। आप उसे अब नहीं खोल सकते।"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a Team, for every member of it.
+msgctxt "deleted_network_team"
+msgid "Your team was deleted"
+msgstr "आपकी टीम मिटा दी गई"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text where the bot sessions here couldn't be checked at all. It never says that nothing is unsaved.
+msgctxt "deleted_network_unchecked"
+msgid "The sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
+msgstr "यहाँ के सत्रों में बिना सेव किए काम की जाँच नहीं हो सकी। अगर कोई है, तो वह भी मिट जाएगा।"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.
+msgctxt "deleted_network_unread"
+msgid "{} session here couldn’t be checked for unsaved work. If it has any, it goes too."
+msgid_plural "{} sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
+msgstr[0] "यहाँ {} सत्र में बिना सेव किए काम की जाँच नहीं हो सकी। अगर कोई है, तो वह भी मिट जाएगा।"
+msgstr[1] "यहाँ {} सत्रों में बिना सेव किए काम की जाँच नहीं हो सकी। अगर कोई है, तो वह भी मिट जाएगा।"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.
+msgctxt "deleted_network_unsaved"
+msgid "{} session here has work that isn’t saved anywhere else. It goes too."
+msgid_plural "{} sessions here have work that isn’t saved anywhere else. It goes too."
+msgstr[0] "यहाँ {} सत्र में ऐसा काम है जो कहीं और सेव नहीं है। वह भी मिट जाएगा।"
+msgstr[1] "यहाँ {} सत्रों में ऐसा काम है जो कहीं और सेव नहीं है। वह भी मिट जाएगा।"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something which only the next start of URnetwork on this computer can take. Under it: Not now.
+msgctxt "deleted_network_waits"
+msgid "Something couldn’t be erased yet. It goes the next time URnetwork starts."
+msgstr "कुछ अभी मिटाया नहीं जा सका। अगली बार URnetwork शुरू होने पर वह मिट जाएगा।"
 
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
 msgctxt "delivery_changed"
@@ -29755,6 +29809,46 @@ msgctxt "team_add"
 msgid "Add to the team"
 msgstr "टीम में जोड़ें"
 
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.
+msgctxt "team_ask"
+msgid "Ask to be let in"
+msgstr "अंदर आने का अनुरोध"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Over the field for the invitation.
+msgctxt "team_ask_about"
+msgid "You’re in the team, but this device isn’t in its network yet. Paste your invitation to ask the person who sent it."
+msgstr "आप टीम में हैं, लेकिन यह डिवाइस अभी उसके नेटवर्क में नहीं है। अपना निमंत्रण पेस्ट करें, ताकि उसे भेजने वाले से पूछा जा सके।"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The button once this device has asked. It takes the invitation again, and the new request takes the place of the first.
+msgctxt "team_ask_again"
+msgid "Ask again"
+msgstr "फिर से पूछें"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the safety number, twelve groups of five digits. The two people compare it by voice or in person. It isn’t a code to type in.
+msgctxt "team_ask_compare"
+msgid "The person who invited you sees a safety number for this device. Call or meet them, and check that it’s this one. Don’t compare it in the chat or mail that the invitation came in."
+msgstr "जिसने आपको बुलाया है, उसे इस डिवाइस का सुरक्षा नंबर दिखता है। उन्हें कॉल करें या उनसे मिलें और देखें कि यही नंबर है। इसे उस चैट या मेल में न मिलाएँ जिसमें निमंत्रण आया था।"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Somebody let it in, so the page has nothing more to ask.
+msgctxt "team_ask_in"
+msgid "This device is in the team’s network."
+msgstr "यह डिवाइस टीम के नेटवर्क में है।"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the field. The invitation is real, but not for the team that this device opened.
+msgctxt "team_ask_other_team"
+msgid "This invitation is for another team."
+msgstr "यह निमंत्रण किसी और टीम का है।"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the field. The last part of the link, after “#”, is missing, and only that part proves this device.
+msgctxt "team_ask_part"
+msgid "The end of this invitation is missing. Paste the whole link."
+msgstr "इस निमंत्रण का आख़िरी हिस्सा नहीं है। पूरा लिंक पेस्ट करें।"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. It asked. Promise no time: a person has to approve it.
+msgctxt "team_ask_waits"
+msgid "Waiting for somebody to let this device in"
+msgstr "इंतज़ार है कि कोई इस डिवाइस को अंदर आने दे"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_api_key_created"
 msgid "API key created"
@@ -30610,10 +30704,169 @@ msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "हटा दिया गया। उनकी पहुँच खत्म हो गई।"
 
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.
+msgctxt "team_role_directory"
+msgid "Kept by the identity provider"
+msgstr "पहचान प्रदाता इसे बनाए रखता है"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.
+msgctxt "team_role_empty"
+msgid "Nobody has this role."
+msgstr "यह भूमिका किसी के पास नहीं है।"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.
+msgctxt "team_role_gone"
+msgid "The policy doesn’t have this any more."
+msgstr "यह अब नीति में नहीं है।"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a group.
+msgctxt "team_role_group_empty"
+msgid "Nobody is in this group."
+msgstr "इस समूह में कोई नहीं है।"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people in a group of the policy.
+msgctxt "team_role_group_people"
+msgid "Who is in this group"
+msgstr "इस समूह में कौन है"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.
+msgctxt "team_role_manages"
+msgid "Can manage"
+msgstr "प्रबंधित कर सकते हैं"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.
+msgctxt "team_role_no_rules"
+msgid "No rule lets it reach anything."
+msgstr "कोई नियम यहाँ किसी चीज़ तक पहुँच नहीं देता।"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a person that a group has got since: the group’s access counts for them from the next time that somebody saves the policy.
+msgctxt "team_role_not_in_force"
+msgid "Counts once the policy is saved again"
+msgstr "नीति दोबारा सेव होने पर लागू होगा"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.
+msgctxt "team_role_not_in_team"
+msgid "Not in the team"
+msgstr "टीम में नहीं"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.
+msgctxt "team_role_people"
+msgid "Who has this role"
+msgstr "यह भूमिका किसके पास है"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The name of an access rule that nobody gave a name. The number is its place in the policy.
+msgctxt "team_role_rule_number"
+msgid "Rule {}"
+msgstr "नियम {}"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a rule that gives access only for a while, after somebody asked for it and somebody approved.
+msgctxt "team_role_rule_request"
+msgid "Only after someone approves a request"
+msgstr "केवल किसी के अनुरोध मंज़ूर करने के बाद"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under the rules: only the first few of them stand here. Both are numbers.
+msgctxt "team_role_rules_shown"
+msgid "The first {0} of {1} rules"
+msgstr "{1} में से पहले {0} नियम"
+
+#. A tag of a team’s access policy: a word that devices carry and rules name. It has nothing to do with Git’s tags. Names the kind of a row.
+msgctxt "team_role_tag"
+msgid "Tag"
+msgstr "टैग"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the devices that carry a tag of the policy.
+msgctxt "team_role_tag_devices"
+msgid "Devices with this tag"
+msgstr "इस टैग वाले डिवाइस"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a tag.
+msgctxt "team_role_tag_empty"
+msgid "No device has this tag."
+msgstr "किसी डिवाइस पर यह टैग नहीं है।"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people and groups that may give a tag to a device.
+msgctxt "team_role_tag_owners"
+msgid "Who may give this tag"
+msgstr "यह टैग कौन दे सकता है"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The page’s title, and its row on the Team page.
+msgctxt "team_roles"
+msgid "Roles"
+msgstr "भूमिकाएँ"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the team’s own block of IP addresses, such as 100.80.0.0/16.
+msgctxt "team_roles_block"
+msgid "The team’s addresses"
+msgstr "टीम के पते"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the part of the team’s IP addresses that stays with its services, such as 100.80.0.0/24.
+msgctxt "team_roles_block_services"
+msgid "Kept for the team’s services"
+msgstr "टीम की सेवाओं के लिए रखे गए"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many of the team’s IP addresses devices have, or are kept for them. Both are numbers.
+msgctxt "team_roles_block_taken"
+msgid "{0} of {1} addresses taken"
+msgstr "{1} में से {0} पते लिए जा चुके हैं"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. Nobody has written a policy for this team yet.
+msgctxt "team_roles_default_policy"
+msgid "This team uses the policy that every team starts with."
+msgstr "यह टीम वही नीति इस्तेमाल करती है जिससे हर टीम शुरू होती है।"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many devices carry a tag, or belong to the people of a role.
+msgctxt "team_roles_devices"
+msgid "{} device"
+msgid_plural "{} devices"
+msgstr[0] "{} डिवाइस"
+msgstr[1] "{} डिवाइस"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: two parts of the team’s signed log exclude each other, so the app takes none of it for true.
+msgctxt "team_roles_forked"
+msgid "The team’s log contradicts itself, so nothing from it is shown."
+msgstr "टीम का लॉग ख़ुद से मेल नहीं खाता, इसलिए उससे कुछ नहीं दिखाया जाता।"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: this device has no policy whose signatures it has checked.
+msgctxt "team_roles_not_held"
+msgid "This device hasn’t checked the team’s policy yet."
+msgstr "इस डिवाइस ने अभी टीम की नीति नहीं जाँची है।"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The heading of the policy’s groups and tags, under the built-in roles. They aren’t roles.
+msgctxt "team_roles_policy_groups"
+msgid "Groups and tags in the policy"
+msgstr "नीति में समूह और टैग"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the IP addresses that a role’s devices get. Its value is “Not set up” until roles have ranges.
+msgctxt "team_roles_range"
+msgid "Address range"
+msgstr "पता सीमा"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The value of “Address range” (team_roles_range): it hasn’t been set up yet. Not that there can’t be one.
+msgctxt "team_roles_range_none"
+msgid "Not set up"
+msgstr "सेट अप नहीं है"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many access rules let a role, a group or a tag reach something.
+msgctxt "team_roles_rule_count"
+msgid "{} rule"
+msgid_plural "{} rules"
+msgstr[0] "{} नियम"
+msgstr[1] "{} नियम"
+
 #. Android Account and Team: Roles and access rules section; status appears on the next line.
 msgctxt "team_roles_rules"
 msgid "Roles and access rules"
 msgstr "भूमिकाएँ और एक्सेस के नियम"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.
+msgctxt "team_roles_search"
+msgid "Search roles, groups and tags"
+msgstr "भूमिकाएँ, समूह और टैग खोजें"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: the policy uses something that a newer version of the app knows.
+msgctxt "team_roles_upgrade"
+msgid "The team’s policy has rules that this version of the app can’t read. Update the app."
+msgstr "टीम की नीति में ऐसे नियम हैं जिन्हें ऐप का यह वर्शन नहीं पढ़ सकता। ऐप अपडेट करें।"
 
 #. Team, a new OAuth client. What it may change: everything the team's admin API has.
 msgctxt "team_scope_all"
