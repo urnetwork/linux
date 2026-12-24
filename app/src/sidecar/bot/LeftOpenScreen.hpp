@@ -14,6 +14,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/KitControls.hpp"
+#include "sidecar/SeenToEnd.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/QuestionParts.hpp"
 #include "sidecar/bot/WaitCards.hpp"
@@ -52,6 +53,7 @@ class LeftOpenScreen final
   void DrawRow(Row& row, const RowT& value);
   void DrawItem();
   void DrawReview();
+  void ShowMoreOfReview();
   void DrawEffect(Gtk::Widget& card, const Effect& effect);
   void DrawFoot();
   Glib::ustring GroupName(const std::string& key) const;
@@ -113,6 +115,11 @@ class LeftOpenScreen final
   std::string reviewQuery_;
   std::string reviewKey_;
   HeadRead reviewRead_;
+  // The yes under it waits until all that it does was in view, commands included.
+  Gtk::Overlay reviewCover_;
+  Gtk::Button* reviewMore_ = nullptr;
+  SeenToEnd seen_;
+  bool reviewIsWhole_ = false;  // not limited to some of its rows
 
   // the open page's
   Gtk::Box footBox_{Gtk::Orientation::VERTICAL, 8};

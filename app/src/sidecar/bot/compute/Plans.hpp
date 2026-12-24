@@ -75,6 +75,11 @@ class Plans {
   int64_t paid_ = 0;  // the purchase that the account was read again for
 };
 
+// Does what a controller asks of the app on the way of a payment, a compute plan's or the
+// Team's, and tells `done` what came of it (SidecarComputeOutcome*), at once or later.
+void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
+                std::function<void(const char* outcome)> done);
+
 // The controller of the plans, told what this build is. On the worker.
 urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar,
                                                    const urnet::Api& api);

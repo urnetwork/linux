@@ -49,6 +49,7 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
+  if (id == urnet::SidecarTeamRowBilling) return kTeamPlan;
   return {};
 }
 
@@ -73,12 +74,12 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(waits_);
     column().AddCard(join_);
     column().AddCard(standing_);
-    soon_ = column().AddNote(T_("coming_soon", "Coming soon"));
     plan_ = MakeParagraph(
         T_("team_create_features",
            "Add people and devices, give each role its own address range, and use your own sign-in "
            "and domain. Each seat increases the team’s limits by about one Pro plan."));
     column().AddBlock(*plan_);
+    column().AddCard(aboutPlan_);
     column().AddCard(team_);
     // the sdk's order, which it keeps
     for (const char* id : {urnet::SidecarTeamSectionPeople, urnet::SidecarTeamSectionAccess,
@@ -116,8 +117,14 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
                             "This network is a team now. Sign in again to see its people and "
                             "settings.")
                        : "");
-    soon_->set_visible(personal);
     plan_->set_visible(personal);
+    // whether it is for sale, and at what price, is that page's to say
+    aboutPlan_.Show(personal ? std::vector<std::string>{"plan"} : std::vector<std::string>{},
+                    [this](Row& row, size_t) {
+                      row.SetTitle(T_("team_plan_info", "About the Team plan"));
+                      row.SetGo();
+                      row.OnPress([this] { this->context().open(Route{kTeamPlan}); });
+                    });
     ShowTeam(now, member);
     ShowSections(now, member);
     ShowMore(now, &now == snapshot);
@@ -294,8 +301,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   std::string shownWaits_ = "?";
   KeyedGroup join_;
   MessageCard standing_;
-  Gtk::Label* soon_ = nullptr;
   Gtk::Label* plan_ = nullptr;
+  KeyedGroup aboutPlan_;
   KeyedGroup team_;
   std::map<std::string, Section> sections_;
   KeyedGroup more_;
@@ -427,7 +434,7 @@ Snapshot SampleTeam(const char* role) {
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider),
          SampleRow(urnet::SidecarTeamRowCustomDomain, 1), SampleRow(urnet::SidecarTeamRowAuditLog),
-         SampleRow(urnet::SidecarTeamRowCharges)});
+         SampleRow(urnet::SidecarTeamRowBilling), SampleRow(urnet::SidecarTeamRowCharges)});
   } else {
     add(urnet::SidecarTeamSectionSettings, {SampleRow(urnet::SidecarTeamRowCharges)});
   }

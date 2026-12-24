@@ -28289,10 +28289,110 @@ msgctxt "team_person_no_email"
 msgid "No email address"
 msgstr "Sem endereço de e-mail"
 
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.
+msgctxt "team_plan_becomes_team"
+msgid "The network stays a team for good, even when its plan ends."
+msgstr "A rede continua sendo uma equipe para sempre, mesmo quando o plano termina."
+
+#. The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.
+msgctxt "team_plan_buy"
+msgid "Buy the Team plan"
+msgstr "Comprar o plano Team"
+
+#. The Team plan (A4 in DESIGN-UI.md): nothing could be read.
+msgctxt "team_plan_failed"
+msgid "The Team plan couldn’t be read."
+msgstr "Não foi possível ler o plano Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.
+msgctxt "team_plan_first_seats"
+msgid "The first {} seats together"
+msgstr "Os primeiros {} lugares juntos"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.
+msgctxt "team_plan_from_before"
+msgid "This plan is from before seats were sold. Its price follows the people in the team."
+msgstr "Este plano é de antes da venda de lugares. O preço acompanha as pessoas da equipe."
+
+#. The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.
+msgctxt "team_plan_further_seat"
+msgid "Each further seat"
+msgstr "Cada lugar adicional"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be removed: the App Store or Google Play bills them all.
+msgctxt "team_plan_in_store"
+msgid "The store bills these seats. They end with its subscription."
+msgstr "A loja cobra esses lugares. Eles terminam com a assinatura dela."
+
+#. Account Team (A4): neutral title for Team plan information when the current network kind is unknown.
+msgctxt "team_plan_info"
+msgid "About the Team plan"
+msgstr "Sobre o plano Team"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.
+msgctxt "team_plan_least"
+msgid "No more seats can be removed. The rest are in use or part of the plan."
+msgstr "Não dá para remover mais lugares. Os outros estão em uso ou fazem parte do plano."
+
+#. The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.
+msgctxt "team_plan_none"
+msgid "This team has no plan. It has the limits of Community."
+msgstr "Esta equipe não tem plano. Valem os limites do Community."
+
+#. The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.
+msgctxt "team_plan_on_web"
+msgid "More seats are sold on ur.io."
+msgstr "Lugares adicionais são vendidos em ur.io."
+
+#. The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.
+msgctxt "team_plan_other_team"
+msgid "You already made another network a team. A person can do this once."
+msgstr "Você já transformou outra rede em equipe. Cada pessoa pode fazer isso uma vez."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.
+msgctxt "team_plan_payment_due"
+msgid "The last payment failed. Update the payment method to change the seats."
+msgstr "O último pagamento falhou. Atualize a forma de pagamento para mudar os lugares."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_beside"
+msgid "Your UR Pro goes on and isn’t credited. End it once the Team plan is on, or you pay for both."
+msgstr "Seu UR Pro continua e não vira crédito. Encerre-o quando o plano Team estiver ativo, ou você pagará pelos dois."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends"
+msgid "Your UR Pro ends. Its unused time, {}, comes off your next Team bill."
+msgstr "Seu UR Pro termina. O tempo não usado, {}, é descontado da sua próxima fatura do Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_ends_no_amount"
+msgid "Your UR Pro ends. Its unused time comes off your next Team bill."
+msgstr "Seu UR Pro termina. O tempo não usado é descontado da sua próxima fatura do Team."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
+msgctxt "team_plan_pro_goes_on"
+msgid "The unused time of your UR Pro, {}, comes off your next Team bill. Apple keeps billing it until you end it in your Apple subscriptions."
+msgstr "O tempo não usado do seu UR Pro, {}, é descontado da sua próxima fatura do Team. A Apple continua cobrando até você encerrá-lo nas suas assinaturas da Apple."
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
 msgstr "Planeje conosco"
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment by the month, whose transfer goes on past the team's data at a price. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_billed"
+msgid "When the team’s data for the month is used up, transfer goes on at {} a TiB."
+msgstr "Quando os dados da equipe para o mês acabam, a transferência continua a {} por TiB."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.
+msgctxt "team_plan_transfer_stops"
+msgid "When the team’s data for the month is used up, transfer stops until the next month."
+msgstr "Quando os dados da equipe para o mês acabam, a transferência para até o mês seguinte."
+
+#. The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.
+msgctxt "team_plan_transfer_stops_month"
+msgid "When the team’s data for the month is used up, transfer stops until the next month. With the monthly plan it goes on, at {} a TiB."
+msgstr "Quando os dados da equipe para o mês acabam, a transferência para até o mês seguinte. No plano mensal ela continua, a {} por TiB."
 
 #. Team, identity provider (TM8). The button, and the title of its sheet.
 msgctxt "team_provider_connect"
@@ -28419,15 +28519,120 @@ msgctxt "team_scope_policy"
 msgid "Access rules"
 msgstr "Regras de acesso"
 
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): beside a person who joined while every seat was taken.
+msgctxt "team_seat_waiting"
+msgid "Waiting for a seat"
+msgstr "Esperando um lugar"
+
+#. Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.
+msgctxt "team_seat_waiting_self"
+msgid "Every seat in the team is taken. You get access once one is free or added."
+msgstr "Todos os lugares da equipe estão ocupados. Você terá acesso quando um ficar livre ou for adicionado."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.
+msgctxt "team_seats_add"
+msgid "Add seats"
+msgstr "Adicionar lugares"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change: how many the team has with it.
+msgctxt "team_seats_after"
+msgid "Seats after this: {}"
+msgstr "Lugares depois da mudança: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): another change isn't finished.
+msgctxt "team_seats_busy"
+msgid "Another change of the seats is still running. Try again in a moment."
+msgstr "Outra mudança de lugares ainda está em andamento. Tente de novo em instantes."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.
+msgctxt "team_seats_changed"
+msgid "The seats or their price changed. Check them, then continue."
+msgstr "Os lugares ou o preço mudaram. Confira e continue."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
+msgctxt "team_seats_charge_now"
+msgid "Charged now: {}"
+msgstr "Cobrado agora: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
+msgctxt "team_seats_for_waiting"
+msgid "Add seats for everyone who waits"
+msgstr "Adicionar lugares para quem está esperando"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many the team has from the next period on. {date} is a date, such as 24 January.
+msgctxt "team_seats_from"
+msgid "Seats from {0}: {1}"
+msgstr "Lugares a partir de {0}: {1}"
+
 #. Team, inviting someone (TM2). Shown when no paid seat is free.
 msgctxt "team_seats_full"
-msgid "Every seat is taken. The invitation works once a seat is free."
-msgstr "Todos os lugares estão ocupados. O convite vai funcionar quando houver um livre."
+msgid "Every seat is taken. Whoever accepts the invitation waits until one is free or added."
+msgstr "Todos os lugares estão ocupados. Quem aceitar o convite espera até um ficar livre ou ser adicionado."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why seats were not removed. {count} is how many are taken.
+msgctxt "team_seats_in_use"
+msgid "Seats in use: {}. Remove a person first."
+msgstr "Lugares em uso: {}. Remova uma pessoa primeiro."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change that costs nothing now.
+msgctxt "team_seats_no_charge"
+msgid "Nothing is charged now."
+msgstr "Nada é cobrado agora."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): after more seats were paid for.
+msgctxt "team_seats_now"
+msgid "Seats now: {}"
+msgstr "Lugares agora: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that agrees to more seats and pays for them. {amount} is money, such as $6.45.
+msgctxt "team_seats_pay"
+msgid "Pay {}"
+msgstr "Pagar {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the card was refused.
+msgctxt "team_seats_refused"
+msgid "The card was refused. Nothing was charged, and the seats stay as they are."
+msgstr "O cartão foi recusado. Nada foi cobrado, e os lugares continuam como estão."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.
+msgctxt "team_seats_remove"
+msgid "Remove seats"
+msgstr "Remover lugares"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_renewal"
+msgid "From {} on, they’re billed with the plan."
+msgstr "A partir de {}, eles são cobrados com o plano."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.
+msgctxt "team_seats_stay"
+msgid "Removed seats stay until {}. Nothing is refunded."
+msgstr "Os lugares removidos ficam até {}. Nada é reembolsado."
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
+msgctxt "team_seats_title"
+msgid "Seats"
+msgstr "Lugares"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.
+msgctxt "team_seats_too_few"
+msgid "Fewest seats you need: {}"
+msgstr "Mínimo de lugares necessário: {}"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.
+msgctxt "team_seats_too_many"
+msgid "That’s more seats than a plan can have."
+msgstr "Um plano não pode ter tantos lugares."
 
 #. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
 msgctxt "team_seats_used"
 msgid "{0} of {1} seats used"
 msgstr "{0} de {1} lugares usados"
+
+#. A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many people wait for one.
+msgctxt "team_seats_waiting"
+msgid "Waiting for a seat: {}"
+msgstr "Esperando um lugar: {}"
 
 #. Team. Beside a new key, client secret, token or webhook secret with a Copy button.
 msgctxt "team_secret_once"
