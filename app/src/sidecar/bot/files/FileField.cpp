@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/files/FileField.hpp"
 
+#include <algorithm>
 #include <utility>
 
 #include "I18n.hpp"
@@ -120,6 +121,14 @@ void FileField::Select(int64_t start, int64_t length) {
   const auto from = buffer->get_iter_at_offset(typing_.offsets().FromUnits(start));
   const auto to = buffer->get_iter_at_offset(typing_.offsets().FromUnits(start + length));
   buffer->select_range(to, from);
+  text_.scroll_to(buffer->get_insert(), 0.2);
+}
+
+void FileField::GoToLine(int64_t line) {
+  auto buffer = text_.get_buffer();
+  const auto last = static_cast<int64_t>(buffer->get_line_count());
+  buffer->place_cursor(
+      buffer->get_iter_at_line(static_cast<int>(std::clamp<int64_t>(line, 1, last) - 1)));
   text_.scroll_to(buffer->get_insert(), 0.2);
 }
 

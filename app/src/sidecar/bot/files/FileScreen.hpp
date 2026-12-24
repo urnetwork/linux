@@ -18,9 +18,15 @@ namespace urnw::sidecar::bot {
 
 class FileScreen final : public Screen {
  public:
-  // For FileRoute, FileDraftRoute and FilesRoute.
+  // For FileRoute, FileDraftRoute, FilesRoute and FileLineRoute.
   explicit FileScreen(const ScreenContext& context);
   ~FileScreen() override;
+
+  // The same file at another line, from 1.
+  void GoToLine(int64_t line);
+  // Build in the menu of a Go app's source. Without this it opens the build of the Go app
+  // that the file is in (T73).
+  std::function<void()> onBuild;
 
 #ifdef UR_DEVELOPER_SHELL
   void ShowSample(const FileShown& sample);

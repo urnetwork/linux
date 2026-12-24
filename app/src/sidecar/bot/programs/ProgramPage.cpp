@@ -111,6 +111,7 @@ ProgramPage::ProgramPage(Column& into, Screen screen)
   content_.AddCard(about_);
 
   read_.OnRetry([this] { screen_.act([](const Controller& c) { c.refresh(); }); });
+  read_.set_visible(false);
   into.AddBlock(read_);
 
   // back from the picker with a model: what refining with it means is shown before it is on
@@ -139,12 +140,15 @@ void ProgramPage::Enter(const std::string& program, const std::string& name) {
   Leave();
   program_ = program;
   name_ = name;
+  read_.set_visible(true);
   read_.Show(ReadView{});
 }
 
 void ProgramPage::Leave() {
   program_.clear();
   name_.clear();
+  // the pane may show something else
+  read_.set_visible(false);
   shown_.reset();
   memory_.reset();
   runs_.Clear();

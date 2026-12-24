@@ -2,6 +2,7 @@
 #include "sidecar/bot/files/FileScreen.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <initializer_list>
 #include <utility>
 #include <vector>
@@ -13,6 +14,7 @@
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/DiffLines.hpp"
 #include "sidecar/bot/files/FileCard.hpp"
+#include "sidecar/bot/goapps/GoSource.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -66,6 +68,10 @@ std::function<void(const urnet::FileEditorViewController&)> Asked(const Route& r
     const std::string draft = rest.substr(0, end);
     const std::string path = end == std::string::npos ? "" : rest.substr(end + 1);
     return [=](const urnet::FileEditorViewController& c) { c.showDraft(path, agent, draft); };
+  }
+  if (route.screen == "file_line") {
+    return [path = rest, line = std::strtoll(agent.c_str(), nullptr, 10)](
+               const urnet::FileEditorViewController& c) { c.showLine(path, "", line); };
   }
   return [agent, rest, exact = route.screen == "T43"](const urnet::FileEditorViewController& c) {
     c.show(rest, agent, exact);
@@ -392,11 +398,27 @@ void FileScreen::DrawEditor(const urnet::FileEditorView& view) {
     }
   }
 
-  const std::string menu =
-      std::string(view.can_export ? "export " : "") + (view.can_discard ? "discard" : "");
+  // what is saved is what is built
+  const bool builds = IsGoSource(view.file->path);
+  const std::string menu = std::string(!builds       ? ""
+                                       : view.dirty ? "build after saving "
+                                                    : "build ") +
+                           (view.can_export ? "export " : "") +
+                           (view.can_discard ? "discard" : "");
   if (menu == menuShown_) return;
   menuShown_ = menu;
   std::vector<Action> actions;
+  if (builds) {
+    actions.push_back({T_("go_app_build", "Build"),
+                       [this, path = view.file->path] {
+                         if (onBuild) {
+                           onBuild();
+                         } else {
+                           context().open(GoAppBuildRoute(path));
+                         }
+                       },
+                       false, !view.dirty});
+  }
   if (view.can_export) actions.push_back({T_("bot_file_export", "Export"), [this] { Ask(false); }});
   if (view.can_discard)
     actions.push_back({T_("burner_discard", "Discard"), [this] { Ask(true); }, true});
@@ -454,6 +476,12 @@ void FileScreen::DrawConflict(const urnet::FileEditorView& view) {
                {T_("bot_file_resolve", "Resolve here"),
                 [this] { Act([](const Controller& c) { c.save("resolve"); }); }, false, !view.busy},
                view.busy}});
+}
+
+void FileScreen::GoToLine(int64_t line) {
+  if (part_ != kEditor || line <= 0) return;
+  field_.GoToLine(line);
+  field_.text().grab_focus();
 }
 
 void FileScreen::Find(bool open) {

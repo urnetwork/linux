@@ -27,6 +27,8 @@ class FileField : public Gtk::Box {
   void SetEditable(bool editable);
   // Selects a match and brings it into sight.
   void Select(int64_t start, int64_t length);
+  // The cursor at the start of a line, from 1, and the line in sight.
+  void GoToLine(int64_t line);
   // Sends what was typed and not told yet.
   void Flush() { typing_.Flush(); }
   Gtk::TextView& text() { return text_; }

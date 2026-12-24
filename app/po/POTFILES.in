@@ -173,6 +173,17 @@ src/sidecar/bot/compute/ProvidersScreen.cpp
 src/sidecar/bot/compute/WaysView.cpp
 src/sidecar/bot/files/FileCard.cpp
 src/sidecar/bot/files/FileScreen.cpp
+# the Bot's Go apps
+src/sidecar/bot/goapps/GoAppAsks.cpp
+src/sidecar/bot/goapps/GoAppBuildScreen.cpp
+src/sidecar/bot/goapps/GoAppLog.cpp
+src/sidecar/bot/goapps/GoAppNew.cpp
+src/sidecar/bot/goapps/GoAppPage.cpp
+src/sidecar/bot/goapps/GoAppParts.cpp
+src/sidecar/bot/goapps/GoAppsGroup.cpp
+src/sidecar/bot/goapps/GoAppSheets.cpp
+src/sidecar/bot/goapps/GoAppsScreen.cpp
+src/sidecar/bot/goapps/GoAppWords.cpp
 # the Bot's programs, templates and skills
 src/sidecar/bot/programs/ArchiveScreen.cpp
 src/sidecar/bot/programs/FormParts.cpp
