@@ -24870,8 +24870,8 @@ msgstr "Impossible de charger les détails du renouvellement. Voici ce que nous 
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "Se termine le {date}"
+msgid "Ends on {}"
+msgstr "Se termine le {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24940,8 +24940,8 @@ msgstr "Votre abonnement Pro est facturé via Google Play. Pour le modifier ou l
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "Renouvellement le {date}"
+msgid "Renews on {}"
+msgstr "Renouvellement le {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

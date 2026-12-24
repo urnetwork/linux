@@ -24795,8 +24795,8 @@ msgstr "갱신 정보를 불러오지 못했습니다. 알고 있는 정보만 �
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "{date}에 종료"
+msgid "Ends on {}"
+msgstr "{}에 종료"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24865,8 +24865,8 @@ msgstr "Pro 구독은 Google Play에서 청구됩니다. 변경하거나 취소�
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "{date}에 갱신"
+msgid "Renews on {}"
+msgstr "{}에 갱신"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

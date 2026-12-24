@@ -24795,8 +24795,8 @@ msgstr "โหลดรายละเอียดการต่ออายุ
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "สิ้นสุดในวันที่ {date}"
+msgid "Ends on {}"
+msgstr "สิ้นสุดในวันที่ {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24865,8 +24865,8 @@ msgstr "ระบบเรียกเก็บเงินการสมัค
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "ต่ออายุในวันที่ {date}"
+msgid "Renews on {}"
+msgstr "ต่ออายุในวันที่ {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

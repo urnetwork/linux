@@ -24945,8 +24945,8 @@ msgstr "Не вдалося завантажити відомості про п�
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "Закінчується {date}"
+msgid "Ends on {}"
+msgstr "Закінчується {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -25015,8 +25015,8 @@ msgstr "Ваша підписка Pro оплачується через Google P
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "Продовжиться {date}"
+msgid "Renews on {}"
+msgstr "Продовжиться {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

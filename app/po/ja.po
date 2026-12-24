@@ -24795,8 +24795,8 @@ msgstr "更新の詳細を読み込めませんでした。分かっている情
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "{date}に終了"
+msgid "Ends on {}"
+msgstr "{}に終了"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24865,8 +24865,8 @@ msgstr "Pro サブスクリプションは Google Play 経由で請求されて�
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "{date}に更新"
+msgid "Renews on {}"
+msgstr "{}に更新"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

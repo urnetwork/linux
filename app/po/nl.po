@@ -24870,8 +24870,8 @@ msgstr "Kon de verlengingsgegevens niet laden. We tonen wat we weten."
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "Eindigt op {date}"
+msgid "Ends on {}"
+msgstr "Eindigt op {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24940,8 +24940,8 @@ msgstr "Je Pro-abonnement wordt gefactureerd via Google Play. Om het te wijzigen
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "Wordt verlengd op {date}"
+msgid "Renews on {}"
+msgstr "Wordt verlengd op {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

@@ -26541,8 +26541,8 @@ msgstr "无法加载续订详情。仅显示已知信息。"
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "将于 {date} 结束"
+msgid "Ends on {}"
+msgstr "将于 {} 结束"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -26621,8 +26621,8 @@ msgstr "您的 Pro 订阅通过 Google Play 计费。如需更改或取消，请
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "将于 {date} 续订"
+msgid "Renews on {}"
+msgstr "将于 {} 续订"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

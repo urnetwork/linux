@@ -24795,8 +24795,8 @@ msgstr "Detail perpanjangan tidak dapat dimuat. Menampilkan yang kami ketahui."
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "Berakhir pada {date}"
+msgid "Ends on {}"
+msgstr "Berakhir pada {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24865,8 +24865,8 @@ msgstr "Langganan Pro Anda ditagih melalui Google Play. Untuk mengubah atau memb
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "Diperpanjang pada {date}"
+msgid "Renews on {}"
+msgstr "Diperpanjang pada {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

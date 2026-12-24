@@ -24870,8 +24870,8 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των λεπτομερε
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "Λήγει στις {date}"
+msgid "Ends on {}"
+msgstr "Λήγει στις {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -24940,8 +24940,8 @@ msgstr "Η συνδρομή σας Pro χρεώνεται μέσω του Google
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "Ανανεώνεται στις {date}"
+msgid "Renews on {}"
+msgstr "Ανανεώνεται στις {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

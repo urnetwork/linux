@@ -24945,8 +24945,8 @@ msgstr "Nepodařilo se načíst podrobnosti o obnovení. Zobrazujeme, co víme."
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "Končí {date}"
+msgid "Ends on {}"
+msgstr "Končí {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -25015,8 +25015,8 @@ msgstr "Vaše předplatné Pro je účtováno přes Google Play. Chcete-li ho zm
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "Obnoví se {date}"
+msgid "Renews on {}"
+msgstr "Obnoví se {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

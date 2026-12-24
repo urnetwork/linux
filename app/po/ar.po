@@ -26921,8 +26921,8 @@ msgstr "تعذّر تحميل تفاصيل التجديد. نعرض ما نعر�
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "ينتهي في {date}"
+msgid "Ends on {}"
+msgstr "ينتهي في {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -27001,8 +27001,8 @@ msgstr "يتم تحصيل اشتراك Pro الخاص بك عبر Google Play. �
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "يتجدد في {date}"
+msgid "Renews on {}"
+msgstr "يتجدد في {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

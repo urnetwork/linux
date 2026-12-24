@@ -149,10 +149,10 @@ std::string GoAppSlowWords(const urnet::SidecarGoAppRun& run) {
   // its name can be empty there
   if (run.this_device)
     return T_("go_app_slow_here",
-              "It runs slowly on this device, where ur interprets Go apps and doesn't compile "
+              "It runs slowly on this device, where ur interprets Go apps and doesn’t compile "
               "them.");
   return Format(T_("go_app_slow",
-                   "It runs slowly on {}, where ur interprets Go apps and doesn't compile them."),
+                   "It runs slowly on {}, where ur interprets Go apps and doesn’t compile them."),
                 Within(run.device_name));
 }
 
