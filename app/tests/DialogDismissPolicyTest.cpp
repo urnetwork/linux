@@ -1,12 +1,15 @@
 // Which click outside a dialog closes it (DialogDismissPolicy.hpp): one that
 // begins and ends outside with the main button, not a drag, not the click that
-// opened the dialog and not the one that only brought the app to the front.
+// opened the dialog and not the one that only brought the app to the front. And
+// what closed a dialog does nothing under it.
 // SPDX-License-Identifier: MPL-2.0
 #include "DialogDismissPolicy.hpp"
 #include "TestHarness.hpp"
 
 namespace {
 
+using urnw::dismiss::ClosingClick;
+using urnw::dismiss::EscapeKey;
 using urnw::dismiss::OutsideClick;
 
 constexpr int64_t kOpening = 400;  // the double-click time
@@ -55,6 +58,35 @@ UR_TEST(DialogDismiss_OnlyTheMainButton) {
   click.Press(true, true, 10, 10, 7000);
   click.Cancel();
   UR_EXPECT_FALSE(click.Release(true, 10, 10, kDrag));
+}
+
+// The desktop takes the pointer to move a window: its release never comes.
+UR_TEST(DialogDismiss_APressWithoutAReleaseHoldsNothingUp) {
+  OutsideClick click = Open();
+  click.Press(false, true, 10, 10, 5000);
+  click.Press(true, true, 10, 10, 6000);
+  UR_EXPECT_TRUE(click.Release(true, 10, 10, kDrag));
+}
+
+// A double click closes one dialog: the one under it was shown long ago, so
+// nothing of its own holds the second half off.
+UR_TEST(DialogDismiss_TheSecondHalfOfADoubleClickClosesNothing) {
+  ClosingClick closing;
+  UR_EXPECT_FALSE(closing.Takes(5000));
+  closing.Closed(kOpening, 5000);
+  UR_EXPECT_TRUE(closing.Takes(5200));
+  UR_EXPECT_FALSE(closing.Takes(5400));
+}
+
+UR_TEST(DialogDismiss_AHeldEscapeIsOnePress) {
+  EscapeKey escape;
+  UR_EXPECT_TRUE(escape.Press(5000));
+  UR_EXPECT_FALSE(escape.Press(5500));  // the first repeat waits longest
+  UR_EXPECT_FALSE(escape.Press(5530));
+  escape.Release();
+  UR_EXPECT_TRUE(escape.Press(5600));
+  // its release went to another app
+  UR_EXPECT_TRUE(escape.Press(9000));
 }
 
 UR_TEST(DialogDismiss_TheOpeningClickDoesNotClose) {

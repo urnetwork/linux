@@ -371,6 +371,16 @@ DismissState& DismissStateOf(GtkWindow* window) {
 
 int64_t MonotonicMs() { return g_get_monotonic_time() / 1000; }
 
+// One of each for the app: what closes one dialog goes on in another window.
+dismiss::ClosingClick& LastClosingClick() {
+  static dismiss::ClosingClick click;
+  return click;
+}
+dismiss::EscapeKey& Escape() {
+  static dismiss::EscapeKey key;
+  return key;
+}
+
 int DismissSetting(GtkWindow* window, const char* name) {
   int value = 0;
   g_object_get(gtk_widget_get_settings(GTK_WIDGET(window)), name, &value, nullptr);
@@ -389,9 +399,13 @@ bool AppActive() {
   return active;
 }
 
+bool Allowed(const DismissState& state) {
+  return !state.dismissal.allowed || state.dismissal.allowed();
+}
+
 // The window may go with its close: nothing of the state is read after it.
 void RunDismissal(DismissState& state) {
-  if (state.dismissal.allowed && !state.dismissal.allowed()) return;
+  if (!Allowed(state)) return;
   for (const auto& keep : state.keepDrafts) keep();
   const std::function<void()> close = state.dismissal.close;
   close();
@@ -408,6 +422,11 @@ gboolean OnDialogPointer(GtkEventControllerLegacy*, GdkEvent* event, gpointer da
   }
   const bool down = type == GDK_BUTTON_PRESS || type == GDK_TOUCH_BEGIN;
   if (!down && type != GDK_BUTTON_RELEASE && type != GDK_TOUCH_END) return FALSE;
+  const int64_t now = MonotonicMs();
+  if (down && LastClosingClick().Takes(now)) {
+    state.click.Cancel();
+    return TRUE;
+  }
   // a popover's surface belongs to the window under it
   GdkSurface* surface = gdk_event_get_surface(event);
   while (surface != nullptr && GDK_IS_POPUP(surface)) {
@@ -418,16 +437,43 @@ gboolean OnDialogPointer(GtkEventControllerLegacy*, GdkEvent* event, gpointer da
   double y = 0;
   gdk_event_get_position(event, &x, &y);
   if (down) {
-    const int64_t now = MonotonicMs();
-    const bool primary = type == GDK_TOUCH_BEGIN ||
-                         gdk_button_event_get_button(event) == GDK_BUTTON_PRIMARY;
+    // the event names the buttons down before it; a remembered one would stay
+    // down when its release went to the desktop (the dialog dragged by its bar)
+    constexpr unsigned kOthers =
+        GDK_BUTTON2_MASK | GDK_BUTTON3_MASK | GDK_BUTTON4_MASK | GDK_BUTTON5_MASK;
+    const bool primary = type == GDK_TOUCH_BEGIN
+                             ? gdk_touch_event_get_emulating_pointer(event)
+                             : gdk_button_event_get_button(event) == GDK_BUTTON_PRIMARY &&
+                                   (gdk_event_get_modifier_state(event) & kOthers) == 0;
     state.click.Active(AppActive(), now);
     state.click.Press(outside, primary, x, y, now);
   } else if (state.click.Release(outside, x, y,
                                  DismissSetting(state.window, "gtk-dnd-drag-threshold"))) {
+    if (Allowed(state)) {
+      LastClosingClick().Closed(DismissSetting(state.window, "gtk-double-click-time"), now);
+    }
     RunDismissal(state);
   }
   return outside;
+}
+
+// Takes the repeats of a held Escape before anything in the window gets them.
+void TakeEscapeRepeats(GtkWindow* window) {
+  GtkEventController* key = gtk_event_controller_key_new();
+  gtk_event_controller_set_propagation_phase(key, GTK_PHASE_CAPTURE);
+  g_signal_connect(key, "key-pressed",
+                   G_CALLBACK(+[](GtkEventControllerKey*, guint keyval, guint, GdkModifierType,
+                                  gpointer) -> gboolean {
+                     return keyval == GDK_KEY_Escape && !Escape().Press(MonotonicMs());
+                   }),
+                   nullptr);
+  g_signal_connect(key, "key-released",
+                   G_CALLBACK(+[](GtkEventControllerKey*, guint keyval, guint, GdkModifierType,
+                                  gpointer) {
+                     if (keyval == GDK_KEY_Escape) Escape().Release();
+                   }),
+                   nullptr);
+  gtk_widget_add_controller(GTK_WIDGET(window), key);  // takes the controller
 }
 
 DismissState& ListenForDismissal(GtkWindow* window, Dismissal dismissal) {
@@ -448,6 +494,7 @@ DismissState& ListenForDismissal(GtkWindow* window, Dismissal dismissal) {
   gtk_event_controller_set_propagation_phase(pointer, GTK_PHASE_CAPTURE);
   g_signal_connect(pointer, "event", G_CALLBACK(OnDialogPointer), state);
   gtk_widget_add_controller(GTK_WIDGET(window), pointer);  // takes the controller
+  TakeEscapeRepeats(window);
   return *state;
 }
 
@@ -493,6 +540,21 @@ void CloseOnDismiss(GtkWidget* messageDialog) {
   Dismissal dismissal;
   dismissal.close = [window] { gtk_window_close(window); };
   ListenForDismissal(window, std::move(dismissal));
+}
+
+void IgnoreDismissalEcho(Gtk::Window& window) {
+  GtkEventController* pointer = gtk_event_controller_legacy_new();
+  gtk_event_controller_set_propagation_phase(pointer, GTK_PHASE_CAPTURE);
+  g_signal_connect(pointer, "event",
+                   G_CALLBACK(+[](GtkEventControllerLegacy*, GdkEvent* event,
+                                  gpointer) -> gboolean {
+                     const GdkEventType type = gdk_event_get_event_type(event);
+                     return (type == GDK_BUTTON_PRESS || type == GDK_TOUCH_BEGIN) &&
+                            LastClosingClick().Takes(MonotonicMs());
+                   }),
+                   nullptr);
+  gtk_widget_add_controller(GTK_WIDGET(window.gobj()), pointer);  // takes the controller
+  TakeEscapeRepeats(window.gobj());
 }
 
 void DismissOnStopSearch(Gtk::SearchEntry& search) {
