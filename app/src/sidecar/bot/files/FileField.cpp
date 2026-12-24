@@ -78,7 +78,10 @@ FileField::FileField(Typed typed)
 }
 
 // The numbers draw from the text, so they go first.
-FileField::~FileField() { text_.unset_gutter(Gtk::TextWindowType::LEFT); }
+FileField::~FileField() {
+  measured_.disconnect();
+  text_.unset_gutter(Gtk::TextWindowType::LEFT);
+}
 
 void FileField::Take(const std::string& sdkText, int64_t cursor) {
   std::string text = sdkText;
@@ -126,11 +129,19 @@ void FileField::Select(int64_t start, int64_t length) {
   ShowCursor(0.2);
 }
 
-// Before the text has its width a line's place is a guess, and the page went there.
+// Before the text has its width a line's place is a guess, and the page went there. After
+// that GTK measures a long text piece by piece, and until the last one it only notes where
+// to go. An idle of a lower priority than its own comes when all is measured.
 void FileField::ShowCursor(double within) {
   within_ = within;
+  measured_.disconnect();
   scrolling_.Once(text_, [this] {
-    text_.scroll_to(text_.get_buffer()->get_insert(), std::exchange(within_, -1));
+    measured_ = Glib::signal_idle().connect(
+        [this] {
+          text_.scroll_to(text_.get_buffer()->get_insert(), std::exchange(within_, -1));
+          return false;
+        },
+        Glib::PRIORITY_LOW);
   });
 }
 

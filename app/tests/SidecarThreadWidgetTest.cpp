@@ -1373,14 +1373,21 @@ void AFieldStandsWholeWhereItScrolls() {
   const auto whole = [&] { return place->get_page_size() + 0.5 >= place->get_upper(); };
   const double one = place->get_page_size();
   Expect(StandsWhole(*field, "Reply") && whole(), "it shows its first line whole");
-  field->Set("The tests\nand the names\nof what they found");
+  field->Set("The tests\nand the names");
   Settle();
-  Expect(whole() && place->get_page_size() > 1.8 * one,
-         "and all three lines: " + std::to_string(place->get_page_size()) + " after " +
-             std::to_string(one));
+  Expect(whole() && place->get_page_size() > 1.4 * one,
+         "and both of two: " + std::to_string(place->get_page_size()) + " of " +
+             std::to_string(place->get_upper()) + " after " + std::to_string(one));
+  // with more it is as high as it may be, and scrolls
+  field->Set("");
+  field->Set("The tests\nand the names\nof what they found\nand when\nand where\nand how\nand why");
+  Settle();
+  Expect(!whole() && place->get_page_size() > 1.8 * one,
+         "and no more than it may of seven: " + std::to_string(place->get_page_size()) + " of " +
+             std::to_string(place->get_upper()));
   field->GiveWay();
   Settle();
-  Expect(place->get_page_size() + 0.5 >= one && place->get_page_size() < 1.8 * one,
+  Expect(place->get_page_size() + 0.5 >= one && place->get_page_size() < 1.4 * one,
          "where others share its height it goes down to one line: " +
              std::to_string(place->get_page_size()));
 }

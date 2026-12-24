@@ -49,6 +49,7 @@ class FileField : public Gtk::Box {
   bool editable_ = false;
   double within_ = -1;  // what is still to be shown, once the text is laid out
   AfterPaint scrolling_;
+  sigc::connection measured_;
 };
 
 }  // namespace urnw::sidecar::bot
