@@ -158,7 +158,8 @@ void GoAppReviewSheet::ShowChanges(const std::vector<urnet::SidecarGoAppChange>&
     held_.clear();
     while (auto* child = changes_.get_first_child()) changes_.remove(*child);
     for (const auto& change : changes) {
-      Change held{change.path};
+      Change held;
+      held.path = change.path;
       auto* card = Gtk::make_managed<Group>();
       held.row = Gtk::make_managed<Row>();
       held.row->SetExact(Shown(change.path));

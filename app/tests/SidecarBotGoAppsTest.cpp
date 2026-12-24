@@ -21,17 +21,18 @@ UR_TEST(OnlyAFileOfGoLeadsToABuild) {
 UR_TEST(ALogsRouteKeepsWhoseItIs) {
   // a device's name is from outside, and may hold anything
   const GoAppLogOf log = GoAppLogOfRoute(GoAppLogRoute({"repo:notes", "d-1", "nas\nin/the hall"}));
-  UR_EXPECT_EQ(log.key, "repo:notes");
-  UR_EXPECT_EQ(log.device, "d-1");
-  UR_EXPECT_EQ(log.device_name, "nas\nin/the hall");
+  UR_EXPECT_TRUE(log.key == "repo:notes");
+  UR_EXPECT_TRUE(log.device == "d-1");
+  UR_EXPECT_TRUE(log.device_name == "nas\nin/the hall");
 
   const GoAppLogOf own = GoAppLogOfRoute(GoAppLogRoute({"repo:notes", {}, {}}));
-  UR_EXPECT_EQ(own.key, "repo:notes");
-  UR_EXPECT_EQ(own.device, "");
-  UR_EXPECT_EQ(own.device_name, "");
-  UR_EXPECT_EQ(GoAppLogOfRoute({"go_app_log", "repo:notes"}).key, "repo:notes");
+  UR_EXPECT_TRUE(own.key == "repo:notes");
+  UR_EXPECT_TRUE(own.device == "");
+  UR_EXPECT_TRUE(own.device_name == "");
+  UR_EXPECT_TRUE(GoAppLogOfRoute({"go_app_log", "repo:notes"}).key == "repo:notes");
 }
 
 UR_TEST(ALineOfAFileStandsBeforeItsPath) {
-  UR_EXPECT_EQ(FileLineRoute("home/notes-api/main.go", 14).argument, "14/home/notes-api/main.go");
+  UR_EXPECT_TRUE(FileLineRoute("home/notes-api/main.go", 14).argument ==
+                 "14/home/notes-api/main.go");
 }

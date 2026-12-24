@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
 #include "sidecar/bot/goapps/GoAppWords.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
 

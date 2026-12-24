@@ -115,7 +115,7 @@ Gtk::Button* ButtonOf(Gtk::Widget& from, const std::string& label) {
   Gtk::Button* found = nullptr;
   Walk(from, [&](Gtk::Widget& at) {
     auto* button = dynamic_cast<Gtk::Button*>(&at);
-    if (button && button->get_mapped() && button->get_label() == label) found = button;
+    if (button && button->get_mapped() && button->get_label().raw() == label) found = button;
     return found != nullptr;
   });
   return found;
