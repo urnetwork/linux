@@ -6,7 +6,6 @@
 #include <utility>
 #include <vector>
 
-#include "Formatters.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
@@ -181,18 +180,24 @@ class KeeperSheet : public Sheet {
   }
 };
 
-// What is to be confirmed, as the device said it, and what became of it.
+// What is to be confirmed, as the device said it, and what became of it. One that `allows`
+// lets a machine read the person's mail: its button waits until the end of the text, the
+// provider's own notice, was on the screen.
 class ReviewSheet : public Sheet {
  public:
   ReviewSheet(Gtk::Widget& over, const Glib::ustring& title, const Glib::ustring& act, bool danger,
-              std::function<void(int64_t number)> confirm)
-      : Sheet(over, title) {
+              bool allows, std::function<void(int64_t number)> confirm)
+      : Sheet(over, title), allows_(allows) {
     body_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     column().append(*body_);
     said_ = MakeNote({});
     said_->set_margin(0);
     column().append(*said_);
-    SetFoot({act, [this, confirm = std::move(confirm)] { confirm(number_); }, danger});
+    SetFoot({act,
+             [this, confirm = std::move(confirm)] {
+               if (isRead()) confirm(number_);
+             },
+             danger});
   }
 
   void Show(const urnet::SidecarMailIndexerReview& review, const std::vector<std::string>& lines) {
@@ -208,10 +213,18 @@ class ReviewSheet : public Sheet {
     // the device is still asked what it would do, or does it
     const bool busy = Running(review.task) || (review.number == 0 && review.error_id.empty());
     SetButtonBusy(*primary(), busy);
-    primary()->set_sensitive(review.can_confirm && !busy);
+    const bool can = review.can_confirm && !busy;
+    if (!allows_) {
+      primary()->set_sensitive(can);
+      return;
+    }
+    std::string asked;
+    for (const std::string& line : lines) asked += line + "\n";
+    SetAccept(*primary(), asked, can);
   }
 
  private:
+  const bool allows_;
   int64_t number_ = 0;
   Gtk::Box* body_ = nullptr;
   Gtk::Label* said_ = nullptr;
@@ -572,11 +585,12 @@ class IndexerScreen : public Screen {
                         : review.on ? T_("burner_indexer_mail_allow", "Let it read your mail")
                                     : T_("burner_indexer_mail_stop", "Stop it reading your mail");
     if (!review_.get()) {
-      const char* act = keeper                          ? T_("change", "Change")
-                        : !stop && !remove && review.on ? T_("hotspot_proxy_allow", "Allow")
-                                                        : title;
+      const bool allows = !keeper && !stop && !remove && review.on;
+      const char* act = keeper   ? T_("change", "Change")
+                        : allows ? T_("hotspot_proxy_allow", "Allow")
+                                 : title;
       review_.Open([this] { Act([](const Indexer& indexer) { indexer.closeReview(); }); }, *this,
-                   title, act, stop || remove,
+                   title, act, stop || remove, allows,
                    [this](int64_t number) {
                      Act([number](const Indexer& indexer) { indexer.confirm(number); });
                    });

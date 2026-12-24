@@ -5,7 +5,6 @@
 #include <utility>
 #include <vector>
 
-#include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
