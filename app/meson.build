@@ -355,6 +355,18 @@ sidecar_thread_tests = executable('sidecar-thread-tests',
   build_rpath : sdk_root,
   install : false)
 test('sidecar-thread', sidecar_thread_tests, protocol : 'exitcode', timeout : 90)
+
+# A sheet that approves only once its text's end was on screen, made the same way.
+sidecar_sheet_tests = executable('sidecar-sheet-tests',
+  sources : ['tests/SidecarSheetTest.cpp'],
+  objects : gui.extract_all_objects(recursive : false),
+  include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+  dependencies : gui_deps,
+  cpp_args : sdk_warn_args + i18n_args + exhaustive_switch_args,
+  link_args : '-Wl,--wrap=main',
+  build_rpath : sdk_root,
+  install : false)
+test('sidecar-sheet', sidecar_sheet_tests, protocol : 'exitcode', timeout : 90)
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +
           '(pass -Dgui=enabled to require the GUI)')

@@ -14,6 +14,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/Kit.hpp"
+#include "sidecar/SeenToEnd.hpp"
 
 namespace urnw::sidecar {
 
@@ -143,23 +144,40 @@ class FoldSection : public Gtk::Box {
   bool open_ = true;
 };
 
+// "More below", which lies over the end of a text that is cut and leads to the rest. It
+// fades the text into the page, or into the sheet it is on.
+Gtk::Button* MakeMoreBelow(std::function<void()> run);
+
 // One choice, one review or a short form over a page: a heading, a column that
 // scrolls, and a foot that stays in view, so a price or a warning never lies under
 // the button that agrees to it. Enter does not press the primary by itself.
 class Sheet : public Gtk::Window {
  public:
   Sheet(Gtk::Widget& over, const Glib::ustring& title);
+  ~Sheet() override;
   Gtk::Box& column() { return column_; }
-  // Cancel, and the one primary. `run` decides whether the sheet closes.
+  // Cancel, and the one primary. `run` decides whether the sheet closes. A primary that
+  // `approves` waits until the column's end was on screen. A sheet asks one thing:
+  // another request is another sheet.
   void SetFoot(const Action& primary);
   // Or a foot of the caller's own.
   void SetFoot(Gtk::Widget& foot);
   Gtk::Button* primary() const { return primary_; }
 
  private:
+  void WaitForEnd();
+  void LookLater();
+  void Look();
+
   Gtk::Box column_{Gtk::Orientation::VERTICAL, 16};
   Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* primary_ = nullptr;
+  Gtk::ScrolledWindow* scroller_ = nullptr;
+  Gtk::Button* more_ = nullptr;  // once a primary waited
+  bool waits_ = false;
+  SeenToEnd seen_;
+  std::vector<sigc::connection> placed_;  // the column was laid out, or scrolled
+  sigc::connection looking_;
 };
 
 // A sheet that a controller's snapshot opens and closes. Its owner holds it, makes

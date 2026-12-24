@@ -92,6 +92,11 @@ button.ur-sc-button:disabled, button.ur-sc-button.danger:disabled {
 }
 button.ur-sc-button.text:disabled { background-color: transparent; }
 button.ur-sc-button:disabled label { filter: none; }
+button.ur-sc-button.text.ur-sc-more, button.ur-sc-button.text.ur-sc-more:hover, button.ur-sc-button.text.ur-sc-more:active {
+  background: linear-gradient(to bottom, alpha($page, 0), $page 24px); border-radius: 0; padding-top: 24px; font-size: 9pt;
+}
+.ur-sc-sheet button.ur-sc-button.text.ur-sc-more { background: linear-gradient(to bottom, alpha($raised, 0), $raised 24px); }
+button.ur-sc-button.text.ur-sc-more:hover label { text-decoration: underline; }
 button.ur-sc-iconbutton, .ur-sc-iconbutton > button {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 999px; min-height: 32px; min-width: 32px; padding: 0; color: $text;
