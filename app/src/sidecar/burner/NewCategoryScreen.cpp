@@ -26,7 +26,6 @@ Words Refusal(const std::string& errorId) {
   if (errorId == urnet::SidecarMailErrorNotConsented) {
     return {"burner_logins_not_consented", "This device can’t read your logins."};
   }
-  if (const Words why = UnlockWords(errorId); why.key) return why;
   return {"burner_unavailable", "Mail isn’t available right now."};
 }
 
@@ -150,6 +149,9 @@ class NewCategoryScreen : public Screen {
       label_ = created_->label;
       ReadPassword();
       DrawCreated();
+      const auto& task = created_->password_task;
+      lost_.Look(context().host, {task ? task->error_id : std::string()},
+                 [this] { DrawCreated(); });
     }
     const bool running = Running(snapshot->task);
     site_->entry().set_sensitive(!running);
@@ -268,6 +270,7 @@ class NewCategoryScreen : public Screen {
   std::optional<urnet::SidecarMailNewCategory> created_;
   std::string label_;
   std::string password_;
+  LostNetwork lost_;
   bool asked_ = false;
 
   Gtk::Box* elsewhere_ = nullptr;

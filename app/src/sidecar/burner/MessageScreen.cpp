@@ -6,7 +6,6 @@
 #include <utility>
 #include <vector>
 
-#include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
@@ -303,7 +302,7 @@ class MessageScreen : public Screen {
     // the name is the sender's own claim
     shipped::SetTextOrCollapse(*address_, name.empty() ? "" : address);
     landed_->set_text(JoinFacts({Format(T_("burner_to", "To {}"), AddressText(message.address)),
-                                 LocalDateTime(message.time_millis / 1000)}));
+                                 DateTimeText(message.time_millis)}));
     category_->set_visible(!message.category.empty());
     category_->set_label(message.category_name.empty() ? AddressText(message.category)
                                                        : TheirText(message.category_name));

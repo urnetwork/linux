@@ -4112,6 +4112,7 @@ unknown
 unlink_referral_network
 unlock_changed
 unlock_failed
+unlock_keys_lost
 unlock_keys_lost_other
 unlock_never_asks
 unlock_no_agent

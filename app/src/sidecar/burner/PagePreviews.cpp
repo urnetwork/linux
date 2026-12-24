@@ -454,6 +454,14 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("category-unlock-never", category, drawCategory,
       Category(
           R"(,"reveal":{"number":1,"entry_id":"e1","secret":"code","read":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_NO_AGENT"}})"));
+  add(
+      "category-keys-lost", category,
+      [](const ScreenContext& context, const std::string& snapshot) {
+        LostNetwork::Preview("Lee");
+        return PreviewCategory(context, snapshot, {});
+      },
+      Category(
+          R"(,"reveal":{"number":1,"entry_id":"e1","secret":"password","read":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_KEYS_LOST"}})"));
   add("category-locked", category, drawCategory,
       With(
           R"("label":"p4k2.lee.ur.xyz","name":"p4k2.lee.ur.xyz","state":"paused","can_manage":true,"vault_error_id":"vault_locked",
