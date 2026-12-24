@@ -43,6 +43,7 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "WindowGeometry.hpp"
+#include "sidecar/NoticeTarget.hpp"
 
 namespace urnw {
 
@@ -4471,6 +4472,15 @@ void MainWindow::OpenTrialReminder() {
   present();
   if (!host_.IsLoggedIn() || !shell_) return;
   shell_->Navigate("account");
+}
+
+void MainWindow::OpenSidecarNotice(const Glib::VariantBase& target) {
+  const auto place = sidecar::PlaceOf(const_cast<GVariant*>(target.gobj()));
+  if (!place) return;
+  present();
+  if (sections_ && sections_->HasScreen(place->route)) {
+    sections_->Follow(place->section, {place->route});
+  }
 }
 
 // The app's actions are on the session bus, so any process can ask this with
