@@ -29,6 +29,7 @@ Gtk::Widget* MakeDiff(const std::vector<urnet::SidecarDiffLine>& lines, const st
       continue;
     }
     auto* shown = MakeOutside((isIn ? "+ " : isOut ? "\u2212 " : "  ") + line.text, "ur-sc-code");
+    SetCodeTabs(*shown, line.text);
     if (isIn || isOut) {
       shown->add_css_class(isIn ? "ur-bot-added" : "ur-bot-removed");
       kit::SetAccessibleLabel(*shown, (isIn ? in : out) + ": " +

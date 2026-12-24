@@ -26,6 +26,10 @@ Gtk::Label* MakeWords(const Glib::ustring& text, const char* style = "ur-sc-body
 // The same from outside the app, to be selected.
 Gtk::Label* MakeOutside(const std::string& text, const char* style = "ur-sc-body");
 
+// The tabs of code in a label, once it is `text`: each goes on to the next stop of four
+// columns. The text keeps them, so what is copied is exact.
+void SetCodeTabs(Gtk::Label& label, const std::string& text);
+
 // A command, a request or an output exactly, on its own ground: every line of it.
 CodeText* MakeExact(const std::string& text);
 // A button that fills its part of a sheet's foot. Its words wrap.

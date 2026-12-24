@@ -142,6 +142,17 @@ Gtk::Label* MakeOutside(const std::string& text, const char* style) {
   return MakeWords(SanitizeExternalDisplayText(text), style, true);
 }
 
+void SetCodeTabs(Gtk::Label& label, const std::string& text) {
+  if (text.find('\t') == std::string::npos) return;
+  int width = 0;
+  int height = 0;
+  label.create_pango_layout("0000")->get_size(width, height);
+  // the stops after it follow at the same distance
+  PangoTabArray* tabs = pango_tab_array_new_with_positions(1, FALSE, PANGO_TAB_LEFT, width);
+  gtk_label_set_tabs(label.gobj(), tabs);
+  pango_tab_array_free(tabs);
+}
+
 void SetWords(Gtk::Label& label, const Glib::ustring& text) {
   if (label.get_text() != text) label.set_text(text);
 }

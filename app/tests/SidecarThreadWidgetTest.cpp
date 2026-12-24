@@ -22,6 +22,7 @@
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/DiffLines.hpp"
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunHead.hpp"
@@ -1239,6 +1240,32 @@ void ANoticeIsAcceptedOnceItsEndWasSeen() {
   }
 }
 
+// A tab in a change goes on to the next stop of four columns, and is still a tab.
+void ATabInAChangeKeepsTheColumns() {
+  urnet::SidecarDiffLine one, two;
+  one.kind = urnet::SidecarDiffAdded;
+  one.text = "\treturn n < maxCount";
+  two.kind = urnet::SidecarDiffRemoved;
+  two.text = "\t\treturn n <= maxCount";
+  Gtk::Widget* diff = bot::MakeDiff({one, two});
+  NarrowPage page(*diff);
+  std::vector<Gtk::Label*> labels;
+  Find(*diff, labels);
+  Expect(labels.size() == 2, "a line of a change is a line of its own");
+  if (labels.size() != 2) return;
+  for (int i = 0; i < 2; ++i) {
+    PangoLayout* layout = gtk_label_get_layout(labels[i]->gobj());
+    const std::string text = pango_layout_get_text(layout);
+    PangoRectangle at, column;
+    pango_layout_index_to_pos(layout, static_cast<int>(text.find("return")), &at);
+    pango_layout_index_to_pos(layout, 0, &column);
+    const double columns = static_cast<double>(at.x) / column.width;
+    Expect(std::abs(columns - 4 * (i + 1)) < 0.1 && text.find('\t') != std::string::npos,
+           "after its tabs a line goes on at column " + std::to_string(4 * (i + 1)) + ": " +
+               std::to_string(columns));
+  }
+}
+
 // What covers the words a card has no room for leaves whole lines over it.
 void WhatIsCutEndsOnAWholeLine() {
   bot::GivingWay words;
@@ -1343,6 +1370,7 @@ extern "C" int __wrap_main(int, char**) {
   TheDeadlinesClockHasOneKindOfDigits();
   ANoticeIsAcceptedOnceItsEndWasSeen();
   WhatIsCutEndsOnAWholeLine();
+  ATabInAChangeKeepsTheColumns();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }
