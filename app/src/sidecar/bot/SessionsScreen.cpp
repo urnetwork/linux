@@ -6,6 +6,7 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/bot/BotWords.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -79,6 +80,7 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
       });
   devices_->set_visible(false);
   head_.AddBlock(*devices_);
+  head_.AddCard(denied_);
   head_.AddCard(line_);
   head_.AddBlock(read_);
   head_.SetUnder(12);
@@ -105,7 +107,7 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   auto* over = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   over->set_margin_top(12);
   over->set_margin_bottom(8);
-  for (Gtk::Label* line : {&holder_, &work_}) {
+  for (Gtk::Label* line : {&holder_, &work_, &files_}) {
     line->add_css_class("ur-sc-detail");
     line->set_xalign(0);
     line->set_wrap(true);
@@ -204,7 +206,11 @@ void SessionsScreen::Draw(const Snapshot* snapshot) {
       groups_[group.period] = group.count;
       shown += group.period + " " + std::to_string(group.count) + "\n";
     }
+    const bool denies = snapshot->join_denied_by != joinDeniedBy_;
+    joinDeniedBy_ = snapshot->join_denied_by;
+    denied_.Show(DeniedWords(joinDeniedBy_));
     rows_.Show(*snapshot);
+    if (denies) rows_.RedrawRows();
     if (shown != groupsShown_) {
       groupsShown_ = shown;
       rows_.NameGroups();
@@ -292,11 +298,13 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
   } else if (!value.current && value.in_use_here) {
     where = T_("bot_sessions_in_use_here", "In use on this device");
   }
+  // why it can't be joined stands over the list, and to ask again changes nothing
+  const bool denied = !value.holder_device_id.empty() && !joinDeniedBy_.empty();
+  const bool unknown = value.action == urnet::SidecarSessionActionUnavailable && !denied;
   row.SetNoteLines(-1);
   row.SetNote(JoinFacts(
       {AgoText(value.last_millis), value.current ? T_("bot_sessions_current", "Current") : "",
-       value.action == "unavailable" ? T_("remote_harnesses_state_unknown", "Status unknown") : "",
-       where,
+       unknown ? T_("remote_harnesses_state_unknown", "Status unknown") : "", where,
        // how full its context is shows only once it is a reason to compact
        value.context_near_full ? Format(T_("bot_sessions_context_used", "{} of its context used"),
                                         PercentText(value.context_percent))
@@ -313,7 +321,7 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
     press = [this, key = value.key, version = value.version] {
       Act([key, version](const Controller& c) { c.choose(key, version); });
     };
-  } else if (value.action == "unavailable") {
+  } else if (unknown) {
     act = T_("retry", "Retry");
     press = [this] { Act([](const Controller& c) { c.retry(); }); };
   }
@@ -401,12 +409,20 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
                                          "Any plan for this session is on {}."),
                                       on));
   work_.set_visible(join_->state == urnet::SidecarSessionJoinLive);
+  SetWords(files_, on.empty() ? T_("bot_session_files_elsewhere_unnamed",
+                                   "The files of this session are on the other device. Open "
+                                   "them there.")
+                              : Format(T_("bot_session_files_elsewhere",
+                                          "The files of this session are on {}. Open them there."),
+                                       on));
+  files_.set_visible(join_->files_elsewhere);
   ReadView view;  // on its way
   const std::string ended = T_("bot_agents_live_unavailable", "Live updates stopped");
   if (join_->state == urnet::SidecarSessionJoinLive) view.body = ReadBody::Content;
   if (join_->state == urnet::SidecarSessionJoinEnded) {
     view.body = ReadBody::Message;
-    view.message = ended;
+    const std::string denied = DeniedWords(join_->error_id, join_->device_name);
+    view.message = denied.empty() ? ended : denied;
   }
   joined_.ShowRead(view, {});
   joined_.ShowNote(join_->state == urnet::SidecarSessionJoinLive ? T_("bot_sessions_join_scope",

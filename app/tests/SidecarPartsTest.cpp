@@ -1,0 +1,317 @@
+// Parts of the sidecar's pages on a display. The sheet of Account's acts
+// (sidecar/account/AccountParts.hpp): an invitation, a key and a token are given once, so
+// it keeps them while the person is on the page, whatever becomes of the window, and lets
+// them go when the page is left. What an approval holds (settings/ApprovalLines.hpp):
+// nothing of it is left out, not even what this build has no words for. A windowed list
+// that goes to a row and says what is in view (WindowedList.hpp).
+// The app's own objects draw them; a runner with no display skips it (exit 77).
+// SPDX-License-Identifier: MPL-2.0
+#include <adwaita.h>
+#include <gtkmm.h>
+#include <gtkmm/init.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "sidecar/Kit.hpp"
+#include "sidecar/WindowedList.hpp"
+#include "sidecar/account/AccountParts.hpp"
+#include "sidecar/settings/ApprovalLines.hpp"
+
+using namespace urnw::sidecar;
+
+namespace {
+
+int failures = 0;
+
+void Expect(bool holds, const std::string& what) {
+  std::printf("%s %s\n", holds ? "ok  " : "FAIL", what.c_str());
+  if (!holds) ++failures;
+}
+
+void Settle() {
+  bool over = false;
+  Glib::signal_timeout().connect_once([&over] { over = true; }, 200);
+  while (!over) g_main_context_iteration(nullptr, TRUE);
+}
+
+bool Says(Gtk::Widget& widget, const Glib::ustring& text) {
+  if (auto* label = dynamic_cast<Gtk::Label*>(&widget); label && label->get_text() == text)
+    return label->get_mapped();
+  for (Gtk::Widget* child = widget.get_first_child(); child; child = child->get_next_sibling()) {
+    if (Says(*child, text)) return true;
+  }
+  return false;
+}
+
+// Whether a window of the app says it.
+bool Shown(const Glib::ustring& text) {
+  for (Gtk::Window* window : Gtk::Window::list_toplevels()) {
+    if (Says(*window, text)) return true;
+  }
+  return false;
+}
+
+const Glib::ustring kKey = "synthetic-key-shown-once";
+
+struct Page {
+  Page() {
+    window.set_default_size(700, 500);
+    window.set_child(places);
+    places.append(narrow);
+    places.append(wide);
+    narrow.append(page);
+    window.present();
+    Settle();
+  }
+
+  // A key was made, as a controller's snapshot tells it.
+  bool ShowKey(bool busy = false) {
+    account::ActSheet::Face face;
+    face.id = 1;
+    face.phase = "made";
+    face.title = "Key";
+    face.act = Action{"Done", [this] { ++done; }};
+    face.busy = busy;
+    face.left = [this] { ++left; };
+    const bool made = sheet.Show(face);
+    if (made) sheet.column().append(*MakeParagraph(kKey));
+    Settle();
+    return made;
+  }
+
+  Gtk::Window window;
+  Gtk::Box places{Gtk::Orientation::VERTICAL};
+  Gtk::Box narrow{Gtk::Orientation::VERTICAL};
+  Gtk::Box wide{Gtk::Orientation::VERTICAL};
+  Gtk::Box page{Gtk::Orientation::VERTICAL};
+  account::ActSheet sheet{page};
+  int done = 0;
+  int left = 0;
+};
+
+void AKeyStaysWhileThePageIsOpen() {
+  Page page;
+  Expect(page.ShowKey() && Shown(kKey), "a key that was made is shown");
+  Expect(!page.ShowKey(true) && Shown(kKey), "another snapshot of it makes nothing again");
+  page.window.minimize();
+  Settle();
+  Expect(Shown(kKey), "it stays when the window is minimised");
+  page.window.unminimize();
+  Gtk::Window other;
+  other.present();
+  Settle();
+  Expect(Shown(kKey), "it stays when another window has the focus");
+  other.close();
+
+  // the window became wide: its page stands in another place
+  page.narrow.remove(page.page);
+  page.wide.append(page.page);
+  Settle();
+  Expect(Shown(kKey), "it stays when the page takes another place");
+  Expect(page.left == 0, "nobody was told that the person closed it");
+}
+
+void AKeyGoesWithThePage() {
+  {
+    Page page;
+    page.ShowKey();
+    page.page.set_visible(false);
+    Settle();
+    Expect(!Shown(kKey), "it goes when the person leaves the page");
+    page.page.set_visible(true);
+    Settle();
+    Expect(!Shown(kKey), "coming back doesn't show it");
+  }
+  Page page;
+  page.ShowKey();
+  page.sheet.Show(std::nullopt);
+  Settle();
+  Expect(!Shown(kKey) && page.left == 0, "it goes when the controller has it no more");
+}
+
+void AFieldSaysWhatIsWrong() {
+  Gtk::Window window;
+  account::LineField field("Uses", account::LineField::Kind::Number);
+  window.set_child(field);
+  window.present();
+  std::string typed;
+  field.onEdit = [&typed](const std::string& text) { typed = text; };
+  field.Fill("12");
+  Expect(field.text() == "12" && typed.empty(), "what the app fills in is no edit");
+  field.SetWrong(true, "This list is full.");
+  Settle();
+  Expect(Shown("This list is full."), "a wrong field says why");
+  field.SetWrong(false);
+  Settle();
+  Expect(!Shown("This list is full."), "and no more once it is right");
+}
+
+// ---- what an approval holds ----
+
+urnet::SidecarApprovalNoteValue ValueOf(const char* kind, const std::string& text,
+                                        int64_t number = 0, const char* id = "") {
+  urnet::SidecarApprovalNoteValue value;
+  value.id = id;
+  value.kind_id = kind;
+  value.text = text;
+  value.number = number;
+  return value;
+}
+
+urnet::SidecarApprovalField FieldOf(const char* label, const std::string& text,
+                                    std::vector<urnet::SidecarApprovalNoteValue> values = {}) {
+  urnet::SidecarApprovalField field;
+  field.label_id = label;
+  field.name = "core.name";
+  field.text = text;
+  field.values = std::move(values);
+  return field;
+}
+
+std::vector<settings::ApprovalLine> LinesOf(const urnet::SidecarApprovalFieldList& fields) {
+  return settings::ApprovalLinesOf(fields);
+}
+
+std::vector<settings::ApprovalSentence> SentencesOf(const urnet::SidecarApprovalNoteList& notes) {
+  return settings::ApprovalSentencesOf(notes);
+}
+
+void NothingOfARequestIsLeftOut() {
+  using urnet::SidecarApprovalField;
+  const auto only = [](const SidecarApprovalField& field) {
+    const auto lines = LinesOf({field});
+    return lines.size() == 1 && lines[0].values.size() == 1 ? lines[0].values[0].text
+                                                            : std::string("not one line");
+  };
+  Expect(only(FieldOf("record_kept", "3600", {ValueOf("count", "", 3600)})) == "3600",
+         "a count is its number");
+  Expect(only(FieldOf("quorum", "3 of 5", {ValueOf("share", "", 3)})) == "3 of 5",
+         "a value of a kind this build doesn't know shows the core's line");
+  Expect(only(FieldOf("budget", "7 EUR", {ValueOf("amount", "EUR", 7'000'000'000)})) == "7 EUR",
+         "and so does an amount in another currency");
+  Expect(only(FieldOf("why", "a new reason", {ValueOf("word", "", 0, "new_reason")})) ==
+             "a new reason",
+         "and a word this build doesn't have");
+  Expect(only(FieldOf("quorum", "", {ValueOf("share", "three", 3)})) == "three",
+         "a value of an unknown kind shows its text");
+
+  Expect(LinesOf({FieldOf("quorum", "3")})[0].label == "core.name",
+         "a line this build has no word for has the core's name");
+  Expect(!LinesOf({FieldOf("", "3")})[0].label.empty(), "a line always has a label");
+
+  auto second = FieldOf("path", "", {ValueOf("content", "notes/a.md")});
+  second.entry_number = 2;
+  Expect(LinesOf({second})[0].label.find("(2)") != std::string::npos, "the second entry says so");
+  auto outside = FieldOf("agent_reason", "", {ValueOf("content", "It's safe.")});
+  outside.outside = true;
+  const auto marked = LinesOf({outside});
+  Expect(marked[0].under && marked[0].label.find("Untrusted text") != std::string::npos,
+         "what an agent wrote is marked");
+  const auto several = LinesOf({FieldOf(
+      "to", "", {ValueOf("content", "a@example.com"), ValueOf("content", "b@example.com")})});
+  Expect(several[0].values.size() == 2 && several[0].under, "each of several values is there");
+}
+
+void EverySentenceIsSaid() {
+  urnet::SidecarApprovalNote known, unknown;
+  known.id = urnet::SidecarApprovalNoteHostInternational;
+  known.values =
+      urnet::SidecarApprovalNoteValueList{ValueOf("content", "xn--bcher-kva.example", 0, "host")};
+  known.text = "The core's own.";
+  unknown.id = "of_a_later_core";
+  unknown.text = "A new rule keeps this from being approved.";
+  const auto sentences = SentencesOf({known, unknown});
+  Expect(
+      sentences.size() == 2 && sentences[0].words != known.text && sentences[0].lines.size() == 1,
+      "a sentence with what it is about on a line under it");
+  Expect(sentences.size() == 2 && sentences[1].words == unknown.text,
+         "one this build has no words for stands in the core's");
+
+  // about a line this build can't name: the core's sentence names it
+  urnet::SidecarApprovalNote hidden;
+  hidden.id = urnet::SidecarApprovalNoteEventHidden;
+  hidden.field_id = "of_a_later_core";
+  hidden.text = "Hidden characters in a new line.";
+  Expect(settings::ApprovalWordsOf(SentencesOf({hidden})) == hidden.text,
+         "and so does one about a line without a word");
+}
+
+// ---- a windowed list ----
+
+struct ListRow {
+  std::string key;
+};
+struct ListEdit {
+  int64_t start = 0, removed = 0, added = 0;
+};
+struct ListState {
+  bool reset = true;
+  std::optional<std::vector<ListEdit>> edits;
+  bool has_older = false, has_newer = false;
+  std::string older, newer;
+};
+struct ListSnapshot {
+  std::optional<ListState> list = ListState{};
+  std::optional<std::vector<ListRow>> rows;
+};
+
+void AListGoesToARow() {
+  WindowedList<ListRow> list(ListWindow::Newest::Bottom, "List");
+  list.make = [] { return Gtk::make_managed<Gtk::Label>(); };
+  // of different heights, so that the list can only guess where a row is
+  list.draw = [](Gtk::Widget& widget, const ListRow& row, const std::string&) {
+    widget.set_size_request(-1, 40 + std::stoi(row.key) % 7 * 30);
+  };
+  std::vector<std::string> inView;
+  list.onInSight = [&inView](const std::vector<std::string>& keys) { inView = keys; };
+  Gtk::Window window;
+  window.set_default_size(500, 600);
+  window.set_child(list);
+  window.present();
+  ListSnapshot snapshot;
+  snapshot.rows.emplace();
+  for (int i = 100; i < 400; ++i) snapshot.rows->push_back({std::to_string(i)});
+  snapshot.list->edits.emplace().push_back({0, 0, 300});
+  list.Show(snapshot);
+  Settle();
+  Expect(!inView.empty() && inView.back() == "399", "a list opens at its newest row");
+  const auto inOrder = [&inView] { return std::is_sorted(inView.begin(), inView.end()); };
+  Expect(inOrder(), "and says what is in view, from the top");
+
+  Expect(list.GoToTop("120"), "it goes to a row that it holds");
+  Settle();
+  Expect(!inView.empty() && inView.front() == "120" && inOrder(), "which stands at the top");
+  list.GoToTop("310");
+  Settle();
+  Expect(!inView.empty() && inView.front() == "310", "and down to another");
+  list.GoToTop("399");
+  Settle();
+  Expect(!inView.empty() && inView.back() == "399", "the last one as far up as the list goes");
+  Expect(!list.GoToTop("400"), "and to none that it doesn't hold");
+}
+
+}  // namespace
+
+// The program's own main: the app's is linked too, and never called (meson.build).
+extern "C" int __wrap_main(int, char**) {
+  gtk_disable_setlocale();
+  if (!gtk_init_check()) {
+    std::printf("no display: skipped\n");
+    return 77;
+  }
+  adw_init();
+  Gtk::init_gtkmm_internals();
+  EnsureKitCss();
+  AKeyStaysWhileThePageIsOpen();
+  AKeyGoesWithThePage();
+  AFieldSaysWhatIsWrong();
+  NothingOfARequestIsLeftOut();
+  EverySentenceIsSaid();
+  AListGoesToARow();
+  std::printf("\n%d failed\n", failures);
+  return failures == 0 ? 0 : 1;
+}

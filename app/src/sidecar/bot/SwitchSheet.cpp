@@ -6,6 +6,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/bot/BotParts.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -90,17 +91,24 @@ void SwitchSheet::Build(const urnet::SidecarSessionSwitch& switching) {
     parts_.append(*MakeSkeletonRows(3));
     return;
   }
+  // a run at work on another device is named with it
+  const auto said = [&switching](const std::string& other) -> std::string {
+    if (switching.error_id == urnet::SidecarSessionErrorLive && !switching.here &&
+        !switching.device_name.empty())
+      return Format(
+          T_("bot_sessions_switch_live_on", "Working on {}. You can switch once it’s idle."),
+          InSentence(Shown(switching.device_name)));
+    return SessionErrorWords(switching.error_id, other);
+  };
   if (switching.state == urnet::SidecarSessionSwitchRefused) {
-    parts_.append(
-        *MakeWords(SessionErrorWords(switching.error_id, T_("bot_sessions_switch_failed",
-                                                            "This session can’t be switched "
-                                                            "into here."))));
+    parts_.append(*MakeWords(said(T_("bot_sessions_switch_failed",
+                                     "This session can’t be switched "
+                                     "into here."))));
     return;
   }
   if (switching.state == urnet::SidecarSessionSwitchFailed) {
-    parts_.append(*MakeWords(SessionErrorWords(switching.error_id, T_("bot_run_start_failed",
-                                                                      "The session didn’t start")),
-                             "ur-sc-error"));
+    parts_.append(
+        *MakeWords(said(T_("bot_run_start_failed", "The session didn’t start")), "ur-sc-error"));
   }
   const std::string here = T_("bot_run_this_device", "This device");
   const std::string from = switching.here ? here
@@ -112,7 +120,7 @@ void SwitchSheet::Build(const urnet::SidecarSessionSwitch& switching) {
                               {T_("bot_sessions_switch_to", "To"), here}}));
   auto* model = Gtk::make_managed<Row>(T_("bot_run_models_title", "Model"));
   model->SetNoteLines(-1);
-  model->SetNote(Shown(switching.model));
+  model->SetNote(NameOfModel(switching.model_name, switching.model));
   model->SetGo();
   if (switching.state != urnet::SidecarSessionSwitchSending) {
     model->OnPress([this] { actions_.chooseModel(); });
@@ -125,7 +133,7 @@ void SwitchSheet::Build(const urnet::SidecarSessionSwitch& switching) {
   if (!switching.old_model_here) {
     note(Format(T_("bot_sessions_switch_model_elsewhere",
                    "It used {}, which this device can’t run. Choose a model this device may use."),
-                InSentence(switching.old_model)));
+                InSentence(NameOfModel(switching.old_model_name, switching.old_model))));
   }
   if (switching.tainted)
     note(T_("bot_sessions_switch_tainted",

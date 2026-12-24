@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -46,7 +47,8 @@ std::string NoticeWords(const urnet::SidecarBotRunNotice& notice) {
   if (id == urnet::SidecarBotNoticeStopFailed)
     return T_("something_went_wrong", "Something went wrong.");
   // the text of a failed send is the core's own, for a log
-  return T_("bot_run_send_failed", "Your message wasn’t sent");
+  return JoinFacts(
+      {T_("bot_run_send_failed", "Your message wasn’t sent"), BotFailedWords(notice.failed_id)});
 }
 
 bool Failed(const std::string& notice) {

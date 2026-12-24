@@ -7,6 +7,7 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/FeedParts.hpp"
 
 namespace urnw::sidecar::bot {
@@ -68,6 +69,7 @@ HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
       });
   counts_->set_visible(false);
   head_.AddBlock(*counts_);
+  head_.AddCard(denied_);
   head_.AddCard(none_);
   hint_ =
       head_.AddNote(T_("remote_harnesses_join_hint", "Open Sessions to join an active session."));
@@ -120,7 +122,10 @@ void HarnessesScreen::Draw(const Snapshot* snapshot) {
   }
   none_.Show(content && snapshot->no_match ? T_("bot_harnesses_no_match", "No matching harnesses.")
                                            : "");
-  hint_->set_visible(content && snapshot->working_count > 0);
+  // said where the devices stand, and then no list is told as empty
+  const std::string denied = snapshot ? DeniedWords(snapshot->devices_denied_by) : "";
+  denied_.Show(denied);
+  hint_->set_visible(content && snapshot->working_count > 0 && denied.empty());
 
   const bool refused =
       snapshot && snapshot->read && snapshot->read->error_id == urnet::SidecarHarnessErrorRefused;
@@ -134,6 +139,7 @@ void HarnessesScreen::Draw(const Snapshot* snapshot) {
           T_("remote_harnesses_failed", "Couldn’t load your other devices."),
           refused ? refusal : T_("remote_harnesses_failed", "Couldn’t load your other devices."),
           refusal}));
+  if (!denied.empty() && count == 0) read_.set_visible(false);
   DrawKey();
   DrawAgents();
 }
@@ -175,7 +181,8 @@ void HarnessesScreen::DrawRow(Row& row, const RowT& value) {
   const auto count = static_cast<int64_t>(ValuesOf(value.agents).size());
   row.SetIcon(value.kind == urnet::SidecarHarnessEnclave ? kMachine : kComputer);
   row.SetTitle(HarnessName(value));
-  row.SetNote(count == 0 ? "" : AgentsText(count));
+  row.SetNoteLines(-1);
+  row.SetNote(JoinFacts({count == 0 ? "" : AgentsText(count), DeniedWords(value.denied_by)}));
   if (value.status == urnet::SidecarHarnessWorking) {
     row.SetStatus(Dot::Working, T_("bot_harnesses_working", "Working"));
   } else if (value.status == urnet::SidecarHarnessReady) {
@@ -224,14 +231,25 @@ void HarnessesScreen::DrawAgents() {
           const auto& agent = agents[index];
           row.SetTitle(Shown(agent.name.empty() ? agent.agent_id : agent.name));
           row.SetNoteLines(-1);
-          row.SetNote(Shown(agent.model));
+          row.SetNote(NameOfModel(agent.model_name, agent.model));
           // an agent that says nothing here has nothing to do
           const bool known = agent.status == urnet::SidecarHarnessAgentWorking ||
                              agent.status == urnet::SidecarHarnessAgentWaiting ||
                              agent.status == urnet::SidecarHarnessAgentBlocked ||
                              agent.status == urnet::SidecarHarnessAgentOffline;
           const std::string state = known ? agent.status : urnet::SidecarHarnessAgentIdle;
-          row.SetStatus(AgentDot(state), AgentStateWords(state));
+          // the session it has open, where this device may read it
+          const bool opens = !agent.run_id.empty() && harness->denied_by.empty();
+          row.SetStatus(AgentDot(state), AgentStateWords(state), opens);
+          row.OnPress(
+              opens ? std::function<void()>(
+                          [this, session = RemoteSession{harness->key, agent.agent_id, agent.run_id,
+                                                         harness->name, agent.name}] {
+                            open_.clear();
+                            DrawAgentsLater();
+                            context().open(RemoteRoute(session));
+                          })
+                    : std::function<void()>());
         });
       });
 }

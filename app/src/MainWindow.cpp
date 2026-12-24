@@ -1838,9 +1838,29 @@ void MainWindow::RefreshFinishSigningIn() {
 // Finish signing in: this device's client alone, with the account's token
 // (SdkHost::FinishSigningIn), worded by the client step's kind when it fails.
 void MainWindow::OnFinishSigningIn() {
+  FinishSignIn([this](std::function<void(AuthResult)> done) {
+    host_.FinishSigningIn(std::move(done));
+  });
+}
+
+// Team's network switcher (DESIGN-UI.md A3, TM2): this network is signed out as Sign out
+// does it, and the person's other one is signed in with the token the server gave for it.
+// The sign-in page shows meanwhile, and one that fails is finished from there.
+void MainWindow::SwitchNetwork(const std::string& byJwt) {
+  if (byJwt.empty()) return;
+  host_.Logout();
+  // after the sign-out has shown the sign-in page
+  PostToMain([this, byJwt] {
+    FinishSignIn([this, byJwt](std::function<void(AuthResult)> done) {
+      host_.SignInWith(byJwt, std::move(done));
+    });
+  });
+}
+
+void MainWindow::FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask) {
   SetLoginBusy(true);
   loginError_.set_text("");
-  host_.FinishSigningIn([this](AuthResult r) {
+  ask([this](AuthResult r) {
     PostToMain([this, r] {
       SetLoginBusy(false);
       if (r.ok) {
@@ -2829,6 +2849,11 @@ void MainWindow::BuildHome() {
     ApplySections();
     ApplySidecarSettings();
   });
+  // a press on a screen that either of these takes away: after it
+  sidecar_->SetWindow({[this] { PostToMain([this] { ShowManageDevicesSheet(false, {}); }); },
+                       [this](const std::string& byJwt) {
+                         PostToMain([this, byJwt] { SwitchNetwork(byJwt); });
+                       }});
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();
 #endif

@@ -59,6 +59,8 @@ class SessionsScreen final : public ControllerScreen<urnet::SidecarSessionsViewC
   Gtk::SearchEntry* search_ = nullptr;
   Filters* devices_ = nullptr;
   std::string device_;
+  MessageCard denied_;  // why none on another device can be joined
+  std::string joinDeniedBy_;
   MessageCard line_;  // what the search came to
   HeadRead read_;
   std::map<std::string, int64_t> groups_;
@@ -70,7 +72,8 @@ class SessionsScreen final : public ControllerScreen<urnet::SidecarSessionsViewC
 
   Gtk::Box joinedPage_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label holder_;
-  Gtk::Label work_;  // where T26 stands in a run of this device
+  Gtk::Label work_;   // where T26 stands in a run of this device
+  Gtk::Label files_;  // where its files can be opened
   JoinedList joined_;
   Composer prompt_;
   std::optional<urnet::SidecarSessionJoin> join_;

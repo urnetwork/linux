@@ -201,13 +201,26 @@ src/sidecar/support/SupportScreen.cpp
 src/sidecar/support/SupportSheets.cpp
 src/sidecar/support/SupportWords.cpp
 # the sidecar's Account
+src/sidecar/account/AccountParts.cpp
+src/sidecar/account/BridgeScreen.cpp
+src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
+src/sidecar/account/TeamAccessScreen.cpp
+src/sidecar/account/TeamAuditScreen.cpp
+src/sidecar/account/TeamDomainsScreen.cpp
+src/sidecar/account/TeamJoinScreen.cpp
+src/sidecar/account/TeamPeopleScreen.cpp
+src/sidecar/account/TeamScreen.cpp
+src/sidecar/account/TeamSignInScreen.cpp
+src/sidecar/account/TeamWaitingScreen.cpp
+src/sidecar/account/TeamWords.cpp
 # the sidecar's Storage
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp
 src/sidecar/storage/StorageWords.hpp
 # the sidecar's Settings
+src/sidecar/settings/ApprovalLines.cpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
 src/sidecar/settings/AutoApprovalsScreen.cpp

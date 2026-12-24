@@ -17,6 +17,7 @@
 #include "sidecar/bot/HarnessesScreen.hpp"
 #include "sidecar/bot/InstructionsScreen.hpp"
 #include "sidecar/bot/LeftOpenScreen.hpp"
+#include "sidecar/bot/RemoteScreen.hpp"
 #include "sidecar/bot/RunScreen.hpp"
 #include "sidecar/bot/SessionsScreen.hpp"
 #include "urnetwork_sdk.hpp"
@@ -391,6 +392,38 @@ urnet::SidecarRunQuestionsSnapshot QuestionOf() {
   return snapshot;
 }
 
+// What a mail that waits holds, by id: of the approval itself and of its place in a run.
+template <typename Approval>
+void WordedMail(Approval& approval) {
+  const auto field = [](const char* label, const std::string& text, bool outside = false) {
+    urnet::SidecarApprovalNoteValue value;
+    value.kind_id = urnet::SidecarApprovalValueContent;
+    value.text = text;
+    urnet::SidecarApprovalField made;
+    made.label_id = label;
+    made.values = urnet::SidecarApprovalNoteValueList{value};
+    made.outside = outside;
+    return made;
+  };
+  const auto note = [](const char* id) {
+    urnet::SidecarApprovalNote made;
+    made.id = id;
+    return made;
+  };
+  approval.worded = true;
+  approval.use_count = 1;
+  approval.meanings = urnet::SidecarApprovalNoteList{note(urnet::SidecarApprovalNoteDoesSendMail)};
+  approval.warnings =
+      urnet::SidecarApprovalNoteList{note(urnet::SidecarApprovalNoteRequestHighRisk)};
+  approval.fields = urnet::SidecarApprovalFieldList{
+      field(urnet::SidecarApprovalFieldFrom, "sam@example.ur.network"),
+      field(urnet::SidecarApprovalFieldTo, "billing@example.com"),
+      field(urnet::SidecarApprovalFieldSubject, "Invoice 4417"),
+      field(urnet::SidecarApprovalFieldPreview,
+            "Hello,\n\nplease find the invoice for November attached. It is due in 30 days.",
+            true)};
+}
+
 // ---- the sessions ---------------------------------------------------------------------------
 
 urnet::SidecarSessionsSnapshot SessionsOf() {
@@ -445,6 +478,7 @@ urnet::SidecarSessionsSnapshot JoinedOf() {
   sessions.join->device_id = "d2";
   sessions.join->device_name = "workstation";
   sessions.join->state = urnet::SidecarSessionJoinLive;
+  sessions.join->files_elsewhere = true;
   urnet::SidecarSessionJoinRowList rows;
   urnet::SidecarTextEditList texts;
   const auto add = [&](bool person, const std::string& text) {
@@ -741,6 +775,36 @@ void AddBotPreviews(Areas& areas) {
     sample.approvals = ApprovalOf(text + "and restart limiter-staging");
     return sample;
   });
+  // in the app's words (decision 1161), with what somebody outside wrote in it
+  run("bot-approval-parts", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->agents_wait = true;
+    sample.approvals = ApprovalOf("the core's own text, which isn't drawn beside the parts");
+    auto& detail = *sample.approvals->approvals->front().detail;
+    detail.kind_id = "request";
+    detail.action_id = "mail_send";
+    WordedMail(detail);
+    return sample;
+  });
+  // this device may not decide it: where it can be, and never that one of them is on
+  run("bot-approval-elsewhere", [] {
+    Sample sample = Running(ShortThread());
+    urnet::SidecarThreadRow row;
+    row.key = "waits1";
+    row.version = 1;
+    row.kind = urnet::SidecarThreadApproval;
+    row.run_id = kRun;
+    row.approval.emplace();
+    WordedMail(*row.approval);
+    row.approval->approval_id = "approval2";
+    row.approval->approval_kind = "mail_send";
+    row.approval->text = "the core's own text, which isn't drawn beside the parts";
+    row.approval->parked = true;
+    row.approval->answer_devices =
+        urnet::StringList{"Sam's phone", "workstation in the back office", "home-server"};
+    sample.thread->waiting = urnet::SidecarThreadRowList{row};
+    return sample;
+  });
   run("bot-limit", [] {
     Sample sample = Running(ShortThread());
     sample.requests = RequestsOf({LimitRequest()});
@@ -876,6 +940,24 @@ void AddBotPreviews(Areas& areas) {
   sessions("bot-sessions", SessionsOf);
   sessions("bot-sessions-joined", JoinedOf);
   sessions("bot-sessions-switch", SwitchOf);
+  // the team's policy: the sessions stand, and none of another device can be joined
+  sessions("bot-sessions-denied", [] {
+    urnet::SidecarSessionsSnapshot denied = SessionsOf();
+    denied.join_denied_by = urnet::SidecarHarnessDeniedByPolicy;
+    for (auto& row : *denied.rows) {
+      if (!row.holder_device_id.empty()) row.action = urnet::SidecarSessionActionUnavailable;
+    }
+    return denied;
+  });
+  sessions("bot-sessions-join-denied", [] {
+    urnet::SidecarSessionsSnapshot denied = JoinedOf();
+    denied.join->state = urnet::SidecarSessionJoinEnded;
+    denied.join->error_id = urnet::SidecarUnlockNotInstalled;
+    denied.join_list.reset();
+    denied.join_rows.reset();
+    denied.join_texts.reset();
+    return denied;
+  });
   sessions("bot-sessions-empty", [] {
     urnet::SidecarSessionsSnapshot none;
     none.version = 1;
@@ -905,6 +987,16 @@ void AddBotPreviews(Areas& areas) {
     key.network_id = "0191c7a0-4f8e-7b11-9b3a-2f6d1c0e5a77";
     key.device_id = "0191c7a0-9a02-7c45-8d10-7e4b9f3c2d18";
     key.fingerprint = "SHA256:Zk0rG3v8uQe1mXb7cT5yLw9sHd2fJn4pRa6oViKxEtU";
+    return sample;
+  });
+  // the network's setting: no device is in the rows then
+  harnesses("bot-harnesses-denied", [] {
+    HarnessesScreen::Sample sample;
+    auto& page = sample.page.emplace();
+    page.version = 1;
+    page.read = SampleRead<urnet::SidecarReadState>("empty");
+    page.devices_denied_by = urnet::SidecarHarnessDeniedByFeature;
+    page.here = urnet::SidecarHarnessHere{urnet::SidecarHarnessReady, 1};
     return sample;
   });
   // as an app attached to `ur` reads the member's other devices
@@ -943,6 +1035,29 @@ void AddBotPreviews(Areas& areas) {
     gone.read = SampleRead<urnet::SidecarReadState>("empty");
     return gone;
   });
+  // what a call waits for, each in its own words
+  run("bot-needs", [] {
+    ThreadSample thread;
+    thread.Person("Finish the release.");
+    for (const char* needs :
+         {urnet::SidecarThreadNeedsApproval, urnet::SidecarThreadNeedsFile,
+          urnet::SidecarThreadNeedsDisclosure, urnet::SidecarThreadNeedsConnection,
+          urnet::SidecarThreadNeedsConfirmation, "of a later release"}) {
+      auto& waits = thread.Tool("bash", "make release", urnet::SidecarThreadToolParked);
+      waits.needs = needs;
+      waits.needs_of = "services/limiter/internal/window/generated/window_test.go";
+      waits.parked_on = "the core's own words, which aren't shown";
+    }
+    for (const char* cause : {"person", "approval", "job", "provider", "key", "later"}) {
+      urnet::SidecarThreadLineView line;
+      line.what = urnet::SidecarThreadLineWaited;
+      line.text = "the core's own words, which aren't shown";
+      line.first = 4 * kMinuteMillis;
+      line.wait_cause = cause;
+      thread.Add(urnet::SidecarThreadLine).line = line;
+    }
+    return Running(thread.Take());
+  });
   // a call that waits for something private, and one that `ur` refused since it has no
   // field for that
   run("bot-private", [] {
@@ -950,7 +1065,7 @@ void AddBotPreviews(Areas& areas) {
     thread.Person("Push the image to the registry.");
     auto& waits = thread.Tool("bash", "docker login --username example registry.example.com",
                               urnet::SidecarThreadToolParked);
-    waits.parked_on = "your private input";
+    waits.needs = urnet::SidecarThreadNeedsPrivateInput;
     thread.Tool("bash", "docker login --username example registry.example.com",
                 urnet::SidecarThreadToolFailed,
                 "human input: use a device with a secure dialog and registered presence key\n");
@@ -1071,6 +1186,86 @@ void AddBotPreviews(Areas& areas) {
                       screen->ShowSample(InstructionsOf());
                       return screen;
                     }});
+  const auto remote = [&areas](const char* name,
+                               std::function<urnet::SidecarThreadSnapshot()> make) {
+    areas.AddPreview(
+        name, {Section::Bot, {}, [make = std::move(make)](const ScreenContext& context) -> Screen* {
+                 ScreenContext at = context;
+                 at.route =
+                     RemoteRoute({"device:d2", "a4", "run-release-notes",
+                                  "Dana's laptop in the back office", "Write the release notes"});
+                 auto* screen = Gtk::make_managed<RemoteScreen>(at, std::make_shared<BotLink>());
+                 screen->ShowSample(make());
+                 return screen;
+               }});
+  };
+  // a session of a remote harness, whose agent works and asks: `method` is what
+  const auto asking = [](const std::string& method) {
+    urnet::SidecarThreadSnapshot thread = ShortThread();
+    thread.running = true;
+    thread.can = urnet::SidecarThreadCan{true, true, true, true};
+    thread.told.emplace();
+    thread.files_elsewhere = true;
+    urnet::SidecarThreadRow row;
+    row.key = "asks1";
+    row.version = 1;
+    row.kind = urnet::SidecarThreadRequest;
+    row.request.emplace();
+    row.request->request_id = "asks1";
+    row.request->method = method;
+    row.request->message = "Which of the two versions do the notes start from?";
+    row.request->options = urnet::StringList{"2.9.4, the last one that was announced",
+                                             "3.0.0, which only the testers have"};
+    thread.waiting = urnet::SidecarThreadRowList{row};
+    return thread;
+  };
+  remote("bot-session-asks", [asking] { return asking(urnet::SidecarRunRequestSelect); });
+  // the answer didn't go out, and neither did a message, for all that is known
+  remote("bot-session-unsure", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestInput);
+    thread.told->failed = urnet::SidecarThreadToldSay;
+    thread.told->failed_id = urnet::SidecarThreadTellUnsure;
+    return thread;
+  });
+  remote("bot-session-answer-lost", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestConfirm);
+    thread.told->failed = urnet::SidecarThreadToldAnswer;
+    thread.told->failed_id = urnet::SidecarThreadTellUnsure;
+    thread.told->request_id = "asks1";
+    return thread;
+  });
+  // one that ran on an error, on an agent that takes nothing from here
+  remote("bot-session", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking("connect");
+    thread.running = false;
+    thread.can.reset();
+    urnet::SidecarThreadRow ended;
+    ended.key = "ended";
+    ended.version = 1;
+    ended.kind = urnet::SidecarThreadLine;
+    ended.line.emplace();
+    ended.line->what = urnet::SidecarThreadLineFailed;
+    ended.line->text = "engine: 502 from upstream";
+    ended.line->failed_id = urnet::SidecarThreadFailedEngineFailed;
+    thread.rows->push_back(ended);
+    thread.follow_up = urnet::StringList{"And name who fixed each of them."};
+    thread.incomplete = true;
+    return thread;
+  });
+  remote("bot-session-stopped", [] {
+    urnet::SidecarThreadSnapshot thread = LongThread();
+    thread.follow = urnet::SidecarThreadEnded;
+    thread.link_error_id = urnet::SidecarThreadLinkStoppedCredit;
+    return thread;
+  });
+  remote("bot-session-older", [] {
+    urnet::SidecarThreadSnapshot thread;
+    thread.version = 1;
+    thread.read = SampleRead<urnet::SidecarReadState>("unavailable");
+    thread.read->error_id = thread.link_error_id = urnet::SidecarThreadLinkOlder;
+    thread.follow = urnet::SidecarThreadEnded;
+    return thread;
+  });
   areas.AddPreview("bot-exits", {Section::Bot, {}, [](const ScreenContext& context) -> Screen* {
                                    auto* screen = Gtk::make_managed<ExitsScreen>(
                                        context, std::make_shared<BotLink>());

@@ -1,4 +1,4 @@
-// Account's own screens: A5, A6, T7, the team (TM) and Bridge (BR).
+// Account's own screens: A3 to A6, T7, the team (TM) and Bridge (BR).
 // Its sources are listed in this directory's meson.build, its tests there too, and
 // its strings in the block of po/POTFILES.in with its name.
 // SPDX-License-Identifier: MPL-2.0
@@ -6,6 +6,18 @@
 
 namespace urnw::sidecar {
 
-void AddAccount(Areas& areas) { account::AddConnectedApps(areas); }
+void AddAccount(Areas& areas) {
+  account::AddConnectedApps(areas);
+  account::AddTeam(areas);
+  account::AddTeamPeople(areas);
+  account::AddTeamWaiting(areas);
+  account::AddTeamAccess(areas);
+  account::AddTeamSignIn(areas);
+  account::AddTeamDomains(areas);
+  account::AddTeamAudit(areas);
+  account::AddTeamJoin(areas);
+  account::AddBridge(areas);
+  account::AddBridgeSignIn(areas);
+}
 
 }  // namespace urnw::sidecar

@@ -1754,55 +1754,500 @@ msgctxt "approval_field_act"
 msgid "Action"
 msgstr "اقدام"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.
+msgctxt "approval_field_agent"
+msgid "Agent"
+msgstr "عامل"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the agent that asks.
+msgctxt "approval_field_agent_id"
+msgid "Agent ID"
+msgstr "شناسهٔ عامل"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.
+msgctxt "approval_field_agent_reason"
+msgid "What the agent says"
+msgstr "گفتهٔ عامل"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.
+msgctxt "approval_field_also_read"
+msgid "This session has also read"
+msgstr "این نشست این‌ها را هم خوانده است"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.
+msgctxt "approval_field_amount_kept"
+msgid "Set aside"
+msgstr "کنار گذاشته‌شده"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.
+msgctxt "approval_field_answer_by"
+msgid "Answer by"
+msgstr "مهلت پاسخ"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.
+msgctxt "approval_field_branch"
+msgid "Branch"
+msgstr "شاخه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.
+msgctxt "approval_field_budget"
+msgid "Budget"
+msgstr "بودجه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the budget as it is now, before the change.
+msgctxt "approval_field_budget_now"
+msgid "Budget now"
+msgstr "بودجهٔ فعلی"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.
+msgctxt "approval_field_budget_period"
+msgid "The budget is for"
+msgstr "بودجه برای"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.
+msgctxt "approval_field_commits"
+msgid "The newest commits"
+msgstr "تازه‌ترین کامیت‌ها"
+
 #. Pending approvals and Other devices: the label before the check of the person's presence that is needed
 msgctxt "approval_field_confirm"
 msgid "Confirmation"
 msgstr "تأیید"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name the person gave to a connected service.
+msgctxt "approval_field_connection"
+msgid "Connection"
+msgstr "اتصال"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.
+msgctxt "approval_field_content"
+msgid "What is sent"
+msgstr "آنچه فرستاده می‌شود"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the hash of what would be sent. The name of a hash function, the same in every language.
+msgctxt "approval_field_content_hash"
+msgid "SHA-256"
+msgstr "SHA-256"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a question the reviewer of a result asked.
+msgctxt "approval_field_criterion"
+msgid "What was checked"
+msgstr "آنچه بررسی شد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the questions a reviewer asked and found nothing wrong with.
+msgctxt "approval_field_criterion_met"
+msgid "Checked and fine"
+msgstr "بررسی شد و درست است"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.
+msgctxt "approval_field_details"
+msgid "Details"
+msgstr "جزئیات"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device a message goes to, or a file was written on.
+msgctxt "approval_field_device"
+msgid "Device"
+msgstr "دستگاه"
 
 #. Pending approvals, one item: the id of the device, for support
 msgctxt "approval_field_device_id"
 msgid "Device ID"
 msgstr "شناسهٔ دستگاه"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.
+msgctxt "approval_field_effect"
+msgid "What it changes"
+msgstr "چه چیزی را تغییر می‌دهد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how hard the AI model thinks.
+msgctxt "approval_field_effort"
+msgid "Effort"
+msgstr "میزان تلاش"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of an enclave, a private cloud machine.
+msgctxt "approval_field_enclave"
+msgid "Enclave"
+msgstr "محفظه امن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.
+msgctxt "approval_field_evidence"
+msgid "What it rests on"
+msgstr "مبنای آن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.
+msgctxt "approval_field_file"
+msgid "File"
+msgstr "پرونده"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.
+msgctxt "approval_field_file_text"
+msgid "Text of the file"
+msgstr "متن پرونده"
+
 #. Pending approvals, one item: who asked
 msgctxt "approval_field_filed_by"
 msgid "Requested by"
 msgstr "درخواست از سوی"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a reviewer found wrong with a result.
+msgctxt "approval_field_finding"
+msgid "What is wrong"
+msgstr "ایراد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.
+msgctxt "approval_field_folder"
+msgid "Folder"
+msgstr "پوشه"
 
 #. Pending approvals, one item: the person or agent that the access is for
 msgctxt "approval_field_for"
 msgid "Who it’s for"
 msgstr "برای چه کسی"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person’s own address an email would go out from.
+msgctxt "approval_field_from"
+msgid "From"
+msgstr "از"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of a permission to use the network’s AI models from another app; the budget belongs to it.
+msgctxt "approval_field_gateway_access"
+msgid "Model access of"
+msgstr "دسترسی به مدل‌ها برای"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.
+msgctxt "approval_field_group"
+msgid "Group"
+msgstr "گروه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.
+msgctxt "approval_field_harness"
+msgid "Harness"
+msgstr "محیط اجرا"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.
+msgctxt "approval_field_host_runs"
+msgid "Changed files that the git host runs"
+msgstr "فایل‌های تغییرکرده‌ای که سرور Git اجرا می‌کند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.
+msgctxt "approval_field_host_runs_more"
+msgid "More such files"
+msgstr "فایل‌های دیگر از این نوع"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.
+msgctxt "approval_field_input"
+msgid "Input to the command"
+msgstr "ورودی دستور"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how programs on a cloud machine reach the internet.
+msgctxt "approval_field_internet"
+msgid "Internet access"
+msgstr "دسترسی به اینترنت"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before No: the file’s earlier versions would not be kept.
+msgctxt "approval_field_keeps_versions"
+msgid "Keeps earlier versions"
+msgstr "نسخه‌های قبلی را نگه می‌دارد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.
+msgctxt "approval_field_mail_domain"
+msgid "Mail to"
+msgstr "ایمیل به"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.
+msgctxt "approval_field_member"
+msgid "Member"
+msgstr "عضو"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a word such as POST: the technical name of what a call to a service does.
+msgctxt "approval_field_method"
+msgid "Type of call"
+msgstr "نوع فراخوانی"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before whether a task starts new work or goes into work that runs.
+msgctxt "approval_field_mode"
+msgid "How it starts"
+msgstr "نحوهٔ شروع"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model an agent is asked to use.
+msgctxt "approval_field_model"
+msgid "Model"
+msgstr "مدل"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.
+msgctxt "approval_field_month_kept"
+msgid "A month set aside"
+msgstr "کنار گذاشتن پول یک ماه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.
+msgctxt "approval_field_new_commits"
+msgid "New commits"
+msgstr "کامیت‌های تازه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a push sends that aren’t listed above, older than those.
+msgctxt "approval_field_older_commits"
+msgid "Older commits not listed"
+msgstr "کامیت‌های قدیمی‌تر که اینجا نیامده‌اند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.
+msgctxt "approval_field_path"
+msgid "Path"
+msgstr "مسیر"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.
+msgctxt "approval_field_permissions"
+msgid "Permissions"
+msgstr "مجوزها"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a branch’s or a tag’s name again, with each letter outside A to Z written as its code, since other letters can look like these.
+msgctxt "approval_field_plain_letters"
+msgid "Its name in plain letters"
+msgstr "نام آن با حروف ساده"
+
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
 msgid "Ports"
 msgstr "درگاه‌ها"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.
+msgctxt "approval_field_preview"
+msgid "Preview"
+msgstr "پیش‌نمایش"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.
+msgctxt "approval_field_price_per_hour"
+msgid "Price per hour"
+msgstr "قیمت هر ساعت"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.
+msgctxt "approval_field_project"
+msgid "Project"
+msgstr "پروژه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the short code for how a cloud machine is protected from those who run it.
+msgctxt "approval_field_protection"
+msgid "Protection"
+msgstr "حفاظت"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.
+msgctxt "approval_field_provider"
+msgid "Provider"
+msgstr "ارائه‌دهنده"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.
+msgctxt "approval_field_query"
+msgid "Added to the address"
+msgstr "افزوده به نشانی"
 
 #. Pending approvals, one item: when it was asked for
 msgctxt "approval_field_raised"
 msgid "Requested"
 msgstr "زمان درخواست"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.
+msgctxt "approval_field_read_only"
+msgid "Reads only"
+msgstr "فقط خواندن"
+
 #. Pending approvals and Other devices: why it is asked for, or why a device is taken away
 msgctxt "approval_field_reason"
 msgid "Reason"
 msgstr "دلیل"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of seconds: for how long other computers remember a DNS record before they ask again.
+msgctxt "approval_field_record_kept"
+msgid "Remembered for (seconds)"
+msgstr "مدت به‌خاطرسپاری (ثانیه)"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a DNS record, such as www.
+msgctxt "approval_field_record_name"
+msgid "Name"
+msgstr "نام"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the type of a DNS record, such as A or TXT.
+msgctxt "approval_field_record_type"
+msgid "Type"
+msgstr "نوع"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.
+msgctxt "approval_field_record_value"
+msgid "Value"
+msgstr "مقدار"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a push does to the branch or the tag on the git host: New there, Deleted there.
+msgctxt "approval_field_ref_change"
+msgid "What happens there"
+msgstr "آنجا چه می‌شود"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.
+msgctxt "approval_field_region"
+msgid "Region"
+msgstr "منطقه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.
+msgctxt "approval_field_replaced_commits"
+msgid "Commits replaced"
+msgstr "کامیت‌های جایگزین‌شده"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. As Commits replaced, where the device could only count that there are at least so many.
+msgctxt "approval_field_replaced_commits_at_least"
+msgid "Commits replaced, at least"
+msgstr "کامیت‌های جایگزین‌شده، دست‌کم"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.
+msgctxt "approval_field_repository"
+msgid "Repository"
+msgstr "مخزن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.
+msgctxt "approval_field_repository_id"
+msgid "Repository ID"
+msgstr "شناسهٔ مخزن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.
+msgctxt "approval_field_restored"
+msgid "Files put back"
+msgstr "پرونده‌های بازگردانده‌شده"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of an agent’s run, whose changes to files would be undone.
+msgctxt "approval_field_restored_run"
+msgid "Undoes the changes of"
+msgstr "تغییرات این اجرا را برمی‌گرداند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the result of an agent’s work, which a reviewer read.
+msgctxt "approval_field_result"
+msgid "Result"
+msgstr "نتیجه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.
+msgctxt "approval_field_review_cost"
+msgid "Cost of the review"
+msgstr "هزینهٔ بررسی"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.
+msgctxt "approval_field_reviewer"
+msgid "Reviewer"
+msgstr "بازبین"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.
+msgctxt "approval_field_run_id"
+msgid "Run ID"
+msgstr "شناسهٔ اجرا"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.
+msgctxt "approval_field_service"
+msgid "Service"
+msgstr "سرویس"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.
+msgctxt "approval_field_session"
+msgid "Session"
+msgstr "نشست"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.
+msgctxt "approval_field_severity"
+msgid "How serious it is"
+msgstr "شدت مشکل"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.
+msgctxt "approval_field_size"
+msgid "Machine size"
+msgstr "اندازهٔ ماشین"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.
+msgctxt "approval_field_tag"
+msgid "Tag"
+msgstr "برچسب Git"
 
 #. Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No
 msgctxt "approval_field_tainted"
 msgid "Read outside content"
 msgstr "محتوای بیرونی خوانده"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what an earlier run’s content would be used for.
+msgctxt "approval_field_takes"
+msgid "What it’s for"
+msgstr "برای چه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many calendar events the content that goes along holds.
+msgctxt "approval_field_takes_events"
+msgid "Calendar events in it"
+msgstr "رویدادهای تقویم درون آن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps were marked as suspicious.
+msgctxt "approval_field_takes_flagged"
+msgid "Of these, flagged"
+msgstr "از این‌ها، نشان‌دار"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.
+msgctxt "approval_field_takes_mails"
+msgid "Emails in it"
+msgstr "ایمیل‌های درون آن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps hold text that somebody else wrote.
+msgctxt "approval_field_takes_outside"
+msgid "Of these, from outside"
+msgstr "از این‌ها، از بیرون"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many web pages the content that goes along holds.
+msgctxt "approval_field_takes_pages"
+msgid "Web pages in it"
+msgstr "صفحه‌های وب درون آن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many answers of connected services the content that goes along holds.
+msgctxt "approval_field_takes_results"
+msgid "Answers of services in it"
+msgstr "پاسخ‌های سرویس‌ها درون آن"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many steps of an earlier run go along.
+msgctxt "approval_field_takes_steps"
+msgid "Steps it takes along"
+msgstr "گام‌هایی که همراه می‌برد"
+
 #. Pending approvals, one item: what the act is on, such as an address or a host
 msgctxt "approval_field_target"
 msgid "Target"
 msgstr "هدف"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.
+msgctxt "approval_field_to"
+msgid "To"
+msgstr "به"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical name of the tool that would send this.
+msgctxt "approval_field_tool"
+msgid "Tool"
+msgstr "ابزار"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the tools an agent may use.
+msgctxt "approval_field_tools"
+msgid "Tools"
+msgstr "ابزارها"
+
 #. Pending approvals, one item: when the access ends, or the recovery can last be refused
 msgctxt "approval_field_until"
 msgid "Until"
 msgstr "تا"
+
+#. Pending approvals: the label of a line under a warning, on which the link that the warning is about stands as it is. Never one to tap.
+msgctxt "approval_field_url"
+msgid "Link"
+msgstr "پیوند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the version of a file that the agent had read.
+msgctxt "approval_field_version"
+msgid "Version"
+msgstr "نسخه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
+msgctxt "approval_field_when_busy"
+msgid "If the agent is busy"
+msgstr "اگر عامل مشغول باشد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.
+msgctxt "approval_field_why"
+msgid "Why it asks"
+msgstr "دلیل پرسش"
 
 #. Pending approvals, one item: the title over the ids that a person gives to support
 msgctxt "approval_for_support"
@@ -1844,6 +2289,446 @@ msgctxt "approval_more_below"
 msgid "More below"
 msgstr "ادامه در پایین"
 
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_calendar_host"
+msgid "The calendar’s host name isn’t valid."
+msgstr "نام میزبان تقویم معتبر نیست."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was changed since the agent asked, so the events would go to another calendar than the one the request names.
+msgctxt "approval_note_calendar_link_changed"
+msgid "The calendar link now leads to another calendar or account."
+msgstr "پیوند تقویم اکنون به تقویم یا حساب دیگری می‌رود."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was removed since the agent asked, or this device never had it.
+msgctxt "approval_note_calendar_link_gone"
+msgid "The calendar link isn’t on this device anymore."
+msgstr "پیوند تقویم دیگر در این دستگاه نیست."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). This device could not read it, so it can’t tell which calendar would be written to.
+msgctxt "approval_note_calendar_link_unread"
+msgid "This device couldn’t read the calendar link."
+msgstr "این دستگاه نتوانست پیوند تقویم را بخواند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.
+msgctxt "approval_note_cathedral_commands"
+msgid "Cathedral: URnetwork and Cathedral can run commands inside"
+msgstr "Cathedral: شرکت‌های URnetwork و Cathedral می‌توانند در آن فرمان اجرا کنند"
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.
+msgctxt "approval_note_cathedral_reads_mail"
+msgid "Cathedral and anyone with URnetwork’s account key can read this mail, including password reset messages."
+msgstr "Cathedral و هرکس کلید حساب URnetwork را داشته باشد می‌تواند این ایمیل‌ها را بخواند، از جمله پیام‌های بازنشانی گذرواژه."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.
+msgctxt "approval_note_disclosure_missing"
+msgid "This device couldn’t show a disclosure that belongs to this request."
+msgstr "این دستگاه نتوانست اطلاعیه‌ای را که به این درخواست تعلق دارد نشان دهد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.
+msgctxt "approval_note_does_admit_device"
+msgid "The new device gets access to your network. Approve only if it shows the same safety number."
+msgstr "دستگاه جدید به شبکهٔ شما دسترسی پیدا می‌کند. فقط اگر همان شمارهٔ امنیتی را نشان می‌دهد تأیید کنید."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.
+msgctxt "approval_note_does_attached_task"
+msgid "The whole task goes to a session on that device. It runs on your plan, with that device’s permissions."
+msgstr "کل کار به نشستی روی آن دستگاه می‌رود. با طرح شما و مجوزهای آن دستگاه اجرا می‌شود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.
+msgctxt "approval_note_does_call_service"
+msgid "This goes to a service you connected, as your account."
+msgstr "این با حساب شما به سرویسی می‌رود که وصل کرده‌اید."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new email address at the network’s domain.
+msgctxt "approval_note_does_create_address"
+msgid "Approving creates this address."
+msgstr "با تأیید، این نشانی ساخته می‌شود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.
+msgctxt "approval_note_does_create_enclave"
+msgid "This creates a private machine in the cloud."
+msgstr "این یک دستگاه خصوصی در فضای ابری می‌سازد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.
+msgctxt "approval_note_does_delete_enclave"
+msgid "The machine is destroyed with everything on it, and its settings are erased."
+msgstr "دستگاه با هر چه در آن است نابود و تنظیماتش پاک می‌شود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.
+msgctxt "approval_note_does_delete_record"
+msgid "This deletes every record that has this name and type."
+msgstr "همهٔ رکوردهایی را که این نام و نوع را دارند حذف می‌کند."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.
+msgctxt "approval_note_does_delete_ref"
+msgid "This push deletes a branch or a tag on the git host."
+msgstr "این push یک شاخه یا برچسب را روی سرور Git حذف می‌کند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.
+msgctxt "approval_note_does_finish_work"
+msgid "Approving merges and pushes this work as the plan here says."
+msgstr "با تأیید، این کار طبق برنامهٔ اینجا ادغام و فرستاده می‌شود."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.
+msgctxt "approval_note_does_git_cloud"
+msgid "Agents on your cloud computers can read this repository from now on. What they read there can reach the internet."
+msgstr "از این پس عامل‌های روی رایانه‌های ابری شما می‌توانند این مخزن را بخوانند. آنچه آنجا می‌خوانند ممکن است به اینترنت برسد."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.
+msgctxt "approval_note_does_git_list"
+msgid "Your agents can read this repository from now on, until you remove it from your list. Each push still asks you."
+msgstr "از این پس عامل‌های شما می‌توانند این مخزن را بخوانند، تا وقتی آن را از فهرستتان بردارید. برای هر push همچنان از شما پرسیده می‌شود."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.
+msgctxt "approval_note_does_git_run"
+msgid "This repository is on your list, but you didn’t choose it for this scheduled program. Approving allows it for this run. To allow it for every run, change the program’s schedule."
+msgstr "این مخزن در فهرست شماست، اما آن را برای این برنامهٔ زمان‌بندی‌شده انتخاب نکرده‌اید. تأیید آن را برای این اجرا مجاز می‌کند. برای مجاز کردن همیشگی، زمان‌بندی برنامه را تغییر دهید."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.
+msgctxt "approval_note_does_git_session"
+msgid "This repository is on your list, but the session has read text from outside, which can mislead an agent. Approving allows it for this session."
+msgstr "این مخزن در فهرست شماست، اما نشست متنی از بیرون خوانده که می‌تواند عامل را گمراه کند. تأیید آن را برای این نشست مجاز می‌کند."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.
+msgctxt "approval_note_does_git_use"
+msgid "An agent asks to use the git repository named here."
+msgstr "یک عامل می‌خواهد از مخزن Git ذکرشده در اینجا استفاده کند."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.
+msgctxt "approval_note_does_host_runs"
+msgid "It changes files that tell the git host what to run."
+msgstr "فایل‌هایی را تغییر می‌دهد که به سرور Git می‌گویند چه چیزی اجرا کند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.
+msgctxt "approval_note_does_import"
+msgid "It runs what was imported, within the monthly budget named here. While it’s stopped, it costs nothing."
+msgstr "آنچه وارد شده را در چارچوب بودجهٔ ماهانهٔ اینجا اجرا می‌کند. وقتی متوقف است هزینه‌ای ندارد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device was without internet while it read mail, web pages or files from outside.
+msgctxt "approval_note_does_internet_after"
+msgid "It had read content from outside while it couldn’t reach the internet."
+msgstr "زمانی که به اینترنت دسترسی نداشت محتوای بیرونی خوانده بود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A change this version of the app has no closer word for.
+msgctxt "approval_note_does_internet_change"
+msgid "This changes how this device reaches the internet."
+msgstr "این روش رسیدن دستگاه به اینترنت را تغییر می‌دهد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The person’s own devices or enclaves that send a device’s traffic on; each stands on a line.
+msgctxt "approval_note_does_internet_exits"
+msgid "This device reaches the internet only through the exits named here."
+msgstr "این دستگاه فقط از خروجی‌هایی که اینجا نام برده شده به اینترنت می‌رسد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The device that asks has to keep the default setting.
+msgctxt "approval_note_does_internet_kept"
+msgid "It has to keep its internet access through URnetwork turned on."
+msgstr "باید دسترسی اینترنتش از راه URnetwork را روشن نگه دارد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device asks to cut its own internet access.
+msgctxt "approval_note_does_internet_none"
+msgid "This device can’t reach the internet after this."
+msgstr "پس از این، این دستگاه به اینترنت دسترسی ندارد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.
+msgctxt "approval_note_does_internet_open"
+msgid "This device can reach the internet through URnetwork again."
+msgstr "این دستگاه دوباره از راه URnetwork به اینترنت می‌رسد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.
+msgctxt "approval_note_does_mail_unverified"
+msgid "Mail to this domain is sent even though its server can’t prove who it is. Someone in between could read it."
+msgstr "ایمیل‌های این دامنه فرستاده می‌شوند، هرچند سرورش نمی‌تواند هویتش را ثابت کند. کسی در مسیر می‌تواند آن‌ها را بخواند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.
+msgctxt "approval_note_does_manage_agents"
+msgid "This device can give tasks to the agents there, steer them and stop them. They spend their sponsor’s budget. It can’t start new agents or open a shell."
+msgstr "این دستگاه می‌تواند به عامل‌های آنجا کار بدهد، هدایتشان کند و متوقفشان کند. آن‌ها از بودجهٔ حامی خود خرج می‌کنند. نمی‌تواند عامل تازه راه بیندازد یا خط فرمان باز کند."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.
+msgctxt "approval_note_does_move_tag"
+msgid "This push moves a tag that the git host has now."
+msgstr "این push برچسبی را که اکنون روی سرور Git است جابه‌جا می‌کند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.
+msgctxt "approval_note_does_open_address"
+msgid "The agent put this address together itself. The site gets the whole address, with anything the agent wrote into it."
+msgstr "عامل خودش این نشانی را ساخته است. سایت کل نشانی را با هر چه عامل در آن نوشته دریافت می‌کند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.
+msgctxt "approval_note_does_own_cloud"
+msgid "Your own cloud account is billed for it."
+msgstr "هزینهٔ آن از حساب ابری خود شما برداشته می‌شود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.
+msgctxt "approval_note_does_price_unknown"
+msgid "Its price isn’t known here."
+msgstr "قیمت آن اینجا معلوم نیست."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.
+msgctxt "approval_note_does_push"
+msgid "Approving sends this push to the git host, once."
+msgstr "با تأیید، این push یک بار به سرور Git فرستاده می‌شود."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.
+msgctxt "approval_note_does_push_again"
+msgid "This session has asked for this same push before."
+msgstr "این نشست پیش‌تر هم دقیقاً همین push را خواسته است."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.
+msgctxt "approval_note_does_raise_budget"
+msgid "Up to the new budget can be spent after this."
+msgstr "پس از این می‌توان تا سقف بودجهٔ جدید خرج کرد."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).
+msgctxt "approval_note_does_replace_commits"
+msgid "This push replaces commits that the git host has now."
+msgstr "این push کامیت‌هایی را که اکنون روی سرور Git هستند جایگزین می‌کند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.
+msgctxt "approval_note_does_schedule"
+msgid "The program runs at these times without asking you, within the limits named here, until it changes."
+msgstr "برنامه در این زمان‌ها بدون پرسش از شما و در محدودهٔ ذکرشده اجرا می‌شود، تا وقتی تغییر کند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.
+msgctxt "approval_note_does_scheduled"
+msgid "The program’s schedule asks for your approval here."
+msgstr "زمان‌بندی برنامه اینجا تأیید شما را می‌خواهد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.
+msgctxt "approval_note_does_send_device"
+msgid "This goes to the device named here."
+msgstr "این به دستگاهی می‌رود که اینجا نام برده شده است."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent, or a command, in a private cloud machine named on the page.
+msgctxt "approval_note_does_send_enclave"
+msgid "This goes into the enclave named here."
+msgstr "این به محفظهٔ امنی می‌رود که اینجا نام برده شده است."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An email that an agent wrote.
+msgctxt "approval_note_does_send_mail"
+msgid "Approving sends this email."
+msgstr "با تأیید، این ایمیل فرستاده می‌شود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for the agent of another person in the network.
+msgctxt "approval_note_does_send_member"
+msgid "This goes to another member’s agent."
+msgstr "این به عامل عضو دیگری می‌رود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A second AI model read the result before it is sent, and found a problem.
+msgctxt "approval_note_does_send_reviewed"
+msgid "The reviewer didn’t pass this. If you approve, it still needs any other approval it usually needs."
+msgstr "بازبین این را نپذیرفت. اگر تأیید کنید، هنوز به هر تأیید دیگری که معمولاً لازم دارد نیاز است."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent writes.
+msgctxt "approval_note_does_set_record"
+msgid "This replaces every record that has this name and type."
+msgstr "جای همهٔ رکوردهایی را می‌گیرد که این نام و نوع را دارند."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.
+msgctxt "approval_note_does_share_in"
+msgid "Another network can reach what is named here after this."
+msgstr "پس از این، شبکهٔ دیگری به آنچه اینجا نام برده شده دسترسی دارد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.
+msgctxt "approval_note_does_share_out"
+msgid "Your device can reach another network after this."
+msgstr "پس از این، دستگاه شما به شبکهٔ دیگری دسترسی دارد."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.
+msgctxt "approval_note_does_share_program"
+msgid "People who have the link see the program as it is now, not what you change later."
+msgstr "هر که پیوند را دارد برنامه را همان‌طور که اکنون است می‌بیند، نه تغییرات بعدی شما را."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.
+msgctxt "approval_note_does_straight"
+msgid "Its traffic goes to the internet straight from its provider, who can see which addresses it reaches."
+msgstr "ترافیک آن مستقیم از ارائه‌دهنده‌اش به اینترنت می‌رود و او می‌بیند به چه نشانی‌هایی وصل می‌شود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.
+msgctxt "approval_note_does_support"
+msgid "Approving sends this message to support."
+msgstr "با تأیید، این پیام به پشتیبانی فرستاده می‌شود."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Leaving a mailing list through its own link.
+msgctxt "approval_note_does_unsubscribe"
+msgid "This asks the list to stop its mail to the address the message came to. The list learns nothing else, not even your IP address."
+msgstr "از فهرست می‌خواهد دیگر به نشانی‌ای که پیام به آن رسیده ایمیل نفرستد. فهرست چیز دیگری نمی‌فهمد، حتی نشانی IP شما را."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Each event is a card with a switch.
+msgctxt "approval_note_does_write_events"
+msgid "Approving writes the events whose switch is on, and none of the others."
+msgstr "با تأیید فقط رویدادهایی که کلیدشان روشن است نوشته می‌شوند."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_event_address"
+msgid "{}: the domain of this address isn’t valid."
+msgstr "{}: دامنهٔ این نشانی معتبر نیست."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it. This one is about what stands in the calendar now, which the change replaces.
+msgctxt "approval_note_event_address_before"
+msgid "{}, before the change: the domain of this address isn’t valid."
+msgstr "{}، پیش از تغییر: دامنهٔ این نشانی معتبر نیست."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there.
+msgctxt "approval_note_event_hidden"
+msgid "{}: hidden characters are shown here as codes."
+msgstr "{}: نویسه‌های پنهان اینجا به‌شکل کد نشان داده می‌شوند."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there. This one is about what stands in the calendar now, which the change replaces.
+msgctxt "approval_note_event_hidden_before"
+msgid "{}, before the change: hidden characters are shown here as codes."
+msgstr "{}، پیش از تغییر: نویسه‌های پنهان اینجا به‌شکل کد نشان داده می‌شوند."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and calendar apps make a link in an event one to open. The link and its host each stand on a line of their own under the sentence, never in it.
+msgctxt "approval_note_event_link"
+msgid "This event has a link that can be opened from a calendar app."
+msgstr "این رویداد پیوندی دارد که می‌توان آن را از برنامهٔ تقویم باز کرد."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. A link in its title, location or description leads to a host whose name is not a valid internet name, so it may pass for another. The link stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_event_link_host"
+msgid "This event has a link to a host whose name isn’t valid."
+msgstr "این رویداد پیوندی به میزبانی دارد که نام آن معتبر نیست."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and the app could not work out which host it leads to. The link stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_event_link_unknown"
+msgid "This event has a link, and this device can’t tell where it leads."
+msgstr "این رویداد پیوندی دارد و این دستگاه نمی‌تواند تشخیص دهد به کجا می‌رود."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.
+msgctxt "approval_note_event_source_location"
+msgid "The location has a link that isn’t in the message the agent cites."
+msgstr "مکان پیوندی دارد که در پیامی که عامل به آن استناد می‌کند نیست."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.
+msgctxt "approval_note_event_source_title"
+msgid "The title isn’t in the message the agent cites."
+msgstr "عنوان در پیامی که عامل به آن استناد می‌کند نیست."
+
+#. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.
+msgctxt "approval_note_event_source_unread"
+msgid "This device couldn’t read the message the agent cites."
+msgstr "این دستگاه نتوانست پیامی را که عامل به آن استناد می‌کند بخواند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.
+msgctxt "approval_note_holder_reads"
+msgid "Whoever holds this machine could read everything your devices hold, by an attack no check can detect."
+msgstr "هرکس این ماشین را در اختیار دارد می‌تواند با حمله‌ای که هیچ بررسی‌ای تشخیص نمی‌دهد همهٔ داده‌های دستگاه‌هایتان را بخواند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.
+msgctxt "approval_note_holder_reads_mail"
+msgid "Its holder could read every member’s mail it receives."
+msgstr "دارندهٔ ماشین ممکن است بتواند ایمیل‌های دریافتی ماشین برای هر عضو را بخواند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.
+msgctxt "approval_note_host_international"
+msgid "This host name has special letters. It’s shown here in its encoded form."
+msgstr "این نام میزبان حروف خاص دارد. اینجا به‌شکل کدشده نشان داده می‌شود."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
+msgctxt "approval_note_import_offline"
+msgid "It runs in its own enclave, with no internet."
+msgstr "در محیط امن خودش و بدون اینترنت اجرا می‌شود."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
+msgctxt "approval_note_import_online"
+msgid "It runs in its own enclave and uses your network’s internet, like your other enclaves."
+msgstr "در محیط امن خودش اجرا می‌شود و مانند دیگر محیط‌های امن شما از اینترنت شبکهٔ شما استفاده می‌کند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
+msgctxt "approval_note_import_reads_all"
+msgid "It can read your files, mail, calendar and history. It asks before it writes or sends."
+msgstr "می‌تواند فایل‌ها، ایمیل، تقویم و تاریخچهٔ شما را بخواند. پیش از نوشتن یا فرستادن می‌پرسد."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.
+msgctxt "approval_note_import_reads_repos"
+msgid "It can read your repos and history. It asks before it reads your mail, calendar, services or private files, and before it writes or sends."
+msgstr "می‌تواند مخزن‌ها و تاریخچهٔ شما را بخواند. پیش از خواندن ایمیل، تقویم، سرویس‌ها یا فایل‌های خصوصی شما و پیش از نوشتن یا فرستادن می‌پرسد."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.
+msgctxt "approval_note_indexer_reads_mail"
+msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
+msgstr "ایمیل‌های ورودی همهٔ اعضا و هر صندوقی را که عضوی به آن دسترسی بدهد می‌خواند."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
+msgctxt "approval_note_link_host"
+msgid "The host name in this link isn’t valid."
+msgstr "نام میزبان در این پیوند معتبر نیست."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app could not work out which host the link leads to. The link stands on a line of its own on the page.
+msgctxt "approval_note_link_unknown"
+msgid "This device can’t tell where this link leads."
+msgstr "این دستگاه نمی‌تواند تشخیص دهد این پیوند به کجا می‌رود."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Some text of the request holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}.
+msgctxt "approval_note_request_hidden"
+msgid "Hidden characters in this request are shown as codes."
+msgstr "نویسه‌های پنهان این درخواست به‌شکل کد نشان داده می‌شوند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The network’s rules, or the agent that asks, count this request as high risk.
+msgctxt "approval_note_request_high_risk"
+msgid "This request counts as high risk."
+msgstr "این درخواست پرخطر به شمار می‌آید."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A text of it, or a list, is longer than the app shows whole, and nothing is approved that was not shown.
+msgctxt "approval_note_request_long"
+msgid "This request is too long to show in full on this device."
+msgstr "این درخواست طولانی‌تر از آن است که کامل در این دستگاه نشان داده شود."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app checked it: the words it shows are not what it holds, so approving could allow something else than what the person reads.
+msgctxt "approval_note_request_mismatch"
+msgid "What this request shows doesn’t match what it would do."
+msgstr "آنچه این درخواست نشان می‌دهد با کاری که انجام می‌دهد یکی نیست."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to receive connections under a name, and this device could not confirm which service the name stands for.
+msgctxt "approval_note_request_name"
+msgid "This device couldn’t check the name in this request."
+msgstr "این دستگاه نتوانست نام این درخواست را بررسی کند."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. It was made by a newer version and holds something this version does not know how to show.
+msgctxt "approval_note_request_newer"
+msgid "This version of the app can’t show the whole request."
+msgstr "این نسخهٔ برنامه نمی‌تواند کل درخواست را نشان دهد."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Content from outside is a web page, an email or a file somebody else wrote. It can hold hidden instructions for the agent.
+msgctxt "approval_note_request_read_outside"
+msgid "The agent read content from outside before it asked. That content may have told it to ask."
+msgstr "عامل پیش از این درخواست محتوای بیرونی خوانده است. شاید همان محتوا به آن گفته باشد که درخواست کند."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A part of it is encrypted for the person’s devices, and this device could not open it.
+msgctxt "approval_note_request_sealed"
+msgid "This device couldn’t open part of this request."
+msgstr "این دستگاه نتوانست بخشی از این درخواست را باز کند."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.
+msgctxt "approval_note_request_unread"
+msgid "This device couldn’t read everything this request is about."
+msgstr "این دستگاه نتوانست همهٔ آنچه را این درخواست دربارهٔ آن است بخواند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.
+msgctxt "approval_note_runs_unwatched"
+msgid "Nobody watches these runs. Your plan’s terms apply, and following them is up to you."
+msgstr "هیچ‌کس این اجراها را زیر نظر ندارد. شرایط طرح شما اعمال می‌شود و رعایت آن‌ها با شماست."
+
+#. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.
+msgctxt "approval_note_support_files"
+msgid "The files in this message can’t be shown here."
+msgstr "فایل‌های این پیام را نمی‌توان اینجا نشان داد."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.
+msgctxt "approval_note_support_readers"
+msgid "URnetwork’s support, and the companies its disclosure names, will read this message."
+msgstr "پشتیبانی URnetwork و شرکت‌هایی که در اطلاعیهٔ آن نام برده شده‌اند این پیام را می‌خوانند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.
+msgctxt "approval_note_support_readers_person"
+msgid "A person on URnetwork’s support team will read this message."
+msgstr "یک نفر از تیم پشتیبانی URnetwork این پیام را می‌خواند."
+
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.
+msgctxt "approval_note_support_readers_triage"
+msgid "A person on URnetwork’s support team, the AI agent and its model’s provider will read this message."
+msgstr "یک نفر از تیم پشتیبانی URnetwork، عامل هوش مصنوعی و ارائه‌دهندهٔ مدل آن این پیام را می‌خوانند."
+
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
 msgid "Devices to remove"
@@ -1878,6 +2763,216 @@ msgstr "این دستگاه نمی‌تواند این را تأیید کند"
 msgctxt "approval_revoke_title"
 msgid "Revoke this device?"
 msgstr "دسترسی این دستگاه لغو شود؟"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.
+msgctxt "approval_word_afterwards"
+msgid "After the work that is running"
+msgstr "پس از کار جاری"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.
+msgctxt "approval_word_blocker"
+msgid "Blocking issue"
+msgstr "مانع تحویل"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.
+msgctxt "approval_word_calendar_viewers"
+msgid "Anyone who can see this calendar"
+msgstr "هر کسی که این تقویم را می‌بیند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.
+msgctxt "approval_word_crosses"
+msgid "A command on that device gets what this run holds"
+msgstr "دستوری در آن دستگاه محتوای این اجرا را می‌گیرد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.
+msgctxt "approval_word_from_container"
+msgid "It comes from a container in an enclave"
+msgstr "از کانتینری در یک محفظه امن می‌آید"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. An enclave is a private cloud machine.
+msgctxt "approval_word_from_enclave"
+msgid "It comes from an enclave"
+msgstr "از یک محفظه امن می‌آید"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The agent there gets what the earlier run holds.
+msgctxt "approval_word_goes_on"
+msgid "An agent goes on with this run"
+msgstr "عاملی این اجرا را ادامه می‌دهد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.
+msgctxt "approval_word_internet_chosen"
+msgid "Through the exits you chose"
+msgstr "از راه خروجی‌هایی که انتخاب کردید"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.
+msgctxt "approval_word_internet_exits"
+msgid "Through URnetwork"
+msgstr "از راه URnetwork"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.
+msgctxt "approval_word_internet_none"
+msgid "None"
+msgstr "ندارد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.
+msgctxt "approval_word_internet_straight"
+msgid "Directly from its provider"
+msgstr "مستقیم از ارائه‌دهنده"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts. The agent gets the text while it works, and it changes what it does.
+msgctxt "approval_word_into_running"
+msgid "In the middle of the work that is running"
+msgstr "در میان کار جاری"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.
+msgctxt "approval_word_it_decides"
+msgid "The other device decides"
+msgstr "دستگاه دیگر تصمیم می‌گیرد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a serious finding of a reviewer.
+msgctxt "approval_word_major"
+msgid "Major issue"
+msgstr "مشکل جدی"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
+msgctxt "approval_word_new_session"
+msgid "New session"
+msgstr "جلسه جدید"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.
+msgctxt "approval_word_new_task"
+msgid "As a new task"
+msgstr "به‌عنوان کار تازه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.
+msgctxt "approval_word_no"
+msgid "No"
+msgstr "خیر"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After the label Until: what the request allows stays allowed for good.
+msgctxt "approval_word_no_end"
+msgid "No end"
+msgstr "بدون پایان"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The calendar mails: the provider sends no mail about the event.
+msgctxt "approval_word_nobody"
+msgid "No one"
+msgstr "هیچ‌کس"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.
+msgctxt "approval_word_not_read"
+msgid "Couldn’t be read on this device"
+msgstr "روی این دستگاه خوانده نشد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
+msgctxt "approval_word_own_data"
+msgid "Your own data in the service"
+msgstr "داده‌های خودتان در سرویس"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.
+msgctxt "approval_word_per_day"
+msgid "Each day"
+msgstr "هر روز"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.
+msgctxt "approval_word_per_month"
+msgid "Each month"
+msgstr "هر ماه"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for. A run is one piece of work of an agent.
+msgctxt "approval_word_per_run"
+msgid "Each run"
+msgstr "هر اجرا"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.
+msgctxt "approval_word_program_not_trusted"
+msgid "You haven’t trusted this program"
+msgstr "به این برنامه اعتماد نکرده‌اید"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.
+msgctxt "approval_word_reaches_people"
+msgid "It reaches other people"
+msgstr "به دیگران می‌رسد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.
+msgctxt "approval_word_read_outside"
+msgid "The agent read content from outside"
+msgstr "عامل محتوای بیرونی خوانده است"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.
+msgctxt "approval_word_reads_unseen"
+msgid "URnetwork can’t see what this session reads"
+msgstr "URnetwork نمی‌بیند این نشست چه می‌خواند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
+msgctxt "approval_word_record_unread"
+msgid "The record of the agent’s work can’t be read"
+msgstr "سابقهٔ کار عامل خوانده نمی‌شود"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.
+msgctxt "approval_word_ref_adds"
+msgid "New commits are added"
+msgstr "کامیت‌های تازه اضافه می‌شوند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag is gone from the git host afterwards.
+msgctxt "approval_word_ref_deletes"
+msgid "Deleted there"
+msgstr "آنجا حذف می‌شود"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the tag names another commit afterwards.
+msgctxt "approval_word_ref_moves"
+msgid "Moved to another commit"
+msgstr "به کامیت دیگری می‌رود"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag doesn’t exist on the git host yet.
+msgctxt "approval_word_ref_new"
+msgid "New there"
+msgstr "آنجا تازه است"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.
+msgctxt "approval_word_ref_replaces"
+msgid "Commits there are replaced"
+msgstr "کامیت‌های آنجا جایگزین می‌شوند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.
+msgctxt "approval_word_same_program"
+msgid "Another session of the same app read content from outside"
+msgstr "نشست دیگری از همین برنامه محتوای بیرونی خوانده است"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.
+msgctxt "approval_word_scheduled"
+msgid "The program’s schedule asks for your approval here"
+msgstr "زمان‌بندی برنامه اینجا تأیید شما را می‌خواهد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.
+msgctxt "approval_word_session_folder"
+msgid "The session’s own folder"
+msgstr "پوشهٔ خود نشست"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.
+msgctxt "approval_word_settings_changed"
+msgid "The agent’s settings changed"
+msgstr "تنظیمات عامل تغییر کرد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.
+msgctxt "approval_word_unwatched"
+msgid "Part of the agent’s work wasn’t recorded"
+msgstr "بخشی از کار عامل ثبت نشد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.
+msgctxt "approval_word_waits"
+msgid "The task waits"
+msgstr "کار منتظر می‌ماند"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
+msgctxt "approval_word_web_tool"
+msgid "The agent used the web"
+msgstr "عامل از وب استفاده کرد"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.
+msgctxt "approval_word_yes"
+msgid "Yes"
+msgstr "بله"
 
 #. Settings > Pending approvals: the list could not be read
 msgctxt "approvals_failed"
@@ -3502,6 +4597,16 @@ msgctxt "bot_harnesses_create"
 msgid "Create remote harness"
 msgstr "ساخت هارنس راه‌دور"
 
+#. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.
+msgctxt "bot_harnesses_denied_feature"
+msgid "Your network has this turned off. An Owner or Admin can change it."
+msgstr "شبکه شما این را خاموش کرده است. مالک یا مدیر می‌تواند آن را تغییر دهد."
+
+#. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.
+msgctxt "bot_harnesses_denied_policy"
+msgid "This isn’t available in your network."
+msgstr "این در شبکه شما در دسترس نیست."
+
 #. Android Bot T2. Explicit one-time confirmation for this SSH key.
 msgctxt "bot_harnesses_key_confirm"
 msgid "Register SSH key"
@@ -4407,6 +5512,21 @@ msgctxt "bot_thr_drop"
 msgid "Drop"
 msgstr "کنار گذاشتن"
 
+#. Bot, left open (T35). What became of an action that a person dropped too late: it had already started, so it was not dropped. It may have finished, failed or been interrupted.
+msgctxt "bot_thr_drop_late"
+msgid "The action had already started."
+msgstr "اقدام از قبل شروع شده بود."
+
+#. Bot, left open (T35). What became of an action that a person dropped: the request for its approval was taken back, so nothing runs it any more.
+msgctxt "bot_thr_drop_taken"
+msgid "Its request was taken back."
+msgstr "درخواست آن پس گرفته شد."
+
+#. Bot, left open (T35). A person dropped an action that waits on another of their devices. The request for its approval is taken back at once; the other device says so itself once it is online.
+msgctxt "bot_thr_drop_unconfirmed"
+msgid "The request is taken back. The other device hasn’t confirmed it yet."
+msgstr "درخواست پس گرفته شد. دستگاه دیگر هنوز آن را تأیید نکرده است."
+
 #. What the Bot left open, and finishing or dropping it (T35 to T37): a group.
 msgctxt "bot_thr_dropped"
 msgid "Dropped"
@@ -4501,6 +5621,11 @@ msgstr "شاخه یا پوشهٔ آن دیگر نیست"
 msgctxt "bot_thr_merge"
 msgid "Merge and push"
 msgstr "ادغام و ارسال"
+
+#. Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.
+msgctxt "bot_thr_note_action_dropped"
+msgid "An approval given later does nothing. The agent has to ask again."
+msgstr "تأییدی که بعداً داده شود کاری نمی‌کند. عامل باید دوباره درخواست کند."
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_note_archive_bytes"
@@ -4657,6 +5782,13 @@ msgstr "بررسی"
 msgctxt "bot_thr_review_search"
 msgid "Search this review"
 msgstr "جستجو در این مرور"
+
+#. Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.
+msgctxt "bot_thr_run_reports"
+msgid "{} run reports this problem"
+msgid_plural "{} runs report this problem"
+msgstr[0] "{} اجرا این مشکل را گزارش کرده است"
+msgstr[1] "{} اجرا این مشکل را گزارش کرده‌اند"
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_search"
@@ -5077,6 +6209,21 @@ msgctxt "bridge_no_matching"
 msgid "No matching published endpoints."
 msgstr "هیچ نقطهٔ پایانی منتشرشده‌ای مطابق نیست."
 
+#. Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.
+msgctxt "bridge_not_live"
+msgid "This list isn’t live"
+msgstr "این فهرست زنده نیست"
+
+#. Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.
+msgctxt "bridge_not_live_admin"
+msgid "Changes don’t show here until an Owner or Admin agrees to share the devices’ lists."
+msgstr "تا وقتی یک مالک یا مدیر با هم‌رسانی فهرست دستگاه‌ها موافقت نکند، تغییرات اینجا نشان داده نمی‌شوند."
+
+#. Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.
+msgctxt "bridge_not_live_you"
+msgid "Changes don’t show here until you agree to share this device’s list."
+msgstr "تا وقتی با هم‌رسانی فهرست این دستگاه موافقت نکنید، تغییرات اینجا نشان داده نمی‌شوند."
+
 #. Android Account Bridge BR1 ownership label for one of the person's other devices.
 msgctxt "bridge_own_device"
 msgid "Your other device"
@@ -5186,6 +6333,11 @@ msgstr "سرویس"
 msgctxt "bridge_service_type"
 msgid "DNS-SD service type"
 msgstr "نوع سرویس DNS-SD"
+
+#. Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.
+msgctxt "bridge_share_list"
+msgid "Share this device’s list"
+msgstr "هم‌رسانی فهرست این دستگاه"
 
 #. Android Account Bridge BR1 ownership label for a network device admitted with tags.
 msgctxt "bridge_tagged_device"
@@ -6525,7 +7677,12 @@ msgctxt "burner_login_mail_from"
 msgid "Who has sent mail"
 msgstr "چه کسی ایمیل فرستاده"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.
+#. Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).
+msgctxt "burner_logins"
+msgid "Logins"
+msgstr "اطلاعات ورود"
+
+#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.
 msgctxt "burner_logins_failed"
 msgid "Couldn’t read your logins."
 msgstr "خواندن اطلاعات ورود شما ممکن نشد."
@@ -6540,10 +7697,15 @@ msgctxt "burner_look_further"
 msgid "Look further back"
 msgstr "جستجو در نامه‌های قدیمی‌تر"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.
+#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.
 msgctxt "burner_mail_off"
 msgid "Mail isn’t on for this network yet"
 msgstr "ایمیل هنوز برای این شبکه روشن نشده است"
+
+#. The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.
+msgctxt "burner_mail_off_gives"
+msgid "Mail gives you an address and a place for your logins."
+msgstr "ایمیل به شما یک نشانی و جایی برای اطلاعات ورودتان می‌دهد."
 
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
@@ -10716,6 +11878,13 @@ msgctxt "days_ago_abbrev"
 msgid "{}d ago"
 msgstr "{} روز پیش"
 
+#. How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.
+msgctxt "days_count"
+msgid "{} day"
+msgid_plural "{} days"
+msgstr[0] "{} روز"
+msgstr[1] "{} روز"
+
 #. Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).
 msgctxt "default_daily_data"
 msgid "By default, you get {} every day."
@@ -10755,6 +11924,26 @@ msgstr "دسترسی به حساب، عضویت در همهٔ تیم‌ها و �
 msgctxt "delete_account_last_owner"
 msgid "Open {0} ({1}) and make another member an Owner before deleting your account."
 msgstr "پیش از حذف حساب، {0} ({1}) را باز کنید و عضو دیگری را مالک کنید."
+
+#. The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.
+msgctxt "delete_account_save_first"
+msgid "Save what you want to keep first. An exported copy stays encrypted, and nothing can open it once the account is gone."
+msgstr "اول آنچه را می‌خواهید نگه دارید ذخیره کنید. نسخهٔ برون‌بری‌شده رمزگذاری‌شده می‌ماند و پس از حذف حساب هیچ‌چیز نمی‌تواند آن را باز کند."
+
+#. The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.
+msgctxt "delete_account_storage_either"
+msgid "If your personal network has mail, saved logins, bot sessions or files, you lose them for good: what URnetwork stores and what is on this device is deleted, and the app can’t open what is on your other devices any more."
+msgstr "اگر شبکهٔ شخصی شما ایمیل، اطلاعات ورود ذخیره‌شده، نشست ربات یا فایل دارد، آن‌ها را برای همیشه از دست می‌دهید: آنچه URnetwork ذخیره کرده و آنچه روی این دستگاه است حذف می‌شود و برنامه دیگر نمی‌تواند آنچه را روی دستگاه‌های دیگرتان است باز کند."
+
+#. The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.
+msgctxt "delete_account_storage_hosted"
+msgid "Your mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
+msgstr "ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های شما در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند."
+
+#. The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.
+msgctxt "delete_account_storage_own_devices"
+msgid "Your mail, saved logins, bot sessions and files are on your own devices, and URnetwork has no copy. Deleting the account erases them on this device for good. Your other devices keep theirs until you erase them there, but the app can’t open them any more."
+msgstr "ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های شما روی دستگاه‌های خودتان است و URnetwork نسخه‌ای از آن‌ها ندارد. حذف حساب آن‌ها را برای همیشه از این دستگاه پاک می‌کند. روی دستگاه‌های دیگرتان می‌مانند تا آنجا پاکشان کنید، اما برنامه دیگر نمی‌تواند بازشان کند."
 
 #. Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.
 msgctxt "delete_account_subscription_app_store"
@@ -11261,7 +12450,7 @@ msgctxt "dev_exits_actions_detail"
 msgid "Drop, Stall and Shuffle degrade the live connection on purpose, immediately. Nothing here is queued or retried — an action that misses is reported, not replayed."
 msgstr "«کنار گذاشتن»، «گیر انداختن» و «جابه‌جایی تصادفی» عمداً و بی‌درنگ اتصال فعال را تضعیف می‌کنند. هیچ چیز در اینجا در صف قرار نمی‌گیرد یا دوباره امتحان نمی‌شود — اقدامی که به هدف نخورد گزارش می‌شود، نه اینکه دوباره اجرا شود."
 
-#. Developer tools screen: action for exporting all diagnostic logs without redaction.
+#. Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.
 msgctxt "dev_export_all_logs"
 msgid "Export all logs (raw)"
 msgstr "صادر کردن همهٔ لاگ‌ها (خام)"
@@ -21495,10 +22684,10 @@ msgctxt "settings_add_widgets_description"
 msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
 msgstr "اتصال سریع، موجودی داده، ارائه‌دهندگان روی کرهٔ زمین و قراردادهای برتر شما."
 
-#. Account Settings, pending approvals for the enrolled device. Device admission
+#. Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.
 msgctxt "settings_approval_admission"
-msgid "Device admission"
-msgstr "پذیرش دستگاه"
+msgid "Let a device in"
+msgstr "راه دادن یک دستگاه"
 
 #. Account Settings, pending approvals for the enrolled device. Approval ID
 msgctxt "settings_approval_id"
@@ -21837,6 +23026,21 @@ msgctxt "show_urnetwork"
 msgid "Show URnetwork"
 msgstr "نمایش URnetwork"
 
+#. The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.
+msgctxt "sidecar_add_sign_in_first"
+msgid "Add a sign-in to this account first, so you can get back to it."
+msgstr "ابتدا یک روش ورود به این حساب اضافه کنید تا بتوانید به آن برگردید."
+
+#. The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.
+msgctxt "sidecar_sign_in_again_body"
+msgid "This signs you out on this device and ends the VPN connection. Then you can sign in again."
+msgstr "با این کار در این دستگاه از حساب خارج می‌شوید و اتصال VPN قطع می‌شود. سپس می‌توانید دوباره وارد شوید."
+
+#. The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The title.
+msgctxt "sidecar_sign_in_again_title"
+msgid "Sign in again?"
+msgstr "دوباره وارد می‌شوید؟"
+
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.
 msgctxt "sidecar_state_enroll_refused"
 msgid "Couldn’t set this up on this device"
@@ -21856,6 +23060,16 @@ msgstr "این دستگاه کلیدهای خود را برای این شبکه 
 msgctxt "sidecar_state_locked"
 msgid "Unlock this device to use this"
 msgstr "برای استفاده، قفل این دستگاه را باز کنید"
+
+#. Why Burner, Bot, Storage or Support can't open on this device yet: the device has a network, but URnetwork's server gave no answer while this device was being set up. The app asks again by itself, and the page has a Retry button beside it for somebody who doesn't want to wait. The server is one of ours, not a mail or web server of the person's.
+msgctxt "sidecar_state_no_answer"
+msgid "The server didn’t answer. This tries again by itself."
+msgstr "سرور پاسخ نداد. به‌طور خودکار دوباره تلاش می‌شود."
+
+#. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot, Storage and Settings screens in place of their content and above Support's message field, with a Retry button, and on the Developer screen's sidecar line. The feature isn't set up on this phone yet, and the phone has no network. It goes on by itself once there is one.
+msgctxt "sidecar_state_no_connection"
+msgid "No connection. Setup continues as soon as you’re back online."
+msgstr "اتصال برقرار نیست. راه‌اندازی به‌محض آنلاین شدن دوباره‌ی شما ادامه می‌یابد."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The network is not yet one the service lets run these features (ANDROID-UI.md: "Not available for this network yet").
 msgctxt "sidecar_state_not_preview"
@@ -21886,6 +23100,11 @@ msgstr "آنلاین"
 msgctxt "sidecar_state_open_failed"
 msgid "Couldn’t start on this device"
 msgstr "در این دستگاه راه‌اندازی نشد"
+
+#. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content, with no button, and on the Developer screen's sidecar line. A team is one network of several people, and what is set up on this device belongs to another of them, so it stays closed to the person who is signed in.
+msgctxt "sidecar_state_other_sign_in"
+msgid "This device is set up for another person in your network"
+msgstr "این دستگاه برای شخص دیگری در شبکهٔ شما تنظیم شده است"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The app is in the background, where the sidecar does not run; it starts again when the app is opened.
 msgctxt "sidecar_state_paused"
@@ -23648,6 +24867,11 @@ msgctxt "storage_backup_switch"
 msgid "Include in this phone’s backup"
 msgstr "گنجاندن در پشتیبان این گوشی"
 
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.
+msgctxt "storage_being_set_up"
+msgid "Your private storage is still being set up. Try again in a moment."
+msgstr "فضای ذخیره‌سازی خصوصی شما هنوز در حال راه‌اندازی است. کمی بعد دوباره امتحان کنید."
+
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
 msgctxt "storage_cache_cap"
 msgid "This device’s cache: {0} of {1}"
@@ -23823,6 +25047,11 @@ msgctxt "storage_exporting"
 msgid "Copying · {}"
 msgstr "در حال رونوشت: {}"
 
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.
+msgctxt "storage_finish_first_device"
+msgid "Open URnetwork on the device you set up first. It finishes setting up your private storage."
+msgstr "URnetwork را در دستگاهی که اول راه‌اندازی کردید باز کنید. آن دستگاه راه‌اندازی فضای ذخیره‌سازی خصوصی شما را کامل می‌کند."
+
 #. Account > Storage, under "Storage full on nas": what still works
 msgctxt "storage_full_body"
 msgid "New files, mail and history aren’t saved there until there’s room. Reading and deleting still work, and incoming mail waits with its senders."
@@ -23847,6 +25076,16 @@ msgstr "طرح‌های پردازش و Team یک نسخهٔ میزبانی‌ش
 msgctxt "storage_indexer"
 msgid "Store indexer"
 msgstr "نمایه‌ساز ذخیره"
+
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.
+msgctxt "storage_key_no_device"
+msgid "No other device of yours is known to hold the key to your private storage. Open your other devices: one of them may still have it."
+msgstr "دستگاه دیگری از شما را نمی‌شناسیم که کلید فضای ذخیره‌سازی خصوصی شما را داشته باشد. دستگاه‌های دیگرتان را باز کنید: شاید یکی از آن‌ها هنوز آن را داشته باشد."
+
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.
+msgctxt "storage_key_other_device"
+msgid "Open URnetwork on another of your devices. It gives this one the key to your private storage."
+msgstr "URnetwork را در یکی دیگر از دستگاه‌هایتان باز کنید. آن دستگاه کلید فضای ذخیره‌سازی خصوصی شما را به این دستگاه می‌دهد."
 
 #. Account > Storage, on a phone restored from its backup without its keys
 msgctxt "storage_keys_missing"
@@ -24037,6 +25276,21 @@ msgstr "به کجا"
 msgctxt "storage_move_which"
 msgid "Which move"
 msgstr "کدام انتقال"
+
+#. In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.
+msgctxt "storage_moving"
+msgid "Your storage is moving. Try again in a moment."
+msgstr "فضای ذخیره‌سازی شما در حال انتقال است. کمی بعد دوباره امتحان کنید."
+
+#. On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. {device} is the name its owner gave that device; the app shortens it and isolates its direction. Before that minute: storage_moving; where the name isn't known: storage_moving_waits_unnamed.
+msgctxt "storage_moving_waits"
+msgid "Your storage is still moving. It continues when {} is online."
+msgstr "فضای ذخیره‌سازی شما هنوز در حال انتقال است. وقتی {} آنلاین باشد، ادامه می‌یابد."
+
+#. On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.
+msgctxt "storage_moving_waits_unnamed"
+msgid "Your storage is still moving. It continues when the device that holds it is online."
+msgstr "فضای ذخیره‌سازی شما هنوز در حال انتقال است. وقتی دستگاهی که آن را نگه می‌دارد آنلاین باشد، ادامه می‌یابد."
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -24483,6 +25737,16 @@ msgctxt "support_first_title"
 msgid "Before your first message"
 msgstr "پیش از نخستین پیام شما"
 
+#. The Support page while Burner and Bot can't start on this device: a line above the Send button of a plain message field. The page shows, below this line, exactly what goes along with the message: a short code for what failed and the app's version. Nobody answers in the app: the message is only stored for the team. support@ur.io is an address, to be kept as it is.
+msgctxt "support_form_goes_to"
+msgid "This goes to the URnetwork team, together with what failed on this device. Replies don’t show up here. For an answer, email support@ur.io."
+msgstr "این پیام همراه با آنچه در این دستگاه ناموفق بود به تیم URnetwork می‌رسد. پاسخ‌ها اینجا نمایش داده نمی‌شوند. برای دریافت پاسخ، به support@ur.io ایمیل بزنید."
+
+#. The Support page while Burner and Bot can't start on this device: the device has no network, so the Send button is off. What the person typed stays in the field, and nothing is sent later without a press of the button.
+msgctxt "support_form_offline"
+msgid "You’re offline. Your message stays here until you send it."
+msgstr "شما آفلاین هستید. پیام شما تا وقتی آن را بفرستید همین‌جا می‌ماند."
+
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The person chose more screenshots than one message takes. {count} is the number.
 msgctxt "support_image_limit"
 msgid "At most {} screenshot in one message"
@@ -24906,10 +26170,310 @@ msgctxt "team_add"
 msgid "Add to the team"
 msgstr "افزودن به تیم"
 
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_created"
+msgid "API key created"
+msgstr "کلید API ایجاد شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_deleted"
+msgid "API key deleted"
+msgstr "کلید API حذف شد"
+
+#. Team, the audit log. An Owner or Admin disconnected an app that another member had connected.
+msgctxt "team_audit_app_disconnected"
+msgid "A person’s app was disconnected"
+msgstr "اتصال برنامهٔ یک نفر قطع شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_created"
+msgid "Auth key created"
+msgstr "کلید احراز هویت ایجاد شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_revoked"
+msgid "Auth key revoked"
+msgstr "کلید احراز هویت باطل شد"
+
+#. Team, the audit log. In an event's details: the person, device or key that did it.
+msgctxt "team_audit_by"
+msgid "Done by"
+msgstr "توسط"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_changed"
+msgid "Custom certificate changed"
+msgstr "گواهی سفارشی تغییر کرد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_due"
+msgid "Custom certificate needs renewal"
+msgstr "گواهی سفارشی باید تمدید شود"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_due"
+msgid "Planned change made"
+msgstr "تغییر برنامه‌ریزی‌شده انجام شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_proposed"
+msgid "Change proposed"
+msgstr "تغییری پیشنهاد شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_signed"
+msgid "Change signed"
+msgstr "تغییر امضا شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_off"
+msgid "Paying for data on other sites turned off"
+msgstr "پرداخت هزینهٔ داده در سایت‌های دیگر خاموش شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_on"
+msgid "Paying for data on other sites turned on"
+msgstr "پرداخت هزینهٔ داده در سایت‌های دیگر روشن شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_access_ended"
+msgid "Device’s access ended"
+msgstr "دسترسی دستگاهی پایان یافت"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_owner_changed"
+msgid "Device’s owner changed"
+msgstr "مالک دستگاه تغییر کرد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_added"
+msgid "Domain added"
+msgstr "دامنه اضافه شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_dropped"
+msgid "Domain dropped"
+msgstr "دامنه کنار گذاشته شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_removed"
+msgid "Domain removed"
+msgstr "دامنه حذف شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_verified"
+msgid "Domain verified"
+msgstr "دامنه تأیید شد"
+
+#. Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.
+msgctxt "team_audit_event"
+msgid "Event"
+msgstr "رویداد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_group_changed"
+msgid "Directory group changed"
+msgstr "گروه فهرست کاربران تغییر کرد"
+
 #. Android Account and Team: Audit log section; status appears on the next line.
 msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "گزارش ممیزی"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_asked"
+msgid "Mail record fix requested"
+msgstr "اصلاح رکوردهای ایمیل درخواست شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_changed"
+msgid "Mail records changed"
+msgstr "رکوردهای ایمیل تغییر کردند"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fault"
+msgid "Mail records need a fix"
+msgstr "رکوردهای ایمیل باید اصلاح شوند"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fixed"
+msgid "Mail records fixed"
+msgstr "رکوردهای ایمیل اصلاح شدند"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_alias_changed"
+msgid "Network alias changed"
+msgstr "نام مستعار شبکه تغییر کرد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_name_returned"
+msgid "Network name restored"
+msgstr "نام شبکه بازگردانده شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_renamed"
+msgid "Network renamed"
+msgstr "نام شبکه تغییر کرد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_created"
+msgid "OAuth client created"
+msgstr "کلاینت OAuth ایجاد شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_revoked"
+msgid "OAuth client revoked"
+msgstr "کلاینت OAuth باطل شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_access_ended"
+msgid "Person’s access ended"
+msgstr "دسترسی فردی پایان یافت"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_added"
+msgid "Person added"
+msgstr "فردی اضافه شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_approved"
+msgid "Person approved"
+msgstr "فردی تأیید شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_asked"
+msgid "Person requested"
+msgstr "افزودن فردی درخواست شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_invited"
+msgid "Person invited"
+msgstr "فردی دعوت شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_removed"
+msgid "Person removed"
+msgstr "فردی حذف شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_withdrawn"
+msgid "Person request withdrawn"
+msgstr "درخواست افزودن فرد پس گرفته شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_preapproval_added"
+msgid "Pre-approval added"
+msgstr "پیش‌تأیید اضافه شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_not_restored"
+msgid "Project not restored"
+msgstr "پروژه بازیابی نشد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_partly_restored"
+msgid "Project partly restored"
+msgstr "بخشی از پروژه بازیابی شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_added"
+msgid "Identity provider added"
+msgstr "ارائه‌دهندهٔ هویت اضافه شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_changed"
+msgid "DNS records changed"
+msgstr "رکوردهای DNS تغییر کردند"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_paused"
+msgid "DNS records paused"
+msgstr "رکوردهای DNS متوقف شدند"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_restored"
+msgid "DNS records changed by a restore"
+msgstr "بازیابی رکوردهای DNS را تغییر داد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_resumed"
+msgid "DNS records resumed"
+msgstr "رکوردهای DNS از سر گرفته شدند"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_removal_signed"
+msgid "Removal signed"
+msgstr "حذف امضا شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_added"
+msgid "Restriction added"
+msgstr "محدودیت اضافه شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_lifted"
+msgid "Restriction lifted"
+msgstr "محدودیت برداشته شد"
+
+#. Team, the audit log. In an event's details: the server's own word for how it ended.
+msgctxt "team_audit_result"
+msgid "Result"
+msgstr "نتیجه"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_roles_changed"
+msgid "Roles changed"
+msgstr "نقش‌ها تغییر کردند"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_token_created"
+msgid "Directory sync token created"
+msgstr "توکن همگام‌سازی فهرست کاربران ایجاد شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_turned_off"
+msgid "Directory sync turned off"
+msgstr "همگام‌سازی فهرست کاربران خاموش شد"
+
+#. Team, the audit log. In an event's details: the person, device or key it was done to.
+msgctxt "team_audit_target"
+msgid "Applies to"
+msgstr "مربوط به"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_team_created"
+msgid "Team created"
+msgstr "تیم ایجاد شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_added"
+msgid "Public name added"
+msgstr "نام عمومی اضافه شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_checked"
+msgid "Public name checked"
+msgstr "نام عمومی بررسی شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_removed"
+msgid "Public name removed"
+msgstr "نام عمومی حذف شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_added"
+msgid "Webhook added"
+msgstr "وب‌هوک اضافه شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_removed"
+msgid "Webhook removed"
+msgstr "وب‌هوک حذف شد"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_skipped"
+msgid "Webhook missed events"
+msgstr "وب‌هوک رویدادهایی را از دست داد"
 
 #. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
 msgctxt "team_auth_client_secret"
@@ -24935,6 +26499,36 @@ msgstr "کلید خصوصی"
 msgctxt "team_billing"
 msgid "Billing"
 msgstr "صورت‌حساب"
+
+#. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
+msgctxt "team_charges"
+msgid "Pay for data on other people’s sites"
+msgstr "پرداخت هزینهٔ داده در سایت‌های دیگران"
+
+#. Team (TM1). Under the switch “Pay for data on other people’s sites”.
+msgctxt "team_charges_about"
+msgid "Some sites ask visitors to pay for their own data. When someone on your team agrees, the team pays. Your team’s own sites aren’t affected."
+msgstr "بعضی سایت‌ها از بازدیدکنندگان می‌خواهند هزینهٔ دادهٔ خود را بپردازند. وقتی کسی از تیم شما موافقت کند، تیم می‌پردازد. سایت‌های خود تیم شما تغییری نمی‌کنند."
+
+#. Team (TM1). Under the switch, just after it was turned off.
+msgctxt "team_charges_off_done"
+msgid "Sites that are open now stop within about 10 minutes."
+msgstr "سایت‌هایی که اکنون باز هستند ظرف حدود ۱۰ دقیقه متوقف می‌شوند."
+
+#. Team (TM1). What turning it off does. Never say that it stops at once.
+msgctxt "team_charges_off_effect"
+msgid "Off also ends what members already agreed to. Turning it on again doesn’t bring that back. Sites that require visitors to pay won’t open for your team. A site that’s open now can take about 10 minutes to stop."
+msgstr "با خاموش کردن، آنچه اعضا پیش‌تر پذیرفته‌اند هم پایان می‌یابد. روشن کردن دوباره آن را برنمی‌گرداند. سایت‌هایی که پرداخت بازدیدکننده را لازم می‌دانند برای تیم شما باز نمی‌شوند. توقف سایتی که اکنون باز است ممکن است حدود ۱۰ دقیقه طول بکشد."
+
+#. Team (TM1). The question before the switch is turned off.
+msgctxt "team_charges_off_title"
+msgid "Stop paying for other people’s sites?"
+msgstr "پرداخت برای سایت‌های دیگران متوقف شود؟"
+
+#. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
+msgctxt "team_charges_who"
+msgid "An Owner, Admin or Billing admin can change this."
+msgstr "یک مالک، مدیر یا مدیر صورتحساب می‌تواند این را تغییر دهد."
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -24985,6 +26579,11 @@ msgstr "حذف تیم تأیید نشد. پیش از تلاش دوباره، د�
 msgctxt "team_delete_key_warning"
 msgid "Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it."
 msgstr "با حذف تیم، کلید ذخیره‌نشدهٔ Bittensor آن از این دستگاه پاک می‌شود. URnetwork نمی‌تواند آن را بازیابی کند."
+
+#. The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.
+msgctxt "team_delete_storage"
+msgid "The Team’s mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
+msgstr "ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های تیم در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند."
 
 #. Team, domains (TM9). The button, and the title of its sheet.
 msgctxt "team_domain_add"
@@ -25206,6 +26805,11 @@ msgctxt "team_people_you"
 msgid "You"
 msgstr "شما"
 
+#. Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.
+msgctxt "team_person_no_email"
+msgid "No email address"
+msgstr "بدون نشانی ایمیل"
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
@@ -25381,15 +26985,15 @@ msgctxt "team_sync_turn_off_effect"
 msgid "Your directory no longer adds or removes people. Nobody is removed now."
 msgstr "فهرست شما دیگر کسی را اضافه یا حذف نمی‌کند. اکنون کسی حذف نمی‌شود."
 
+#. The approval of a new device, when another of the person's devices approved it meanwhile.
+msgctxt "team_wait_admitted"
+msgid "This device is already approved."
+msgstr "این دستگاه قبلاً تأیید شده است."
+
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "شمارهٔ امنیتی را با شمارهٔ دستگاه دیگر مقایسه کردم."
-
-#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
-msgctxt "team_wait_compare_own"
-msgid "Look for this number on your new device. Approve only if it’s the same."
-msgstr "این شماره را روی دستگاه جدیدتان پیدا کنید. فقط اگر یکی است تأیید کنید."
 
 #. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
 msgctxt "team_wait_compare_person"
@@ -25416,6 +27020,21 @@ msgctxt "team_wait_leave"
 msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
 msgstr "هنوز نمی‌توانید دستگاهی را رد کنید. اگر این را نمی‌شناسید، رهایش کنید. تا کسی تأییدش نکند دسترسی ندارد."
 
+#. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
+msgctxt "team_wait_matches"
+msgid "It matches. Approve"
+msgstr "یکی است. تأیید"
+
+#. The approval of a new device. The button that leads to a warning. It refuses nothing.
+msgctxt "team_wait_no_match"
+msgid "It doesn’t match"
+msgstr "یکی نیست"
+
+#. The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.
+msgctxt "team_wait_no_match_warning"
+msgid "Don’t approve it. Somebody else may be trying to get in."
+msgstr "آن را تأیید نکنید. شاید کس دیگری می‌خواهد وارد شود."
+
 #. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
 msgctxt "team_wait_no_number"
 msgid "No safety number yet, so there’s nothing to compare."
@@ -25430,6 +27049,26 @@ msgstr "شمارهٔ امنیتی"
 msgctxt "team_wait_other"
 msgid "An Owner, Admin or IT admin has to approve this device."
 msgstr "یک مالک، مدیر یا مدیر فناوری اطلاعات باید این دستگاه را تأیید کند."
+
+#. Team (TM3) and Other devices. The name of the person's own device that waits to be approved.
+msgctxt "team_wait_own_device"
+msgid "Your new device"
+msgstr "دستگاه جدید شما"
+
+#. The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.
+msgctxt "team_wait_question"
+msgid "Does the new device show this number?"
+msgstr "آیا دستگاه جدید این شماره را نشان می‌دهد؟"
+
+#. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
+msgctxt "team_wait_reads_all"
+msgid "Whoever has that device can then read your mail, passwords and bot sessions."
+msgstr "آن‌وقت هر کس آن دستگاه را دارد می‌تواند ایمیل، گذرواژه‌ها و نشست‌های ربات شما را بخواند."
+
+#. The approval of the person's own new device, in a team. What it can read once it is approved.
+msgctxt "team_wait_reads_mail"
+msgid "Whoever has that device can then read your mail and passwords."
+msgstr "آن‌وقت هر کس آن دستگاه را دارد می‌تواند ایمیل و گذرواژه‌های شما را بخواند."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"
@@ -26347,7 +27986,7 @@ msgctxt "unlock_too_many"
 msgid "Too many unlock prompts in a short time. Wait a few minutes, then try again."
 msgstr "درخواست‌های باز کردن قفل در مدت کوتاهی زیاد بود. چند دقیقه صبر کنید و دوباره امتحان کنید."
 
-#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED). Also in the Bot, over the list of sessions and in the list of devices (DESIGN-UI T2, T9): sessions of the person's other devices can't be opened from this computer, for the same reason.
 msgctxt "unlock_unsupported"
 msgid "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
 msgstr "URnetwork نمی‌تواند در این رایانه باز کردن قفل را بخواهد، برای همین نمی‌تواند این را اینجا نشان دهد."
@@ -26572,6 +28211,11 @@ msgctxt "upgrade_with_stripe"
 msgid "Upgrade with Stripe"
 msgstr "ارتقا با Stripe"
 
+#. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.
+msgctxt "ur_busy_other"
+msgid "This computer is busy for a moment"
+msgstr "این رایانه چند لحظه مشغول است"
+
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.
 msgctxt "ur_ended"
 msgid "ur stopped before this was done"
@@ -26617,10 +28261,10 @@ msgctxt "ur_older_than_app"
 msgid "ur on this computer is older than this app. Update ur to use this."
 msgstr "برنامه ur روی این رایانه از این برنامه قدیمی‌تر است. برای استفاده از این بخش ur را به‌روزرسانی کنید."
 
-#. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.
+#. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. A network can be a team of several people. Someone else of that team set up ur under this computer account, and their mail, agents and sessions are in it, so it is not opened and there is no button. The account in the second sentence is the one of the computer (Windows, macOS, Linux), not of URnetwork: each computer account has a ur of its own.
 msgctxt "ur_other_sign_in"
-msgid "This computer is set up under another sign-in"
-msgstr "این رایانه با ورود دیگری راه‌اندازی شده است"
+msgid "ur on this computer belongs to another person in your network. Sign in to the computer with your own account to use yours."
+msgstr "برنامه ur روی این رایانه متعلق به شخص دیگری در شبکه شماست. برای استفاده از ur خودتان، با حساب خودتان وارد رایانه شوید."
 
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. What answers is not this person's own ur, or this person may not open it. The button beside it is Retry.
 msgctxt "ur_refused"

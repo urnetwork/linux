@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace urnw::sidecar::bot {
 
@@ -23,7 +24,25 @@ std::string SeverityWord(const std::string& severity);
 std::string StepWord(const std::string& state);
 // Why an answer was not taken (SidecarRunQuestion*, SidecarRunRequest*). "" for none.
 std::string FailedWords(const std::string& reason);
+// Why the Bot didn't take a message, a change of model or a compacting (SidecarBotFailed*).
+// "" for a cause this build doesn't know: the core's own text of it is for a log.
+std::string BotFailedWords(const std::string& failedId);
+// Why a run or a compacting ended on an error (SidecarThreadFailed*), as BotFailedWords.
+std::string ThreadFailedWords(const std::string& failedId);
 // "3 of 12".
 std::string OfText(int64_t done, int64_t total);
+
+// A model as every screen names it; its full id where the sdk has no name for it.
+std::string NameOfModel(const std::string& name, const std::string& id);
+
+// Where an approval that this device may not decide can be answered. It names no more
+// devices than the sdk gives, and never says that one of them is on.
+std::string AnswerOn(const std::vector<std::string>& devices, bool more);
+
+// Why this device can't open what runs on the person's other devices, by the id that a list,
+// one device or a link that didn't open has: the network's settings, the computer's own
+// unlock, or an older ur. "" for none that is to be said. `device` is the name of the one
+// asked, "" where there is no single one.
+std::string DeniedWords(const std::string& errorId, const std::string& device = {});
 
 }  // namespace urnw::sidecar::bot

@@ -58,6 +58,7 @@ class HarnessesScreen final
   Filters* counts_ = nullptr;
   std::string filter_;
   std::string query_;
+  MessageCard denied_;  // why none of the person's devices can be opened
   MessageCard none_;
   Gtk::Label* hint_ = nullptr;
   HeadRead read_;

@@ -69,10 +69,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     list_.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
     list_.onOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); };
     list_.onNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); };
-    list_.onAtNewest = [this](bool at) {
-      composer_.SetAway(!at);
-      Act([at](const Controller& c) { c.setAtNewest(at); });
-    };
+    list_.onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
     list_.onInSight = [this](const std::vector<std::string>& keys) { See(keys); };
     list_.make = [] { return Gtk::make_managed<MessageRow>(); };
     list_.draw = [this](Gtk::Widget& widget, const Message& message, const std::string&) {
@@ -121,6 +118,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     ShowRead(*snapshot);
     list_.ShowGroups(snapshot->shows_days);
     list_.Show(*snapshot);
+    GoWhereAsked(*snapshot);
     if (busy != ValuesOf(shown_->busy_ids) || wrote != Writes()) list_.RedrawRows();
     ShowComposer(*snapshot);
     ShowAgentsMenu(snapshot->agents && snapshot->agents->known);
@@ -274,8 +272,33 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     return menu;
   }
 
-  // Which unread replies the person has in front of them.
+  // Each controller counts from none, how often it asked for a row, and hears anew which
+  // ones are in view.
+  void GoWhereAsked(const Snapshot& snapshot) {
+    const int opened = *opened_;
+    if (opened != seenBy_) {
+      seenBy_ = opened;
+      scrollVersion_ = 0;
+      TellInView();
+    }
+    if (snapshot.scroll_version <= scrollVersion_) return;
+    scrollVersion_ = snapshot.scroll_version;
+    list_.GoToTop(snapshot.scroll_key);
+  }
+
+  void TellInView() {
+    if (inView_.first.empty()) return;
+    Act([ends = inView_](const Controller& c) { c.setVisible(ends.first, ends.second); });
+  }
+
+  // What the person has in front of them, and which unread replies are among it.
   void See(const std::vector<std::string>& keys) {
+    const std::pair<std::string, std::string> ends =
+        keys.empty() ? std::pair<std::string, std::string>{} : std::pair{keys.front(), keys.back()};
+    if (ends != inView_) {
+      inView_ = ends;
+      TellInView();
+    }
     for (const std::string& key : keys) {
       const Message* message = list_.Find(key);
       if (!message || !message->unread) continue;
@@ -302,10 +325,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       ShowSheets();
     };
     composer_.onAttach = [this] { Act([](const Controller& c) { c.openAttach(); }); };
-    composer_.onNewest = [this] {
-      list_.JumpToNewest();
-      Act([](const Controller& c) { c.showNewest(); });
-    };
+    composer_.onUnread = [this] { Act([](const Controller& c) { c.showUnread(); }); };
     composer_.onRefresh = [this] { Act([](const Controller& c) { c.refresh(); }); };
     composer_.onClearReply = [this] { Act([](const Controller& c) { c.clearReply(); }); };
     composer_.onRemoveFile = [this](const std::string& key) {
@@ -539,6 +559,9 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   const std::shared_ptr<std::string> kept_ = std::make_shared<std::string>();
   // how many controllers were opened, so a draft is known to be another one's
   const std::shared_ptr<std::atomic<int>> opened_ = std::make_shared<std::atomic<int>>(0);
+  int seenBy_ = 0;
+  int64_t scrollVersion_ = 0;
+  std::pair<std::string, std::string> inView_;  // the first and the last row's keys
   int draftOf_ = 0;
   int64_t draftVersion_ = 0;
   sigc::connection keeping_;
@@ -643,6 +666,10 @@ void AddPreviews(Areas& areas) {
   };
   add("support-talk", Sample(6));
   add("support-many", Sample(150));
+  Snapshot unread = Sample(150);
+  unread.counts->unread_count = 2;
+  unread.unread = urnet::SidecarSupportUnread{"100174", urnet::SidecarSupportUnreadUp};
+  add("support-unread", unread);
   add("support-empty", Sample(0));
   add("support-outbox", SampleOutbox());
 

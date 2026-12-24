@@ -1,5 +1,6 @@
 sidecar_sources += files(
   'AgentScreen.cpp',
+  'ApprovalParts.cpp',
   'AttachedParts.cpp',
   'AttachedScreen.cpp',
   'BotArea.cpp',
@@ -16,6 +17,7 @@ sidecar_sources += files(
   'InstructionsScreen.cpp',
   'LeftOpenScreen.cpp',
   'QuestionParts.cpp',
+  'RemoteScreen.cpp',
   'RunCards.cpp',
   'RunComposer.cpp',
   'RunDeadline.cpp',

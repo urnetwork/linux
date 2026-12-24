@@ -7,6 +7,7 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/bot/BotWords.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -184,7 +185,8 @@ void AttachedScreen::DrawRun() {
   add(T_("bot_agent_status", "Status"),
       JoinFacts({AttachedStateWords(run), ended ? std::string() : Shown(run.tool)}));
   add(T_("bot_wait_holds_session", "Session"), JoinFacts({Shown(run.session), Shown(run.project)}));
-  add(T_("bot_agent_model", "Model"), JoinFacts({Shown(run.model), Shown(run.effort)}));
+  add(T_("bot_agent_model", "Model"),
+      JoinFacts({NameOfModel(run.model_name, run.model), Shown(run.effort)}));
   add(T_("claim_sent", "Sent"), ClockText(run.sent_millis));
   facts_.Show(facts);
 

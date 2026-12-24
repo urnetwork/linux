@@ -11,6 +11,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/bot/ApprovalParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/GrowingText.hpp"
@@ -286,6 +287,54 @@ std::string OutcomeWords(const std::string& outcome) {
   return T_("bot_run_approval_closed", "No longer waiting");
 }
 
+// What a call waits for, or was refused for want of; "" for none that this app knows. A
+// joined session shows its messages alone, so the device is always this one's own run.
+std::string NeedsWords(const urnet::SidecarThreadToolView& tool) {
+  const std::string& needs = tool.needs;
+  if (needs == urnet::SidecarThreadNeedsApproval)
+    return T_("bot_run_needs_approval", "Waits for your approval.");
+  if (needs == urnet::SidecarThreadNeedsPrivateInput)
+    return T_("bot_run_needs_private_input",
+              "Waits until you enter "
+              "something private.");
+  if (needs == urnet::SidecarThreadNeedsPrivateInputNotHere)
+    return T_("bot_run_needs_private_input_not_here",
+              "The agent needed something private from you, and the device it runs on can’t ask "
+              "for it safely.");
+  if (needs == urnet::SidecarThreadNeedsFile)
+    return Format(T_("bot_run_needs_file", "Waits until you finish editing {}."),
+                  InSentence(tool.needs_of));
+  if (needs == urnet::SidecarThreadNeedsDisclosure)
+    return T_("bot_run_needs_disclosure",
+              "Waits until you have read a "
+              "disclosure.");
+  if (needs == urnet::SidecarThreadNeedsConnection)
+    return T_("bot_run_needs_connection",
+              "Waits until you connect a "
+              "service.");
+  if (needs == urnet::SidecarThreadNeedsConfirmation)
+    return T_("bot_run_needs_confirmation", "Waits for your confirmation.");
+  return {};
+}
+
+// How long a run waited, by what for: a sentence of its own for each cause.
+std::string WaitedWords(const std::string& cause, const std::string& time) {
+  if (cause == "person") return Format(T_("bot_waited_person", "Waited {} for you"), time);
+  if (cause == "approval")
+    return Format(T_("bot_waited_approval", "Waited {} for an approval"), time);
+  if (cause == "job") return Format(T_("bot_waited_job", "Waited {} for a command"), time);
+  if (cause == "agent") return Format(T_("bot_waited_agent", "Waited {} for another agent"), time);
+  if (cause == "provider")
+    return Format(T_("bot_waited_provider", "Waited {} for a model or service"), time);
+  if (cause == "store") return Format(T_("bot_waited_store", "Waited {} for storage"), time);
+  if (cause == "session")
+    return Format(T_("bot_waited_session", "Waited {} for another session"), time);
+  if (cause == "device") return Format(T_("bot_waited_device", "Waited {} for a device"), time);
+  if (cause == "key") return Format(T_("bot_waited_key", "Waited {} for other work"), time);
+  if (cause == "host") return Format(T_("bot_waited_host", "Waited {} for a busy computer"), time);
+  return Format(T_("bot_waited_other", "Waited {}"), time);
+}
+
 // Words on one line, whole: what stands beside them gives way.
 void KeepOneLine(Gtk::Widget& part) {
   if (auto* label = dynamic_cast<Gtk::Label*>(&part)) label->set_wrap(false);
@@ -345,10 +394,7 @@ class ToolPart : public FoldingPart {
     const bool parked = tool_.state == urnet::SidecarThreadToolParked;
     kit::SetTextOrCollapse(
         *line_,
-        JoinFacts({changed, Shown(tool_.job_reason), Shown(tool_.job_error),
-                   // what it waits for, in the core's words: a person's approval, or something
-                   // private that only they can type
-                   parked ? Shown(tool_.parked_on) : "",
+        JoinFacts({changed, NeedsWords(tool_),
                    parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
                    tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);
@@ -432,7 +478,9 @@ class ToolPart : public FoldingPart {
   }
 
   void ShowOutput() {
-    const bool shows = !tool_.diff && !tool_.search && !WithoutEnd(text_).empty();
+    // the core's own sentence for what is said in the app's words above
+    const bool refused = tool_.needs == urnet::SidecarThreadNeedsPrivateInputNotHere;
+    const bool shows = !tool_.diff && !tool_.search && !refused && !WithoutEnd(text_).empty();
     const auto folded = shows ? FoldLines(text_, kFoldedLines, true) : std::nullopt;
     if (!tool_.diff) SetFolds(folded.has_value());
     const bool all = open() || !folded;
@@ -554,8 +602,7 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLineProblem)
     return T_("bot_run_problem_reported", "Problem reported");
   if (what == urnet::SidecarThreadLineWaited) {
-    // for what it waited is in the core's own words, which aren't shown
-    return Format(T_("bot_waited_other", "Waited {}"), WaitText(line.first));
+    return WaitedWords(line.wait_cause, WaitText(line.first));
   }
   if (what == urnet::SidecarThreadLineFailed)
     return T_("bot_run_run_failed", "The run ended on an error");
@@ -618,7 +665,7 @@ class SaidPart : public RowPart {
   // After each answer: how its model was seen, what it cost and what the run did.
   void ShowStatus(const urnet::SidecarThreadStatusView& status) {
     const std::string words = JoinFacts({
-        Shown(status.model),
+        NameOfModel(status.model_name, status.model),
         ModelSeenWords(status.label),
         status.nano_usd > 0
             ? Format(T_("bot_run_cost_answer", "this answer {}"), PriceText(status.nano_usd))
@@ -658,6 +705,14 @@ class SaidPart : public RowPart {
                            "This run read outside content. Check the "
                            "destination."),
                         "ur-sc-warned"));
+    if (const auto parts = PartsOf(approval)) {
+      if (!parts->name.empty()) append(*MakeWords(parts->name, "ur-sc-body", true));
+      auto* box = Gtk::make_managed<ApprovalPartsBox>();
+      box->Show(parts);
+      append(*box);
+      if (approval.shortened) Faint("…", "ur-sc-code");
+      return;
+    }
     // it was decided on, so its lines read as they did then
     auto* text = Gtk::make_managed<CodeText>(Shown(approval.text));
     text->label().add_css_class("ur-bot-muted");
@@ -716,8 +771,9 @@ class SaidPart : public RowPart {
     auto* head = Gtk::make_managed<Row>(
         review.passed ? T_("delivery_review_passed", "Reviewed before delivery · passed")
                       : T_("delivery_review_failed", "Didn’t pass review"));
-    head->SetNote(JoinFacts({Shown(review.model), T_("delivery_review_check", "Reviewer · 1 check"),
-                             PriceText(review.nano_usd)}));
+    head->SetNote(
+        JoinFacts({NameOfModel(review.model_name, review.model),
+                   T_("delivery_review_check", "Reviewer · 1 check"), PriceText(review.nano_usd)}));
     const std::string severity = SeverityWord(review.severity);
     if (!severity.empty()) {
       head->SetChip(severity, review.passed ? Tone::Neutral : Tone::Danger);
@@ -749,12 +805,13 @@ class SaidPart : public RowPart {
         failed  ? "ur-sc-error"
         : warns ? "ur-sc-warned"
                 : "ur-sc-detail"));
-    const std::string& text = what == urnet::SidecarThreadLineCompactFailed ||
-                                      what == urnet::SidecarThreadLineProblem || failed
-                                  ? line.text
+    // the text of one that failed is the core's own, for a log
+    const std::string& text = what == urnet::SidecarThreadLineProblem   ? line.text
                               : what == urnet::SidecarThreadLinePlanCut ? line.detail
                                                                         : std::string();
     if (!text.empty()) append(*MakeOutside(text));
+    const std::string why = failed ? ThreadFailedWords(line.failed_id) : "";
+    if (!why.empty()) append(*MakeWords(why, "ur-sc-body"));
   }
 
   // Leads to the call that it waited for, where that is still in the thread.

@@ -985,7 +985,7 @@ void AChoiceScrollsWithWhatIsAsked() {
   urnet::SidecarRunRequestOptionList options;
   for (int i = 0; i < 9; ++i) {
     urnet::SidecarRunRequestOption option;
-    option.option = "release " + std::to_string(i);
+    option.option = option.label = "release " + std::to_string(i);
     options.push_back(option);
   }
   request.options = options;

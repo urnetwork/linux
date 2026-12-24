@@ -1,11 +1,46 @@
-// Account's own pages: the sites the person signed in to (DESIGN-UI.md A5).
+// Account's own pages (DESIGN-UI.md): the Team with its places (TM1 to TM11), Bridge (BR1
+// to BR5), and the sites the person signed in to (A5).
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
+
+#include <string>
 
 #include "sidecar/Areas.hpp"
 
 namespace urnw::sidecar::account {
 
+// The Team's pages as routes. Those that the design gives no id have a name.
+inline constexpr const char* kTeam = "TM1";
+inline constexpr const char* kTeamNetworks = "team_networks";
+inline constexpr const char* kTeamPeople = "team_people";
+inline constexpr const char* kTeamAdd = "TM2";
+inline constexpr const char* kTeamJoin = "team_join";
+inline constexpr const char* kTeamWaiting = "TM3";
+inline constexpr const char* kTeamAuthKeys = "TM4";
+inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
+inline constexpr const char* kTeamSignIn = "TM8";
+inline constexpr const char* kTeamDomains = "TM9";
+inline constexpr const char* kTeamAudit = "team_audit";
+inline constexpr const char* kTeamWebhooks = "team_webhooks";
+// the person's own new device, by its approval's id and its own: "approval/sidecar"
+inline constexpr const char* kDeviceApproval = "device_approval";
+inline constexpr const char* kBridge = "BR1";
+// a public name's sign-in, by its port and name: "443 app.example"
+inline constexpr const char* kBridgeSignIn = "BR5";
+
+// Whom a public name lets in, "" for one that is not known.
+std::string BridgeAudience(const std::string& id);
+
 void AddConnectedApps(Areas& areas);
+void AddTeam(Areas& areas);
+void AddTeamPeople(Areas& areas);
+void AddTeamWaiting(Areas& areas);
+void AddTeamAccess(Areas& areas);
+void AddTeamSignIn(Areas& areas);
+void AddTeamDomains(Areas& areas);
+void AddTeamAudit(Areas& areas);
+void AddTeamJoin(Areas& areas);
+void AddBridge(Areas& areas);
+void AddBridgeSignIn(Areas& areas);
 
 }  // namespace urnw::sidecar::account

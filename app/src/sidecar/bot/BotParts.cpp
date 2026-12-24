@@ -512,6 +512,7 @@ AttentionCard::AttentionCard(ButtonKind lead)
   said_.words().append(title_);
   text_ = MakeWords({}, "ur-sc-body", true);
   said_.words().append(*text_);
+  said_.words().append(parts_);
   command_ = MakeExact({});
   said_.words().append(*command_);
   append(said_);
@@ -520,9 +521,11 @@ AttentionCard::AttentionCard(ButtonKind lead)
 }
 
 void AttentionCard::Show(const Glib::ustring& title, const Glib::ustring& text,
-                         const std::string& command, std::vector<Action> actions, bool even) {
+                         const std::string& command, std::vector<Action> actions, bool even,
+                         const std::string& parts) {
   if (title_.get_text() != title) said_.SetName(title);
-  said_.SetRequest(title.raw() + "\n" + text.raw() + "\n" + command);
+  said_.SetRequest(title.raw() + "\n" + text.raw() + "\n" + command + "\n" + parts);
+  parts_.set_visible(!parts.empty());
   SetWords(title_, title);
   SetWords(*text_, text);
   text_->set_visible(!text.empty());

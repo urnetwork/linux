@@ -12,10 +12,12 @@
 #include "sidecar/bot/HarnessesScreen.hpp"
 #include "sidecar/bot/InstructionsScreen.hpp"
 #include "sidecar/bot/LeftOpenScreen.hpp"
+#include "sidecar/bot/RemoteScreen.hpp"
 #include "sidecar/bot/RunScreen.hpp"
 #include "sidecar/bot/SessionsScreen.hpp"
 #include "sidecar/bot/compute/ComputeArea.hpp"
 #include "sidecar/bot/compute/ComputePreviews.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/files/FileArea.hpp"
 #include "sidecar/bot/programs/ProgramsArea.hpp"
 
@@ -39,6 +41,7 @@ void AddBot(Areas& areas) {
   areas.AddScreen("T5", Linked<bot::FeedScreen>(link));
   areas.AddScreen("T8", Linked<bot::AgentScreen>(link));
   areas.AddScreen("T9", Linked<bot::SessionsScreen>(link));
+  areas.AddScreen("session", Linked<bot::RemoteScreen>(link));
   areas.AddScreen("T19", Linked<bot::AttachedScreen>(link));
   areas.AddScreen("T24", Linked<bot::ExitsScreen>(link));
   areas.AddScreen("T34", Linked<bot::InstructionsScreen>(link));
@@ -46,6 +49,10 @@ void AddBot(Areas& areas) {
   areas.AddScreen("T35", Linked<bot::LeftOpenScreen>(link));
   areas.AddScreen("T36", Linked<bot::LeftOpenScreen>(link));
   bot::AddCompute(areas, link);
+  // what a member asks an admin to buy (T66), over the approvals that wait
+  areas.AddPart("plan_requests", [link](Gtk::Widget& over, const ScreenContext& context) {
+    return Gtk::make_managed<bot::PlanRequests>(over, context, link);
+  });
   bot::AddFiles(areas);
   bot::AddPrograms(areas, link);
 #ifdef UR_DEVELOPER_SHELL

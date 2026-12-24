@@ -23,12 +23,17 @@ std::string DraftOf(const Gtk::TextView& text) { return text.get_buffer()->get_t
 
 SupportComposer::SupportComposer()
     : Gtk::Box(Gtk::Orientation::VERTICAL, 8), scroller_(kFieldMaxHeight) {
-  newest_ = MakeButton(ButtonKind::Text, {"", [this] {
-                                            if (onNewest) onNewest();
+  unread_ = MakeButton(ButtonKind::Text, {"", [this] {
+                                            if (onUnread) onUnread();
                                           }});
-  newest_->set_halign(Gtk::Align::CENTER);
-  newest_->set_visible(false);
-  append(*newest_);
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  line->append(unreadWords_);
+  line->append(unreadWay_);
+  kit::MarkDecorative(unreadWay_);
+  unread_->set_child(*line);
+  unread_->set_halign(Gtk::Align::CENTER);
+  unread_->set_visible(false);
+  append(*unread_);
 
   const auto refresh = [this] {
     if (onRefresh) onRefresh();
@@ -137,8 +142,7 @@ void SupportComposer::MakeLine(Line& line, const char* cssClass, const Action& a
 
 void SupportComposer::Show(const Snapshot& snapshot) {
   const std::string& composer = snapshot.composer_id;
-  unread_ = snapshot.counts ? snapshot.counts->unread_count : 0;
-  ShowNewest();
+  ShowUnread(snapshot);
   banner_.box.set_visible(!snapshot.banner_id.empty());
   // a connection that comes back is noticed by itself
   banner_.act->set_visible(snapshot.banner_id == urnet::SidecarSupportBannerUnreached);
@@ -253,17 +257,19 @@ void SupportComposer::ShowTags(const Snapshot& snapshot) {
   tags_.set_sensitive(!snapshot.sending);
 }
 
-void SupportComposer::SetAway(bool away) {
-  away_ = away;
-  ShowNewest();
-}
-
-void SupportComposer::ShowNewest() {
-  newest_->set_visible(away_ && unread_ > 0);
-  if (unread_ > 0)
-    newest_->set_label(Format(TN_("support_unread", "{} unread reply from support",
-                                  "{} unread replies from support", unread_),
-                              unread_));
+// The sdk says whether there is a link, and which way it leads.
+void SupportComposer::ShowUnread(const Snapshot& snapshot) {
+  unread_->set_visible(snapshot.unread.has_value());
+  if (!snapshot.unread) return;
+  const int64_t count = snapshot.counts ? snapshot.counts->unread_count : 0;
+  const Glib::ustring words = Format(TN_("support_unread", "{} unread reply from support",
+                                         "{} unread replies from support", count),
+                                     count);
+  unreadWords_.set_text(words);
+  kit::SetAccessibleLabel(*unread_, words);
+  unreadWay_.set_from_icon_name(snapshot.unread->direction_id == urnet::SidecarSupportUnreadUp
+                                    ? "pan-up-symbolic"
+                                    : "pan-down-symbolic");
 }
 
 void SupportComposer::SetDraft(const std::string& draft) {
