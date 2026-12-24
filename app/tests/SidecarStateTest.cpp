@@ -193,7 +193,7 @@ UR_TEST(AnAppThatRunsItItselfSpeaksOfNoUr) {
            {"refused", "retry", "sidecar_state_unavailable"},
            {"failed", "retry", "sidecar_state_unavailable"},
            {"not_paired", "pair", "ur_not_set_up"},
-           {"other_sign_in", "pair", "ur_other_sign_in"},
+           {"other_sign_in", "pair", "sidecar_state_other_sign_in"},
            {"keystore_lost", "", "sidecar_state_keystore_lost"},
            {"other_version", "update_app", "ur_newer_than_app"},
            {"other_version", "update_ur", "ur_older_than_app"},
