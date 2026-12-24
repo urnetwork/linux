@@ -5,6 +5,7 @@
 // nothing of it is left out, not even what this build has no words for. A windowed list
 // that goes to a row and says what is in view (WindowedList.hpp). The storage that isn't in
 // use (storage/LeftStorage.hpp): another person's has no delete, and a delete asks first.
+// The app's Go compiler (storage/GoCompiler.hpp): it goes without a question.
 // The app's own objects draw them; a runner with no display skips it (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
@@ -22,6 +23,7 @@
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
+#include "sidecar/storage/GoCompiler.hpp"
 #include "sidecar/storage/LeftStorage.hpp"
 
 using namespace urnw::sidecar;
@@ -317,15 +319,16 @@ void ADisclosureIsNamed() {
          "an id names nothing");
 }
 
-Gtk::Button* DeleteOf(Gtk::Widget& from) {
+Gtk::Button* ButtonOf(Gtk::Widget& from, const Glib::ustring& label) {
   if (auto* button = dynamic_cast<Gtk::Button*>(&from);
-      button && button->get_mapped() && button->get_label() == "Delete")
+      button && button->get_mapped() && button->get_label() == label)
     return button;
   for (Gtk::Widget* child = from.get_first_child(); child; child = child->get_next_sibling()) {
-    if (auto* button = DeleteOf(*child)) return button;
+    if (auto* button = ButtonOf(*child, label)) return button;
   }
   return nullptr;
 }
+Gtk::Button* DeleteOf(Gtk::Widget& from) { return ButtonOf(from, "Delete"); }
 
 // Presses the row's Delete, and answers the question that it opens.
 void PressDelete(Gtk::Widget& from, const Glib::ustring& body, const char* answer) {
@@ -424,6 +427,38 @@ void StorageThatIsNotInUse() {
          "where it can't be deleted, nothing says that it can");
 }
 
+void TheGoCompilerGoesWithoutAQuestion() {
+  Gtk::Window window;
+  window.set_default_size(700, 500);
+  Column column;
+  window.set_child(column);
+  int removed = 0;
+  storage::GoCompiler compiler(column, [&] { ++removed; });
+  window.present();
+  urnet::SidecarGoCompilerSnapshot kept;
+  compiler.Show(&kept);
+  Settle();
+  Expect(!compiler.isShown() && !Says(column, "Go compiler"),
+         "where none is kept there is no row for it");
+  kept.kept_byte_count = 412'000'000;
+  kept.can_remove = true;
+  compiler.Show(&kept);
+  Settle();
+  Expect(Says(column, "Go compiler") && Says(column, StoredSize(412'000'000)),
+         "one that is kept says what it takes");
+  auto* remove = ButtonOf(column, "Remove");
+  Expect(remove && remove->is_sensitive(), "and can be removed");
+  if (remove) g_signal_emit_by_name(remove->gobj(), "clicked");
+  Settle();
+  Expect(removed == 1, "at once: the next build puts it back");
+  kept.error_id = urnet::SidecarGoAppErrorNotAllowed;
+  compiler.Show(&kept);
+  Settle();
+  Expect(Says(column, JoinFacts({StoredSize(412'000'000),
+                                 "A Go app is being built. Try again after that."})),
+         "while a Go app is being built it says why it stays");
+}
+
 }  // namespace
 
 // The program's own main: the app's is linked too, and never called (meson.build).
@@ -444,6 +479,7 @@ extern "C" int __wrap_main(int, char**) {
   ADisclosureIsNamed();
   AListGoesToARow();
   StorageThatIsNotInUse();
+  TheGoCompilerGoesWithoutAQuestion();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

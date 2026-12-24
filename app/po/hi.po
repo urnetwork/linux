@@ -15968,6 +15968,21 @@ msgctxt "go_app_changes"
 msgid "What changed in the source"
 msgstr "सोर्स में क्या बदला"
 
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title of a row in the settings of the storage. Beside it stands how much of the disk the compiler takes, and Remove.
+msgctxt "go_app_compiler"
+msgid "Go compiler"
+msgstr "Go कंपाइलर"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why the Go compiler wasn't removed in the settings of the storage: a build uses it now.
+msgctxt "go_app_compiler_busy"
+msgid "A Go app is being built. Try again after that."
+msgstr "एक Go ऐप बिल्ड हो रहा है। उसके बाद फिर कोशिश करें।"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the row of the Go compiler in the settings of the storage, which has a Remove button. The app gets the compiler ready by itself again.
+msgctxt "go_app_compiler_note"
+msgid "It builds your Go apps. If you remove it, the next build gets it ready again, which takes a minute or more."
+msgstr "यह आपके Go ऐप बिल्ड करता है। इसे हटाने पर अगला बिल्ड इसे फिर से तैयार करेगा, जिसमें एक मिनट या उससे ज़्यादा लगता है।"
+
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it turns the source into a file that runs.
 msgctxt "go_app_compiling"
 msgid "Compiling"
@@ -16212,6 +16227,11 @@ msgctxt "go_app_older_go"
 msgid "This app builds with a newer Go version now."
 msgstr "यह ऐप अब Go के नए वर्शन से बिल्ड करता है।"
 
+#. Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the app does once after it was updated, for about a minute, with a progress bar: it gets its own compiler ready, before anybody pressed Build.
+msgctxt "go_app_preparing"
+msgid "Getting ready to build, once after an update"
+msgstr "बिल्ड की तैयारी हो रही है, अपडेट के बाद एक बार"
+
 #. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says yes.
 msgctxt "go_app_publish"
 msgid "Publish"
@@ -16286,6 +16306,16 @@ msgstr "{} चलाएँ?"
 msgctxt "go_app_runs_there"
 msgid "It runs there already"
 msgstr "वहाँ पहले से चल रहा है"
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on one of them. The device is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow"
+msgid "It runs slowly on {}, where ur interprets Go apps and doesn’t compile them."
+msgstr "{} पर यह धीमे चलता है, क्योंकि वहाँ ur Go ऐप को इंटरप्रेट करता है, कंपाइल नहीं।"
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on the device in the person's hands. That is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow_here"
+msgid "It runs slowly on this device, where ur interprets Go apps and doesn’t compile them."
+msgstr "इस डिवाइस पर यह धीमे चलता है, क्योंकि यहाँ ur Go ऐप को इंटरप्रेट करता है, कंपाइल नहीं।"
 
 #. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The row that opens the source and the build. A noun: the files the person wrote.
 msgctxt "go_app_source"
@@ -18874,6 +18904,16 @@ msgctxt "one_gib_per_day"
 msgid "1 GiB/Day"
 msgstr "1 GiB/दिन"
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.
+msgctxt "only_device_hosted"
+msgid "If you lose this device, you can’t use Burner and Bot on this account again. Create a recovery code."
+msgstr "अगर यह डिवाइस खो गया, तो आप इस खाते पर Burner और Bot फिर कभी इस्तेमाल नहीं कर पाएँगे। एक रिकवरी कोड बनाएँ।"
+
+#. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.
+msgctxt "only_device_store_computer"
+msgid "If you lose this computer, its mail and sessions are lost."
+msgstr "अगर यह कंप्यूटर खो गया, तो इसके ईमेल और सत्र चले जाएँगे।"
+
 #. Call to action
 msgctxt "open_nested_link"
 msgid "Connect to {0} and open link {1}"
@@ -18924,10 +18964,10 @@ msgctxt "other_device_compromise"
 msgid "Someone may have used it"
 msgstr "शायद किसी ने इसका इस्तेमाल किया है"
 
-#. Settings > Other devices: under the reason "Someone may have used it"
+#. Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.
 msgctxt "other_device_compromise_effect"
-msgid "What the device did since you last had it is undone too."
-msgstr "जब यह आख़िरी बार आपके पास था, उसके बाद का इसका काम भी रद्द होगा।"
+msgid "What it did since you last had it no longer counts."
+msgstr "जब यह आख़िरी बार आपके पास था, उसके बाद इसने जो किया वह अब नहीं गिना जाएगा।"
 
 #. Settings > Other devices: asks before a device is revoked. {name} is the device
 msgctxt "other_device_confirm"
@@ -18948,6 +18988,16 @@ msgstr "हस्ताक्षर हो गया। दूसरे व्�
 msgctxt "other_device_done"
 msgid "{} no longer has access."
 msgstr "{} के पास अब पहुँच नहीं है।"
+
+#. Other devices, removing one: the answer for a device the person no longer has.
+msgctxt "other_device_gone"
+msgid "Lost or stolen"
+msgstr "खो गया या चोरी हो गया"
+
+#. Other devices, removing one: the answer for a device the person still has.
+msgctxt "other_device_have"
+msgid "I still have it"
+msgstr "यह अब भी मेरे पास है"
 
 #. Android Settings L18 other-device revocation review. Inactive
 msgctxt "other_device_inactive"
@@ -19004,15 +19054,25 @@ msgctxt "other_device_no_key_here"
 msgid "This needs a presence check, and this device has no key for it. Use another device."
 msgstr "मौजूदगी की पुष्टि चाहिए और इस डिवाइस में उसकी कुंजी नहीं है। दूसरा डिवाइस इस्तेमाल करें।"
 
+#. Other devices, under the date "When did you last have this device?".
+msgctxt "other_device_not_sure"
+msgid "Not sure? Choose the last day you’re certain you had it. What it did after that no longer counts."
+msgstr "पक्का याद नहीं? वह आख़िरी दिन चुनें जब यह पक्के तौर पर आपके पास था। उसके बाद इसने जो किया वह अब नहीं गिना जाएगा।"
+
 #. Android Settings L18 other-device revocation review. Paused until confirmed
 msgctxt "other_device_park"
 msgid "Paused until confirmed"
 msgstr "पुष्टि तक रोका गया"
 
-#. Android Settings L18 device review guidance. This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it.
+#. Other devices: the chosen time would pause this device as well, because the other device added it after that time. Shown where no third device can remove it.
 msgctxt "other_device_parks_self"
-msgid "This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it."
-msgstr "इससे यह डिवाइस भी रुक जाएगा। अगर दूसरा डिवाइस बाद तक आपके पास था तो बाद का समय चुनें, “यह खो गया है” चुनें या किसी और डिवाइस से उसकी पहुँच रद्द करें।"
+msgid "This would pause this device too. Pick a later time if you still had the other device then."
+msgstr "इससे यह डिवाइस भी रुक जाएगा। अगर दूसरा डिवाइस तब भी आपके पास था, तो बाद का समय चुनें।"
+
+#. other_device_parks_self, where the person has a third device that can remove the lost one.
+msgctxt "other_device_parks_self_another"
+msgid "This would pause this device too. Pick a later time if you still had the other device then, or remove it from another device."
+msgstr "इससे यह डिवाइस भी रुक जाएगा। अगर दूसरा डिवाइस तब भी आपके पास था, तो बाद का समय चुनें, या उसे किसी और डिवाइस से हटाएँ।"
 
 #. Android Settings L18 other-device revocation review. Waiting for another admin
 msgctxt "other_device_pending"
@@ -19029,10 +19089,20 @@ msgctxt "other_device_presence_required"
 msgid "Presence check required"
 msgstr "आपकी मौजूदगी की पुष्टि ज़रूरी है"
 
+#. Other devices, removing one: the question whose answers are other_device_gone and other_device_have. Neither is chosen in advance.
+msgctxt "other_device_question"
+msgid "Do you still have this device?"
+msgstr "क्या यह डिवाइस अब भी आपके पास है?"
+
 #. Android Settings L18 device review guidance. The network did not accept this plan.
 msgctxt "other_device_refused"
 msgid "The network did not accept this plan."
 msgstr "नेटवर्क ने यह योजना स्वीकार नहीं की।"
+
+#. The kind of removal, as a fact, for a device the person still has: what the device did before still counts.
+msgctxt "other_device_removal_ordinary"
+msgid "Ordinary removal"
+msgstr "सामान्य तरीके से हटाना"
 
 #. Android Settings L18 other-device revocation review. May hold a readable backup. Review this device too.
 msgctxt "other_device_reseal"
@@ -19093,6 +19163,11 @@ msgstr "योजना जाँचने के लिए नेटवर्�
 msgctxt "other_device_void"
 msgid "Stops working"
 msgstr "काम करना बंद कर देगा"
+
+#. Other devices, on a device that was already removed the ordinary way: reports it as lost or stolen afterwards.
+msgctxt "other_device_was_gone"
+msgid "It was lost or stolen"
+msgstr "यह खो गया या चोरी हो गया था"
 
 #. Settings > Other devices: there is none but this one
 msgctxt "other_devices_none"
@@ -22385,6 +22460,96 @@ msgctxt "reconnect_tunnel_status_indicator"
 msgid "VPN tunnel disconnected 😓"
 msgstr "VPN टनल डिस्कनेक्ट हो गया 😓"
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. The recovery code: 12 words a person wrote down, which open their data when a device lost its keys and let a new device in. Here the label of the field that takes it, the title of the page that makes one, and that page's row in Settings.
+msgctxt "recovery_code"
+msgid "Recovery code"
+msgstr "रिकवरी कोड"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the recovery code, 12 words that the person wrote down, counts from now on.
+msgctxt "recovery_code_active"
+msgid "Your recovery code is active."
+msgstr "आपका रिकवरी कोड चालू है।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words, which stay on the page: the app doesn't know yet whether they count, since it has no answer.
+msgctxt "recovery_code_active_unknown"
+msgid "We can’t tell yet whether this code is active. Keep these words until this page says so."
+msgstr "अभी पता नहीं कि यह कोड चालू है या नहीं। जब तक यह पेज पुष्टि न करे, ये शब्द सँभालकर रखें।"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code: every word is on the list, but together they are no code, as when two are swapped.
+msgctxt "recovery_code_checksum"
+msgid "These words don’t make a valid recovery code. Check each word and the order."
+msgstr "इन शब्दों से मान्य रिकवरी कोड नहीं बनता। हर शब्द और उनका क्रम देखें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A button: makes a recovery code, 12 words that the page then shows.
+msgctxt "recovery_code_create"
+msgid "Create a recovery code"
+msgstr "रिकवरी कोड बनाएँ"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.
+msgctxt "recovery_code_create_new"
+msgid "Create a new code"
+msgstr "नया कोड बनाएँ"
+
+#. The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.
+msgctxt "recovery_code_free_plan"
+msgid "These 12 words open the mail and sessions on this device if it loses its keys. They can’t bring them back if you lose the device."
+msgstr "अगर यह डिवाइस अपनी कुंजियाँ खो दे, तो ये 12 शब्द इस पर रखे ईमेल और सत्र खोल देते हैं। अगर डिवाइस ही खो जाए, तो ये उन्हें वापस नहीं ला सकते।"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A question, when the person goes back while the 12 words of a new code are shown and the code isn't in force. The buttons under it are "Stay" and "Leave".
+msgctxt "recovery_code_leave"
+msgid "Leave without turning this code on?"
+msgstr "इस कोड को चालू किए बिना छोड़ें?"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the question "Leave without turning this code on?": the 12 words on this page then never work.
+msgctxt "recovery_code_leave_words"
+msgid "These words won’t work."
+msgstr "ये शब्द काम नहीं करेंगे।"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.
+msgctxt "recovery_code_length"
+msgid "A recovery code has 12 words."
+msgstr "रिकवरी कोड में 12 शब्द होते हैं।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.
+msgctxt "recovery_code_needs_admin"
+msgid "Another admin must approve this code. Until then it isn’t active."
+msgstr "किसी दूसरे एडमिन को इस कोड को मंज़ूरी देनी होगी। तब तक यह चालू नहीं है।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the 12 words that were just shown don't count. Under it a button makes a new code.
+msgctxt "recovery_code_not_active"
+msgid "This code isn’t active. Create a new one."
+msgstr "यह कोड चालू नहीं है। नया कोड बनाएँ।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: a real code, but not the one that is in effect for this person.
+msgctxt "recovery_code_not_yours"
+msgid "This isn’t your active recovery code."
+msgstr "यह आपका सक्रिय रिकवरी कोड नहीं है।"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "These words won't work.", or after "This code isn't active. Create a new one.": the code the person had before stays in force.
+msgctxt "recovery_code_old_stays"
+msgid "Your old code stays active."
+msgstr "आपका पुराना कोड चालू रहता है।"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the 12 words of a new code, or under the line that this code isn't in force yet, when the person has an older code. "This one" is the new code.
+msgctxt "recovery_code_old_until"
+msgid "Your old code works until this one is active."
+msgstr "यह कोड चालू होने तक आपका पुराना कोड काम करता है।"
+
+#. The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.
+msgctxt "recovery_code_three_days"
+msgid "A second device gets you back in at once. With the words alone it takes three days."
+msgstr "दूसरे डिवाइस से आपको तुरंत फिर से एक्सेस मिल जाता है। सिर्फ़ शब्दों से इसमें तीन दिन लगते हैं।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.
+msgctxt "recovery_code_use"
+msgid "Use your recovery code"
+msgstr "अपना रिकवरी कोड इस्तेमाल करें"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.
+msgctxt "recovery_code_word"
+msgid "Word {} isn’t on the list. Check its spelling."
+msgstr "शब्द {} सूची में नहीं है। उसकी वर्तनी देखें।"
+
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeem"
 msgid "Redeem"
@@ -23542,6 +23707,86 @@ msgstr "coldkey सेट करें"
 msgctxt "set_coldkey_to_get_paid"
 msgid "Set your Bittensor coldkey to get paid"
 msgstr "भुगतान पाने के लिए अपना Bittensor coldkey सेट करें"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that begins it.
+msgctxt "set_up_action"
+msgid "Set up"
+msgstr "सेट करें"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.
+msgctxt "set_up_error_failed"
+msgid "Couldn’t set up Burner and Bot. Try again."
+msgstr "Burner और Bot सेट अप नहीं हो सके। दोबारा कोशिश करें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
+msgctxt "set_up_error_presence"
+msgid "We couldn’t confirm it’s you. Try again."
+msgstr "पुष्टि नहीं हो सकी कि यह आप ही हैं। दोबारा कोशिश करें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.
+msgctxt "set_up_error_sign_in"
+msgid "Sign in again to set up Burner and Bot."
+msgstr "Burner और Bot सेट अप करने के लिए फिर से साइन इन करें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
+msgctxt "set_up_free_plan_computer"
+msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
+msgstr "आपके प्लान में हर डिवाइस अपने ईमेल और सत्र अपने पास रखता है। वे डिवाइसों के बीच साझा नहीं होते। अगर यह कंप्यूटर खो गया, तो वे चले जाएँगे।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
+msgctxt "set_up_intro"
+msgid "This device creates the keys to your mail, passwords and bot sessions. URnetwork can’t read them or restore them."
+msgstr "यह डिवाइस आपके ईमेल, पासवर्ड और Bot सत्रों की कुंजियाँ बनाता है। URnetwork उन्हें न पढ़ सकता है, न वापस ला सकता है।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.
+msgctxt "set_up_later"
+msgid "Later"
+msgstr "बाद में"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "Later" was pressed beside "I wrote them down", under the 12 words of a new recovery code, over the buttons "Back" and "Continue without them": what going on without the words costs. "These words" are the 12 words shown on the same page.
+msgctxt "set_up_later_text"
+msgid "If you lose access on all your devices, nothing can be brought back without these words."
+msgstr "अगर आपके सभी डिवाइसों पर एक्सेस चला जाए, तो इन शब्दों के बिना कुछ भी वापस नहीं लाया जा सकता।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the name of the device that was first. If the person doesn't know that device, somebody else may be signed in to their account. To approve is to let a device or a request in.
+msgctxt "set_up_not_yours"
+msgid "Not yours? Don’t approve anything, and change your password."
+msgstr "आपका नहीं है? कुछ भी मंज़ूर न करें और अपना पासवर्ड बदलें।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Two devices of the same person were set up at the same time, and the other one was sooner. So this one isn't the first device.
+msgctxt "set_up_other_first"
+msgid "Another of your devices started first."
+msgstr "आपके किसी दूसरे डिवाइस ने पहले शुरू किया।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, to a member who isn't an Owner, before anybody set it up. Owner is a role in the team.
+msgctxt "set_up_owner_first"
+msgid "An Owner must set up Burner and Bot first."
+msgstr "पहले किसी मालिक को Burner और Bot सेट अप करने होंगे।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under "Another of your devices started first." {device} is the name of that device, such as Pixel 9.
+msgctxt "set_up_started_by"
+msgid "Started by {}."
+msgstr "{} ने शुरू किया।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its title, and the line on the Burner, Bot and Storage screens until it is done, over a button Set up.
+msgctxt "set_up_title"
+msgid "Set up Burner and Bot"
+msgstr "Burner और Bot सेट अप करें"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that sets everything up without the 12 words of a recovery code, under set_up_later_text, beside "Back". "Them" are the words.
+msgctxt "set_up_without_words"
+msgid "Continue without them"
+msgstr "इनके बिना जारी रखें"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words of the person's new recovery code, which are drawn under it. 12 is the number of words.
+msgctxt "set_up_words"
+msgid "Write down these 12 words and keep them safe. They are shown only once."
+msgstr "ये 12 शब्द लिख लें और सुरक्षित रखें। ये सिर्फ़ एक बार दिखाए जाते हैं।"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button under the 12 words of a new recovery code: the person says that they wrote the words down.
+msgctxt "set_up_wrote_down"
+msgid "I wrote them down"
+msgstr "मैंने लिख लिया"
 
 #. Account Screen
 msgctxt "settings"
@@ -29688,6 +29933,86 @@ msgctxt "wait_for_refresh"
 msgid "Wait for refresh"
 msgstr "रीफ़्रेश की प्रतीक्षा करें"
 
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.
+msgctxt "waiting_ask_admin"
+msgid "Ask an Owner, Admin or IT admin to approve this device. Compare this number with them:"
+msgstr "किसी मालिक, व्यवस्थापक या आईटी व्यवस्थापक से इस डिवाइस को मंज़ूर करने के लिए कहें। उनके साथ इस संख्या का मिलान करें:"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.
+msgctxt "waiting_code_admin"
+msgid "Your code was accepted. An admin must approve this device too."
+msgstr "आपका कोड स्वीकार हो गया। किसी व्यवस्थापक को भी इस डिवाइस को मंज़ूरी देनी होगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.
+msgctxt "waiting_code_after"
+msgid "Your recovery code lets this device in after {} hours. Until then your other devices can stop it. You’ll need the code again then."
+msgstr "आपका रिकवरी कोड {} घंटे बाद इस डिवाइस को मंज़ूरी देता है। तब तक आपके दूसरे डिवाइस इसे रोक सकते हैं। तब आपको कोड की फिर से ज़रूरत होगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The wait is over. Above the field for the code.
+msgctxt "waiting_code_again"
+msgid "Enter your recovery code once more to finish."
+msgstr "पूरा करने के लिए अपना रिकवरी कोड एक बार और डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The server lets the device in by itself on {from}, a date with its time, such as Dec 26, 8:20 PM. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts"
+msgid "You’re let in on {}, unless another device stops it. The app can stay closed. Then enter your 12 words once more."
+msgstr "अगर कोई दूसरा डिवाइस इसे न रोके, तो इस डिवाइस को {} पर मंज़ूरी मिल जाएगी। ऐप बंद रह सकता है। इसके बाद अपने 12 शब्द एक बार और डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The network's storage is on another device of the person, and only that device can let this one in, while its app is open. {from} is a date with its time, such as Dec 26, 8:20 PM. {until} is the last day on which it still works, a date alone, such as Dec 30, and that whole day counts. 'Open it' is the app on that other device. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts_holder"
+msgid "You’re let in from {0}, once the device that keeps your storage is open, unless another device stops it. Open it by {1}. Then enter your 12 words once more."
+msgstr "अगर कोई दूसरा डिवाइस इसे न रोके, तो {0} से, जैसे ही आपका स्टोरेज रखने वाले डिवाइस पर ऐप खुला होगा, इस डिवाइस को मंज़ूरी मिल जाएगी। वहाँ ऐप को ज़्यादा से ज़्यादा {1} तक खोलें। इसके बाद अपने 12 शब्द एक बार और डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The request ran out, or the code was replaced meanwhile. Above the field for the code.
+msgctxt "waiting_code_ended"
+msgid "This didn’t go through. Enter your recovery code again."
+msgstr "यह पूरा नहीं हुआ। अपना रिकवरी कोड फिर से डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code, where it counts at once.
+msgctxt "waiting_code_now"
+msgid "Your recovery code lets this device in."
+msgstr "आपका रिकवरी कोड इस डिवाइस को मंज़ूरी देता है।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field, at the second entry: another code than the first one.
+msgctxt "waiting_code_other"
+msgid "Enter the same code as the first time."
+msgstr "वही कोड डालें जो पहली बार डाला था।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A warning: the server may not be the one that the person thinks it is. Nothing can be entered after it. Burner and Bot are product names.
+msgctxt "waiting_code_other_network"
+msgid "Your recovery code doesn’t match what the server shows. Don’t enter it again, and don’t use Burner or Bot on this device."
+msgstr "आपका रिकवरी कोड उससे मेल नहीं खाता जो सर्वर दिखा रहा है। इसे फिर से न डालें, और इस डिवाइस पर Burner या Bot का इस्तेमाल न करें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: the network does not take the code at the moment.
+msgctxt "waiting_code_refused"
+msgid "Your recovery code can’t let this device in right now."
+msgstr "आपका रिकवरी कोड अभी इस डिवाइस को मंज़ूरी नहीं दे सकता।"
+
+#. A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.
+msgctxt "waiting_code_removed"
+msgid "This device was removed from your network. Sign in on it again, then enter your 12 words."
+msgstr "यह डिवाइस आपके नेटवर्क से हटा दिया गया। इस पर फिर से साइन इन करें, फिर अपने 12 शब्द डालें।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.
+msgctxt "waiting_code_stopped"
+msgid "Another device stopped this. This device is still waiting."
+msgstr "किसी दूसरे डिवाइस ने इसे रोक दिया। यह डिवाइस अब भी इंतज़ार कर रहा है।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device was not let in within seven days, as far as the network shows: a server that hides entries can make it look so, so the text never says as a fact that the request ran out. Above the button Look again and the field for the 12 words, which starts it all again.
+msgctxt "waiting_code_unanswered"
+msgid "Your network shows no answer to this request, and its seven days are over. Look again, or enter your 12 words to ask anew. The three days start over."
+msgstr "आपका नेटवर्क इस अनुरोध का कोई जवाब नहीं दिखाता और इसके सात दिन पूरे हो गए हैं। फिर से देखें या नया अनुरोध करने के लिए अपने 12 शब्द डालें। तीन दिन फिर से शुरू होते हैं।"
+
+#. The page Other devices, on a device that is in its network. A device that waits to be let in, which is to approve it. It is an old device that has no number to compare. "There" is on that device.
+msgctxt "waiting_device_not_provable"
+msgid "This device can’t be approved. Sign out there, and sign in again."
+msgstr "इस डिवाइस को मंज़ूरी नहीं दी जा सकती। उस पर साइन आउट करें और फिर से साइन इन करें।"
+
+#. The page Other devices: why a waiting device can't be opened, a sentence of its own ({message}), after the name of the device it is about ({device}). For example: "Mara’s laptop: This device is no longer waiting."
+msgctxt "waiting_device_says"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Something waits for a person to approve it. Apple, Windows, Linux: the upgrade sheet, a purchase waiting for approval (Shared/Views/UpgradeSubscriptionSheet.swift). Android: the Support tab, the status of an agent's message that waits for the person's approval before it is sent.
 msgctxt "waiting_for_approval"
 msgid "Waiting for approval"
@@ -29702,6 +30027,46 @@ msgstr "एक्सटेंडर {} के ज़रिए इस एग्�
 msgctxt "waiting_for_wallet_signature"
 msgid "Waiting for wallet signature..."
 msgstr "वॉलेट हस्ताक्षर की प्रतीक्षा है..."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device approved it, and its keys are on their way.
+msgctxt "waiting_let_in"
+msgid "This device was let in. Setting it up…"
+msgstr "इस डिवाइस को मंज़ूरी मिल गई। सेट अप हो रहा है…"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.
+msgctxt "waiting_line_admin"
+msgid "An admin must let this device in."
+msgstr "किसी व्यवस्थापक को इस डिवाइस को मंज़ूरी देनी होगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.
+msgctxt "waiting_line_device"
+msgid "Another of your devices must let this one in."
+msgstr "आपके किसी दूसरे डिवाइस को इसे मंज़ूरी देनी होगी।"
+
+#. A button under waiting_code_unanswered, on the page of a device that waits to be let into its network: it asks the network once more whether the request was answered.
+msgctxt "waiting_look_again"
+msgid "Look again"
+msgstr "फिर से देखें"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number that the person compares, while there is no connection.
+msgctxt "waiting_no_number"
+msgid "The number shows once you’re connected."
+msgstr "कनेक्ट होने पर संख्या दिखेगी।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number. The rest of the app is the VPN, earnings and payments.
+msgctxt "waiting_nobody"
+msgid "Nobody can let this device in: no other device is signed in, and there is no recovery code. The rest of the app works as before."
+msgstr "इस डिवाइस को कोई भी मंज़ूरी नहीं दे सकता: कोई दूसरा डिवाइस साइन इन नहीं है और कोई रिकवरी कोड नहीं है। बाकी ऐप पहले की तरह काम करता है।"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the number, above a command to copy. ur is the name of the command-line program, always in lower case.
+msgctxt "waiting_or_ur"
+msgid "Or on a computer with ur, run:"
+msgstr "या ur वाले कंप्यूटर पर यह चलाएँ:"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above a number of 60 digits. {settings} and {devices} are the names of the two pages as the app shows them. Burner is a product name.
+msgctxt "waiting_where"
+msgid "On a device where Burner opens, go to {0}, {1}, and choose this device. Approve it only if it shows this number:"
+msgstr "जिस डिवाइस पर Burner खुलता है, उस पर {0}, {1} में जाएँ और यह डिवाइस चुनें। इसे तभी मंज़ूर करें, जब वह यह संख्या दिखाए:"
 
 #. Account Screen
 msgctxt "wallet"
