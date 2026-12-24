@@ -36,6 +36,7 @@
 #include "sidecar/Area.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/Host.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/Navigation.hpp"
 #include "sidecar/SeenToEnd.hpp"
@@ -241,6 +242,9 @@ class Screen : public Gtk::Box {
   bool canGoBack_ = false;
   bool needsSidecar_ = true;
   std::vector<std::unique_ptr<HeldBase>> held_;
+  InSight inSight_{*this, [this](bool shown) {
+                     for (const auto& held : held_) held->SetShown(shown);
+                   }};
   std::vector<sigc::connection> connections_;
 };
 
