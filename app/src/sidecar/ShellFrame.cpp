@@ -156,6 +156,9 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   sections_.set_hexpand(true);
   content_.append(sections_);
   for (const SectionInfo& info : kSections) MakePlace(info);
+  // a dialog over whatever is open
+  if (const auto asks = areas_.FindPart("private_input"))
+    content_.append(*asks(content_, ContextFor({})));
 
   // today's pages have no way back of their own: the rail was it
   appBar_.add_css_class("ur-sc-bar");

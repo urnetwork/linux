@@ -9,8 +9,9 @@ sidecar_sources += files(
   'MemoryScreen.cpp',
   'OtherDevicesScreen.cpp',
   'PrivacyScreen.cpp',
+  'PrivateInput.cpp',
   'SettingsArea.cpp',
   'SettingsRows.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
-sidecar_test_sources += files()
+sidecar_test_sources += files('../../../tests/SidecarPrivateInputTest.cpp')
