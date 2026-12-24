@@ -42,44 +42,43 @@ UNIT='urnetworkd.service'
 SYSTEMD_UPDATE_HELPER='/usr/lib/systemd/systemd-update-helper'
 SELINUX_PKGDIR='/usr/share/selinux/packages/urnetwork'
 
-# --- the human in the group --------------------------------------------------
-# The control socket is 0750 root:urnetwork, so a user who is not a member gets
-# EACCES on connect(2) and the app can only report "the service is not running"
-# -- which is false, and unfixable from the UI. Creating the group (scripts/pre)
-# and adding nobody to it is the single most likely way a correct install still
-# cannot connect. Identical behaviour and identical wording to the .deb's
-# postinst.
-#
-# `sudo dnf install` runs as root with SUDO_USER set and rpm scriptlets inherit
-# dnf's environment; pkexec sets PKEXEC_UID. A PackageKit/GNOME Software install
-# has NEITHER (PackageKit is a system daemon, not a child of the user's
-# session), and a plain root shell has neither either -- root needs no
-# membership. In that case say so rather than guessing at a user.
-RPM_TARGET_USER=""
-if [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != root ]; then
-    RPM_TARGET_USER="${SUDO_USER}"
-elif [ -n "${PKEXEC_UID:-}" ]; then
-    RPM_TARGET_USER="$(getent passwd "${PKEXEC_UID}" 2>/dev/null | cut -d: -f1)"
-fi
-if [ -n "${RPM_TARGET_USER}" ]; then
-    if id -nG "${RPM_TARGET_USER}" 2>/dev/null | tr ' ' '\n' | grep -qx urnetwork; then
-        :
-    elif command -v usermod >/dev/null 2>&1; then
-        usermod -aG urnetwork "${RPM_TARGET_USER}" || :
-        echo "urnetwork: added ${RPM_TARGET_USER} to the 'urnetwork' group -- log out and back in before starting the app."
-    elif command -v gpasswd >/dev/null 2>&1; then
-        gpasswd -a "${RPM_TARGET_USER}" urnetwork || :
-        echo "urnetwork: added ${RPM_TARGET_USER} to the 'urnetwork' group -- log out and back in before starting the app."
-    fi
+# --- which authority this machine will run under, said out loud --------------
+# As the .deb's postinst has it. Detected by looking for polkit and not for our own
+# action file, which rpm has already unpacked. With polkit the control socket is open
+# and each act is authorized by it, so nobody is put in the `urnetwork` group, which
+# counts only from the next login. Members from an earlier version are left alone.
+UR_HAS_POLKIT=0
+if command -v pkaction >/dev/null 2>&1 || command -v pkcheck >/dev/null 2>&1; then
+    UR_HAS_POLKIT=1
+elif [ -f /usr/share/polkit-1/actions/org.freedesktop.policykit.policy ]; then
+    UR_HAS_POLKIT=1
 else
-    echo "urnetwork: could not tell which user to add to the 'urnetwork' group. Run: sudo usermod -aG urnetwork <you>"
+    for d in /usr/lib/polkit-1 /usr/libexec/polkit-1 /usr/lib64/polkit-1; do
+        if [ -x "${d}/polkitd" ]; then UR_HAS_POLKIT=1; break; fi
+    done
+fi
+# Said once, on a fresh install.
+if [ "$1" -eq 1 ]; then
+    if [ "${UR_HAS_POLKIT}" = 1 ]; then
+        echo "urnetwork: permission is granted through polkit -- no group change and no log-out are needed."
+    else
+        echo "urnetwork: no polkit found; urnetworkd falls back to the 'urnetwork' group."
+        echo "urnetwork: run 'sudo usermod -aG urnetwork <user>', then log out and back in. Installing polkit and reinstalling this package removes that requirement."
+    fi
 fi
 
 # --- /run/urnetwork ----------------------------------------------------------
-# The unit's RuntimeDirectory=urnetwork (0750, RuntimeDirectoryPreserve=yes) is
-# the real owner; pre-create it so the control path exists before first start.
+# The unit's RuntimeDirectory=urnetwork (0755 root:root, re-applied on every start) is
+# the real owner; pre-create it so the control path exists before first start. The
+# daemon narrows it to 0750 root:urnetwork itself when it finds no polkit action file.
+# On an upgrade the old daemon still runs here: a narrower mode shuts out an open app
+# until the restart in scripts/postun.
 if [ -d /run ]; then
-    install -d -m 0750 -o root -g urnetwork /run/urnetwork 2>/dev/null || :
+    if [ "${UR_HAS_POLKIT}" = 1 ]; then
+        install -d -m 0755 -o root -g root /run/urnetwork 2>/dev/null || :
+    else
+        install -d -m 0750 -o root -g urnetwork /run/urnetwork 2>/dev/null || :
+    fi
 fi
 
 # --- NetworkManager / udev markings ------------------------------------------
