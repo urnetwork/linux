@@ -9,6 +9,7 @@
 #include <functional>
 #include <string>
 
+#include "sidecar/AfterPaint.hpp"
 #include "sidecar/bot/files/FileText.hpp"
 
 namespace urnw::sidecar::bot {
@@ -34,6 +35,7 @@ class FileField : public Gtk::Box {
  private:
   void DrawNumbers(const Cairo::RefPtr<Cairo::Context>& cr, int width);
   void MeasureNumbers();
+  void ShowCursor(double within);  // so far from the edges, as a part of the page
 
   const Typed typed_;
   FileTyping typing_;
@@ -45,6 +47,9 @@ class FileField : public Gtk::Box {
   // a character that no text field can hold: the file is shown and not changed
   bool unwritable_ = false;
   bool editable_ = false;
+  double within_ = -1;  // what is still to be shown, once the text is laid out
+  AfterPaint scrolling_;
+  sigc::connection measured_;
 };
 
 }  // namespace urnw::sidecar::bot

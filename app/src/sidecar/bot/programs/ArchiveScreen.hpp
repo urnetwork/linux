@@ -48,7 +48,16 @@ class ArchiveScreen final : public BotScreen<urnet::SidecarProgramArchiveViewCon
     std::string shown;
   };
 
+  // Whom a link is for, where the network leaves a choice.
+  struct Audience {
+    Column body;
+    Choice* choice = nullptr;
+    Gtk::Label* note = nullptr;
+    std::vector<std::string> audiences;
+  };
+
   void MakeChoices();
+  void DrawAudience(Audience& into, const urnet::SidecarProgramArchiveSnapshot& shown, bool here);
   void DrawChoices(const urnet::SidecarProgramArchiveSnapshot& shown, ArchiveStep step);
   void DrawEditor(const urnet::SidecarProgramArchiveSnapshot& shown);
   void DrawProposal(const urnet::SidecarProgramArchiveSnapshot& shown);
@@ -69,6 +78,7 @@ class ArchiveScreen final : public BotScreen<urnet::SidecarProgramArchiveViewCon
   Row* whole_ = nullptr;
   Row* smaller_ = nullptr;
   FormField* goal_ = nullptr;
+  Audience audience_;  // of the whole program
   Row* history_ = nullptr;
   Gtk::Widget* reading_ = nullptr;
   ReviewAsks underAsks_;
@@ -82,6 +92,7 @@ class ArchiveScreen final : public BotScreen<urnet::SidecarProgramArchiveViewCon
   // the switches of the proposal shown, by the agent and by the citation
   std::vector<std::pair<std::string, Row*>> plans_;
   std::vector<std::pair<std::string, Row*>> citations_;
+  Audience contentAudience_;  // of a smaller one, once what leaves is read
   ReviewAsks contentAsks_;
   Contents content_;
 

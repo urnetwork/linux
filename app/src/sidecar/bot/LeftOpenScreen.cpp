@@ -8,6 +8,7 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/bot/EffectCard.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -413,17 +414,8 @@ void LeftOpenScreen::MakeReview() {
   reviewHead_.AddBlock(*kinds_);
 
   effects_.failed = T_("something_went_wrong", "Something went wrong.");
-  // a line of what it does, and under it what the line quotes, exactly
   effects_.MakeCards([](Row&, const Effect&) {});
-  effects_.make = [] {
-    auto* card = Gtk::make_managed<Group>();
-    auto* row = Gtk::make_managed<Row>();
-    row->ShowWhole();
-    row->SetNoteLines(-1);
-    card->Add(*row);
-    card->AddBlock(*MakeExact({}));
-    return card;
-  };
+  effects_.make = [] { return Gtk::make_managed<EffectCard>(); };
   effects_.draw = [this](Gtk::Widget& card, const Effect& effect, const std::string&) {
     DrawEffect(card, effect);
   };
@@ -737,9 +729,8 @@ void LeftOpenScreen::DrawReview() {
 
 // One line of what a review does. What it is about shows whole, however long it is.
 void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
-  auto& row = static_cast<Row&>(*card.get_first_child());
-  auto* quoted = static_cast<Gtk::ListBoxRow*>(row.get_next_sibling());
-  auto& code = static_cast<CodeText&>(*quoted->get_child());
+  auto& made = static_cast<EffectCard&>(card);
+  Row& row = made.row();
   if (effect.step) {
     row.SetTitle(Shown(effect.step->repository));
     row.SetNote(StepWords(*effect.step));
@@ -764,8 +755,7 @@ void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
         JoinFacts({EffectWords(effect), Shown(effect.description), SizeWords(effect.byte_count)}));
   }
   const bool quotes = !effect.step && !effect.loss && !effect.preview.empty();
-  code.SetText(quotes ? Shown(effect.preview) : std::string());
-  quoted->set_visible(quotes);
+  made.Quote(quotes ? Shown(effect.preview) : std::string());
 }
 
 std::optional<Route> LeftOpenScreen::DraftRoute() const {

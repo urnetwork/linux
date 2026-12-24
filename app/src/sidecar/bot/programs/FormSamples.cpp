@@ -186,7 +186,9 @@ urnet::SidecarProgramArchiveSnapshot ProposalOf() {
 
 urnet::SidecarProgramArchiveSnapshot ShareOf() {
   urnet::SidecarProgramArchiveSnapshot archive = ArchiveOf(urnet::SidecarProgramShare);
-  archive.contents->audience = urnet::SidecarShareAnyone;
+  archive.contents->audience = archive.audience = urnet::SidecarShareAnyone;
+  archive.contents->audiences = archive.audiences =
+      urnet::StringList{urnet::SidecarShareTeam, urnet::SidecarShareAnyone};
   archive.contents->warning = urnet::SidecarShareNoneAlwaysOn;
   archive.contents->until_indexer = true;
   archive.contents->servers =
@@ -196,13 +198,17 @@ urnet::SidecarProgramArchiveSnapshot ShareOf() {
 
 urnet::SidecarProgramArchiveSnapshot ShareTeamOf() {
   urnet::SidecarProgramArchiveSnapshot archive = ShareOf();
-  archive.contents->audience = urnet::SidecarShareTeam;
+  // the network's setting leaves no other
+  archive.contents->audience = archive.audience = urnet::SidecarShareTeam;
+  archive.contents->audiences = archive.audiences = urnet::StringList{urnet::SidecarShareTeam};
   return archive;
 }
 
 urnet::SidecarProgramArchiveSnapshot ShareUnsaidOf() {
   urnet::SidecarProgramArchiveSnapshot archive = ShareOf();
   archive.contents->audience.clear();
+  archive.audience.clear();
+  archive.contents->audiences = archive.audiences = urnet::StringList{};
   return archive;
 }
 

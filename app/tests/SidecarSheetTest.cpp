@@ -10,7 +10,11 @@
 #include <string>
 
 #include "sidecar/KitControls.hpp"
+#include "sidecar/account/AccountParts.hpp"
+#include "sidecar/bot/SwitchSheet.hpp"
+#include "sidecar/bot/compute/ModelSettingsScreen.hpp"
 #include "sidecar/bot/programs/ReviewPanel.hpp"
+#include "sidecar/burner/FixSheet.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace {
@@ -149,6 +153,194 @@ void OnlyTheActWaitsAndNotItsReview(Gtk::Window& over) {
   Expect(!foot.primary()->get_sensitive(), "and is off again while it is made");
 }
 
+Gtk::Button* ButtonNamed(Gtk::Widget& from, const std::string& name) {
+  if (auto* button = dynamic_cast<Gtk::Button*>(&from); button && button->get_label().raw() == name) {
+    return button;
+  }
+  for (auto* child = from.get_first_child(); child; child = child->get_next_sibling()) {
+    if (auto* found = ButtonNamed(*child, name)) return found;
+  }
+  return nullptr;
+}
+
+void Press(Gtk::Button& button) { g_signal_emit_by_name(button.gobj(), "clicked"); }
+
+// In a window too low for its words, as a low screen or twice the text size makes it.
+void PresentLow(Gtk::Window& sheet) {
+  sheet.set_default_size(420, 260);
+  sheet.present();
+  Settle();
+}
+
+// `yes` waits until the end of what the sheet shows now was on screen, and then works;
+// `count` is how often it did.
+void WaitsForItsEnd(Gtk::Window& sheet, Gtk::Button& yes, const int& count,
+                    const std::string& what) {
+  const int before = count;
+  auto* more = Find<Gtk::Button>(sheet, "ur-sc-more");
+  Expect(more->get_visible() && !yes.get_sensitive(), what + " waits while more is below");
+  Press(yes);
+  Expect(count == before, "and a press on it does nothing yet");
+  Press(*more);
+  Settle();
+  Expect(yes.get_sensitive(), "at the end it can be pressed");
+  Press(yes);
+  Expect(count == before + 1, "and does it once");
+}
+
+// Removing a person (TM2), and every act over Account that approves.
+void ARemovalWaitsForAllThatItEnds(Gtk::Window& over) {
+  int removed = 0, left = 0;
+  account::ActSheet act(over);
+  account::ActSheet::Face face;
+  face.id = 1;
+  face.phase = "checking";
+  face.title = "Remove dana?";
+  face.act = Action{"Remove", [&] { ++removed; }, true, false};
+  face.left = [&] { ++left; };
+  act.Show(face);
+  act.column().append(*MakeSkeletonRows(1));
+  auto& sheet = *dynamic_cast<Gtk::Window*>(act.column().get_root());
+  PresentLow(sheet);
+  Expect(!ButtonNamed(sheet, "Remove")->get_sensitive(), "nothing is removed while it is read");
+
+  face.phase = "confirm";
+  face.act->enabled = face.act->approves = true;
+  if (act.Show(face)) {
+    std::string text;
+    for (int line = 0; line < 40; ++line) text += "a project that gets a new key\n";
+    act.column().append(*MakeParagraph(text));
+  }
+  Settle();
+  WaitsForItsEnd(sheet, *ButtonNamed(sheet, "Remove"), removed, "Remove");
+
+  // what came of it: the heading stood among the words, and is still there
+  face.phase = "done";
+  face.act.reset();
+  if (act.Show(face)) act.column().append(*MakeParagraph("Removed."));
+  Settle();
+  auto* heading = Find<Gtk::Label>(sheet, "ur-sc-heading");
+  Expect(heading && heading->get_text() == "Remove dana?", "the sheet keeps its heading");
+  Expect(!Find<Gtk::Button>(sheet, "ur-sc-more")->get_visible(), "and asks for nothing more");
+  Press(*ButtonNamed(sheet, "Done"));
+  Expect(left == 1, "Done leaves it at once");
+}
+
+// A session that comes to this device (T10).
+void ASwitchWaitsForAllThatComesWithIt(Gtk::Window& over) {
+  int switched = 0;
+  urnet::SidecarSessionSwitch switching;
+  switching.key = "s1";
+  switching.label = "limiter";
+  switching.device_name = "studio";
+  switching.state = urnet::SidecarSessionSwitchPlanning;
+  bot::SwitchSheet sheet(over, switching, {[] {}, [&](int64_t) { ++switched; }}, [] {});
+  Gtk::Button& yes = *sheet.primary();
+  sheet.Show(switching);
+  PresentLow(sheet);
+  Expect(!yes.get_sensitive(), "nothing is switched while it is found out");
+
+  switching.state = urnet::SidecarSessionSwitchPlanned;
+  switching.can_switch = true;
+  switching.model_name = "Qwen3.8 27B";
+  switching.old_model_name = "Opus 5.6";
+  switching.tainted = switching.private_ = switching.cut = true;
+  sheet.Show(switching);
+  Settle();
+  WaitsForItsEnd(sheet, yes, switched, "Switch");
+
+  switching.model_name = "Gemma 4 26B";
+  ++switching.plan;
+  sheet.Show(switching);
+  Settle();
+  Expect(yes.get_sensitive(), "another model starts nothing again");
+  switching.limited_use = true;
+  sheet.Show(switching);
+  Settle();
+  WaitsForItsEnd(sheet, yes, switched, "with something else that comes along, Switch");
+}
+
+// A domain's records (B22): each step by its own.
+void AFixWaitsForTheRecordsOfItsStep(Gtk::Window& over) {
+  int applied = 0, replaced = 0, skipped = 0;
+  burner::FixSheet sheet(over, {[] {}, [&](const std::string&) { ++applied; },
+                                [&](const std::string&, const std::string&) { ++replaced; },
+                                [&](const std::string&, const std::string&) { ++skipped; }});
+  Gtk::Button& yes = *sheet.primary();
+  urnet::SidecarMailRecordsSnapshot records;
+  urnet::SidecarMailFix fix;
+  fix.id = "f1";
+  fix.read.emplace();
+  fix.read->state = urnet::SidecarReadLoading;
+  sheet.Show(fix, records);
+  PresentLow(sheet);
+
+  urnet::SidecarMailDnsRecord record;
+  record.key = "k1";
+  record.type = "TXT";
+  record.owner = "ur1._domainkey.mail.example";
+  for (int line = 0; line < 30; ++line) record.want += "a part of the key\n";
+  fix.read->state = urnet::SidecarReadContent;
+  fix.step = urnet::SidecarMailFixStepKey;
+  fix.key = record;
+  fix.can_replace = true;
+  sheet.Show(fix, records);
+  Settle();
+  Press(*ButtonNamed(sheet, "Not now"));
+  Expect(skipped == 1, "a key is left as it is at once");
+  WaitsForItsEnd(sheet, yes, replaced, "Replace key");
+
+  fix.step = urnet::SidecarMailFixStepChanges;
+  fix.key.reset();
+  fix.changes.emplace();
+  for (int each = 0; each < 6; ++each) {
+    record.key = "c" + std::to_string(each);
+    record.want = "v=spf1 include:mail.example ~all";
+    fix.changes->push_back(record);
+  }
+  fix.can_apply = true;
+  sheet.Show(fix, records);
+  Settle();
+  WaitsForItsEnd(sheet, yes, applied, "Fix");
+  Expect(replaced == 1, "and replaces no other key");
+}
+
+// The models' Reset, by each model with its price and who would see the work.
+void AResetWaitsForEachModel(Gtk::Window& over) {
+  int reset = 0;
+  bot::ModelResetSheet sheet(
+      over,
+      [&](std::function<void(const urnet::SidecarModelSettingsViewController&)>) { ++reset; },
+      [] {});
+  auto* yes = ButtonNamed(sheet, "Reset to recommended");
+  urnet::SidecarModelResetReview review;
+  review.read.emplace();
+  review.read->state = urnet::SidecarReadLoading;
+  sheet.Show(review);
+  PresentLow(sheet);
+  Expect(!yes->get_sensitive(), "nothing is reset while the models are read");
+
+  review.read->state = urnet::SidecarReadContent;
+  review.revision = "r1";
+  review.rows.emplace();
+  for (int each = 0; each < 12; ++each) {
+    urnet::SidecarModelResetRow row;
+    row.task = "task" + std::to_string(each);
+    row.name = "Opus 5.6";
+    row.price = "$1.20 a task";
+    row.privacy = "Anthropic sees the work";
+    review.rows->push_back(row);
+  }
+  sheet.Show(review);
+  Settle();
+  WaitsForItsEnd(sheet, *yes, reset, "Reset");
+  review.rows->back().price = "$2.40 a task";
+  review.revision = "r2";
+  sheet.Show(review);
+  Settle();
+  WaitsForItsEnd(sheet, *yes, reset, "with another price, Reset");
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -167,6 +359,10 @@ extern "C" int __wrap_main(int, char**) {
   ALongTextIsApprovedOnceItsEndWasSeen(over);
   AnApprovalThatIsOffStaysOff(over);
   OnlyTheActWaitsAndNotItsReview(over);
+  ARemovalWaitsForAllThatItEnds(over);
+  ASwitchWaitsForAllThatComesWithIt(over);
+  AFixWaitsForTheRecordsOfItsStep(over);
+  AResetWaitsForEachModel(over);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

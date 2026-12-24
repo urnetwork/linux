@@ -109,7 +109,7 @@ FileScreen::FileScreen(const ScreenContext& context)
 
   // T44: the text, under one line for where it stands and the editor's tools
   auto* tools = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
-  stands_ = MakeWords({}, "ur-sc-note", false);
+  stands_ = MakeWords({}, "ur-sc-detail", false);
   stands_->set_hexpand(true);
   stands_->set_valign(Gtk::Align::CENTER);
   tools->append(*stands_);

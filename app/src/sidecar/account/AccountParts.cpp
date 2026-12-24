@@ -170,7 +170,9 @@ bool ActSheet::Show(const std::optional<Face>& face) {
   }
   if (act_) {
     SetButtonBusy(*act_, busy_);
-    act_->set_sensitive(face->act->enabled && !busy_);
+    // what is still read has another phase than what it is asked with, so its end doesn't count
+    sheet_->SetAccept(*act_, face->act->approves ? shown_ : std::string(),
+                      face->act->enabled && !busy_);
     leave_->set_sensitive(!busy_);
   }
   return made;
@@ -193,6 +195,8 @@ void ActSheet::Fill(const Face& face) {
         false);
   }
   Gtk::Box& words = sheet_->column();
+  // the heading of what waited for its end stands among the words, and stays
+  if (!opens) sheet_->SetAccept(*leave_, {}, true);
   while (Gtk::Widget* child = words.get_first_child()) words.remove(*child);
   auto* foot = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   foot->set_homogeneous(true);
@@ -202,7 +206,7 @@ void ActSheet::Fill(const Face& face) {
     Action act = *face.act;
     act.enabled = true;
     act.run = [this] {
-      if (const auto run = run_; run && !busy_) run();
+      if (const auto run = run_; run && !busy_ && sheet_->isRead()) run();
     };
     act_ = MakeButton(ButtonKind::Primary, act);
   } else {

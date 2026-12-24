@@ -281,6 +281,12 @@ void RunScreen::MakeParts() {
   attached_->property_visible().signal_changed().connect([this] { Place(); });
   asks_ = Gtk::make_managed<RunCards>(std::move(act));
   waiting_.append(*asks_);
+  // Fit gives them their height once the page has its own. With all they need until then,
+  // the end of a long request would count as seen for the one frame it stood whole.
+  for (CardStack* stack : std::initializer_list<CardStack*>{
+           cards_, &secrets_->questions(), &attached_->asks(), asks_}) {
+    stack->SetRoom(0);
+  }
   waiting_.set_margin_top(kWaitingTop);
   waiting_.set_margin_bottom(kWaitingBottom);
   waitingRoom_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);

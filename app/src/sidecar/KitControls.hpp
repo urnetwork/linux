@@ -97,11 +97,19 @@ class Filters : public WrapBox {
 class GrowingField : public Gtk::ScrolledWindow {
  public:
   explicit GrowingField(int most);
+  // Where others share its height, as under a run: down to its first line.
+  void GiveWay();
+
+ protected:
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override;
 
  private:
   void Laid();
   void AskRoom() { queue_resize(); }
 
+  const int most_;
+  bool gives_ = false;
   double asked_ = 0;  // the height it last asked room for
 };
 

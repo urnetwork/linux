@@ -46,7 +46,7 @@ urnet::SidecarModelPickerSnapshot PickerOf() {
   urnet::SidecarModelPickerSnapshot sample;
   sample.version = 1;
   sample.use = urnet::SidecarModelUsePersonal;
-  sample.task = "code";
+  sample.task = urnet::SidecarModelTaskBuild;
   sample.read = ReadOf();
   sample.settings_read = ReadOf();
   sample.can_set_tee_only = true;
@@ -136,7 +136,7 @@ urnet::SidecarModelSettingsSnapshot ModelSettingsOf() {
   sample.models_read = ReadOf();
   sample.can_change = true;
   sample.picks = urnet::SidecarModelPickRowList{
-      PickOf("chat", "deepseek-v4.1-flash"), PickOf("code", "qwen3-coder-30b", "claude-opus-4.8"),
+      PickOf("chat", "deepseek-v4.1-flash"), PickOf(urnet::SidecarModelTaskBuild, "qwen3-coder-30b", "claude-opus-4.8"),
       PickOf("research", "gpt-5.5")};
   auto& fallback = sample.default_model.emplace();
   fallback.name = "claude-opus-4.8";
