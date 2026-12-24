@@ -105,7 +105,7 @@ urnet::SidecarComputePlansSnapshot PlansOf(const std::string& sheet) {
   sample.sheet = sheet;
   sample.action = "enclave";
   sample.can_dismiss = sample.may_buy = sample.sales_open = true;
-  const auto plan = [](const char* id, const char* name, int64_t dollars, int64_t credits) {
+  const auto plan = [](const char* name, const char* id, int64_t dollars, int64_t credits) {
     urnet::SidecarComputePlanRow row;
     row.plan = id;
     row.name = name;
@@ -115,13 +115,13 @@ urnet::SidecarComputePlansSnapshot PlansOf(const std::string& sheet) {
     row.compute_credits = credits;
     return row;
   };
-  auto small = plan("compute_pro", "Compute Pro", 20, 15);
-  auto large = plan("compute_max", "Compute Max", 100, 90);
+  auto small = plan("Compute Pro", "compute_pro", 20, 15);
+  auto large = plan("Compute Max", "compute_max", 100, 90);
   large.chosen = true;
   sample.chosen_plan = large.plan;
   sample.choices = urnet::SidecarComputePlanRowList{small, large};
-  sample.plans = urnet::SidecarComputePlanRowList{plan("pro", "Pro", 10, 0), small, large,
-                                                  plan("team", "Team", 50, 0)};
+  sample.plans = urnet::SidecarComputePlanRowList{plan("Pro", "pro", 10, 0), small, large,
+                                                  plan("Team", "team", 50, 0)};
   sample.enclave_month_nano_usd = 6 * kDollar;
   sample.storage_gb_month_nano_usd = 3 * kCent;
   sample.search_nano_usd = kCent / 2;

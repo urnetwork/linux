@@ -27,7 +27,6 @@ std::string ProRenewalWords(const urnet::SidecarComputeProRenewal& renewal);
 std::string PlanPriceWords(const urnet::SidecarComputePlanRow& plan);
 // "100 compute credits each month"
 std::string PlanCreditsWords(int64_t credits);
-std::string PayMethodWords(const std::string& method);
 
 // What is said of a payment: first whether it took money, then why it stands there.
 struct PlanSays {

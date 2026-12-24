@@ -11,6 +11,7 @@
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "PaymentMethodRow.hpp"  // PaymentMethodName
 #include "sidecar/bot/compute/ModelWords.hpp"
 #include "sidecar/bot/compute/PlanWords.hpp"
 
@@ -663,7 +664,7 @@ void PlanSheet::DrawCredits(const Snapshot& snapshot, bool shows) {
   const bool chooses = buys && methods.size() > 1;
   methodsTitle_->set_visible(chooses);
   methods_.Show(chooses ? methods : std::vector<std::string>{}, [&](Row& row, size_t index) {
-    row.SetTitle(PayMethodWords(methods[index]));
+    row.SetTitle(PaymentMethodName(methods[index]));
     row.SetChoice(methods[index] == snapshot.credits_method);
     row.OnPress([this, method = methods[index]] {
       actions_.act([method](const Controller& c) { c.setMethod(method); });

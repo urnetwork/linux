@@ -215,17 +215,6 @@ std::string PlanCreditsWords(int64_t credits) {
   return Format(T_("compute_tier_monthly", "{} compute credits each month"), CountText(credits));
 }
 
-std::string PayMethodWords(const std::string& method) {
-  if (method == urnet::CryptoAssetBtc) return T_("pay_method_bitcoin", "Bitcoin");
-  if (method == urnet::CryptoAssetEth) return T_("pay_method_eth", "ETH");
-  if (method == urnet::CryptoAssetSol) return T_("pay_method_sol", "SOL");
-  if (method == urnet::CryptoAssetXmr) return T_("pay_method_monero", "Monero");
-  if (method == urnet::CryptoAssetZec) return T_("pay_method_zcash", "Zcash");
-  if (method == urnet::CryptoAssetTao) return T_("pay_method_tao", "TAO");
-  if (method == urnet::CryptoAssetUsdcSolana) return T_("pay_method_usdc_solana", "USDC on Solana");
-  return T_("pay_method_card", "Card");
-}
-
 PlanSays PlanSaysOf(const urnet::SidecarComputePurchase& purchase) {
   const std::string& state = purchase.state;
   if (state == urnet::SidecarComputePurchaseSignIn)
