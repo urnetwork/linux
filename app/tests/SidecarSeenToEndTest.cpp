@@ -72,4 +72,7 @@ UR_TEST(SidecarSeenToEndIsAskedForByWhatDecides) {
   UR_EXPECT_TRUE(wiring::Contains(removal, "face.act->approves = !checking;"));
   const std::string delivery = wiring::ReadCode("sidecar/bot/RunCards.cpp");
   UR_EXPECT_TRUE(wiring::Contains(delivery, "WhenSeen(asked_, said_)"));
+  // and no card of a run counts as seen by the frame before the page knows its height
+  const std::string run = wiring::ReadCode("sidecar/bot/RunScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(run, "stack->SetRoom(0);"));
 }

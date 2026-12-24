@@ -415,6 +415,8 @@ FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
   title_.add_css_class("ur-sc-detail");
   title_.set_xalign(0);
   title_.set_wrap(true);
+  // on one line where there is room: a label that may wrap asks for less than that
+  title_.set_natural_wrap_mode(Gtk::NaturalWrapMode::NONE);
   count_.add_css_class("ur-sc-detail");
   chevron_.set_from_icon_name("pan-end-symbolic");
   chevron_.add_css_class("ur-sc-chevron");

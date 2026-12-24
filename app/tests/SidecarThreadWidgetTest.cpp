@@ -24,6 +24,7 @@
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/DiffLines.hpp"
+#include "sidecar/bot/EffectCard.hpp"
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunHead.hpp"
@@ -1383,6 +1384,64 @@ void AFieldStandsWholeWhereItScrolls() {
              std::to_string(place->get_page_size()));
 }
 
+// What a review quotes is what the person confirms (T36).
+void AnEffectShowsWhatItQuotes() {
+  Column column;
+  bot::EffectCard card;
+  column.AddCard(card);
+  card.row().SetExact("services/limiter/window.go");
+  card.Quote("");
+  NarrowPage page(column);
+  const int without = card.get_height();
+  Expect(!StandsWhole(card, "store.Load()"), "an effect without a quote has none");
+  card.Quote("window := store.Load()");
+  Settle();
+  Expect(StandsWhole(card, "window := store.Load()") && card.get_height() > without,
+         "and one with it shows it whole under its line");
+  card.Quote("");
+  Settle();
+  Expect(card.get_height() == without, "drawn again without one it has none");
+}
+
+// The name of a folded part, and its count, on one line where they fit.
+void AFoldedPartIsNamedOnOneLine() {
+  Column column;
+  auto* rows = Gtk::make_managed<Group>();
+  auto* fold = Gtk::make_managed<FoldSection>("staticcheck \u00b7 Go", *rows);
+  fold->SetCount(2);
+  column.AddBlock(*fold);
+  NarrowPage page(column);
+  std::vector<Gtk::Label*> labels;
+  Find(static_cast<Gtk::Widget&>(*fold), labels);
+  Expect(!labels.empty() && labels.front()->get_layout()->get_line_count() == 1,
+         "a part's name stands on one line");
+}
+
+// The run's page knows how high it is a frame after its cards came. They have no room till
+// then, so nothing counts as seen that stood whole for that frame alone.
+void ACardWithoutRoomWasNotSeen() {
+  bot::CardStack stack;
+  bot::AttentionCard card;
+  stack.SetRoom(0);
+  stack.Put(card, nullptr);
+  std::string text = "The release checks need the build on the staging machine.";
+  for (int i = 0; i < 4; ++i) text += " It deletes what is there and not in the build.";
+  Action allow{"Allow", [] {}};
+  allow.approves = true;
+  card.Show("An agent asks", text, "", {{"Deny", [] {}}, allow}, true);
+  NarrowPage page(stack);
+  Gtk::Button* approve = ButtonNamed(card, "Allow");
+  Gtk::Button* refuse = ButtonNamed(card, "Deny");
+  Gtk::Button* more = ButtonNamed(card, "More below");
+  Expect(approve && !approve->get_sensitive() && refuse && refuse->get_sensitive() && more &&
+             more->get_mapped(),
+         "Allow waits for a card that has no room yet, and Deny doesn't");
+  if (!approve || !more) return;
+  stack.SetRoom(-1);
+  Settle();
+  Expect(approve->get_sensitive() && !more->get_mapped(), "and works once all of it stands");
+}
+
 void AColumnInAColumnStandsAtItsEdges() {
   Column column;
   Column part;
@@ -1438,6 +1497,9 @@ extern "C" int __wrap_main(int, char**) {
   ATabInAChangeKeepsTheColumns();
   ACardOnAPageStandsWhole();
   AFieldStandsWholeWhereItScrolls();
+  ACardWithoutRoomWasNotSeen();
+  AnEffectShowsWhatItQuotes();
+  AFoldedPartIsNamedOnOneLine();
   AColumnInAColumnStandsAtItsEdges();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
