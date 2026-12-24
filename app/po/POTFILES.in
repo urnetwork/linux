@@ -36,6 +36,7 @@ src/ProviderLocationsSheet.cpp
 src/ManageDevicesSheet.cpp
 src/RedeemCodeSheet.cpp
 src/SeedphraseSheet.cpp
+src/ServiceSetup.cpp
 src/DeveloperPage.cpp
 src/SettingsPage.cpp
 src/VlessSheet.cpp

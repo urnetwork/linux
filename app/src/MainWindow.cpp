@@ -45,9 +45,19 @@
 #include "WindowGeometry.hpp"
 #include "sidecar/NoticeTarget.hpp"
 
+// meson passes the release's version to both binaries; the same fallback as in SdkHost.cpp
+#ifndef UR_APP_VERSION
+#define UR_APP_VERSION "0.0.0"
+#endif
+
 namespace urnw {
 
 namespace {
+
+#ifdef UR_DEVELOPER_SHELL
+// A preview with this computer's own service, set up as the app of this release would.
+constexpr const char* kPreviewServiceVersion = "URNETWORK_PREVIEW_SERVICE_VERSION";
+#endif
 constexpr const char* kOnboardingPendingKey = "onboarding_pending";
 // the auth code sign-in's line for a sign-in whose outcome is unknown
 constexpr ApiLine kCodeSignInUnconfirmedLine{
@@ -160,14 +170,13 @@ static_assert(!WindowPresentationShouldRun(false, true));
 
 // The copy for a daemon that ANSWERED and refused on authorization grounds.
 //
-// THE POINT OF THIS FUNCTION: none of these may ever reach the user as "The
-// URnetwork system service is not running. Install or start it, then try
-// again." The service is running — it is running well enough to have made a
-// policy decision about this account and told us so. Sending the user to
-// `systemctl start` for a polkit denial is the single worst outcome available
-// here, which is why the authorization verdict is checked BEFORE the generic
-// failure copy and why it is carried on its own enum rather than folded into
-// DaemonUnreachableReason (ControlClient.hpp says why at length).
+// THE POINT OF THIS FUNCTION: none of these may ever reach the user as a
+// service that is not running or not installed. The service is running — it is
+// running well enough to have made a policy decision about this account and
+// told us so. Sending the user to `systemctl start` for a polkit denial is the
+// single worst outcome available here, which is why the authorization verdict
+// is checked BEFORE the generic failure copy and why it is carried on its own
+// enum rather than folded into DaemonUnreachableReason (ControlClient.hpp says why at length).
 //
 // `detail` is the daemon's own message, appended only where it adds a fact the
 // sentence cannot carry.
@@ -828,6 +837,15 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         }
 #endif
         if (shell_ && !tag.empty() && tag != "1") shell_->Navigate(tag);
+#ifdef UR_DEVELOPER_SHELL
+        // the service of the machine that takes the pictures is on none of them
+        if (g_getenv(kPreviewServiceVersion) == nullptr) {
+          const char* sample = g_getenv("URNETWORK_PREVIEW_SERVICE");
+          service_->ShowSample(sample
+                                   ? nlohmann::json::parse(sample).get<urnet::LinuxServiceSnapshot>()
+                                   : urnet::LinuxServiceSnapshot{});
+        }
+#endif
         if (tag == "account" && accountPage_) accountPage_->ShowPreviewState();
         if (tag == "referrals" && referralsPage_) referralsPage_->ShowPreviewState();
         if (tag == "sessions" && sessionsPage_) sessionsPage_->ShowPreviewState();
@@ -853,12 +871,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   }
 }
 
-// StartTunnel + render the daemon session state. Each failure is a DISTINCT
-// actionable line (MIGRATION.md; APPIMAGE.md §11b): "service not running",
-// "service out of date", "app out of date" and "builds differ" are different
-// problems with different fixes, and none of them may render as a blank or a
-// zero — the same doctrine as the gray "discovery disabled" the RPC-hosted
-// stats use.
+// StartTunnel + render the daemon session state. "Service not installed", "not
+// running", "out of date", "app out of date" and "builds differ" are different
+// problems with different fixes (MIGRATION.md; APPIMAGE.md §11b). Each has its
+// own words and its own next step in the service's banner (ServiceSetup.hpp);
+// the notice below has the rest. None may render as a blank or a zero — the same
+// doctrine as the gray "discovery disabled" the RPC-hosted stats use.
 //
 // A REFUSAL IS NOT AN ABSENCE. "The service is not running" and "the service
 // ran your request and said no" are opposite facts, and the second one arrives
@@ -874,6 +892,7 @@ void MainWindow::StartTunnelUi(const char* reason,
   SdkHost::ConnectTarget to;
   to.selection = false;
   to.location = target;
+  to.prompt = ctl::Prompt::Press;  // a row the person picked
   StartTunnelUi(reason, urnet::ConnectGestureLocation, to);
 }
 
@@ -889,8 +908,17 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
       })) {
     return;
   }
+  // Without the service nothing can start: the press brings its dialog, and a
+  // start of the app's own leaves it at the banner (ServiceSetup.hpp).
+  if (target.prompt == ctl::Prompt::Press && service_ &&
+      !service_->Require(urnet::LinuxServiceNeedConnect)) {
+    return;
+  }
   // what the daemon said about the last session does not describe this one
   ForgetDaemonStatus();
+  SdkHost::ConnectTarget start = target;
+  // a press that waited on its balance runs without a new one
+  if (retryingRefusedConnect_) start.prompt = ctl::Prompt::Never;
   // The start and its connect are ONE queued command
   // (SdkHost::StartAndConnect), off the GTK thread: a start_tunnel waits on
   // the control socket, and each device write holds the device's state lock
@@ -918,7 +946,7 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
   // while the provider row above it named their choice. Only no choice, or a
   // choice of best available, asks the SDK to pick.
   NoteTap(connect_tap::Pending::Connect);
-  if (!host_.StartAndConnect(reason, target,
+  if (!host_.StartAndConnect(reason, start,
                              [this](SdkHost::StartOutcome outcome) { ShowStartOutcome(outcome); })) {
     // a sign-out runs: nothing connects the account that is leaving
     g_message("connect: not started, a sign-out is running");
@@ -934,38 +962,25 @@ void MainWindow::ShowStartOutcome(const SdkHost::StartOutcome& outcome) {
     case TunnelStartResult::Started:
       break;  // an empty notice clears it
     case TunnelStartResult::DaemonUnreachable:
-      // "Unreachable" is three different problems with three different fixes.
-      // Collapsing them into "not running" actively misleads: against a
-      // group-gated daemon the service IS running and the user simply is not
-      // in the urnetwork group, and telling them to start a running service
-      // sends them nowhere. Every arm here is a transport failure — the daemon
-      // was never reached — which is what separates them from the
-      // authorization refusals under Failed.
-      {
-        const auto reason = outcome.unreachableReason;
-        const auto copy = CopyForDaemonUnreachableReason(reason);
+      // A service that is missing, stopped or refusing is the banner's to say:
+      // it tells them apart and leads through each (ServiceSetup.hpp). A
+      // failure of another kind has only its words, here.
+      if (outcome.unreachableReason == DaemonUnreachableReason::Other) {
+        const auto copy = CopyForDaemonUnreachableReason(outcome.unreachableReason);
         notice = T_(copy.key, copy.english);
-        if (reason == DaemonUnreachableReason::Other) {
-          // LastTunnelError() is EnsureSession's own out-param, which already
-          // carries strerror for this case.
-          const std::string detail = outcome.lastError;
-          if (!detail.empty()) notice += " (" + detail + ")";
-        }
+        // LastTunnelError() is EnsureSession's own out-param, which already
+        // carries strerror for this case.
+        const std::string detail = outcome.lastError;
+        if (!detail.empty()) notice += " (" + detail + ")";
+        break;
       }
+      PollDaemonHealth();
       break;
     case TunnelStartResult::DaemonTooOld:
-      notice = T_("daemon_too_old",
-                  "The URnetwork system service is out of date. Update it to connect.");
-      break;
     case TunnelStartResult::AppTooOld:
-      notice = T_("app_too_old_for_daemon",
-                  "This app is older than the installed URnetwork system service. Update "
-                  "the app to connect.");
-      break;
     case TunnelStartResult::SdkMismatch:
-      notice = T_("daemon_sdk_mismatch",
-                  "The app and the URnetwork system service are different builds. Update "
-                  "both to the same version.");
+      // the banner's as well
+      PollDaemonHealth();
       break;
     case TunnelStartResult::Failed: {
       const std::string error = outcome.lastError;
@@ -991,11 +1006,6 @@ void MainWindow::ShowStartOutcome(const SdkHost::StartOutcome& outcome) {
   // required behaviour, not an accident: no banner AND no g_warning for a user
   // who closed the password dialog themselves.
   if (!notice.empty()) g_warning("connect: %s", notice.c_str());
-  // A service that answers again ends this one (ApplyDaemonHealth). One that
-  // was reached and failed, or gave no reason, stays: it says what the press
-  // came to.
-  serviceDownShown_ = outcome.result == TunnelStartResult::DaemonUnreachable &&
-                      outcome.unreachableReason != DaemonUnreachableReason::Other;
   if (connectPage_) connectPage_->SetDaemonNotice(notice);
 }
 
@@ -1412,12 +1422,6 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   // the strip's Routes, with a session or without one, when the kill
   // switch's floor can be armed with no tunnel
   if (status) {
-    // The service answers: the notice that it is not running has stopped being
-    // true (the user started it, or it came back).
-    if (serviceDownShown_) {
-      serviceDownShown_ = false;
-      if (connectPage_) connectPage_->SetDaemonNotice({});
-    }
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();
@@ -1609,7 +1613,8 @@ void MainWindow::ForceTunnelOff() {
   if (connected_ || !trayRecovery_.forceTunnelOff) return;
   g_message("tray: forcing the daemon's tunnel off (recovery)");
   std::string error;
-  if (!host_.Control().StopTunnel(&error)) {
+  if (!host_.Control().StopTunnel(&error, /*disconnect=*/false, /*hold=*/false,
+                                  ctl::Prompt::Press)) {
     g_warning("tray: stop_tunnel failed: %s", error.empty() ? "no detail" : error.c_str());
   }
   // A status read that started before the stop describes the tunnel it
@@ -2793,6 +2798,9 @@ void MainWindow::BuildHome() {
                                              : kit::Snackbar::Severity::Success);
     }
   };
+  settingsPage_->on_require_service = [this] {
+    return service_->Require(urnet::LinuxServiceNeedConnect);
+  };
   settingsPage_->on_slow_internet_notify = [this](bool on) { SetSlowInternetNotify(on); };
   // "Trial reminder" changed (already saved): the sdk's plan for it, now
   settingsPage_->on_trial_reminder = [this](bool) { ApplyTrialReminder(); };
@@ -2861,6 +2869,20 @@ void MainWindow::BuildHome() {
     }
   };
   shell_->Navigate("connect");
+  std::string serviceVersion = UR_APP_VERSION;
+#ifdef UR_DEVELOPER_SHELL
+  if (const char* version = g_getenv(kPreviewServiceVersion)) serviceVersion = version;
+#endif
+  service_ = std::make_unique<ServiceSetup>(
+      *this, serviceVersion,
+      ServiceSetup::Window{[this] {
+                             if (updates_) updates_->CheckNow();
+                             if (shell_) shell_->Navigate("settings");
+                           },
+                           [this] {
+                             if (on_quit) on_quit();
+                           },
+                           [this] { PollDaemonHealth(); }});
   sidecar_ = std::make_unique<sidecar::Host>(host_);
   sidecar_->SetAccountSteps({[this](std::function<void(bool added)> then) {
                                signInAdded_ = false;
@@ -2879,12 +2901,18 @@ void MainWindow::BuildHome() {
                          PostToMain([this, byJwt, stayed = std::move(stayed)] {
                            SwitchNetwork(byJwt, stayed);
                          });
-                       }});
+                       },
+                       [this] { return service_->Require(urnet::LinuxServiceNeedUnlock); },
+                       [this] { return service_->MakeBanner(urnet::LinuxServiceNeedUnlock); }});
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();
 #endif
+  connectPage_->SetServiceBanner(*service_->MakeBanner(urnet::LinuxServiceNeedConnect));
+  host_.SetServiceSessionHandler(
+      [this](const SdkHost::ServiceSession& session) { service_->NoteSession(session); });
   // 5s: slow enough to cost nothing on a local socket, fast enough that a
-  // protective teardown is not sat on.
+  // protective teardown is not sat on. Once now, so the banner doesn't come late.
+  PollDaemonHealth();
   Glib::signal_timeout().connect(sigc::mem_fun(*this, &MainWindow::PollDaemonHealth), 5000);
 
   // The in-app updater. Bind-then-replay, like Advanced Mode below: the
@@ -3688,7 +3716,9 @@ void MainWindow::ToggleConnect(bool disconnect) {
   // (ConnectBlockedByBalance) and this press opens the upgrade path instead.
   // It is immediate, and supersedes a location row click still settling.
   host_.CancelRowConnect("connect press");
-  StartTunnelUi("connect press");
+  SdkHost::ConnectTarget selection;
+  selection.prompt = ctl::Prompt::Press;
+  StartTunnelUi("connect press", urnet::ConnectGestureConnectButton, selection);
   // the connect-reading feed reflects the real state as it changes
 }
 
@@ -3710,7 +3740,9 @@ void MainWindow::RetryConnect() {
   // floor and, with the kill switch off, let the traffic out between the two.
   host_.RestartHeld();
   ForgetDaemonStatus();
-  StartTunnelUi("retry", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});
+  SdkHost::ConnectTarget selection;
+  selection.prompt = ctl::Prompt::Press;
+  StartTunnelUi("retry", urnet::ConnectGestureRetry, selection);
 }
 
 // THE DAEMON'S OWN VERDICT, WRITTEN INTO THE READING. The status poll has just

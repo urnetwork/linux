@@ -31,8 +31,7 @@ inline constexpr DaemonUnreachableCopy CopyForDaemonUnreachableReason(
     case DaemonUnreachableReason::SocketMissing:
     case DaemonUnreachableReason::None:
       return {"daemon_unreachable",
-              "The URnetwork system service is not running. Install or start it, then "
-              "try again."};
+              "The URnetwork system service isn't running. Open Connect to set it up."};
   }
   return {"daemon_not_reachable",
           "The URnetwork system service could not be reached."};

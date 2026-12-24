@@ -12023,10 +12023,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "Bu cihazdaki başka bir kullanıcı URnetwork üzerinden bağlı. Bağlantıyı o kullanıcının oturumundan kesin veya yönetici izniyle devralın."
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "URnetwork sistem hizmeti çalışmıyor. Hizmeti yükleyin veya başlatın, ardından tekrar deneyin."
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "URnetwork sistem hizmeti çalışmıyor. Kurmak için “Bağlan” sayfasını açın."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -17521,6 +17521,186 @@ msgstr "Açık kaynak yazılımlar"
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "Hesabınıza başka bir giriş yöntemi bağlayın."
+
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "Uygulama hizmeti sürümlerimizden indirir ve imzasını denetler. Ardından sisteminiz bir kez yönetici parolası sorar, çünkü hizmet bilgisayarın tamamı için çalışır."
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "Uygulama hizmeti sürümlerimizden indirir ve imzasını denetler. Uygulama korumalı alanda çalıştığı için hizmeti kuramaz. Bu yüzden paketi yazılım uygulamanızda açar veya bir komut çalıştırırsınız."
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "Uygulamanın bu derlemesi için yayımlanmış bir hizmet yok. Hizmeti aynı derlemeden kurun."
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "Bu komutu bir terminalde çalıştırın. Yönetici parolası sorar."
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "Terminalde tamamlayın"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "Komutu kopyala"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "Artık devam edebilirsiniz. İstediğiniz şeye yeniden basın."
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "Hizmet hazır"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "Hizmet indiriliyor"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "Paket bizim imzaladığımız paket değil, bu yüzden hiçbir şey kurulmadı. Yeniden deneyin."
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "İndirme tamamlanmadı. Bağlantınızı denetleyip yeniden deneyin."
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "Kurulum tamamlanmadı."
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "Hizmet kurulu ancak yanıt vermiyor. Bilgisayarı yeniden başlatın veya yeniden deneyin."
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "Masaüstünüzde parola soran bir pencere yok."
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "Uygulamanın bu sürümüne ait hizmet henüz çıkmadı. Uygulamayı güncelleyin veya daha sonra yeniden deneyin."
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "Hizmete erişim gerekiyor"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "Sisteminizin penceresini yanıtlayın. Bu pencereyi kapatırsanız işlem devam eder."
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "Hizmet kuruluyor"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork bu bilgisayarı bir sistem hizmeti üzerinden bağlar. Bağlanmaya başlamak için hizmeti kurun."
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Hizmet için systemd gerekiyor, ancak bu bilgisayar onu kullanmıyor. Bağlanma ve kayıtlı parolalar burada çalışmaz. Uygulamanın geri kalanı çalışır."
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "Hizmet kurulamıyor"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "Paketi aç"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "Paket denetlendi. Yazılım uygulamanızda açıp orada kurun veya bu komutu bir terminalde çalıştırın."
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "Paketi açın"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "Sonraki pencere URnetwork'ün değil, sisteminizindir. Hizmeti kurmak için bir kez yönetici parolası sorar. Pencerede urnetwork-install adı geçebilir."
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "Kuruluma hazır"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "Kurulu hizmet eski bir sürüm ve bu hesaba yanıt vermiyor. Bağlanmak için güncelleyin."
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "Hizmet hazır. Kullanmak için uygulamayı kapatıp yeniden açın."
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "Uygulamayı yeniden açın"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "Sonraki pencere URnetwork'ün değil, sisteminizindir. Hizmeti başlatmak için bir kez yönetici parolası sorar."
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "Hizmet başlatılıyor"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Uygulama bu sisteme hizmeti kuramıyor. Bağlanma ve kayıtlı parolalar burada çalışmaz. Uygulamanın geri kalanı çalışır."
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "Kayıtlı bir parolayı göstermek gibi bazı işlemler önce bu bilgisayarın parolasını sorar. O pencereyi hizmet gösterir. Bunları kullanmak için hizmeti kurun."
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "Kurulu hizmet, bu bilgisayarın parolasını soramayacak kadar eski. Kayıtlı parolaları görmek için güncelleyin."
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "Uygulamayı güncelleyin"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "Hizmet hazır olduğunda bu kendiliğinden devam eder."
 
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
@@ -27339,7 +27519,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork, trafiği taşımak için bir Windows hizmeti kullanır. Tek tıklama yeterli — Windows yönetici izni isteyecek."
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "VPN hizmetini kurun"
@@ -27349,12 +27529,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "Başlat"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "Hizmet kurulu ancak çalışmıyor."
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "VPN hizmetini başlatın"
@@ -27394,7 +27574,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "Kurulu hizmetin sürümü bu uygulamanın sürümünden farklı."
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "VPN hizmetini güncelleyin"

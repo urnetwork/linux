@@ -4127,9 +4127,10 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
 // remote unchanged.
 
 TunnelStartResult SdkHost::StartTunnel(const char* reason,
-                                       const std::optional<urnet::ConnectLocation>& destination) {
+                                       const std::optional<urnet::ConnectLocation>& destination,
+                                       ctl::Prompt prompt) {
   std::scoped_lock lock(mutex_);
-  return StartTunnelLocked(reason, destination);
+  return StartTunnelLocked(reason, destination, prompt);
 }
 
 std::string SdkHost::StartDestinationJsonLocked(
@@ -4168,7 +4169,8 @@ std::string SdkHost::StartDestinationJsonLocked(
 }
 
 TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
-                                             const std::optional<urnet::ConnectLocation>& destination) {
+                                             const std::optional<urnet::ConnectLocation>& destination,
+                                             ctl::Prompt prompt) {
   lastTunnelError_.clear();
   // A new start makes any previous "the daemon stopped it" verdict obsolete.
   // This is the ONLY thing that clears the latch.
@@ -4323,7 +4325,9 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
   //     triple CanAdopt compares are the daemon's half of the material, which
   //     upstream's record deliberately does not keep.
   if (daemonTunnelUp) {
-    if (auto attached = TryAttachRememberedSessionLocked(clientJwt, *status)) return *attached;
+    if (auto attached = TryAttachRememberedSessionLocked(clientJwt, *status, prompt)) {
+      return *attached;
+    }
   }
 
   // ---- 2c) a FRESH session --------------------------------------------------
@@ -4416,6 +4420,7 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
   // The kill switch the user has standing. The daemon reports back what it
   // ACTUALLY installed; nothing here assumes the request took.
   options.kill_switch = KillSwitchRequestedLocked();
+  options.prompt = prompt;
   options.rpc_server_pem = rpcServerPem;
   options.rpc_client_cert_pem = rpcClientCertPem;
   options.rpc_listen_hostport = session.host_port;
@@ -4505,7 +4510,7 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
 //   * a daemon that does not persist rpc sessions          -> the daemon, with
 //     kCodeRpcSessionNotPersisted
 std::optional<TunnelStartResult> SdkHost::TryAttachRememberedSessionLocked(
-    const std::string& clientJwt, const ctl::StatusReply& status) {
+    const std::string& clientJwt, const ctl::StatusReply& status, ctl::Prompt prompt) {
   auto remembered = LoadRpcSession();
   if (!remembered) return std::nullopt;  // LoadRpcSession has already said why
 
@@ -4527,7 +4532,7 @@ std::optional<TunnelStartResult> SdkHost::TryAttachRememberedSessionLocked(
             "attaching to it instead of rebuilding it");
   const ControlClient::StartTunnelOutcome outcome = control_.AttachTunnel(
       remembered->instance_id, remembered->rpc_session_id,
-      ctl::RpcPortFromHostPort(remembered->host_port));
+      ctl::RpcPortFromHostPort(remembered->host_port), prompt);
   if (!outcome.ok) {
     g_warning("connect: attach_tunnel was refused (code=%s): %s; starting a fresh session",
               outcome.code.empty() ? "none" : outcome.code.c_str(),
@@ -8051,8 +8056,12 @@ bool SdkHost::RequestDaemonStatus(std::function<void(std::optional<ctl::StatusRe
   if (daemonStatusWorker_.joinable()) daemonStatusWorker_.join();
   daemonStatusWorker_ = std::thread([this, done = std::move(done)]() mutable {
     std::optional<ctl::StatusReply> status;
+    ServiceSession session;
     try {
       status = control_.Status();
+      // here, since each of these waits for a request that is out
+      session = {control_.LastSessionState(), control_.LastUnreachableReason(),
+                 control_.DaemonVersion()};
     } catch (const std::exception& e) {
       g_warning("sdkhost: daemon status read threw: %s", e.what());
     } catch (...) {
@@ -8061,7 +8070,9 @@ bool SdkHost::RequestDaemonStatus(std::function<void(std::optional<ctl::StatusRe
     // cleared here, before the marshal, so a main loop that never runs the
     // completion cannot wedge the next read
     daemonStatusBusy_.store(false);
-    PostToMain([done = std::move(done), status = std::move(status)]() mutable {
+    PostToMain([this, done = std::move(done), status = std::move(status),
+                session = std::move(session)]() mutable {
+      if (onServiceSession_) onServiceSession_(session);
       done(std::move(status));
     });
   });
@@ -8249,7 +8260,7 @@ bool SdkHost::StartAndConnect(const char* reason, const ConnectTarget& target,
             target.selection ? SelectedLocation() : target.location;
         // only a verdict this start's own replies produced counts
         const uint64_t replySerialBefore = control_.ReplySerial();
-        outcome->result = StartTunnel(reason, location);
+        outcome->result = StartTunnel(reason, location, target.prompt);
         outcome->authOutcome = control_.ReplySerial() != replySerialBefore
                                    ? control_.LastAuthOutcome()
                                    : DaemonAuthOutcome::None;
@@ -9290,7 +9301,8 @@ void SdkHost::OnRpcBindDeadline() {
   }
   ++rpcRebinds_;
   const std::optional<urnet::ConnectLocation> location = SelectedLocation();
-  if (StartTunnel("re-establish the service link", location) != TunnelStartResult::Started) {
+  if (StartTunnel("re-establish the service link", location, ctl::Prompt::Never) !=
+      TunnelStartResult::Started) {
     return;
   }
   if (IsBestAvailableSelected(location)) {

@@ -87,6 +87,10 @@ class ConnectPage : public Gtk::Box {
   void SetTapPending(connect_tap::Pending pending);
   // The command queue settled: a reseed held back while it was busy runs now.
   void OnCommandsSettled();
+  // What the system service needs, at the top of the page (ServiceSetup.hpp). While
+  // it shows, the line that the service keeps stopping is left out: one cause is
+  // said once.
+  void SetServiceBanner(Gtk::Widget& banner);
   // The daemon-session line under the status row ("" = healthy).
   // TODO(wiring): MainWindow owns the SCM/daemon probe and still renders it in
   // the LEGACY column's daemonStatusLabel_; it must relay every change here
@@ -615,6 +619,7 @@ class ConnectPage : public Gtk::Box {
   bool resyncOwed_ = false;  // a Resync that met outstanding commands
   LiveStats stats_;
   Glib::ustring daemonNotice_;
+  Gtk::Widget* serviceBanner_ = nullptr;
   bool failsafeArmed_ = false;
   bool providerWait_ = false;
   bool serviceKeepsStopping_ = false;

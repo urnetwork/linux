@@ -320,7 +320,10 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
       request = "words " + std::to_string(words_ ? wordsShown_ : 0);
       // the person's word that they have them: only once the last one was in view
       Action wrote{T_("set_up_wrote_down", "I wrote them down"),
-                   [this] { Act([](const Controller& c) { c.wroteDown(); }); }, false,
+                   [this] {
+                     if (CanAskPassword()) Act([](const Controller& c) { c.wroteDown(); });
+                   },
+                   false,
                    words_ && !now.offline};
       wrote.approves = true;
       const bool leaves = now.code_only && canGoBack_;
@@ -335,7 +338,10 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
       const Action create{now.code_id == urnet::SidecarSetUpCodeNone
                               ? T_("recovery_code_create", "Create a recovery code")
                               : T_("recovery_code_create_new", "Create a new code"),
-                          [this] { Act([](const Controller& c) { c.createCode(); }); }};
+                          // before anybody writes words down that can't be turned on
+                          [this] {
+                            if (CanAskPassword()) Act([](const Controller& c) { c.createCode(); });
+                          }};
       if (now.can_create_code && rests) foot.push_back({ButtonKind::Text, create});
       if (canGoBack_) foot.push_back({rests || !now.can_create_code ? ButtonKind::Primary
                                                                     : ButtonKind::Secondary,
@@ -344,6 +350,10 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (At(urnet::SidecarSetUpOtherFirst) && canGoBack_) {
       foot.push_back({ButtonKind::Primary, Done()});
     }
+    // a code is turned on with this computer's own unlock
+    AsksPassword(At(urnet::SidecarSetUpWords) ||
+                 (At(urnet::SidecarSetUpDone) && now.can_create_code &&
+                  now.code_id != urnet::SidecarSetUpCodeOn));
     SetStepBack(std::move(asksFirst));
     SetFootRequest(request);
     ShowFoot(foot);

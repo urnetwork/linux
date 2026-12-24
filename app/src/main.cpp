@@ -377,6 +377,7 @@ int main(int argc, char** argv) {
           },
           &onSessionEnd);
     }
+    window->on_quit = [&] { endApp(/*teardown=*/true); };
     window->on_tray_state = [&](bool sessionUp, bool proven, const std::string& status,
                                 bool hasStatus) {
       if (tray) tray->SetState(sessionUp, proven, status, hasStatus);

@@ -48,6 +48,7 @@
 #include "ConnectTap.hpp"
 #include "SdkHost.hpp"
 #include "SeedphraseSheet.hpp"
+#include "ServiceSetup.hpp"
 #include "SessionsPage.hpp"
 #include "SlowInternet.hpp"
 #include "SsoButtons.hpp"
@@ -129,6 +130,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The tray's recovery items (failsafe_notice::TrayRecoveryFor), pushed from
   // the health poll when they change.
   std::function<void(failsafe_notice::TrayRecovery)> on_tray_recovery_change;
+  // Quits as the tray's Quit does.
+  std::function<void()> on_quit;
   // The two items' actions, for a session this window does not hold: stop the
   // daemon's tunnel, and turn the kill switch off.
   void ForceTunnelOff();
@@ -473,6 +476,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   ApiKeysPage* apiKeysPage_ = nullptr;      // reached from Account's API keys row
   // The sidecar, and the shell its gate opens; null while it is closed.
   std::unique_ptr<sidecar::Host> sidecar_;
+  // what the system service needs: its banner and dialog
+  std::unique_ptr<ServiceSetup> service_;
   std::unique_ptr<sidecar::account::SignOutAsk> signOut_;  // made by the first question
   std::unique_ptr<sidecar::ShellFrame> sections_;
   // The in-app updater (UpdateChecker.hpp): built after the pages, bound to
@@ -575,7 +580,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   failsafe_notice::HeldReconnectPacer heldReconnect_;
   // The Connect page says the system service is not running: gone once it
   // answers a status read.
-  bool serviceDownShown_ = false;
   // What the tray last offered, and whether anything was pushed yet.
   failsafe_notice::TrayRecovery trayRecovery_;
   bool trayRecoveryPushed_ = false;

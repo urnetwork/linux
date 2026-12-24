@@ -108,7 +108,10 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   adw_clamp_set_tightening_threshold(hostClamp, kReadableWidth - 2 * kFootMargin);
   hostCard_ = Gtk::make_managed<MessageCard>();
   hostCard_->set_margin_top(16);
-  adw_clamp_set_child(hostClamp, hostCard_->Gtk::Widget::gobj());
+  auto* over = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+  over->append(*hostCard_);
+  over->append(passwordSlot_);
+  adw_clamp_set_child(hostClamp, over->Gtk::Widget::gobj());
   auto* hostSlot = Glib::wrap(GTK_WIDGET(hostClamp));
   hostSlot->set_margin_start(kFootMargin);
   hostSlot->set_margin_end(kFootMargin);
@@ -155,6 +158,25 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
     ShowHostState();
   }));
   ShowHostState();
+}
+
+void Screen::AsksPassword(bool asks) {
+  passwordSlot_.set_visible(asks);
+  if (!asks || passwordSlot_.get_first_child() || !context_.host.window().passwordBanner) return;
+  Gtk::Widget* banner = context_.host.window().passwordBanner();
+  banner->set_margin_top(16);
+  passwordSlot_.append(*banner);
+}
+
+bool Screen::CanAskPassword() const {
+  const auto& can = context_.host.window().passwordWindow;
+  return !can || can();
+}
+
+void Screen::PasswordRefused(bool refused) {
+  AsksPassword(refused);
+  if (refused && !passwordRefused_) CanAskPassword();
+  passwordRefused_ = refused;
 }
 
 Screen::~Screen() {

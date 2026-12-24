@@ -171,11 +171,16 @@ inline std::vector<std::string> LaunchEnvironment(const std::vector<std::string>
 // through the failure handler.
 bool OpenUri(const std::string& uri);
 
+// Opens the file at `path` with the person's app for it, through the portal's
+// OpenFile alone: what a Flatpak can do with a package. false: refused at once,
+// already logged; a later failure as OpenUri's.
+bool OpenFile(const std::string& path);
+
 // Starts `argv` (argv[0] found on PATH) outside the GUI's scope, through
 // systemd-run only. false: refused, already logged.
 bool RunCommand(const std::vector<std::string>& argv);
 
-// Where a failure that comes after OpenUri/RunCommand returned true is told
+// Where a failure that comes after OpenUri/OpenFile/RunCommand returned true is told
 // (the window's toast). Main thread.
 void SetFailureHandler(std::function<void(const std::string& what)> handler);
 
