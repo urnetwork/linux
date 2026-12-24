@@ -431,6 +431,9 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
                       secret_->Finish();
                       Act([](const Controller& c) { c.sendAnyway(); });
                     },
+                    true,
+                    true,
+                    {},
                     true});
     return sheet;
   }
