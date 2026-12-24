@@ -7422,6 +7422,11 @@ msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "Kirim lagi"
 
+#. Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.
+msgctxt "burner_send_busy"
+msgid "Not sent yet. Try again in a moment."
+msgstr "Belum terkirim. Coba lagi sebentar lagi."
+
 #. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
 msgctxt "burner_send_when_approved"
 msgid "Send when approved"
@@ -9682,6 +9687,11 @@ msgstr "Hapus data masuk yang tersimpan dan semua izin pembayaran data untuk sit
 msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{0} data berbayar pada {1}"
+
+#. Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.
+msgctxt "connected_apps_no_matches"
+msgid "No matching sites."
+msgstr "Tidak ada situs yang cocok."
 
 #. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
 msgctxt "connected_apps_paying"
@@ -14495,7 +14505,7 @@ msgctxt "hotspot_proxy"
 msgid "Hotspot proxy"
 msgstr "Proxy hotspot"
 
-#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.
+#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.
 msgctxt "hotspot_proxy_allow"
 msgid "Allow"
 msgstr "Izinkan"
@@ -16590,6 +16600,11 @@ msgstr "Tidak ada dompet Solana yang terpasang di perangkat ini. Silakan pasang 
 msgctxt "none"
 msgid "None"
 msgstr "Tidak ada"
+
+#. What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).
+msgctxt "not_available_yet"
+msgid "This isn’t available yet."
+msgstr "Ini belum tersedia."
 
 #. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
 msgctxt "not_now"
@@ -21874,6 +21889,26 @@ msgctxt "sign_out"
 msgid "Sign out"
 msgstr "Keluar"
 
+#. On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.
+msgctxt "sign_out_browser_still_listed"
+msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
+msgstr "Data browser ini sudah dihapus. Jaringan Anda tidak dapat diberi tahu, jadi browser ini tetap ada di antara perangkat Anda sampai Anda menghapusnya dari perangkat lain."
+
+#. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
+msgctxt "sign_out_remove_browser"
+msgid "Also remove this browser"
+msgstr "Hapus juga browser ini"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.
+msgctxt "sign_out_remove_browser_detail"
+msgid "Deletes the email, chats and files it keeps for you. Anything that isn’t on another device yet is lost."
+msgstr "Menghapus email, obrolan, dan file yang disimpannya untuk Anda. Apa pun yang belum ada di perangkat lain akan hilang."
+
+#. On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.
+msgctxt "sign_out_remove_unavailable"
+msgid "This browser can’t be removed right now."
+msgstr "Browser ini tidak dapat dihapus saat ini."
+
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
 msgid "Sign with Wallet"
@@ -22123,6 +22158,46 @@ msgstr "Salin Seedphrase"
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
 msgstr "Data Pro Anda untuk siklus ini sudah habis. Anda tetap mendapatkan data harian gratis setiap hari pukul 00:00 UTC, data Pro Anda diperbarui di awal siklus langganan berikutnya, dan paket data menambahkan lebih banyak sekarang."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body"
+msgid "The {} app connects your whole computer to URnetwork. The web app connects only this browser."
+msgstr "Aplikasi {} menghubungkan seluruh komputer Anda ke URnetwork. Aplikasi web hanya menghubungkan browser ini."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body_none"
+msgid "The {} app connects your whole computer to URnetwork. The web app can’t connect this browser, but you can manage your account in it."
+msgstr "Aplikasi {} menghubungkan seluruh komputer Anda ke URnetwork. Aplikasi web tidak dapat menghubungkan browser ini, tetapi Anda dapat mengelola akun di dalamnya."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_get"
+msgid "Get the {} app"
+msgstr "Dapatkan aplikasi {}"
+
+#. On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.
+msgctxt "site_desktop_linux"
+msgid "For Ubuntu 24.04 or later. There are also packages for Debian, Fedora, RHEL and Arch, and an install script for other systems."
+msgstr "Untuk Ubuntu 24.04 atau yang lebih baru. Tersedia juga paket untuk Debian, Fedora, RHEL, dan Arch, serta skrip instalasi untuk sistem lain."
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.
+msgctxt "site_desktop_remember"
+msgid "Remember my choice"
+msgstr "Ingat pilihan saya"
+
+#. ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_settings"
+msgid "Web app or {} app"
+msgstr "Aplikasi web atau aplikasi {}"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_title"
+msgid "URnetwork for {}"
+msgstr "URnetwork untuk {}"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.
+msgctxt "site_desktop_web"
+msgid "Use the web app"
+msgstr "Gunakan aplikasi web"
 
 #. Extension status: setup in flight
 msgctxt "site_ext_setting_up"
@@ -24178,6 +24253,11 @@ msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "Tanyakan apa saja, laporkan masalah, atau lampirkan log. Balasan muncul di sini."
 
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.
+msgctxt "support_empty_page"
+msgid "Ask anything or report a problem. Replies show up here."
+msgstr "Tanyakan apa saja atau laporkan masalah. Balasan muncul di sini."
+
 #. The Support tab (S1). The button that erases the person's own record of a deleted item.
 msgctxt "support_erase"
 msgid "Erase my record"
@@ -24817,6 +24897,11 @@ msgstr "Undangan ditujukan ke alamat email, dan akun masuk ini tidak memilikinya
 msgctxt "team_join_open"
 msgid "Open the team"
 msgstr "Buka tim"
+
+#. Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.
+msgctxt "team_join_sign_in"
+msgid "Sign in with the email address your invitation was sent to."
+msgstr "Masuk dengan alamat email tujuan undangan Anda."
 
 #. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
 msgctxt "team_key_ephemeral"
@@ -26017,6 +26102,71 @@ msgstr "Saat memutuskan tautan jaringan referensi Anda, Anda tidak akan bisa lag
 msgctxt "unlink_referral_network"
 msgid "Unlink referral network"
 msgstr "Putuskan tautan jaringan referensi"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).
+msgctxt "unlock_changed"
+msgid "This login changed while you were asked to unlock, so nothing was shown. Try again."
+msgstr "Login ini berubah saat Anda diminta membuka kunci, jadi tidak ada yang ditampilkan. Coba lagi."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).
+msgctxt "unlock_failed"
+msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
+msgstr "Permintaan buka kunci dari sistem gagal, jadi tidak ada yang ditampilkan. Coba lagi."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
+msgctxt "unlock_keys_lost"
+msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
+msgstr "Kata sandi tidak dapat ditampilkan selama “{}” kehilangan kuncinya di komputer ini. Buka atau mulai baru jaringan itu terlebih dahulu."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
+msgctxt "unlock_keys_lost_other"
+msgid "Passwords can't be shown while another network on this computer has lost its keys. Open or start it new first."
+msgstr "Kata sandi tidak dapat ditampilkan selama jaringan lain di komputer ini kehilangan kuncinya. Buka atau mulai baru jaringan itu terlebih dahulu."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).
+msgctxt "unlock_never_asks"
+msgid "This computer is set to allow this without asking you, so nothing was shown. Its administrator can change that."
+msgstr "Komputer ini diatur untuk mengizinkannya tanpa bertanya kepada Anda, jadi tidak ada yang ditampilkan. Administratornya dapat mengubahnya."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).
+msgctxt "unlock_no_agent"
+msgid "Nothing on this desktop can ask for your password. In a terminal, run ur burner password with the login’s name."
+msgstr "Tidak ada apa pun di desktop ini yang dapat meminta kata sandi Anda. Di terminal, jalankan ur burner password dengan nama loginnya."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).
+msgctxt "unlock_no_display"
+msgid "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
+msgstr "Di sini tidak ada layar untuk meminta Anda membuka kunci. Masuk langsung di komputernya, lalu coba lagi."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).
+msgctxt "unlock_not_installed"
+msgid "Showing this needs the URnetwork package for your system. It installs the part that asks for your password."
+msgstr "Untuk menampilkannya diperlukan paket URnetwork untuk sistem Anda. Paket itu memasang bagian yang meminta kata sandi Anda."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).
+msgctxt "unlock_not_set_up"
+msgid "Your account on this computer has no password to unlock with. Set one in the system’s settings, then try again."
+msgstr "Akun Anda di komputer ini tidak memiliki kata sandi untuk membuka kunci. Atur kata sandi di pengaturan sistem, lalu coba lagi."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).
+msgctxt "unlock_other_asked"
+msgid "Another program on this computer asked for a saved login at the same moment, so nothing was shown. Try again."
+msgstr "Program lain di komputer ini meminta login tersimpan pada saat yang sama, jadi tidak ada yang ditampilkan. Coba lagi."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).
+msgctxt "unlock_still_open"
+msgid "An earlier unlock prompt is still on the screen. Close it, then try again."
+msgstr "Permintaan buka kunci sebelumnya masih ada di layar. Tutup dulu, lalu coba lagi."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).
+msgctxt "unlock_too_many"
+msgid "Too many unlock prompts in a short time. Wait a few minutes, then try again."
+msgstr "Terlalu banyak permintaan buka kunci dalam waktu singkat. Tunggu beberapa menit, lalu coba lagi."
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).
+msgctxt "unlock_unsupported"
+msgid "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
+msgstr "URnetwork tidak dapat meminta pembukaan kunci di komputer ini, jadi tidak dapat menampilkannya di sini."
 
 #. Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.
 msgctxt "unpaid_data_provided"

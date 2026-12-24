@@ -801,6 +801,7 @@ burner_paused
 burner_search_past_week
 burner_search_title
 burner_send_again
+burner_send_busy
 burner_subject
 burner_today
 burner_unread
@@ -1873,6 +1874,7 @@ no_points_yet
 no_providers_found
 no_wallets_found_alert_content
 none
+not_available_yet
 not_now
 now
 of_total
