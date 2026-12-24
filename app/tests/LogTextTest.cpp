@@ -117,11 +117,21 @@ UR_TEST(LogText_KeepsTheReason) {
 }
 
 UR_TEST(LogText_ALinkIsItsName) {
-  UR_EXPECT_TEXT("https://ur.io/wallet-connect",
+  UR_EXPECT_TEXT("https://ur.io",
                  lt::LinkName("https://ur.io/wallet-connect?address=" + kSs58 + "&message=m"));
-  UR_EXPECT_TEXT("https://ur.io/page", lt::LinkName("https://ur.io/page#token=t"));
-  UR_EXPECT_TEXT("https://explorer.example/account/<left out>",
+  UR_EXPECT_TEXT("https://ur.io", lt::LinkName("https://ur.io/page#token=t"));
+  UR_EXPECT_TEXT("https://ur.io", lt::LinkName("https://ur.io?code=c"));
+  UR_EXPECT_TEXT("https://ur.io", lt::LinkName("https://ur.io"));
+  UR_EXPECT_TEXT("https://ur.io:8443", lt::LinkName("https://ur.io:8443/short-code"));
+  UR_EXPECT_TEXT("https://pay.example", lt::LinkName("https://pay.example/i/acct_1/live_a-b_c"));
+  UR_EXPECT_TEXT("https://explorer.example",
                  lt::LinkName("https://explorer.example/account/" + kSs58));
+  UR_EXPECT_TEXT("socks5h://proxy.example:1080",
+                 lt::LinkName("socks5h://user:p@ss@proxy.example:1080/x"));
+  UR_EXPECT_TEXT("https://<left out>.proxy.example",
+                 lt::LinkName("https://" + kSolana + ".proxy.example/"));
+  UR_EXPECT_TEXT("wallet://sign", lt::LinkName("wallet://sign?signature=s"));
+  UR_EXPECT_TEXT("file://", lt::LinkName("file:///home/name/folder"));
   UR_EXPECT_TEXT("bitcoin:", lt::LinkName("bitcoin:" + kShortest + "?amount=1"));
   UR_EXPECT_TEXT("mailto:", lt::LinkName("mailto:a@example.com"));
   UR_EXPECT_TEXT("<left out>", lt::LinkName(kSs58));
@@ -239,4 +249,8 @@ UR_TEST(LogText_TheLauncherNamesTheLink) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, "SpawnInNewScope(opener, logtext::LinkName(uri))"));
   UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "SpawnInNewScope(opener, uri)"));
   UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "+ *asked"));
+  // and an error about the link is its kind: its text can quote the link
+  const std::string portal = wiring::FunctionBody(code, "void OpenWithPortal(");
+  UR_EXPECT_TRUE(wiring::Contains(portal, "ErrorKind(error).c_str()"));
+  UR_EXPECT_FALSE(wiring::Contains(portal, "error->message"));
 }
