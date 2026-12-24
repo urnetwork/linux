@@ -3728,8 +3728,6 @@ msgctxt "approval_word_not_read"
 msgid "Couldn’t be read on this device"
 msgstr "לא ניתן היה לקרוא במכשיר הזה"
 
-<<<<<<< HEAD
-=======
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch is up to date with its target and has no conflict with it.
 msgctxt "approval_word_nothing_first"
 msgid "Nothing: it is up to date and has no conflict"
@@ -3750,7 +3748,6 @@ msgctxt "approval_word_on_time"
 msgid "On time"
 msgstr "בזמן"
 
->>>>>>> local-only/linux-missing
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.
 msgctxt "approval_word_once"
 msgid "Once"
@@ -13369,10 +13366,35 @@ msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "הקלד {} כדי לאשר."
 
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a person's own account.
+msgctxt "deleted_network_account"
+msgid "Your account was deleted"
+msgstr "החשבון שלך נמחק"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its text under the title and the network's name: what is still on this device, encrypted, with nothing left that opens it. "Its" is the account's or the team's.
+msgctxt "deleted_network_body"
+msgid "This device still has its data and keys. You can’t open them any more."
+msgstr "הנתונים והמפתחות עדיין נמצאים במכשיר הזה. אי אפשר לפתוח אותם יותר."
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text while the device counts the bot sessions here whose work is saved nowhere else. The button waits for it.
+msgctxt "deleted_network_checking"
+msgid "Checking for unsaved work…"
+msgstr "מתבצע חיפוש של עבודה שלא נשמרה…"
+
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title where this device can't tell whether it was the person's own account or a Team. On a computer it is also said once on the sign-in screen.
 msgctxt "deleted_network_either"
 msgid "Your account or team was deleted"
 msgstr "החשבון או הצוות שלך נמחק"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its button, in the destructive style: erases for good what this device keeps of that network. No other question follows.
+msgctxt "deleted_network_erase"
+msgid "Erase from this device"
+msgstr "מחיקה מהמכשיר הזה"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After the erase: this device keeps nothing of that network. Under it: Done.
+msgctxt "deleted_network_erased"
+msgid "Erased from this device"
+msgstr "נמחק מהמכשיר הזה"
 
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. In place of its text and buttons while the data and keys are being erased from this device. On a computer also at the end of the dialog that deletes the account.
 msgctxt "deleted_network_erasing"
@@ -13383,6 +13405,39 @@ msgstr "המחיקה מתבצעת…"
 msgctxt "deleted_network_failed"
 msgid "Something couldn’t be erased. You can’t open it any more."
 msgstr "משהו לא נמחק. אי אפשר לפתוח אותו יותר."
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a Team, for every member of it.
+msgctxt "deleted_network_team"
+msgid "Your team was deleted"
+msgstr "הצוות שלך נמחק"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text where the bot sessions here couldn't be checked at all. It never says that nothing is unsaved.
+msgctxt "deleted_network_unchecked"
+msgid "The sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
+msgstr "לא ניתן היה לבדוק אם יש בהפעלות שכאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.
+msgctxt "deleted_network_unread"
+msgid "{} session here couldn’t be checked for unsaved work. If it has any, it goes too."
+msgid_plural "{} sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
+msgstr[0] "לא ניתן היה לבדוק אם יש בהפעלה אחת כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr[1] "לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr[2] "לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr[3] "לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.
+msgctxt "deleted_network_unsaved"
+msgid "{} session here has work that isn’t saved anywhere else. It goes too."
+msgid_plural "{} sessions here have work that isn’t saved anywhere else. It goes too."
+msgstr[0] "בהפעלה אחת כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+msgstr[1] "ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+msgstr[2] "ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+msgstr[3] "ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something which only the next start of URnetwork on this computer can take. Under it: Not now.
+msgctxt "deleted_network_waits"
+msgid "Something couldn’t be erased yet. It goes the next time URnetwork starts."
+msgstr "משהו עוד לא נמחק. הוא יימחק בפעם הבאה ש־URnetwork יופעל."
 
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
 msgctxt "delivery_changed"
@@ -18857,8 +18912,6 @@ msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "הצטרף ל-URnetwork"
 
-<<<<<<< HEAD
-=======
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: an agent or the device works in it.
 msgctxt "kept_busy"
 msgid "In use now"
@@ -18992,14 +19045,11 @@ msgctxt "kept_stays"
 msgid "Only in this folder"
 msgstr "רק בתיקייה הזאת"
 
->>>>>>> local-only/linux-missing
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
 msgctxt "kept_title"
 msgid "Unsaved work"
 msgstr "עבודה שלא נשמרה"
 
-<<<<<<< HEAD
-=======
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. The title of a folder whose session has no name.
 msgctxt "kept_unnamed"
 msgid "Session without a name"
@@ -19010,7 +19060,6 @@ msgctxt "kept_unread"
 msgid "Part of this can’t be read, so there may be more."
 msgstr "אי אפשר לקרוא חלק מזה, ולכן ייתכן שיש עוד."
 
->>>>>>> local-only/linux-missing
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"
 msgid "key"
@@ -19764,6 +19813,11 @@ msgstr "השתנה מי יכול לאשר את המכשיר הזה. יש לבד�
 msgctxt "lost_keys_start_failed"
 msgid "Nothing was changed. Try again."
 msgstr "שום דבר לא השתנה. אפשר לנסות שוב."
+
+#. A paragraph after "You can go back to the old device …" and before a device that lost its keys starts as a new one. It names the exception to "what it kept here is gone", and that going back loses nothing either.
+msgctxt "lost_keys_start_kept"
+msgid "Storage that was only on this device stays here until you delete it. If you go back, what this device has stored by then stays here too."
+msgstr "אחסון שהיה רק במכשיר הזה נשאר כאן עד שיימחק. אם חוזרים, גם מה שהמכשיר הזה שמר עד אז נשאר כאן."
 
 #. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.
 msgctxt "lost_keys_start_title"
@@ -26327,6 +26381,11 @@ msgctxt "set_up_error_failed"
 msgid "Couldn’t set up Burner and Bot. Try again."
 msgstr "לא ניתן היה להגדיר את Burner ואת Bot. נסו שוב."
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
+msgctxt "set_up_error_no_unlock"
+msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
+msgstr "המחשב הזה לא יכול לוודא שזה אתם, וקוד שחזור דורש זאת. אפשר להמשיך בינתיים בלי המילים וליצור קוד מאוחר יותר במכשיר אחר."
+
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
 msgctxt "set_up_error_presence"
 msgid "We couldn’t confirm it’s you. Try again."
@@ -27056,8 +27115,8 @@ msgstr "אין חיבור לאינטרנט, ולכן המכשיר הזה נשא�
 
 #. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
 msgctxt "sign_out_own_ur"
-msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {command}."
-msgstr "ה-ur שהותקן במחשב הזה מפעיל את Burner ואת Bot, ולכן המחשב הזה נשאר אחד המכשירים שלך. המפתחות שלו ומה שהוא שומר נשארים כאן, ו-ur ממשיך לפעול. כדי להוציא את המחשב הזה מהרשת שלך, יש להריץ {command}."
+msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
+msgstr "ה-ur שהותקן במחשב הזה מפעיל את Burner ואת Bot, ולכן המחשב הזה נשאר אחד המכשירים שלך. המפתחות שלו ומה שהוא שומר נשארים כאן, ו-ur ממשיך לפעול. כדי להוציא את המחשב הזה מהרשת שלך, יש להריץ {}."
 
 #. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
 msgctxt "sign_out_remove_browser"
@@ -28754,6 +28813,21 @@ msgctxt "storage_act_refused"
 msgid "That change didn’t go through."
 msgstr "השינוי הזה לא בוצע."
 
+#. Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.
+msgctxt "storage_aside_delete_body"
+msgid "It holds what this device stored until {}: files, mail, saved logins and sessions."
+msgstr "יש בו מה שהמכשיר הזה שמר עד {}: קבצים, דואר, פרטי כניסה שמורים וסשנים."
+
+#. The second paragraph under "Delete this storage for good?", for a storage of this device's own that it could use again. "It" is the storage.
+msgctxt "storage_aside_delete_final"
+msgid "After this, this device can’t go back to it."
+msgstr "אחרי זה המכשיר הזה לא יוכל לחזור אליו."
+
+#. A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.
+msgctxt "storage_aside_row"
+msgid "Storage this device used before"
+msgstr "אחסון שהמכשיר הזה השתמש בו קודם"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.
 msgctxt "storage_backup_line"
 msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone’s backup carries them."
@@ -28978,6 +29052,16 @@ msgstr "תוכניות המחשוב ו-Team שומרות עותק מתארח ש�
 msgctxt "storage_indexer"
 msgid "Store indexer"
 msgstr "מאנדקס אחסון"
+
+#. In the row of a storage that this device keeps beside the one it uses, after a try to delete it: other devices or people use it, so nothing was deleted.
+msgctxt "storage_kept_shared"
+msgid "Others use it, so it stays here."
+msgstr "אחרים משתמשים בו, ולכן הוא נשאר כאן."
+
+#. In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.
+msgctxt "storage_kept_unread"
+msgid "It can’t be read right now, so it stays here. Try again later."
+msgstr "אי אפשר לקרוא אותו כרגע, ולכן הוא נשאר כאן. אפשר לנסות שוב מאוחר יותר."
 
 #. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.
 msgctxt "storage_key_no_device"
@@ -29441,6 +29525,11 @@ msgstr[3] "{0} שינויים ממתינים ל־{1}"
 msgctxt "storage_unread"
 msgid "Your storage couldn’t be read."
 msgstr "לא ניתן היה לקרוא את האחסון שלך."
+
+#. A button beside one of two storages that this device keeps: from then on the device uses this one.
+msgctxt "storage_use"
+msgid "Use this storage"
+msgstr "שימוש באחסון הזה"
 
 #. Account > Storage, storage cap: how much this device's storage uses now
 msgctxt "storage_used_now"
@@ -30103,6 +30192,46 @@ msgctxt "tab_burner"
 msgid "Burner"
 msgstr "Burner"
 
+#. The answer of the page "Go back to the old device" once it is too late: another device approved this new one, and the old device's keys are deleted.
+msgctxt "take_back_admitted"
+msgid "Another device has let this one in, so you can’t go back any more."
+msgstr "מכשיר אחר אישר את המכשיר הזה, ולכן כבר אי אפשר לחזור."
+
+#. The answer of the page "Go back to the old device" while the new device has set up cloud computers or servers: their keys would be deleted with it.
+msgctxt "take_back_machines"
+msgid "This device has cloud computers or servers. Remove them first, then try again."
+msgstr "למכשיר הזה יש מחשבי ענן או שרתים. צריך להסיר אותם קודם ואז לנסות שוב."
+
+#. On the page "Go back to the old device", under what is deleted: what the person gets for it. "Here" is on this phone or computer.
+msgctxt "take_back_opens"
+msgid "The old device then opens here again, with what it had."
+msgstr "אחרי זה המכשיר הישן נפתח כאן שוב, עם כל מה שהיה בו."
+
+#. The answer of the page "Go back to the old device" where the person already removed the old device from their network on another one.
+msgctxt "take_back_revoked"
+msgid "The old device was removed from your network, so it can’t come back."
+msgstr "המכשיר הישן הוסר מהרשת שלך, ולכן הוא לא יכול לחזור."
+
+#. The answer of the page "Go back to the old device" while other devices or people use the storage that this device keeps: they would lose it. "Remove" is to take a device out of the network, on the page Devices.
+msgctxt "take_back_shared"
+msgid "Others use the storage on this device. Remove their devices first, then try again."
+msgstr "אחרים משתמשים באחסון שבמכשיר הזה. צריך להסיר קודם את המכשירים שלהם ואז לנסות שוב."
+
+#. On "Go back to the old device": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.
+msgctxt "take_back_stays"
+msgid "What this device has stored since {} stays here too. The two storages aren’t put together. You choose which one this device uses."
+msgstr "גם מה שהמכשיר הזה שמר מאז {} נשאר כאן. שני האחסונים לא מתאחדים. הבחירה באיזה מהם המכשיר הזה משתמש היא שלך."
+
+#. The page where a person undoes "Start new": the device becomes the one it was before it lost its keys. Its title, and the row that opens it.
+msgctxt "take_back_title"
+msgid "Go back to the old device"
+msgstr "חזרה למכשיר הישן"
+
+#. The answer of the page "Go back to the old device" without a connection. "This" is whether the person may still go back, which the server's log says.
+msgctxt "take_back_unchecked"
+msgid "This has to be checked online. Connect, then try again."
+msgstr "צריך לבדוק את זה באינטרנט. יש להתחבר ואז לנסות שוב."
+
 #. The answer of the page "Go back to the old device" to a wrong passphrase, on a computer.
 msgctxt "take_back_wrong_pass"
 msgid "That isn’t the passphrase the old device had."
@@ -30132,6 +30261,46 @@ msgstr "גישה"
 msgctxt "team_add"
 msgid "Add to the team"
 msgstr "הוספה לצוות"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.
+msgctxt "team_ask"
+msgid "Ask to be let in"
+msgstr "בקשה להיכנס"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Over the field for the invitation.
+msgctxt "team_ask_about"
+msgid "You’re in the team, but this device isn’t in its network yet. Paste your invitation to ask the person who sent it."
+msgstr "אתם בצוות, אבל המכשיר הזה עוד לא ברשת שלו. הדביקו את ההזמנה כדי לבקש ממי ששלח אותה."
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The button once this device has asked. It takes the invitation again, and the new request takes the place of the first.
+msgctxt "team_ask_again"
+msgid "Ask again"
+msgstr "בקשה נוספת"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the safety number, twelve groups of five digits. The two people compare it by voice or in person. It isn’t a code to type in.
+msgctxt "team_ask_compare"
+msgid "The person who invited you sees a safety number for this device. Call or meet them, and check that it’s this one. Don’t compare it in the chat or mail that the invitation came in."
+msgstr "מי שהזמין אתכם רואה מספר אבטחה של המכשיר הזה. התקשרו או היפגשו, ובדקו שזה המספר הזה. אל תשוו אותו בצ׳אט או במייל שבו הגיעה ההזמנה."
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Somebody let it in, so the page has nothing more to ask.
+msgctxt "team_ask_in"
+msgid "This device is in the team’s network."
+msgstr "המכשיר הזה נמצא ברשת של הצוות."
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the field. The invitation is real, but not for the team that this device opened.
+msgctxt "team_ask_other_team"
+msgid "This invitation is for another team."
+msgstr "ההזמנה הזו היא לצוות אחר."
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the field. The last part of the link, after “#”, is missing, and only that part proves this device.
+msgctxt "team_ask_part"
+msgid "The end of this invitation is missing. Paste the whole link."
+msgstr "הסוף של ההזמנה הזו חסר. הדביקו את הקישור המלא."
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. It asked. Promise no time: a person has to approve it.
+msgctxt "team_ask_waits"
+msgid "Waiting for somebody to let this device in"
+msgstr "ממתין שמישהו יכניס את המכשיר הזה"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_api_key_created"
@@ -30988,10 +31157,173 @@ msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "הוסר. הגישה הסתיימה."
 
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.
+msgctxt "team_role_directory"
+msgid "Kept by the identity provider"
+msgstr "מנוהלת על ידי ספק הזהות"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.
+msgctxt "team_role_empty"
+msgid "Nobody has this role."
+msgstr "לאף אחד אין את התפקיד הזה."
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.
+msgctxt "team_role_gone"
+msgid "The policy doesn’t have this any more."
+msgstr "זה כבר לא נמצא במדיניות."
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a group.
+msgctxt "team_role_group_empty"
+msgid "Nobody is in this group."
+msgstr "אין אף אחד בקבוצה הזו."
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people in a group of the policy.
+msgctxt "team_role_group_people"
+msgid "Who is in this group"
+msgstr "מי בקבוצה הזו"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.
+msgctxt "team_role_manages"
+msgid "Can manage"
+msgstr "יכול לנהל"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.
+msgctxt "team_role_no_rules"
+msgid "No rule lets it reach anything."
+msgstr "אף כלל לא נותן כאן גישה לשום דבר."
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a person that a group has got since: the group’s access counts for them from the next time that somebody saves the policy.
+msgctxt "team_role_not_in_force"
+msgid "Counts once the policy is saved again"
+msgstr "ייכנס לתוקף כשהמדיניות תישמר שוב"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.
+msgctxt "team_role_not_in_team"
+msgid "Not in the team"
+msgstr "לא בצוות"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.
+msgctxt "team_role_people"
+msgid "Who has this role"
+msgstr "למי יש את התפקיד הזה"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The name of an access rule that nobody gave a name. The number is its place in the policy.
+msgctxt "team_role_rule_number"
+msgid "Rule {}"
+msgstr "כלל {}"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a rule that gives access only for a while, after somebody asked for it and somebody approved.
+msgctxt "team_role_rule_request"
+msgid "Only after someone approves a request"
+msgstr "רק אחרי שמישהו מאשר בקשה"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under the rules: only the first few of them stand here. Both are numbers.
+msgctxt "team_role_rules_shown"
+msgid "The first {0} of {1} rules"
+msgstr "{0} הכללים הראשונים מתוך {1}"
+
+#. A tag of a team’s access policy: a word that devices carry and rules name. It has nothing to do with Git’s tags. Names the kind of a row.
+msgctxt "team_role_tag"
+msgid "Tag"
+msgstr "תגית"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the devices that carry a tag of the policy.
+msgctxt "team_role_tag_devices"
+msgid "Devices with this tag"
+msgstr "מכשירים עם התגית הזו"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a tag.
+msgctxt "team_role_tag_empty"
+msgid "No device has this tag."
+msgstr "לאף מכשיר אין את התגית הזו."
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people and groups that may give a tag to a device.
+msgctxt "team_role_tag_owners"
+msgid "Who may give this tag"
+msgstr "מי רשאי לתת את התגית הזו"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The page’s title, and its row on the Team page.
+msgctxt "team_roles"
+msgid "Roles"
+msgstr "תפקידים"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the team’s own block of IP addresses, such as 100.80.0.0/16.
+msgctxt "team_roles_block"
+msgid "The team’s addresses"
+msgstr "הכתובות של הצוות"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the part of the team’s IP addresses that stays with its services, such as 100.80.0.0/24.
+msgctxt "team_roles_block_services"
+msgid "Kept for the team’s services"
+msgstr "שמורות לשירותים של הצוות"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many of the team’s IP addresses devices have, or are kept for them. Both are numbers.
+msgctxt "team_roles_block_taken"
+msgid "{0} of {1} addresses taken"
+msgstr "{0} מתוך {1} כתובות תפוסות"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. Nobody has written a policy for this team yet.
+msgctxt "team_roles_default_policy"
+msgid "This team uses the policy that every team starts with."
+msgstr "הצוות הזה משתמש במדיניות שכל צוות מתחיל איתה."
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many devices carry a tag, or belong to the people of a role.
+msgctxt "team_roles_devices"
+msgid "{} device"
+msgid_plural "{} devices"
+msgstr[0] "מכשיר אחד"
+msgstr[1] "שני מכשירים"
+msgstr[2] "{} מכשירים"
+msgstr[3] "{} מכשירים"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: two parts of the team’s signed log exclude each other, so the app takes none of it for true.
+msgctxt "team_roles_forked"
+msgid "The team’s log contradicts itself, so nothing from it is shown."
+msgstr "היומן של הצוות סותר את עצמו, ולכן לא מוצג ממנו דבר."
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: this device has no policy whose signatures it has checked.
+msgctxt "team_roles_not_held"
+msgid "This device hasn’t checked the team’s policy yet."
+msgstr "המכשיר הזה עוד לא בדק את מדיניות הצוות."
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The heading of the policy’s groups and tags, under the built-in roles. They aren’t roles.
+msgctxt "team_roles_policy_groups"
+msgid "Groups and tags in the policy"
+msgstr "קבוצות ותגיות במדיניות"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the IP addresses that a role’s devices get. Its value is “Not set up” until roles have ranges.
+msgctxt "team_roles_range"
+msgid "Address range"
+msgstr "טווח כתובות"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The value of “Address range” (team_roles_range): it hasn’t been set up yet. Not that there can’t be one.
+msgctxt "team_roles_range_none"
+msgid "Not set up"
+msgstr "לא הוגדר"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many access rules let a role, a group or a tag reach something.
+msgctxt "team_roles_rule_count"
+msgid "{} rule"
+msgid_plural "{} rules"
+msgstr[0] "כלל אחד"
+msgstr[1] "שני כללים"
+msgstr[2] "{} כללים"
+msgstr[3] "{} כללים"
+
 #. Android Account and Team: Roles and access rules section; status appears on the next line.
 msgctxt "team_roles_rules"
 msgid "Roles and access rules"
 msgstr "תפקידים וכללי גישה"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.
+msgctxt "team_roles_search"
+msgid "Search roles, groups and tags"
+msgstr "חיפוש תפקידים, קבוצות ותגיות"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: the policy uses something that a newer version of the app knows.
+msgctxt "team_roles_upgrade"
+msgid "The team’s policy has rules that this version of the app can’t read. Update the app."
+msgstr "במדיניות הצוות יש כללים שגרסת האפליקציה הזו לא יכולה לקרוא. יש לעדכן את האפליקציה."
 
 #. Team, a new OAuth client. What it may change: everything the team's admin API has.
 msgctxt "team_scope_all"

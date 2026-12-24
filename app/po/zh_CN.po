@@ -3722,8 +3722,6 @@ msgctxt "approval_word_not_read"
 msgid "Couldn’t be read on this device"
 msgstr "无法在此设备上读取"
 
-<<<<<<< HEAD
-=======
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch is up to date with its target and has no conflict with it.
 msgctxt "approval_word_nothing_first"
 msgid "Nothing: it is up to date and has no conflict"
@@ -3744,7 +3742,6 @@ msgctxt "approval_word_on_time"
 msgid "On time"
 msgstr "按时"
 
->>>>>>> local-only/linux-missing
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.
 msgctxt "approval_word_once"
 msgid "Once"
@@ -13360,10 +13357,35 @@ msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "输入 {} 以确认。"
 
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a person's own account.
+msgctxt "deleted_network_account"
+msgid "Your account was deleted"
+msgstr "你的账户已删除"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its text under the title and the network's name: what is still on this device, encrypted, with nothing left that opens it. "Its" is the account's or the team's.
+msgctxt "deleted_network_body"
+msgid "This device still has its data and keys. You can’t open them any more."
+msgstr "数据和密钥仍在此设备上。你已无法再打开它们。"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text while the device counts the bot sessions here whose work is saved nowhere else. The button waits for it.
+msgctxt "deleted_network_checking"
+msgid "Checking for unsaved work…"
+msgstr "正在检查未保存的工作…"
+
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title where this device can't tell whether it was the person's own account or a Team. On a computer it is also said once on the sign-in screen.
 msgctxt "deleted_network_either"
 msgid "Your account or team was deleted"
 msgstr "你的账户或团队已删除"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its button, in the destructive style: erases for good what this device keeps of that network. No other question follows.
+msgctxt "deleted_network_erase"
+msgid "Erase from this device"
+msgstr "从此设备清除"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After the erase: this device keeps nothing of that network. Under it: Done.
+msgctxt "deleted_network_erased"
+msgid "Erased from this device"
+msgstr "已从此设备清除"
 
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. In place of its text and buttons while the data and keys are being erased from this device. On a computer also at the end of the dialog that deletes the account.
 msgctxt "deleted_network_erasing"
@@ -13374,6 +13396,33 @@ msgstr "正在清除…"
 msgctxt "deleted_network_failed"
 msgid "Something couldn’t be erased. You can’t open it any more."
 msgstr "有些内容未能清除。你已无法再打开它们。"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a Team, for every member of it.
+msgctxt "deleted_network_team"
+msgid "Your team was deleted"
+msgstr "你的团队已删除"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text where the bot sessions here couldn't be checked at all. It never says that nothing is unsaved.
+msgctxt "deleted_network_unchecked"
+msgid "The sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
+msgstr "无法检查这里的会话是否有未保存的工作。如果有，也会一并清除。"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.
+msgctxt "deleted_network_unread"
+msgid "{} session here couldn’t be checked for unsaved work. If it has any, it goes too."
+msgid_plural "{} sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
+msgstr[0] "无法检查这里的 {} 个会话是否有未保存的工作。如果有，也会一并清除。"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.
+msgctxt "deleted_network_unsaved"
+msgid "{} session here has work that isn’t saved anywhere else. It goes too."
+msgid_plural "{} sessions here have work that isn’t saved anywhere else. It goes too."
+msgstr[0] "这里有 {} 个会话包含未在其他地方保存的工作。这些工作也会一并清除。"
+
+#. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something which only the next start of URnetwork on this computer can take. Under it: Not now.
+msgctxt "deleted_network_waits"
+msgid "Something couldn’t be erased yet. It goes the next time URnetwork starts."
+msgstr "有些内容尚未清除。下次 URnetwork 启动时会清除。"
 
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
 msgctxt "delivery_changed"
@@ -18812,8 +18861,6 @@ msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "加入 URnetwork"
 
-<<<<<<< HEAD
-=======
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: an agent or the device works in it.
 msgctxt "kept_busy"
 msgid "In use now"
@@ -18941,14 +18988,11 @@ msgctxt "kept_stays"
 msgid "Only in this folder"
 msgstr "仅在此文件夹中"
 
->>>>>>> local-only/linux-missing
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
 msgctxt "kept_title"
 msgid "Unsaved work"
 msgstr "未保存的工作"
 
-<<<<<<< HEAD
-=======
 #. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. The title of a folder whose session has no name.
 msgctxt "kept_unnamed"
 msgid "Session without a name"
@@ -18959,7 +19003,6 @@ msgctxt "kept_unread"
 msgid "Part of this can’t be read, so there may be more."
 msgstr "其中一部分无法读取，因此可能还有更多。"
 
->>>>>>> local-only/linux-missing
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"
 msgid "key"
@@ -19713,6 +19756,11 @@ msgstr "可以批准此设备的一方已变更。请查看上方内容，然后
 msgctxt "lost_keys_start_failed"
 msgid "Nothing was changed. Try again."
 msgstr "没有任何更改。请重试。"
+
+#. A paragraph after "You can go back to the old device …" and before a device that lost its keys starts as a new one. It names the exception to "what it kept here is gone", and that going back loses nothing either.
+msgctxt "lost_keys_start_kept"
+msgid "Storage that was only on this device stays here until you delete it. If you go back, what this device has stored by then stays here too."
+msgstr "只在此设备上的存储会留在这里，直到你将其删除。如果你返回，此设备到那时为止存储的内容也会留在这里。"
 
 #. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.
 msgctxt "lost_keys_start_title"
@@ -26186,6 +26234,11 @@ msgctxt "set_up_error_failed"
 msgid "Couldn’t set up Burner and Bot. Try again."
 msgstr "无法设置 Burner 和 Bot。请重试。"
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
+msgctxt "set_up_error_no_unlock"
+msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
+msgstr "此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续，稍后在其他设备上创建恢复码。"
+
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
 msgctxt "set_up_error_presence"
 msgid "We couldn’t confirm it’s you. Try again."
@@ -26912,8 +26965,8 @@ msgstr "你处于离线状态，所以此设备仍是你的设备之一。它的
 
 #. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
 msgctxt "sign_out_own_ur"
-msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {command}."
-msgstr "此电脑上的 Burner 和 Bot 由你安装的 ur 运行，所以此电脑仍是你的设备之一。它的密钥和存储的内容都留在这里，ur 也会继续运行。要让此电脑离开你的网络，请运行 {command}。"
+msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
+msgstr "此电脑上的 Burner 和 Bot 由你安装的 ur 运行，所以此电脑仍是你的设备之一。它的密钥和存储的内容都留在这里，ur 也会继续运行。要让此电脑离开你的网络，请运行 {}。"
 
 #. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
 msgctxt "sign_out_remove_browser"
@@ -30446,6 +30499,21 @@ msgctxt "storage_act_refused"
 msgid "That change didn’t go through."
 msgstr "该更改未能生效。"
 
+#. Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.
+msgctxt "storage_aside_delete_body"
+msgid "It holds what this device stored until {}: files, mail, saved logins and sessions."
+msgstr "其中是此设备在 {} 之前存储的内容：文件、邮件、已保存的登录信息和会话。"
+
+#. The second paragraph under "Delete this storage for good?", for a storage of this device's own that it could use again. "It" is the storage.
+msgctxt "storage_aside_delete_final"
+msgid "After this, this device can’t go back to it."
+msgstr "此后，此设备无法再回到该存储。"
+
+#. A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.
+msgctxt "storage_aside_row"
+msgid "Storage this device used before"
+msgstr "此设备以前使用的存储"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.
 msgctxt "storage_backup_line"
 msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone’s backup carries them."
@@ -30670,6 +30738,16 @@ msgstr "计算套餐和 Team 会保留一份托管的存储副本，经过加密
 msgctxt "storage_indexer"
 msgid "Store indexer"
 msgstr "存储索引器"
+
+#. In the row of a storage that this device keeps beside the one it uses, after a try to delete it: other devices or people use it, so nothing was deleted.
+msgctxt "storage_kept_shared"
+msgid "Others use it, so it stays here."
+msgstr "其他人正在使用，因此它会留在这里。"
+
+#. In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.
+msgctxt "storage_kept_unread"
+msgid "It can’t be read right now, so it stays here. Try again later."
+msgstr "目前无法读取，因此它会留在这里。请稍后重试。"
 
 #. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.
 msgctxt "storage_key_no_device"
@@ -31127,6 +31205,11 @@ msgstr[0] "{0} 项更改正在等待同步到 {1}"
 msgctxt "storage_unread"
 msgid "Your storage couldn’t be read."
 msgstr "无法读取你的存储。"
+
+#. A button beside one of two storages that this device keeps: from then on the device uses this one.
+msgctxt "storage_use"
+msgid "Use this storage"
+msgstr "使用此存储"
 
 #. Account > Storage, storage cap: how much this device's storage uses now
 msgctxt "storage_used_now"
@@ -31771,6 +31854,46 @@ msgctxt "tab_burner"
 msgid "Burner"
 msgstr "Burner"
 
+#. The answer of the page "Go back to the old device" once it is too late: another device approved this new one, and the old device's keys are deleted.
+msgctxt "take_back_admitted"
+msgid "Another device has let this one in, so you can’t go back any more."
+msgstr "另一台设备已批准此设备，所以无法再返回。"
+
+#. The answer of the page "Go back to the old device" while the new device has set up cloud computers or servers: their keys would be deleted with it.
+msgctxt "take_back_machines"
+msgid "This device has cloud computers or servers. Remove them first, then try again."
+msgstr "此设备有云电脑或服务器。请先移除它们，然后重试。"
+
+#. On the page "Go back to the old device", under what is deleted: what the person gets for it. "Here" is on this phone or computer.
+msgctxt "take_back_opens"
+msgid "The old device then opens here again, with what it had."
+msgstr "之后，旧设备会在这里重新打开，内容保持原样。"
+
+#. The answer of the page "Go back to the old device" where the person already removed the old device from their network on another one.
+msgctxt "take_back_revoked"
+msgid "The old device was removed from your network, so it can’t come back."
+msgstr "旧设备已从你的网络中移除，所以无法恢复。"
+
+#. The answer of the page "Go back to the old device" while other devices or people use the storage that this device keeps: they would lose it. "Remove" is to take a device out of the network, on the page Devices.
+msgctxt "take_back_shared"
+msgid "Others use the storage on this device. Remove their devices first, then try again."
+msgstr "其他人正在使用此设备上的存储。请先移除他们的设备，然后重试。"
+
+#. On "Go back to the old device": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.
+msgctxt "take_back_stays"
+msgid "What this device has stored since {} stays here too. The two storages aren’t put together. You choose which one this device uses."
+msgstr "此设备自 {} 以来存储的内容也会留在这里。两个存储不会合并。由你选择此设备使用哪一个。"
+
+#. The page where a person undoes "Start new": the device becomes the one it was before it lost its keys. Its title, and the row that opens it.
+msgctxt "take_back_title"
+msgid "Go back to the old device"
+msgstr "回到旧设备"
+
+#. The answer of the page "Go back to the old device" without a connection. "This" is whether the person may still go back, which the server's log says.
+msgctxt "take_back_unchecked"
+msgid "This has to be checked online. Connect, then try again."
+msgstr "此操作需要在线检查。请先连接网络，然后重试。"
+
 #. The answer of the page "Go back to the old device" to a wrong passphrase, on a computer.
 msgctxt "take_back_wrong_pass"
 msgid "That isn’t the passphrase the old device had."
@@ -31800,6 +31923,46 @@ msgstr "访问"
 msgctxt "team_add"
 msgid "Add to the team"
 msgstr "添加到团队"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.
+msgctxt "team_ask"
+msgid "Ask to be let in"
+msgstr "请求加入网络"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Over the field for the invitation.
+msgctxt "team_ask_about"
+msgid "You’re in the team, but this device isn’t in its network yet. Paste your invitation to ask the person who sent it."
+msgstr "你已在团队中，但此设备还不在团队的网络中。粘贴你的邀请，向发送邀请的人提出请求。"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The button once this device has asked. It takes the invitation again, and the new request takes the place of the first.
+msgctxt "team_ask_again"
+msgid "Ask again"
+msgstr "再次请求"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the safety number, twelve groups of five digits. The two people compare it by voice or in person. It isn’t a code to type in.
+msgctxt "team_ask_compare"
+msgid "The person who invited you sees a safety number for this device. Call or meet them, and check that it’s this one. Don’t compare it in the chat or mail that the invitation came in."
+msgstr "邀请你的人会看到此设备的安全号码。请打电话或当面确认就是这个号码。不要在收到邀请的聊天或邮件中核对。"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Somebody let it in, so the page has nothing more to ask.
+msgctxt "team_ask_in"
+msgid "This device is in the team’s network."
+msgstr "此设备已在团队的网络中。"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the field. The invitation is real, but not for the team that this device opened.
+msgctxt "team_ask_other_team"
+msgid "This invitation is for another team."
+msgstr "此邀请属于另一个团队。"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. Under the field. The last part of the link, after “#”, is missing, and only that part proves this device.
+msgctxt "team_ask_part"
+msgid "The end of this invitation is missing. Paste the whole link."
+msgstr "此邀请缺少末尾部分。请粘贴完整链接。"
+
+#. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. It asked. Promise no time: a person has to approve it.
+msgctxt "team_ask_waits"
+msgid "Waiting for somebody to let this device in"
+msgstr "正在等待有人允许此设备加入"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_api_key_created"
@@ -32656,10 +32819,167 @@ msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "已移除。其访问权限已终止。"
 
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.
+msgctxt "team_role_directory"
+msgid "Kept by the identity provider"
+msgstr "由身份提供商维护"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a role.
+msgctxt "team_role_empty"
+msgid "Nobody has this role."
+msgstr "没有人拥有此角色。"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.
+msgctxt "team_role_gone"
+msgid "The policy doesn’t have this any more."
+msgstr "策略中已没有此项。"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a group.
+msgctxt "team_role_group_empty"
+msgid "Nobody is in this group."
+msgstr "此群组中没有人。"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people in a group of the policy.
+msgctxt "team_role_group_people"
+msgid "Who is in this group"
+msgstr "谁在此群组中"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over what people with this role can manage, such as People, Devices and Billing.
+msgctxt "team_role_manages"
+msgid "Can manage"
+msgstr "可以管理"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.
+msgctxt "team_role_no_rules"
+msgid "No rule lets it reach anything."
+msgstr "这里没有任何规则授予访问权限。"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a person that a group has got since: the group’s access counts for them from the next time that somebody saves the policy.
+msgctxt "team_role_not_in_force"
+msgid "Counts once the policy is saved again"
+msgstr "策略再次保存后生效"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.
+msgctxt "team_role_not_in_team"
+msgid "Not in the team"
+msgstr "不在团队中"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.
+msgctxt "team_role_people"
+msgid "Who has this role"
+msgstr "谁拥有此角色"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The name of an access rule that nobody gave a name. The number is its place in the policy.
+msgctxt "team_role_rule_number"
+msgid "Rule {}"
+msgstr "规则 {}"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under a rule that gives access only for a while, after somebody asked for it and somebody approved.
+msgctxt "team_role_rule_request"
+msgid "Only after someone approves a request"
+msgstr "仅在有人批准请求之后"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under the rules: only the first few of them stand here. Both are numbers.
+msgctxt "team_role_rules_shown"
+msgid "The first {0} of {1} rules"
+msgstr "{1} 条规则中的前 {0} 条"
+
+#. A tag of a team’s access policy: a word that devices carry and rules name. It has nothing to do with Git’s tags. Names the kind of a row.
+msgctxt "team_role_tag"
+msgid "Tag"
+msgstr "标签"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the devices that carry a tag of the policy.
+msgctxt "team_role_tag_devices"
+msgid "Devices with this tag"
+msgstr "带有此标签的设备"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the list’s place, for a tag.
+msgctxt "team_role_tag_empty"
+msgid "No device has this tag."
+msgstr "没有设备带有此标签。"
+
+#. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people and groups that may give a tag to a device.
+msgctxt "team_role_tag_owners"
+msgid "Who may give this tag"
+msgstr "谁可以授予此标签"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The page’s title, and its row on the Team page.
+msgctxt "team_roles"
+msgid "Roles"
+msgstr "角色"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the team’s own block of IP addresses, such as 100.80.0.0/16.
+msgctxt "team_roles_block"
+msgid "The team’s addresses"
+msgstr "团队的地址"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the part of the team’s IP addresses that stays with its services, such as 100.80.0.0/24.
+msgctxt "team_roles_block_services"
+msgid "Kept for the team’s services"
+msgstr "为团队的服务保留"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many of the team’s IP addresses devices have, or are kept for them. Both are numbers.
+msgctxt "team_roles_block_taken"
+msgid "{0} of {1} addresses taken"
+msgstr "{1} 个地址中已占用 {0} 个"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. Nobody has written a policy for this team yet.
+msgctxt "team_roles_default_policy"
+msgid "This team uses the policy that every team starts with."
+msgstr "此团队使用每个团队最初都有的策略。"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many devices carry a tag, or belong to the people of a role.
+msgctxt "team_roles_devices"
+msgid "{} device"
+msgid_plural "{} devices"
+msgstr[0] "{} 台设备"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: two parts of the team’s signed log exclude each other, so the app takes none of it for true.
+msgctxt "team_roles_forked"
+msgid "The team’s log contradicts itself, so nothing from it is shown."
+msgstr "团队的日志自相矛盾，因此不显示其中的任何内容。"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: this device has no policy whose signatures it has checked.
+msgctxt "team_roles_not_held"
+msgid "This device hasn’t checked the team’s policy yet."
+msgstr "此设备尚未核对团队的策略。"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The heading of the policy’s groups and tags, under the built-in roles. They aren’t roles.
+msgctxt "team_roles_policy_groups"
+msgid "Groups and tags in the policy"
+msgstr "策略中的群组和标签"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The label of the IP addresses that a role’s devices get. Its value is “Not set up” until roles have ranges.
+msgctxt "team_roles_range"
+msgid "Address range"
+msgstr "地址范围"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The value of “Address range” (team_roles_range): it hasn’t been set up yet. Not that there can’t be one.
+msgctxt "team_roles_range_none"
+msgid "Not set up"
+msgstr "未设置"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. How many access rules let a role, a group or a tag reach something.
+msgctxt "team_roles_rule_count"
+msgid "{} rule"
+msgid_plural "{} rules"
+msgstr[0] "{} 条规则"
+
 #. Android Account and Team: Roles and access rules section; status appears on the next line.
 msgctxt "team_roles_rules"
 msgid "Roles and access rules"
 msgstr "角色和访问规则"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.
+msgctxt "team_roles_search"
+msgid "Search roles, groups and tags"
+msgstr "搜索角色、群组和标签"
+
+#. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. In the page’s place: the policy uses something that a newer version of the app knows.
+msgctxt "team_roles_upgrade"
+msgid "The team’s policy has rules that this version of the app can’t read. Update the app."
+msgstr "团队的策略中有此版本应用无法读取的规则。请更新应用。"
 
 #. Team, a new OAuth client. What it may change: everything the team's admin API has.
 msgctxt "team_scope_all"

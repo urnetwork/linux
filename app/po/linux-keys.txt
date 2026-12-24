@@ -704,13 +704,10 @@ approval_word_nobody
 approval_word_none
 approval_word_not_in_tee
 approval_word_not_read
-<<<<<<< HEAD
-=======
 approval_word_nothing_first
 approval_word_off
 approval_word_on_device
 approval_word_on_time
->>>>>>> local-only/linux-missing
 approval_word_once
 approval_word_other_text
 approval_word_other_topic
@@ -2433,9 +2430,19 @@ delete_account_subscription_not_cancelled
 delete_account_subscription_stripe
 delete_account_subscriptions_check_failed
 delete_account_subscriptions_checking
+deleted_network_account
+deleted_network_body
+deleted_network_checking
 deleted_network_either
+deleted_network_erase
+deleted_network_erased
 deleted_network_erasing
 deleted_network_failed
+deleted_network_team
+deleted_network_unchecked
+deleted_network_unread
+deleted_network_unsaved
+deleted_network_waits
 delivery_changed
 delivery_dropped_at
 delivery_request
@@ -2898,6 +2905,7 @@ favorite_exit_note
 favorites
 feedback
 feedback_include_logs
+feedback_send_failed
 feedback_send_outcome_unknown
 feedback_sending
 file_not_saved_there
@@ -3255,9 +3263,6 @@ ipv6
 its_nice_to_see_you_again
 join_the_community_on_discord_https_discord_com
 join_urnetwork
-<<<<<<< HEAD
-kept_title
-=======
 kept_busy
 kept_commits
 kept_delete_ask
@@ -3286,7 +3291,6 @@ kept_stays
 kept_title
 kept_unnamed
 kept_unread
->>>>>>> local-only/linux-missing
 kill_switch
 kill_switch_exception_smtp_detail
 kill_switch_exception_unrecognized_encrypted
@@ -3426,6 +3430,7 @@ lost_keys_start_back_pass
 lost_keys_start_body
 lost_keys_start_changed
 lost_keys_start_failed
+lost_keys_start_kept
 lost_keys_start_title
 lost_keys_text
 lost_keys_title
@@ -4467,6 +4472,7 @@ send
 send_product_updates
 send_reset_link_2
 send_tao_to_mirror
+sent_thanks_for_your_feedback
 sessions_action_failed
 sessions_client_api_key
 sessions_client_device
@@ -4532,6 +4538,7 @@ set_coldkey
 set_coldkey_to_get_paid
 set_up_action
 set_up_error_failed
+set_up_error_no_unlock
 set_up_error_presence
 set_up_error_sign_in
 set_up_free_plan_computer
@@ -4850,6 +4857,9 @@ staying_on_this_exit_through_extender
 still_working
 storage_act_check
 storage_act_refused
+storage_aside_delete_body
+storage_aside_delete_final
+storage_aside_row
 storage_being_set_up
 storage_cache_cap
 storage_cap
@@ -4891,6 +4901,8 @@ storage_full_on_holder
 storage_hosted
 storage_hosted_line
 storage_indexer
+storage_kept_shared
+storage_kept_unread
 storage_key_no_device
 storage_key_other_device
 storage_kind_directory
@@ -4980,6 +4992,7 @@ storage_sync_offline
 storage_sync_offline_waiting
 storage_sync_waiting_for_holder
 storage_unread
+storage_use
 storage_used_now
 storage_where_devices_only
 storage_where_not_known
@@ -5017,6 +5030,8 @@ support_erase_text
 support_erase_title
 support_exposed
 support_first_title
+support_form_goes_to
+support_form_offline
 support_image_limit
 support_image_refused
 support_item_actions
@@ -5076,10 +5091,26 @@ svc_update_title
 sync_device_location_with_provider
 tab_bot
 tab_burner
+take_back_admitted
+take_back_machines
+take_back_opens
+take_back_revoked
+take_back_shared
+take_back_stays
+take_back_title
+take_back_unchecked
 take_back_wrong_pass
 tao_amount_linux
 team_access
 team_add
+team_ask
+team_ask_about
+team_ask_again
+team_ask_compare
+team_ask_in
+team_ask_other_team
+team_ask_part
+team_ask_waits
 team_audit_api_key_created
 team_audit_api_key_deleted
 team_audit_app_disconnected
@@ -5243,7 +5274,38 @@ team_remove_key_admits
 team_remove_pending
 team_remove_projects
 team_removed
+team_role_directory
+team_role_empty
+team_role_gone
+team_role_group_empty
+team_role_group_people
+team_role_manages
+team_role_no_rules
+team_role_not_in_force
+team_role_not_in_team
+team_role_people
+team_role_rule_number
+team_role_rule_request
+team_role_rules_shown
+team_role_tag
+team_role_tag_devices
+team_role_tag_empty
+team_role_tag_owners
+team_roles
+team_roles_block
+team_roles_block_services
+team_roles_block_taken
+team_roles_default_policy
+team_roles_devices
+team_roles_forked
+team_roles_not_held
+team_roles_policy_groups
+team_roles_range
+team_roles_range_none
+team_roles_rule_count
 team_roles_rules
+team_roles_search
+team_roles_upgrade
 team_scope_all
 team_scope_policy
 team_seat_waiting
