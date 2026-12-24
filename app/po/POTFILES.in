@@ -129,6 +129,28 @@ src/sidecar/bot/Transcript.cpp
 src/sidecar/bot/VerdictView.cpp
 src/sidecar/bot/WaitCards.cpp
 src/sidecar/bot/WorkLine.cpp
+# the Bot's programs, templates and skills
+src/sidecar/bot/programs/ArchiveScreen.cpp
+src/sidecar/bot/programs/FormParts.cpp
+src/sidecar/bot/programs/ImportScreen.cpp
+src/sidecar/bot/programs/PlanScreen.cpp
+src/sidecar/bot/programs/ProgramFile.cpp
+src/sidecar/bot/programs/ProgramGraph.cpp
+src/sidecar/bot/programs/ProgramPage.cpp
+src/sidecar/bot/programs/ProgramRows.cpp
+src/sidecar/bot/programs/ProgramSheets.cpp
+src/sidecar/bot/programs/ProgramWords.cpp
+src/sidecar/bot/programs/ProgramsScreen.cpp
+src/sidecar/bot/programs/ReviewerScreen.cpp
+src/sidecar/bot/programs/ReviewPanel.cpp
+src/sidecar/bot/programs/ScheduleParts.cpp
+src/sidecar/bot/programs/ScheduleScreen.cpp
+src/sidecar/bot/programs/SkillGetPage.cpp
+src/sidecar/bot/programs/SkillImportPage.cpp
+src/sidecar/bot/programs/SkillParts.cpp
+src/sidecar/bot/programs/SkillsScreen.cpp
+src/sidecar/bot/programs/TemplateResultsScreen.cpp
+src/sidecar/bot/programs/TemplatesScreen.cpp
 # the sidecar's Support
 src/sidecar/support/MessageRow.cpp
 src/sidecar/support/SupportComposer.cpp

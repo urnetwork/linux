@@ -14,6 +14,7 @@
 #include "sidecar/bot/LeftOpenScreen.hpp"
 #include "sidecar/bot/RunScreen.hpp"
 #include "sidecar/bot/SessionsScreen.hpp"
+#include "sidecar/bot/programs/ProgramsArea.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -41,6 +42,7 @@ void AddBot(Areas& areas) {
   // the list, and one thing of it over the list
   areas.AddScreen("T35", Linked<bot::LeftOpenScreen>(link));
   areas.AddScreen("T36", Linked<bot::LeftOpenScreen>(link));
+  bot::AddPrograms(areas, link);
 #ifdef UR_DEVELOPER_SHELL
   bot::AddBotPreviews(areas);
 #endif
