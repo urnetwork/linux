@@ -44,12 +44,12 @@ struct PlanCardTexts {
 };
 PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer);
 
-// The offer's deadline as the store's sentence, in the user's locale.
 // The terms of a yearly plan by card that is charged today, for the price a page
 // shows (OfferPagePriceFor): with the welcome offer its first year, then the
 // renewal.
 std::string PaidTodayTerms(const OfferPagePrice& price);
 
+// The offer's deadline as the store's sentence, in the user's locale.
 std::string OfferDeadlineText(const OfferView& offer);
 // Seconds until the offer expires (0 when unknown or past).
 int64_t OfferExpiresInSeconds(const OfferView& offer);
