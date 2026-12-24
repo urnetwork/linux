@@ -24333,6 +24333,46 @@ msgctxt "sign_out_browser_still_listed"
 msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
 msgstr "이 브라우저의 데이터를 삭제했습니다. 네트워크에 알리지 못해, 다른 기기에서 제거할 때까지 이 브라우저가 내 기기 목록에 남습니다."
 
+#. Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.
+msgctxt "sign_out_device_leaves"
+msgid "This device leaves your network and its keys are deleted. When you sign in here again, another of your devices or your recovery code has to let it in."
+msgstr "이 기기는 네트워크에서 나가고 키가 삭제됩니다. 여기에서 다시 로그인하면 다른 내 기기나 복구 코드로 이 기기를 승인해야 합니다."
+
+#. In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_device_stays"
+msgid "This device can’t leave your network right now. You can still sign out and leave everything here."
+msgstr "지금은 이 기기가 네트워크에서 나갈 수 없습니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다."
+
+#. Signing out didn't go through. The person is still signed in, and nothing was deleted.
+msgctxt "sign_out_failed"
+msgid "You weren’t signed out. Nothing changed. Try again."
+msgstr "로그아웃되지 않았습니다. 변경된 내용이 없습니다. 다시 시도하세요."
+
+#. Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.
+msgctxt "sign_out_last_device"
+msgid "This is your only device, and you have no recovery code. If you sign out, you can’t use Burner and Bot on this account again."
+msgstr "이 기기가 유일한 기기이고 복구 코드가 없습니다. 로그아웃하면 이 계정에서 Burner와 Bot을 다시 사용할 수 없습니다."
+
+#. A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.
+msgctxt "sign_out_leave"
+msgid "Sign out and leave it here"
+msgstr "여기에 두고 로그아웃"
+
+#. Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_no_answer"
+msgid "Burner and Bot aren’t answering on this computer. If you sign out now, it stays one of your devices, everything stays here, and they may keep running."
+msgstr "이 컴퓨터에서 Burner와 Bot이 응답하지 않습니다. 지금 로그아웃하면 이 컴퓨터는 계속 내 기기로 남고 모든 것이 여기에 남으며 Burner와 Bot이 계속 실행될 수 있습니다."
+
+#. In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_offline"
+msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
+msgstr "오프라인 상태이므로 이 기기는 계속 내 기기로 남습니다. 키와 저장된 내용은 여기에 남아 있으며 다음에 여기에서 로그인하면 다시 찾을 수 있습니다. 이 기기를 제거하려면 온라인일 때 로그아웃하세요."
+
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_own_ur"
+msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {command}."
+msgstr "이 컴퓨터에서는 직접 설치한 ur이 Burner와 Bot을 실행하므로 이 컴퓨터는 계속 내 기기로 남습니다. 키와 저장된 내용은 여기에 남아 있으며 ur은 계속 실행됩니다. 이 컴퓨터를 네트워크에서 빼려면 {command} 명령을 실행하세요."
+
 #. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
 msgctxt "sign_out_remove_browser"
 msgid "Also remove this browser"
@@ -24347,6 +24387,102 @@ msgstr "이 브라우저에 보관된 이메일, 채팅, 파일을 삭제합니�
 msgctxt "sign_out_remove_unavailable"
 msgid "This browser can’t be removed right now."
 msgstr "지금은 이 브라우저를 제거할 수 없습니다."
+
+#. ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"
+msgctxt "sign_out_storage_delete"
+msgid "Delete storage and sign out"
+msgstr "저장소 삭제하고 로그아웃"
+
+#. Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.
+msgctxt "sign_out_storage_elsewhere"
+msgid "Your network’s storage is on {}. It stays there."
+msgstr "네트워크의 저장소는 {}에 있습니다. 거기에 그대로 남습니다."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_folders"
+msgid "{} folder"
+msgid_plural "{} folders"
+msgstr[0] "폴더 {}개"
+
+#. Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.
+msgctxt "sign_out_storage_hosted"
+msgid "URnetwork keeps your network’s storage. It stays there."
+msgstr "네트워크의 저장소는 URnetwork가 보관합니다. 거기에 그대로 남습니다."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_mailboxes"
+msgid "{} mailbox"
+msgid_plural "{} mailboxes"
+msgstr[0] "메일함 {}개"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"
+msgctxt "sign_out_storage_more_devices"
+msgid "{} more device"
+msgid_plural "{} more devices"
+msgstr[0] "다른 기기 {}대"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"
+msgctxt "sign_out_storage_more_people"
+msgid "{} more person"
+msgid_plural "{} more people"
+msgstr[0] "다른 사용자 {}명"
+
+#. In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_moving"
+msgid "Your storage is being moved. This device can leave your network once that’s finished. You can still sign out and leave everything here."
+msgstr "저장소를 옮기는 중입니다. 완료되면 이 기기가 네트워크에서 나갈 수 있습니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다."
+
+#. Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".
+msgctxt "sign_out_storage_own"
+msgid "Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
+msgstr "이 네트워크의 저장소는 이 기기만 사용합니다. 로그아웃하면 파일, 메일, 저장된 로그인 정보, 세션이 영구적으로 삭제됩니다. URnetwork에는 사본이 없습니다."
+
+#. In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.
+msgctxt "sign_out_storage_shared"
+msgid "Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here."
+msgstr "이 기기에 있는 네트워크 저장소를 다른 곳에서도 사용합니다: {}. 그래서 이 기기는 네트워크에 남아 있어야 합니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다."
+
+#. After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.
+msgctxt "sign_out_storage_shared_reach"
+msgid "They can’t reach it until you sign in again."
+msgstr "다시 로그인할 때까지 다른 곳에서는 저장소에 접근할 수 없습니다."
+
+#. ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it
+msgctxt "sign_out_storage_title"
+msgid "Delete this network’s storage?"
+msgstr "이 네트워크의 저장소를 삭제할까요?"
+
+#. In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_unreadable"
+msgid "The storage on this device can’t be read. If you sign out, it stays here, and other devices of your network may still need it. Signing in to this network here finds it again. Without another device, you need a recovery code to open it."
+msgstr "이 기기의 저장소를 읽을 수 없습니다. 로그아웃하면 저장소는 여기에 남으며, 네트워크의 다른 기기에서 아직 필요할 수 있습니다. 여기에서 이 네트워크에 다시 로그인하면 다시 찾을 수 있습니다. 다른 기기가 없으면 저장소를 열 때 복구 코드가 필요합니다."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_vaults"
+msgid "{} vault of saved logins"
+msgid_plural "{} vaults of saved logins"
+msgstr[0] "저장된 로그인 정보 보관함 {}개"
+
+#. The title of the question before a person signs out of the app on this device.
+msgctxt "sign_out_title"
+msgid "Sign out?"
+msgstr "로그아웃할까요?"
+
+#. Signing out needs the device's keys, which are locked. Burner and Bot are names.
+msgctxt "sign_out_unlock_first"
+msgid "Unlock Burner and Bot first, then sign out."
+msgstr "먼저 Burner와 Bot의 잠금을 해제한 후 로그아웃하세요."
+
+#. Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.
+msgctxt "sign_out_unsaved"
+msgid "{} session has work that isn’t saved. Signing out deletes it."
+msgid_plural "{} sessions have work that isn’t saved. Signing out deletes it."
+msgstr[0] "세션 {}개에 저장되지 않은 작업이 있습니다. 로그아웃하면 삭제됩니다."
+
+#. Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.
+msgctxt "sign_out_unsaved_unknown"
+msgid "Some sessions couldn’t be checked. They may have work that isn’t saved."
+msgstr "일부 세션을 확인할 수 없었습니다. 저장되지 않은 작업이 있을 수 있습니다."
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"

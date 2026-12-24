@@ -18,6 +18,7 @@
 #include "sidecar/Notices.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/account/SignOutAsk.hpp"
 #include "sidecar/bot/BotPreviews.hpp"
 
 namespace {
@@ -92,6 +93,7 @@ struct Shell {
     account::AddSetUp(areas);
     account::AddWaiting(areas);
     account::AddTeamPlan(areas);
+    account::AddSignOutPreviews(areas);
     bot::AddBotPreviews(areas);
   }
   urnw::SdkHost sdk;
@@ -232,6 +234,64 @@ void WhatIsLeftOpenIsFinishedOnceAllOfItWasInView(Shell& shell) {
   Expect(Works(*whole.page, "Drop"), "what fits never waits");
 }
 
+// ---- a sign-out --------------------------------------------------------------------------
+
+// The sheet that asks, over any window.
+Gtk::Window* SheetThatSays(const std::string& words) {
+  for (Gtk::Window* window : Gtk::Window::list_toplevels()) {
+    if (window->get_visible() && Says(*window, words)) return window;
+  }
+  return nullptr;
+}
+void Press(Gtk::Widget& from, const std::string& label) {
+  auto* button = ButtonOf(from, label);
+  Expect(button != nullptr, "there is " + label);
+  if (button) g_signal_emit_by_name(button->gobj(), "clicked");
+  Settle();
+}
+
+void NobodyIsSignedOutWhileNothingAnswers(Shell& shell) {
+  Gtk::Window window;
+  window.set_default_size(700, 700);
+  window.present();
+  account::SignOutAsk ask(window, shell.host);
+  int out = 0, stayed = 0;
+  const account::SignOutStart start{false, [&] { ++out; }, [&] { ++stayed; }};
+  ask.Begin(start);
+  Settle();
+  auto* sheet = SheetThatSays("Burner and Bot aren’t answering on this computer.");
+  Expect(sheet && out == 0, "where no service is there it says so, and nobody is signed out");
+  ask.Begin(start);
+  Expect(stayed == 1 && out == 0, "a second press begins nothing beside the first");
+  if (sheet) Press(*sheet, "Cancel");
+  Expect(stayed == 2 && out == 0 && !SheetThatSays("aren’t answering"),
+         "Cancel leaves all as it is");
+  ask.Begin(start);
+  Settle();
+  sheet = SheetThatSays("aren’t answering");
+  if (sheet) Press(*sheet, "Sign out and leave it here");
+  Expect(out == 1 && stayed == 2, "who wants to leave all the same is signed out, once");
+}
+
+void AStorageGoesOnlyWithItsOwnYes(Shell& shell) {
+  Shown storage(shell, "sign-out-storage", 700);
+  auto* sheet = SheetThatSays("Delete this network’s storage?");
+  Expect(sheet && Says(*sheet, "12 folders") && Says(*sheet, "URnetwork has no copy."),
+         "it says what the storage is and that nobody has a copy");
+  Expect(sheet && Works(*sheet, "Delete storage and sign out") && Works(*sheet, "Cancel"),
+         "and the button names both");
+}
+
+void WhatIsOnItsWayCantBeLeft(Shell& shell) {
+  Shown leaving(shell, "sign-out-leaving", 700);
+  auto* sheet = SheetThatSays("Sign out?");
+  Expect(sheet != nullptr, "a sign-out on its way shows");
+  if (!sheet) return;
+  sheet->close();
+  Settle();
+  Expect(sheet->get_visible(), "and closing it stops nothing");
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -248,7 +308,9 @@ extern "C" int __wrap_main(int, char**) {
        {TheWordsAreTakenAsWrittenOnceAllOfThemWereInView, TheWordsGoWhenThePageIsOutOfSight,
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
         ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
-        SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView})
+        SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView,
+        NobodyIsSignedOutWhileNothingAnswers, AStorageGoesOnlyWithItsOwnYes,
+        WhatIsOnItsWayCantBeLeft})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

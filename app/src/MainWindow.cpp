@@ -1727,6 +1727,7 @@ MainWindow::~MainWindow() {
   // their controllers, and the sidecar
   if (sections_) shell_->CloseSections();
   sections_.reset();
+  signOut_.reset();
   sidecar_.reset();
   // the Pro features controller's posts carry `this`: none lands after it
   CloseProFeatures();
@@ -1847,15 +1848,29 @@ void MainWindow::OnFinishSigningIn() {
 // Team's network switcher (DESIGN-UI.md A3, TM2): this network is signed out as Sign out
 // does it, and the person's other one is signed in with the token the server gave for it.
 // The sign-in page shows meanwhile, and one that fails is finished from there.
-void MainWindow::SwitchNetwork(const std::string& byJwt) {
+void MainWindow::SwitchNetwork(const std::string& byJwt, std::function<void()> stayed) {
   if (byJwt.empty()) return;
-  host_.Logout();
-  // after the sign-out has shown the sign-in page
-  PostToMain([this, byJwt] {
-    FinishSignIn([this, byJwt](std::function<void(AuthResult)> done) {
-      host_.SignInWith(byJwt, std::move(done));
+  const auto go = [this, byJwt] {
+    host_.Logout();
+    // after the sign-out has shown the sign-in page
+    PostToMain([this, byJwt] {
+      FinishSignIn([this, byJwt](std::function<void(AuthResult)> done) {
+        host_.SignInWith(byJwt, std::move(done));
+      });
     });
-  });
+  };
+  if (!AskToSignOut({true, go, std::move(stayed)})) go();
+}
+
+// Where the network has the sidecar, the person is asked first about what this computer
+// would lose (sidecar/account/SignOutAsk.hpp), and the start's `signedOut` signs the app
+// out. False where there is nothing to ask, and nothing was done. A sign-in that ended by
+// itself doesn't come here.
+bool MainWindow::AskToSignOut(sidecar::account::SignOutStart start) {
+  if (!sidecar_->state().open) return false;
+  if (!signOut_) signOut_ = std::make_unique<sidecar::account::SignOutAsk>(*this, *sidecar_);
+  signOut_->Begin(std::move(start));
+  return true;
 }
 
 void MainWindow::FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask) {
@@ -2727,6 +2742,14 @@ void MainWindow::BuildHome() {
   sessionsPage_->on_own_session_sign_out = [this] {
     ownSessionSignOut_ = host_.SignInNow("own session signed out from Sessions");
   };
+  // and where the sidecar is, this computer leaves its network with it: the app's own
+  // sign-out then, which ends the session too
+  sessionsPage_->on_sign_out_here = [this] {
+    return AskToSignOut({true, [this] { host_.Logout(); }, {}});
+  };
+  accountPage_->on_sign_out = [this] {
+    return AskToSignOut({false, [this] { host_.Logout(); }, {}});
+  };
   accountPage_->on_open_sessions = [this] {
     if (shell_) shell_->Navigate("sessions");
   };
@@ -2852,8 +2875,10 @@ void MainWindow::BuildHome() {
   });
   // a press on a screen that either of these takes away: after it
   sidecar_->SetWindow({[this] { PostToMain([this] { ShowManageDevicesSheet(false, {}); }); },
-                       [this](const std::string& byJwt) {
-                         PostToMain([this, byJwt] { SwitchNetwork(byJwt); });
+                       [this](const std::string& byJwt, std::function<void()> stayed) {
+                         PostToMain([this, byJwt, stayed = std::move(stayed)] {
+                           SwitchNetwork(byJwt, stayed);
+                         });
                        }});
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();

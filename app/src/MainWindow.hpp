@@ -61,6 +61,7 @@
 #include "UrMotion.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/ShellFrame.hpp"
+#include "sidecar/account/SignOutAsk.hpp"
 
 namespace urnw {
 
@@ -372,7 +373,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   void RefreshFinishSigningIn();
   void OnFinishSigningIn();
   // Signs in to another of the person's networks in place of this one.
-  void SwitchNetwork(const std::string& byJwt);
+  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed);
+  bool AskToSignOut(sidecar::account::SignOutStart start);
   void FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask);
   Gtk::PasswordEntry password_;           // lives on the password step
   Gtk::Button* signInBtn_ = nullptr;      // disabled while a sign-in is in flight
@@ -471,6 +473,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   ApiKeysPage* apiKeysPage_ = nullptr;      // reached from Account's API keys row
   // The sidecar, and the shell its gate opens; null while it is closed.
   std::unique_ptr<sidecar::Host> sidecar_;
+  std::unique_ptr<sidecar::account::SignOutAsk> signOut_;  // made by the first question
   std::unique_ptr<sidecar::ShellFrame> sections_;
   // The in-app updater (UpdateChecker.hpp): built after the pages, bound to
   // Settings (the notice + the auto-check toggle) and Developer (the manual

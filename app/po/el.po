@@ -24408,6 +24408,46 @@ msgctxt "sign_out_browser_still_listed"
 msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
 msgstr "Τα δεδομένα αυτού του προγράμματος περιήγησης διαγράφηκαν. Δεν ήταν δυνατή η ενημέρωση του δικτύου σας, οπότε θα παραμείνει στις συσκευές σας μέχρι να το καταργήσετε από άλλη συσκευή."
 
+#. Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.
+msgctxt "sign_out_device_leaves"
+msgid "This device leaves your network and its keys are deleted. When you sign in here again, another of your devices or your recovery code has to let it in."
+msgstr "Αυτή η συσκευή φεύγει από το δίκτυό σας και τα κλειδιά της διαγράφονται. Όταν συνδεθείτε ξανά εδώ, πρέπει να την εγκρίνει άλλη συσκευή σας ή ο κωδικός ανάκτησης."
+
+#. In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_device_stays"
+msgid "This device can’t leave your network right now. You can still sign out and leave everything here."
+msgstr "Αυτή η συσκευή δεν μπορεί να φύγει από το δίκτυό σας αυτή τη στιγμή. Μπορείτε και πάλι να αποσυνδεθείτε και να αφήσετε τα πάντα εδώ."
+
+#. Signing out didn't go through. The person is still signed in, and nothing was deleted.
+msgctxt "sign_out_failed"
+msgid "You weren’t signed out. Nothing changed. Try again."
+msgstr "Δεν αποσυνδεθήκατε. Δεν άλλαξε τίποτα. Δοκιμάστε ξανά."
+
+#. Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.
+msgctxt "sign_out_last_device"
+msgid "This is your only device, and you have no recovery code. If you sign out, you can’t use Burner and Bot on this account again."
+msgstr "Αυτή είναι η μοναδική σας συσκευή και δεν έχετε κωδικό ανάκτησης. Αν αποσυνδεθείτε, δεν θα μπορείτε να χρησιμοποιήσετε ξανά το Burner και το Bot σε αυτόν τον λογαριασμό."
+
+#. A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.
+msgctxt "sign_out_leave"
+msgid "Sign out and leave it here"
+msgstr "Αποσύνδεση και παραμονή εδώ"
+
+#. Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_no_answer"
+msgid "Burner and Bot aren’t answering on this computer. If you sign out now, it stays one of your devices, everything stays here, and they may keep running."
+msgstr "Το Burner και το Bot δεν αποκρίνονται σε αυτόν τον υπολογιστή. Αν αποσυνδεθείτε τώρα, αυτός ο υπολογιστής παραμένει μία από τις συσκευές σας, όλα μένουν εδώ και το Burner και το Bot μπορεί να συνεχίσουν να εκτελούνται."
+
+#. In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_offline"
+msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
+msgstr "Είστε εκτός σύνδεσης, οπότε αυτή η συσκευή παραμένει μία από τις συσκευές σας. Τα κλειδιά της και όσα αποθηκεύει μένουν εδώ και θα τα βρείτε στην επόμενη σύνδεση εδώ. Για να αφαιρέσετε αυτή τη συσκευή, αποσυνδεθείτε όταν έχετε σύνδεση στο διαδίκτυο."
+
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_own_ur"
+msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {command}."
+msgstr "Το Burner και το Bot εκτελούνται σε αυτόν τον υπολογιστή από το ur που εγκαταστήσατε, οπότε αυτός ο υπολογιστής παραμένει μία από τις συσκευές σας. Τα κλειδιά του και όσα αποθηκεύει μένουν εδώ και το ur συνεχίζει να εκτελείται. Για να βγάλετε αυτόν τον υπολογιστή από το δίκτυό σας, εκτελέστε {command}."
+
 #. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
 msgctxt "sign_out_remove_browser"
 msgid "Also remove this browser"
@@ -24422,6 +24462,108 @@ msgstr "Διαγράφει τα email, τις συνομιλίες και τα �
 msgctxt "sign_out_remove_unavailable"
 msgid "This browser can’t be removed right now."
 msgstr "Αυτό το πρόγραμμα περιήγησης δεν μπορεί να καταργηθεί αυτή τη στιγμή."
+
+#. ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"
+msgctxt "sign_out_storage_delete"
+msgid "Delete storage and sign out"
+msgstr "Διαγραφή χώρου αποθήκευσης και αποσύνδεση"
+
+#. Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.
+msgctxt "sign_out_storage_elsewhere"
+msgid "Your network’s storage is on {}. It stays there."
+msgstr "Ο χώρος αποθήκευσης του δικτύου σας βρίσκεται στη συσκευή {}. Μένει εκεί."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_folders"
+msgid "{} folder"
+msgid_plural "{} folders"
+msgstr[0] "{} φάκελος"
+msgstr[1] "{} φάκελοι"
+
+#. Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.
+msgctxt "sign_out_storage_hosted"
+msgid "URnetwork keeps your network’s storage. It stays there."
+msgstr "Το URnetwork διατηρεί τον χώρο αποθήκευσης του δικτύου σας. Μένει εκεί."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_mailboxes"
+msgid "{} mailbox"
+msgid_plural "{} mailboxes"
+msgstr[0] "{} γραμματοκιβώτιο"
+msgstr[1] "{} γραμματοκιβώτια"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"
+msgctxt "sign_out_storage_more_devices"
+msgid "{} more device"
+msgid_plural "{} more devices"
+msgstr[0] "{} ακόμη συσκευή"
+msgstr[1] "{} ακόμη συσκευές"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"
+msgctxt "sign_out_storage_more_people"
+msgid "{} more person"
+msgid_plural "{} more people"
+msgstr[0] "{} ακόμη άτομο"
+msgstr[1] "{} ακόμη άτομα"
+
+#. In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_moving"
+msgid "Your storage is being moved. This device can leave your network once that’s finished. You can still sign out and leave everything here."
+msgstr "Ο χώρος αποθήκευσής σας μετακινείται. Αυτή η συσκευή μπορεί να φύγει από το δίκτυό σας μόλις ολοκληρωθεί. Μπορείτε και πάλι να αποσυνδεθείτε και να αφήσετε τα πάντα εδώ."
+
+#. Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".
+msgctxt "sign_out_storage_own"
+msgid "Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
+msgstr "Μόνο αυτή η συσκευή χρησιμοποιεί τον χώρο αποθήκευσης αυτού του δικτύου. Με την αποσύνδεση διαγράφεται οριστικά: αρχεία, αλληλογραφία, αποθηκευμένα στοιχεία σύνδεσης και συνεδρίες. Το URnetwork δεν έχει αντίγραφο."
+
+#. In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.
+msgctxt "sign_out_storage_shared"
+msgid "Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here."
+msgstr "Τον χώρο αποθήκευσης του δικτύου σας σε αυτή τη συσκευή τον χρησιμοποιούν και άλλοι: {}. Γι’ αυτό η συσκευή πρέπει να μείνει στο δίκτυό σας. Μπορείτε και πάλι να αποσυνδεθείτε και να αφήσετε τα πάντα εδώ."
+
+#. After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.
+msgctxt "sign_out_storage_shared_reach"
+msgid "They can’t reach it until you sign in again."
+msgstr "Δεν θα έχουν πρόσβαση σε αυτόν μέχρι να συνδεθείτε ξανά."
+
+#. ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it
+msgctxt "sign_out_storage_title"
+msgid "Delete this network’s storage?"
+msgstr "Διαγραφή του χώρου αποθήκευσης αυτού του δικτύου;"
+
+#. In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_unreadable"
+msgid "The storage on this device can’t be read. If you sign out, it stays here, and other devices of your network may still need it. Signing in to this network here finds it again. Without another device, you need a recovery code to open it."
+msgstr "Δεν είναι δυνατή η ανάγνωση του χώρου αποθήκευσης σε αυτή τη συσκευή. Αν αποσυνδεθείτε, μένει εδώ, και άλλες συσκευές του δικτύου σας μπορεί να τον χρειάζονται ακόμη. Θα τον βρείτε ξανά όταν συνδεθείτε εδώ σε αυτό το δίκτυο. Χωρίς άλλη συσκευή χρειάζεστε κωδικό ανάκτησης για να τον ανοίξετε."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_vaults"
+msgid "{} vault of saved logins"
+msgid_plural "{} vaults of saved logins"
+msgstr[0] "{} θησαυροφυλάκιο αποθηκευμένων στοιχείων σύνδεσης"
+msgstr[1] "{} θησαυροφυλάκια αποθηκευμένων στοιχείων σύνδεσης"
+
+#. The title of the question before a person signs out of the app on this device.
+msgctxt "sign_out_title"
+msgid "Sign out?"
+msgstr "Αποσύνδεση;"
+
+#. Signing out needs the device's keys, which are locked. Burner and Bot are names.
+msgctxt "sign_out_unlock_first"
+msgid "Unlock Burner and Bot first, then sign out."
+msgstr "Ξεκλειδώστε πρώτα το Burner και το Bot και μετά αποσυνδεθείτε."
+
+#. Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.
+msgctxt "sign_out_unsaved"
+msgid "{} session has work that isn’t saved. Signing out deletes it."
+msgid_plural "{} sessions have work that isn’t saved. Signing out deletes it."
+msgstr[0] "{} συνεδρία έχει εργασία που δεν έχει αποθηκευτεί. Με την αποσύνδεση διαγράφεται."
+msgstr[1] "{} συνεδρίες έχουν εργασία που δεν έχει αποθηκευτεί. Με την αποσύνδεση διαγράφεται."
+
+#. Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.
+msgctxt "sign_out_unsaved_unknown"
+msgid "Some sessions couldn’t be checked. They may have work that isn’t saved."
+msgstr "Δεν ήταν δυνατός ο έλεγχος ορισμένων συνεδριών. Μπορεί να έχουν εργασία που δεν έχει αποθηκευτεί."
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"

@@ -5,6 +5,7 @@ sidecar_sources += files(
   'BridgeSignInScreen.cpp',
   'ConnectedAppsScreen.cpp',
   'SetUpScreen.cpp',
+  'SignOutAsk.cpp',
   'TeamAccessScreen.cpp',
   'TeamAuditScreen.cpp',
   'TeamDomainsScreen.cpp',

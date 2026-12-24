@@ -177,6 +177,11 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     });
   }
 
+  // On the worker, after Open.
+  urnet::SidecarSignOutViewController OpenSignOut() const {
+    return daemon_ ? daemon_.openSignOutViewController() : urnet::SidecarSignOutViewController();
+  }
+
  private:
   // For the sdk's listeners, on any of its threads: one read for the changes that
   // come before it.
@@ -310,6 +315,12 @@ std::function<std::optional<Host::Member>()> Host::member() const {
     const auto& member = claims->MemberId ? claims->MemberId : claims->UserId;
     if (!member) return std::nullopt;
     return Member{*claims->NetworkId, *member};
+  };
+}
+
+std::function<urnet::SidecarSignOutViewController()> Host::SignOutOpener() const {
+  return [daemon = daemon_] {
+    return daemon ? daemon->OpenSignOut() : urnet::SidecarSignOutViewController();
   };
 }
 

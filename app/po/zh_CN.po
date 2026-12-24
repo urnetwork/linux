@@ -24423,6 +24423,46 @@ msgctxt "sign_out_browser_still_listed"
 msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
 msgstr "此浏览器的数据已删除。未能通知你的网络，因此在你从其他设备上移除之前，此浏览器仍会留在你的设备列表中。"
 
+#. Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.
+msgctxt "sign_out_device_leaves"
+msgid "This device leaves your network and its keys are deleted. When you sign in here again, another of your devices or your recovery code has to let it in."
+msgstr "此设备会离开你的网络，其密钥会被删除。当你再次在这里登录时，必须由你的另一台设备或恢复码批准它。"
+
+#. In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_device_stays"
+msgid "This device can’t leave your network right now. You can still sign out and leave everything here."
+msgstr "此设备目前无法离开你的网络。你仍可以退出登录，并把一切留在这里。"
+
+#. Signing out didn't go through. The person is still signed in, and nothing was deleted.
+msgctxt "sign_out_failed"
+msgid "You weren’t signed out. Nothing changed. Try again."
+msgstr "未能退出登录。没有任何更改。请重试。"
+
+#. Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.
+msgctxt "sign_out_last_device"
+msgid "This is your only device, and you have no recovery code. If you sign out, you can’t use Burner and Bot on this account again."
+msgstr "这是你唯一的设备，而且你没有恢复码。如果退出登录，你将无法再在此账户上使用 Burner 和 Bot。"
+
+#. A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.
+msgctxt "sign_out_leave"
+msgid "Sign out and leave it here"
+msgstr "退出登录并留在这里"
+
+#. Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_no_answer"
+msgid "Burner and Bot aren’t answering on this computer. If you sign out now, it stays one of your devices, everything stays here, and they may keep running."
+msgstr "此电脑上的 Burner 和 Bot 没有响应。如果现在退出登录，此电脑仍是你的设备之一，一切都留在这里，Burner 和 Bot 也可能继续运行。"
+
+#. In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_offline"
+msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
+msgstr "你处于离线状态，所以此设备仍是你的设备之一。它的密钥和存储的内容都留在这里，下次在这里登录时可以找到。要移除此设备，请在联网时退出登录。"
+
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_own_ur"
+msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {command}."
+msgstr "此电脑上的 Burner 和 Bot 由你安装的 ur 运行，所以此电脑仍是你的设备之一。它的密钥和存储的内容都留在这里，ur 也会继续运行。要让此电脑离开你的网络，请运行 {command}。"
+
 #. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
 msgctxt "sign_out_remove_browser"
 msgid "Also remove this browser"
@@ -24437,6 +24477,102 @@ msgstr "删除它为你保存的邮件、聊天和文件。尚未存到其他设
 msgctxt "sign_out_remove_unavailable"
 msgid "This browser can’t be removed right now."
 msgstr "目前无法移除此浏览器。"
+
+#. ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"
+msgctxt "sign_out_storage_delete"
+msgid "Delete storage and sign out"
+msgstr "删除存储并退出登录"
+
+#. Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.
+msgctxt "sign_out_storage_elsewhere"
+msgid "Your network’s storage is on {}. It stays there."
+msgstr "你的网络存储在 {} 上，会继续留在那里。"
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_folders"
+msgid "{} folder"
+msgid_plural "{} folders"
+msgstr[0] "{} 个文件夹"
+
+#. Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.
+msgctxt "sign_out_storage_hosted"
+msgid "URnetwork keeps your network’s storage. It stays there."
+msgstr "URnetwork 保管着你的网络存储，会继续留在那里。"
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_mailboxes"
+msgid "{} mailbox"
+msgid_plural "{} mailboxes"
+msgstr[0] "{} 个邮箱"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"
+msgctxt "sign_out_storage_more_devices"
+msgid "{} more device"
+msgid_plural "{} more devices"
+msgstr[0] "另外 {} 台设备"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"
+msgctxt "sign_out_storage_more_people"
+msgid "{} more person"
+msgid_plural "{} more people"
+msgstr[0] "另外 {} 人"
+
+#. In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_moving"
+msgid "Your storage is being moved. This device can leave your network once that’s finished. You can still sign out and leave everything here."
+msgstr "你的存储正在迁移。完成后，此设备就可以离开你的网络。你仍可以退出登录，并把一切留在这里。"
+
+#. Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".
+msgctxt "sign_out_storage_own"
+msgid "Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
+msgstr "只有此设备使用此网络的存储。退出登录会将其永久删除：文件、邮件、已保存的登录信息和会话。URnetwork 没有副本。"
+
+#. In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.
+msgctxt "sign_out_storage_shared"
+msgid "Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here."
+msgstr "其他设备或用户正在使用此设备上的网络存储：{}。因此此设备必须留在你的网络中。你仍可以退出登录，并把一切留在这里。"
+
+#. After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.
+msgctxt "sign_out_storage_shared_reach"
+msgid "They can’t reach it until you sign in again."
+msgstr "在你重新登录之前，它们无法访问该存储。"
+
+#. ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it
+msgctxt "sign_out_storage_title"
+msgid "Delete this network’s storage?"
+msgstr "删除此网络的存储？"
+
+#. In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_unreadable"
+msgid "The storage on this device can’t be read. If you sign out, it stays here, and other devices of your network may still need it. Signing in to this network here finds it again. Without another device, you need a recovery code to open it."
+msgstr "无法读取此设备上的存储。如果退出登录，它会留在这里，你网络中的其他设备可能仍需要它。再次在这里登录此网络时可以找到它。如果没有其他设备，你需要恢复码才能打开它。"
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_vaults"
+msgid "{} vault of saved logins"
+msgid_plural "{} vaults of saved logins"
+msgstr[0] "{} 个已保存登录信息的保险库"
+
+#. The title of the question before a person signs out of the app on this device.
+msgctxt "sign_out_title"
+msgid "Sign out?"
+msgstr "要退出登录吗？"
+
+#. Signing out needs the device's keys, which are locked. Burner and Bot are names.
+msgctxt "sign_out_unlock_first"
+msgid "Unlock Burner and Bot first, then sign out."
+msgstr "请先解锁 Burner 和 Bot，再退出登录。"
+
+#. Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.
+msgctxt "sign_out_unsaved"
+msgid "{} session has work that isn’t saved. Signing out deletes it."
+msgid_plural "{} sessions have work that isn’t saved. Signing out deletes it."
+msgstr[0] "{} 个会话中有未保存的工作。退出登录会将其删除。"
+
+#. Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.
+msgctxt "sign_out_unsaved_unknown"
+msgid "Some sessions couldn’t be checked. They may have work that isn’t saved."
+msgstr "有些会话无法检查，其中可能有未保存的工作。"
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"

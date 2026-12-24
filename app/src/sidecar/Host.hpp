@@ -93,6 +93,9 @@ class Host {
     std::string memberId;
   };
   std::function<std::optional<Member>()> member() const;
+  // The question before this computer is signed out (account/SignOutAsk.hpp): also where
+  // the daemon has no sidecar. A false handle where nobody is there to ask.
+  std::function<urnet::SidecarSignOutViewController()> SignOutOpener() const;
   // What the app itself knows of the person's account and a payment depends on
   // (MainWindow tells it).
   struct Account {
@@ -130,9 +133,10 @@ class Host {
 
   // What the app's window does for a screen: it shows the list of the network's devices,
   // and signs this app in to another of the person's networks, in place of the one now.
+  // The person is asked first about what this computer would lose, and may have `stayed`.
   struct Window {
     std::function<void()> showDevices;
-    std::function<void(const std::string& byJwt)> switchNetwork;
+    std::function<void(const std::string& byJwt, std::function<void()> stayed)> switchNetwork;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }

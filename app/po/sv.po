@@ -24408,6 +24408,46 @@ msgctxt "sign_out_browser_still_listed"
 msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
 msgstr "Den här webbläsarens data har raderats. Ditt nätverk kunde inte meddelas, så webbläsaren finns kvar bland dina enheter tills du tar bort den på en annan enhet."
 
+#. Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.
+msgctxt "sign_out_device_leaves"
+msgid "This device leaves your network and its keys are deleted. When you sign in here again, another of your devices or your recovery code has to let it in."
+msgstr "Den här enheten lämnar ditt nätverk och dess nycklar raderas. När du loggar in här igen måste en annan av dina enheter eller din återställningskod godkänna den."
+
+#. In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_device_stays"
+msgid "This device can’t leave your network right now. You can still sign out and leave everything here."
+msgstr "Den här enheten kan inte lämna ditt nätverk just nu. Du kan ändå logga ut och lämna allt här."
+
+#. Signing out didn't go through. The person is still signed in, and nothing was deleted.
+msgctxt "sign_out_failed"
+msgid "You weren’t signed out. Nothing changed. Try again."
+msgstr "Du loggades inte ut. Inget ändrades. Försök igen."
+
+#. Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.
+msgctxt "sign_out_last_device"
+msgid "This is your only device, and you have no recovery code. If you sign out, you can’t use Burner and Bot on this account again."
+msgstr "Det här är din enda enhet och du har ingen återställningskod. Om du loggar ut kan du inte använda Burner och Bot på det här kontot igen."
+
+#. A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.
+msgctxt "sign_out_leave"
+msgid "Sign out and leave it here"
+msgstr "Logga ut och lämna det här"
+
+#. Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_no_answer"
+msgid "Burner and Bot aren’t answering on this computer. If you sign out now, it stays one of your devices, everything stays here, and they may keep running."
+msgstr "Burner och Bot svarar inte på den här datorn. Om du loggar ut nu är datorn kvar bland dina enheter, allt stannar här och Burner och Bot kanske fortsätter att köras."
+
+#. In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_offline"
+msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
+msgstr "Du är offline, så den här enheten är kvar bland dina enheter. Dess nycklar och det som den lagrar stannar här, och nästa gång du loggar in här finns de kvar. Logga ut när du är online om du vill ta bort den här enheten."
+
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_own_ur"
+msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {command}."
+msgstr "Det ur som du har installerat på den här datorn kör Burner och Bot, så datorn är kvar bland dina enheter. Dess nycklar och det som den lagrar stannar här, och ur fortsätter att köras. Kör {command} om du vill ta bort den här datorn från ditt nätverk."
+
 #. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
 msgctxt "sign_out_remove_browser"
 msgid "Also remove this browser"
@@ -24422,6 +24462,108 @@ msgstr "Raderar den e-post, de chattar och filer som den sparar åt dig. Det som
 msgctxt "sign_out_remove_unavailable"
 msgid "This browser can’t be removed right now."
 msgstr "Den här webbläsaren kan inte tas bort just nu."
+
+#. ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"
+msgctxt "sign_out_storage_delete"
+msgid "Delete storage and sign out"
+msgstr "Radera lagringen och logga ut"
+
+#. Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.
+msgctxt "sign_out_storage_elsewhere"
+msgid "Your network’s storage is on {}. It stays there."
+msgstr "Ditt nätverks lagring finns på {}. Den stannar där."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_folders"
+msgid "{} folder"
+msgid_plural "{} folders"
+msgstr[0] "{} mapp"
+msgstr[1] "{} mappar"
+
+#. Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.
+msgctxt "sign_out_storage_hosted"
+msgid "URnetwork keeps your network’s storage. It stays there."
+msgstr "URnetwork förvarar ditt nätverks lagring. Den stannar där."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_mailboxes"
+msgid "{} mailbox"
+msgid_plural "{} mailboxes"
+msgstr[0] "{} brevlåda"
+msgstr[1] "{} brevlådor"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"
+msgctxt "sign_out_storage_more_devices"
+msgid "{} more device"
+msgid_plural "{} more devices"
+msgstr[0] "{} enhet till"
+msgstr[1] "{} enheter till"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"
+msgctxt "sign_out_storage_more_people"
+msgid "{} more person"
+msgid_plural "{} more people"
+msgstr[0] "{} person till"
+msgstr[1] "{} personer till"
+
+#. In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_moving"
+msgid "Your storage is being moved. This device can leave your network once that’s finished. You can still sign out and leave everything here."
+msgstr "Din lagring håller på att flyttas. Den här enheten kan lämna ditt nätverk när det är klart. Du kan ändå logga ut och lämna allt här."
+
+#. Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".
+msgctxt "sign_out_storage_own"
+msgid "Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
+msgstr "Bara den här enheten använder det här nätverkets lagring. När du loggar ut raderas den för gott: filer, e-post, sparade inloggningar och sessioner. URnetwork har ingen kopia."
+
+#. In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.
+msgctxt "sign_out_storage_shared"
+msgid "Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here."
+msgstr "Andra använder ditt nätverks lagring på den här enheten: {}. Därför måste den här enheten vara kvar i ditt nätverk. Du kan ändå logga ut och lämna allt här."
+
+#. After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.
+msgctxt "sign_out_storage_shared_reach"
+msgid "They can’t reach it until you sign in again."
+msgstr "De kommer inte åt den förrän du loggar in igen."
+
+#. ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it
+msgctxt "sign_out_storage_title"
+msgid "Delete this network’s storage?"
+msgstr "Radera det här nätverkets lagring?"
+
+#. In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_unreadable"
+msgid "The storage on this device can’t be read. If you sign out, it stays here, and other devices of your network may still need it. Signing in to this network here finds it again. Without another device, you need a recovery code to open it."
+msgstr "Lagringen på den här enheten kan inte läsas. Om du loggar ut stannar den här, och andra enheter i ditt nätverk kan fortfarande behöva den. När du loggar in på det här nätverket här igen finns den kvar. Utan en annan enhet behöver du en återställningskod för att öppna den."
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_vaults"
+msgid "{} vault of saved logins"
+msgid_plural "{} vaults of saved logins"
+msgstr[0] "{} valv med sparade inloggningar"
+msgstr[1] "{} valv med sparade inloggningar"
+
+#. The title of the question before a person signs out of the app on this device.
+msgctxt "sign_out_title"
+msgid "Sign out?"
+msgstr "Logga ut?"
+
+#. Signing out needs the device's keys, which are locked. Burner and Bot are names.
+msgctxt "sign_out_unlock_first"
+msgid "Unlock Burner and Bot first, then sign out."
+msgstr "Lås upp Burner och Bot först och logga sedan ut."
+
+#. Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.
+msgctxt "sign_out_unsaved"
+msgid "{} session has work that isn’t saved. Signing out deletes it."
+msgid_plural "{} sessions have work that isn’t saved. Signing out deletes it."
+msgstr[0] "{} session har arbete som inte är sparat. När du loggar ut raderas det."
+msgstr[1] "{} sessioner har arbete som inte är sparat. När du loggar ut raderas det."
+
+#. Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.
+msgctxt "sign_out_unsaved_unknown"
+msgid "Some sessions couldn’t be checked. They may have work that isn’t saved."
+msgstr "Vissa sessioner kunde inte kontrolleras. De kan ha arbete som inte är sparat."
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"

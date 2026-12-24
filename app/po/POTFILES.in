@@ -219,6 +219,7 @@ src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
 src/sidecar/account/SetUpScreen.cpp
+src/sidecar/account/SignOutAsk.cpp
 src/sidecar/account/TeamAccessScreen.cpp
 src/sidecar/account/TeamAuditScreen.cpp
 src/sidecar/account/TeamDomainsScreen.cpp
