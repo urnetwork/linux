@@ -127,6 +127,7 @@ src/sidecar/burner/SearchScreen.cpp
 src/sidecar/burner/SentBody.cpp
 # the sidecar's Bot
 src/sidecar/bot/AgentScreen.cpp
+src/sidecar/bot/ApprovalParts.cpp
 src/sidecar/bot/AttachedParts.cpp
 src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
@@ -139,6 +140,7 @@ src/sidecar/bot/HarnessesScreen.cpp
 src/sidecar/bot/InstructionsScreen.cpp
 src/sidecar/bot/LeftOpenScreen.cpp
 src/sidecar/bot/QuestionParts.cpp
+src/sidecar/bot/RemoteScreen.cpp
 src/sidecar/bot/RunCards.cpp
 src/sidecar/bot/RunComposer.cpp
 src/sidecar/bot/RunDeadline.cpp
