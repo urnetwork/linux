@@ -3,7 +3,6 @@
 // lets in the person's own new device, from Other devices.
 // SPDX-License-Identifier: MPL-2.0
 #include "I18n.hpp"
-#include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
@@ -83,10 +82,7 @@ class RequestParts {
     column.AddCard(device_);
     column.AddCard(warning_);
     waits_ = column.AddNote({});
-    number_ = MakeParagraph({});
-    number_->add_css_class("ur-sc-code");
-    number_->set_direction(Gtk::TextDirection::LTR);
-    number_->set_halign(Gtk::Align::START);
+    number_ = MakeSafetyNumber();
     column.AddBlock(*number_);
     question_ = MakeParagraph(T_("team_wait_question", "Does the new device show this number?"));
     column.AddBlock(*question_);
@@ -123,9 +119,7 @@ class RequestParts {
     Set(*waits_, mismatch ? std::string() : WaitsFor(device.reason_id));
     const std::string number =
         shown && !mismatch ? NumberLines(ValuesOf(request->safety_number)) : std::string();
-    Set(*number_, number);
-    urnw::kit::SetAccessibleLabel(
-        *number_, std::string(T_("team_wait_number", "Safety number")) + " " + number);
+    ShowSafetyNumber(*number_, number);
     asked_ = offered
                  ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" + request->reads_id
                  : std::string();

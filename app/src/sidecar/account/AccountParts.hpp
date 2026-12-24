@@ -52,6 +52,11 @@ class CodePicture : public Gtk::DrawingArea {
   CodePicture(const std::string& text, const Glib::ustring& name);
 };
 
+// The safety number, as both devices show it: read left to right in every language and never
+// in other digits. Hidden for "".
+Gtk::Label* MakeSafetyNumber();
+void ShowSafetyNumber(Gtk::Label& number, const std::string& lines);
+
 // A row that copies `text`, which is shown only where `shown` says so.
 void ShowCopyRow(Row& row, const Glib::ustring& name, const std::string& text,
                  const std::string& shown, bool secret);

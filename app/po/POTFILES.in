@@ -218,6 +218,7 @@ src/sidecar/account/AccountParts.cpp
 src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
+src/sidecar/account/SetUpScreen.cpp
 src/sidecar/account/TeamAccessScreen.cpp
 src/sidecar/account/TeamAuditScreen.cpp
 src/sidecar/account/TeamDomainsScreen.cpp
@@ -227,7 +228,9 @@ src/sidecar/account/TeamScreen.cpp
 src/sidecar/account/TeamSignInScreen.cpp
 src/sidecar/account/TeamWaitingScreen.cpp
 src/sidecar/account/TeamWords.cpp
+src/sidecar/account/WaitingScreen.cpp
 # the sidecar's Storage
+src/sidecar/storage/GoCompiler.cpp
 src/sidecar/storage/LeftStorage.cpp
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp

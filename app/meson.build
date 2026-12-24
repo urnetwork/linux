@@ -394,6 +394,19 @@ if developer_shell
     build_rpath : sdk_root,
     install : false)
   test('sidecar-go-apps', sidecar_go_apps_tests, protocol : 'exitcode', timeout : 120)
+
+  # A device's first set-up and its wait to be let in, drawn from their previews.
+  sidecar_first_device_tests = executable('sidecar-first-device-tests',
+    sources : ['tests/SidecarFirstDeviceTest.cpp'],
+    objects : gui.extract_all_objects(recursive : false),
+    include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+    dependencies : gui_deps,
+    cpp_args : sdk_warn_args + i18n_args + developer_shell_args + webkit_args + zxing_args +
+               exhaustive_switch_args,
+    link_args : '-Wl,--wrap=main',
+    build_rpath : sdk_root,
+    install : false)
+  test('sidecar-first-device', sidecar_first_device_tests, protocol : 'exitcode', timeout : 90)
 endif
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +

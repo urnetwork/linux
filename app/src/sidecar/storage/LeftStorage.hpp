@@ -20,6 +20,8 @@ class LeftStorage {
 
   // Hidden for null, and where nothing was left.
   void Show(const urnet::SidecarKeptStorageSnapshot* snapshot);
+  // Where it begins, for a page that asks something before it.
+  Gtk::Widget& title() { return *title_; }
 
  private:
   void DrawRow(Row& row, const urnet::SidecarKeptStorageRow& storage);

@@ -15932,6 +15932,21 @@ msgctxt "go_app_changes"
 msgid "What changed in the source"
 msgstr "原始碼的變更"
 
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title of a row in the settings of the storage. Beside it stands how much of the disk the compiler takes, and Remove.
+msgctxt "go_app_compiler"
+msgid "Go compiler"
+msgstr "Go 編譯器"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why the Go compiler wasn't removed in the settings of the storage: a build uses it now.
+msgctxt "go_app_compiler_busy"
+msgid "A Go app is being built. Try again after that."
+msgstr "正在建置一個 Go 應用程式。請在完成後再試。"
+
+#. Go apps (ST3 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the row of the Go compiler in the settings of the storage, which has a Remove button. The app gets the compiler ready by itself again.
+msgctxt "go_app_compiler_note"
+msgid "It builds your Go apps. If you remove it, the next build gets it ready again, which takes a minute or more."
+msgstr "它用來建置你的 Go 應用程式。如果移除，下次建置會重新準備，需要一分鐘或更久。"
+
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the build does now: it turns the source into a file that runs.
 msgctxt "go_app_compiling"
 msgid "Compiling"
@@ -16174,6 +16189,11 @@ msgctxt "go_app_older_go"
 msgid "This app builds with a newer Go version now."
 msgstr "此應用程式現在使用較新的 Go 版本建置。"
 
+#. Go apps (T73, T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What the app does once after it was updated, for about a minute, with a progress bar: it gets its own compiler ready, before anybody pressed Build.
+msgctxt "go_app_preparing"
+msgid "Getting ready to build, once after an update"
+msgstr "正在為建置做準備，更新後只需一次"
+
 #. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button that says yes.
 msgctxt "go_app_publish"
 msgid "Publish"
@@ -16248,6 +16268,16 @@ msgstr "執行 {}？"
 msgctxt "go_app_runs_there"
 msgid "It runs there already"
 msgstr "已在那裡執行"
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on one of them. The device is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow"
+msgid "It runs slowly on {}, where ur interprets Go apps and doesn’t compile them."
+msgstr "它在 {} 上運行緩慢，因為那裏的 ur 直譯執行 Go 應用程式，而不編譯它們。"
+
+#. Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the devices that run it: why it is slow on the device in the person's hands. That is a Mac on which the person installed the command ur.
+msgctxt "go_app_slow_here"
+msgid "It runs slowly on this device, where ur interprets Go apps and doesn’t compile them."
+msgstr "它在此裝置上運行緩慢，因為這裏的 ur 直譯執行 Go 應用程式，而不編譯它們。"
 
 #. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The row that opens the source and the build. A noun: the files the person wrote.
 msgctxt "go_app_source"
@@ -18821,6 +18851,16 @@ msgctxt "one_gib_per_day"
 msgid "1 GiB/Day"
 msgstr "1 GiB/天"
 
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.
+msgctxt "only_device_hosted"
+msgid "If you lose this device, you can’t use Burner and Bot on this account again. Create a recovery code."
+msgstr "如果遺失此裝置，你將無法再在此帳戶使用 Burner 和 Bot。請建立復原碼。"
+
+#. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.
+msgctxt "only_device_store_computer"
+msgid "If you lose this computer, its mail and sessions are lost."
+msgstr "如果遺失這部電腦，其中的郵件和工作階段就會遺失。"
+
 #. Call to action
 msgctxt "open_nested_link"
 msgid "Connect to {0} and open link {1}"
@@ -18871,10 +18911,10 @@ msgctxt "other_device_compromise"
 msgid "Someone may have used it"
 msgstr "可能有人用過這部裝置"
 
-#. Settings > Other devices: under the reason "Someone may have used it"
+#. Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.
 msgctxt "other_device_compromise_effect"
-msgid "What the device did since you last had it is undone too."
-msgstr "自你上次持有該裝置以來，它所做的操作也會撤銷。"
+msgid "What it did since you last had it no longer counts."
+msgstr "自你上次持有它以來，它所做的操作不再算數。"
 
 #. Settings > Other devices: asks before a device is revoked. {name} is the device
 msgctxt "other_device_confirm"
@@ -18895,6 +18935,16 @@ msgstr "已簽署。在其他管理員簽署之前，{} 將會暫停。"
 msgctxt "other_device_done"
 msgid "{} no longer has access."
 msgstr "{} 已沒有存取權限。"
+
+#. Other devices, removing one: the answer for a device the person no longer has.
+msgctxt "other_device_gone"
+msgid "Lost or stolen"
+msgstr "遺失或被盜"
+
+#. Other devices, removing one: the answer for a device the person still has.
+msgctxt "other_device_have"
+msgid "I still have it"
+msgstr "仍在我手上"
 
 #. Android Settings L18 other-device revocation review. Inactive
 msgctxt "other_device_inactive"
@@ -18951,15 +19001,25 @@ msgctxt "other_device_no_key_here"
 msgid "This needs a presence check, and this device has no key for it. Use another device."
 msgstr "需要驗證本人在場，但此裝置沒有相應的密鑰。請使用其他裝置。"
 
+#. Other devices, under the date "When did you last have this device?".
+msgctxt "other_device_not_sure"
+msgid "Not sure? Choose the last day you’re certain you had it. What it did after that no longer counts."
+msgstr "不確定？請選擇你能肯定它仍在你手上的最後一天。它在那之後所做的操作不再算數。"
+
 #. Android Settings L18 other-device revocation review. Paused until confirmed
 msgctxt "other_device_park"
 msgid "Paused until confirmed"
 msgstr "暫停，直至確認"
 
-#. Android Settings L18 device review guidance. This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it.
+#. Other devices: the chosen time would pause this device as well, because the other device added it after that time. Shown where no third device can remove it.
 msgctxt "other_device_parks_self"
-msgid "This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it."
-msgstr "這也會暫停目前的裝置。如果你之後仍持有另一部裝置，可以選擇較後的時間、選擇「裝置已遺失」，或從其他裝置撤銷其存取權。"
+msgid "This would pause this device too. Pick a later time if you still had the other device then."
+msgstr "這也會暫停目前的裝置。如果當時你仍持有另一部裝置，請選擇較後的時間。"
+
+#. other_device_parks_self, where the person has a third device that can remove the lost one.
+msgctxt "other_device_parks_self_another"
+msgid "This would pause this device too. Pick a later time if you still had the other device then, or remove it from another device."
+msgstr "這也會暫停目前的裝置。如果當時你仍持有另一部裝置，請選擇較後的時間，或從其他裝置移除它。"
 
 #. Android Settings L18 other-device revocation review. Waiting for another admin
 msgctxt "other_device_pending"
@@ -18976,10 +19036,20 @@ msgctxt "other_device_presence_required"
 msgid "Presence check required"
 msgstr "需要驗證本人在場"
 
+#. Other devices, removing one: the question whose answers are other_device_gone and other_device_have. Neither is chosen in advance.
+msgctxt "other_device_question"
+msgid "Do you still have this device?"
+msgstr "這部裝置還在你手上嗎？"
+
 #. Android Settings L18 device review guidance. The network did not accept this plan.
 msgctxt "other_device_refused"
 msgid "The network did not accept this plan."
 msgstr "網絡沒有接受此方案。"
+
+#. The kind of removal, as a fact, for a device the person still has: what the device did before still counts.
+msgctxt "other_device_removal_ordinary"
+msgid "Ordinary removal"
+msgstr "一般移除"
 
 #. Android Settings L18 other-device revocation review. May hold a readable backup. Review this device too.
 msgctxt "other_device_reseal"
@@ -19040,6 +19110,11 @@ msgstr "無法連接網絡以檢查方案。"
 msgctxt "other_device_void"
 msgid "Stops working"
 msgstr "將停止運作"
+
+#. Other devices, on a device that was already removed the ordinary way: reports it as lost or stolen afterwards.
+msgctxt "other_device_was_gone"
+msgid "It was lost or stolen"
+msgstr "它已遺失或被盜"
 
 #. Settings > Other devices: there is none but this one
 msgctxt "other_devices_none"
@@ -22316,6 +22391,96 @@ msgctxt "reconnect_tunnel_status_indicator"
 msgid "VPN tunnel disconnected 😓"
 msgstr "VPN 隧道已斷開 😓"
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. The recovery code: 12 words a person wrote down, which open their data when a device lost its keys and let a new device in. Here the label of the field that takes it, the title of the page that makes one, and that page's row in Settings.
+msgctxt "recovery_code"
+msgid "Recovery code"
+msgstr "復原碼"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the recovery code, 12 words that the person wrote down, counts from now on.
+msgctxt "recovery_code_active"
+msgid "Your recovery code is active."
+msgstr "你的復原碼已生效。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words, which stay on the page: the app doesn't know yet whether they count, since it has no answer.
+msgctxt "recovery_code_active_unknown"
+msgid "We can’t tell yet whether this code is active. Keep these words until this page says so."
+msgstr "我們仍無法確定此代碼是否已生效。在此頁面確認之前，請保留這些單詞。"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code: every word is on the list, but together they are no code, as when two are swapped.
+msgctxt "recovery_code_checksum"
+msgid "These words don’t make a valid recovery code. Check each word and the order."
+msgstr "這些單字不能組成有效的復原碼。請檢查每個單字及其次序。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A button: makes a recovery code, 12 words that the page then shows.
+msgctxt "recovery_code_create"
+msgid "Create a recovery code"
+msgstr "建立復原碼"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.
+msgctxt "recovery_code_create_new"
+msgid "Create a new code"
+msgstr "建立新代碼"
+
+#. The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.
+msgctxt "recovery_code_free_plan"
+msgid "These 12 words open the mail and sessions on this device if it loses its keys. They can’t bring them back if you lose the device."
+msgstr "如果此裝置遺失密鑰，這 12 個單字可以開啟裝置上的郵件和工作階段。如果裝置本身遺失，它們無法找回這些內容。"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A question, when the person goes back while the 12 words of a new code are shown and the code isn't in force. The buttons under it are "Stay" and "Leave".
+msgctxt "recovery_code_leave"
+msgid "Leave without turning this code on?"
+msgstr "不啟用此代碼就離開嗎？"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the question "Leave without turning this code on?": the 12 words on this page then never work.
+msgctxt "recovery_code_leave_words"
+msgid "These words won’t work."
+msgstr "這些單詞將無效。"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.
+msgctxt "recovery_code_length"
+msgid "A recovery code has 12 words."
+msgstr "復原碼由 12 個單字組成。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.
+msgctxt "recovery_code_needs_admin"
+msgid "Another admin must approve this code. Until then it isn’t active."
+msgstr "必須由另一位管理員批准此代碼。在此之前，它不會生效。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the 12 words that were just shown don't count. Under it a button makes a new code.
+msgctxt "recovery_code_not_active"
+msgid "This code isn’t active. Create a new one."
+msgstr "此代碼未生效。請建立新代碼。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: a real code, but not the one that is in effect for this person.
+msgctxt "recovery_code_not_yours"
+msgid "This isn’t your active recovery code."
+msgstr "這不是你目前有效的復原碼。"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "These words won't work.", or after "This code isn't active. Create a new one.": the code the person had before stays in force.
+msgctxt "recovery_code_old_stays"
+msgid "Your old code stays active."
+msgstr "你的舊代碼仍然有效。"
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the 12 words of a new code, or under the line that this code isn't in force yet, when the person has an older code. "This one" is the new code.
+msgctxt "recovery_code_old_until"
+msgid "Your old code works until this one is active."
+msgstr "在此代碼生效之前，你的舊代碼仍然有效。"
+
+#. The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.
+msgctxt "recovery_code_three_days"
+msgid "A second device gets you back in at once. With the words alone it takes three days."
+msgstr "如果有第二部裝置，您可以立即恢復存取。如果只有這些單詞，則需要三天。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.
+msgctxt "recovery_code_use"
+msgid "Use your recovery code"
+msgstr "使用復原碼"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.
+msgctxt "recovery_code_word"
+msgid "Word {} isn’t on the list. Check its spelling."
+msgstr "第 {} 個單字不在詞表中。請檢查拼寫。"
+
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeem"
 msgid "Redeem"
@@ -23468,6 +23633,86 @@ msgstr "設定 coldkey"
 msgctxt "set_coldkey_to_get_paid"
 msgid "Set your Bittensor coldkey to get paid"
 msgstr "設定你的 Bittensor coldkey 以獲得報酬"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that begins it.
+msgctxt "set_up_action"
+msgid "Set up"
+msgstr "設定"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.
+msgctxt "set_up_error_failed"
+msgid "Couldn’t set up Burner and Bot. Try again."
+msgstr "無法設定 Burner 和 Bot。請再試一次。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
+msgctxt "set_up_error_presence"
+msgid "We couldn’t confirm it’s you. Try again."
+msgstr "無法確認是你本人。請再試一次。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.
+msgctxt "set_up_error_sign_in"
+msgid "Sign in again to set up Burner and Bot."
+msgstr "請重新登入以設定 Burner 和 Bot。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
+msgctxt "set_up_free_plan_computer"
+msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
+msgstr "在你的方案中，每部裝置各自保存自己的郵件和工作階段。它們不會在裝置之間共用。如果遺失這部電腦，它們就會遺失。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
+msgctxt "set_up_intro"
+msgid "This device creates the keys to your mail, passwords and bot sessions. URnetwork can’t read them or restore them."
+msgstr "此裝置會為你的郵件、密碼和 Bot 工作階段建立密鑰。URnetwork 無法讀取或復原它們。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.
+msgctxt "set_up_later"
+msgid "Later"
+msgstr "稍後處理"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "Later" was pressed beside "I wrote them down", under the 12 words of a new recovery code, over the buttons "Back" and "Continue without them": what going on without the words costs. "These words" are the 12 words shown on the same page.
+msgctxt "set_up_later_text"
+msgid "If you lose access on all your devices, nothing can be brought back without these words."
+msgstr "如果你在所有裝置上都失去存取權，沒有這些單字就甚麼都無法復原。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the name of the device that was first. If the person doesn't know that device, somebody else may be signed in to their account. To approve is to let a device or a request in.
+msgctxt "set_up_not_yours"
+msgid "Not yours? Don’t approve anything, and change your password."
+msgstr "不是你的裝置？請勿批准任何要求，並更改密碼。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Two devices of the same person were set up at the same time, and the other one was sooner. So this one isn't the first device.
+msgctxt "set_up_other_first"
+msgid "Another of your devices started first."
+msgstr "你的另一部裝置已先開始。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, to a member who isn't an Owner, before anybody set it up. Owner is a role in the team.
+msgctxt "set_up_owner_first"
+msgid "An Owner must set up Burner and Bot first."
+msgstr "必須先由一位擁有人設定 Burner 和 Bot。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under "Another of your devices started first." {device} is the name of that device, such as Pixel 9.
+msgctxt "set_up_started_by"
+msgid "Started by {}."
+msgstr "由 {} 開始。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its title, and the line on the Burner, Bot and Storage screens until it is done, over a button Set up.
+msgctxt "set_up_title"
+msgid "Set up Burner and Bot"
+msgstr "設定 Burner 和 Bot"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that sets everything up without the 12 words of a recovery code, under set_up_later_text, beside "Back". "Them" are the words.
+msgctxt "set_up_without_words"
+msgid "Continue without them"
+msgstr "不寫下，繼續"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words of the person's new recovery code, which are drawn under it. 12 is the number of words.
+msgctxt "set_up_words"
+msgid "Write down these 12 words and keep them safe. They are shown only once."
+msgstr "請寫下這 12 個單詞並妥善保管。它們只會顯示一次。"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button under the 12 words of a new recovery code: the person says that they wrote the words down.
+msgctxt "set_up_wrote_down"
+msgid "I wrote them down"
+msgstr "我已寫下"
 
 #. Account Screen
 msgctxt "settings"
@@ -29599,6 +29844,86 @@ msgctxt "wait_for_refresh"
 msgid "Wait for refresh"
 msgstr "等待更新"
 
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.
+msgctxt "waiting_ask_admin"
+msgid "Ask an Owner, Admin or IT admin to approve this device. Compare this number with them:"
+msgstr "請擁有人、管理員或資訊科技管理員批准此裝置，並與對方核對以下號碼："
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.
+msgctxt "waiting_code_admin"
+msgid "Your code was accepted. An admin must approve this device too."
+msgstr "你的復原碼已被接受。管理員亦必須批准此裝置。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.
+msgctxt "waiting_code_after"
+msgid "Your recovery code lets this device in after {} hours. Until then your other devices can stop it. You’ll need the code again then."
+msgstr "你的復原碼會在 {} 小時後批准此裝置。在此之前，你的其他裝置可以阻止。屆時你需要再次輸入復原碼。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The wait is over. Above the field for the code.
+msgctxt "waiting_code_again"
+msgid "Enter your recovery code once more to finish."
+msgstr "請再次輸入復原碼以完成。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The server lets the device in by itself on {from}, a date with its time, such as Dec 26, 8:20 PM. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts"
+msgid "You’re let in on {}, unless another device stops it. The app can stay closed. Then enter your 12 words once more."
+msgstr "如果沒有其他裝置阻止，此裝置將在 {} 獲得批准。應用程式可以保持關閉。之後請再次輸入你的 12 個單字。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The network's storage is on another device of the person, and only that device can let this one in, while its app is open. {from} is a date with its time, such as Dec 26, 8:20 PM. {until} is the last day on which it still works, a date alone, such as Dec 30, and that whole day counts. 'Open it' is the app on that other device. The person enters the same 12 words a second time after that, with no end date.
+msgctxt "waiting_code_counts_holder"
+msgid "You’re let in from {0}, once the device that keeps your storage is open, unless another device stops it. Open it by {1}. Then enter your 12 words once more."
+msgstr "如果沒有其他裝置阻止，從 {0} 起，只要保存你的儲存空間的那部裝置上開啟了應用程式，此裝置就會獲得批准。請最遲在 {1} 在那部裝置上開啟應用程式。之後請再次輸入你的 12 個單字。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The request ran out, or the code was replaced meanwhile. Above the field for the code.
+msgctxt "waiting_code_ended"
+msgid "This didn’t go through. Enter your recovery code again."
+msgstr "未能完成。請重新輸入復原碼。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code, where it counts at once.
+msgctxt "waiting_code_now"
+msgid "Your recovery code lets this device in."
+msgstr "你的復原碼可以批准此裝置。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field, at the second entry: another code than the first one.
+msgctxt "waiting_code_other"
+msgid "Enter the same code as the first time."
+msgstr "請輸入與第一次相同的復原碼。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A warning: the server may not be the one that the person thinks it is. Nothing can be entered after it. Burner and Bot are product names.
+msgctxt "waiting_code_other_network"
+msgid "Your recovery code doesn’t match what the server shows. Don’t enter it again, and don’t use Burner or Bot on this device."
+msgstr "你的復原碼與伺服器顯示的內容不符。請勿再次輸入，亦不要在此裝置上使用 Burner 或 Bot。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: the network does not take the code at the moment.
+msgctxt "waiting_code_refused"
+msgid "Your recovery code can’t let this device in right now."
+msgstr "你的復原碼目前無法批准此裝置。"
+
+#. A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.
+msgctxt "waiting_code_removed"
+msgid "This device was removed from your network. Sign in on it again, then enter your 12 words."
+msgstr "此裝置已從你的網絡中移除。請在此裝置上重新登入，然後輸入你的 12 個單字。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.
+msgctxt "waiting_code_stopped"
+msgid "Another device stopped this. This device is still waiting."
+msgstr "另一部裝置阻止了此操作。此裝置仍在等待。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device was not let in within seven days, as far as the network shows: a server that hides entries can make it look so, so the text never says as a fact that the request ran out. Above the button Look again and the field for the 12 words, which starts it all again.
+msgctxt "waiting_code_unanswered"
+msgid "Your network shows no answer to this request, and its seven days are over. Look again, or enter your 12 words to ask anew. The three days start over."
+msgstr "你的網絡沒有顯示對此要求的答覆，七天時間亦已過去。請再次查看，或輸入你的 12 個單字重新要求。三天會重新開始計算。"
+
+#. The page Other devices, on a device that is in its network. A device that waits to be let in, which is to approve it. It is an old device that has no number to compare. "There" is on that device.
+msgctxt "waiting_device_not_provable"
+msgid "This device can’t be approved. Sign out there, and sign in again."
+msgstr "無法批准此裝置。請在該裝置上登出，然後重新登入。"
+
+#. The page Other devices: why a waiting device can't be opened, a sentence of its own ({message}), after the name of the device it is about ({device}). For example: "Mara’s laptop: This device is no longer waiting."
+msgctxt "waiting_device_says"
+msgid "{0}: {1}"
+msgstr "{0}：{1}"
+
 #. Something waits for a person to approve it. Apple, Windows, Linux: the upgrade sheet, a purchase waiting for approval (Shared/Views/UpgradeSubscriptionSheet.swift). Android: the Support tab, the status of an agent's message that waits for the person's approval before it is sent.
 msgctxt "waiting_for_approval"
 msgid "Waiting for approval"
@@ -29613,6 +29938,46 @@ msgstr "正在透過擴展器 {} 等待此出口。"
 msgctxt "waiting_for_wallet_signature"
 msgid "Waiting for wallet signature..."
 msgstr "正在等待錢包簽署..."
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device approved it, and its keys are on their way.
+msgctxt "waiting_let_in"
+msgid "This device was let in. Setting it up…"
+msgstr "此裝置已獲批准。正在設定…"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.
+msgctxt "waiting_line_admin"
+msgid "An admin must let this device in."
+msgstr "必須由管理員批准此裝置。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.
+msgctxt "waiting_line_device"
+msgid "Another of your devices must let this one in."
+msgstr "必須由你的另一部裝置批准此裝置。"
+
+#. A button under waiting_code_unanswered, on the page of a device that waits to be let into its network: it asks the network once more whether the request was answered.
+msgctxt "waiting_look_again"
+msgid "Look again"
+msgstr "再次查看"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number that the person compares, while there is no connection.
+msgctxt "waiting_no_number"
+msgid "The number shows once you’re connected."
+msgstr "連接網絡後會顯示號碼。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number. The rest of the app is the VPN, earnings and payments.
+msgctxt "waiting_nobody"
+msgid "Nobody can let this device in: no other device is signed in, and there is no recovery code. The rest of the app works as before."
+msgstr "沒有人能批准此裝置：沒有其他已登入的裝置，亦沒有復原碼。應用程式的其他功能照常使用。"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the number, above a command to copy. ur is the name of the command-line program, always in lower case.
+msgctxt "waiting_or_ur"
+msgid "Or on a computer with ur, run:"
+msgstr "或者在裝有 ur 的電腦上執行："
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above a number of 60 digits. {settings} and {devices} are the names of the two pages as the app shows them. Burner is a product name.
+msgctxt "waiting_where"
+msgid "On a device where Burner opens, go to {0}, {1}, and choose this device. Approve it only if it shows this number:"
+msgstr "在能打開 Burner 的裝置上，前往「{0}」、「{1}」，然後選擇此裝置。僅當它顯示以下號碼時才批准："
 
 #. Account Screen
 msgctxt "wallet"

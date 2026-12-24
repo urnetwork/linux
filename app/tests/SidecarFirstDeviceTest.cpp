@@ -1,0 +1,184 @@
+// A device's first set-up with its 12 words, and the page of one that waits to be let in
+// (sidecar/account/), on a display and drawn by the app's own objects. Without a display it
+// is skipped (exit 77).
+// SPDX-License-Identifier: MPL-2.0
+#include <adwaita.h>
+#include <gtkmm.h>
+#include <gtkmm/init.h>
+
+#include <cstdio>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "SdkHost.hpp"
+#include "sidecar/Host.hpp"
+#include "sidecar/Kit.hpp"
+#include "sidecar/Notices.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/account/Account.hpp"
+
+namespace {
+
+using namespace urnw::sidecar;
+
+int failures = 0;
+void Expect(bool holds, const std::string& what) {
+  std::printf("%s  %s\n", holds ? "ok  " : "FAIL", what.c_str());
+  if (!holds) ++failures;
+}
+
+// Until the windows have been laid out and drawn, and what waited for that has run.
+void Settle() {
+  bool isOver = false;
+  Glib::signal_timeout().connect_once([&isOver] { isOver = true; }, 300);
+  while (!isOver) g_main_context_iteration(nullptr, TRUE);
+}
+
+bool Walk(Gtk::Widget& from, const std::function<bool(Gtk::Widget&)>& is) {
+  if (is(from)) return true;
+  for (auto* child = from.get_first_child(); child; child = child->get_next_sibling()) {
+    if (Walk(*child, is)) return true;
+  }
+  return false;
+}
+Gtk::Label* LabelOf(Gtk::Widget& from, const std::string& words, bool mapped = true) {
+  Gtk::Label* found = nullptr;
+  Walk(from, [&](Gtk::Widget& at) {
+    auto* label = dynamic_cast<Gtk::Label*>(&at);
+    if (label && (!mapped || label->get_mapped()) &&
+        label->get_text().find(words) != Glib::ustring::npos)
+      found = label;
+    return found != nullptr;
+  });
+  return found;
+}
+bool Says(Gtk::Widget& from, const std::string& words) { return LabelOf(from, words) != nullptr; }
+Gtk::Button* ButtonOf(Gtk::Widget& from, const std::string& label) {
+  Gtk::Button* found = nullptr;
+  Walk(from, [&](Gtk::Widget& at) {
+    auto* button = dynamic_cast<Gtk::Button*>(&at);
+    if (button && button->get_mapped() && button->get_label().raw() == label) found = button;
+    return found != nullptr;
+  });
+  return found;
+}
+bool Works(Gtk::Widget& from, const std::string& label) {
+  auto* button = ButtonOf(from, label);
+  return button && button->is_sensitive();
+}
+
+struct Shell {
+  Shell() {
+    account::AddSetUp(areas);
+    account::AddWaiting(areas);
+  }
+  urnw::SdkHost sdk;
+  Host host{sdk};
+  Notices notices{host};
+  Areas areas;
+};
+
+// A page as its preview draws it, in a window of this height.
+struct Shown {
+  Shown(Shell& shell, const std::string& name, int height) {
+    const auto* preview = shell.areas.FindPreview(name);
+    page = preview->detail({shell.host, shell.notices, {}, [](Route) {}, {}, [] {}});
+    window.set_default_size(700, height);
+    window.set_child(*page);
+    window.present();
+    Settle();
+  }
+  void ScrollTo(double part) {
+    Walk(*page, [&](Gtk::Widget& at) {
+      auto* scroller = dynamic_cast<Gtk::ScrolledWindow*>(&at);
+      if (!scroller || !scroller->get_mapped()) return false;
+      const auto place = scroller->get_vadjustment();
+      place->set_value(part * place->get_upper());
+      return true;
+    });
+    Settle();
+  }
+
+  Screen* page = nullptr;
+  Gtk::Window window;
+};
+
+constexpr const char* kWrote = "I wrote them down";
+
+void TheWordsAreTakenAsWrittenOnceAllOfThemWereInView(Shell& shell) {
+  Shown words(shell, "set-up-words", 380);
+  Expect(Says(*words.page, "1  these") && Says(*words.page, "12  here"),
+         "the 12 words stand in their order");
+  Expect(!LabelOf(*words.page, "12  here")->get_selectable(),
+         "nothing puts them on the clipboard");
+  Expect(!Works(*words.page, kWrote), "the person's word waits while the last one is below");
+  Expect(Works(*words.page, "Later"), "going on without them never waits");
+  words.ScrollTo(1);
+  Expect(Works(*words.page, kWrote), "and works once the last one was in view");
+}
+
+void TheWordsGoWhenThePageIsOutOfSight(Shell& shell) {
+  Shown words(shell, "set-up-words", 380);
+  words.ScrollTo(1);
+  words.page->set_visible(false);
+  Settle();
+  Expect(!LabelOf(*words.page, "sample", false), "out of sight nothing holds a word");
+  words.page->set_visible(true);
+  Settle();
+  Expect(Says(*words.page, "4  sample"), "back in sight they are there again");
+  Expect(!Works(*words.page, kWrote), "and have to be in view to the last one again");
+}
+
+void AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade(Shell& shell) {
+  Shown own(shell, "set-up-left", 240);
+  Expect(!Works(*own.page, "Set up"), "what is lost with this computer has to be seen first");
+  own.ScrollTo(1);
+  Expect(Works(*own.page, "Set up"), "and then it is set up");
+  Shown team(shell, "set-up", 240);
+  Expect(Works(*team.page, "Set up"), "where the words come next, nothing waits");
+}
+
+void ADeviceThatWaitsShowsItsWholeNumber(Shell& shell) {
+  Shown waits(shell, "waiting", 900);
+  auto* number = LabelOf(*waits.page, "48213");
+  Expect(number && number->get_text().find("98276") != Glib::ustring::npos &&
+             number->get_ellipsize() == Pango::EllipsizeMode::NONE,
+         "all of the number stands there");
+  Expect(Says(*waits.page, "ur devices approve"), "with the command for a computer with ur");
+  Expect(ButtonOf(*waits.page, "Use your recovery code") && !ButtonOf(*waits.page, "Continue"),
+         "the code's field opens once it is asked for");
+  Shown nobody(shell, "waiting-nobody", 900);
+  Expect(!LabelOf(*nobody.page, "48213") && Says(*nobody.page, "Nobody can let this device in"),
+         "where nobody can compare it there is no number");
+}
+
+void ACodeIsAskedForWhereOnlyItHelps(Shell& shell) {
+  Shown code(shell, "waiting-code", 900);
+  Expect(Says(*code.page, "after 72 hours"), "what the code does is said before it is entered");
+  Expect(ButtonOf(*code.page, "Continue") && !Works(*code.page, "Continue"),
+         "an empty field sends nothing");
+  Shown wrong(shell, "waiting-code-wrong", 900);
+  Expect(Says(*wrong.page, "Word 7 isn’t on the list."), "a mistyped word is named by its place");
+}
+
+}  // namespace
+
+extern "C" int __wrap_main(int, char**) {
+  gtk_disable_setlocale();
+  if (!gtk_init_check()) {
+    std::printf("no display: skipped\n");
+    return 77;
+  }
+  adw_init();
+  Gtk::init_gtkmm_internals();
+  EnsureKitCss();
+  Shell shell;
+  for (const auto each :
+       {TheWordsAreTakenAsWrittenOnceAllOfThemWereInView, TheWordsGoWhenThePageIsOutOfSight,
+        AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
+        ACodeIsAskedForWhereOnlyItHelps})
+    each(shell);
+  std::printf("\n%d failed\n", failures);
+  return failures == 0 ? 0 : 1;
+}
