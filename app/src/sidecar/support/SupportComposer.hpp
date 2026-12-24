@@ -19,7 +19,8 @@ namespace urnw::sidecar::support {
 
 class SupportComposer : public Gtk::Box {
  public:
-  SupportComposer();
+  // Without `attaches` it takes words alone.
+  explicit SupportComposer(bool attaches = true);
 
   void Show(const urnet::SidecarSupportSnapshot& snapshot);
   // The draft in the field is the sdk's again: of another controller, or sent.
@@ -50,6 +51,7 @@ class SupportComposer : public Gtk::Box {
   bool Pressed(guint key, Gdk::ModifierType state);
   void Changed();
 
+  const bool attaches_;
   bool setting_ = false;
   std::string replyTo_;
   std::string tagsShown_;

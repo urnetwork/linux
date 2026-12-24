@@ -130,6 +130,7 @@ struct Host::Reading {
   std::string action;
   std::string busy;
   std::string actionError;
+  std::string helpReason;
   bool inApp = false;
 };
 
@@ -215,6 +216,7 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     reading.action = snapshot->action;
     reading.busy = snapshot->busy;
     reading.actionError = snapshot->action_error;
+    reading.helpReason = snapshot->help_reason_id;
     reading.inApp = snapshot->in_app;
     urnet::Sidecar sidecar = daemon_.getSidecar();
     if (!sidecar) {
@@ -475,6 +477,7 @@ void Host::OnRead(Reading reading) {
   state.action = std::move(reading.action);
   state.busy = std::move(reading.busy);
   state.actionError = std::move(reading.actionError);
+  state.helpReason = std::move(reading.helpReason);
   state.inApp = reading.inApp;
   Publish(std::move(state));
   if (!another) return;

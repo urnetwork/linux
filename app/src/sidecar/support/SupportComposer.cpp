@@ -21,8 +21,8 @@ std::string DraftOf(const Gtk::TextView& text) { return text.get_buffer()->get_t
 
 }  // namespace
 
-SupportComposer::SupportComposer()
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), scroller_(kFieldMaxHeight) {
+SupportComposer::SupportComposer(bool attaches)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), attaches_(attaches), scroller_(kFieldMaxHeight) {
   unread_ = MakeButton(ButtonKind::Text, {"", [this] {
                                             if (onUnread) onUnread();
                                           }});
@@ -170,7 +170,7 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   firstWords_.set_text(draft.empty() ? std::string(T_("support_write", "Write to support"))
                                      : draft);
   stack_.set_visible_child(asksFirst ? static_cast<Gtk::Widget&>(first_) : field_);
-  attach_->set_visible(!asksFirst);
+  attach_->set_visible(attaches_ && !asksFirst);
   attach_->set_sensitive(!snapshot.sending);
   text_.set_editable(!snapshot.sending);
   send_->set_visible(!snapshot.sending && !asksFirst);
