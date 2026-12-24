@@ -119,13 +119,13 @@ class Screen : public Gtk::Box {
   void SetMenu(const std::vector<Action>& actions);
   // the page's one primary, or a pair with it
   void SetFoot(Gtk::Widget* foot);
-  // What the page that OpenInner opened warns of. While some of that page is out of
-  // sight it also stands over the foot, in three lines at most, so nobody presses the
-  // primary without a sign of it. "" for none.
+  // What the open page warns of, the first or the one that OpenInner opened. While some
+  // of that page is out of sight it also stands over the foot, in three lines at most, so
+  // nobody presses the primary without a sign of it. "" for none.
   void SetFootWarning(const Glib::ustring& text);
-  // What an agent asks for on the page that OpenInner opened, by all that the page says
-  // of it: what `approves` it waits until the page's end was on screen, and where more
-  // follows a press over the foot leads there. "" where nothing asks.
+  // What the open page's foot agrees to, by all that the page says of it: what `approves`
+  // it waits until the page's end was on screen, and where more follows a press over the
+  // foot leads there. Another one starts again, at its top. "" where nothing asks.
   void SetFootRequest(const std::string& request);
   const SeenToEnd& request() const { return request_; }
   // Whether it was seen changed.
@@ -207,12 +207,14 @@ class Screen : public Gtk::Box {
   };
 
   static Gtk::ScrolledWindow* MakeScroller(Column& column);
+  Gtk::ScrolledWindow* MakePage(Column& column);
+  Gtk::ScrolledWindow* FootPage() const;
   void MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title);
   void MoveParts(Gtk::Box& bar, Gtk::Box& side);
   void ShowPanes();
   void MeasureAfterLayout();
   void StopWaitingForLayout();
-  void MeasureInner();
+  void MeasurePage();
   void OnForm(ListAndDetail::Form form);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
@@ -239,6 +241,7 @@ class Screen : public Gtk::Box {
   Gtk::Widget* titleWidget_ = nullptr;
   Gtk::Stack body_;
   Column column_;
+  Gtk::ScrolledWindow* firstPage_ = nullptr;
   ReadBox page_;
   Gtk::Box detail_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box innerBar_{Gtk::Orientation::HORIZONTAL, 8};
