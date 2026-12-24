@@ -141,7 +141,7 @@ class StoreSheet : public Sheet {
     const std::string name = TheirText(store.name);
     computer_->SetTitle(name.empty() ? AddressText(store.sidecar_id) : name);
     computer_->SetNote(
-        Format(T_("burner_provider_store_free", "{} available"), BytesText(store.free_bytes)));
+        Format(T_("burner_provider_store_free", "{} available"), StoredSize(store.free_bytes)));
     primary()->set_visible(!store.sidecar_id.empty());
     SetButtonBusy(*primary(), Running(store.task));
   }
