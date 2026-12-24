@@ -31,6 +31,7 @@
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
+#include "sidecar/bot/files/FileField.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace {
@@ -1403,6 +1404,41 @@ void AnEffectShowsWhatItQuotes() {
   Expect(card.get_height() == without, "drawn again without one it has none");
 }
 
+// A file opens where its cursor is, a short one at its top (T44).
+void AFileOpensWhereItsCursorIs() {
+  const auto open = [](int lines, int64_t at) {
+    auto* field = Gtk::make_managed<bot::FileField>(
+        [](int64_t, int64_t, const std::string&, int64_t) {});
+    std::string text;
+    for (int i = 1; i <= lines; ++i) {
+      text += "line " + std::to_string(i) + ", wider than the window, so it goes on below\n";
+    }
+    field->Take(text, at);
+    Gtk::Window window;
+    window.set_child(*field);
+    window.set_default_size(420, 500);
+    window.present();
+    Settle();
+    std::vector<Gtk::ScrolledWindow*> scrollers;
+    Find(static_cast<Gtk::Widget&>(*field), scrollers);
+    if (scrollers.size() != 1) return false;
+    const auto place = scrollers.front()->get_vadjustment();
+    Gdk::Rectangle cursor;
+    Gdk::Rectangle seen;
+    field->text().get_iter_location(field->text().get_buffer()->get_insert()->get_iter(), cursor);
+    field->text().get_visible_rect(seen);
+    std::printf("      %d lines, cursor %d in %d to %d, at %.0f of %.0f, a page of %.0f\n", lines,
+                cursor.get_y(), seen.get_y(), seen.get_y() + seen.get_height(), place->get_value(),
+                place->get_upper(), place->get_page_size());
+    return cursor.get_y() >= seen.get_y() &&
+           cursor.get_y() + cursor.get_height() <= seen.get_y() + seen.get_height() &&
+           (at > 0 || place->get_value() < 1);
+  };
+  Expect(open(3, 0), "a short file opens at its top");
+  Expect(open(2000, 0), "and a long one too");
+  Expect(open(2000, 70'000), "one with its cursor further on opens there");
+}
+
 // The name of a folded part, and its count, on one line where they fit.
 void AFoldedPartIsNamedOnOneLine() {
   Column column;
@@ -1500,6 +1536,7 @@ extern "C" int __wrap_main(int, char**) {
   ACardWithoutRoomWasNotSeen();
   AnEffectShowsWhatItQuotes();
   AFoldedPartIsNamedOnOneLine();
+  AFileOpensWhereItsCursorIs();
   AColumnInAColumnStandsAtItsEdges();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

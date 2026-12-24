@@ -71,6 +71,9 @@ FileField::FileField(Typed typed)
   scroller_.get_vadjustment()->signal_value_changed().connect([this] { numbers_.queue_draw(); });
   scroller_.get_vadjustment()->signal_changed().connect([this] { numbers_.queue_draw(); });
   append(scroller_);
+  text_.signal_map().connect([this] {
+    if (within_ >= 0) ShowCursor(within_);
+  });
   MeasureNumbers();
 }
 
@@ -106,7 +109,7 @@ void FileField::Take(const std::string& sdkText, int64_t cursor) {
   taking_ = false;
   typing_.Reset(text);
   buffer->place_cursor(buffer->get_iter_at_offset(typing_.offsets().FromUnits(cursor)));
-  text_.scroll_to(buffer->get_insert(), 0.1);
+  ShowCursor(0.1);
   SetEditable(editable_);
 }
 
@@ -120,7 +123,15 @@ void FileField::Select(int64_t start, int64_t length) {
   const auto from = buffer->get_iter_at_offset(typing_.offsets().FromUnits(start));
   const auto to = buffer->get_iter_at_offset(typing_.offsets().FromUnits(start + length));
   buffer->select_range(to, from);
-  text_.scroll_to(buffer->get_insert(), 0.2);
+  ShowCursor(0.2);
+}
+
+// Before the text has its width a line's place is a guess, and the page went there.
+void FileField::ShowCursor(double within) {
+  within_ = within;
+  scrolling_.Once(text_, [this] {
+    text_.scroll_to(text_.get_buffer()->get_insert(), std::exchange(within_, -1));
+  });
 }
 
 void FileField::MeasureNumbers() {
