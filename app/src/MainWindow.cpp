@@ -46,6 +46,7 @@
 #include "WindowGeometry.hpp"
 #include "sidecar/EraseRules.hpp"
 #include "sidecar/NoticeTarget.hpp"
+#include "sidecar/account/JoinedInvite.hpp"
 
 // meson passes the release's version to both binaries; the same fallback as in SdkHost.cpp
 #ifndef UR_APP_VERSION
@@ -1693,6 +1694,7 @@ void MainWindow::ApplySections() {
   if (settingsPage_) settingsPage_->ShowSurveyRow(true);
   ApplyPageBreakpoint(pageWidthDip_);
   sections_->OpenAppPage(tag);
+  OpenArrival();
 }
 
 // Settings has the sidecar's rows while its shell is open.
@@ -1861,24 +1863,38 @@ void MainWindow::OnFinishSigningIn() {
 // Team's network switcher (DESIGN-UI.md A3, TM2): this network is signed out as Sign out
 // does it, and the person's other one is signed in with the token the server gave for it.
 // The sign-in page shows meanwhile, and one that fails is finished from there.
-void MainWindow::SwitchNetwork(const std::string& byJwt) {
+void MainWindow::SwitchNetwork(const std::string& byJwt,
+                               std::function<std::vector<sidecar::Route>()> arrive) {
   if (byJwt.empty()) return;
   host_.Logout();
   // after the sign-out has shown the sign-in page
-  PostToMain([this, byJwt] {
-    FinishSignIn([this, byJwt](std::function<void(AuthResult)> done) {
-      host_.SignInWith(byJwt, std::move(done));
-    });
+  PostToMain([this, byJwt, arrive = std::move(arrive)] {
+    FinishSignIn(
+        [this, byJwt](std::function<void(AuthResult)> done) {
+          host_.SignInWith(byJwt, std::move(done));
+        },
+        arrive);
   });
 }
 
-void MainWindow::FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask) {
+// The page that a sign-in was for, once both the sign-in and the shell are there.
+void MainWindow::OpenArrival() {
+  if (arrival_.empty() || !sections_) return;
+  std::vector<sidecar::Route> routes;
+  routes.swap(arrival_);
+  sections_->Follow(sidecar::Section::Account, std::move(routes));
+}
+
+void MainWindow::FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask,
+                              std::function<std::vector<sidecar::Route>()> arrive) {
   SetLoginBusy(true);
   loginError_.set_text("");
-  ask([this](AuthResult r) {
-    PostToMain([this, r] {
+  ask([this, arrive = std::move(arrive)](AuthResult r) {
+    PostToMain([this, r, arrive] {
       SetLoginBusy(false);
       if (r.ok) {
+        if (arrive) arrival_ = arrive();
+        OpenArrival();
         StartTunnelUi("finish signing in");  // auth handler flips the view
         return;
       }
@@ -2918,8 +2934,11 @@ void MainWindow::BuildHome() {
   });
   // a press on a screen that either of these takes away: after it
   sidecar_->SetWindow({[this] { PostToMain([this] { ShowManageDevicesSheet(false, {}); }); },
-                       [this](const std::string& byJwt) {
-                         PostToMain([this, byJwt] { SwitchNetwork(byJwt); });
+                       [this](const std::string& byJwt,
+                              std::function<std::vector<sidecar::Route>()> arrive) {
+                         PostToMain([this, byJwt, arrive = std::move(arrive)] {
+                           SwitchNetwork(byJwt, arrive);
+                         });
                        },
                        [this] { return service_->Require(urnet::LinuxServiceNeedUnlock); },
                        [this] { return service_->MakeBanner(urnet::LinuxServiceNeedUnlock); }});
@@ -3695,7 +3714,12 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     }
   }
   // one that shows at once finds the notice there
-  if (loggedIn) deletedNetworkName_.clear();
+  if (loggedIn) {
+    deletedNetworkName_.clear();
+  } else {
+    arrival_.clear();
+    sidecar::account::JoinedInvite::Held().Drop();
+  }
   if (deletedNetwork_) deletedNetwork_->SetSignedOut(!loggedIn, deletedNetworkName_);
 }
 

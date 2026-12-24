@@ -124,6 +124,10 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
                         [this] { Act([](const Controller& c) { c.lookAgain(); }); }});
     look_->set_halign(Gtk::Align::START);
     column().AddBlock(*look_);
+    ask_ = MakeButton(ButtonKind::Text, {T_("team_ask", "Ask to be let in"),
+                                         [this] { this->context().open({kTeamAsk}); }});
+    ask_->set_halign(Gtk::Align::START);
+    column().AddBlock(*ask_);
     notRead_ = AddError(T_("load_failed", "Couldn't load. Check your connection and try again."));
 
     error_ = AddError({});
@@ -219,6 +223,7 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
     look_->set_visible(code && now.can_look_again);
     look_->set_sensitive(!now.offline);
     SetButtonBusy(*look_, now.looking);
+    ask_->set_visible(waits && now.by_id == urnet::SidecarWaitingByAdmin);
     notRead_->set_visible(code && now.can_look_again &&
                           now.error_id == urnet::SidecarWaitingErrorUnread);
 
@@ -347,6 +352,7 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* orUr_ = nullptr;
   CodeText command_;
   Gtk::Label* entered_ = nullptr;
+  Gtk::Button* ask_ = nullptr;
   Gtk::Button* look_ = nullptr;
   Gtk::Label* notRead_ = nullptr;
   Gtk::Label* error_ = nullptr;

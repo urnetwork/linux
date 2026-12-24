@@ -366,7 +366,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
     const auto& change = snapshot ? snapshot->switching : std::nullopt;
     if (change && !change->by_jwt.empty() && !went_) {
       went_ = true;
-      if (const auto& go = context().host.window().switchNetwork) go(change->by_jwt);
+      if (const auto& go = context().host.window().switchNetwork) go(change->by_jwt, {});
     }
     ReadView view = UnavailableView({});
     if (snapshot) {

@@ -26,4 +26,5 @@ sidecar_sources += files(
 sidecar_test_sources += files(
   '../../../tests/SidecarDeletedNetworkTest.cpp',
   '../../../tests/SidecarLostKeysTest.cpp',
+  '../../../tests/SidecarTeamAskTest.cpp',
 )

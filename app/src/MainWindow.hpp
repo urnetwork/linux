@@ -378,8 +378,12 @@ class MainWindow : public Gtk::ApplicationWindow {
   void RefreshFinishSigningIn();
   void OnFinishSigningIn();
   // Signs in to another of the person's networks in place of this one.
-  void SwitchNetwork(const std::string& byJwt);
-  void FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask);
+  void SwitchNetwork(const std::string& byJwt,
+                     std::function<std::vector<sidecar::Route>()> arrive);
+  // `arrive`, where the sign-in went through, says which page of Account opens first.
+  void FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask,
+                    std::function<std::vector<sidecar::Route>()> arrive = {});
+  void OpenArrival();
   Gtk::PasswordEntry password_;           // lives on the password step
   Gtk::Button* signInBtn_ = nullptr;      // disabled while a sign-in is in flight
   bool signingIn_ = false;
@@ -488,6 +492,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   // to say, and names the network by the sign-in that the server ended.
   std::unique_ptr<sidecar::account::DeletedNetworkPane> deletedNetwork_;
   std::string deletedNetworkName_;
+  std::vector<sidecar::Route> arrival_;  // opens once the shell is there
   // what the system service needs: its banner and dialog
   std::unique_ptr<ServiceSetup> service_;
   std::unique_ptr<sidecar::ShellFrame> sections_;

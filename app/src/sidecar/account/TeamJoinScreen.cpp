@@ -1,12 +1,14 @@
 // Join a Team with an invitation (TM2, A4). It needs the person's sign-in alone, so it
 // shows without a sidecar. The invitation is a secret: this page's entry has it, and
-// lets go of it once it is used.
+// lets go of it once it is used. What the page holds then goes to the page that asks the
+// Team to let this device in, once this app is signed in to the Team.
 // SPDX-License-Identifier: MPL-2.0
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/JoinedInvite.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -87,6 +89,7 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
 
  private:
   void Join() {
+    invited_.Keep(invite_.text());
     Act([text = invite_.text()](const Controller& c) { c.join(text); });
   }
 
@@ -95,7 +98,8 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     const auto& opening = snapshot.opening;
     if (opening && !opening->by_jwt.empty() && !went_) {
       went_ = true;
-      if (const auto& go = context().host.window().switchNetwork) go(opening->by_jwt);
+      if (const auto& go = context().host.window().switchNetwork)
+        go(opening->by_jwt, Arrival(snapshot.waiting_for_seat));
     }
     const std::string refused =
         opening ? RefusalText(opening->error_id, opening->error_message) : std::string();
@@ -110,10 +114,23 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
                  : refused);
   }
 
+  // What opens in the Team first: asking to be let in, with the invitation, unless every
+  // seat is taken.
+  std::function<std::vector<Route>()> Arrival(bool waitsForSeat) const {
+    if (invited_.text().empty() || waitsForSeat) return {};
+    const auto invite = std::make_shared<JoinedInvite>();
+    invite->Keep(invited_.text());
+    return [invite] {
+      JoinedInvite::Held().Keep(invite->text());
+      return std::vector<Route>{Route{kTeam}, Route{kTeamAsk}};
+    };
+  }
+
   HeadRead read_;
   MessageCard joined_;
   LineField invite_;
   KeyedGroup as_;
+  JoinedInvite invited_;  // what the person joined with
   bool canJoin_ = false;
   bool went_ = false;  // to the Team: this network's pages are on their way out
 };
