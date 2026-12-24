@@ -353,7 +353,7 @@ void Screen::OpenBeside(const std::string& key, const Glib::ustring& name, Scree
 
 void Screen::SetListBeside(bool beside) {
   isListBeside_ = beside;
-  ShowPanes();
+  ShowHostState();
 }
 
 void Screen::CloseInner() {
@@ -485,7 +485,8 @@ void Screen::ShowHostState() {
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
   }
-  const bool over = needsSidecar_ && attached && !said;
+  // and beside its list the list says it for both
+  const bool over = needsSidecar_ && attached && !said && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || attached) {
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
