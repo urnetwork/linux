@@ -45,7 +45,8 @@ std::string NoticeWords(const urnet::SidecarBotRunNotice& notice) {
               "for it here before you send it again.");
   if (id == urnet::SidecarBotNoticeStopFailed)
     return T_("something_went_wrong", "Something went wrong.");
-  return JoinFacts({T_("bot_run_send_failed", "Your message wasn’t sent"), Shown(notice.text)});
+  // the text of a failed send is the core's own, for a log
+  return T_("bot_run_send_failed", "Your message wasn’t sent");
 }
 
 bool Failed(const std::string& notice) {

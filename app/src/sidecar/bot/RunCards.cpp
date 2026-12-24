@@ -64,10 +64,8 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
     return T_("settings_approvals_presence", "This request needs a device with a presence key.");
   if (outcome == "not_here")
     return AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more);
-  if (outcome == "refused") {
-    const std::string why = Shown(approval.outcome_text);
-    return why.empty() ? T_("something_went_wrong", "Something went wrong.") : why;
-  }
+  // outcome_text is the core's own line, for a log
+  if (outcome == "refused") return T_("something_went_wrong", "Something went wrong.");
   return T_("settings_approvals_recorded", "Decision recorded");
 }
 

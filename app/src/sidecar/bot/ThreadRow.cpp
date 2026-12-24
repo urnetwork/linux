@@ -394,7 +394,7 @@ class ToolPart : public FoldingPart {
     const bool parked = tool_.state == urnet::SidecarThreadToolParked;
     kit::SetTextOrCollapse(
         *line_,
-        JoinFacts({changed, Shown(tool_.job_reason), Shown(tool_.job_error), NeedsWords(tool_),
+        JoinFacts({changed, NeedsWords(tool_),
                    parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
                    tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);
@@ -805,9 +805,8 @@ class SaidPart : public RowPart {
         failed  ? "ur-sc-error"
         : warns ? "ur-sc-warned"
                 : "ur-sc-detail"));
-    const std::string& text = what == urnet::SidecarThreadLineCompactFailed ||
-                                      what == urnet::SidecarThreadLineProblem || failed
-                                  ? line.text
+    // the text of one that failed is the core's own, for a log
+    const std::string& text = what == urnet::SidecarThreadLineProblem   ? line.text
                               : what == urnet::SidecarThreadLinePlanCut ? line.detail
                                                                         : std::string();
     if (!text.empty()) append(*MakeOutside(text));

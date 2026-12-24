@@ -57,10 +57,8 @@ void CompactSheet::Show(const urnet::SidecarBotRunCompact& compact) {
   SetWords(*context_, context);
   context_->set_visible(!context.empty());
   offline_->set_visible(compact.offline);
-  failed_.Show(compact.failed
-                   ? JoinFacts({T_("bot_run_compact_failed", "The context wasn’t compacted"),
-                                Shown(compact.failed_text)})
-                   : "");
+  // failed_text, here and below, is the core's own, for a log
+  failed_.Show(compact.failed ? T_("bot_run_compact_failed", "The context wasn’t compacted") : "");
   const bool busy = compact.state == urnet::SidecarBotCompactCompacting;
   field_->set_sensitive(!busy);
   SetButtonBusy(*act_, busy);
@@ -107,8 +105,7 @@ void ModelChangeSheet::Show(const urnet::SidecarBotRunModelChange& change) {
   failed_.Show(ready || changing || reading
                    ? ""
                    : JoinFacts({T_("bot_run_model_failed", "The model didn’t change"),
-                                change.offline ? T_("bot_agent_status_offline", "Offline")
-                                               : Shown(change.failed_text)}));
+                                change.offline ? T_("bot_agent_status_offline", "Offline") : ""}));
   SetButtonBusy(*act_, changing);
   act_->set_sensitive(ready);
 }

@@ -94,8 +94,7 @@ std::string CloudRegionWords(const urnet::SidecarCloudRegion& region) {
        Format(T_("dns_lookup_latency", "{} ms"), (region.round_trip_micros + 500) / 1000)});
 }
 
-std::string CloudErrorWords(const std::string& error, const std::string& text,
-                            const std::string& cloud) {
+std::string CloudErrorWords(const std::string& error, const std::string& cloud) {
   if (error == urnet::SidecarCloudErrorNotOffered)
     return T_("cloud_error_not_offered",
               "This isn’t offered there for your "
@@ -136,8 +135,7 @@ std::string CloudErrorWords(const std::string& error, const std::string& text,
     return Format(T_("cloud_error_access_removed",
                      "This device’s access was removed in {}. Sign in here to manage it again."),
                   InSentence(CloudName(cloud)));
-  return text.empty() ? std::string(T_("storage_act_refused", "That change didn’t go through."))
-                      : Shown(text);
+  return T_("storage_act_refused", "That change didn’t go through.");
 }
 
 void ShowCloudState(Row& row, const std::string& state) {
