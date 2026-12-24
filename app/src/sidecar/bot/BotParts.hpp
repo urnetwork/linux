@@ -149,9 +149,12 @@ class CardStack : public Gtk::Widget {
 class AttentionCard : public Gtk::Box {
  public:
   explicit AttentionCard(ButtonKind lead = ButtonKind::Secondary);
-  // `text` in sentences, and `command` exactly; "" for none of either.
+  // `text` in sentences, and `command` exactly; "" for none of either. `parts` is all that
+  // stands in parts().
   void Show(const Glib::ustring& title, const Glib::ustring& text, const std::string& command,
-            std::vector<Action> actions, bool even = false);
+            std::vector<Action> actions, bool even = false, const std::string& parts = {});
+  // More of what is asked, between its sentences and what stands exactly.
+  Gtk::Box& parts() { return parts_; }
 
  private:
   void ShowActions();
@@ -161,6 +164,7 @@ class AttentionCard : public Gtk::Box {
   bool even_ = false;
   Gtk::Label title_;
   Gtk::Label* text_ = nullptr;
+  Gtk::Box parts_{Gtk::Orientation::VERTICAL, 8};
   CodeText* command_ = nullptr;
   ActionLine actions_;
 };

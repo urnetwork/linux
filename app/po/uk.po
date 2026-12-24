@@ -1771,6 +1771,11 @@ msgctxt "approval_field_agent_reason"
 msgid "What the agent says"
 msgstr "Що каже агент"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.
+msgctxt "approval_field_also_read"
+msgid "This session has also read"
+msgstr "Цей сеанс також читав"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.
 msgctxt "approval_field_amount_kept"
 msgid "Set aside"
@@ -1780,6 +1785,11 @@ msgstr "Відкладено"
 msgctxt "approval_field_answer_by"
 msgid "Answer by"
 msgstr "Відповісти до"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.
+msgctxt "approval_field_branch"
+msgid "Branch"
+msgstr "Гілка"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.
 msgctxt "approval_field_budget"
@@ -1795,6 +1805,11 @@ msgstr "Бюджет зараз"
 msgctxt "approval_field_budget_period"
 msgid "The budget is for"
 msgstr "Бюджет на"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.
+msgctxt "approval_field_commits"
+msgid "The newest commits"
+msgstr "Найновіші коміти"
 
 #. Pending approvals and Other devices: the label before the check of the person's presence that is needed
 msgctxt "approval_field_confirm"
@@ -1911,6 +1926,16 @@ msgctxt "approval_field_harness"
 msgid "Harness"
 msgstr "Середовище виконання"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.
+msgctxt "approval_field_host_runs"
+msgid "Changed files that the git host runs"
+msgstr "Змінені файли, які запускає сервер Git"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.
+msgctxt "approval_field_host_runs_more"
+msgid "More such files"
+msgstr "Ще таких файлів"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.
 msgctxt "approval_field_input"
 msgid "Input to the command"
@@ -1956,6 +1981,16 @@ msgctxt "approval_field_month_kept"
 msgid "A month set aside"
 msgstr "Кошти на місяць відкладено"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.
+msgctxt "approval_field_new_commits"
+msgid "New commits"
+msgstr "Нових комітів"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a push sends that aren’t listed above, older than those.
+msgctxt "approval_field_older_commits"
+msgid "Older commits not listed"
+msgstr "Старіших комітів, не показаних тут"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.
 msgctxt "approval_field_path"
 msgid "Path"
@@ -1965,6 +2000,11 @@ msgstr "Шлях"
 msgctxt "approval_field_permissions"
 msgid "Permissions"
 msgstr "Дозволи"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a branch’s or a tag’s name again, with each letter outside A to Z written as its code, since other letters can look like these.
+msgctxt "approval_field_plain_letters"
+msgid "Its name in plain letters"
+msgstr "Назва простими літерами"
 
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
@@ -2036,10 +2076,30 @@ msgctxt "approval_field_record_value"
 msgid "Value"
 msgstr "Значення"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a push does to the branch or the tag on the git host: New there, Deleted there.
+msgctxt "approval_field_ref_change"
+msgid "What happens there"
+msgstr "Що там станеться"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.
 msgctxt "approval_field_region"
 msgid "Region"
 msgstr "Регіон"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.
+msgctxt "approval_field_replaced_commits"
+msgid "Commits replaced"
+msgstr "Замінених комітів"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. As Commits replaced, where the device could only count that there are at least so many.
+msgctxt "approval_field_replaced_commits_at_least"
+msgid "Commits replaced, at least"
+msgstr "Замінених комітів, щонайменше"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.
+msgctxt "approval_field_repository"
+msgid "Repository"
+msgstr "Репозиторій"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.
 msgctxt "approval_field_repository_id"
@@ -2095,6 +2155,11 @@ msgstr "Наскільки серйозно"
 msgctxt "approval_field_size"
 msgid "Machine size"
 msgstr "Розмір машини"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.
+msgctxt "approval_field_tag"
+msgid "Tag"
+msgstr "Тег"
 
 #. Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No
 msgctxt "approval_field_tainted"
@@ -2296,10 +2361,45 @@ msgctxt "approval_note_does_delete_record"
 msgid "This deletes every record that has this name and type."
 msgstr "Видаляє всі записи з цим іменем і типом."
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.
+msgctxt "approval_note_does_delete_ref"
+msgid "This push deletes a branch or a tag on the git host."
+msgstr "Цей push видаляє гілку або тег на сервері Git."
+
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.
 msgctxt "approval_note_does_finish_work"
 msgid "Approving merges and pushes this work as the plan here says."
 msgstr "Після схвалення цю роботу буде об’єднано й надіслано, як сказано в плані тут."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.
+msgctxt "approval_note_does_git_cloud"
+msgid "Agents on your cloud computers can read this repository from now on. What they read there can reach the internet."
+msgstr "Відтепер агенти на ваших хмарних комп’ютерах можуть читати цей репозиторій. Прочитане там може потрапити в інтернет."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.
+msgctxt "approval_note_does_git_list"
+msgid "Your agents can read this repository from now on, until you remove it from your list. Each push still asks you."
+msgstr "Відтепер ваші агенти можуть читати цей репозиторій, доки ви не приберете його зі свого списку. Про кожен push вас і далі питатимуть."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.
+msgctxt "approval_note_does_git_run"
+msgid "This repository is on your list, but you didn’t choose it for this scheduled program. Approving allows it for this run. To allow it for every run, change the program’s schedule."
+msgstr "Цей репозиторій є у вашому списку, але для цієї запланованої програми ви його не вибрали. Схвалення дозволяє його для цього запуску. Щоб дозволити його завжди, змініть розклад програми."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.
+msgctxt "approval_note_does_git_session"
+msgid "This repository is on your list, but the session has read text from outside, which can mislead an agent. Approving allows it for this session."
+msgstr "Цей репозиторій є у вашому списку, але сеанс читав текст ззовні, який може ввести агента в оману. Схвалення дозволяє його для цього сеансу."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.
+msgctxt "approval_note_does_git_use"
+msgid "An agent asks to use the git repository named here."
+msgstr "Агент просить дозволу використати вказаний тут репозиторій Git."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.
+msgctxt "approval_note_does_host_runs"
+msgid "It changes files that tell the git host what to run."
+msgstr "Він змінює файли, які кажуть серверу Git, що запускати."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.
 msgctxt "approval_note_does_import"
@@ -2346,6 +2446,11 @@ msgctxt "approval_note_does_manage_agents"
 msgid "This device can give tasks to the agents there, steer them and stop them. They spend their sponsor’s budget. It can’t start new agents or open a shell."
 msgstr "Цей пристрій зможе давати завдання агентам там, спрямовувати й зупиняти їх. Вони витрачають бюджет свого спонсора. Запускати нових агентів і відкривати командний рядок він не зможе."
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.
+msgctxt "approval_note_does_move_tag"
+msgid "This push moves a tag that the git host has now."
+msgstr "Цей push переміщує тег, який сервер Git має зараз."
+
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.
 msgctxt "approval_note_does_open_address"
 msgid "The agent put this address together itself. The site gets the whole address, with anything the agent wrote into it."
@@ -2361,10 +2466,25 @@ msgctxt "approval_note_does_price_unknown"
 msgid "Its price isn’t known here."
 msgstr "Її ціна тут невідома."
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.
+msgctxt "approval_note_does_push"
+msgid "Approving sends this push to the git host, once."
+msgstr "Після схвалення цей push буде один раз надіслано на сервер Git."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.
+msgctxt "approval_note_does_push_again"
+msgid "This session has asked for this same push before."
+msgstr "Цей сеанс уже просив саме такий push."
+
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.
 msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "Після цього можна буде витратити суму до нового бюджету."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).
+msgctxt "approval_note_does_replace_commits"
+msgid "This push replaces commits that the git host has now."
+msgstr "Цей push замінює коміти, які сервер Git має зараз."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.
 msgctxt "approval_note_does_schedule"
@@ -2790,6 +2910,31 @@ msgstr "URnetwork не бачить, що читає цей сеанс"
 msgctxt "approval_word_record_unread"
 msgid "The record of the agent’s work can’t be read"
 msgstr "Запис роботи агента не читається"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.
+msgctxt "approval_word_ref_adds"
+msgid "New commits are added"
+msgstr "Додадуться нові коміти"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag is gone from the git host afterwards.
+msgctxt "approval_word_ref_deletes"
+msgid "Deleted there"
+msgstr "Там буде видалено"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the tag names another commit afterwards.
+msgctxt "approval_word_ref_moves"
+msgid "Moved to another commit"
+msgstr "Перейде на інший коміт"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag doesn’t exist on the git host yet.
+msgctxt "approval_word_ref_new"
+msgid "New there"
+msgstr "Там з’явиться"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.
+msgctxt "approval_word_ref_replaces"
+msgid "Commits there are replaced"
+msgstr "Коміти там буде замінено"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.
 msgctxt "approval_word_same_program"
@@ -4461,6 +4606,16 @@ msgctxt "bot_harnesses_create"
 msgid "Create remote harness"
 msgstr "Створити віддалену оболонку"
 
+#. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.
+msgctxt "bot_harnesses_denied_feature"
+msgid "Your network has this turned off. An Owner or Admin can change it."
+msgstr "У вашій мережі це вимкнено. Змінити це може власник або адміністратор."
+
+#. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.
+msgctxt "bot_harnesses_denied_policy"
+msgid "This isn’t available in your network."
+msgstr "У вашій мережі це недоступно."
+
 #. Android Bot T2. Explicit one-time confirmation for this SSH key.
 msgctxt "bot_harnesses_key_confirm"
 msgid "Register SSH key"
@@ -5366,6 +5521,21 @@ msgctxt "bot_thr_drop"
 msgid "Drop"
 msgstr "Відкинути"
 
+#. Bot, left open (T35). What became of an action that a person dropped too late: it had already started, so it was not dropped. It may have finished, failed or been interrupted.
+msgctxt "bot_thr_drop_late"
+msgid "The action had already started."
+msgstr "Дія вже почалася."
+
+#. Bot, left open (T35). What became of an action that a person dropped: the request for its approval was taken back, so nothing runs it any more.
+msgctxt "bot_thr_drop_taken"
+msgid "Its request was taken back."
+msgstr "Запит відкликано."
+
+#. Bot, left open (T35). A person dropped an action that waits on another of their devices. The request for its approval is taken back at once; the other device says so itself once it is online.
+msgctxt "bot_thr_drop_unconfirmed"
+msgid "The request is taken back. The other device hasn’t confirmed it yet."
+msgstr "Запит відкликано. Інший пристрій ще не підтвердив це."
+
 #. What the Bot left open, and finishing or dropping it (T35 to T37): a group.
 msgctxt "bot_thr_dropped"
 msgid "Dropped"
@@ -5460,6 +5630,11 @@ msgstr "Його гілки чи папки більше немає"
 msgctxt "bot_thr_merge"
 msgid "Merge and push"
 msgstr "Об’єднати й надіслати"
+
+#. Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.
+msgctxt "bot_thr_note_action_dropped"
+msgid "An approval given later does nothing. The agent has to ask again."
+msgstr "Схвалення, надане пізніше, нічого не зробить. Агент має попросити знову."
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_note_archive_bytes"
@@ -5619,6 +5794,14 @@ msgstr "Переглянути"
 msgctxt "bot_thr_review_search"
 msgid "Search this review"
 msgstr "Пошук у цьому огляді"
+
+#. Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.
+msgctxt "bot_thr_run_reports"
+msgid "{} run reports this problem"
+msgid_plural "{} runs report this problem"
+msgstr[0] "{} запуск повідомляє про цю проблему"
+msgstr[1] "{} запуски повідомляють про цю проблему"
+msgstr[2] "{} запусків повідомляють про цю проблему"
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_search"
@@ -7518,7 +7701,12 @@ msgctxt "burner_login_mail_from"
 msgid "Who has sent mail"
 msgstr "Хто надсилав листи"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.
+#. Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).
+msgctxt "burner_logins"
+msgid "Logins"
+msgstr "Дані для входу"
+
+#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.
 msgctxt "burner_logins_failed"
 msgid "Couldn’t read your logins."
 msgstr "Не вдалося прочитати ваші дані для входу."
@@ -7533,10 +7721,15 @@ msgctxt "burner_look_further"
 msgid "Look further back"
 msgstr "Шукати далі"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.
+#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.
 msgctxt "burner_mail_off"
 msgid "Mail isn’t on for this network yet"
 msgstr "Пошту для цієї мережі ще не ввімкнено"
+
+#. The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.
+msgctxt "burner_mail_off_gives"
+msgid "Mail gives you an address and a place for your logins."
+msgstr "Пошта дає вам адресу та місце для ваших даних для входу."
 
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
@@ -11764,6 +11957,26 @@ msgstr "Ви втратите вхід, членство в усіх коман�
 msgctxt "delete_account_last_owner"
 msgid "Open {0} ({1}) and make another member an Owner before deleting your account."
 msgstr "Відкрийте {0} ({1}) і призначте іншого учасника власником перед видаленням облікового запису."
+
+#. The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.
+msgctxt "delete_account_save_first"
+msgid "Save what you want to keep first. An exported copy stays encrypted, and nothing can open it once the account is gone."
+msgstr "Спершу збережіть те, що хочете залишити. Експортована копія лишається зашифрованою, і після видалення облікового запису її нічим не відкрити."
+
+#. The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.
+msgctxt "delete_account_storage_either"
+msgid "If your personal network has mail, saved logins, bot sessions or files, you lose them for good: what URnetwork stores and what is on this device is deleted, and the app can’t open what is on your other devices any more."
+msgstr "Якщо у вашій особистій мережі є пошта, збережені дані для входу, сеанси бота або файли, ви втратите їх назавжди: те, що зберігає URnetwork, і те, що є на цьому пристрої, видаляється, а те, що є на інших ваших пристроях, застосунок більше не зможе відкрити."
+
+#. The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.
+msgctxt "delete_account_storage_hosted"
+msgid "Your mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
+msgstr "Ваша пошта, збережені дані для входу, сеанси бота та файли в URnetwork видаляються назавжди. Повернути їх не зможе ніхто."
+
+#. The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.
+msgctxt "delete_account_storage_own_devices"
+msgid "Your mail, saved logins, bot sessions and files are on your own devices, and URnetwork has no copy. Deleting the account erases them on this device for good. Your other devices keep theirs until you erase them there, but the app can’t open them any more."
+msgstr "Ваша пошта, збережені дані для входу, сеанси бота та файли є на ваших власних пристроях, і URnetwork не має їхньої копії. Видалення облікового запису назавжди стирає їх із цього пристрою. На інших ваших пристроях вони лишаться, доки ви не зітрете їх там, але застосунок більше не зможе їх відкрити."
 
 #. Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.
 msgctxt "delete_account_subscription_app_store"
@@ -22886,6 +23099,21 @@ msgctxt "show_urnetwork"
 msgid "Show URnetwork"
 msgstr "Показати URnetwork"
 
+#. The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.
+msgctxt "sidecar_add_sign_in_first"
+msgid "Add a sign-in to this account first, so you can get back to it."
+msgstr "Спочатку додайте спосіб входу до цього облікового запису, щоб можна було до нього повернутися."
+
+#. The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.
+msgctxt "sidecar_sign_in_again_body"
+msgid "This signs you out on this device and ends the VPN connection. Then you can sign in again."
+msgstr "Ви вийдете з облікового запису на цьому пристрої, і VPN-з’єднання завершиться. Після цього можна увійти знову."
+
+#. The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The title.
+msgctxt "sidecar_sign_in_again_title"
+msgid "Sign in again?"
+msgstr "Увійти знову?"
+
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.
 msgctxt "sidecar_state_enroll_refused"
 msgid "Couldn’t set this up on this device"
@@ -22905,6 +23133,16 @@ msgstr "Цей пристрій втратив свої ключі для ціє
 msgctxt "sidecar_state_locked"
 msgid "Unlock this device to use this"
 msgstr "Розблокуйте цей пристрій, щоб користуватися цим"
+
+#. Why Burner, Bot, Storage or Support can't open on this device yet: the device has a network, but URnetwork's server gave no answer while this device was being set up. The app asks again by itself, and the page has a Retry button beside it for somebody who doesn't want to wait. The server is one of ours, not a mail or web server of the person's.
+msgctxt "sidecar_state_no_answer"
+msgid "The server didn’t answer. This tries again by itself."
+msgstr "Сервер не відповів. Спроба повториться автоматично."
+
+#. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot, Storage and Settings screens in place of their content and above Support's message field, with a Retry button, and on the Developer screen's sidecar line. The feature isn't set up on this phone yet, and the phone has no network. It goes on by itself once there is one.
+msgctxt "sidecar_state_no_connection"
+msgid "No connection. Setup continues as soon as you’re back online."
+msgstr "Немає з’єднання. Налаштування продовжиться, щойно ви знову будете в мережі."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The network is not yet one the service lets run these features (ANDROID-UI.md: "Not available for this network yet").
 msgctxt "sidecar_state_not_preview"
@@ -22935,6 +23173,11 @@ msgstr "У мережі"
 msgctxt "sidecar_state_open_failed"
 msgid "Couldn’t start on this device"
 msgstr "Не вдалося запустити на цьому пристрої"
+
+#. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content, with no button, and on the Developer screen's sidecar line. A team is one network of several people, and what is set up on this device belongs to another of them, so it stays closed to the person who is signed in.
+msgctxt "sidecar_state_other_sign_in"
+msgid "This device is set up for another person in your network"
+msgstr "Цей пристрій налаштовано для іншої людини у вашій мережі"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The app is in the background, where the sidecar does not run; it starts again when the app is opened.
 msgctxt "sidecar_state_paused"
@@ -24701,6 +24944,11 @@ msgctxt "storage_backup_switch"
 msgid "Include in this phone’s backup"
 msgstr "Додавати до резервної копії цього телефона"
 
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.
+msgctxt "storage_being_set_up"
+msgid "Your private storage is still being set up. Try again in a moment."
+msgstr "Ваше приватне сховище ще налаштовується. Спробуйте ще раз трохи згодом."
+
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
 msgctxt "storage_cache_cap"
 msgid "This device’s cache: {0} of {1}"
@@ -24876,6 +25124,11 @@ msgctxt "storage_exporting"
 msgid "Copying · {}"
 msgstr "Копіювання · {}"
 
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.
+msgctxt "storage_finish_first_device"
+msgid "Open URnetwork on the device you set up first. It finishes setting up your private storage."
+msgstr "Відкрийте URnetwork на пристрої, який ви налаштували першим. Він завершить налаштування вашого приватного сховища."
+
 #. Account > Storage, under "Storage full on nas": what still works
 msgctxt "storage_full_body"
 msgid "New files, mail and history aren’t saved there until there’s room. Reading and deleting still work, and incoming mail waits with its senders."
@@ -24900,6 +25153,16 @@ msgstr "Плани обчислень і Team зберігають розміщ�
 msgctxt "storage_indexer"
 msgid "Store indexer"
 msgstr "Індексатор сховища"
+
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.
+msgctxt "storage_key_no_device"
+msgid "No other device of yours is known to hold the key to your private storage. Open your other devices: one of them may still have it."
+msgstr "Ми не знаємо іншого вашого пристрою, на якому є ключ до вашого приватного сховища. Відкрийте інші свої пристрої: можливо, на одному з них він ще є."
+
+#. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.
+msgctxt "storage_key_other_device"
+msgid "Open URnetwork on another of your devices. It gives this one the key to your private storage."
+msgstr "Відкрийте URnetwork на іншому своєму пристрої. Він передасть цьому пристрою ключ до вашого приватного сховища."
 
 #. Account > Storage, on a phone restored from its backup without its keys
 msgctxt "storage_keys_missing"
@@ -25090,6 +25353,21 @@ msgstr "Куди"
 msgctxt "storage_move_which"
 msgid "Which move"
 msgstr "Яке перенесення"
+
+#. In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.
+msgctxt "storage_moving"
+msgid "Your storage is moving. Try again in a moment."
+msgstr "Ваше сховище переноситься. Спробуйте ще раз трохи згодом."
+
+#. On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. {device} is the name its owner gave that device; the app shortens it and isolates its direction. Before that minute: storage_moving; where the name isn't known: storage_moving_waits_unnamed.
+msgctxt "storage_moving_waits"
+msgid "Your storage is still moving. It continues when {} is online."
+msgstr "Ваше сховище все ще переноситься. Перенесення продовжиться, коли пристрій {} буде в мережі."
+
+#. On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.
+msgctxt "storage_moving_waits_unnamed"
+msgid "Your storage is still moving. It continues when the device that holds it is online."
+msgstr "Ваше сховище все ще переноситься. Перенесення продовжиться, коли пристрій, на якому воно зберігається, буде в мережі."
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -25540,6 +25818,16 @@ msgstr "Може стати відомо"
 msgctxt "support_first_title"
 msgid "Before your first message"
 msgstr "Перед першим повідомленням"
+
+#. The Support page while Burner and Bot can't start on this device: a line above the Send button of a plain message field. The page shows, below this line, exactly what goes along with the message: a short code for what failed and the app's version. Nobody answers in the app: the message is only stored for the team. support@ur.io is an address, to be kept as it is.
+msgctxt "support_form_goes_to"
+msgid "This goes to the URnetwork team, together with what failed on this device. Replies don’t show up here. For an answer, email support@ur.io."
+msgstr "Це повідомлення отримає команда URnetwork разом із відомостями про те, що не спрацювало на цьому пристрої. Відповіді тут не з’являються. Щоб отримати відповідь, напишіть на support@ur.io."
+
+#. The Support page while Burner and Bot can't start on this device: the device has no network, so the Send button is off. What the person typed stays in the field, and nothing is sent later without a press of the button.
+msgctxt "support_form_offline"
+msgid "You’re offline. Your message stays here until you send it."
+msgstr "Ви не в мережі. Ваше повідомлення залишиться тут, доки ви його не надішлете."
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The person chose more screenshots than one message takes. {count} is the number.
 msgctxt "support_image_limit"
@@ -26376,6 +26664,11 @@ msgstr "Не вдалося підтвердити видалення коман
 msgctxt "team_delete_key_warning"
 msgid "Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it."
 msgstr "Видалення команди зітре з пристрою її ключ Bittensor без резервної копії. URnetwork не зможе його відновити."
+
+#. The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.
+msgctxt "team_delete_storage"
+msgid "The Team’s mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
+msgstr "Пошта, збережені дані для входу, сеанси бота та файли команди в URnetwork видаляються назавжди. Повернути їх не зможе ніхто."
 
 #. Team, domains (TM9). The button, and the title of its sheet.
 msgctxt "team_domain_add"
@@ -27779,7 +28072,7 @@ msgctxt "unlock_too_many"
 msgid "Too many unlock prompts in a short time. Wait a few minutes, then try again."
 msgstr "Забагато запитів на розблокування за короткий час. Зачекайте кілька хвилин і спробуйте ще раз."
 
-#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED). Also in the Bot, over the list of sessions and in the list of devices (DESIGN-UI T2, T9): sessions of the person's other devices can't be opened from this computer, for the same reason.
 msgctxt "unlock_unsupported"
 msgid "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
 msgstr "URnetwork не може запитати розблокування на цьому комп’ютері, тому не може показати це тут."
@@ -28004,6 +28297,11 @@ msgctxt "upgrade_with_stripe"
 msgid "Upgrade with Stripe"
 msgstr "Оновити через Stripe"
 
+#. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.
+msgctxt "ur_busy_other"
+msgid "This computer is busy for a moment"
+msgstr "Цей комп’ютер ненадовго зайнятий"
+
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.
 msgctxt "ur_ended"
 msgid "ur stopped before this was done"
@@ -28049,10 +28347,10 @@ msgctxt "ur_older_than_app"
 msgid "ur on this computer is older than this app. Update ur to use this."
 msgstr "ur на цьому комп’ютері старіше за цей застосунок. Оновіть ur, щоб цим користуватися."
 
-#. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.
+#. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. A network can be a team of several people. Someone else of that team set up ur under this computer account, and their mail, agents and sessions are in it, so it is not opened and there is no button. The account in the second sentence is the one of the computer (Windows, macOS, Linux), not of URnetwork: each computer account has a ur of its own.
 msgctxt "ur_other_sign_in"
-msgid "This computer is set up under another sign-in"
-msgstr "Цей комп’ютер налаштовано під іншим входом"
+msgid "ur on this computer belongs to another person in your network. Sign in to the computer with your own account to use yours."
+msgstr "ur на цьому комп’ютері належить іншій людині з вашої мережі. Щоб користуватися своїм, увійдіть у комп’ютер під власним обліковим записом."
 
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. What answers is not this person's own ur, or this person may not open it. The button beside it is Retry.
 msgctxt "ur_refused"

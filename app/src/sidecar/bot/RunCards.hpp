@@ -25,6 +25,7 @@ struct SidecarDelivery;
 struct SidecarRunQuestion;
 struct SidecarRunRequest;
 struct SidecarThreadApprovalView;
+struct SidecarThreadRequestView;
 }  // namespace urnet
 
 namespace urnw::sidecar::bot {
@@ -65,6 +66,7 @@ class RunCards : public CardStack {
   void Show(const urnet::SidecarDelivery& delivery);
   // One that this device may not decide: what is asked, whole, and where to decide.
   void Show(const urnet::SidecarThreadApprovalView& elsewhere);
+  void Show(const urnet::SidecarThreadRequestView& elsewhere);
   void Show(const urnet::SidecarRunRequest& request);
   void Show(const urnet::SidecarRunQuestion& question);
   bool End();

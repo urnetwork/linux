@@ -4,6 +4,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/burner/BurnerRules.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -60,6 +61,56 @@ std::string FailedWords(const std::string& reason) {
 
 std::string OfText(int64_t done, int64_t total) {
   return Format(T_("bot_work_of", "{0} of {1}"), done, total);
+}
+
+std::string NameOfModel(const std::string& name, const std::string& id) {
+  return SanitizeExternalDisplayText(name.empty() ? id : name);
+}
+
+std::string AnswerOn(const std::vector<std::string>& devices, bool more) {
+  std::vector<std::string> names;
+  for (const auto& device : devices)
+    names.push_back(InSentence(SanitizeExternalDisplayText(device)));
+  if (names.empty())
+    return T_("bot_run_request_elsewhere", "This can be answered on another device");
+  if (names.size() == 1) return Format(T_("bot_run_answer_on_one", "Answer on {}"), names[0]);
+  if (more)
+    return Format(T_("bot_run_answer_on_more", "Answer on {0}, {1} or another of your devices"),
+                  names[0], names[1]);
+  if (names.size() == 2)
+    return Format(T_("bot_run_answer_on_two", "Answer on {0} or {1}"), names[0], names[1]);
+  return Format(T_("bot_run_answer_on_three", "Answer on {0}, {1} or {2}"), names[0], names[1],
+                names[2]);
+}
+
+std::string DeniedWords(const std::string& errorId, const std::string& device) {
+  if (errorId == urnet::SidecarHarnessDeniedByFeature)
+    return T_("bot_harnesses_denied_feature",
+              "Your network has this turned off. An Owner or Admin can change it.");
+  if (errorId == urnet::SidecarHarnessDeniedByPolicy)
+    return T_("bot_harnesses_denied_policy",
+              "This isn’t available in your "
+              "network.");
+  if (errorId == urnet::SidecarErrorUnsupported)
+    return T_("ur_older_than_app",
+              "ur on this computer is older than "
+              "this app. Update ur to use this.");
+  if (errorId == urnet::SidecarReadNotAllowed && !device.empty())
+    return Format(T_("sidecar_thread_link_denied", "This device may not open sessions on {}."),
+                  InSentence(SanitizeExternalDisplayText(device)));
+  // the unlock's own words, but for those that speak of a saved login
+  if (errorId == urnet::SidecarUnlockNoAgent)
+    return T_("unlock_unsupported",
+              "URnetwork can’t ask for an unlock on "
+              "this computer, so it can’t show this "
+              "here.");
+  const std::string kind = urnet::sidecarUnlockKindOf(errorId);
+  if (kind == urnet::SidecarUnlockKindCannotAsk || errorId == urnet::SidecarUnlockStillOpen ||
+      errorId == urnet::SidecarUnlockTooMany) {
+    const Words why = burner::UnlockWords(errorId);
+    if (why.key) return T_(why.key, why.english);
+  }
+  return {};
 }
 
 }  // namespace urnw::sidecar::bot

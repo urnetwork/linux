@@ -4,6 +4,7 @@
 #include <string>
 
 #include "TestHarness.hpp"
+#include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/SentDraft.hpp"
 #include "sidecar/bot/ThreadText.hpp"
 
@@ -121,6 +122,19 @@ UR_TEST(WhatIsTypedWhileAPromptIsOnItsWayStays) {
   UR_EXPECT_FALSE(draft.Empties(2, "run the tests"));  // another device's prompt arrived
   draft.Send("and now the linter");
   UR_EXPECT_FALSE(draft.Empties(3, ""));
+}
+
+// The page is opened by one line of text, and a name in it is other people's (T2).
+UR_TEST(ASessionElsewhereIsOpenedByItsPartsAlone) {
+  const RemoteSession asked{"device:d2", "a4", "", "Dana's\nlaptop / two", "Notes\nof 3.0"};
+  const auto route = RemoteRoute(asked);
+  const RemoteSession read = RemoteSessionOf(route);
+  UR_EXPECT_TRUE(read.harness == "device:d2");
+  UR_EXPECT_TRUE(read.agent == "a4");
+  UR_EXPECT_TRUE(read.run.empty());
+  UR_EXPECT_TRUE(read.name == "Dana's laptop / two");
+  UR_EXPECT_TRUE(read.label == "Notes of 3.0");
+  UR_EXPECT_TRUE(RemoteSessionOf(urnw::sidecar::Route{"session"}).harness.empty());
 }
 
 UR_TEST(AnotherSessionTakesNothingOfTheLastOne) {

@@ -87,8 +87,8 @@ ModelChangeSheet::ModelChangeSheet(Gtk::Widget& over, std::function<void(int64_t
 
 void ModelChangeSheet::Show(const urnet::SidecarBotRunModelChange& change) {
   version_ = change.version;
-  model_->SetTitle(Shown(change.to_model));
-  model_->SetNote(Shown(change.from_model));
+  model_->SetTitle(NameOfModel(change.to_model_name, change.to_model));
+  model_->SetNote(NameOfModel(change.from_model_name, change.from_model));
   const bool ready = change.state == urnet::SidecarBotModelChangeReady;
   const bool changing = change.state == urnet::SidecarBotModelChangeChanging;
   const bool reading = change.state == urnet::SidecarBotModelChangeReading;

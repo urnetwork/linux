@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/bot/ApprovalParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/QuestionParts.hpp"
@@ -53,11 +54,7 @@ class Card : public Gtk::Box {
 std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decides) {
   const std::string& outcome = approval.outcome_id;
   if (outcome.empty())
-    return decides ? ""
-                   : T_("bot_run_approval_elsewhere",
-                        "Decide on another of your devices, with a "
-                        "presence key, or with ur approve. The run "
-                        "waits until then.");
+    return decides ? "" : AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more);
   if (outcome == "changed" || outcome == "unknown")
     return T_("settings_approvals_changed",
               "The item changed or could not be "
@@ -66,9 +63,7 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
   if (outcome == "presence")
     return T_("settings_approvals_presence", "This request needs a device with a presence key.");
   if (outcome == "not_here")
-    return T_("bot_run_approval_elsewhere",
-              "Decide on another of your devices, with a presence key, "
-              "or with ur approve. The run waits until then.");
+    return AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more);
   if (outcome == "refused") {
     const std::string why = Shown(approval.outcome_text);
     return why.empty() ? T_("something_went_wrong", "Something went wrong.") : why;
@@ -81,6 +76,7 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
 class ApprovalCard : public Card {
  public:
   explicit ApprovalCard(const CardActions& actions) : Card(actions) {
+    card_.parts().append(parts_);
     append(card_);
     line_ = MakeNote({});
     append(*line_);
@@ -97,11 +93,16 @@ class ApprovalCard : public Card {
       acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
     if (detail.can_approve)
       acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled, {}, true});
-    card_.Show(T_("bot_agents_needs_approval", "Needs your approval"),
-               approval.tainted
-                   ? T_("private_outside", "This run read outside content. Check the destination.")
-                   : "",
-               detail.text, std::move(acts), true);
+    const auto parts = PartsOf(detail);
+    parts_.Show(parts);
+    card_.Show(
+        T_("bot_agents_needs_approval", "Needs your approval"),
+        Paragraphs({parts ? parts->name : "",
+                    approval.tainted ? T_("private_outside",
+                                          "This run read outside content. Check the destination.")
+                                     : ""}),
+        // the core's own English, where the parts don't say all of it
+        parts ? std::string() : detail.text, std::move(acts), true, DigestOf(parts));
     const std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
     if (line_->get_text().raw() != line && !approval.outcome_id.empty()) Announce(*this, line);
     SetWords(*line_, line);
@@ -110,27 +111,49 @@ class ApprovalCard : public Card {
 
  private:
   AttentionCard card_;
+  ApprovalPartsBox parts_;
   Gtk::Label* line_ = nullptr;
 };
 
 class ElsewhereCard : public Card {
  public:
-  explicit ElsewhereCard(const CardActions& actions) : Card(actions) { append(card_); }
+  explicit ElsewhereCard(const CardActions& actions) : Card(actions) {
+    card_.parts().append(parts_);
+    append(card_);
+  }
   void Set(const urnet::SidecarThreadApprovalView& approval) {
+    const auto parts = PartsOf(approval);
+    parts_.Show(parts);
     card_.Show(
         T_("bot_run_approval_title", "Approval needed"),
         Paragraphs(
-            {approval.tainted ? T_("private_outside",
+            {parts ? parts->name : "",
+             approval.tainted ? T_("private_outside",
                                    "This run read outside content. Check the "
                                    "destination.")
                               : "",
              approval.parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
-             T_("bot_run_approval_elsewhere",
-                "Decide on another of your devices, with a presence key, or with "
-                "ur approve. The run waits until then."),
+             AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more),
              approval.shortened ? T_("bot_run_approval_cut", "This isn’t the whole request.")
                                 : ""}),
-        approval.text, {});
+        parts ? std::string() : approval.text, {}, false, DigestOf(parts));
+  }
+
+ private:
+  AttentionCard card_;
+  ApprovalPartsBox parts_;
+};
+
+// What an agent on another device asks: it is answered there.
+class RequestElsewhereCard : public Card {
+ public:
+  explicit RequestElsewhereCard(const CardActions& actions) : Card(actions) { append(card_); }
+  void Set(const urnet::SidecarThreadRequestView& request) {
+    card_.Show(request.title.empty() ? T_("bot_run_request_title", "The agent asks")
+                                     : Glib::ustring(Shown(request.title)),
+               Paragraphs({Shown(request.message), T_("bot_run_request_elsewhere",
+                                                      "This can be answered on another device")}),
+               {}, {});
   }
 
  private:
@@ -244,7 +267,8 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
   if (choice == urnet::SidecarRunChoicePaidModel && option.has_price) {
     return Format(T_("plan_limit_paid", "Carry on with {0}: {1} in, {2} out per million tokens"),
-                  InSentence(option.model), PriceText(option.input_nano_usd_per_million),
+                  InSentence(NameOfModel(option.model_name, option.model)),
+                  PriceText(option.input_nano_usd_per_million),
                   PriceText(option.output_nano_usd_per_million));
   }
   if (choice == urnet::SidecarRunChoiceRetry) return T_("retry", "Retry");
@@ -254,7 +278,7 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   if (choice == urnet::SidecarRunChoiceSteer) return T_("plan_steer", "Steer");
   if (choice == urnet::SidecarRunChoiceSendAnyway)
     return T_("delivery_review_send_anyway", "Send anyway");
-  return Shown(option.option);
+  return Shown(option.label);
 }
 
 // T70's order; one that this app does not know stands first, in its own words.
@@ -588,6 +612,9 @@ void RunCards::Show(const urnet::SidecarDelivery& delivery) {
 }
 void RunCards::Show(const urnet::SidecarThreadApprovalView& elsewhere) {
   Place<ElsewhereCard>("elsewhere:" + elsewhere.approval_id, elsewhere);
+}
+void RunCards::Show(const urnet::SidecarThreadRequestView& elsewhere) {
+  Place<RequestElsewhereCard>("elsewhere:" + elsewhere.request_id, elsewhere);
 }
 void RunCards::Show(const urnet::SidecarRunRequest& request) {
   Place<RequestCard>("request:" + request.key, request);

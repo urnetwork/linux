@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <string>
@@ -109,6 +110,37 @@ inline Route CloudSetupRoute(const std::string& purpose = {}, const std::string&
 }
 // The machines that were made there (CL10), at one of them.
 inline Route CloudMachinesRoute(const std::string& machine = {}) { return {"CL10", machine}; }
+// A session that an agent has open on another harness (T2): by the harness's key, "device:"
+// and an id or "enclave:" and a name. The two names are what the page says before it was read.
+struct RemoteSession {
+  std::string harness;
+  std::string agent;
+  std::string run;
+  std::string name;
+  std::string label;
+};
+inline Route RemoteRoute(const RemoteSession& session) {
+  std::string argument;
+  for (const std::string* part :
+       {&session.harness, &session.agent, &session.run, &session.name, &session.label}) {
+    if (part != &session.harness) argument += '\n';
+    // a name is other people's text, and a line's end parts these
+    for (const char letter : *part) argument += letter == '\n' ? ' ' : letter;
+  }
+  return {"session", argument};
+}
+inline RemoteSession RemoteSessionOf(const Route& route) {
+  RemoteSession session;
+  size_t from = 0;
+  for (std::string* part :
+       {&session.harness, &session.agent, &session.run, &session.name, &session.label}) {
+    if (from > route.argument.size()) break;
+    const size_t end = std::min(route.argument.find('\n', from), route.argument.size());
+    *part = route.argument.substr(from, end - from);
+    from = end + 1;
+  }
+  return session;
+}
 // An agent's card (T8), its reviewer (T69) and its amplifiers (T31).
 inline Route AgentRoute(const std::string& name) { return {"T8", name}; }
 inline Route ReviewerRoute(const std::string& agent) { return {"T69", "agent/" + agent}; }

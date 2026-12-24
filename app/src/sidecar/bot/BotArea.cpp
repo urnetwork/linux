@@ -12,6 +12,7 @@
 #include "sidecar/bot/HarnessesScreen.hpp"
 #include "sidecar/bot/InstructionsScreen.hpp"
 #include "sidecar/bot/LeftOpenScreen.hpp"
+#include "sidecar/bot/RemoteScreen.hpp"
 #include "sidecar/bot/RunScreen.hpp"
 #include "sidecar/bot/SessionsScreen.hpp"
 #include "sidecar/bot/compute/ComputeArea.hpp"
@@ -40,6 +41,7 @@ void AddBot(Areas& areas) {
   areas.AddScreen("T5", Linked<bot::FeedScreen>(link));
   areas.AddScreen("T8", Linked<bot::AgentScreen>(link));
   areas.AddScreen("T9", Linked<bot::SessionsScreen>(link));
+  areas.AddScreen("session", Linked<bot::RemoteScreen>(link));
   areas.AddScreen("T19", Linked<bot::AttachedScreen>(link));
   areas.AddScreen("T24", Linked<bot::ExitsScreen>(link));
   areas.AddScreen("T34", Linked<bot::InstructionsScreen>(link));

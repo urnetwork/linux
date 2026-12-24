@@ -6,6 +6,7 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/bot/BotWords.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -115,7 +116,7 @@ void AgentScreen::DrawFacts() {
       JoinFacts({AgentStateWords(facts.state, facts.retired), UnverifiedWords(facts.trusted)}));
   add(T_("bot_agent_task", "Task"), JoinFacts({Shown(facts.task), Shown(facts.activity)}));
   add(T_("bot_agent_runs_on", "Runs on"), Shown(facts.host_name));
-  add(T_("bot_agent_model", "Model"), Shown(facts.model));
+  add(T_("bot_agent_model", "Model"), NameOfModel(facts.model_name, facts.model));
   add(T_("bot_agent_harness", "Harness"),
       JoinFacts({Shown(facts.harness),
                  facts.strength == "strong" ? T_("bot_harness_strong", "Strong harness")
@@ -283,9 +284,10 @@ void AgentScreen::DrawInner() {
     } else {
       const auto& run = runs[index];
       row.SetTitle(AgoText(run.last_millis));
-      row.SetNote(JoinFacts({Shown(run.model), Format(TN_("bot_agent_run_entries", "{} step",
-                                                          "{} steps", Many(run.entry_count)),
-                                                      CountText(run.entry_count))}));
+      row.SetNote(JoinFacts(
+          {NameOfModel(run.model_name, run.model),
+           Format(TN_("bot_agent_run_entries", "{} step", "{} steps", Many(run.entry_count)),
+                  CountText(run.entry_count))}));
       if (run.open) {
         row.SetChip(T_("bot_agent_run_open", "In progress"), Tone::Info);
       } else {

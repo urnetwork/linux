@@ -246,6 +246,13 @@ std::string Undashed(std::string id) {
   return id;
 }
 
+// How many runs report one problem, in its row and over the list of them.
+std::string ReportsText(int64_t count) {
+  return Format(TN_("bot_thr_run_reports", "{} run reports this problem",
+                    "{} runs report this problem", static_cast<unsigned long>(count)),
+                CountText(count));
+}
+
 }  // namespace
 
 std::string FinishWords(const std::string& kind) {
@@ -544,13 +551,10 @@ void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
   row.SetTitle(Shown(value.title));
   // a question and a problem say what they are in their title, where work has a name
   row.SetTitleLines(value.kind == urnet::SidecarLeftOpenWork ? 1 : 2);
-  row.SetNote(JoinFacts({value.untrusted ? T_("bot_thr_untrusted", "Untrusted content") : "",
-                         StateWords(value.state),
-                         value.kind == urnet::SidecarLeftOpenProblem
-                             ? Format(T_("bot_thr_reports", "Runs reporting this problem · {}"),
-                                      CountText(value.run_count))
-                             : std::string(),
-                         Shown(value.branch), Shown(value.device_name), Shown(value.from_name)}));
+  row.SetNote(JoinFacts(
+      {value.untrusted ? T_("bot_thr_untrusted", "Untrusted content") : "", StateWords(value.state),
+       value.kind == urnet::SidecarLeftOpenProblem ? ReportsText(value.run_count) : std::string(),
+       Shown(value.branch), Shown(value.device_name), Shown(value.from_name)}));
   if (value.amber && value.since_millis > 0) {
     row.SetStatus(Dot::Caution, AgoText(value.since_millis), true);
   } else {
@@ -632,8 +636,7 @@ void LeftOpenScreen::DrawItem() {
   };
   const bool problem = row.kind == urnet::SidecarLeftOpenProblem;
   const bool runs = show(runs_, problem ? ValuesOf(item->run_ids) : std::vector<std::string>());
-  runsTitle_->set_text(
-      Format(T_("bot_thr_reports", "Runs reporting this problem · {}"), CountText(row.run_count)));
+  runsTitle_->set_text(ReportsText(row.run_count));
   runsTitle_->set_visible(runs);
   show(paths_, ValuesOf(item->paths));
 }
