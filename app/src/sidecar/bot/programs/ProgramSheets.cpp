@@ -103,7 +103,10 @@ void ProgramRunSheet::ShowFields(const urnet::SidecarProgramSnapshot& snapshot) 
 
 ProgramTrustSheet::ProgramTrustSheet(Gtk::Widget& over, ReviewFoot::Acts acts,
                                      std::function<void()> left)
-    : LiveSheet(over, T_("programs_trust", "Trust"), std::move(left)), foot_(std::move(acts)) {
+    : LiveSheet(over, T_("programs_trust", "Trust"), std::move(left)),
+      foot_({acts.review, [this, act = acts.act](int64_t version) {
+               if (isRead()) act(version);
+             }}) {
   column().append(*MakeNote(T_("programs_trust_warning",
                                "Read all instructions. Trusted runs can act with your "
                                "permissions.")));
@@ -140,7 +143,10 @@ void ProgramTrustSheet::Show(const urnet::SidecarProgramSnapshot& snapshot) {
       card->AddBlock(*MakeExact(agent.instructions));
     }
   }
-  foot_.Show(snapshot.review ? &*snapshot.review : nullptr, T_("programs_trust", "Trust"));
+  const auto* review = snapshot.review ? &*snapshot.review : nullptr;
+  foot_.Show(review, T_("programs_trust", "Trust"));
+  // a stranger may have written them, and the harmful line may be the last
+  foot_.HoldIn(*this, review, digest);
 }
 
 // ---- refining each run -----------------------------------------------------------------
@@ -152,7 +158,10 @@ ProgramRefineSheet::ProgramRefineSheet(Gtk::Widget& over, bool on, Acts acts,
                    : T_("programs_refine_off", "Turn off refined runs?"),
                 std::move(left)),
       on_(on),
-      foot_({[this, review = acts.review] { review(on_, model_); }, acts.act}) {
+      foot_({[this, review = acts.review] { review(on_, model_); },
+             [this, act = acts.act](int64_t version) {
+               if (isRead()) act(version);
+             }}) {
   loading_ = MakeSkeletonRows(3, 1);
   column().append(*loading_);
   terms_.set_margin(0);
@@ -199,8 +208,10 @@ void ProgramRefineSheet::Show(const urnet::SidecarProgramSnapshot& snapshot) {
       say(Shown(terms.disclosure));
     }
   }
-  foot_.Show(snapshot.review ? &*snapshot.review : nullptr,
-             on_ ? T_("turn_on", "Turn on") : T_("turn_off", "Turn off"));
+  const auto* review = snapshot.review ? &*snapshot.review : nullptr;
+  foot_.Show(review, on_ ? T_("turn_on", "Turn on") : T_("turn_off", "Turn off"));
+  // what it costs, who sees what, and when it asks; plain runs agree to nothing
+  foot_.HoldIn(*this, review, on_ ? digest : std::string());
 }
 
 }  // namespace urnw::sidecar::bot

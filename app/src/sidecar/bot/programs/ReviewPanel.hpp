@@ -14,7 +14,9 @@
 #include <gtkmm.h>
 
 #include "sidecar/Kit.hpp"
+#include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/SeenToEnd.hpp"
 #include "sidecar/bot/BotParts.hpp"
 
 namespace urnet {
@@ -53,22 +55,28 @@ class ReviewAsks : public Gtk::Box {
   Gtk::Box pending_{Gtk::Orientation::VERTICAL, 0};
 };
 
-// The foot of a page or a sheet that is reviewed first.
+// The foot of a page or a sheet that is reviewed first. Where the words are another's, or
+// say what it costs and who sees what, the act waits until their end was on the screen
+// (decision 1155). Review never does.
 class ReviewFoot : public Gtk::Box {
  public:
   struct Acts {
     std::function<void()> review;
     std::function<void(int64_t version)> act;
   };
-  explicit ReviewFoot(Acts acts);
+  // `read` is of the page around it, and null where the act waits for nothing.
+  explicit ReviewFoot(Acts acts, const SeenToEnd* read = nullptr);
   // `act` names the change, "Trust" or "Save", and `danger` is for one that ends
   // something. False where there is nothing to press: it waits elsewhere, or is done.
   bool Show(const urnet::SidecarReview* review, const Glib::ustring& act, bool danger = false);
-  // Its one button, or null: for Sheet::SetAccept, after each Show.
+  // The same in a sheet, after Show: `said` is all that the act agrees to, without what the
+  // person sets there. The act's own press asks the sheet's isRead().
+  void HoldIn(Sheet& sheet, const urnet::SidecarReview* review, const std::string& said);
   Gtk::Button* primary() const { return foot_.primary(); }
 
  private:
   const Acts acts_;
+  const SeenToEnd* const read_;
   int64_t version_ = 0;
   FailedLine problem_;
   Foot foot_;

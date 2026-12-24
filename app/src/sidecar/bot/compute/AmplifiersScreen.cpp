@@ -189,12 +189,7 @@ void AmplifiersScreen::DrawTerms(const urnet::SidecarMentorSnapshot& snapshot) {
   asks_->Show(&review);
   foot_->Show(&review, T_("amp_add", "Add a mentor"));
   // it is added only by who saw the end of what that means
-  if (Gtk::Button* act = foot_->primary()) {
-    const bool reviewed = review.stage == urnet::SidecarReviewStageReview;
-    terms_->SetAccept(
-        *act, reviewed ? SaidIn(terms, review) : "",
-        !review.acting && !review.reviewing && (reviewed ? review.can_act : review.can_review));
-  }
+  foot_->HoldIn(*terms_, &review, SaidIn(terms, review));
   if (opens) terms_->present();
 }
 

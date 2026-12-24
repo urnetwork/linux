@@ -125,8 +125,8 @@ Gtk::Widget* ReviewAsks::MakeAsk(const urnet::SidecarReviewAsk& ask) {
   return whole;
 }
 
-ReviewFoot::ReviewFoot(Acts acts)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), acts_(std::move(acts)) {
+ReviewFoot::ReviewFoot(Acts acts, const SeenToEnd* read)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), acts_(std::move(acts)), read_(read) {
   append(problem_);
   append(foot_);
 }
@@ -145,14 +145,28 @@ bool ReviewFoot::Show(const urnet::SidecarReview* review, const Glib::ustring& a
   FootButton button;
   button.kind = ButtonKind::Primary;
   button.busy = review->reviewing || review->acting;
-  // the version that is on the screen as it is pressed, and no later one
-  button.action = reviewed
-                      ? Action{act, [this] { acts_.act(version_); }, danger, review->can_act}
-                      : Action{T_("bot_thr_review", "Review"), acts_.review, false,
-                               review->can_review};
+  if (reviewed) {
+    // the version that is on the screen as it is pressed, and no later one
+    const auto press = [this] {
+      if (!read_ || read_->isSeen()) acts_.act(version_);
+    };
+    button.action = {act, press, danger, review->can_act && !(read_ && read_->isWaiting())};
+  } else {
+    button.action = {T_("bot_thr_review", "Review"), acts_.review, false, review->can_review};
+  }
   foot_.Show({button});
   foot_.set_visible(true);
   return true;
+}
+
+void ReviewFoot::HoldIn(Sheet& sheet, const urnet::SidecarReview* review,
+                        const std::string& said) {
+  auto* button = primary();
+  if (!button || !review) return;
+  const bool reviewed = Is(review, urnet::SidecarReviewStageReview);
+  sheet.SetAccept(*button, reviewed ? said : std::string(),
+                  !review->reviewing && !review->acting &&
+                      (reviewed ? review->can_act : review->can_review));
 }
 
 }  // namespace urnw::sidecar::bot

@@ -223,6 +223,7 @@ void ArchiveScreen::Draw(const Snapshot* snapshot) {
   column().set_visible(snapshot);
   feet_.set_visible(snapshot);
   if (!snapshot) {
+    SetFootRequest({});
     CloseInner();
     return;
   }
@@ -280,6 +281,7 @@ void ArchiveScreen::DrawChoices(const Snapshot& shown, ArchiveStep step) {
 void ArchiveScreen::DrawStep(const Snapshot& shown, const ArchiveState& state) {
   const ArchiveStep step = state.step();
   if (!state.forGoal || step == ArchiveStep::Choices) {
+    SetFootRequest({});
     CloseInner();
     return;
   }
@@ -305,6 +307,14 @@ void ArchiveScreen::DrawStep(const Snapshot& shown, const ArchiveState& state) {
       back();
     }
   });
+  // a model wrote it, so it is read to its end before it is accepted: again after the
+  // person's own change to it, and not for a switch
+  SetFootRequest(step == ArchiveStep::Proposal && !shown.proposal->accepted ? proposalShown_
+                                                                            : std::string());
+}
+
+void ArchiveScreen::OnRequestSeen() {
+  if (shown_) DrawFoot(*shown_, StateOf(*shown_));
 }
 
 // What the model that makes it is sent, and what its provider sees, before it is asked.
@@ -325,6 +335,7 @@ void ArchiveScreen::DrawProposal(const Snapshot& shown) {
   // what a switch says is set below, and its row stays
   auto same = proposal;
   same.version = 0;
+  same.expires_at_millis = 0;
   same.can_accept = false;
   if (same.agents) {
     for (auto& agent : *same.agents) agent.plan_accepted = false;
@@ -561,9 +572,10 @@ void ArchiveScreen::DrawFoot(const Snapshot& shown, const ArchiveState& state) {
     buttons.push_back({ButtonKind::Primary,
                        {T_("programs_accept", "Accept"),
                         [this, version = shown.proposal->version] {
+                          if (!request().isSeen()) return;
                           Act([version](const Controller& c) { c.acceptProposal(version); });
                         },
-                        false, shown.proposal->can_accept},
+                        false, shown.proposal->can_accept && !request().isWaiting()},
                        shown.deciding});
   } else if (state.forGoal && !state.proposal && !state.contents) {
     edits = true;
