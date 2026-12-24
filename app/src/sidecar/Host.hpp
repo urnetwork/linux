@@ -38,6 +38,7 @@
 namespace urnet {
 class Api;
 class Sidecar;
+class SidecarDaemon;
 }  // namespace urnet
 
 namespace urnw {
@@ -86,6 +87,10 @@ class Host {
   // The Api in use, or none: for a controller that opens before there is a sidecar,
   // on loops().worker.
   std::function<urnet::Api()> api() const;
+  // `ur daemon` itself, for a controller that opens while no sidecar is attached, as with
+  // lost keys: `use` gets it, and is not called where there is none. On loops().worker.
+  using UseDaemon = std::function<void(const urnet::SidecarDaemon&)>;
+  std::function<void(const UseDaemon& use)> daemon() const;
   // Who is signed in, for a controller that has to be told (its SetMember): the network,
   // and the member of it, or its own user. On loops().worker, as api().
   struct Member {

@@ -167,6 +167,11 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     });
   }
 
+  // The same at once, for what runs on the worker already.
+  void Use(const UseDaemon& use) const {
+    if (daemon_) use(daemon_);
+  }
+
   // `act` on the open daemon, and not where there is none.
   void Act(std::function<void(const urnet::SidecarDaemon&)> act) {
     worker_->Post([self = shared_from_this(), act = std::move(act)] {
@@ -301,6 +306,12 @@ void Host::Pair() {
 
 std::function<urnet::Api()> Host::api() const {
   return [&sdk = sdk_] { return sdk.ApiInUse(); };
+}
+
+std::function<void(const Host::UseDaemon&)> Host::daemon() const {
+  return [held = std::weak_ptr<Daemon>(daemon_)](const UseDaemon& use) {
+    if (const auto daemon = held.lock()) daemon->Use(use);
+  };
 }
 
 std::function<std::optional<Host::Member>()> Host::member() const {

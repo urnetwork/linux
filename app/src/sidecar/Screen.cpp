@@ -12,6 +12,7 @@
 #include "sidecar/MoreBelow.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/StateWords.hpp"
+#include "sidecar/account/Account.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -494,6 +495,9 @@ void Screen::ShowHostState() {
   std::optional<Action> action;
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
+  } else if (state.reason == "keystore_lost") {
+    // what opens them, or starting new
+    action = Action{T_("continue_txt", "Continue"), [this] { context_.open({account::kLostKeys}); }};
   }
   // and beside its list the list says it for both
   const bool over = needsSidecar_ && attached && !said && !isListBeside_;
