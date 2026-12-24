@@ -8,6 +8,7 @@
 
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
