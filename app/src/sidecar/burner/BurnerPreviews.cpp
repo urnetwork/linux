@@ -7,6 +7,7 @@
 
 #include <string>
 
+#include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 
@@ -41,12 +42,14 @@ const char* const kOutbox = R"({"version":1,"count":2,"state":"waiting"})";
 const char* const kRecords = R"({"version":1,"need_count":1,"can_turn_on":false})";
 
 void AddHome(Areas& areas, const std::string& name, const std::string& home,
-             const std::string& outbox = {}, const std::string& records = {}) {
-  areas.AddPreview("burner." + name, {Section::Burner,
-                                      [home, outbox, records](const ScreenContext& context) {
-                                        return PreviewHome(context, home, outbox, records);
-                                      },
-                                      {}});
+             const std::string& outbox = {}, const std::string& records = {},
+             const MakesSuggestion& suggests = {}) {
+  areas.AddPreview("burner." + name,
+                   {Section::Burner,
+                    [home, outbox, records, suggests](const ScreenContext& context) {
+                      return PreviewHome(context, home, outbox, records, suggests);
+                    },
+                    {}});
 }
 
 }  // namespace
@@ -56,15 +59,16 @@ void AddPreviews(Areas& areas) {
   AddHome(areas, "home-loading", R"({"version":1,"read":{"state":"loading","stale":"none"}})");
   AddHome(areas, "home-failed",
           R"({"version":1,"read":{"state":"failed","stale":"none","can_retry":true}})");
-  AddHome(
-      areas, "home-first",
+  const std::string first =
       std::string("{\"version\":1,") + kContent +
-          R"(,"body":"mail","indexer":"none","indexer_ask":"set_up",
+      R"(,"body":"mail","indexer":"none","indexer_ask":"set_up",
     "offers_send_when_approved":true,"send_when_approved":false,"inbox_count":1,
     "create":{"text":"sam","fill_number":1,"suffix":"@lee.ur.xyz","check":"available","can_create":true},
     "inbox_list":)" +
-          List(1) +
-          R"(,"inboxes":[{"key":"admin@lee.ur.xyz","version":1,"kind":"admin","address":"admin@lee.ur.xyz","name":"admin@lee.ur.xyz","receives":true,"unread":{"count":0}}]})");
+      List(1) +
+      R"(,"inboxes":[{"key":"admin@lee.ur.xyz","version":1,"kind":"admin","address":"admin@lee.ur.xyz","name":"admin@lee.ur.xyz","receives":true,"unread":{"count":0}}]})";
+  AddHome(areas, "home-first", first);
+  AddHome(areas, "home-first-suggested", first, {}, {}, bot::BurnerSuggestion(areas));
   AddHome(areas, "home-first-taken",
           std::string("{\"version\":1,") + kContent +
               R"(,"body":"mail","indexer":"unknown","indexer_ask":"set_up",

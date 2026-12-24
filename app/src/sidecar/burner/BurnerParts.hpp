@@ -246,6 +246,8 @@ class AddressField : public Gtk::Box {
   std::function<void()> onCreate;
 
   void Show(const urnet::SidecarAddressForm& form);
+  // The person asked to make an address: the field is where they do.
+  void Focus() { entry_.grab_focus(); }
 
  private:
   Gtk::Entry entry_;
