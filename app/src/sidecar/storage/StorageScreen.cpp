@@ -7,6 +7,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/storage/CapChoices.hpp"
+#include "sidecar/storage/LeftStorage.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -16,6 +17,8 @@ namespace {
 
 using Controller = urnet::SidecarStorageViewController;
 using Snapshot = urnet::SidecarStorageSnapshot;
+using LeftController = urnet::SidecarKeptStorageViewController;
+using LeftSnapshot = urnet::SidecarKeptStorageSnapshot;
 
 bool IsStore(const urnet::SidecarStoragePart& part) {
   return part.id == urnet::SidecarStoragePartStore;
@@ -119,9 +122,14 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
     column().AddCard(notice_);
     column().AddBlock(read_);
+    // there also while the network's own storage can't be read
+    left_.emplace(column(), [this](const std::string& key) {
+      if (leftHolder_) leftHolder_->Act([key](const LeftController& c) { c.delete_(key); });
+    });
     read_.OnRetry([this] { Refresh(); });
 
     content_.set_margin(0);
+    content_.SetUnder(0);
     content_.AddCard(attention_);
     content_.AddCard(partsUnread_);
     content_.AddCard(where_);
@@ -152,12 +160,21 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageViewController(api);
     });
+    leftHolder_ = &Hold<LeftController, LeftSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api&) {
+          return sidecar.openKeptStorageViewController();
+        },
+        [this](const LeftSnapshot* left) { left_->Show(left); });
   }
 
 #ifdef UR_DEVELOPER_SHELL
   void OpenSample(bool cap) {
     page_ = cap ? Page::Cap : Page::Export;
     ShowPage();
+  }
+  void ShowLeftSample() {
+    const LeftSnapshot left = SampleLeftStorage();
+    left_->Show(&left);
   }
 #endif
 
@@ -472,6 +489,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard notice_;
   Column content_;
   ReadBox read_;
+  std::optional<LeftStorage> left_;
+  ControllerHolder<LeftController, LeftSnapshot>* leftHolder_ = nullptr;
   Gtk::Box attention_{Gtk::Orientation::VERTICAL, 0};
   Glib::ustring attentionTitle_;
   MessageCard partsUnread_;
@@ -530,6 +549,15 @@ void AddPreviews(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+  const auto left = [&add](const char* name, Snapshot sample) {
+    add(name, [sample = std::move(sample)](const ScreenContext& context) -> Screen* {
+      auto* screen = Gtk::make_managed<StorageScreen>(context);
+      screen->ShowSample(sample);
+      screen->ShowLeftSample();
+      return screen;
+    });
+  };
+  left("storage-left", island);
 
   Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
   indexer.part->id = "cache";
@@ -555,6 +583,7 @@ void AddPreviews(Areas& areas) {
   Snapshot failed;
   failed.read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
   add("storage-failed", MakesSample<StorageScreen>(failed));
+  left("storage-failed-left", failed);
 
   add("storage-cap", Inner(island, true));
   Snapshot running = island;

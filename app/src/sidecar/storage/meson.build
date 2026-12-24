@@ -1,4 +1,5 @@
 sidecar_sources += files(
+  'LeftStorage.cpp',
   'StorageArea.cpp',
   'StorageMoveScreen.cpp',
   'StoragePairScreen.cpp',
