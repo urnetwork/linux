@@ -75,8 +75,8 @@ std::vector<std::string> About(const Snapshot& storage) {
   std::vector<std::string> lines;
   if (where.id == urnet::SidecarStorageWhereHosted) {
     lines.push_back(InAppDirection(T_("storage_hosted_line",
-                                      "Pro and Team keep a hosted copy of your storage, encrypted "
-                                      "so only your devices can read it.")));
+                                      "Compute plans and Team keep a hosted copy of your storage, "
+                                      "encrypted so only your devices can read it.")));
   } else if (where.id == urnet::SidecarStorageWhereIsland) {
     lines.push_back(T_("storage_where_devices_only", "Your data lives on your devices."));
   } else if (where.id == urnet::SidecarStorageWhereCloudVm) {

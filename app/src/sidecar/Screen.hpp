@@ -36,6 +36,7 @@
 #include "sidecar/Area.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/Host.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/Navigation.hpp"
 #include "sidecar/SeenToEnd.hpp"
@@ -144,6 +145,9 @@ class Screen : public Gtk::Box {
   void OpenInner(const std::string& key, const Glib::ustring& title, std::function<void()> back,
                  Gtk::Widget* page = nullptr);
   void CloseInner();
+  // For pages named after an address: where that is too long for the bar, its end stays,
+  // which says whose it is.
+  void KeepTitleEnd() { innerTitle_.set_ellipsize(Pango::EllipsizeMode::START); }
   const std::string& openKey() const { return innerKey_; }
   virtual void OnInner() {}
   // For a page that goes in steps: Back asks for the one before. Null on the first, where
@@ -251,6 +255,9 @@ class Screen : public Gtk::Box {
   bool canGoBack_ = false;
   bool needsSidecar_ = true;
   std::vector<std::unique_ptr<HeldBase>> held_;
+  InSight inSight_{*this, [this](bool shown) {
+                     for (const auto& held : held_) held->SetShown(shown);
+                   }};
   std::vector<sigc::connection> connections_;
 };
 

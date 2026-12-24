@@ -36,6 +36,7 @@ constexpr const char* kKitCss = R"CSS(
   min-height: 40px; padding: 0 8px 0 16px;
 }
 .ur-sc-foot { border-top: 1px solid $hairline; padding: 12px 16px; }
+.ur-sc-edge { min-height: 1px; background-color: $hairline; }
 
 list.ur-sc-group { background-color: $card; border-radius: 12px; }
 list.ur-sc-group > row { padding: 0; border-radius: 0; background: none; }

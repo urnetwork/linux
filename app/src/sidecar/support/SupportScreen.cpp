@@ -47,6 +47,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
         });
     search_->set_visible(false);
     filters_->set_visible(false);
+    edge_.set_visible(false);
     head_.AddBlock(*search_);
     head_.AddBlock(*filters_);
     head_.AddBlock(read_);
@@ -59,6 +60,9 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     adw_clamp_set_tightening_threshold(clamp, kReadableWidth);
     adw_clamp_set_child(clamp, head_.Gtk::Widget::gobj());
     page_.append(*Glib::wrap(GTK_WIDGET(clamp)));
+    // the messages go under the search at an edge, as they do under the composer
+    edge_.add_css_class("ur-sc-edge");
+    page_.append(edge_);
     list_.StandAtFoot();
     list_.set_vexpand(true);
     page_.append(list_);
@@ -140,6 +144,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     head_.SetUnder(snapshot.shows_filters ? 16 : 0);
     search_->set_visible(snapshot.shows_filters);
     filters_->set_visible(snapshot.shows_filters);
+    edge_.set_visible(snapshot.shows_filters);
     filter_ = snapshot.filter_status_id;
     if (snapshot.shows_filters && snapshot.counts) ShowFilters(*snapshot.counts);
     // support isn't there to write to: why, and the survey while it isn't open yet
@@ -431,6 +436,9 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
                       secret_->Finish();
                       Act([](const Controller& c) { c.sendAnyway(); });
                     },
+                    true,
+                    true,
+                    {},
                     true});
     return sheet;
   }
@@ -518,6 +526,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   std::string filter_;
   Gtk::Box page_{Gtk::Orientation::VERTICAL, 0};
   Column head_;
+  Gtk::Box edge_;
   Gtk::SearchEntry* search_ = nullptr;
   Filters* filters_ = nullptr;
   HeadRead read_;

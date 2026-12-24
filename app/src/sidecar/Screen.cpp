@@ -152,12 +152,6 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   panes_.onForm = [this](ListAndDetail::Form form) { OnForm(form); };
   append(panes_);
 
-  signal_map().connect([this] {
-    for (const auto& held : held_) held->SetShown(true);
-  });
-  signal_unmap().connect([this] {
-    for (const auto& held : held_) held->SetShown(false);
-  });
   connections_.push_back(
       context_.host.signal_state().connect(sigc::mem_fun(*this, &Screen::ShowHostState)));
   connections_.push_back(context_.host.signal_sidecar().connect([this] {

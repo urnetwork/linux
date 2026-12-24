@@ -22,7 +22,7 @@ std::string Name(const std::string& name) { return SanitizeExternalDisplayText(n
 // When and from which device the person signed in to it.
 std::string SignIn(const Site& site) {
   return JoinFacts({site.signed_in_millis ? Format(T_("sessions_signed_in", "Signed in {}"),
-                                                   InSentence(AgoText(site.signed_in_millis)))
+                                                   InSentence(DayText(site.signed_in_millis)))
                                           : std::string(),
                     Name(site.device_name)});
 }
@@ -96,6 +96,7 @@ class ConnectedAppsScreen : public ListScreen<Controller, Snapshot, Site> {
 
     inner().AddCard(site_);
     inner().AddCard(acts_);
+    KeepTitleEnd();
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openConnectedAppsViewController(api);
     });

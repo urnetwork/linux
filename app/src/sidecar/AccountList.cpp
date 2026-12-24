@@ -124,17 +124,17 @@ struct AccountList::Rows {
 
 AccountList::AccountList(const ScreenContext& context)
     : Screen(context, T_("account", "Account")),
-      rows_(std::make_unique<Rows>(context.host.loops(), [this](const Snapshot* snapshot) {
-        rows_->none = !snapshot;
-        Draw(snapshot);
-      })) {
+      rows_(std::make_unique<Rows>(context.host.loops(),
+                                   [this](const Snapshot* snapshot) {
+                                     rows_->none = !snapshot;
+                                     Draw(snapshot);
+                                   })),
+      inSight_(*this, [this](bool shown) { rows_->holder.SetShown(shown); }) {
   ShowsWithoutSidecar();
   Host& host = context.host;
   connections_.push_back(host.signal_state().connect([this] { Follow(); }));
   // before the one there was closes, so nothing of it is held
   connections_.push_back(host.signal_sidecar().connect([this] { Follow(); }));
-  signal_map().connect([this] { rows_->holder.SetShown(true); });
-  signal_unmap().connect([this] { rows_->holder.SetShown(false); });
   Draw(nullptr);
   Open();
 }

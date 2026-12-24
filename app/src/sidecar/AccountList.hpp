@@ -45,6 +45,7 @@ class AccountList : public Screen {
   void DrawRow(Row& row, const urnet::SidecarAccountRow& page);
 
   const std::unique_ptr<Rows> rows_;
+  const InSight inSight_;
   std::map<std::string, KeyedGroup*> groups_;  // by the sdk's id for them
   std::vector<std::pair<Route, Row*>> drawn_;
   std::optional<Route> opened_;  // the page open from this list

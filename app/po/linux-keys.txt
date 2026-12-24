@@ -817,6 +817,7 @@ bot_work_unavailable
 bot_work_waiting
 bot_work_working
 bridge_destination
+bridge_live_updates
 bridge_publish_unavailable
 bridge_visitor_accounts
 browse_locations
@@ -911,6 +912,9 @@ compute_redeem_rate_limited
 compute_sales_closed
 compute_sellers_more
 compute_sellers_search
+compute_service_enclaves
+compute_service_inference
+compute_service_web_search
 compute_tier_more
 compute_tier_per_hour
 compute_tier_reserve
@@ -2970,6 +2974,7 @@ storage_sync_waiting_for_holder
 storage_unread
 storage_used_now
 storage_where_devices_only
+storage_where_not_known
 streak
 strong_anonymization
 subscribe

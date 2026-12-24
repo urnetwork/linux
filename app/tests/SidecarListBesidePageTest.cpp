@@ -3,14 +3,17 @@
 // the page stays when that changes. The rule itself is SidecarNavigationTest's. Needs a
 // display; a runner with none skips it (exit 77).
 // SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <adwaita.h>
 #include <gtkmm.h>
 #include <gtkmm/init.h>
 
+#include "sidecar/InSight.hpp"
 #include "sidecar/ListBesidePage.hpp"
 #include "sidecar/Measure.hpp"
 
@@ -264,6 +267,36 @@ void TheKeyboardFollowsThePage() {
   Check(shell.ScrolledTo() == 300, "which scrolls nothing, not to " + std::to_string(shell.ScrolledTo()));
 }
 
+// A page's controller stops as it leaves, and a stop clears a key that shows only once.
+void AnotherFormIsNoLeave() {
+  Shell shell;
+  int unmaps = 0;
+  shell.page.signal_unmap().connect([&unmaps] { ++unmaps; });
+  std::vector<bool> told;
+  const InSight sight(shell.page, [&told](bool shown) { told.push_back(shown); });
+  const auto leaves = [&told] { return std::count(told.begin(), told.end(), false); };
+  shell.Resize(812);
+  shell.Speak(kEnglish);
+  shell.Open(true);
+  Check(!told.empty() && told.back(), "an opened page is in sight");
+  const int before = unmaps;
+  for (const int need : {kRussian, kEnglish}) {
+    shell.Speak(need);
+    Settle();
+  }
+  shell.Resize(560);
+  shell.Resize(1000);
+  Check(unmaps > before, "the forms take the page out of its place");
+  Check(leaves() == 0 && told.back(), "which is no leave");
+  shell.Open(false);
+  Check(leaves() == 1 && !told.back(), "going back is one");
+  shell.Open(true);
+  Check(told.back(), "opened again, it is in sight");
+  shell.window.set_visible(false);
+  Settle();
+  Check(leaves() == 2 && !told.back(), "and so is closing the window");
+}
+
 }  // namespace
 
 int main() {
@@ -278,6 +311,7 @@ int main() {
   OtherWordsWhileItIsOpenKeepThePersonsPlace();
   DraggingTheEdgeFlipsNothing();
   TheKeyboardFollowsThePage();
+  AnotherFormIsNoLeave();
   if (failures != 0) {
     std::fprintf(stderr, "FAIL after %d checks: %d failed\n", checks, failures);
     return 1;

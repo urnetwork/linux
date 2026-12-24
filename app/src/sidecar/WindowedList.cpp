@@ -122,8 +122,10 @@ class WindowedListBase::Holder : public Gtk::Box {
     const bool shows = list_.groupsShown_ && item_->row && item_->first && !item_->group.empty();
     if (shows && !title_) {
       title_ = MakeSectionTitle({});
-      title_->set_margin_start(2 * kEdge);
-      title_->set_margin_end(2 * kEdge);
+      // over what it names: a row's words on a card stand further in
+      const int edge = list_.cards_ ? 2 * kEdge : kEdge;
+      title_->set_margin_start(edge);
+      title_->set_margin_end(edge);
       title_->set_margin_top(kTitleGap);
       title_->set_margin_bottom(kUnderTitle);
       prepend(*title_);

@@ -255,6 +255,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
         if (!flags.empty()) {
           auto* warnings = Gtk::make_managed<Warnings>();
           warnings->Show(flags);
+          warnings->set_valign(Gtk::Align::CENTER);
           card->AddBlock(*warnings);
         }
         FactsCard::Facts facts;
