@@ -24,6 +24,7 @@ LineField::LineField(const Glib::ustring& label, Kind kind)
   name->set_wrap(true);
   append(*name);
   entry_.add_css_class("ur-input");
+  entry_.add_css_class("ur-sc-input");
   urnw::kit::SetAccessibleLabel(entry_, label);
   if (kind != Kind::Text) entry_.set_input_hints(Gtk::InputHints::NO_SPELLCHECK);
   // written left to right in every language

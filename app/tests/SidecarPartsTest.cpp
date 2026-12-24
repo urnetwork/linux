@@ -359,6 +359,28 @@ void TheGoCompilerGoesWithoutAQuestion() {
          "while a Go app is being built it says why it stays");
 }
 
+// Large text and a long language: the buttons of an attention card go under each other and
+// break their words, and none makes the page wider than its window.
+void ActionsKeepToThePage() {
+  Gtk::Window window;
+  auto* card = MakeAttention({"none \u2192 quarantine", "Move from monitoring to quarantine?", "",
+                              {{"Approve and copy the value of the record", [] {}},
+                               {"Not now", [] {}}}});
+  window.set_child(*card);
+  window.set_default_size(220, 400);
+  window.present();
+  Settle();
+  Expect(card->get_width() <= 220, "a card with long actions is no wider than its page");
+  auto* first = ButtonOf(*card, "Approve and copy the value of the record");
+  auto* second = ButtonOf(*card, "Not now");
+  Expect(first && second, "and has them all");
+  if (!first || !second) return;
+  double x = 0, y = 0;
+  Expect(second->translate_coordinates(*first, 0, 0, x, y) && y >= first->get_height(),
+         "the second under the first");
+  Expect(first->get_height() > second->get_height(), "whose words go on in a next line");
+}
+
 }  // namespace
 
 // The program's own main: the app's is linked too, and never called (meson.build).
@@ -379,6 +401,7 @@ extern "C" int __wrap_main(int, char**) {
   ADisclosureIsNamed();
   AListGoesToARow();
   TheGoCompilerGoesWithoutAQuestion();
+  ActionsKeepToThePage();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

@@ -2,6 +2,7 @@
 #include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
 
+#include "sidecar/KitControls.hpp"
 #include "sidecar/Navigation.hpp"
 
 #include <chrono>
@@ -409,13 +410,16 @@ Gtk::MenuButton* MakeMenuButton(const std::vector<Action>& actions) {
 }
 
 Gtk::Widget* MakeActions(const std::vector<Action>& actions) {
-  auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  // one under the other where a line has no room for both, and never wider than the page
+  auto* box = Gtk::make_managed<WrapBox>();
   const size_t shown = ActionsShown(actions.size());
   for (size_t i = 0; i < shown; ++i) {
-    box->append(*MakeButton(i == 0 ? ButtonKind::Secondary : ButtonKind::Text, actions[i]));
+    auto* button = MakeButton(i == 0 ? ButtonKind::Secondary : ButtonKind::Text, actions[i]);
+    WrapButton(*button);
+    box->Append(*button);
   }
   if (shown < actions.size()) {
-    box->append(*MakeMenuButton({actions.begin() + static_cast<std::ptrdiff_t>(shown),
+    box->Append(*MakeMenuButton({actions.begin() + static_cast<std::ptrdiff_t>(shown),
                                  actions.end()}));
   }
   return box;

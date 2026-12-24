@@ -335,7 +335,8 @@ urnet::SidecarAttachedRunsSnapshot AttachedOf(size_t open) {
     made.session = "api";
     made.project = "example/limiter";
     made.harness = "Codex";
-    made.model = "GPT-5.5";
+    made.model = "gpt-5.5";
+    made.model_name = "GPT-5.5";
     made.effort = "high";
     made.task = task;
     made.state = state;
@@ -392,7 +393,8 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
       made.device = "dana-laptop";
       made.project = project;
       made.harness = "Codex";
-      made.model = "GPT-5.5";
+      made.model = "gpt-5.5";
+      made.model_name = "GPT-5.5";
       made.effort = "high";
       made.permission = permission;
       made.busy = busy;
