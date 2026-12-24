@@ -9,6 +9,7 @@
 #include "I18n.hpp"
 #include "Ui.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/Screen.hpp"
 
 namespace urnw::sidecar::account {
