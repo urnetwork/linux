@@ -28,7 +28,9 @@ using Controller = urnet::SidecarLostKeysViewController;
 using Snapshot = urnet::SidecarLostKeysSnapshot;
 
 std::string OtherSignIn() {
-  return T_("ur_other_sign_in", "This computer is set up under another sign-in");
+  return T_("ur_other_sign_in",
+            "ur on this computer belongs to another person in your network. Sign in to the "
+            "computer with your own account to use yours.");
 }
 
 // Why the read has nothing to show, where the page can say more than that.

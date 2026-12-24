@@ -4827,6 +4827,11 @@ msgctxt "bot_run_carries_on"
 msgid "The agent is carrying on meanwhile."
 msgstr "O agente continua entretanto."
 
+#. An answer of a run whose model can't go on: it asks next which paid model to use, each with its price.
+msgctxt "bot_run_choose_paid"
+msgid "Choose a paid model"
+msgstr "Escolher um modelo pago"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.
 msgctxt "bot_run_compact"
 msgid "Compact"
@@ -5241,6 +5246,11 @@ msgstr "Nenhum modelo se chama {}"
 msgctxt "bot_run_untrusted_text"
 msgid "Untrusted text"
 msgstr "Texto não confiável"
+
+#. An answer of a run whose model can't go on: use a model that runs on this device, which costs nothing.
+msgctxt "bot_run_use_local"
+msgid "Use a local model"
+msgstr "Usar um modelo local"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A small line above the message field for each message the person sent while the agent worked and that has not reached it yet. {text} is the message.
 msgctxt "bot_run_waiting_to_go"
@@ -22376,6 +22386,416 @@ msgstr "Em pausa: este dispositivo não está a carregar."
 msgctxt "provider_idle_paused_wifi_only"
 msgid "Paused: providing is set to Wi-Fi only, and this device isn't on Wi-Fi."
 msgstr "Em pausa: o fornecimento está definido apenas para Wi-Fi e este dispositivo não está em Wi-Fi."
+
+#. What calls on a provider key cost, which is worked out on the device and not the provider's bill. {amount} is a price.
+msgctxt "provider_key_about"
+msgid "About {}"
+msgstr "Cerca de {}"
+
+#. Under the field for a web address that serves models: what such an address looks like.
+msgctxt "provider_key_address_form"
+msgid "Starts with https:// and often ends with /v1"
+msgstr "Começa por https:// e termina muitas vezes em /v1"
+
+#. Over the empty field for a key: what was typed is gone, because the app doesn't keep it while something else is asked.
+msgctxt "provider_key_again"
+msgid "Enter the key again."
+msgstr "Introduza a chave novamente."
+
+#. Under the switches that let other programs on a computer spend from a key.
+msgctxt "provider_key_apps_note"
+msgid "Turning one off stops it at once, but not a call that is already under way."
+msgstr "Desativar para-o de imediato, mas não uma chamada que já esteja em curso."
+
+#. While the provider, or the web address the person entered, is asked whether it takes the key.
+msgctxt "provider_key_checking"
+msgid "Checking with {}"
+msgstr "A verificar com {}"
+
+#. On a key's page, with two buttons: keep these, or use the stricter. Under it stand the limit and the number of models that the removed device wrote.
+msgctxt "provider_key_choices"
+msgid "The limit and models of this key were last changed on a device you removed. Until you answer, the stricter ones count."
+msgstr "O limite e os modelos desta chave foram alterados pela última vez num dispositivo que removeu. Até responder, valem os mais restritos."
+
+#. A button: keep the limit and the models that a removed device wrote for a key.
+msgctxt "provider_key_choices_keep"
+msgid "Keep these"
+msgstr "Manter estes"
+
+#. A button: of the limit and models that a removed device wrote for a key and those before them, use the stricter.
+msgctxt "provider_key_choices_strict"
+msgid "Use the stricter"
+msgstr "Usar os mais restritos"
+
+#. A button beside the models of a key: it opens the page where the models and the monthly limit are chosen.
+msgctxt "provider_key_choose"
+msgid "Choose models"
+msgstr "Escolher modelos"
+
+#. When a web address the person entered can't be read as one, or is a number and no name. {example} is an address such as https://models.example.com/v1.
+msgctxt "provider_key_error_address"
+msgid "Enter a full address with a name, such as {}."
+msgstr "Introduza um endereço completo com um nome, como {}."
+
+#. When an amount can't be read. It is entered with a point, never a comma, in every language, so 4.50 stays as it is.
+msgctxt "provider_key_error_amount"
+msgid "Enter an amount in dollars, such as 4.50."
+msgstr "Introduza um valor em dólares, como 4.50."
+
+#. This device is a shared or a suspended one, whose keys are nobody's own.
+msgctxt "provider_key_error_device"
+msgid "This device can’t change provider keys. Use another of your devices."
+msgstr "Este dispositivo não pode alterar chaves de fornecedor. Use outro dos seus dispositivos."
+
+#. When a web address the person entered begins otherwise.
+msgctxt "provider_key_error_https"
+msgid "The address must start with https://."
+msgstr "O endereço tem de começar por https://."
+
+#. When what the person typed or pasted as a key can't be one: too short, too long, or with a space or a quote in it.
+msgctxt "provider_key_error_key"
+msgid "This doesn’t look like a key. Copy the whole key again."
+msgstr "Isto não parece uma chave. Copie de novo a chave inteira."
+
+#. The provider says that the limit the person set there, or their credit there, is used up.
+msgctxt "provider_key_error_limit"
+msgid "This key has reached its limit at {}."
+msgstr "Esta chave atingiu o seu limite em {}."
+
+#. When a web address the person entered is that of a provider with a row of its own, such as Anthropic.
+msgctxt "provider_key_error_listed"
+msgid "This provider is in the list. Connect it there."
+msgstr "Este fornecedor está na lista. Ligue-o aí."
+
+#. When the person chooses one more model of a key than there may be. {count} is a number such as 64.
+msgctxt "provider_key_error_many_models"
+msgid "A key can have up to {} models."
+msgstr "Uma chave pode ter até {} modelos."
+
+#. When what the person entered can't be a model's name. {provider} is a company, or the web address the key is for.
+msgctxt "provider_key_error_model_name"
+msgid "Enter the model’s name as {} writes it."
+msgstr "Introduza o nome do modelo tal como {} o escreve."
+
+#. Under the field for the name of a web address, and again when the name isn't taken. The letters are a to z.
+msgctxt "provider_key_error_name"
+msgid "Lowercase letters and digits, beginning with a letter"
+msgstr "Letras minúsculas e algarismos, a começar por uma letra"
+
+#. When the person gives a new web address the name of one they have.
+msgctxt "provider_key_error_name_taken"
+msgid "You already have an address with this name."
+msgstr "Já tem um endereço com este nome."
+
+#. Beside the switches that let other programs spend from a key, while the key has no monthly limit.
+msgctxt "provider_key_error_needs_limit"
+msgid "Other programs can use this key only while it has a monthly limit."
+msgstr "Outros programas só podem usar esta chave enquanto tiver um limite mensal."
+
+#. When the person saves a key's models with none chosen.
+msgctxt "provider_key_error_no_model"
+msgid "Choose at least one model."
+msgstr "Escolha pelo menos um modelo."
+
+#. URnetwork stopped taking keys of this provider for the time being. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_off"
+msgid "{} is turned off for now."
+msgstr "{} está desativado por agora."
+
+#. When a key that the person pasted is another company's. {provider} is that other company, such as OpenRouter. It was sent to nobody.
+msgctxt "provider_key_error_other"
+msgid "This is a key from {}. It wasn’t sent."
+msgstr "Esta é uma chave de {}. Não foi enviada."
+
+#. When a web address the person entered names a port that calls may not go to. A port is the number after the colon in host:8443.
+msgctxt "provider_key_error_port"
+msgid "This port can’t be used."
+msgstr "Esta porta não pode ser usada."
+
+#. When a web address the person entered is in a home or office network, or in the person's own URnetwork network. Keys only go to addresses on the public internet.
+msgctxt "provider_key_error_private"
+msgid "This address can’t be used. It has to be on the public internet, outside your own network."
+msgstr "Este endereço não pode ser usado. Tem de estar na internet pública, fora da sua própria rede."
+
+#. When the provider answered, but neither took nor refused the key. What it said may stand under it.
+msgctxt "provider_key_error_provider"
+msgid "{} couldn’t check the key. Try again later."
+msgstr "{} não conseguiu verificar a chave. Tente novamente mais tarde."
+
+#. The provider refused a call because of the country it came from. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_region"
+msgid "{} doesn’t serve the country your calls leave from."
+msgstr "{} não serve o país de onde saem as suas chamadas."
+
+#. When the person adds one more web address of their own than there may be. {count} is a number such as 8.
+msgctxt "provider_key_error_too_many"
+msgid "You can have up to {} addresses."
+msgstr "Pode ter até {} endereços."
+
+#. When the provider, or the web address the person entered, didn't answer.
+msgctxt "provider_key_error_unreachable"
+msgid "Couldn’t reach {}."
+msgstr "Não foi possível contactar {}."
+
+#. When a key needs one more thing: the workspace of the organization it belongs to. Its field then shows under the key's.
+msgctxt "provider_key_error_workspace"
+msgid "This key belongs to a whole organization. Enter its workspace too."
+msgstr "Esta chave pertence a toda uma organização. Introduza também a área de trabalho."
+
+#. On a key's page, with buttons to replace the key and to keep it. {provider} is a company such as Anthropic.
+msgctxt "provider_key_former"
+msgid "A device you removed had this key. Make a new one at {}, and replace it here."
+msgstr "Um dispositivo que removeu tinha esta chave. Crie uma nova em {} e substitua-a aqui."
+
+#. A button: the person says that a key which a removed device had is fine to go on with.
+msgctxt "provider_key_former_keep"
+msgid "Keep this key"
+msgstr "Manter esta chave"
+
+#. Under the field for a key.
+msgctxt "provider_key_kept"
+msgid "Your devices keep this key encrypted. It is never shown again."
+msgstr "Os seus dispositivos guardam esta chave encriptada. Nunca mais é mostrada."
+
+#. Under a key's monthly limit, which the person's devices count themselves and so only about. {provider} is a company such as Anthropic.
+msgctxt "provider_key_limit_exact"
+msgid "Set a limit at {} too. That one is exact."
+msgstr "Defina também um limite em {}. Esse é exato."
+
+#. The label of a field: the most that a key may cost in a month, in United States dollars.
+msgctxt "provider_key_limit_field"
+msgid "Monthly limit, in dollars"
+msgstr "Limite mensal, em dólares"
+
+#. In place of a provider's list of models, over a field that takes a model's name. {provider} is a company, or the web address the person entered.
+msgctxt "provider_key_list_none"
+msgid "{} gave no list of models. Add them by name."
+msgstr "{} não deu uma lista de modelos. Adicione-os pelo nome."
+
+#. A row under the field for a key. It opens the provider's own page of keys in the browser. It never says buy or names a price. {provider} is a company such as Anthropic.
+msgctxt "provider_key_make"
+msgid "Make a key at {}"
+msgstr "Criar uma chave em {}"
+
+#. The label of a field that takes a model's name as its provider writes it.
+msgctxt "provider_key_model_name"
+msgid "Model name"
+msgstr "Nome do modelo"
+
+#. Under a provider key in the list: the provider refused it, or it was typed on a device that the person removed.
+msgctxt "provider_key_needs_new"
+msgid "Needs a new key"
+msgstr "Precisa de uma chave nova"
+
+#. Under a model of a provider that can't be chosen. Tools are what an agent works with: files, commands, search.
+msgctxt "provider_key_no_tools"
+msgid "Can’t use tools, so agents can’t work with it"
+msgstr "Não consegue usar ferramentas, por isso os agentes não podem trabalhar com ele"
+
+#. Under a model in a key's usage: how many calls ended without the provider saying their tokens. {count} is a number.
+msgctxt "provider_key_not_reported"
+msgid "Not reported: {}"
+msgstr "Não comunicadas: {}"
+
+#. A button that opens the provider's own page of keys in the browser, after a key was removed here. {provider} is a company such as Anthropic.
+msgctxt "provider_key_open"
+msgid "Open {}"
+msgstr "Abrir {}"
+
+#. An address of the person's own answers anyone, so a check says nothing about the key.
+msgctxt "provider_key_open_address"
+msgid "This address answers without a key, so we couldn’t check yours."
+msgstr "Este endereço responde sem chave, por isso não pudemos verificar a sua."
+
+#. The label of a field: what a model costs for a million tokens that are sent to it, in United States dollars.
+msgctxt "provider_key_price_in"
+msgid "Input, in dollars per million tokens"
+msgstr "Entrada, em dólares por milhão de tokens"
+
+#. The label of a field: what a model costs for a million tokens that it writes, in United States dollars.
+msgctxt "provider_key_price_out"
+msgid "Output, in dollars per million tokens"
+msgstr "Saída, em dólares por milhão de tokens"
+
+#. Under a model, in place of its price for a million tokens.
+msgctxt "provider_key_price_unknown"
+msgid "Price unknown"
+msgstr "Preço desconhecido"
+
+#. An answer of a run that stopped at a key's monthly limit: it opens the key's page, where the person set that limit.
+msgctxt "provider_key_raise"
+msgid "Raise the limit"
+msgstr "Aumentar o limite"
+
+#. An answer of a run that stopped at the limit the provider has for the key. The person raises it at that provider. {provider} is a company such as Anthropic.
+msgctxt "provider_key_raise_there"
+msgid "Raise it at {}"
+msgstr "Aumentar em {}"
+
+#. The provider didn't accept the person's key. {provider} is a company such as Anthropic.
+msgctxt "provider_key_refused"
+msgid "{} refused this key."
+msgstr "{} recusou esta chave."
+
+#. Under the question before a key is removed. {provider} is a company such as Anthropic, or the web address the key is for.
+msgctxt "provider_key_remove_body"
+msgid "Your agents stop using it. It still works until you delete it at {}."
+msgstr "Os seus agentes deixam de a usar. Continua a funcionar até a eliminar em {}."
+
+#. The question before a key is removed. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_remove_title"
+msgid "Remove your {} key from all your devices?"
+msgstr "Remover a sua chave {} de todos os seus dispositivos?"
+
+#. An answer of a run that stopped because the provider refused the key: it opens the key's page, where a new one is entered.
+msgctxt "provider_key_replace_it"
+msgid "Replace the key"
+msgstr "Substituir a chave"
+
+#. The question of a run that stopped: the monthly limit that the person set on their key is used up. {provider} is a company such as Anthropic.
+msgctxt "provider_key_run_limit"
+msgid "This month’s limit of your {} key is used up."
+msgstr "O limite deste mês da sua chave {} esgotou-se."
+
+#. Over a provider's own words about why it refused something, which aren't translated. {provider} is a company such as Anthropic.
+msgctxt "provider_key_said"
+msgid "{} said"
+msgstr "{} respondeu"
+
+#. A button beside "Try again", when the provider couldn't be reached: save the key without asking the provider about it.
+msgctxt "provider_key_save_unchecked"
+msgid "Save unchecked"
+msgstr "Guardar sem verificar"
+
+#. While a key, its limit or its models are being saved.
+msgctxt "provider_key_saving"
+msgid "Saving"
+msgstr "A guardar"
+
+#. The words in the empty search field over a key's list of models.
+msgctxt "provider_key_search"
+msgid "Search models"
+msgstr "Pesquisar modelos"
+
+#. A row on a key's page. It opens what the person agreed to: what that company can read of the agents' work. {provider} is a company such as Anthropic.
+msgctxt "provider_key_sees"
+msgid "What {} sees"
+msgstr "O que {} vê"
+
+#. A button under a chosen model whose price nobody publishes: it opens the fields where the person enters it.
+msgctxt "provider_key_set_price"
+msgid "Set the price"
+msgstr "Definir o preço"
+
+#. One of two choices over a list of what a key was used for. The other is "All time".
+msgctxt "provider_key_this_month"
+msgid "This month"
+msgstr "Este mês"
+
+#. The title of a key's page and of the pages that add it, and the name of its field. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_title"
+msgid "{} key"
+msgstr "Chave {}"
+
+#. Under a model in a key's usage. {input} and {output} are numbers of tokens, such as 1,240,000: what was sent to the model and what it wrote.
+msgctxt "provider_key_tokens"
+msgid "{0} tokens in · {1} out"
+msgstr "{0} tokens de entrada · {1} de saída"
+
+#. On a key's page, with a button to replace the key. A removed device could have put in a key of someone else's, so it isn't used.
+msgctxt "provider_key_type_again"
+msgid "This key was typed on a device you removed. Enter a key again."
+msgstr "Esta chave foi escrita num dispositivo que removeu. Introduza uma chave novamente."
+
+#. On a key's page: the key was saved while its provider couldn't be reached. A button to check it again stands beside it.
+msgctxt "provider_key_unchecked"
+msgid "This key hasn’t been checked yet."
+msgstr "Esta chave ainda não foi verificada."
+
+#. In place of what a key cost this month, while this device doesn't know it.
+msgctxt "provider_key_unknown"
+msgid "Not known yet"
+msgstr "Ainda desconhecido"
+
+#. On a key's page and where its models are chosen, while the key has a monthly limit and a chosen model has no known price.
+msgctxt "provider_key_unpriced"
+msgid "With a limit, a model without a price isn’t used."
+msgstr "Com um limite, um modelo sem preço não é usado."
+
+#. Under "Couldn't reach Anthropic.", over the buttons "Save unchecked" and "Try again".
+msgctxt "provider_key_unreachable_save"
+msgid "You can save the key unchecked."
+msgstr "Pode guardar a chave sem a verificar."
+
+#. Under what a key cost this month: calls whose cost this device couldn't work out are counted at the most they could be. {amount} is a price.
+msgctxt "provider_key_unsettled"
+msgid "Includes up to {} for calls whose cost isn’t known yet."
+msgstr "Inclui até {} por chamadas cujo custo ainda não é conhecido."
+
+#. The name of the part of a key's page that lists each model with its tokens and what they cost.
+msgctxt "provider_key_usage"
+msgid "Usage by model"
+msgstr "Utilização por modelo"
+
+#. In place of a key's usage by model, when it couldn't be read. A button to try again stands beside it.
+msgctxt "provider_key_usage_failed"
+msgid "The usage couldn’t be read."
+msgstr "Não foi possível ler a utilização."
+
+#. In place of a key's usage by model, before any call was made with it.
+msgctxt "provider_key_usage_none"
+msgid "Not used yet"
+msgstr "Ainda não usada"
+
+#. The label of a field: how many tokens a model can take in one call, everything it reads and writes together.
+msgctxt "provider_key_window"
+msgid "Context window, in tokens"
+msgstr "Janela de contexto, em tokens"
+
+#. The label of a field, for a key that belongs to a whole organization: the id of the workspace at the provider that calls are made in.
+msgctxt "provider_key_workspace"
+msgid "Workspace ID"
+msgstr "ID da área de trabalho"
+
+#. Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.
+msgctxt "provider_keys_about"
+msgid "Your agents can use models with your own key from a provider. The provider bills you, and your compute balance isn’t used."
+msgstr "Os seus agentes podem usar modelos com a sua própria chave de um fornecedor. É o fornecedor que lhe cobra, e o seu saldo de computação não é usado."
+
+#. A row at the end of the person's own models in the model picker. It opens the Plans page, where a key of an AI provider is added.
+msgctxt "provider_keys_add"
+msgid "Add a provider key"
+msgstr "Adicionar uma chave de fornecedor"
+
+#. A row under the listed AI providers, and the title of the page it opens: it adds a web address of the person's own choice that serves models.
+msgctxt "provider_keys_add_address"
+msgid "Add another address"
+msgstr "Adicionar outro endereço"
+
+#. In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.
+msgctxt "provider_keys_failed"
+msgid "Your provider keys couldn’t be read."
+msgstr "Não foi possível ler as suas chaves de fornecedor."
+
+#. After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.
+msgctxt "provider_keys_removed"
+msgid "Removed from your devices. It still works until you delete it at {}."
+msgstr "Removida dos seus dispositivos. Continua a funcionar até a eliminar em {}."
+
+#. Under a provider key: what it cost this month of the person's own monthly limit. {amount} and {limit} are prices, such as $4.10 of $20.
+msgctxt "provider_keys_spent"
+msgid "About {0} of {1} this month"
+msgstr "Cerca de {0} de {1} este mês"
+
+#. Under a provider key without a monthly limit: what it cost this month. {amount} is a price.
+msgctxt "provider_keys_spent_no_limit"
+msgid "About {} this month"
+msgstr "Cerca de {} este mês"
+
+#. The name of the part of the Plans page that lists the person's own keys at AI providers, such as an Anthropic key (section 56 of DESIGN-THIRD-PASS.md).
+msgctxt "provider_keys_title"
+msgid "Your provider keys"
+msgstr "As suas chaves de fornecedor"
 
 #. Row subtitle in the provider locations list when a provider's location is not known.
 msgctxt "provider_location_unknown"

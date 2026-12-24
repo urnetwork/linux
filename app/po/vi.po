@@ -4818,6 +4818,11 @@ msgctxt "bot_run_carries_on"
 msgid "The agent is carrying on meanwhile."
 msgstr "Trong lúc đó tác tử vẫn tiếp tục."
 
+#. An answer of a run whose model can't go on: it asks next which paid model to use, each with its price.
+msgctxt "bot_run_choose_paid"
+msgid "Choose a paid model"
+msgstr "Chọn mô hình trả phí"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.
 msgctxt "bot_run_compact"
 msgid "Compact"
@@ -5232,6 +5237,11 @@ msgstr "Không có mô hình nào tên {}"
 msgctxt "bot_run_untrusted_text"
 msgid "Untrusted text"
 msgstr "Văn bản không đáng tin cậy"
+
+#. An answer of a run whose model can't go on: use a model that runs on this device, which costs nothing.
+msgctxt "bot_run_use_local"
+msgid "Use a local model"
+msgstr "Dùng mô hình cục bộ"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A small line above the message field for each message the person sent while the agent worked and that has not reached it yet. {text} is the message.
 msgctxt "bot_run_waiting_to_go"
@@ -22311,6 +22321,416 @@ msgstr "Đã tạm dừng: thiết bị này không đang sạc."
 msgctxt "provider_idle_paused_wifi_only"
 msgid "Paused: providing is set to Wi-Fi only, and this device isn't on Wi-Fi."
 msgstr "Đã tạm dừng: cung cấp được đặt chỉ qua Wi-Fi và thiết bị này không dùng Wi-Fi."
+
+#. What calls on a provider key cost, which is worked out on the device and not the provider's bill. {amount} is a price.
+msgctxt "provider_key_about"
+msgid "About {}"
+msgstr "Khoảng {}"
+
+#. Under the field for a web address that serves models: what such an address looks like.
+msgctxt "provider_key_address_form"
+msgid "Starts with https:// and often ends with /v1"
+msgstr "Bắt đầu bằng https:// và thường kết thúc bằng /v1"
+
+#. Over the empty field for a key: what was typed is gone, because the app doesn't keep it while something else is asked.
+msgctxt "provider_key_again"
+msgid "Enter the key again."
+msgstr "Nhập lại khóa."
+
+#. Under the switches that let other programs on a computer spend from a key.
+msgctxt "provider_key_apps_note"
+msgid "Turning one off stops it at once, but not a call that is already under way."
+msgstr "Tắt sẽ dừng ngay, nhưng không dừng lượt gọi đang diễn ra."
+
+#. While the provider, or the web address the person entered, is asked whether it takes the key.
+msgctxt "provider_key_checking"
+msgid "Checking with {}"
+msgstr "Đang kiểm tra với {}"
+
+#. On a key's page, with two buttons: keep these, or use the stricter. Under it stand the limit and the number of models that the removed device wrote.
+msgctxt "provider_key_choices"
+msgid "The limit and models of this key were last changed on a device you removed. Until you answer, the stricter ones count."
+msgstr "Giới hạn và mô hình của khóa này được đổi lần cuối trên thiết bị mà bạn đã gỡ. Cho đến khi bạn trả lời, mức chặt hơn được áp dụng."
+
+#. A button: keep the limit and the models that a removed device wrote for a key.
+msgctxt "provider_key_choices_keep"
+msgid "Keep these"
+msgstr "Giữ những mục này"
+
+#. A button: of the limit and models that a removed device wrote for a key and those before them, use the stricter.
+msgctxt "provider_key_choices_strict"
+msgid "Use the stricter"
+msgstr "Dùng mức chặt hơn"
+
+#. A button beside the models of a key: it opens the page where the models and the monthly limit are chosen.
+msgctxt "provider_key_choose"
+msgid "Choose models"
+msgstr "Chọn mô hình"
+
+#. When a web address the person entered can't be read as one, or is a number and no name. {example} is an address such as https://models.example.com/v1.
+msgctxt "provider_key_error_address"
+msgid "Enter a full address with a name, such as {}."
+msgstr "Nhập địa chỉ đầy đủ có tên, chẳng hạn {}."
+
+#. When an amount can't be read. It is entered with a point, never a comma, in every language, so 4.50 stays as it is.
+msgctxt "provider_key_error_amount"
+msgid "Enter an amount in dollars, such as 4.50."
+msgstr "Nhập số tiền bằng đô la, chẳng hạn 4.50."
+
+#. This device is a shared or a suspended one, whose keys are nobody's own.
+msgctxt "provider_key_error_device"
+msgid "This device can’t change provider keys. Use another of your devices."
+msgstr "Thiết bị này không thể đổi khóa nhà cung cấp. Hãy dùng thiết bị khác của bạn."
+
+#. When a web address the person entered begins otherwise.
+msgctxt "provider_key_error_https"
+msgid "The address must start with https://."
+msgstr "Địa chỉ phải bắt đầu bằng https://."
+
+#. When what the person typed or pasted as a key can't be one: too short, too long, or with a space or a quote in it.
+msgctxt "provider_key_error_key"
+msgid "This doesn’t look like a key. Copy the whole key again."
+msgstr "Đây có vẻ không phải là khóa. Hãy sao chép lại toàn bộ khóa."
+
+#. The provider says that the limit the person set there, or their credit there, is used up.
+msgctxt "provider_key_error_limit"
+msgid "This key has reached its limit at {}."
+msgstr "Khóa này đã chạm giới hạn tại {}."
+
+#. When a web address the person entered is that of a provider with a row of its own, such as Anthropic.
+msgctxt "provider_key_error_listed"
+msgid "This provider is in the list. Connect it there."
+msgstr "Nhà cung cấp này có trong danh sách. Hãy kết nối ở đó."
+
+#. When the person chooses one more model of a key than there may be. {count} is a number such as 64.
+msgctxt "provider_key_error_many_models"
+msgid "A key can have up to {} models."
+msgstr "Một khóa có thể có tối đa {} mô hình."
+
+#. When what the person entered can't be a model's name. {provider} is a company, or the web address the key is for.
+msgctxt "provider_key_error_model_name"
+msgid "Enter the model’s name as {} writes it."
+msgstr "Nhập tên mô hình đúng như {} viết."
+
+#. Under the field for the name of a web address, and again when the name isn't taken. The letters are a to z.
+msgctxt "provider_key_error_name"
+msgid "Lowercase letters and digits, beginning with a letter"
+msgstr "Chữ thường và chữ số, bắt đầu bằng chữ cái"
+
+#. When the person gives a new web address the name of one they have.
+msgctxt "provider_key_error_name_taken"
+msgid "You already have an address with this name."
+msgstr "Bạn đã có địa chỉ mang tên này."
+
+#. Beside the switches that let other programs spend from a key, while the key has no monthly limit.
+msgctxt "provider_key_error_needs_limit"
+msgid "Other programs can use this key only while it has a monthly limit."
+msgstr "Chương trình khác chỉ dùng được khóa này khi khóa có giới hạn hằng tháng."
+
+#. When the person saves a key's models with none chosen.
+msgctxt "provider_key_error_no_model"
+msgid "Choose at least one model."
+msgstr "Chọn ít nhất một mô hình."
+
+#. URnetwork stopped taking keys of this provider for the time being. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_off"
+msgid "{} is turned off for now."
+msgstr "{} tạm thời bị tắt."
+
+#. When a key that the person pasted is another company's. {provider} is that other company, such as OpenRouter. It was sent to nobody.
+msgctxt "provider_key_error_other"
+msgid "This is a key from {}. It wasn’t sent."
+msgstr "Đây là khóa của {}. Khóa chưa được gửi đi."
+
+#. When a web address the person entered names a port that calls may not go to. A port is the number after the colon in host:8443.
+msgctxt "provider_key_error_port"
+msgid "This port can’t be used."
+msgstr "Không dùng được cổng này."
+
+#. When a web address the person entered is in a home or office network, or in the person's own URnetwork network. Keys only go to addresses on the public internet.
+msgctxt "provider_key_error_private"
+msgid "This address can’t be used. It has to be on the public internet, outside your own network."
+msgstr "Không dùng được địa chỉ này. Địa chỉ phải ở trên internet công cộng, bên ngoài mạng của bạn."
+
+#. When the provider answered, but neither took nor refused the key. What it said may stand under it.
+msgctxt "provider_key_error_provider"
+msgid "{} couldn’t check the key. Try again later."
+msgstr "{} không kiểm tra được khóa. Hãy thử lại sau."
+
+#. The provider refused a call because of the country it came from. {provider} is a company such as Anthropic.
+msgctxt "provider_key_error_region"
+msgid "{} doesn’t serve the country your calls leave from."
+msgstr "{} không phục vụ quốc gia nơi lượt gọi của bạn đi ra."
+
+#. When the person adds one more web address of their own than there may be. {count} is a number such as 8.
+msgctxt "provider_key_error_too_many"
+msgid "You can have up to {} addresses."
+msgstr "Bạn có thể có tối đa {} địa chỉ."
+
+#. When the provider, or the web address the person entered, didn't answer.
+msgctxt "provider_key_error_unreachable"
+msgid "Couldn’t reach {}."
+msgstr "Không kết nối được với {}."
+
+#. When a key needs one more thing: the workspace of the organization it belongs to. Its field then shows under the key's.
+msgctxt "provider_key_error_workspace"
+msgid "This key belongs to a whole organization. Enter its workspace too."
+msgstr "Khóa này thuộc về cả một tổ chức. Hãy nhập thêm không gian làm việc."
+
+#. On a key's page, with buttons to replace the key and to keep it. {provider} is a company such as Anthropic.
+msgctxt "provider_key_former"
+msgid "A device you removed had this key. Make a new one at {}, and replace it here."
+msgstr "Thiết bị mà bạn đã gỡ từng có khóa này. Hãy tạo khóa mới tại {} rồi thay ở đây."
+
+#. A button: the person says that a key which a removed device had is fine to go on with.
+msgctxt "provider_key_former_keep"
+msgid "Keep this key"
+msgstr "Giữ khóa này"
+
+#. Under the field for a key.
+msgctxt "provider_key_kept"
+msgid "Your devices keep this key encrypted. It is never shown again."
+msgstr "Các thiết bị của bạn giữ khóa này ở dạng mã hóa. Khóa không bao giờ được hiện lại."
+
+#. Under a key's monthly limit, which the person's devices count themselves and so only about. {provider} is a company such as Anthropic.
+msgctxt "provider_key_limit_exact"
+msgid "Set a limit at {} too. That one is exact."
+msgstr "Hãy đặt giới hạn tại {} nữa. Giới hạn đó mới chính xác."
+
+#. The label of a field: the most that a key may cost in a month, in United States dollars.
+msgctxt "provider_key_limit_field"
+msgid "Monthly limit, in dollars"
+msgstr "Giới hạn hằng tháng, tính bằng đô la"
+
+#. In place of a provider's list of models, over a field that takes a model's name. {provider} is a company, or the web address the person entered.
+msgctxt "provider_key_list_none"
+msgid "{} gave no list of models. Add them by name."
+msgstr "{} không đưa ra danh sách mô hình. Hãy thêm theo tên."
+
+#. A row under the field for a key. It opens the provider's own page of keys in the browser. It never says buy or names a price. {provider} is a company such as Anthropic.
+msgctxt "provider_key_make"
+msgid "Make a key at {}"
+msgstr "Tạo khóa tại {}"
+
+#. The label of a field that takes a model's name as its provider writes it.
+msgctxt "provider_key_model_name"
+msgid "Model name"
+msgstr "Tên mô hình"
+
+#. Under a provider key in the list: the provider refused it, or it was typed on a device that the person removed.
+msgctxt "provider_key_needs_new"
+msgid "Needs a new key"
+msgstr "Cần khóa mới"
+
+#. Under a model of a provider that can't be chosen. Tools are what an agent works with: files, commands, search.
+msgctxt "provider_key_no_tools"
+msgid "Can’t use tools, so agents can’t work with it"
+msgstr "Không dùng được công cụ, nên tác tử không làm việc được với mô hình này"
+
+#. Under a model in a key's usage: how many calls ended without the provider saying their tokens. {count} is a number.
+msgctxt "provider_key_not_reported"
+msgid "Not reported: {}"
+msgstr "Không được báo cáo: {}"
+
+#. A button that opens the provider's own page of keys in the browser, after a key was removed here. {provider} is a company such as Anthropic.
+msgctxt "provider_key_open"
+msgid "Open {}"
+msgstr "Mở {}"
+
+#. An address of the person's own answers anyone, so a check says nothing about the key.
+msgctxt "provider_key_open_address"
+msgid "This address answers without a key, so we couldn’t check yours."
+msgstr "Địa chỉ này trả lời mà không cần khóa, nên chúng tôi không kiểm tra được khóa của bạn."
+
+#. The label of a field: what a model costs for a million tokens that are sent to it, in United States dollars.
+msgctxt "provider_key_price_in"
+msgid "Input, in dollars per million tokens"
+msgstr "Đầu vào, đô la mỗi triệu token"
+
+#. The label of a field: what a model costs for a million tokens that it writes, in United States dollars.
+msgctxt "provider_key_price_out"
+msgid "Output, in dollars per million tokens"
+msgstr "Đầu ra, đô la mỗi triệu token"
+
+#. Under a model, in place of its price for a million tokens.
+msgctxt "provider_key_price_unknown"
+msgid "Price unknown"
+msgstr "Chưa rõ giá"
+
+#. An answer of a run that stopped at a key's monthly limit: it opens the key's page, where the person set that limit.
+msgctxt "provider_key_raise"
+msgid "Raise the limit"
+msgstr "Nâng giới hạn"
+
+#. An answer of a run that stopped at the limit the provider has for the key. The person raises it at that provider. {provider} is a company such as Anthropic.
+msgctxt "provider_key_raise_there"
+msgid "Raise it at {}"
+msgstr "Nâng tại {}"
+
+#. The provider didn't accept the person's key. {provider} is a company such as Anthropic.
+msgctxt "provider_key_refused"
+msgid "{} refused this key."
+msgstr "{} đã từ chối khóa này."
+
+#. Under the question before a key is removed. {provider} is a company such as Anthropic, or the web address the key is for.
+msgctxt "provider_key_remove_body"
+msgid "Your agents stop using it. It still works until you delete it at {}."
+msgstr "Các tác tử của bạn ngừng dùng khóa này. Khóa vẫn dùng được cho đến khi bạn xóa tại {}."
+
+#. The question before a key is removed. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_remove_title"
+msgid "Remove your {} key from all your devices?"
+msgstr "Gỡ khóa {} khỏi mọi thiết bị của bạn?"
+
+#. An answer of a run that stopped because the provider refused the key: it opens the key's page, where a new one is entered.
+msgctxt "provider_key_replace_it"
+msgid "Replace the key"
+msgstr "Thay khóa"
+
+#. The question of a run that stopped: the monthly limit that the person set on their key is used up. {provider} is a company such as Anthropic.
+msgctxt "provider_key_run_limit"
+msgid "This month’s limit of your {} key is used up."
+msgstr "Giới hạn tháng này của khóa {} đã hết."
+
+#. Over a provider's own words about why it refused something, which aren't translated. {provider} is a company such as Anthropic.
+msgctxt "provider_key_said"
+msgid "{} said"
+msgstr "{} cho biết"
+
+#. A button beside "Try again", when the provider couldn't be reached: save the key without asking the provider about it.
+msgctxt "provider_key_save_unchecked"
+msgid "Save unchecked"
+msgstr "Lưu mà không kiểm tra"
+
+#. While a key, its limit or its models are being saved.
+msgctxt "provider_key_saving"
+msgid "Saving"
+msgstr "Đang lưu"
+
+#. The words in the empty search field over a key's list of models.
+msgctxt "provider_key_search"
+msgid "Search models"
+msgstr "Tìm mô hình"
+
+#. A row on a key's page. It opens what the person agreed to: what that company can read of the agents' work. {provider} is a company such as Anthropic.
+msgctxt "provider_key_sees"
+msgid "What {} sees"
+msgstr "{} thấy những gì"
+
+#. A button under a chosen model whose price nobody publishes: it opens the fields where the person enters it.
+msgctxt "provider_key_set_price"
+msgid "Set the price"
+msgstr "Đặt giá"
+
+#. One of two choices over a list of what a key was used for. The other is "All time".
+msgctxt "provider_key_this_month"
+msgid "This month"
+msgstr "Tháng này"
+
+#. The title of a key's page and of the pages that add it, and the name of its field. {provider} is a company such as Anthropic, or the person's own name for an address.
+msgctxt "provider_key_title"
+msgid "{} key"
+msgstr "Khóa {}"
+
+#. Under a model in a key's usage. {input} and {output} are numbers of tokens, such as 1,240,000: what was sent to the model and what it wrote.
+msgctxt "provider_key_tokens"
+msgid "{0} tokens in · {1} out"
+msgstr "{0} token vào · {1} ra"
+
+#. On a key's page, with a button to replace the key. A removed device could have put in a key of someone else's, so it isn't used.
+msgctxt "provider_key_type_again"
+msgid "This key was typed on a device you removed. Enter a key again."
+msgstr "Khóa này được nhập trên thiết bị mà bạn đã gỡ. Hãy nhập lại khóa."
+
+#. On a key's page: the key was saved while its provider couldn't be reached. A button to check it again stands beside it.
+msgctxt "provider_key_unchecked"
+msgid "This key hasn’t been checked yet."
+msgstr "Khóa này chưa được kiểm tra."
+
+#. In place of what a key cost this month, while this device doesn't know it.
+msgctxt "provider_key_unknown"
+msgid "Not known yet"
+msgstr "Chưa rõ"
+
+#. On a key's page and where its models are chosen, while the key has a monthly limit and a chosen model has no known price.
+msgctxt "provider_key_unpriced"
+msgid "With a limit, a model without a price isn’t used."
+msgstr "Khi có giới hạn, mô hình không có giá sẽ không được dùng."
+
+#. Under "Couldn't reach Anthropic.", over the buttons "Save unchecked" and "Try again".
+msgctxt "provider_key_unreachable_save"
+msgid "You can save the key unchecked."
+msgstr "Bạn có thể lưu khóa mà không kiểm tra."
+
+#. Under what a key cost this month: calls whose cost this device couldn't work out are counted at the most they could be. {amount} is a price.
+msgctxt "provider_key_unsettled"
+msgid "Includes up to {} for calls whose cost isn’t known yet."
+msgstr "Gồm tối đa {} cho các lượt gọi chưa rõ chi phí."
+
+#. The name of the part of a key's page that lists each model with its tokens and what they cost.
+msgctxt "provider_key_usage"
+msgid "Usage by model"
+msgstr "Mức dùng theo mô hình"
+
+#. In place of a key's usage by model, when it couldn't be read. A button to try again stands beside it.
+msgctxt "provider_key_usage_failed"
+msgid "The usage couldn’t be read."
+msgstr "Không đọc được mức dùng."
+
+#. In place of a key's usage by model, before any call was made with it.
+msgctxt "provider_key_usage_none"
+msgid "Not used yet"
+msgstr "Chưa dùng"
+
+#. The label of a field: how many tokens a model can take in one call, everything it reads and writes together.
+msgctxt "provider_key_window"
+msgid "Context window, in tokens"
+msgstr "Cửa sổ ngữ cảnh, tính bằng token"
+
+#. The label of a field, for a key that belongs to a whole organization: the id of the workspace at the provider that calls are made in.
+msgctxt "provider_key_workspace"
+msgid "Workspace ID"
+msgstr "ID không gian làm việc"
+
+#. Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.
+msgctxt "provider_keys_about"
+msgid "Your agents can use models with your own key from a provider. The provider bills you, and your compute balance isn’t used."
+msgstr "Các tác tử của bạn có thể dùng mô hình bằng khóa riêng của bạn tại một nhà cung cấp. Nhà cung cấp tính tiền bạn, còn số dư điện toán của bạn không bị dùng."
+
+#. A row at the end of the person's own models in the model picker. It opens the Plans page, where a key of an AI provider is added.
+msgctxt "provider_keys_add"
+msgid "Add a provider key"
+msgstr "Thêm khóa nhà cung cấp"
+
+#. A row under the listed AI providers, and the title of the page it opens: it adds a web address of the person's own choice that serves models.
+msgctxt "provider_keys_add_address"
+msgid "Add another address"
+msgstr "Thêm địa chỉ khác"
+
+#. In place of the person's provider keys, when they couldn't be read. A button to try again stands beside it.
+msgctxt "provider_keys_failed"
+msgid "Your provider keys couldn’t be read."
+msgstr "Không đọc được khóa nhà cung cấp của bạn."
+
+#. After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.
+msgctxt "provider_keys_removed"
+msgid "Removed from your devices. It still works until you delete it at {}."
+msgstr "Đã gỡ khỏi các thiết bị của bạn. Khóa vẫn dùng được cho đến khi bạn xóa tại {}."
+
+#. Under a provider key: what it cost this month of the person's own monthly limit. {amount} and {limit} are prices, such as $4.10 of $20.
+msgctxt "provider_keys_spent"
+msgid "About {0} of {1} this month"
+msgstr "Khoảng {0} trên {1} trong tháng này"
+
+#. Under a provider key without a monthly limit: what it cost this month. {amount} is a price.
+msgctxt "provider_keys_spent_no_limit"
+msgid "About {} this month"
+msgstr "Khoảng {} trong tháng này"
+
+#. The name of the part of the Plans page that lists the person's own keys at AI providers, such as an Anthropic key (section 56 of DESIGN-THIRD-PASS.md).
+msgctxt "provider_keys_title"
+msgid "Your provider keys"
+msgstr "Khóa nhà cung cấp của bạn"
 
 #. Row subtitle in the provider locations list when a provider's location is not known.
 msgctxt "provider_location_unknown"

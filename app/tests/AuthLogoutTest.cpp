@@ -293,11 +293,11 @@ UR_TEST(AuthLogout_TheNoticeSaysWhichSignOutItWas) {
     return text ? text->key : "";
   };
   notice.Arm(a::kSessionRevoked);
-  UR_EXPECT_EQ(std::string("sessions_signed_out_remotely"), key());
+  UR_EXPECT_TRUE(key() == "sessions_signed_out_remotely");
   notice.Arm(a::kNetworkDeleted);
-  UR_EXPECT_EQ(std::string("deleted_network_either"), key());
-  UR_EXPECT_EQ(std::string(), key());
+  UR_EXPECT_TRUE(key() == "deleted_network_either");
+  UR_EXPECT_TRUE(key() == "");
   notice.ArmEraseFailed();
-  UR_EXPECT_EQ(std::string("deleted_network_failed"), key());
-  UR_EXPECT_EQ(std::string(), key());
+  UR_EXPECT_TRUE(key() == "deleted_network_failed");
+  UR_EXPECT_TRUE(key() == "");
 }
