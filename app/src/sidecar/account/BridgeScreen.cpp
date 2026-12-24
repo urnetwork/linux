@@ -540,8 +540,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
       view = ReadViewOf(*rule->read,
                         ReadWords{"", T_("bridge_rule_unread",
                                          "The access rules couldn’t be "
-                                         "read.")},
-                        UnavailableLine({}), LockedLine());
+                                         "read.")});
     ruleRead_.Show(view);
     const bool shown = rule && view.body == ReadBody::Content;
     const bool none = shown && (!rule->unplanned_id.empty() || rule->id.empty());

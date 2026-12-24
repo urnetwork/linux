@@ -235,6 +235,12 @@ urnet::SidecarLeftOpenSnapshot LeftOpenListOf() {
   closed.can_finish = closed.can_drop = false;
   closed.can_restore = true;
   closed.restore_until_millis = Now() + 20LL * 24 * 60 * kMinuteMillis;
+  auto& dropped = row("open6", "closed", urnet::SidecarLeftOpenQuestion,
+                      "Send the release notes to the mailing list", 45);
+  dropped.state = urnet::SidecarLeftOpenStateDropped;
+  dropped.closed_millis = Now() - 20 * kMinuteMillis;
+  dropped.closed_by = "started";
+  dropped.can_finish = dropped.can_drop = dropped.can_restore = false;
   SampleRows(open.list, open.rows, rows);
   open.open_count = 4;
   return open;

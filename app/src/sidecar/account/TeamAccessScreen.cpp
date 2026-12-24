@@ -210,8 +210,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
       const Read& read = ReadOf(*snapshot);
       if (read)
         view = ReadViewOf(*read,
-                          TeamReadWords(read, T_("compute_breakdown_empty", "Nothing to show.")),
-                          UnavailableLine({}), LockedLine());
+                          TeamReadWords(read, T_("compute_breakdown_empty", "Nothing to show.")));
     }
     read_.Show(view);
     if (snapshot && view.body == ReadBody::Content) {

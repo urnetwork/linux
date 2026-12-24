@@ -213,8 +213,7 @@ void CloudMachinesScreen::DrawMachine(const Snapshot& snapshot) {
   // what the list knows of it stands while it is read, and when it can't be
   const std::string unread = T_("cloud_machines_unread", "Your cloud machines couldn’t be read.");
   ReadView view = snapshot.machine_read
-                      ? ReadViewOf(*snapshot.machine_read, ReadWords{unread, unread},
-                                   UnavailableLine({}), LockedLine())
+                      ? ReadViewOf(*snapshot.machine_read, ReadWords{unread, unread})
                       : UnavailableView(ReadWords{unread, unread});
   if (machine && view.body != ReadBody::Content) {
     const bool quiet = view.body == ReadBody::Loading || signsIn;

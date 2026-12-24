@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "DrawnFrames.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
@@ -41,6 +42,7 @@ void Settle() {
   bool over = false;
   Glib::signal_timeout().connect_once([&over] { over = true; }, 200);
   while (!over) g_main_context_iteration(nullptr, TRUE);
+  urnw::testing::DrawFrames(4);  // on a busy machine that time is over before the first
 }
 
 bool Says(Gtk::Widget& widget, const Glib::ustring& text) {

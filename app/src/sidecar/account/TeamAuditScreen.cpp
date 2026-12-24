@@ -301,8 +301,7 @@ class TeamWebhooksScreen : public ControllerScreen<Controller, Snapshot> {
     if (snapshot && snapshot->show_webhooks && snapshot->webhooks_read) {
       view = ReadViewOf(
           *snapshot->webhooks_read,
-          TeamReadWords(snapshot->webhooks_read, T_("compute_breakdown_empty", "Nothing to show.")),
-          UnavailableLine({}), LockedLine());
+          TeamReadWords(snapshot->webhooks_read, T_("compute_breakdown_empty", "Nothing to show.")));
     } else if (snapshot) {
       // the Team's own read says why there are none for this person
       view = ReadViewFor(snapshot, TeamReadWords(snapshot->read));

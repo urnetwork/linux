@@ -8,6 +8,8 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "sidecar/KitRules.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar {
 
@@ -45,6 +47,16 @@ std::string UnavailableLine(const ReadWords& words) {
 }
 
 std::string LockedLine() { return T_("sidecar_state_locked", "Unlock this device to use this"); }
+
+std::string StorageLine(const std::string& id, const std::string& device) {
+  if (id == urnet::SidecarStorageSwitchingWaits && !device.empty()) {
+    return Format(
+        T_("storage_moving_waits", "Your storage is still moving. It continues when {} is online."),
+        InSentence(device));
+  }
+  const auto words = WordsForStorage(id);
+  return words ? T_(words->key, words->english) : "";
+}
 
 ReadView UnavailableView(const ReadWords& words) {
   return {ReadBody::Message, UnavailableLine(words), false, Staleness::None, 0};

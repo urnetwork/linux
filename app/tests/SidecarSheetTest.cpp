@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <string>
 
+#include "DrawnFrames.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/bot/SwitchSheet.hpp"
@@ -33,6 +34,7 @@ void Settle() {
   bool isOver = false;
   Glib::signal_timeout().connect_once([&isOver] { isOver = true; }, 400);
   while (!isOver) context->iteration(true);
+  urnw::testing::DrawFrames(4);  // on a busy machine that time is over before the first
 }
 
 template <typename Widget>

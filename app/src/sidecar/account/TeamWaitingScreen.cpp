@@ -267,8 +267,7 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
       view.body = ReadBody::Content;
     } else if (snapshot) {
       // before the device is asked for there is nothing to say of it yet
-      view = snapshot->opening ? ReadViewOf(*snapshot->opening, TeamReadWords(snapshot->opening),
-                                            UnavailableLine({}), LockedLine())
+      view = snapshot->opening ? ReadViewOf(*snapshot->opening, TeamReadWords(snapshot->opening))
                                : ReadView{};
     }
     read_.Show(view);

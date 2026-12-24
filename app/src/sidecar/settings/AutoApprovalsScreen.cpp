@@ -114,8 +114,7 @@ class AutoApprovalsScreen : public ListScreen<Controller, Snapshot, Approved> {
     today_->set_text(Format(T_("auto_approvals_today", "Today: {}"), snapshot->today_count));
     const ReadWords words{T_("auto_approvals_none", "Nothing was approved automatically."),
                           T_("auto_approvals_history_failed", "Couldn’t load the history.")};
-    const ReadView view = snapshot->history_read ? ReadViewOf(*snapshot->history_read, words,
-                                                              UnavailableLine(words), LockedLine())
+    const ReadView view = snapshot->history_read ? ReadViewOf(*snapshot->history_read, words)
                                                  : UnavailableView(words);
     historyRead_.Show(view);
     partial_->set_visible(view.body == ReadBody::Content && !snapshot->history_complete);

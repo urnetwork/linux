@@ -143,6 +143,8 @@ inline constexpr IdRow kBusy[] = {
     {"start", {"ur_starting", "Starting ur…"}},
     {"restart", {"ur_restarting", "Restarting ur…"}},
     {"pair", {"sidecar_state_setting_up", "Setting up this device…"}},
+    // another person pressed something that still runs: neither what nor whose
+    {"other", {"ur_busy_other", "This computer is busy for a moment"}},
 };
 inline constexpr IdRow kErrors[] = {
     {"pair_refused", {"sidecar_state_enroll_refused", "Couldn’t set this up on this device"}},
@@ -152,6 +154,29 @@ inline constexpr IdRow kErrors[] = {
      {"ur_set_up_unready", "This computer is set up. ur is still starting."}},
     {"restart_failed", {"ur_restart_failed", "Couldn't restart ur"}},
     {"daemon_lost", {"ur_ended", "ur stopped before this was done"}},
+};
+// why the person's storage can't be used now (SidecarVault*, SidecarStorageSwitching*)
+inline constexpr IdRow kStorage[] = {
+    {"vault_not_ready",
+     {"storage_being_set_up",
+      "Your private storage is still being set up. Try again in a moment."}},
+    {"vault_other_device",
+     {"storage_finish_first_device",
+      "Open URnetwork on the device you set up first. It finishes setting up your private "
+      "storage."}},
+    {"vault_key_waiting",
+     {"storage_key_other_device",
+      "Open URnetwork on another of your devices. It gives this one the key to your private "
+      "storage."}},
+    {"vault_key_no_device",
+     {"storage_key_no_device",
+      "No other device of yours is known to hold the key to your private storage. Open your "
+      "other devices: one of them may still have it."}},
+    {"storage_switching", {"storage_moving", "Your storage is moving. Try again in a moment."}},
+    // where the device's name isn't known; with it StorageLine (Page.hpp) says it
+    {"storage_switching_waits",
+     {"storage_moving_waits_unnamed",
+      "Your storage is still moving. It continues when the device that holds it is online."}},
 };
 
 }  // namespace state_words
@@ -165,6 +190,11 @@ inline std::optional<Words> WordsForAction(std::string_view action) {
 // What is being done about it now, or none.
 inline std::optional<Words> WordsForBusy(std::string_view busy) {
   return state_words::Find(state_words::kBusy, busy);
+}
+
+// Why the person's storage can't be used now, or none for any other id.
+inline std::optional<Words> WordsForStorage(std::string_view id) {
+  return state_words::Find(state_words::kStorage, id);
 }
 
 // Why the last action failed, or none.
