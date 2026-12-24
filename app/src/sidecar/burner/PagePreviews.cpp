@@ -406,6 +406,9 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       Form(std::string(kTo) + kFields + R"(,"locked":true,"sending":true,"can_send":true)"));
   add("compose-refused", compose, PreviewCompose,
       Form(std::string(kTo) + kFields + R"(,"refused":true,"can_send":true)"));
+  add("compose-busy", compose, PreviewCompose,
+      Form(std::string(kTo) + kFields +
+           R"(,"refused":true,"error_id":"MAIL_BUSY","can_send":true)"));
   add("compose-waiting", compose, PreviewCompose,
       Form(
           std::string(kTo) + kFields +

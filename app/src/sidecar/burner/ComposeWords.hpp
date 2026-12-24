@@ -17,5 +17,8 @@ Said SendLineText(const urnet::SidecarMailSendLine& line);
 Said OutcomeText(const urnet::SidecarMailSentDomain& domain);
 // Why a message was not sent, by the sdk's id.
 std::string SendRefusalText(const std::string& errorId);
+// The computer's mail was busy for a moment: nothing went, and nothing is wrong with the
+// message.
+inline constexpr const char* kMailBusy = "MAIL_BUSY";
 
 }  // namespace urnw::sidecar::burner

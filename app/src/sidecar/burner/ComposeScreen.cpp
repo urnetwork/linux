@@ -561,6 +561,8 @@ class ComposeScreen : public Screen {
                           "again."),
                        Tone::Caution},
                       {}});
+    } else if (snapshot.refused && snapshot.error_id == kMailBusy) {
+      told.push_back({{SendRefusalText(snapshot.error_id), Tone::Caution}, {}});
     } else if (snapshot.refused) {
       told.push_back(
           {{T_("burner_not_sent", "Not sent"), Tone::Danger}, SendRefusalText(snapshot.error_id)});
