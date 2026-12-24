@@ -100,9 +100,9 @@ std::string ModelFileErrorWords(const std::string& error) {
   if (error == "download_unavailable")
     return T_("models_pull_unavailable", "The model’s files can’t be reached right now.");
   if (error == "download_no_space")
-    return T_("models_pull_no_space", "There isn’t enough space on this phone.");
+    return T_("models_pull_no_space_computer", "There isn’t enough space on this computer.");
   if (error == "model_refused")
-    return T_("models_pull_refused", "This model can’t run on this phone.");
+    return T_("models_pull_refused_computer", "This model can’t run on this computer.");
   return T_("models_pull_failed", "The download stopped. Try again.");
 }
 

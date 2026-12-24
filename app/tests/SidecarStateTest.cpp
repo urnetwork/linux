@@ -178,6 +178,43 @@ UR_TEST(EachReasonForNoDaemonHasItsLineAndWhatHelps) {
   }
 }
 
+// The app runs the daemon itself: no line speaks of ur, but where a ur there is the
+// one to update.
+UR_TEST(AnAppThatRunsItItselfSpeaksOfNoUr) {
+  struct Case {
+    const char* reason;
+    const char* action;
+    const char* key;
+  };
+  for (const Case& c : std::vector<Case>{
+           {"no_daemon", "retry", "sidecar_state_unavailable"},
+           {"start_failed", "retry", "sidecar_state_open_failed"},
+           {"no_sidecar", "retry", "sidecar_state_open_failed"},
+           {"refused", "retry", "sidecar_state_unavailable"},
+           {"failed", "retry", "sidecar_state_unavailable"},
+           {"not_paired", "pair", "ur_not_set_up"},
+           {"other_sign_in", "pair", "ur_other_sign_in"},
+           {"keystore_lost", "", "sidecar_state_keystore_lost"},
+           {"other_version", "update_app", "ur_newer_than_app"},
+           {"other_version", "update_ur", "ur_older_than_app"},
+           {"a_newer_reason", "retry", "sidecar_state_unavailable"},
+       }) {
+    const Words words = WordsForState("unavailable", c.reason, c.action, /*inApp=*/true);
+    UR_EXPECT_TRUE(words.key == std::string(c.key));
+    const std::string line = std::string(" ") + words.english + " ";
+    UR_EXPECT_TRUE(line.find(" ur ") == std::string::npos || c.reason == std::string("other_version"));
+  }
+  UR_EXPECT_TRUE(WordsForBusy("start", true)->key == std::string("sidecar_state_starting"));
+  UR_EXPECT_TRUE(WordsForBusy("pair", true)->key == std::string("sidecar_state_setting_up"));
+  UR_EXPECT_FALSE(WordsForBusy("a_newer_one", true).has_value());
+  UR_EXPECT_TRUE(WordsForActionError("pair_unready", true)->key ==
+                 std::string("sidecar_state_starting"));
+  UR_EXPECT_TRUE(WordsForActionError("daemon_lost", true)->key ==
+                 std::string("sidecar_state_unavailable"));
+  UR_EXPECT_TRUE(WordsForActionError("pair_limit", true)->key == std::string("ur_set_up_limit"));
+  UR_EXPECT_FALSE(WordsForActionError("", true).has_value());
+}
+
 UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
   // gone, and looked for or started again: a short gap says nothing
   UR_EXPECT_FALSE(IsUrLost("reconnecting", "", ""));

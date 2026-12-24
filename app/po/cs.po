@@ -5261,6 +5261,11 @@ msgctxt "bot_runs"
 msgid "Runs"
 msgstr "Běhy"
 
+#. One line on the page of a session, over its composer and beside bot_session_go_on: the app was closed, or the system ended it, while the session's agent was at work, and nothing went on since. Also on the session's row in the list of sessions.
+msgctxt "bot_session_cut_off"
+msgid "This stopped when the app closed."
+msgstr "Práce se zastavila při zavření aplikace."
+
 #. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.
 msgctxt "bot_session_files_elsewhere"
 msgid "The files of this session are on {}. Open them there."
@@ -5270,6 +5275,11 @@ msgstr "Soubory této relace jsou na zařízení {}. Otevřete je tam."
 msgctxt "bot_session_files_elsewhere_unnamed"
 msgid "The files of this session are on the other device. Open them there."
 msgstr "Soubory této relace jsou na druhém zařízení. Otevřete je tam."
+
+#. Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.
+msgctxt "bot_session_go_on"
+msgid "Go on"
+msgstr "Pokračuj"
 
 #. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
 msgctxt "bot_session_stop_unsure"
@@ -9477,6 +9487,11 @@ msgctxt "cloud_delete_store_too"
 msgid "Delete the store too"
 msgstr "Smazat i úložiště"
 
+#. Button on a cloud computer's page, shown only after the cloud refused this device when it was to delete the computer: the person says that they deleted it themselves on the cloud's own web page, and it is taken off the list.
+msgctxt "cloud_deleted_in_console"
+msgid "I’ve already deleted it in the cloud’s console"
+msgstr "Už jsem ho smazal(a) v konzoli cloudu"
+
 #. Cloud setup and a cloud machine: the row for the size of its disk.
 msgctxt "cloud_disk"
 msgid "Disk"
@@ -9866,6 +9881,21 @@ msgstr "Úložiště se tam přesune z tohoto zařízení."
 msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
 msgstr "Uchovávat úložiště vaší sítě"
+
+#. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_line"
+msgid "It can’t be finished. It may cost money in your {} account until you delete it."
+msgstr "Nelze ji dokončit. Dokud ji nesmažete, může ve vašem účtu {} stát peníze."
+
+#. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
+msgctxt "cloud_unfinished_signin"
+msgid "Sign in to {} to delete all of it."
+msgstr "Přihlaste se do {}, aby se smazala celá."
+
+#. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_title"
+msgid "An unfinished enclave is left"
+msgstr "Zůstala nedokončená enkláva"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -12060,10 +12090,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "Jiný uživatel na tomto zařízení je připojen přes URnetwork. Odpojte ho z jeho relace, nebo připojení převezměte s oprávněním správce."
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "Systémová služba URnetwork neběží. Nainstalujte ji nebo spusťte a zkuste to znovu."
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "Systémová služba URnetwork neběží. Nastavíte ji na stránce Připojit."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -17576,6 +17606,186 @@ msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "Propojte další způsob přihlášení k vašemu účtu."
 
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "Aplikace stáhne službu z našich vydání a ověří její podpis. Váš systém se pak jednou zeptá na heslo správce, protože služba běží pro celý počítač."
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "Aplikace stáhne službu z našich vydání a ověří její podpis. Běží v izolovaném prostředí a službu nainstalovat nemůže, proto balíček otevřete ve své aplikaci pro software nebo spustíte příkaz."
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "Pro toto sestavení aplikace není vydaná služba. Nainstalujte službu ze stejného sestavení."
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "Spusťte tento příkaz v terminálu. Zeptá se na heslo správce."
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "Dokončete v terminálu"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "Kopírovat příkaz"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "Teď můžete pokračovat. Stiskněte znovu to, co jste chtěli."
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "Služba je připravená"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "Stahování služby"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "Tento balíček není ten, který jsme podepsali, proto se nic nenainstalovalo. Zkuste to znovu."
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "Stahování se nedokončilo. Zkontrolujte připojení a zkuste to znovu."
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "Instalace se nedokončila."
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "Služba je nainstalovaná, ale neodpovídá. Restartujte počítač, nebo to zkuste znovu."
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "Vaše pracovní plocha nemá okno, které by se zeptalo na heslo."
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "Služba pro tuto verzi aplikace ještě nevyšla. Aktualizujte aplikaci, nebo to zkuste později."
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "Je potřeba přístup ke službě"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "Odpovězte v okně svého systému. Pokud toto okno zavřete, práce pokračuje."
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "Instalace služby"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork připojuje tento počítač prostřednictvím systémové služby. Nainstalujte ji a můžete se začít připojovat."
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Služba potřebuje systemd, který tento počítač nepoužívá. Připojení a uložená hesla zde nefungují. Zbytek aplikace ano."
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "Službu nelze nainstalovat"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "Otevřít balíček"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "Balíček je ověřený. Otevřete ho ve své aplikaci pro software a nainstalujte ho tam, nebo spusťte tento příkaz v terminálu."
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "Otevřete balíček"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "Další okno patří vašemu systému, ne URnetwork. Jednou se zeptá na heslo správce, aby se služba nainstalovala. Může v něm být název urnetwork-install."
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "Připraveno k instalaci"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "Nainstalovaná služba je starší a tomuto účtu neodpovídá. Aktualizujte ji, abyste se mohli připojit."
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "Služba je připravená. Abyste ji mohli používat, zavřete aplikaci a znovu ji otevřete."
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "Otevřete aplikaci znovu"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "Další okno patří vašemu systému, ne URnetwork. Jednou se zeptá na heslo správce, aby se služba spustila."
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "Spouštění služby"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Aplikace nemůže v tomto systému službu nainstalovat. Připojení a uložená hesla zde nefungují. Zbytek aplikace ano."
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "Některé úkony, například zobrazení uloženého hesla, se nejdřív zeptají na heslo tohoto počítače. To okno zobrazuje služba. Nainstalujte ji, abyste je mohli používat."
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "Nainstalovaná služba je příliš stará na to, aby se zeptala na heslo tohoto počítače. Aktualizujte ji, abyste viděli uložená hesla."
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "Aktualizujte aplikaci"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "Jakmile bude služba k dispozici, bude se pokračovat samo."
+
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
 msgid "Couldn't load. Check your connection and try again."
@@ -18069,6 +18279,11 @@ msgctxt "models_downloaded"
 msgid "On this phone"
 msgstr "V tomto telefonu"
 
+#. Bot, Models: under a local AI model whose files are all on this computer.
+msgctxt "models_downloaded_computer"
+msgid "On this computer"
+msgstr "V tomto počítači"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model while its files download, before the size is known.
 msgctxt "models_downloading"
 msgid "Downloading…"
@@ -18229,10 +18444,20 @@ msgctxt "models_pull_no_space"
 msgid "There isn’t enough space on this phone."
 msgstr "V tomto telefonu není dost místa."
 
+#. Bot, Models: where the download of a local AI model stopped for lack of storage on this computer.
+msgctxt "models_pull_no_space_computer"
+msgid "There isn’t enough space on this computer."
+msgstr "V tomto počítači není dost místa."
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.
 msgctxt "models_pull_refused"
 msgid "This model can’t run on this phone."
 msgstr "Tento model v tomto telefonu nepoběží."
+
+#. Bot, Models: a download was refused because the local AI model can't run on this computer.
+msgctxt "models_pull_refused_computer"
+msgid "This model can’t run on this computer."
+msgstr "Tento model v tomto počítači nepoběží."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A button under a partly downloaded local model.
 msgctxt "models_pull_resume"
@@ -18253,6 +18478,11 @@ msgstr "Model nebyl odebrán. Zkuste to znovu."
 msgctxt "models_remove_line"
 msgid "Its files leave this phone. You can download it again."
 msgstr "Jeho soubory z telefonu zmizí. Můžete ho stáhnout znovu."
+
+#. Bot, Models: the text of the question before a local AI model's files are removed from this computer.
+msgctxt "models_remove_line_computer"
+msgid "Its files leave this computer. You can download it again."
+msgstr "Jeho soubory z počítače zmizí. Můžete ho stáhnout znovu."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A dialog's title: remove the local model {name} (a model's name such as "Gemma 3 4B") from the phone.
 msgctxt "models_remove_title"
@@ -21719,6 +21949,11 @@ msgctxt "programs_schedule_app_open_only"
 msgid "This runs only while URnetwork is open."
 msgstr "Běží jen tehdy, když je URnetwork otevřený."
 
+#. On a program's page and its schedule: the run that the schedule started last was cut off because the app was closed or the computer went off. It is not started again by itself; the schedule goes on with its next time.
+msgctxt "programs_schedule_interrupted"
+msgid "The last run stopped when the app closed."
+msgstr "Poslední spuštění se zastavilo při zavření aplikace."
+
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
@@ -22498,6 +22733,26 @@ msgstr "V obrázku nebyl nalezen žádný QR kód."
 msgctxt "quit"
 msgid "Quit"
 msgstr "Ukončit"
+
+#. Button of quit_enclave_title: quits the app although the enclave is lost.
+msgctxt "quit_anyway"
+msgid "Quit anyway"
+msgstr "Přesto ukončit"
+
+#. Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_line"
+msgid "If you quit, it can’t be finished later. You’d have to delete it, and until then it may cost money in your cloud account."
+msgstr "Pokud aplikaci ukončíte, nepůjde ji později dokončit. Budete ji muset smazat a do té doby může ve vašem cloudovém účtu stát peníze."
+
+#. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_title"
+msgid "Quit now? An enclave is being made"
+msgstr "Ukončit teď? Vytváří se enkláva"
+
+#. Button of quit_enclave_title: the app stays open and nothing changes.
+msgctxt "quit_keep_open"
+msgid "Keep open"
+msgstr "Nechat otevřené"
 
 #. Used in NetworkApp.swift.
 msgctxt "quit_urnetwork"
@@ -26310,6 +26565,11 @@ msgctxt "storage_keys_missing"
 msgid "This phone’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
 msgstr "Úložiště tohoto telefonu se vrátilo ze zálohy, ale jeho klíče ne. Vrátí je obnovení. Bez něj toto úložiště nepůjde přečíst."
 
+#. Account, Storage, on a computer whose files were restored from a backup without the keys, which the backup never holds.
+msgctxt "storage_keys_missing_computer"
+msgid "This computer’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
+msgstr "Úložiště tohoto počítače se vrátilo ze zálohy, ale jeho klíče ne. Vrátí je obnovení. Bez něj toto úložiště nepůjde přečíst."
+
 #. Moving storage: a repo that holds the team's list of people and devices
 msgctxt "storage_kind_directory"
 msgid "Team directory"
@@ -26889,6 +27149,11 @@ msgctxt "support_attach_device_logs"
 msgid "This phone’s logs"
 msgstr "Logy tohoto telefonu"
 
+#. Support, adding to a message: the row for the app's own diagnostic logs on this computer. Coming soon is beneath it.
+msgctxt "support_attach_device_logs_computer"
+msgid "This computer’s logs"
+msgstr "Logy tohoto počítače"
+
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the rows: the rule of the sheet.
 msgctxt "support_attach_note"
 msgid "Preview what you add before you send it. Nothing is attached unless you check it."
@@ -27294,7 +27559,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork používá k přenosu provozu službu Windows. Jedno kliknutí – Windows požádá o oprávnění správce."
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "Nastavte službu VPN"
@@ -27304,12 +27569,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "Spustit"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "Služba je nainstalovaná, ale neběží."
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "Spusťte službu VPN"
@@ -27349,7 +27614,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "Nainstalovaná služba má jinou verzi než tato aplikace."
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "Aktualizujte službu VPN"

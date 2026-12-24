@@ -5342,6 +5342,11 @@ msgctxt "bot_runs"
 msgid "Runs"
 msgstr "Ejecuciones"
 
+#. One line on the page of a session, over its composer and beside bot_session_go_on: the app was closed, or the system ended it, while the session's agent was at work, and nothing went on since. Also on the session's row in the list of sessions.
+msgctxt "bot_session_cut_off"
+msgid "This stopped when the app closed."
+msgstr "Esto se detuvo al cerrarse la app."
+
 #. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.
 msgctxt "bot_session_files_elsewhere"
 msgid "The files of this session are on {}. Open them there."
@@ -5351,6 +5356,11 @@ msgstr "Los archivos de esta sesión están en {}. Ábrelos allí."
 msgctxt "bot_session_files_elsewhere_unnamed"
 msgid "The files of this session are on the other device. Open them there."
 msgstr "Los archivos de esta sesión están en el otro dispositivo. Ábrelos allí."
+
+#. Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.
+msgctxt "bot_session_go_on"
+msgid "Go on"
+msgstr "Continúa"
 
 #. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
 msgctxt "bot_session_stop_unsure"
@@ -9541,6 +9551,11 @@ msgctxt "cloud_delete_store_too"
 msgid "Delete the store too"
 msgstr "Eliminar también el almacén"
 
+#. Button on a cloud computer's page, shown only after the cloud refused this device when it was to delete the computer: the person says that they deleted it themselves on the cloud's own web page, and it is taken off the list.
+msgctxt "cloud_deleted_in_console"
+msgid "I’ve already deleted it in the cloud’s console"
+msgstr "Ya lo eliminé en la consola de la nube"
+
 #. Cloud setup and a cloud machine: the row for the size of its disk.
 msgctxt "cloud_disk"
 msgid "Disk"
@@ -9930,6 +9945,21 @@ msgstr "El almacenamiento se mueve allí desde este dispositivo."
 msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
 msgstr "Guardar el almacenamiento de tu red"
+
+#. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_line"
+msgid "It can’t be finished. It may cost money in your {} account until you delete it."
+msgstr "No se puede terminar. Puede costar dinero en tu cuenta de {} hasta que lo elimines."
+
+#. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
+msgctxt "cloud_unfinished_signin"
+msgid "Sign in to {} to delete all of it."
+msgstr "Inicia sesión en {} para eliminarlo por completo."
+
+#. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_title"
+msgid "An unfinished enclave is left"
+msgstr "Queda un enclave sin terminar"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -12118,10 +12148,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "Otro usuario de este dispositivo está conectado a través de URnetwork. Desconéctalo desde su sesión, o tómalo con permiso de administrador."
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "El servicio del sistema URnetwork no está en ejecución. Instálalo o inícialo y vuelve a intentarlo."
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "El servicio del sistema URnetwork no está en ejecución. Abre Conectar para configurarlo."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -17622,6 +17652,186 @@ msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "Vincula otra forma de iniciar sesión en tu cuenta."
 
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "La app descarga el servicio de nuestras versiones publicadas y comprueba su firma. Después, tu sistema pide una vez la contraseña de un administrador, porque el servicio funciona para todo el ordenador."
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "La app descarga el servicio de nuestras versiones publicadas y comprueba su firma. Se ejecuta en un entorno aislado y no puede instalar el servicio, así que abres el paquete en tu aplicación de software o ejecutas un comando."
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "No hay un servicio publicado para esta compilación de la app. Instala el servicio de la misma compilación."
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "Ejecuta este comando en una terminal. Pide la contraseña de un administrador."
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "Termina en una terminal"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "Copiar comando"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "Ya puedes continuar. Vuelve a pulsar lo que querías."
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "Servicio listo"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "Descargando el servicio"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "El paquete no es el que firmamos, así que no se instaló nada. Inténtalo de nuevo."
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "La descarga no terminó. Comprueba tu conexión e inténtalo de nuevo."
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "La instalación no terminó."
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "El servicio está instalado, pero no responde. Reinicia el ordenador o inténtalo de nuevo."
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "Tu escritorio no tiene una ventana que pida la contraseña."
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "El servicio para esta versión de la app aún no ha salido. Actualiza la app o inténtalo más tarde."
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "Se necesita acceso al servicio"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "Responde a la ventana de tu sistema. Si cierras esta, el trabajo continúa."
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "Instalando el servicio"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork conecta este ordenador mediante un servicio del sistema. Instálalo para empezar a conectarte."
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "El servicio necesita systemd, que este ordenador no usa. Conectarse y las contraseñas guardadas no funcionan aquí. El resto de la app sí."
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "No se puede instalar el servicio"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "Abrir paquete"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "El paquete está comprobado. Ábrelo en tu aplicación de software e instálalo allí, o ejecuta este comando en una terminal."
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "Abre el paquete"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "La próxima ventana es de tu sistema, no de URnetwork. Pide una vez la contraseña de un administrador, para instalar el servicio. Puede mencionar urnetwork-install."
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "Listo para instalar"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "El servicio instalado es antiguo y no responde a esta cuenta. Actualízalo para conectarte."
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "El servicio está listo. Cierra la app y vuelve a abrirla para usarlo."
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "Vuelve a abrir la app"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "La próxima ventana es de tu sistema, no de URnetwork. Pide una vez la contraseña de un administrador, para iniciar el servicio."
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "Iniciando el servicio"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "La app no puede instalar el servicio en este sistema. Conectarse y las contraseñas guardadas no funcionan aquí. El resto de la app sí."
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "Algunas acciones, como mostrar una contraseña guardada, piden antes la contraseña de este ordenador. Esa ventana la muestra el servicio. Instálalo para usarlas."
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "El servicio instalado es demasiado antiguo para pedir la contraseña de este ordenador. Actualízalo para ver las contraseñas guardadas."
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "Actualiza la app"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "Esto continúa solo en cuanto el servicio esté disponible."
+
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
 msgid "Couldn't load. Check your connection and try again."
@@ -18112,6 +18322,11 @@ msgctxt "models_downloaded"
 msgid "On this phone"
 msgstr "En este teléfono"
 
+#. Bot, Models: under a local AI model whose files are all on this computer.
+msgctxt "models_downloaded_computer"
+msgid "On this computer"
+msgstr "En este ordenador"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model while its files download, before the size is known.
 msgctxt "models_downloading"
 msgid "Downloading…"
@@ -18272,10 +18487,20 @@ msgctxt "models_pull_no_space"
 msgid "There isn’t enough space on this phone."
 msgstr "No hay espacio suficiente en este teléfono."
 
+#. Bot, Models: where the download of a local AI model stopped for lack of storage on this computer.
+msgctxt "models_pull_no_space_computer"
+msgid "There isn’t enough space on this computer."
+msgstr "No hay espacio suficiente en este ordenador."
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.
 msgctxt "models_pull_refused"
 msgid "This model can’t run on this phone."
 msgstr "Este modelo no puede ejecutarse en este teléfono."
+
+#. Bot, Models: a download was refused because the local AI model can't run on this computer.
+msgctxt "models_pull_refused_computer"
+msgid "This model can’t run on this computer."
+msgstr "Este modelo no puede ejecutarse en este ordenador."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A button under a partly downloaded local model.
 msgctxt "models_pull_resume"
@@ -18296,6 +18521,11 @@ msgstr "No se quitó el modelo. Inténtalo de nuevo."
 msgctxt "models_remove_line"
 msgid "Its files leave this phone. You can download it again."
 msgstr "Sus archivos se borran de este teléfono. Puedes volver a descargarlo."
+
+#. Bot, Models: the text of the question before a local AI model's files are removed from this computer.
+msgctxt "models_remove_line_computer"
+msgid "Its files leave this computer. You can download it again."
+msgstr "Sus archivos se borran de este ordenador. Puedes volver a descargarlo."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A dialog's title: remove the local model {name} (a model's name such as "Gemma 3 4B") from the phone.
 msgctxt "models_remove_title"
@@ -21745,6 +21975,11 @@ msgctxt "programs_schedule_app_open_only"
 msgid "This runs only while URnetwork is open."
 msgstr "Esto se ejecuta solo mientras URnetwork está abierto."
 
+#. On a program's page and its schedule: the run that the schedule started last was cut off because the app was closed or the computer went off. It is not started again by itself; the schedule goes on with its next time.
+msgctxt "programs_schedule_interrupted"
+msgid "The last run stopped when the app closed."
+msgstr "La última ejecución se detuvo al cerrarse la app."
+
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
@@ -22519,6 +22754,26 @@ msgstr "No se encontró ningún código QR en la imagen."
 msgctxt "quit"
 msgid "Quit"
 msgstr "Salir"
+
+#. Button of quit_enclave_title: quits the app although the enclave is lost.
+msgctxt "quit_anyway"
+msgid "Quit anyway"
+msgstr "Salir de todos modos"
+
+#. Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_line"
+msgid "If you quit, it can’t be finished later. You’d have to delete it, and until then it may cost money in your cloud account."
+msgstr "Si sales, no se podrá terminar más tarde. Tendrías que eliminarlo y, hasta entonces, puede costar dinero en tu cuenta de la nube."
+
+#. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_title"
+msgid "Quit now? An enclave is being made"
+msgstr "¿Salir ahora? Se está creando un enclave"
+
+#. Button of quit_enclave_title: the app stays open and nothing changes.
+msgctxt "quit_keep_open"
+msgid "Keep open"
+msgstr "Mantener abierta"
 
 #. Used in NetworkApp.swift.
 msgctxt "quit_urnetwork"
@@ -28188,6 +28443,11 @@ msgctxt "storage_keys_missing"
 msgid "This phone’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
 msgstr "El almacenamiento de este teléfono volvió de su copia de seguridad, pero sus claves no. Tu recuperación las devuelve; sin ella, este almacenamiento no se puede leer."
 
+#. Account, Storage, on a computer whose files were restored from a backup without the keys, which the backup never holds.
+msgctxt "storage_keys_missing_computer"
+msgid "This computer’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
+msgstr "El almacenamiento de este ordenador volvió de su copia de seguridad, pero sus claves no. Tu recuperación las devuelve; sin ella, este almacenamiento no se puede leer."
+
 #. Moving storage: a repo that holds the team's list of people and devices
 msgctxt "storage_kind_directory"
 msgid "Team directory"
@@ -28764,6 +29024,11 @@ msgctxt "support_attach_device_logs"
 msgid "This phone’s logs"
 msgstr "Registros de este teléfono"
 
+#. Support, adding to a message: the row for the app's own diagnostic logs on this computer. Coming soon is beneath it.
+msgctxt "support_attach_device_logs_computer"
+msgid "This computer’s logs"
+msgstr "Registros de este ordenador"
+
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the rows: the rule of the sheet.
 msgctxt "support_attach_note"
 msgid "Preview what you add before you send it. Nothing is attached unless you check it."
@@ -29164,7 +29429,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork usa un servicio de Windows para transportar el tráfico. Un clic: Windows pedirá permiso de administrador."
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "Configurar el servicio VPN"
@@ -29174,12 +29439,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "Iniciar"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "El servicio está instalado, pero no se está ejecutando."
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "Iniciar el servicio VPN"
@@ -29219,7 +29484,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "El servicio instalado tiene una versión distinta a la de esta app."
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "Actualizar el servicio VPN"

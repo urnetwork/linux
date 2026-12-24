@@ -5243,6 +5243,11 @@ msgctxt "bot_runs"
 msgid "Runs"
 msgstr "Các lần chạy"
 
+#. One line on the page of a session, over its composer and beside bot_session_go_on: the app was closed, or the system ended it, while the session's agent was at work, and nothing went on since. Also on the session's row in the list of sessions.
+msgctxt "bot_session_cut_off"
+msgid "This stopped when the app closed."
+msgstr "Việc này đã dừng khi ứng dụng đóng."
+
 #. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.
 msgctxt "bot_session_files_elsewhere"
 msgid "The files of this session are on {}. Open them there."
@@ -5252,6 +5257,11 @@ msgstr "Các tệp của phiên này nằm trên {}. Hãy mở chúng tại đó
 msgctxt "bot_session_files_elsewhere_unnamed"
 msgid "The files of this session are on the other device. Open them there."
 msgstr "Các tệp của phiên này nằm trên thiết bị khác. Hãy mở chúng tại đó."
+
+#. Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.
+msgctxt "bot_session_go_on"
+msgid "Go on"
+msgstr "Tiếp tục"
 
 #. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
 msgctxt "bot_session_stop_unsure"
@@ -9425,6 +9435,11 @@ msgctxt "cloud_delete_store_too"
 msgid "Delete the store too"
 msgstr "Xóa cả kho lưu trữ"
 
+#. Button on a cloud computer's page, shown only after the cloud refused this device when it was to delete the computer: the person says that they deleted it themselves on the cloud's own web page, and it is taken off the list.
+msgctxt "cloud_deleted_in_console"
+msgid "I’ve already deleted it in the cloud’s console"
+msgstr "Tôi đã xóa nó trong bảng điều khiển của đám mây"
+
 #. Cloud setup and a cloud machine: the row for the size of its disk.
 msgctxt "cloud_disk"
 msgid "Disk"
@@ -9814,6 +9829,21 @@ msgstr "Bộ nhớ được chuyển từ thiết bị này sang đó."
 msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
 msgstr "Giữ bộ nhớ của mạng bạn"
+
+#. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_line"
+msgid "It can’t be finished. It may cost money in your {} account until you delete it."
+msgstr "Không thể hoàn tất enclave này. Nó có thể tốn tiền trong tài khoản {} của bạn cho đến khi bạn xóa."
+
+#. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
+msgctxt "cloud_unfinished_signin"
+msgid "Sign in to {} to delete all of it."
+msgstr "Đăng nhập {} để xóa toàn bộ."
+
+#. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_title"
+msgid "An unfinished enclave is left"
+msgstr "Còn lại một enclave chưa hoàn tất"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -11996,10 +12026,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "Một người dùng khác trên thiết bị này đang kết nối qua URnetwork. Hãy ngắt kết nối từ phiên của họ, hoặc tiếp quản bằng quyền quản trị viên."
 
-#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
+#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service is not running. Install or start it, then try again."
-msgstr "Dịch vụ hệ thống URnetwork không chạy. Hãy cài đặt hoặc khởi động dịch vụ, rồi thử lại."
+msgid "The URnetwork system service isn't running. Open Connect to set it up."
+msgstr "Dịch vụ hệ thống URnetwork không chạy. Hãy mở Kết nối để thiết lập."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
@@ -17488,6 +17518,186 @@ msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
 msgstr "Liên kết một cách khác để đăng nhập vào tài khoản của bạn."
 
+#. Linux: what the dialog does, before the download.
+msgctxt "linux_service_about"
+msgid "The app downloads the service from our releases and checks its signature. Your system then asks for an administrator's password once, because the service runs for the whole computer."
+msgstr "Ứng dụng tải dịch vụ từ các bản phát hành của chúng tôi và kiểm tra chữ ký. Sau đó hệ thống hỏi mật khẩu quản trị viên một lần, vì dịch vụ chạy cho cả máy tính."
+
+#. Linux, in the Flatpak: what the dialog does. The app can't install the service itself.
+msgctxt "linux_service_about_by_hand"
+msgid "The app downloads the service from our releases and checks its signature. It runs in a sandbox and can't install the service, so you open the package in your software app or run a command."
+msgstr "Ứng dụng tải dịch vụ từ các bản phát hành của chúng tôi và kiểm tra chữ ký. Ứng dụng chạy trong hộp cát và không thể cài đặt dịch vụ, nên bạn mở gói trong ứng dụng phần mềm hoặc chạy một lệnh."
+
+#. Linux: why a development build of the app can't install its system service.
+msgctxt "linux_service_build_body"
+msgid "There is no released service for this build of the app. Install the service from the same build."
+msgstr "Không có dịch vụ đã phát hành cho bản dựng này của ứng dụng. Hãy cài đặt dịch vụ từ cùng bản dựng."
+
+#. Linux: under linux_service_command_title. The command stands below.
+msgctxt "linux_service_command_body"
+msgid "Run this command in a terminal. It asks for an administrator's password."
+msgstr "Hãy chạy lệnh này trong cửa sổ dòng lệnh. Lệnh sẽ hỏi mật khẩu quản trị viên."
+
+#. Linux: the dialog's step where only a command in a terminal can install the service.
+msgctxt "linux_service_command_title"
+msgid "Finish in a terminal"
+msgstr "Hoàn tất trong cửa sổ dòng lệnh"
+
+#. Linux: button that copies the command.
+msgctxt "linux_service_copy_command"
+msgid "Copy command"
+msgstr "Sao chép lệnh"
+
+#. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
+msgctxt "linux_service_done_body"
+msgid "You can go on now. Press what you wanted again."
+msgstr "Bây giờ bạn có thể tiếp tục. Hãy nhấn lại mục bạn muốn."
+
+#. Linux: the dialog's last step, once the service answers.
+msgctxt "linux_service_done_title"
+msgid "Service ready"
+msgstr "Dịch vụ đã sẵn sàng"
+
+#. Linux: the dialog's step while the service's package is downloaded.
+msgctxt "linux_service_downloading_title"
+msgid "Downloading the service"
+msgstr "Đang tải dịch vụ"
+
+#. Linux: the package's signature or checksum is wrong, so nothing ran.
+msgctxt "linux_service_error_check"
+msgid "The package isn't the one we signed, so nothing was installed. Try again."
+msgstr "Gói này không phải gói chúng tôi đã ký, nên chưa cài đặt gì. Hãy thử lại."
+
+#. Linux: the download of the service's package failed.
+msgctxt "linux_service_error_download"
+msgid "The download didn't finish. Check your connection and try again."
+msgstr "Tải xuống chưa hoàn tất. Hãy kiểm tra kết nối rồi thử lại."
+
+#. Linux: the install failed, or its password window was closed.
+msgctxt "linux_service_error_install"
+msgid "The install didn't finish."
+msgstr "Cài đặt chưa hoàn tất."
+
+#. Linux: the service was installed and doesn't answer.
+msgctxt "linux_service_error_no_answer"
+msgid "The service is installed, but it doesn't answer. Restart the computer, or try again."
+msgstr "Dịch vụ đã được cài đặt nhưng không trả lời. Hãy khởi động lại máy tính hoặc thử lại."
+
+#. Linux: the desktop has no program that asks for an administrator's password. A command follows.
+msgctxt "linux_service_error_no_window"
+msgid "Your desktop has no window that asks for the password."
+msgstr "Màn hình làm việc của bạn không có cửa sổ hỏi mật khẩu."
+
+#. Linux: our releases have no service for the app's version.
+msgctxt "linux_service_error_not_released"
+msgid "The service for this version of the app isn't out yet. Update the app, or try again later."
+msgstr "Dịch vụ cho phiên bản này của ứng dụng chưa ra mắt. Hãy cập nhật ứng dụng hoặc thử lại sau."
+
+#. Linux: banner title where the system service answers only members of the 'urnetwork' group. daemon_auth_unavailable stands under it.
+msgctxt "linux_service_group_title"
+msgid "Service access needed"
+msgstr "Cần quyền truy cập dịch vụ"
+
+#. Linux: under linux_service_installing_title and linux_service_starting_title.
+msgctxt "linux_service_installing_body"
+msgid "Answer the window from your system. If you close this one, the work goes on."
+msgstr "Hãy trả lời cửa sổ của hệ thống. Nếu bạn đóng cửa sổ này, công việc vẫn tiếp tục."
+
+#. Linux: the dialog's step while the service is installed.
+msgctxt "linux_service_installing_title"
+msgid "Installing the service"
+msgstr "Đang cài đặt dịch vụ"
+
+#. Linux: the banner on Connect, where the system service isn't installed.
+msgctxt "linux_service_missing_body"
+msgid "URnetwork connects this computer through a system service. Install it to start connecting."
+msgstr "URnetwork kết nối máy tính này qua một dịch vụ hệ thống. Hãy cài đặt để bắt đầu kết nối."
+
+#. Linux: why the system service can't be installed on a computer without systemd, and what still works.
+msgctxt "linux_service_no_systemd_body"
+msgid "The service needs systemd, which this computer doesn't use. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Dịch vụ cần systemd, nhưng máy tính này không dùng. Kết nối và mật khẩu đã lưu không hoạt động ở đây. Phần còn lại của ứng dụng vẫn hoạt động."
+
+#. Linux: banner title where the app has no way to install its system service. The line under it says why.
+msgctxt "linux_service_none_title"
+msgid "Can't install the service"
+msgstr "Không thể cài đặt dịch vụ"
+
+#. Linux, in the Flatpak: button that opens the package in the desktop's software app.
+msgctxt "linux_service_open_package"
+msgid "Open package"
+msgstr "Mở gói"
+
+#. Linux, in the Flatpak: under linux_service_package_title. The command stands below.
+msgctxt "linux_service_package_body"
+msgid "The package is checked. Open it in your software app and install it there, or run this command in a terminal."
+msgstr "Gói đã được kiểm tra. Hãy mở trong ứng dụng phần mềm và cài đặt tại đó, hoặc chạy lệnh này trong cửa sổ dòng lệnh."
+
+#. Linux, in the Flatpak: the dialog's step once the package is downloaded and checked. The person installs it.
+msgctxt "linux_service_package_title"
+msgid "Open the package"
+msgstr "Mở gói"
+
+#. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
+msgctxt "linux_service_password_body"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
+msgstr "Cửa sổ tiếp theo là của hệ thống, không phải của URnetwork. Cửa sổ đó hỏi mật khẩu quản trị viên một lần để cài đặt dịch vụ. Tên urnetwork-install có thể xuất hiện ở đó."
+
+#. Linux: the dialog's step after the download, before the system's password window.
+msgctxt "linux_service_password_title"
+msgid "Ready to install"
+msgstr "Sẵn sàng cài đặt"
+
+#. Linux: the banner on Connect, where an old service refuses this user.
+msgctxt "linux_service_refused_body"
+msgid "The installed service is an older one that doesn't answer this account. Update it to connect."
+msgstr "Dịch vụ đã cài là bản cũ và không trả lời tài khoản này. Hãy cập nhật để kết nối."
+
+#. Linux: under linux_service_reopen_title. The button beside it quits the app.
+msgctxt "linux_service_reopen_body"
+msgid "The service is ready. Close the app and open it again to use it."
+msgstr "Dịch vụ đã sẵn sàng. Hãy đóng ứng dụng rồi mở lại để dùng."
+
+#. Linux: title where the service is there, and this sandboxed app reaches it only after a new start.
+msgctxt "linux_service_reopen_title"
+msgid "Open the app again"
+msgstr "Mở lại ứng dụng"
+
+#. Linux: the dialog's step before the system's own password window comes, to start the service.
+msgctxt "linux_service_start_note"
+msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
+msgstr "Cửa sổ tiếp theo là của hệ thống, không phải của URnetwork. Cửa sổ đó hỏi mật khẩu quản trị viên một lần để khởi động dịch vụ."
+
+#. Linux: the dialog's step while the service starts.
+msgctxt "linux_service_starting_title"
+msgid "Starting the service"
+msgstr "Đang khởi động dịch vụ"
+
+#. Linux: why the system service can't be installed on a system that we have no package for, and what still works.
+msgctxt "linux_service_system_body"
+msgid "The app can't install the service on this system. Connecting and saved passwords don't work here. The rest of the app does."
+msgstr "Ứng dụng không thể cài đặt dịch vụ trên hệ thống này. Kết nối và mật khẩu đã lưu không hoạt động ở đây. Phần còn lại của ứng dụng vẫn hoạt động."
+
+#. Linux: the banner on pages with saved logins, where the service that brings the password window isn't installed.
+msgctxt "linux_service_unlock_body"
+msgid "Some acts, such as showing a saved password, ask for this computer's password first. The service brings that window. Install it to use them."
+msgstr "Một số thao tác, như hiện mật khẩu đã lưu, sẽ hỏi mật khẩu của máy tính này trước. Dịch vụ hiển thị cửa sổ đó. Hãy cài đặt để dùng các thao tác này."
+
+#. Linux: the banner on pages with saved logins, where the installed service is too old to bring the window that asks for this computer's password.
+msgctxt "linux_service_unlock_older_body"
+msgid "The installed service is too old to ask for this computer's password. Update it to see saved passwords."
+msgstr "Dịch vụ đã cài quá cũ nên không thể hỏi mật khẩu của máy tính này. Hãy cập nhật để xem mật khẩu đã lưu."
+
+#. Linux: title, and the button beside it, where the installed system service is newer than the app.
+msgctxt "linux_service_update_app_title"
+msgid "Update the app"
+msgstr "Cập nhật ứng dụng"
+
+#. Linux: under a package or a command that the person installs themselves.
+msgctxt "linux_service_waiting"
+msgid "This goes on by itself once the service is there."
+msgstr "Việc này sẽ tự tiếp tục khi có dịch vụ."
+
 #. A section (points, wallet, referral code, epoch history, payout wallet) could not be loaded. Shown in place of the loading spinner or the section's data, next to a Try again (Retry on apple) button.
 msgctxt "load_failed"
 msgid "Couldn't load. Check your connection and try again."
@@ -17975,6 +18185,11 @@ msgctxt "models_downloaded"
 msgid "On this phone"
 msgstr "Trên điện thoại này"
 
+#. Bot, Models: under a local AI model whose files are all on this computer.
+msgctxt "models_downloaded_computer"
+msgid "On this computer"
+msgstr "Trên máy tính này"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model while its files download, before the size is known.
 msgctxt "models_downloading"
 msgid "Downloading…"
@@ -18135,10 +18350,20 @@ msgctxt "models_pull_no_space"
 msgid "There isn’t enough space on this phone."
 msgstr "Điện thoại này không đủ dung lượng."
 
+#. Bot, Models: where the download of a local AI model stopped for lack of storage on this computer.
+msgctxt "models_pull_no_space_computer"
+msgid "There isn’t enough space on this computer."
+msgstr "Máy tính này không đủ dung lượng."
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.
 msgctxt "models_pull_refused"
 msgid "This model can’t run on this phone."
 msgstr "Mô hình này không chạy được trên điện thoại này."
+
+#. Bot, Models: a download was refused because the local AI model can't run on this computer.
+msgctxt "models_pull_refused_computer"
+msgid "This model can’t run on this computer."
+msgstr "Mô hình này không chạy được trên máy tính này."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A button under a partly downloaded local model.
 msgctxt "models_pull_resume"
@@ -18159,6 +18384,11 @@ msgstr "Chưa xóa được mô hình. Hãy thử lại."
 msgctxt "models_remove_line"
 msgid "Its files leave this phone. You can download it again."
 msgstr "Các tệp của mô hình sẽ bị xóa khỏi điện thoại này. Bạn có thể tải xuống lại."
+
+#. Bot, Models: the text of the question before a local AI model's files are removed from this computer.
+msgctxt "models_remove_line_computer"
+msgid "Its files leave this computer. You can download it again."
+msgstr "Các tệp của mô hình sẽ bị xóa khỏi máy tính này. Bạn có thể tải xuống lại."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A dialog's title: remove the local model {name} (a model's name such as "Gemma 3 4B") from the phone.
 msgctxt "models_remove_title"
@@ -21591,6 +21821,11 @@ msgctxt "programs_schedule_app_open_only"
 msgid "This runs only while URnetwork is open."
 msgstr "Chỉ chạy khi URnetwork đang mở."
 
+#. On a program's page and its schedule: the run that the schedule started last was cut off because the app was closed or the computer went off. It is not started again by itself; the schedule goes on with its next time.
+msgctxt "programs_schedule_interrupted"
+msgid "The last run stopped when the app closed."
+msgstr "Lần chạy gần nhất đã dừng khi ứng dụng đóng."
+
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
@@ -22360,6 +22595,26 @@ msgstr "Không tìm thấy mã QR nào trong hình ảnh."
 msgctxt "quit"
 msgid "Quit"
 msgstr "Thoát"
+
+#. Button of quit_enclave_title: quits the app although the enclave is lost.
+msgctxt "quit_anyway"
+msgid "Quit anyway"
+msgstr "Vẫn thoát"
+
+#. Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_line"
+msgid "If you quit, it can’t be finished later. You’d have to delete it, and until then it may cost money in your cloud account."
+msgstr "Nếu thoát, bạn không thể hoàn tất enclave này sau. Bạn sẽ phải xóa nó, và cho đến lúc đó nó có thể tốn tiền trong tài khoản đám mây của bạn."
+
+#. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_title"
+msgid "Quit now? An enclave is being made"
+msgstr "Thoát bây giờ? Một enclave đang được tạo"
+
+#. Button of quit_enclave_title: the app stays open and nothing changes.
+msgctxt "quit_keep_open"
+msgid "Keep open"
+msgstr "Giữ mở"
 
 #. Used in NetworkApp.swift.
 msgctxt "quit_urnetwork"
@@ -26152,6 +26407,11 @@ msgctxt "storage_keys_missing"
 msgid "This phone’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
 msgstr "Bộ nhớ của điện thoại này đã trở lại từ bản sao lưu, nhưng khóa thì chưa. Quá trình khôi phục sẽ mang khóa trở lại. Nếu không có, không thể đọc bộ nhớ này."
 
+#. Account, Storage, on a computer whose files were restored from a backup without the keys, which the backup never holds.
+msgctxt "storage_keys_missing_computer"
+msgid "This computer’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
+msgstr "Bộ nhớ của máy tính này đã trở lại từ bản sao lưu, nhưng khóa thì chưa. Quá trình khôi phục sẽ mang khóa trở lại. Nếu không có, không thể đọc bộ nhớ này."
+
 #. Moving storage: a repo that holds the team's list of people and devices
 msgctxt "storage_kind_directory"
 msgid "Team directory"
@@ -26725,6 +26985,11 @@ msgctxt "support_attach_device_logs"
 msgid "This phone’s logs"
 msgstr "Nhật ký của điện thoại này"
 
+#. Support, adding to a message: the row for the app's own diagnostic logs on this computer. Coming soon is beneath it.
+msgctxt "support_attach_device_logs_computer"
+msgid "This computer’s logs"
+msgstr "Nhật ký của máy tính này"
+
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the rows: the rule of the sheet.
 msgctxt "support_attach_note"
 msgid "Preview what you add before you send it. Nothing is attached unless you check it."
@@ -27120,7 +27385,7 @@ msgctxt "svc_setup_message"
 msgid "URnetwork uses a Windows service to carry traffic. One click — Windows will ask for administrator permission."
 msgstr "URnetwork dùng một dịch vụ Windows để truyền lưu lượng. Một cú nhấp — Windows sẽ yêu cầu quyền quản trị viên."
 
-#. Windows banner title when the URnetwork Windows service that carries traffic is not installed yet.
+#. Windows and Linux banner title when the URnetwork Windows service that carries traffic is not installed yet.
 msgctxt "svc_setup_title"
 msgid "Set up the VPN service"
 msgstr "Thiết lập dịch vụ VPN"
@@ -27130,12 +27395,12 @@ msgctxt "svc_start_action"
 msgid "Start"
 msgstr "Khởi động"
 
-#. Windows banner text under 'Start the VPN service'.
+#. Windows and Linux banner text under 'Start the VPN service'.
 msgctxt "svc_start_message"
 msgid "The service is installed but not running."
 msgstr "Dịch vụ đã được cài đặt nhưng không chạy."
 
-#. Windows banner title when the VPN service is installed but stopped.
+#. Windows and Linux banner title when the VPN service is installed but stopped.
 msgctxt "svc_start_title"
 msgid "Start the VPN service"
 msgstr "Khởi động dịch vụ VPN"
@@ -27175,7 +27440,7 @@ msgctxt "svc_update_message"
 msgid "The installed service is a different version than this app."
 msgstr "Dịch vụ đã cài có phiên bản khác với ứng dụng này."
 
-#. Windows banner title when the installed VPN service is a different version than the app.
+#. Windows and Linux banner title when the installed VPN service is a different version than the app.
 msgctxt "svc_update_title"
 msgid "Update the VPN service"
 msgstr "Cập nhật dịch vụ VPN"

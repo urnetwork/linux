@@ -280,14 +280,14 @@ UR_TEST(ExtenderResetWiring_TheRequestSentAgainNeverPrompts) {
       ReadExtenderResetSource("daemon/ControlServer.cpp"), "void ControlServer::Dispatch(");
   const std::string unprompted = Between(
       dispatch,
-      "if (verb == ctl::Verb::ResetExtenders && !ctl::ResetExtendersAllowsInteraction(request)) {",
+      "if (!ctl::RequestAllowsInteraction(request)) {",
       "RequireAuth(");
   UR_EXPECT_TRUE(!unprompted.empty());
   const std::string beside = Between(unprompted, "if (crossUid) {", "interactive = false;");
   UR_EXPECT_TRUE(Contains(beside, "ctl::kCodeAuthNotTunnelOwner"));
   UR_EXPECT_TRUE(Contains(beside, "return;"));
   UR_EXPECT_TRUE(Precedes(dispatch, "bool interactive = ctl::VerbWantsInteraction(verb, isLogTail);",
-                          "!ctl::ResetExtendersAllowsInteraction(request)"));
+                          "!ctl::RequestAllowsInteraction(request)"));
   UR_EXPECT_TRUE(
       Precedes(dispatch, "interactive = false;", "RequireAuth(connId, actionId, interactive, id,"));
 
