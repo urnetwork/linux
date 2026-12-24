@@ -89,10 +89,13 @@ std::string AgoText(int64_t millis);
 // A date, a time or both, as this machine's locale writes them; `format` as strftime's.
 std::string TimeText(int64_t millis, const char* format);
 std::string DateText(int64_t millis);
+std::string DateTimeText(int64_t millis);
 // "2026-11" as a month and its year, and the sdk's names of the days before it.
 std::string DayText(const std::string& day);
 // "1.0 MB", as the sdk rounded it; "" for none.
 std::string SizeText(const std::optional<urnet::SidecarMailSize>& size);
+// "1.4 MiB", for what is stored or downloaded.
+std::string BytesText(int64_t count);
 // When the mail of a row came, under the day it stands under ("" for none): its time, its
 // weekday or its date (MailTimeFormOf).
 std::string MailTime(int64_t millis, const std::string& heading);
@@ -332,6 +335,24 @@ struct TaskWords {
   std::function<Words(const std::string& errorId)> refused;
 };
 Glib::ustring TaskText(const std::optional<urnet::SidecarMailTask>& task, const TaskWords& words);
+
+// Why `ur` did not unlock, "" for any other refusal. Where the network that is signed in here
+// lost its keys on this computer, the sentence has its name.
+std::string UnlockText(const std::string& errorId);
+
+// Reads that name for a page, once for each time its snapshot has the refusal.
+class LostNetwork {
+ public:
+  // `ids`: the refusals the page shows. `then` draws them again, with the name.
+  void Look(Host& host, const std::vector<std::string>& ids, std::function<void()> then);
+#ifdef UR_DEVELOPER_SHELL
+  static void Preview(const std::string& name);
+#endif
+
+ private:
+  bool asked_ = false;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+};
 
 #ifdef UR_DEVELOPER_SHELL
 // A snapshot that a preview wrote as JSON; none for "".

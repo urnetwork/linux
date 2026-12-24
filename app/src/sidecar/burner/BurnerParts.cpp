@@ -213,6 +213,8 @@ std::string TimeText(int64_t millis, const char* format) {
 
 std::string DateText(int64_t millis) { return InOwnDigits(LocalDate(millis / 1000)); }
 
+std::string DateTimeText(int64_t millis) { return InOwnDigits(LocalDateTime(millis / 1000)); }
+
 std::string DayText(const std::string& day) {
   if (day == "today") return T_("burner_today", "Today");
   if (day == "yesterday") return T_("burner_yesterday", "Yesterday");
@@ -224,6 +226,16 @@ std::string DayText(const std::string& day) {
   return shown.empty() ? day : shown;
 }
 
+// A number with a decimal, in the page's digits: glibc gives those a dot, which they don't
+// have.
+static std::string DecimalText(std::string number) {
+  if (const size_t dot = number.find('.'); !OwnZero().empty() && dot != std::string::npos)
+    number.replace(dot, 1, "\u066B");
+  return InOwnDigits(number);
+}
+
+std::string BytesText(int64_t count) { return DecimalText(FormatByteCountCompact(count)); }
+
 std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
   if (!size) return {};
   const char* unit = size->unit == urnet::SidecarMailSizeByte       ? "B"
@@ -232,12 +244,9 @@ std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
                                                                     : "GB";
   char* number = g_strdup_printf("%.*f", static_cast<int>(size->fraction_digit_count),
                                  static_cast<double>(size->tenths) / 10);
-  std::string text = number;
+  const std::string text = DecimalText(number);
   g_free(number);
-  // glibc gives these digits a dot, which they don't have
-  if (const size_t dot = text.find('.'); !OwnZero().empty() && dot != std::string::npos)
-    text.replace(dot, 1, "\u066B");
-  return InOwnDigits(text) + " " + unit;
+  return text + " " + unit;
 }
 
 std::string MailTime(int64_t millis, const std::string& heading) {
@@ -869,10 +878,57 @@ Glib::ustring TaskText(const std::optional<urnet::SidecarMailTask>& task, const 
   if (!task) return {};
   if (task->state == "waiting")
     return T_("burner_waiting", "Waiting for approval on another device");
-  if (task->state == "refused") return Say_(words.refused(task->error_id));
+  if (task->state == "refused") {
+    const std::string why = UnlockText(task->error_id);
+    return why.empty() ? Glib::ustring(Say_(words.refused(task->error_id))) : Glib::ustring(why);
+  }
   if (task->state == "unknown") return Say_(words.unknown);
   return {};
 }
+
+// The one network that is signed in here. Of the main loop.
+static std::string& LostName() {
+  static std::string name;
+  return name;
+}
+
+std::string UnlockText(const std::string& errorId) {
+  if (errorId == urnet::SidecarUnlockKeysLost) {
+    // until its name is read
+    if (LostName().empty()) return T_("sidecar_state_unavailable", "Not available right now");
+    return Format(T_("unlock_keys_lost",
+                     "Passwords can't be shown while “{}” has lost its keys on this computer. "
+                     "Open or start it new first."),
+                  InSentence(LostName()));
+  }
+  const Words why = UnlockWords(errorId);
+  return why.key ? std::string(Say_(why)) : std::string();
+}
+
+void LostNetwork::Look(Host& host, const std::vector<std::string>& ids,
+                       std::function<void()> then) {
+  if (std::find(ids.begin(), ids.end(), urnet::SidecarUnlockKeysLost) == ids.end()) {
+    asked_ = false;
+    return;
+  }
+  const Attached attached = host.attached();
+  if (asked_ || !attached.sidecar || !attached.api) return;
+  asked_ = true;
+  LostName().clear();
+  host.loops().worker([attached, main = host.loops().main, then = std::move(then),
+                       alive = std::weak_ptr<bool>(alive_)] {
+    const auto lost = attached.sidecar->getMail().lostNetwork(*attached.api);
+    main([name = lost ? lost->Name : std::string(), then, alive] {
+      if (alive.expired() || name.empty()) return;
+      LostName() = name;
+      then();
+    });
+  });
+}
+
+#ifdef UR_DEVELOPER_SHELL
+void LostNetwork::Preview(const std::string& name) { LostName() = name; }
+#endif
 
 void ShowSaid(Gtk::Label& label, const Glib::ustring& words) {
   const bool isNew = label.get_text() != words;

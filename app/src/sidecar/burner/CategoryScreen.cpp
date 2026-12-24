@@ -30,8 +30,7 @@ Words Unconfirmed() {
           "Couldn’t confirm the change. Check the category before trying again."};
 }
 
-Words Refusal(const std::string& errorId) {
-  if (const Words why = UnlockWords(errorId); why.key) return why;
+Words Refusal(const std::string&) {
   return {"burner_unavailable", "Mail isn’t available right now."};
 }
 
@@ -50,8 +49,8 @@ ReadWords SecretWords(const std::optional<urnet::SidecarReadState>& read) {
   ReadWords words;
   words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
   words.unavailable = T_("sidecar_state_unavailable", "Not available right now");
-  if (const Words why = UnlockWords(read ? read->error_id : ""); why.key) {
-    words.failed = words.unavailable = Say_(why);
+  if (const std::string why = UnlockText(read ? read->error_id : ""); !why.empty()) {
+    words.failed = words.unavailable = why;
   }
   return words;
 }
@@ -567,6 +566,7 @@ class CategoryScreen : public Screen {
     DrawLogins();
     DrawMail();
     DrawSheets();
+    LookForLost();
     // the form of a new login over it, where the person came for one
     if (adds_ && snapshot->can_add_login) {
       adds_ = false;
@@ -582,6 +582,24 @@ class CategoryScreen : public Screen {
   }
   void Refresh() {
     Act([](const Category& category) { category.refresh(); });
+  }
+
+  // The one refusal of an unlock that has a name in it, wherever the page shows it.
+  void LookForLost() {
+    std::vector<std::string> ids;
+    if (held_.reveal && held_.reveal->read) ids.push_back(held_.reveal->read->error_id);
+    if (const auto& form = held_.form) {
+      if (form->notes) ids.push_back(form->notes->error_id);
+      if (form->task) ids.push_back(form->task->error_id);
+    }
+    if (const auto& rotation = held_.password_rotation) {
+      if (rotation->drawn) ids.push_back(rotation->drawn->error_id);
+      if (rotation->task) ids.push_back(rotation->task->error_id);
+    }
+    lost_.Look(context().host, ids, [this] {
+      DrawLogins();
+      DrawSheets();
+    });
   }
 
   void DrawMenu() {
@@ -769,10 +787,10 @@ class CategoryScreen : public Screen {
     const std::string state = shows && reveal->read            ? reveal->read->state
                               : shows || Locked(login, secret) ? "unavailable"
                                                                : "";
-    const Words why = UnlockWords(shows && reveal->read ? reveal->read->error_id : "");
+    const std::string why = UnlockText(shows && reveal->read ? reveal->read->error_id : "");
     const std::string key = login + "\n" + secret;
     rows.push_back(
-        {key, state + (why.key ? why.key : ""), [this, login, secret, name, state, why](Row& row) {
+        {key, state + why, [this, login, secret, name, state, why](Row& row) {
            row.SetTitle(name);
            row.SetBusy(state == "loading");
            if (state == "loading") return;
@@ -780,9 +798,9 @@ class CategoryScreen : public Screen {
            if (state.empty()) {
              row.SetNote("");
              row.SetAction({T_("burner_category_show", "Show"), toggle});
-           } else if (why.key) {
+           } else if (!why.empty()) {
              // `ur` asked for the computer's unlock and showed nothing
-             row.SetNote(Say_(why));
+             row.SetNote(why);
              row.SetAction({T_("retry", "Retry"), toggle});
            } else if (state == "content") {
              row.SetNote("");
@@ -914,6 +932,7 @@ class CategoryScreen : public Screen {
   bool adds_ = false;
   std::string secret_;
   int64_t secretNumber_ = 0;
+  LostNetwork lost_;
   // the logins' secrets that nothing here can unlock
   std::set<std::pair<std::string, std::string>> locked_;
   std::string formEntry_;
