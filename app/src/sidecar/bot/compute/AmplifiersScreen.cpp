@@ -90,7 +90,9 @@ void AmplifiersScreen::Draw(const urnet::SidecarMentorSnapshot* snapshot) {
   const urnet::SidecarReview* review = snapshot && snapshot->review ? &*snapshot->review : nullptr;
   const bool asks = read && snapshot->terms && review &&
                     (review->texts_unread || !ValuesOf(review->asks).empty());
-  mentorProblem_.Show(read && review && !asks ? ReviewProblemWords(review->problem) : "");
+  mentorProblem_.Show(read && review && !asks
+                          ? ReviewProblemWords(review->problem, review->problem_device_name)
+                          : "");
   if (asks) {
     DrawTerms(*snapshot);
   } else {

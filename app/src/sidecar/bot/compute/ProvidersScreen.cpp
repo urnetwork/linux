@@ -187,8 +187,7 @@ void ProvidersScreen::DrawOpen(const urnet::SidecarModelProvidersSnapshot& snaps
                            "The calls "
                            "couldn’t be "
                            "read.")};
-  callsRead_.Show(snapshot.overruns_read ? ReadViewOf(*snapshot.overruns_read, words,
-                                                      UnavailableLine({}), LockedLine())
+  callsRead_.Show(snapshot.overruns_read ? ReadViewOf(*snapshot.overruns_read, words)
                                          : UnavailableView(words));
   if (snapshot.window) calls_.ShowRows(*snapshot.window, snapshot.overruns);
 }

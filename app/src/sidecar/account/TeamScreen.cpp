@@ -347,8 +347,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
     ReadView view = UnavailableView({});
     if (snapshot) {
       view = snapshot->networks_read
-                 ? ReadViewOf(*snapshot->networks_read, TeamReadWords(snapshot->networks_read),
-                              UnavailableLine({}), LockedLine())
+                 ? ReadViewOf(*snapshot->networks_read, TeamReadWords(snapshot->networks_read))
                  : ReadView{};
     }
     read_.Show(view);

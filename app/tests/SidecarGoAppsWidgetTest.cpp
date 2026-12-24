@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "DrawnFrames.hpp"
 #include "SdkHost.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/Kit.hpp"
@@ -90,6 +91,7 @@ void Settle() {
   bool isOver = false;
   Glib::signal_timeout().connect_once([&isOver] { isOver = true; }, 300);
   while (!isOver) g_main_context_iteration(nullptr, TRUE);
+  urnw::testing::DrawFrames(4);  // on a busy machine that time is over before the first
 }
 
 bool Walk(Gtk::Widget& from, const std::function<bool(Gtk::Widget&)>& is) {

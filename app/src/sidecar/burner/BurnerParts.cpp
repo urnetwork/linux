@@ -277,8 +277,7 @@ ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWo
   // no read state is a build that has no such surface
   if (!read)
     return {ReadBody::Message, words.unavailable.empty() ? unavailable : words.unavailable};
-  return ReadViewOf(*read, words, unavailable,
-                    T_("sidecar_state_locked", "Unlock this device to use this"));
+  return ReadViewOf(*read, words);
 }
 
 Column* MakeInner() {

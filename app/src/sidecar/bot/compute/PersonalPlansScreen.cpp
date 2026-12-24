@@ -615,8 +615,7 @@ void PersonalPlansScreen::DrawMachines(const Snapshot* snapshot) {
          "Your plans "
          "couldn’t be "
          "read.")};
-  const ReadView view = snapshot->machines_read ? ReadViewOf(*snapshot->machines_read, words,
-                                                             UnavailableLine({}), LockedLine())
+  const ReadView view = snapshot->machines_read ? ReadViewOf(*snapshot->machines_read, words)
                                                 : UnavailableView(words);
   machinesRead_.Show(view);
   static const std::vector<MachineRow> none;

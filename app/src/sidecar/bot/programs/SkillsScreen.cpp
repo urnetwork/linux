@@ -238,8 +238,7 @@ void SkillsScreen::DrawList() {
   if (shown.imports_read) {
     importsRead_.Show(ReadViewOf(*shown.imports_read,
                                  ReadWords{"", T_("skills_imports_failed",
-                                                  "Couldn’t load your imports.")},
-                                 UnavailableLine({}), LockedLine()));
+                                                  "Couldn’t load your imports.")}));
   }
   std::vector<std::string> keys;
   for (const auto& item : imports) keys.push_back(item.key);

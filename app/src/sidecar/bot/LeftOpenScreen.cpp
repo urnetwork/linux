@@ -45,6 +45,17 @@ std::string StateWords(const std::string& state) {
   return {};
 }
 
+// What became of an agent's action that the person dropped. "" for anything else.
+std::string DropWords(const urnet::SidecarLeftOpenRow& row) {
+  if (row.drop_unconfirmed)
+    return T_("bot_thr_drop_unconfirmed",
+              "The request is taken back. The other device hasn’t confirmed it yet.");
+  if (row.closed_by == "taken_back") return T_("bot_thr_drop_taken", "Its request was taken back.");
+  if (row.closed_by == "started")
+    return T_("bot_thr_drop_late", "The action had already started.");
+  return {};
+}
+
 // Why a decision wasn't made, by its SidecarLeftOpenOutcome* id.
 std::string FailureWords(const std::string& outcome) {
   if (outcome == urnet::SidecarLeftOpenOutcomeChanged)
@@ -148,6 +159,9 @@ std::string NoteWords(const urnet::SidecarLeftOpenNote& note) {
                      "After this you’re asked to close pull request {}. "
                      "Restore can’t reopen it."),
                   text);
+  if (id == "action_dropped")
+    return T_("bot_thr_note_action_dropped",
+              "An approval given later does nothing. The agent has to ask again.");
   if (id == "drop_waits")
     return Format(T_("bot_thr_note_waits", "{} does this, and asks there first."), text);
   if (id == "archived")
@@ -359,6 +373,7 @@ void LeftOpenScreen::MakeItem() {
   inner().AddBlock(*untrusted_);
   title_ = MakeHeading();
   inner().AddBlock(*title_);
+  inner().AddCard(dropped_);
   inner().AddCard(facts_);
   inner().AddCard(held_);
   runsTitle_ = inner().AddTitle({});
@@ -599,10 +614,12 @@ void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
   row.SetTitle(Shown(value.title));
   // a question and a problem say what they are in their title, where work has a name
   row.SetTitleLines(value.kind == urnet::SidecarLeftOpenWork ? 1 : 2);
-  row.SetNote(JoinFacts(
+  const std::string dropped = DropWords(value);
+  const std::string facts = JoinFacts(
       {value.untrusted ? T_("bot_thr_untrusted", "Untrusted content") : "", StateWords(value.state),
        value.kind == urnet::SidecarLeftOpenProblem ? ReportsText(value.run_count) : std::string(),
-       Shown(value.branch), Shown(value.device_name), Shown(value.from_name)}));
+       Shown(value.branch), Shown(value.device_name), Shown(value.from_name)});
+  row.SetNote(dropped.empty() ? facts : facts.empty() ? dropped : facts + "\n" + dropped);
   if (value.amber && value.since_millis > 0) {
     row.SetStatus(Dot::Caution, AgoText(value.since_millis), true);
   } else {
@@ -635,6 +652,7 @@ void LeftOpenScreen::DrawItem() {
   untrusted_->set_visible(item && item->row->untrusted);
   Say(*title_, item ? Shown(item->row->title) : "");
   if (!item) {
+    dropped_.Show("");
     facts_.Show({});
     held_.Show("");
     runsTitle_->set_visible(false);
@@ -643,6 +661,7 @@ void LeftOpenScreen::DrawItem() {
     return;
   }
   const RowT& row = *item->row;
+  dropped_.Show(DropWords(row));
   FactsCard::Facts facts;
   const auto add = [&facts](const char* label, const std::string& value) {
     if (value.find_first_not_of(" \t\n") != std::string::npos) facts.emplace_back(label, value);

@@ -209,8 +209,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
       const ReadWords words{
           T_("connections_no_services", "Your network offers no services to connect."),
           T_("connections_services_failed", "Couldn’t load the available services.")};
-      const ReadView view = shown_->services_read ? ReadViewOf(*shown_->services_read, words,
-                                                               UnavailableLine(words), LockedLine())
+      const ReadView view = shown_->services_read ? ReadViewOf(*shown_->services_read, words)
                                                   : UnavailableView(words);
       servicesRead_.Show(view);
       content = view.body == ReadBody::Content;
