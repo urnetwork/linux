@@ -224,6 +224,16 @@ std::string DayText(const std::string& day) {
   return shown.empty() ? day : shown;
 }
 
+// A number with a decimal, in the page's digits: glibc gives those a dot, which they don't
+// have.
+static std::string DecimalText(std::string number) {
+  if (const size_t dot = number.find('.'); !OwnZero().empty() && dot != std::string::npos)
+    number.replace(dot, 1, "\u066B");
+  return InOwnDigits(number);
+}
+
+std::string BytesText(int64_t count) { return DecimalText(FormatByteCountCompact(count)); }
+
 std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
   if (!size) return {};
   const char* unit = size->unit == urnet::SidecarMailSizeByte       ? "B"
@@ -232,12 +242,9 @@ std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
                                                                     : "GB";
   char* number = g_strdup_printf("%.*f", static_cast<int>(size->fraction_digit_count),
                                  static_cast<double>(size->tenths) / 10);
-  std::string text = number;
+  const std::string text = DecimalText(number);
   g_free(number);
-  // glibc gives these digits a dot, which they don't have
-  if (const size_t dot = text.find('.'); !OwnZero().empty() && dot != std::string::npos)
-    text.replace(dot, 1, "\u066B");
-  return InOwnDigits(text) + " " + unit;
+  return text + " " + unit;
 }
 
 std::string MailTime(int64_t millis, const std::string& heading) {

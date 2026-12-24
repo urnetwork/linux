@@ -93,6 +93,8 @@ std::string DateText(int64_t millis);
 std::string DayText(const std::string& day);
 // "1.0 MB", as the sdk rounded it; "" for none.
 std::string SizeText(const std::optional<urnet::SidecarMailSize>& size);
+// "1.4 MiB", for what is stored or downloaded.
+std::string BytesText(int64_t count);
 // When the mail of a row came, under the day it stands under ("" for none): its time, its
 // weekday or its date (MailTimeFormOf).
 std::string MailTime(int64_t millis, const std::string& heading);

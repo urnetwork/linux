@@ -284,7 +284,7 @@ class SearchScreen : public Screen {
     parts.text = std::string(T_("burner_search_metered",
                                 "Searching older mail needs a download over this metered "
                                 "connection.")) +
-                 "\n" + FormatByteCountCompact(download.byte_count);
+                 "\n" + BytesText(download.byte_count);
     parts.actions.push_back(
         {T_("burner_search_download", "Download and search"),
          [this, number = download.number, bytes = download.byte_count] {

@@ -428,7 +428,7 @@ class MessageScreen : public Screen {
           Format(TN_("burner_attachments", "{} attachment", "{} attachments", snapshot.file_count),
                  CountText(snapshot.file_count)));
       filesNote_->set_text(
-          JoinFacts({FormatByteCountCompact(snapshot.file_byte_count),
+          JoinFacts({BytesText(snapshot.file_byte_count),
                      T_("burner_attachments_coming", "Opening attachments is coming soon.")}));
     }
     std::vector<KeyedRows::Item> rows;
@@ -437,7 +437,7 @@ class MessageScreen : public Screen {
                         const std::string name = TheirText(file.name);
                         row.SetTitle(name.empty() ? T_("burner_attachment", "Attachment") : name);
                         row.SetIcon("mail-attachment-symbolic");
-                        row.SetValue(FormatByteCountCompact(file.byte_count));
+                        row.SetValue(BytesText(file.byte_count));
                       }});
     }
     fileRows_->Show(rows);
