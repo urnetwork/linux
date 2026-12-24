@@ -1199,16 +1199,55 @@ void AddBotPreviews(Areas& areas) {
                  return screen;
                }});
   };
-  remote("bot-session", [] {
+  // a session of a remote harness, whose agent works and asks: `method` is what
+  const auto asking = [](const std::string& method) {
     urnet::SidecarThreadSnapshot thread = ShortThread();
+    thread.running = true;
+    thread.can = urnet::SidecarThreadCan{true, true, true, true};
+    thread.told.emplace();
+    thread.files_elsewhere = true;
     urnet::SidecarThreadRow row;
     row.key = "asks1";
     row.version = 1;
     row.kind = urnet::SidecarThreadRequest;
     row.request.emplace();
     row.request->request_id = "asks1";
+    row.request->method = method;
     row.request->message = "Which of the two versions do the notes start from?";
+    row.request->options = urnet::StringList{"2.9.4, the last one that was announced",
+                                             "3.0.0, which only the testers have"};
     thread.waiting = urnet::SidecarThreadRowList{row};
+    return thread;
+  };
+  remote("bot-session-asks", [asking] { return asking(urnet::SidecarRunRequestSelect); });
+  // the answer didn't go out, and neither did a message, for all that is known
+  remote("bot-session-unsure", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestInput);
+    thread.told->failed = urnet::SidecarThreadToldSay;
+    thread.told->failed_id = urnet::SidecarThreadTellUnsure;
+    return thread;
+  });
+  remote("bot-session-answer-lost", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestConfirm);
+    thread.told->failed = urnet::SidecarThreadToldAnswer;
+    thread.told->failed_id = urnet::SidecarThreadTellUnsure;
+    thread.told->request_id = "asks1";
+    return thread;
+  });
+  // one that ran on an error, on an agent that takes nothing from here
+  remote("bot-session", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking("connect");
+    thread.running = false;
+    thread.can.reset();
+    urnet::SidecarThreadRow ended;
+    ended.key = "ended";
+    ended.version = 1;
+    ended.kind = urnet::SidecarThreadLine;
+    ended.line.emplace();
+    ended.line->what = urnet::SidecarThreadLineFailed;
+    ended.line->text = "engine: 502 from upstream";
+    ended.line->failed_id = urnet::SidecarThreadFailedEngineFailed;
+    thread.rows->push_back(ended);
     thread.follow_up = urnet::StringList{"And name who fixed each of them."};
     thread.incomplete = true;
     return thread;

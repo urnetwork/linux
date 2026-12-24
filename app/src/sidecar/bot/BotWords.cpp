@@ -59,6 +59,52 @@ std::string FailedWords(const std::string& reason) {
   return T_("bot_run_answer_failed", "Your answer wasn’t taken");
 }
 
+std::string BotFailedWords(const std::string& failedId) {
+  if (failedId == urnet::SidecarBotFailedNotReady || failedId == urnet::SidecarBotFailedNoVault)
+    return T_("storage_being_set_up",
+              "Your private storage is still being set up. Try again in a moment.");
+  if (failedId == urnet::SidecarBotFailedNothingToCompact)
+    return T_("bot_run_compact_nothing", "Nothing to compact");
+  return {};
+}
+
+std::string ThreadFailedWords(const std::string& failedId) {
+  if (failedId == urnet::SidecarThreadFailedPlanNotAllowed ||
+      failedId == urnet::SidecarThreadFailedModelRefused)
+    return T_("bot_run_failed_model", "This model can’t be used here. Choose another one.");
+  if (failedId == urnet::SidecarThreadFailedPlanLimit)
+    return T_("bot_run_failed_plan_limit",
+              "Your plan with the model’s "
+              "company is used up until its "
+              "limit resets.");
+  if (failedId == urnet::SidecarThreadFailedInsufficientQuota)
+    return T_("bot_run_failed_credit", "The balance or a budget doesn’t cover this.");
+  if (failedId == urnet::SidecarThreadFailedCapacity)
+    return T_("bot_run_failed_busy",
+              "The model has no room right "
+              "now. Try again in a few "
+              "minutes.");
+  if (failedId == urnet::SidecarThreadFailedPaused)
+    return T_("bot_run_failed_paused",
+              "Paid model calls are paused for "
+              "everyone right now.");
+  if (failedId == urnet::SidecarThreadFailedContextLength)
+    return T_("bot_run_failed_long",
+              "The session is too long "
+              "for this model. Compact "
+              "it or choose another "
+              "model.");
+  if (failedId == urnet::SidecarThreadFailedEngineFailed ||
+      failedId == urnet::SidecarThreadFailedEgressUnavailable)
+    return T_("bot_run_failed_engine", "The model stopped or couldn’t be reached. Try again.");
+  if (failedId == urnet::SidecarThreadFailedDisclosureRequired)
+    return T_("bot_run_failed_disclosure", "First accept who sees what is sent to this model.");
+  if (failedId == urnet::SidecarThreadFailedTeeUnverified)
+    return T_("bot_run_failed_unproved",
+              "The model’s machine couldn’t prove what it runs, so nothing was sent.");
+  return {};
+}
+
 std::string OfText(int64_t done, int64_t total) {
   return Format(T_("bot_work_of", "{0} of {1}"), done, total);
 }

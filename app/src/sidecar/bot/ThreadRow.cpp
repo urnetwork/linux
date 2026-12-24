@@ -810,6 +810,8 @@ class SaidPart : public RowPart {
                               : what == urnet::SidecarThreadLinePlanCut ? line.detail
                                                                         : std::string();
     if (!text.empty()) append(*MakeOutside(text));
+    const std::string why = failed ? ThreadFailedWords(line.failed_id) : "";
+    if (!why.empty()) append(*MakeWords(why, "ur-sc-body"));
   }
 
   // Leads to the call that it waited for, where that is still in the thread.

@@ -1,10 +1,12 @@
 // A session that an agent runs on another device of the person's, or in an enclave (T2,
-// T9): its whole conversation, as T1 shows one here, under who has it in use. What waits
-// on the person there says where it can be answered. The plan, the files and what was left
-// open are where the session is, so nothing here leads to them. GTK main loop only.
+// T9): its whole conversation, as T1 shows one here, under who has it in use, with what the
+// sdk says that it takes from here: a message, the end of the turn, an answer. What can't
+// be answered here says where it can be. The plan, the files and what was left open are
+// where the session is, so nothing here leads to them. GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -16,7 +18,9 @@
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/RunCards.hpp"
+#include "sidecar/bot/RunComposer.hpp"
 #include "sidecar/bot/RunSheets.hpp"
+#include "sidecar/bot/SentDraft.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -32,23 +36,38 @@ class RemoteScreen final
   void Draw(const urnet::SidecarThreadSnapshot* snapshot) override;
 
  private:
+  CardActions Answers();
+  void Answer(const std::string& requestId, const std::string& responseJson);
+  // One that the person can answer here, as T22 shows its own run's. Nothing for another.
+  std::optional<urnet::SidecarRunRequest> Offered(const urnet::SidecarThreadRow& row) const;
   std::optional<Action> LinkAction(const std::string& errorId);
   void DrawHead(const urnet::SidecarThreadSnapshot& snapshot);
   void DrawFoot(const urnet::SidecarThreadSnapshot& snapshot);
+  void DrawTelling(const urnet::SidecarThreadSnapshot& snapshot);
+  void DrawComposer();
   void DrawWaiting(const urnet::SidecarThreadSnapshot& snapshot);
   void DrawOutput(const urnet::SidecarThreadSnapshot& snapshot);
   void ReadOutput(const std::string& key, int64_t offset);
 
   const RemoteSession session_;
   std::string digest_;  // of all but the rows
+  urnet::SidecarThreadSnapshot rest_;
+  urnet::SidecarThreadCan can_;
+  urnet::SidecarThreadTold told_;
   Gtk::Box body_{Gtk::Orientation::VERTICAL, 0};
   SizeWatch watched_{body_};
   ThreadList* list_ = nullptr;
   Gtk::Box under_{Gtk::Orientation::VERTICAL, 8};
   MessageCard link_;  // why nothing follows it now
   Gtk::Label waits_;  // what the person sent and the agent hasn't taken yet
+  FailedLine unsent_;  // what the person said that failed, or may have
+  Composer prompt_;
+  SentDraft sent_;
+  Gtk::Button* stop_ = nullptr;
+  Gtk::Label files_;
   Gtk::ScrolledWindow waitingRoom_;
-  RunCards cards_{{}};
+  RunCards cards_{Answers()};
+  std::map<std::string, std::string> typed_;  // answers that are being typed, by request
   std::unique_ptr<OutputSheet> output_;
   std::string outputKey_;
 };

@@ -24,6 +24,11 @@ std::string SeverityWord(const std::string& severity);
 std::string StepWord(const std::string& state);
 // Why an answer was not taken (SidecarRunQuestion*, SidecarRunRequest*). "" for none.
 std::string FailedWords(const std::string& reason);
+// Why the Bot didn't take a message, a change of model or a compacting (SidecarBotFailed*).
+// "" for a cause this build doesn't know: the core's own text of it is for a log.
+std::string BotFailedWords(const std::string& failedId);
+// Why a run or a compacting ended on an error (SidecarThreadFailed*), as BotFailedWords.
+std::string ThreadFailedWords(const std::string& failedId);
 // "3 of 12".
 std::string OfText(int64_t done, int64_t total);
 
