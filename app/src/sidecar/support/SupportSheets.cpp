@@ -302,7 +302,7 @@ void BundleSheet::Show(const urnet::SidecarSupportBundle& bundle) {
              bundle.event_count);
   const ReadWords words{events,
                         T_("load_failed", "Couldn't load. Check your connection and try again.")};
-  read_.Show(bundle.read ? ReadViewOf(*bundle.read, words, UnavailableLine(words), LockedLine())
+  read_.Show(bundle.read ? ReadViewOf(*bundle.read, words)
                          : UnavailableView(words));
   count_->set_text(events);
   SetLine(*omitted_, bundle.omitted_count > 0

@@ -89,6 +89,7 @@ class LeftOpenScreen final
   // an item
   Gtk::Label* untrusted_ = nullptr;
   Gtk::Label* title_ = nullptr;
+  MessageCard dropped_;  // what became of an action that the person dropped
   FactsCard facts_;
   MessageCard held_;
   Gtk::Label* runsTitle_ = nullptr;

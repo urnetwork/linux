@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "DrawnFrames.hpp"
 #include "SdkHost.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/Kit.hpp"
@@ -35,6 +36,7 @@ void Settle() {
   bool isOver = false;
   Glib::signal_timeout().connect_once([&isOver] { isOver = true; }, 300);
   while (!isOver) g_main_context_iteration(nullptr, TRUE);
+  urnw::testing::DrawFrames(4);  // on a busy machine that time is over before the first
 }
 
 bool Walk(Gtk::Widget& from, const std::function<bool(Gtk::Widget&)>& is) {
@@ -237,6 +239,9 @@ void WhatIsLeftOpenIsFinishedOnceAllOfItWasInView(Shell& shell) {
   Expect(Works(*review.page, "Finish"), "at the end of the rows it can be pressed");
   Shown whole(shell, "bot-left-open-drop", 1400);
   Expect(Works(*whole.page, "Drop"), "what fits never waits");
+  Shown list(shell, "bot-left-open", 1400);
+  Expect(Says(*list.page, "workstation\nThe action had already started."),
+         "what became of an action that was dropped stands under it");
 }
 
 }  // namespace

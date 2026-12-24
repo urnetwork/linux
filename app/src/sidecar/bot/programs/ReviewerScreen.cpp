@@ -153,7 +153,8 @@ void ReviewerScreen::DrawChoice() {
     row.SetBusy(busy);
   });
   const bool open = shown_ && shown_->terms;
-  problem_.Show(open ? std::string() : ReviewProblemWords(review.problem));
+  problem_.Show(open ? std::string()
+                     : ReviewProblemWords(review.problem, review.problem_device_name));
 }
 
 void ReviewerScreen::DrawTerms(const urnet::SidecarReviewerTerms& terms) {

@@ -87,7 +87,7 @@ ReadWords UnreadWords() {
 }
 
 ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read) {
-  return read ? ReadViewOf(*read, UnreadWords(), UnavailableLine({}), LockedLine())
+  return read ? ReadViewOf(*read, UnreadWords())
               : UnavailableView(UnreadWords());
 }
 

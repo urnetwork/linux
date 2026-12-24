@@ -380,7 +380,9 @@ void SkillImportPage::DrawUpdate() {
   const auto* update = shown_->terms && shown_->terms->update ? &*shown_->terms->update : nullptr;
   const bool over = shown_->result.has_value();
   const std::string problem =
-      shown_->review && !update ? ReviewProblemWords(shown_->review->problem) : std::string();
+      shown_->review && !update
+          ? ReviewProblemWords(shown_->review->problem, shown_->review->problem_device_name)
+          : std::string();
   loading_->set_visible(!over && !update && problem.empty());
   if (over) {
     message_.Show(shown_->result->is_pending
