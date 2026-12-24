@@ -454,8 +454,8 @@ void ShellFrame::Show() {
 
 void ShellFrame::ShowState() {
   const ShellState& state = host_.state();
-  sideTabs_.SetBadges(state.badges);
-  footTabs_.SetBadges(state.badges);
+  sideTabs_.Show(state.badges, state.working);
+  footTabs_.Show(state.badges, state.working);
   migration_->Show(state.bar);
 }
 

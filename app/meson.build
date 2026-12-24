@@ -622,6 +622,11 @@ install_data('assets/ReferralFrog.png',
 install_data('assets/UrPerson1.png', 'assets/UrPerson2.png', 'assets/UrPerson3.png',
              install_dir : get_option('datadir') / 'urnetwork')
 
+# Bot's icon while an agent works (src/sidecar/SectionIcon.cpp turns it), from the
+# sidecar repo's design/icons. Without this install the spiral stands still.
+install_data('assets/bot-busy.png', 'assets/bot-tiny-busy.png',
+             install_dir : get_option('datadir') / 'urnetwork')
+
 # The crypto payment row's More coins marks (mmm/BTCPAY.md section 17.6),
 # named by the sdk's icon keys. src/BrandIcons.cpp CoinMark reads each file's
 # one path from the pkgdatadir (assets/ in a build tree) and draws it with

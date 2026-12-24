@@ -72,6 +72,8 @@ class Host {
   void Pair();
   // The app's own tunnel may have another device, which forwards for the sidecar.
   void DeviceChanged();
+  // Whether the window shows. The shell's icons are followed only while it does.
+  void SetShown(bool shown);
   // Where `link` lands (a notification's name for a place, as "needs_you").
   void Land(const std::string& link, std::function<void(const Landing&)> then);
   // Advanced Mode, which adds Developer to Account's list.

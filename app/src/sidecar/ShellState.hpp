@@ -1,8 +1,8 @@
 // What the five-section shell draws, as plain values: whether it is open, where
-// the sidecar stands, the sections' badges, the rows the sidecar adds to Settings
-// and the migration bar (DESIGN-UI.md Tabs, ST1). The sdk's shell controller
-// decides them (sdk/sidecar_shell_view_controller.go); TakeShell reads its
-// snapshot into this form.
+// the sidecar stands, the sections' badges and which of them are at work, the rows
+// the sidecar adds to Settings and the migration bar (DESIGN-UI.md Tabs, ST1). The
+// sdk's shell controller decides them (sdk/sidecar_shell_view_controller.go);
+// TakeShell reads its snapshot into this form.
 //
 // Free of GTK and the SDK.
 // SPDX-License-Identifier: MPL-2.0
@@ -75,6 +75,7 @@ struct ShellState {
   std::string busy;
   std::string actionError;
   std::vector<Badge> badges;
+  std::vector<std::string> working;  // the ids of the sections whose icon moves
   std::vector<ShellRow> settingsRows;
   MigrationBar bar;
   // Advanced Mode is on: Account's list has Developer
@@ -83,8 +84,8 @@ struct ShellState {
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
            action == other.action && busy == other.busy && actionError == other.actionError &&
-           badges == other.badges && settingsRows == other.settingsRows && bar == other.bar &&
-           developer == other.developer;
+           badges == other.badges && working == other.working &&
+           settingsRows == other.settingsRows && bar == other.bar && developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
 };
@@ -94,9 +95,11 @@ struct ShellState {
 template <typename Snapshot>
 void TakeShell(ShellState& state, const Snapshot& shell) {
   state.badges.clear();
+  state.working.clear();
   if (shell.tabs) {
     for (const auto& tab : *shell.tabs) {
       if (tab.has_badge) state.badges.push_back({tab.id, tab.badge_count, tab.badge_over});
+      if (tab.working) state.working.push_back(tab.id);
     }
   }
   state.settingsRows.clear();

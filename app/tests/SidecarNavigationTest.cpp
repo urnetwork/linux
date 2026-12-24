@@ -46,6 +46,7 @@ struct SdkTab {
   bool has_badge = false;
   int64_t badge_count = 0;
   bool badge_over = false;
+  bool working = false;
 };
 struct SdkRow {
   std::string id;
@@ -432,7 +433,10 @@ UR_TEST(AShellStateStartsClosed) {
 
 UR_TEST(TheShellTakesTheSdksSnapshot) {
   SdkShell shell;
-  shell.tabs = std::vector<SdkTab>{{"connect"}, {"burner", true, 7}, {"support", true, 99, true}};
+  shell.tabs = std::vector<SdkTab>{{"connect"},
+                                   {"burner", true, 7},
+                                   {"bot", false, 0, false, true},
+                                   {"support", true, 99, true}};
   shell.settings_rows =
       std::vector<SdkRow>{{"pending_approvals", "approvals", true}, {"survey", "", true}};
   shell.bar = SdkBar{"skipped", 1, 2048, 0, "sam-phone", "nas",
@@ -442,6 +446,7 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   state.developer = true;
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state.badges == (std::vector<Badge>{{"burner", 7}, {"support", 99, true}}));
+  UR_EXPECT_TRUE(state.working == std::vector<std::string>{"bot"});
   UR_EXPECT_TRUE(state.settingsRows == (std::vector<ShellRow>{
                                            {"pending_approvals", "approvals", true},
                                            {"survey", "", true}}));
@@ -453,7 +458,7 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   shell.bar = SdkBar{};
   shell.tabs.reset();
   TakeShell(state, shell);
-  UR_EXPECT_TRUE(state.bar == MigrationBar{} && state.badges.empty());
+  UR_EXPECT_TRUE(state.bar == MigrationBar{} && state.badges.empty() && state.working.empty());
 }
 
 UR_TEST(TheSdksScreenNamesHaveTheirRoutes) {
@@ -481,11 +486,10 @@ UR_TEST(EveryShellIconReadsAndIsTheSameWithADecimalComma) {
     UR_EXPECT_TRUE(!icon.empty());
     for (const IconPath& path : icon) paths.push_back(path.data);
   }
-  for (const icons::SectionPicture& picture :
-       {icons::kBot, icons::kBotTiny, icons::kBurner, icons::kBurnerTiny}) {
-    UR_EXPECT_TRUE(!picture.empty());
-    for (const icons::SectionPath& path : picture) paths.push_back(path.data);
+  for (const char* path : {icons::kBot, icons::kBotTiny, icons::kRing, icons::kDot}) {
+    paths.push_back(path);
   }
+  paths.insert(paths.end(), icons::kPeople.begin(), icons::kPeople.end());
   for (const char* path : paths) {
     const auto segments = urnw::glyph::ParsePath(path);
     UR_EXPECT_TRUE_MSG(path, segments && !segments->empty());
