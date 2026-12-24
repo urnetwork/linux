@@ -7,6 +7,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
@@ -22,45 +23,86 @@ using Field = urnet::SidecarApprovalField;
 
 std::string Name(const std::string& name) { return SanitizeExternalDisplayText(name); }
 
-// The agent read text from outside before it asked.
+// What a row says it is about: somebody's own words, on one line and never so long that
+// the row's age is lost under them.
+std::string SubjectOf(const std::string& subject) {
+  constexpr size_t kMostLetters = 60;
+  Glib::ustring line = Name(subject);
+  for (const char* space : {"\n", "\t"}) {
+    for (size_t at; (at = line.find(space)) != Glib::ustring::npos;) line.replace(at, 1, " ");
+  }
+  if (line.size() > kMostLetters) line = line.substr(0, kMostLetters - 1) + "…";
+  return InSentence(line);
+}
+
+// Whether the agent read something from outside, as an access request says it: a line
+// where the others have a warning.
 bool IsTainted(const Field& field) {
   return field.label_id == urnet::SidecarApprovalFieldTainted && field.text == "true";
 }
 
-void AddFlags(std::vector<std::string>& warnings, const std::optional<urnet::StringList>& flags) {
-  for (const std::string& flag : ValuesOf(flags)) {
-    const std::string words = SanitizeExternalDisplayText(flag);
-    if (!words.empty() && std::find(warnings.begin(), warnings.end(), words) == warnings.end())
-      warnings.push_back(words);
-  }
-}
-
 // What the item warns of. What one of its events warns of stands with the event.
-std::vector<std::string> WarningsOf(const Detail& detail) {
-  std::vector<std::string> warnings;
+std::vector<ApprovalSentence> WarningsOf(const Detail& detail) {
+  std::vector<ApprovalSentence> warnings = ApprovalSentencesOf(detail.warnings);
   const auto& fields = ValuesOf(detail.fields);
   if (std::any_of(fields.begin(), fields.end(), IsTainted)) {
-    warnings.push_back(
-        T_("private_outside", "This run read outside content. Check the destination."));
+    warnings.insert(warnings.begin(),
+                    {ApprovalNoteWords(urnet::SidecarApprovalNoteRequestReadOutside, {}), {}});
   }
-  AddFlags(warnings, detail.flags);
   return warnings;
+}
+
+// The item's lines, or those that say to support which item it was: a proposal's id is
+// one of them.
+std::vector<ApprovalLine> LinesOf(const ApprovalFields& fields, bool support) {
+  urnet::SidecarApprovalFieldList chosen;
+  for (const Field& field : ValuesOf(fields)) {
+    if ((field.label_id == urnet::SidecarApprovalFieldProposal) == support) chosen.push_back(field);
+  }
+  return ApprovalLinesOf(chosen);
+}
+
+void AddLine(std::vector<ApprovalLine>& lines, const char* label, const std::string& value,
+             bool code = false) {
+  if (!value.empty()) lines.push_back({label, {{value, code}}});
+}
+
+// What the request holds, between what it is and how it came.
+std::vector<ApprovalLine> AboutOf(const Detail& detail) {
+  std::vector<ApprovalLine> lines;
+  AddLine(lines, T_("approval_field_act", "Action"),
+          UnnamedApprovalAct(detail.kind_id, detail.action_id));
+  if (detail.template_ || detail.use_count > 1)
+    AddLine(lines, T_("settings_approval_uses", "Number of uses"), CountText(detail.use_count));
+  for (ApprovalLine& line : LinesOf(detail.fields, false)) lines.push_back(std::move(line));
+  if (detail.asks_presence) {
+    AddLine(lines, T_("approval_field_confirm", "Confirmation"),
+            T_("other_device_presence_required", "Presence check required"));
+  }
+  AddLine(lines, T_("device", "Device"), Name(detail.device_name));
+  if (detail.at_millis)
+    AddLine(lines, T_("approval_field_raised", "Requested"), AgoText(detail.at_millis));
+  return lines;
+}
+
+// An id tells a person nothing, and says to support which item it was.
+std::vector<ApprovalLine> IdsOf(const Detail& detail) {
+  std::vector<ApprovalLine> lines;
+  AddLine(lines, T_("settings_approval_id", "Approval ID"), detail.approval_id, true);
+  AddLine(lines, T_("approval_field_device_id", "Device ID"), detail.device_id, true);
+  AddLine(lines, T_("team_people_member_id", "Member ID"), detail.member_id, true);
+  for (ApprovalLine& line : LinesOf(detail.fields, true)) lines.push_back(std::move(line));
+  for (ApprovalLine& line : ApprovalLinesOf(detail.support_fields))
+    lines.push_back(std::move(line));
+  return lines;
 }
 
 // All that the page says of the item, and nothing of what the person did there or of how
 // long ago it was: the same request read again stays read.
 std::string RequestOf(const Detail& detail) {
   std::string request;
-  const auto add = [&request](const std::string& part) { request += part + "\n"; };
-  const auto addFields = [&add](const std::optional<urnet::SidecarApprovalFieldList>& fields) {
-    for (const Field& field : ValuesOf(fields)) {
-      add(field.label_id);
-      add(field.text);
-      add(field.changes ? field.before : "");
-    }
-  };
-  const auto addFlags = [&add](const std::optional<urnet::StringList>& flags) {
-    for (const std::string& flag : ValuesOf(flags)) add(flag);
+  const auto add = [&request](const std::string& part) {
+    request += std::to_string(part.size()) + ":" + part;
   };
   for (const std::string& part :
        {detail.key, detail.kind_id, detail.action_id, detail.approval_id, detail.device_id,
@@ -68,65 +110,18 @@ std::string RequestOf(const Detail& detail) {
     add(part);
   }
   add(std::to_string(detail.template_ ? 0 : detail.use_count));
-  addFields(detail.fields);
-  addFlags(detail.flags);
+  add(ApprovalDigest(ApprovalSentencesOf(detail.meanings)));
+  add(ApprovalDigest(WarningsOf(detail)));
+  add(ApprovalDigest(ApprovalLinesOf(detail.fields)));
+  add(ApprovalDigest(ApprovalLinesOf(detail.support_fields)));
   for (const auto& event : ValuesOf(detail.events)) {
     add(event.operation_id);
     add(event.title);
-    addFields(event.fields);
-    addFlags(event.flags);
+    add(ApprovalDigest(ApprovalLinesOf(event.fields)));
+    add(ApprovalDigest(ApprovalSentencesOf(event.warnings)));
   }
   for (const auto& worker : ValuesOf(detail.workers)) add(worker.device_id);
   return request;
-}
-
-// The lines, each that changes something with what it replaces. An item's proposal
-// is an id, and stands with the other ids.
-void AddFields(FactsCard::Facts& facts,
-               const std::optional<urnet::SidecarApprovalFieldList>& fields, bool proposal) {
-  for (const Field& field : ValuesOf(fields)) {
-    if ((field.label_id == urnet::SidecarApprovalFieldProposal) != proposal) continue;
-    // a warning, which stands over all this
-    if (IsTainted(field)) continue;
-    std::string value = ApprovalFieldText(field.label_id, field.text);
-    if (field.changes) {
-      value += std::string("\n") + T_("settings_calendar_before", "Before") + ": " +
-               ApprovalFieldText(field.label_id, field.before);
-    }
-    facts.emplace_back(ApprovalFieldLabel(field.label_id), value);
-  }
-}
-
-FactsCard::Facts AboutOf(const Detail& detail) {
-  FactsCard::Facts facts;
-  const std::string act = UnnamedApprovalAct(detail.kind_id, detail.action_id);
-  if (!act.empty()) facts.emplace_back(T_("approval_field_act", "Action"), act);
-  if (!detail.device_name.empty())
-    facts.emplace_back(T_("device", "Device"), Name(detail.device_name));
-  if (detail.at_millis)
-    facts.emplace_back(T_("approval_field_raised", "Requested"), AgoText(detail.at_millis));
-  if (detail.template_ || detail.use_count > 1) {
-    facts.emplace_back(T_("settings_approval_uses", "Number of uses"), CountText(detail.use_count));
-  }
-  if (detail.asks_presence) {
-    facts.emplace_back(T_("approval_field_confirm", "Confirmation"),
-                       T_("other_device_presence_required", "Presence check required"));
-  }
-  AddFields(facts, detail.fields, false);
-  return facts;
-}
-
-// An id tells a person nothing, and says to support which item it was.
-FactsCard::Facts IdsOf(const Detail& detail) {
-  FactsCard::Facts facts;
-  if (!detail.approval_id.empty())
-    facts.emplace_back(T_("settings_approval_id", "Approval ID"), detail.approval_id);
-  if (!detail.device_id.empty())
-    facts.emplace_back(T_("approval_field_device_id", "Device ID"), detail.device_id);
-  if (!detail.member_id.empty())
-    facts.emplace_back(T_("team_people_member_id", "Member ID"), detail.member_id);
-  AddFields(facts, detail.fields, true);
-  return facts;
 }
 
 class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
@@ -138,8 +133,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     list().MakeCards([this](Row& row, const Item& item) {
       row.SetTitle(ApprovalTitle(item.kind_id, item.action_id));
       row.SetNote(JoinFacts(
-          {UnnamedApprovalAct(item.kind_id, item.action_id), Name(item.device_name),
-           AgoText(item.at_millis),
+          {UnnamedApprovalAct(item.kind_id, item.action_id), SubjectOf(item.subject),
+           SubjectOf(item.device_name), item.at_millis ? AgoText(item.at_millis) : "",
            item.refused ? T_("approval_refused_here", "This device can’t approve this") : ""}));
       row.SetGo();
       row.SetSelected(item.key == openKey());
@@ -148,7 +143,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     list().onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
 
     inner().AddCard(innerOutcome_);
-    inner().AddCard(refused_);
+    inner().AddBlock(meanings_);
     // before what they are about, so they are read first
     inner().AddBlock(warnings_);
     inner().AddCard(about_);
@@ -159,8 +154,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     inner().AddBlock(events_);
     workersTitle_ = inner().AddTitle(T_("approval_old_devices", "Devices to remove"));
     inner().AddCard(workers_);
+    inner().AddBlock(reasons_);
     idsTitle_ = inner().AddTitle(T_("approval_for_support", "For support"));
     inner().AddCard(ids_);
+    SetFootRequestEnd(*idsTitle_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openApprovalsViewController(api);
     });
@@ -192,7 +189,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
  private:
   void ShowDetail(const Detail& detail, const std::string& deciding) {
     const bool idle = deciding.empty();
-    refused_.Show(detail.refused_text);
+    meanings_.Show(ApprovalSentencesOf(detail.meanings));
     warnings_.Show(WarningsOf(detail));
     about_.Show(AboutOf(detail));
     safety_.Show(detail.safety_number);
@@ -208,10 +205,11 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
           });
           row.set_sensitive(idle);
         });
-    text_.Show(SanitizeExternalDisplayText(detail.text));
+    // the core's own English, where the parts don't say all of it
+    text_.Show(detail.worded ? std::string() : SanitizeExternalDisplayText(detail.text));
     ShowEvents(detail, idle);
     ShowWorkers(ValuesOf(detail.workers));
-    const FactsCard::Facts ids = IdsOf(detail);
+    const std::vector<ApprovalLine> ids = IdsOf(detail);
     ids_.Show(ids);
     idsTitle_->set_visible(!ids.empty());
     SetFootRequest(detail.offers_approve ? RequestOf(detail) : "");
@@ -224,14 +222,20 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
 
   // An event far down warns there too, while the page goes on past the window.
   void ShowWarningOverApprove(const Detail& detail) {
-    std::vector<std::string> warnings;
+    std::vector<ApprovalSentence> warnings;
     if (detail.offers_approve) {
       warnings = WarningsOf(detail);
-      for (const auto& event : ValuesOf(detail.events)) AddFlags(warnings, event.flags);
+      for (const auto& event : ValuesOf(detail.events)) {
+        for (ApprovalSentence& sentence : ApprovalSentencesOf(event.warnings)) {
+          const auto same = [&sentence](const ApprovalSentence& held) {
+            return held.words == sentence.words;
+          };
+          if (std::none_of(warnings.begin(), warnings.end(), same))
+            warnings.push_back(std::move(sentence));
+        }
+      }
     }
-    std::string words;
-    for (const std::string& warning : warnings) words += (words.empty() ? "" : "\n") + warning;
-    SetFootWarning(words);
+    SetFootWarning(ApprovalWordsOf(warnings));
   }
 
   // A calendar write's events, each a card of its own with the switch that says
@@ -250,17 +254,14 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
         row->ShowWhole();
         row->SetNote(ApprovalOperation(event.operation_id));
         card->Add(*row);
-        std::vector<std::string> flags;
-        AddFlags(flags, event.flags);
-        if (!flags.empty()) {
-          auto* warnings = Gtk::make_managed<Warnings>();
-          warnings->Show(flags);
-          warnings->set_valign(Gtk::Align::CENTER);
+        const auto sentences = ApprovalSentencesOf(event.warnings);
+        if (!sentences.empty()) {
+          auto* warnings = Gtk::make_managed<ApprovalSentences>(true);
+          warnings->Show(sentences);
           card->AddBlock(*warnings);
         }
-        FactsCard::Facts facts;
-        AddFields(facts, event.fields, false);
-        if (!facts.empty()) card->AddBlock(*MakeFacts(facts));
+        const auto lines = ApprovalLinesOf(event.fields);
+        if (!lines.empty()) card->AddBlock(*MakeApprovalLines(lines));
         events_.append(*card);
         eventRows_.push_back(row);
       }
@@ -332,7 +333,19 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       if (detail.can_deny) buttons.push_back(deny);
       if (detail.offers_approve) buttons.push_back(approve);
     }
-    ShowFoot(buttons);
+    ShowReasons(ApprovalSentencesOf(detail.reasons), buttons);
+  }
+
+  // Why this device takes no approval of it stands where Approve would be, over what is
+  // there instead. What a reason is about stands in the page, and so do all of them where
+  // nothing can be decided here.
+  void ShowReasons(std::vector<ApprovalSentence> reasons, const std::vector<FootButton>& buttons) {
+    ShowFoot(buttons, ApprovalWordsOf(reasons));
+    if (!buttons.empty()) {
+      const auto isAlone = [](const ApprovalSentence& reason) { return reason.lines.empty(); };
+      reasons.erase(std::remove_if(reasons.begin(), reasons.end(), isAlone), reasons.end());
+    }
+    reasons_.Show(reasons);
   }
 
   void AskRevoke(int64_t version) {
@@ -348,19 +361,20 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   int64_t shown_ = 0;  // the open item's version, 0 for none
   MessageCard outcome_;
   MessageCard innerOutcome_;
-  MessageCard refused_;
-  FactsCard about_;
+  ApprovalSentences meanings_;
+  ApprovalSentences warnings_{true};
+  ApprovalLinesCard about_;
   Gtk::Label* safetyTitle_ = nullptr;
   TextCard safety_{true};
   KeyedGroup compare_;
   TextCard text_;
-  Warnings warnings_;
   Gtk::Box events_{Gtk::Orientation::VERTICAL, kGapBlock};
   std::vector<Row*> eventRows_;
   Gtk::Label* workersTitle_ = nullptr;
   KeyedGroup workers_;
+  ApprovalSentences reasons_{true};
   Gtk::Label* idsTitle_ = nullptr;
-  FactsCard ids_;
+  ApprovalLinesCard ids_;
 };
 
 #ifdef UR_DEVELOPER_SHELL
@@ -378,7 +392,8 @@ Snapshot Sample(int count) {
     item.key = std::to_string(i);
     item.kind_id = items[i % 5].first;
     item.action_id = items[i % 5].second;
-    item.device_name = i % 2 ? "sam-phone" : "studio";
+    item.device_name = i % 5 == 2 ? "sam-phone" : "";
+    if (i % 5 < 2) item.subject = i % 5 ? "Planning" : "billing@example.com";
     item.at_millis = 1'766'000'000'000;
     item.refused = i % 7 == 3;
     rows.push_back(item);
@@ -397,11 +412,58 @@ Detail SampleDetail(const char* kind, const char* action) {
   detail.device_name = "studio";
   detail.at_millis = 1'766'000'000'000;
   detail.use_count = 1;
+  detail.worded = true;
   detail.can_deny = detail.offers_approve = detail.can_approve = true;
   return detail;
 }
 
+using NoteValue = urnet::SidecarApprovalNoteValue;
+
+NoteValue SampleValue(const char* kind, const std::string& text, const char* id = "",
+                      int64_t number = 0) {
+  NoteValue value;
+  value.id = id;
+  value.kind_id = kind;
+  value.text = text;
+  value.number = number;
+  return value;
+}
+
+Field SampleField(const char* label, std::vector<NoteValue> values, bool outside = false,
+                  int64_t entry = 0) {
+  Field field;
+  field.label_id = label;
+  field.values = std::move(values);
+  field.outside = outside;
+  field.entry_number = entry;
+  return field;
+}
+
+// As a calendar's lines come: their text alone.
+Field SampleText(const char* label, const std::string& text, const std::string& before = {},
+                 bool changes = false) {
+  Field field;
+  field.label_id = label;
+  field.text = text;
+  field.before = before;
+  field.changes = changes;
+  return field;
+}
+
+urnet::SidecarApprovalNote SampleNote(const char* id, std::vector<NoteValue> values = {},
+                                      const char* field = "") {
+  urnet::SidecarApprovalNote note;
+  note.id = id;
+  note.field_id = field;
+  note.values = std::move(values);
+  note.text = "The core's own sentence.";
+  return note;
+}
+
 void AddPreviews(Areas& areas) {
+  constexpr auto kContent = urnet::SidecarApprovalValueContent;
+  constexpr auto kCode = urnet::SidecarApprovalValueCode;
+  constexpr auto kWord = urnet::SidecarApprovalValueWord;
   const auto add = [&areas](const std::string& name, const Snapshot& sample) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<ApprovalsScreen>(sample)});
   };
@@ -413,18 +475,64 @@ void AddPreviews(Areas& areas) {
 
   Snapshot mail = Sample(5);
   mail.detail = SampleDetail("request", "mail_send");
-  mail.detail->text =
-      "Send mail\nTo: billing@example.com\nSubject: Invoice 4417\n\nHello, please find the invoice "
-      "for November attached. It is due in 30 days.";
+  mail.detail->meanings = {{SampleNote(urnet::SidecarApprovalNoteDoesSendMail)}};
+  mail.detail->fields = {
+      {SampleField(urnet::SidecarApprovalFieldFrom,
+                   {SampleValue(kContent, "sam@example.ur.network")}),
+       SampleField(urnet::SidecarApprovalFieldTo, {SampleValue(kContent, "billing@example.com"),
+                                                   SampleValue(kContent, "accounts@example.com")}),
+       SampleField(urnet::SidecarApprovalFieldSubject, {SampleValue(kContent, "Invoice 4417")}),
+       SampleField(urnet::SidecarApprovalFieldPreview,
+                   {SampleValue(kContent,
+                                "Hello,\n\nplease find the invoice for November "
+                                "attached. It is due in 30 days.")},
+                   true)}};
+  const std::string hash = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+  mail.detail->support_fields = {
+      {SampleField(urnet::SidecarApprovalFieldContentHash, {SampleValue(kCode, hash)})}};
   add("approval", mail);
 
   // it warns though the text goes on past the window
   Snapshot outside = mail;
-  for (int i = 1; i <= 24; ++i)
-    outside.detail->text += "\nLine " + std::to_string(i) + " of a long message.";
-  outside.detail->fields =
-      urnet::SidecarApprovalFieldList{Field{urnet::SidecarApprovalFieldTainted, "true", "", false}};
+  std::string longer = "Hello,\n";
+  for (int i = 1; i <= 24; ++i) longer += "\nLine " + std::to_string(i) + " of a long message.";
+  outside.detail->fields->back() =
+      SampleField(urnet::SidecarApprovalFieldPreview, {SampleValue(kContent, longer)}, true);
+  outside.detail->warnings = {
+      {SampleNote(urnet::SidecarApprovalNoteRequestReadOutside),
+       SampleNote(urnet::SidecarApprovalNoteHostInternational,
+                  {SampleValue(kContent, "xn--bcher-kva.example", "host")})}};
   add("approval-outside", outside);
+
+  Snapshot record = Sample(5);
+  record.detail = SampleDetail("request", "dns_set");
+  record.detail->subject = "www.example.ur.network";
+  record.detail->meanings = {{SampleNote(urnet::SidecarApprovalNoteDoesSetRecord)}};
+  record.detail->fields = {
+      {SampleField(urnet::SidecarApprovalFieldRecordName,
+                   {SampleValue(kContent, "www.example.ur.network")}),
+       SampleField(urnet::SidecarApprovalFieldRecordType, {SampleValue(kContent, "CNAME")}),
+       SampleField(urnet::SidecarApprovalFieldRecordValue,
+                   {SampleValue(kContent, "pages.example.com")}),
+       SampleField(urnet::SidecarApprovalFieldRecordKept,
+                   {SampleValue(urnet::SidecarApprovalValueCount, "", "", 3600)}),
+       SampleField(urnet::SidecarApprovalFieldWhy,
+                   {SampleValue(kWord, "", urnet::SidecarApprovalWordReadOutside),
+                    SampleValue(kWord, "", urnet::SidecarApprovalWordWebTool)})}};
+  add("approval-record", record);
+
+  // an id without words, a kind that this build doesn't know, and why it can't be approved
+  Snapshot newer = record;
+  newer.detail->worded = false;
+  newer.detail->text = "Change a DNS record\nname: www.example.ur.network";
+  Field unknown = SampleField("quorum", {SampleValue("share", "", "", 3)});
+  unknown.name = "dns.quorum";
+  unknown.text = "3 of 5";
+  newer.detail->fields->push_back(unknown);
+  newer.detail->reasons = {
+      {SampleNote(urnet::SidecarApprovalNoteRequestNewer), SampleNote("of_a_later_core")}};
+  newer.detail->offers_approve = newer.detail->can_approve = false;
+  add("approval-newer", newer);
 
   Snapshot calendar = Sample(5);
   calendar.detail = SampleDetail("request", "calendar_write");
@@ -436,12 +544,15 @@ void AddPreviews(Areas& areas) {
     event.on = i == 0;
     event.operation_id = i ? "change" : "add";
     event.title = i ? "Dentist" : "Planning";
-    event.fields = urnet::SidecarApprovalFieldList{
-        Field{urnet::SidecarApprovalFieldStart, "2027-01-04 10:00", "2027-01-04 09:00", i == 1},
-        Field{urnet::SidecarApprovalFieldAllDay, "false", "", false},
-        Field{urnet::SidecarApprovalFieldAttendees, "", "", false}};
-    if (i == 1)
-      event.flags = urnet::StringList{"events[1].title holds characters shown escaped as \\u{...}"};
+    event.fields =
+        urnet::SidecarApprovalFieldList{SampleText(urnet::SidecarApprovalFieldStart,
+                                                   "2027-01-04 10:00", "2027-01-04 09:00", i == 1),
+                                        SampleText(urnet::SidecarApprovalFieldAllDay, "false"),
+                                        SampleText(urnet::SidecarApprovalFieldAttendees, "")};
+    if (i == 1) {
+      event.warnings = {{SampleNote(urnet::SidecarApprovalNoteEventHidden, {},
+                                    urnet::SidecarApprovalFieldTitle)}};
+    }
     events.push_back(event);
   }
   calendar.detail->events = events;
@@ -449,6 +560,7 @@ void AddPreviews(Areas& areas) {
 
   Snapshot admission = Sample(5);
   admission.detail = SampleDetail("admission", "");
+  admission.detail->meanings = {{SampleNote(urnet::SidecarApprovalNoteDoesAdmitDevice)}};
   admission.detail->safety_number =
       "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
   admission.detail->asks_compare = true;

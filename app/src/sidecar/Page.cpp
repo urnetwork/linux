@@ -125,21 +125,6 @@ void TextCard::Show(const Glib::ustring& text) {
   set_visible(!text.empty());
 }
 
-Warnings::Warnings() : Gtk::Box(Gtk::Orientation::VERTICAL, kGapTight) { set_visible(false); }
-
-void Warnings::Show(const std::vector<std::string>& warnings) {
-  if (warnings != shown_) {
-    shown_ = warnings;
-    while (auto* child = get_first_child()) remove(*child);
-    for (const std::string& warning : warnings) {
-      auto* line = MakeParagraph(warning);
-      line->add_css_class("ur-sc-warned");
-      append(*line);
-    }
-  }
-  set_visible(!warnings.empty());
-}
-
 Foot::Foot() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   why_.add_css_class("ur-sc-detail");
   why_.set_xalign(0);

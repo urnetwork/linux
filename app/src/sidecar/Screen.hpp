@@ -125,6 +125,9 @@ class Screen : public Gtk::Box {
   // of it: what `approves` it waits until the page's end was on screen, and where more
   // follows a press over the foot leads there. "" where nothing asks.
   void SetFootRequest(const std::string& request);
+  // Where the request ends before the page does: what stands from `after` on is the
+  // page's own, such as the ids for support, and nobody has to read it to decide.
+  void SetFootRequestEnd(Gtk::Widget& after) { afterRequest_ = &after; }
   const SeenToEnd& request() const { return request_; }
   // Whether it was seen changed.
   virtual void OnRequestSeen() {}
@@ -220,6 +223,7 @@ class Screen : public Gtk::Box {
   void MeasureAfterLayout();
   void StopWaitingForLayout();
   void MeasureInner();
+  double RequestEnd() const;
   void OnForm(ListAndDetail::Form form);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
@@ -254,6 +258,7 @@ class Screen : public Gtk::Box {
   Gtk::Stack innerBody_;
   Column inner_;
   Gtk::ScrolledWindow* innerPage_ = nullptr;  // once one was opened
+  Gtk::Widget* afterRequest_ = nullptr;       // on it, or null: the request is all of it
   ListAndDetail panes_{list_, detail_};
   std::function<void()> closeInner_;  // while the inner page is open
   std::string innerKey_;

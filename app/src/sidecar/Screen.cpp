@@ -134,7 +134,8 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
       MakeButton(ButtonKind::Text, {T_("approval_more_below", "More below"), [this] {
                                       const bool focused = more_->has_focus();
                                       const auto place = innerPage_->get_vadjustment();
-                                      place->set_value(place->get_upper());
+                                      place->set_value(RequestEnd() + kPageEnd -
+                                                       place->get_page_size());
                                       // to what stands last, for a screen reader
                                       if (focused) {
                                         innerPage_->child_focus(Gtk::DirectionType::TAB_BACKWARD);
@@ -364,13 +365,23 @@ void Screen::StopWaitingForLayout() {
   measuredBy_.reset();
 }
 
+// How far down the last line of the request ends, not the space under it.
+double Screen::RequestEnd() const {
+  const auto place = innerPage_->get_vadjustment();
+  graphene_rect_t bounds;
+  if (afterRequest_ && afterRequest_->get_mapped() &&
+      gtk_widget_compute_bounds(afterRequest_->gobj(), GTK_WIDGET(innerPage_->gobj()), &bounds)) {
+    return place->get_value() + bounds.origin.y - kGapSection;
+  }
+  return place->get_upper() - kPageEnd;
+}
+
 void Screen::MeasureInner() {
   if (!innerPage_ || !innerPage_->get_mapped()) return;
   const auto place = innerPage_->get_vadjustment();
   const bool scrolls = place->get_page_size() < place->get_upper() - place->get_lower();
   const bool wasSeen = request_.isSeen(), waited = request_.isWaiting();
-  // the last line, not the space under it
-  request_.LaidOut(place->get_value() + place->get_page_size(), place->get_upper() - kPageEnd);
+  request_.LaidOut(place->get_value() + place->get_page_size(), RequestEnd());
   footWarning_.set_visible(scrolls && !footWarning_.get_text().empty());
   // it keeps its place while the page scrolls, or the page would jump at its end
   more_->set_visible(scrolls && !asked_.empty());

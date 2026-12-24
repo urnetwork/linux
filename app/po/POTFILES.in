@@ -155,6 +155,7 @@ src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp
 src/sidecar/storage/StorageWords.hpp
 # the sidecar's Settings
+src/sidecar/settings/ApprovalLines.cpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
 src/sidecar/settings/AutoApprovalsScreen.cpp

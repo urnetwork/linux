@@ -907,30 +907,28 @@ Gtk::Widget* MakeCode(const Glib::ustring& text) {
   return label;
 }
 
+Gtk::Widget* MakeFact(const Glib::ustring& name, Gtk::Label& value) {
+  auto* line = Gtk::make_managed<SplitBox>();
+  auto* start = Gtk::make_managed<Gtk::Label>(name);
+  Style(*start, "ur-sc-detail");
+  Wrap(*start);
+  if (value.get_text().find('\n') != Glib::ustring::npos) {
+    // each line of it at the far edge, and the name beside the first
+    value.set_justify(Gtk::Justification::RIGHT);
+    start->set_yalign(0);
+  }
+  gtk_accessible_update_relation(GTK_ACCESSIBLE(value.gobj()),
+                                 GTK_ACCESSIBLE_RELATION_LABELLED_BY, start->gobj(), value.gobj(),
+                                 nullptr, -1);
+  line->SetStart(*start);
+  line->SetEnd(&value);
+  return line;
+}
+
 Gtk::Widget* MakeFacts(const std::vector<std::pair<Glib::ustring, Glib::ustring>>& facts) {
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   box->set_valign(Gtk::Align::CENTER);  // one alone is lower than its card
-  for (const auto& [name, value] : facts) {
-    auto* line = Gtk::make_managed<SplitBox>();
-    auto* start = Gtk::make_managed<Gtk::Label>(name);
-    Style(*start, "ur-sc-detail");
-    Wrap(*start);
-    auto* end = Gtk::make_managed<Gtk::Label>(value);
-    Style(*end, "ur-sc-body");
-    Wrap(*end);
-    end->set_selectable(true);
-    end->set_focusable(false);
-    if (value.find('\n') != Glib::ustring::npos) {
-      // each line of it at the far edge, and the name beside the first
-      end->set_justify(Gtk::Justification::RIGHT);
-      start->set_yalign(0);
-    }
-    gtk_accessible_update_relation(GTK_ACCESSIBLE(end->gobj()), GTK_ACCESSIBLE_RELATION_LABELLED_BY,
-                                   start->gobj(), end->gobj(), nullptr, -1);
-    line->SetStart(*start);
-    line->SetEnd(end);
-    box->append(*line);
-  }
+  for (const auto& [name, value] : facts) box->append(*MakeFact(name, *MakeParagraph(value)));
   return box;
 }
 
