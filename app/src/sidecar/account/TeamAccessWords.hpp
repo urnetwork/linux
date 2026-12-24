@@ -15,15 +15,18 @@ namespace urnw::sidecar::account {
 
 bool IsPolicyGroup(const urnet::SidecarTeamAccessRoleRow& role);
 bool IsPolicyTag(const urnet::SidecarTeamAccessRoleRow& role);
+// Whether this version of the app has words for its kind. One without is not shown.
+bool IsKnownRole(const urnet::SidecarTeamAccessRoleRow& role);
 std::string RoleTitle(const urnet::SidecarTeamAccessRoleRow& role);
 // How many hold it, how many rules it has, and who keeps it.
 std::string RoleFacts(const urnet::SidecarTeamAccessRoleRow& role);
 // What a built-in role manages, "" for one that this version of the app doesn't know.
 std::string ManagesWords(const std::string& id);
 
+// "Rule 3", and the name that its writer gave it.
 std::string RuleTitle(const urnet::SidecarTeamAccessRuleRow& rule);
-// What it reaches, by which ports, what is allowed there, and on which conditions: one line
-// to each.
+// Where it leads, what is allowed there and by which ports, on which conditions, and its
+// writer's note: one line to each.
 std::string RuleLines(const urnet::SidecarTeamAccessRuleRow& rule);
 
 // The names of a list of the policy, each as its writer has it.

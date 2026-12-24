@@ -23,6 +23,11 @@ bool IsPolicyTag(const urnet::SidecarTeamAccessRoleRow& role) {
   return role.kind_id == urnet::SidecarTeamAccessTag;
 }
 
+bool IsKnownRole(const urnet::SidecarTeamAccessRoleRow& role) {
+  return role.kind_id == urnet::SidecarTeamAccessBuiltIn || IsPolicyGroup(role) ||
+         IsPolicyTag(role);
+}
+
 std::string RoleTitle(const urnet::SidecarTeamAccessRoleRow& role) {
   return role.kind_id == urnet::SidecarTeamAccessBuiltIn ? TeamRole(role.role_id)
                                                          : Outside(role.name);
@@ -31,9 +36,7 @@ std::string RoleTitle(const urnet::SidecarTeamAccessRoleRow& role) {
 std::string RoleFacts(const urnet::SidecarTeamAccessRoleRow& role) {
   const int64_t held = IsPolicyTag(role) ? role.device_count : role.person_count;
   return JoinFacts(
-      {IsPolicyGroup(role) ? T_("approval_field_group", "Group")
-       : IsPolicyTag(role) ? T_("team_role_tag", "Tag")
-                           : "",
+      {IsPolicyTag(role) ? T_("team_role_tag", "Tag") : "",
        Format(IsPolicyTag(role) ? TN_("team_roles_devices", "{} device", "{} devices", held)
                                 : TN_("burner_group_people", "{} person", "{} people", held),
               CountText(held)),
@@ -58,26 +61,25 @@ std::string ManagesWords(const std::string& id) {
 }
 
 std::string RuleTitle(const urnet::SidecarTeamAccessRuleRow& rule) {
-  return rule.name.empty()
-             ? Format(T_("team_role_rule_number", "Rule {}"), CountText(rule.number))
-             : Outside(rule.name);
+  return JoinFacts({Format(T_("team_role_rule_number", "Rule {}"), CountText(rule.number)),
+                    Outside(rule.name)});
 }
 
 std::string RuleLines(const urnet::SidecarTeamAccessRuleRow& rule) {
   std::string lines = JoinFacts(PolicyNames(rule.to));
-  if (std::vector<std::string> ports = PolicyNames(rule.ports); !ports.empty()) {
-    ports.insert(ports.begin(), T_("approval_field_ports", "Ports"));
-    AddLine(lines, JoinFacts(ports));
+  std::vector<std::string> allowed = PolicyNames(rule.allow);
+  if (const std::vector<std::string> ports = PolicyNames(rule.ports); !ports.empty()) {
+    allowed.push_back(T_("approval_field_ports", "Ports"));
+    allowed.insert(allowed.end(), ports.begin(), ports.end());
   }
-  AddLine(lines, JoinFacts(PolicyNames(rule.allow)));
-  AddLine(lines,
-          JoinFacts({rule.kind_id == urnet::SidecarTeamAccessRuleRequest
-                         ? T_("team_role_rule_request", "Only after someone approves a request")
-                         : "",
-                     rule.expired ? std::string(T_("claim_expired", "Expired"))
-                     : 0 < rule.expires_millis
-                         ? Format(T_("bot_thr_until", "Until {}"), DayAndTime(rule.expires_millis))
-                         : std::string()}));
+  AddLine(lines, JoinFacts(allowed));
+  if (rule.kind_id == urnet::SidecarTeamAccessRuleRequest)
+    AddLine(lines, T_("team_role_rule_request", "Only after someone approves a request"));
+  if (rule.expired) {
+    AddLine(lines, T_("claim_expired", "Expired"));
+  } else if (0 < rule.expires_millis) {
+    AddLine(lines, JoinFacts({T_("expires", "Expires"), DayAndTime(rule.expires_millis)}));
+  }
   AddLine(lines, Outside(rule.note));
   return lines;
 }

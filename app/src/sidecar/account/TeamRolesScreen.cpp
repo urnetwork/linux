@@ -4,6 +4,7 @@
 // changes any of it.
 // SPDX-License-Identifier: MPL-2.0
 #include "I18n.hpp"
+#include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
@@ -21,15 +22,15 @@ using RolePage = urnet::SidecarTeamAccessRolePage;
 using Rule = urnet::SidecarTeamAccessRuleRow;
 using Holder = urnet::SidecarTeamAccessHolderRow;
 
-// A small list stands without a search over it.
+// Only a large list has a search over it, which stays while something is searched.
 template <typename List>
 bool WantsSearch(const std::optional<List>& list, const std::string& query) {
-  return !query.empty() || (list && KitSettings().smallCount < list->total_count);
+  return !query.empty() || (list && KitSettings().mediumCount < list->total_count);
 }
 
 std::string DeviceStateWords(const std::string& id) {
-  if (id == urnet::SidecarTeamAccessDeviceSuspended) return T_("connections_suspended", "Suspended");
-  if (id == urnet::SidecarTeamAccessDeviceParked) return T_("bot_wait_parked", "Parked");
+  if (id == urnet::SidecarTeamAccessDeviceSuspended) return T_("bridge_device_suspended", "Device suspended");
+  if (id == urnet::SidecarTeamAccessDeviceParked) return T_("waiting_for_approval", "Waiting for approval");
   if (id == urnet::SidecarTeamAccessDeviceExpired) return T_("claim_expired", "Expired");
   return {};
 }
@@ -43,53 +44,79 @@ void DrawHolder(Row& row, const Holder& holder) {
     row.SetTitle(PersonName(holder.email));
     row.SetNote(JoinFacts(
         {holder.me ? T_("team_people_you", "You") : "", PersonId(holder.email, holder.member_id),
+         0 < holder.device_count ? DevicesText(holder.device_count) : std::string(),
          holder.in_team ? "" : T_("team_role_not_in_team", "Not in the team"),
          holder.in_team && !holder.in_force
              ? T_("team_role_not_in_force", "Counts once the policy is saved again")
-             : "",
-         0 < holder.device_count ? DevicesText(holder.device_count) : std::string()}));
+             : ""}));
     return;
   }
   row.SetTitle(holder.device_name.empty() ? ShortId(holder.device_id)
                                           : Outside(holder.device_name));
-  row.SetNote(JoinFacts({Outside(holder.email), Outside(holder.address),
+  row.SetNote(JoinFacts({Outside(holder.address), Outside(holder.email),
                          holder.ephemeral ? T_("team_role_temporary_device", "Temporary device") : "",
                          DeviceStateWords(holder.state_id)}));
 }
 
-// Names under a title of their own, one to a row. Neither shows without any.
-class NameCard {
+// Names on one line, under a title of their own. Neither shows without any.
+class NameLine {
  public:
-  NameCard(Column& column, const Glib::ustring& title) : title_(column.AddTitle(title)) {
-    column.AddCard(names_);
+  NameLine(Column& column, const Glib::ustring& title)
+      : title_(column.AddTitle(title)), names_(MakeParagraph({})) {
+    column.AddBlock(*names_);
     Show({});
   }
   void Show(const std::vector<std::string>& names) {
     title_->set_visible(!names.empty());
-    std::vector<std::string> keys;
-    // a writer may name one twice
-    for (size_t i = 0; i < names.size(); ++i) keys.push_back(std::to_string(i) + " " + names[i]);
-    names_.Show(keys, [&names](Row& row, size_t i) {
-      row.SetTitle(names[i]);
-      row.ShowWhole();
-    });
+    names_->set_visible(!names.empty());
+    names_->set_text(JoinFacts(names));
   }
 
  private:
   Gtk::Label* const title_;
-  KeyedGroup names_;
+  Gtk::Label* const names_;
+};
+
+// What it can reach: its first rules, and how many there are.
+class Reaches {
+ public:
+  explicit Reaches(Column& column)
+      : title_(column.AddTitle(T_("approval_field_reaches", "Can reach"))) {
+    column.AddCard(rules_);
+    note_ = column.AddNote({});
+  }
+  void Show(const urnet::SidecarTeamAccessRuleRowList& rules, int64_t total, bool has) {
+    std::vector<std::string> keys;
+    for (const Rule& rule : rules) keys.push_back(rule.key);
+    rules_.Show(keys, [&rules](Row& row, size_t i) {
+      row.SetTitle(RuleTitle(rules[i]));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(RuleLines(rules[i]));
+    });
+    title_->set_visible(has);
+    const int64_t shown = static_cast<int64_t>(rules.size());
+    note_->set_visible(has && (shown == 0 || shown < total));
+    note_->set_text(
+        shown == 0 ? std::string(T_("team_role_no_rules", "No rule lets it reach anything."))
+                   : Format(T_("team_role_rules_shown", "The first {0} of {1} rules"),
+                            CountText(shown), CountText(total)));
+  }
+
+ private:
+  Gtk::Label* const title_;
+  KeyedGroup rules_;
+  Gtk::Label* note_ = nullptr;
 };
 
 // One role's page, with who has it: the holders are its rows, and all else is over them.
 class RoleParts {
  public:
   RoleParts(std::function<void(const std::string& query)> onSearch)
-      : manages_(head_, T_("team_role_manages", "Can manage")),
+      : reaches_(head_),
+        manages_(head_, T_("team_role_manages", "Can manage")),
         owners_(head_, T_("team_role_tag_owners", "Who may give this tag")) {
     head_.SetUnder(12);
-    rulesTitle_ = head_.AddTitle(T_("approval_field_reaches", "Can reach"));
-    head_.AddCard(rules_);
-    noRules_ = head_.AddNote({});
     holdersTitle_ = head_.AddTitle({});
     search_ = MakeSearch(T_("team_people_search", "Search people"), std::move(onSearch));
     head_.AddBlock(*search_);
@@ -107,8 +134,6 @@ class RoleParts {
     const bool tag = IsPolicyTag(role);
     const bool group = IsPolicyGroup(role);
     FactsCard::Facts facts;
-    if (group) facts.emplace_back(T_("approval_field_group", "Group"), Outside(role.name));
-    if (tag) facts.emplace_back(T_("team_role_tag", "Tag"), Outside(role.name));
     if (role.range_id == urnet::SidecarTeamRangeNone)
       facts.emplace_back(T_("team_roles_range", "Address range"),
                          T_("team_roles_range_none", "Not set up"));
@@ -119,23 +144,27 @@ class RoleParts {
     for (const std::string& id : ValuesOf(page.manages)) {
       if (const std::string words = ManagesWords(id); !words.empty()) manages.push_back(words);
     }
+    reaches_.Show(ValuesOf(page.rules), role.rule_count, has);
     manages_.Show(manages);
     owners_.Show(PolicyNames(page.owners));
-    ShowRules(ValuesOf(page.rules), role.rule_count, has);
 
     holdersTitle_->set_visible(has);
     holdersTitle_->set_text(tag     ? T_("team_role_tag_devices", "Devices with this tag")
                             : group ? T_("team_role_group_people", "Who is in this group")
                                     : T_("team_role_people", "Who has this role"));
     search_->set_visible(has && WantsSearch(now.holders, now.holder_query));
+    const Glib::ustring searches = tag ? T_("bridge_search_devices", "Search devices")
+                                       : T_("team_people_search", "Search people");
+    search_->set_placeholder_text(searches);
+    kit::SetAccessibleLabel(*search_, searches);
     const bool nobody = has && (!now.holders || now.holders->total_count == 0);
     nobody_->set_visible(nobody);
     nobody_->set_text(
         !now.holder_query.empty()
-            ? Format(T_("search_none_found", "Nothing matches “{}”."), InSentence(now.holder_query))
-        : tag   ? std::string(T_("team_role_tag_empty", "No device has this tag."))
-        : group ? std::string(T_("team_role_group_empty", "Nobody is in this group."))
-                : std::string(T_("team_role_empty", "Nobody has this role.")));
+            ? T_("bot_agents_no_match", "Nothing here matches.")
+        : tag   ? T_("team_role_tag_empty", "No device has this tag.")
+        : group ? T_("team_role_group_empty", "Nobody is in this group.")
+                : T_("team_role_empty", "Nobody has this role."));
   }
   // Another role's page starts at its top, and with no search.
   void Begin() {
@@ -146,25 +175,6 @@ class RoleParts {
   WindowedList<Holder> holders{ListWindow::Newest::Top, T_("team_role_people", "Who has this role")};
 
  private:
-  void ShowRules(const urnet::SidecarTeamAccessRuleRowList& rules, int64_t total, bool has) {
-    std::vector<std::string> keys;
-    for (const Rule& rule : rules) keys.push_back(rule.key);
-    rules_.Show(keys, [&rules](Row& row, size_t i) {
-      row.SetTitle(RuleTitle(rules[i]));
-      row.ShowWhole();
-      row.SetNoteLines(-1);
-      row.SetNote(RuleLines(rules[i]));
-    });
-    rulesTitle_->set_visible(has);
-    const int64_t shown = static_cast<int64_t>(rules.size());
-    noRules_->set_visible(has && (shown == 0 || shown < total));
-    noRules_->set_text(shown == 0 ? std::string(T_("team_role_no_rules",
-                                                   "No rule lets it reach anything."))
-                                  : Format(T_("team_role_rules_shown",
-                                              "The first {0} of {1} rules"),
-                                           CountText(shown), CountText(total)));
-  }
-
   // The first three stand before what the constructor's list adds.
   struct Head : Column {
     Head(Gtk::Widget& gone, Gtk::Widget& facts) {
@@ -177,11 +187,9 @@ class RoleParts {
   Head head_{gone_, facts_};
   Gtk::Label* const directory_ =
       head_.AddNote(T_("team_role_directory", "Kept by the identity provider"));
-  NameCard manages_;
-  NameCard owners_;
-  Gtk::Label* rulesTitle_ = nullptr;
-  KeyedGroup rules_;
-  Gtk::Label* noRules_ = nullptr;
+  Reaches reaches_;
+  NameLine manages_;
+  NameLine owners_;
   Gtk::Label* holdersTitle_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* nobody_ = nullptr;
@@ -201,14 +209,16 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, Role> {
     search_->set_visible(false);
     head().AddBlock(*search_);
     head().AddBlock(read());
-    none_ = head().AddNote({});
+    none_ = head().AddNote(T_("bot_agents_no_match", "Nothing here matches."));
     none_->set_visible(false);
+    head().AddCard(addresses_);
     default_ = head().AddNote(T_("team_roles_default_policy",
                                  "This team uses the policy that every team starts with."));
     default_->set_visible(false);
-    head().AddCard(addresses_);
     list().MakeCards(
         [this](Row& row, const Role& role) {
+          // the list's edits count every row, so one of a kind to come is there, unseen
+          row.set_visible(IsKnownRole(role));
           row.SetTitle(RoleTitle(role));
           row.SetNote(RoleFacts(role));
           row.SetGo();
@@ -235,28 +245,32 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, Role> {
     ShowRows(snapshot, words);
     const bool shown = snapshot && ReadViewFor(snapshot, words).body == ReadBody::Content;
     search_->set_visible(shown && WantsSearch(snapshot->list, snapshot->query));
-    const bool none =
-        shown && !snapshot->query.empty() && (!snapshot->list || snapshot->list->total_count == 0);
-    none_->set_visible(none);
-    if (none)
-      none_->set_text(Format(T_("search_none_found", "Nothing matches “{}”."),
-                             InSentence(snapshot->query)));
-    default_->set_visible(shown && !snapshot->has_policy);
-    FactsCard::Facts facts;
-    if (shown && snapshot->addresses) {
-      const urnet::SidecarTeamAddresses& all = *snapshot->addresses;
-      facts = {{T_("team_roles_block", "The team’s addresses"), Outside(all.block)},
-               {T_("team_roles_block_services", "Kept for the team’s services"),
-                Outside(all.services)},
-               {T_("team_roles_range", "Address range"),
-                Format(T_("team_roles_block_taken", "{0} of {1} addresses taken"),
-                       CountText(all.taken_count), CountText(all.device_limit))}};
-    }
-    addresses_.Show(facts);
+    const bool searches = shown && !snapshot->query.empty();
+    none_->set_visible(searches && (!snapshot->list || snapshot->list->total_count == 0));
+    default_->set_visible(shown && !searches && !snapshot->has_policy);
+    ShowAddresses(shown && !searches && snapshot->addresses ? &*snapshot->addresses : nullptr);
     ShowRole(snapshot);
   }
 
  private:
+  // The Team's own block of addresses, and what of it no device takes.
+  void ShowAddresses(const urnet::SidecarTeamAddresses* all) {
+    addresses_.Show(all ? std::vector<std::string>{"block", "services"} : std::vector<std::string>{},
+                    [all](Row& row, size_t i) {
+                      if (i == 0) {
+                        row.SetTitle(T_("team_roles_block", "The team’s addresses"));
+                        row.SetNote(Format(
+                            T_("team_roles_block_taken", "{0} of {1} addresses taken"),
+                            CountText(all->taken_count), CountText(all->device_limit)));
+                        row.SetValue(Outside(all->block));
+                        return;
+                      }
+                      row.SetTitle(
+                          T_("team_roles_block_services", "Kept for the team’s services"));
+                      row.SetValue(Outside(all->services));
+                    });
+  }
+
   void ShowRole(const Snapshot* snapshot) {
     // each change of the rows reaches the list, also while no page is open
     if (snapshot && snapshot->holders)
@@ -277,7 +291,7 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, Role> {
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* none_ = nullptr;
   Gtk::Label* default_ = nullptr;
-  FactsCard addresses_;
+  KeyedGroup addresses_;
   RoleParts role_;
   std::string name_;  // of the role whose page is open
 };
