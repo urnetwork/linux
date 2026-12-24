@@ -591,7 +591,6 @@ void AddPreviews(Areas& areas) {
   Snapshot failed;
   failed.read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
   add("storage-failed", MakesSample<StorageScreen>(failed));
-  left("storage-failed-left", failed);
 
   add("storage-cap", Inner(island, true));
   Snapshot running = island;

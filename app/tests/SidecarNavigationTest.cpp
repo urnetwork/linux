@@ -388,16 +388,16 @@ UR_TEST(ANewestFirstListTurnsBothEndsAround) {
 UR_TEST(AListIsGoneThroughAtItsFootOrHundredsOfRowsOn) {
   ListWindow window(ListWindow::Newest::Top);
   window.SetEnds(ListEnd::None, ListEnd::None);
-  UR_EXPECT(!window.isThrough(false));
-  UR_EXPECT(window.isThrough(true));
+  UR_EXPECT_FALSE(window.isThrough(false));
+  UR_EXPECT_TRUE(window.isThrough(true));
   // more rows are still to come under the last one
   for (const ListEnd below : {ListEnd::More, ListEnd::Loading, ListEnd::Failed}) {
     window.SetEnds(below, ListEnd::None);
-    UR_EXPECT(!window.isThrough(true));
+    UR_EXPECT_FALSE(window.isThrough(true));
   }
   // so far on that its first rows are no longer held
   window.SetEnds(ListEnd::More, ListEnd::More);
-  UR_EXPECT(window.isThrough(false));
+  UR_EXPECT_TRUE(window.isThrough(false));
 }
 
 UR_TEST(EachStateOfAReadHasItsOwnWords) {
