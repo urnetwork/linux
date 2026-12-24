@@ -494,9 +494,10 @@ void ProgramPage::DrawAmplifiers() {
       row.SetGo(orNone(models->fallback));
       row.OnPress([this] { OpenModels(); });
     } else if (key == "memory") {
-      const ReadBody body =
-          memory_ ? ReadViewFor(&*memory_, ReadWords{}).body : ReadBody::Loading;
-      const bool read = body == ReadBody::Content;
+      // nothing remembered yet is a read too; without one nobody knows whether it is on
+      const bool read = memory_ && memory_->read &&
+                        (memory_->read->state == urnet::SidecarReadContent ||
+                         memory_->read->state == urnet::SidecarReadEmpty);
       row.SetTitle(T_("amp_memory", "Memory"));
       row.SetNote(
           JoinLines({T_("amp_memory_line",
@@ -509,7 +510,7 @@ void ProgramPage::DrawAmplifiers() {
         row.SetSwitch(memory_->enabled, [this](bool on) { screen_.remember(on); });
         row.set_sensitive(memory_->can_act);
       } else {
-        row.SetValue(body == ReadBody::Message ? T_("templates_unavailable", "Unavailable") : "");
+        row.SetValue("");
         row.OnPress({});
       }
     } else {

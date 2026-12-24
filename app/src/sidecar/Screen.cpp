@@ -370,10 +370,14 @@ void Screen::SetFootWarning(const Glib::ustring& text) {
 
 void Screen::SetFootRequest(const std::string& request) {
   if (request == asked_) return;
+  // another in the place of the last is read from its top
+  const ReadPage& page = Shown();
+  if (page.scroller && !asked_.empty() && !request.empty())
+    page.scroller->get_vadjustment()->set_value(0);
   asked_ = request;
   request_.Show(request);
-  for (ReadPage* page : {&first_, &open_}) {
-    if (page->more) page->more->set_visible(false);
+  for (const ReadPage* each : {&first_, &open_}) {
+    if (each->more) each->more->set_visible(false);
   }
   MeasureAfterLayout();
 }
@@ -401,7 +405,8 @@ void Screen::Measure() {
   // another page may have opened since
   const ReadPage& page = Shown();
   if (!page.scroller || !page.scroller->get_mapped()) return;
-  if (!closeInner_ && asked_.empty()) return;  // a first page mostly asks nothing
+  // a page mostly asks nothing and warns of nothing
+  if (asked_.empty() && footWarning_.get_text().empty()) return;
   const auto place = page.scroller->get_vadjustment();
   const bool scrolls = place->get_page_size() < place->get_upper() - place->get_lower();
   const bool wasSeen = request_.isSeen(), waited = request_.isWaiting();

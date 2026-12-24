@@ -506,10 +506,21 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
 Sheet::~Sheet() {
   // its parts change once more as they go, when nothing of this is left to be told
   for (sigc::connection& connection : placed_) connection.disconnect();
+  accepting_.disconnect();
+}
+
+// The button is the caller's own, and may go before the sheet does.
+void Sheet::Accepts(Gtk::Button* accept) {
+  if (accept == accept_) return;
+  accepting_.disconnect();
+  accept_ = accept;
+  if (accept) {
+    accepting_ = accept->signal_destroy().connect([this] { accept_ = nullptr; });
+  }
 }
 
 void Sheet::SetAccept(Gtk::Button& accept, const std::string& text, bool can) {
-  accept_ = &accept;
+  Accepts(&accept);
   can_ = can;
   if (text != text_) {
     text_ = text;
@@ -569,7 +580,7 @@ void Sheet::SetHeading(const Glib::ustring& title) {
 
 void Sheet::SetFoot(const Action& primary) {
   while (auto* child = foot_.get_first_child()) foot_.remove(*child);
-  accept_ = nullptr;
+  Accepts(nullptr);
   auto* cancel = MakeButton(ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }});
   Action act = primary;
   if (act.approves) {
@@ -593,7 +604,7 @@ void Sheet::SetFoot(const Action& primary) {
 
 void Sheet::SetFoot(Gtk::Widget& foot) {
   while (auto* child = foot_.get_first_child()) foot_.remove(*child);
-  accept_ = nullptr;
+  Accepts(nullptr);
   primary_ = nullptr;
   foot.set_hexpand(true);
   foot.set_margin_start(kFootInset);

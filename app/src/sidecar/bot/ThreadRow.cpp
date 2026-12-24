@@ -416,6 +416,7 @@ class ToolPart : public FoldingPart {
         text += lines[next].text;
       }
       auto* label = MakeWords(Shown(text), "ur-sc-code", open());
+      SetCodeTabs(*label, text);
       label->add_css_class(first.added     ? "ur-bot-added"
                            : first.removed ? "ur-bot-removed"
                                            : "ur-bot-muted");
@@ -442,6 +443,7 @@ class ToolPart : public FoldingPart {
       whole_.Set(text_);
     } else {
       SetWords(*folded_, Shown(*folded));
+      SetCodeTabs(*folded_, *folded);
     }
   }
 

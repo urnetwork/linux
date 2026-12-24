@@ -10,6 +10,8 @@
 #include <string>
 
 #include "sidecar/KitControls.hpp"
+#include "sidecar/bot/programs/ReviewPanel.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace {
 
@@ -101,6 +103,52 @@ void AnApprovalThatIsOffStaysOff(Gtk::Window& over) {
   Expect(!asked.sheet.primary()->get_sensitive(), "the end doesn't turn on what is off");
 }
 
+// A sheet whose act is reviewed first: the trust in a program (T14).
+void OnlyTheActWaitsAndNotItsReview(Gtk::Window& over) {
+  int reviewed = 0, acted = 0;
+  Sheet sheet(over, "Trust");
+  bot::ReviewFoot foot({[&] { ++reviewed; }, [&](int64_t version) {
+                          if (sheet.isRead()) acted += static_cast<int>(version);
+                        }});
+  std::string text;
+  for (int line = 0; line < 80; ++line) text += "a line of its instructions\n";
+  sheet.column().append(*MakeParagraph(text));
+  sheet.SetFoot(foot);
+  urnet::SidecarReview review;
+  const auto show = [&] {
+    foot.Show(&review, "Trust");
+    foot.HoldIn(sheet, &review, text);
+    Settle();
+  };
+  const auto press = [&] { g_signal_emit_by_name(foot.primary()->gobj(), "clicked"); };
+  sheet.present();
+
+  review.version = 7;
+  review.stage = urnet::SidecarReviewStageForm;
+  review.can_review = true;
+  show();
+  Expect(foot.primary()->get_sensitive(), "the review waits for nothing");
+  press();
+  Expect(reviewed == 1, "and is asked for at once");
+
+  review.stage = urnet::SidecarReviewStageReview;
+  review.can_review = false;
+  review.can_act = true;
+  show();
+  Expect(!foot.primary()->get_sensitive(), "the act waits for the end of what is reviewed");
+  press();
+  Expect(acted == 0, "and does nothing before");
+  g_signal_emit_by_name(Find<Gtk::Button>(sheet, "ur-sc-more")->gobj(), "clicked");
+  Settle();
+  Expect(foot.primary()->get_sensitive(), "at the end the act works");
+  press();
+  Expect(acted == 7, "with the version that was shown");
+
+  review.acting = true;
+  show();
+  Expect(!foot.primary()->get_sensitive(), "and is off again while it is made");
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -118,6 +166,7 @@ extern "C" int __wrap_main(int, char**) {
   AShortTextIsApprovedAtOnce(over);
   ALongTextIsApprovedOnceItsEndWasSeen(over);
   AnApprovalThatIsOffStaysOff(over);
+  OnlyTheActWaitsAndNotItsReview(over);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

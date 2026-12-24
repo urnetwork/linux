@@ -699,6 +699,11 @@ void Row::ShowWhole() {
   title_.set_ellipsize(Pango::EllipsizeMode::NONE);
 }
 
+void Row::SetTitleLines(int lines) {
+  title_.set_ellipsize(Pango::EllipsizeMode::END);
+  title_.set_lines(std::max(lines, TitleLines(TextScale())));
+}
+
 void Row::SetNoteLines(int lines) {
   note_.set_lines(lines);
   note_.set_ellipsize(lines < 0 ? Pango::EllipsizeMode::NONE : Pango::EllipsizeMode::END);
@@ -769,8 +774,8 @@ void Row::SetGo(const Glib::ustring& value, const Glib::ustring& reading) {
   Read();
 }
 
-void Row::SetStatus(Dot dot, const Glib::ustring& words) {
-  chevron_.set_visible(false);
+void Row::SetStatus(Dot dot, const Glib::ustring& words, bool goes) {
+  chevron_.set_visible(goes);
   if (HasEnd(std::string("status ") + DotClass(dot) + " " + words)) return;
   auto* status = MakeStatus(dot, words);
   status->set_valign(Gtk::Align::CENTER);

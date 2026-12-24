@@ -38,6 +38,7 @@ class ArchiveScreen final : public BotScreen<urnet::SidecarProgramArchiveViewCon
 
  protected:
   void Draw(const urnet::SidecarProgramArchiveSnapshot* snapshot) override;
+  void OnRequestSeen() override;
 
  private:
   // What leaves, whole. Drawn under the choices, and as a step of its own.

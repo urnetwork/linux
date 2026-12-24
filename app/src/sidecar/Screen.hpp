@@ -120,14 +120,14 @@ class Screen : public Gtk::Box {
   void SetMenu(const std::vector<Action>& actions);
   // the page's one primary, or a pair with it
   void SetFoot(Gtk::Widget* foot);
-  // What the page that OpenInner opened warns of. While some of that page is out of
-  // sight it also stands over the foot, in three lines at most, so nobody presses the
-  // primary without a sign of it. "" for none.
+  // What the open page warns of, the first or the one that OpenInner opened. While some
+  // of that page is out of sight it also stands over the foot, in three lines at most, so
+  // nobody presses the primary without a sign of it. "" for none.
   void SetFootWarning(const Glib::ustring& text);
   // What the person decides on, by all that the page says of it: the page that OpenInner
   // opened, or the first one without it. What `approves` it waits until its end was on
-  // screen, and where more follows a press over the last lines leads there. "" where
-  // nothing asks.
+  // screen, and where more follows a press over the last lines leads there. Another one
+  // starts again, at its top. "" where nothing asks.
   void SetFootRequest(const std::string& request);
   // Where the request ends before the page does: what stands from `after` on is the
   // page's own, such as the ids for support, and nobody has to read it to decide.

@@ -542,6 +542,8 @@ void LeftOpenScreen::DrawHead() {
 // Its words, where it is, and since when it waits.
 void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
   row.SetTitle(Shown(value.title));
+  // a question and a problem say what they are in their title, where work has a name
+  row.SetTitleLines(value.kind == urnet::SidecarLeftOpenWork ? 1 : 2);
   row.SetNote(JoinFacts({value.untrusted ? T_("bot_thr_untrusted", "Untrusted content") : "",
                          StateWords(value.state),
                          value.kind == urnet::SidecarLeftOpenProblem
@@ -550,7 +552,7 @@ void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
                              : std::string(),
                          Shown(value.branch), Shown(value.device_name), Shown(value.from_name)}));
   if (value.amber && value.since_millis > 0) {
-    row.SetStatus(Dot::Caution, AgoText(value.since_millis));
+    row.SetStatus(Dot::Caution, AgoText(value.since_millis), true);
   } else {
     row.SetGo(AgoText(value.closed_millis > 0 ? value.closed_millis : value.since_millis));
   }

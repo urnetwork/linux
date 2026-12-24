@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/GrowingText.hpp"
 
+#include <algorithm>
 #include <utility>
 
 #include "DisplayText.hpp"
+#include "sidecar/bot/BotParts.hpp"
 
 namespace urnw::sidecar::bot {
 
 GrowingText::GrowingText(std::vector<std::string> styles)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 0), styles_(std::move(styles)) {}
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 0),
+      styles_(std::move(styles)),
+      isCode_(std::find(styles_.begin(), styles_.end(), "ur-sc-code") != styles_.end()) {}
 
 void GrowingText::Set(const std::string& text) {
   if (blocks_.Begins(text)) {
@@ -58,6 +62,7 @@ void GrowingText::Draw(size_t from) {
     const Glib::ustring shown = SanitizeExternalDisplayText(blocks_.Shown(i));
     if (labels_[i]->get_text() == shown) continue;
     labels_[i]->set_text(shown);
+    if (isCode_) SetCodeTabs(*labels_[i], shown);
     ++setCount_;
   }
 }

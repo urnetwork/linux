@@ -52,6 +52,7 @@ FileCard::FileCard(const urnet::FileEditorCard& card, std::function<void()> open
     }
     if (end != std::string::npos) preview.resize(end);
     auto* code = MakeWords(preview, "ur-sc-code", false);
+    SetCodeTabs(*code, preview);
     code->set_wrap(false);
     code->set_ellipsize(Pango::EllipsizeMode::END);
     code->set_direction(Gtk::TextDirection::LTR);
