@@ -192,7 +192,9 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       std::vector<const TeamRow*> rows;
       for (const auto& each : ValuesOf(now.sections)) {
         if (!member || each.id != id) continue;
-        for (const TeamRow& row : ValuesOf(each.rows)) rows.push_back(&row);
+        for (const TeamRow& row : ValuesOf(each.rows)) {
+          if (Leads(row.id)) rows.push_back(&row);
+        }
       }
       std::vector<std::string> keys;
       // a row that comes to work or stops is another one: it is pressed, or it is not
@@ -200,6 +202,16 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       section.rows->Show(keys, [&](Row& row, size_t i) { DrawRow(row, *rows[i], now); });
       if (section.title) section.title->set_visible(!rows.empty());
     }
+  }
+
+  // Whether the row does something here. One that the sdk names and this app has no page for
+  // is left out, instead of an arrow that leads nowhere.
+  bool Leads(const std::string& id) const {
+    if (id == urnet::SidecarTeamRowCharges) return true;
+    if (id == urnet::SidecarTeamRowDevices) {
+      return static_cast<bool>(this->context().host.window().showDevices);
+    }
+    return !RowPage(id).empty();
   }
 
   void DrawRow(Row& row, const TeamRow& state, const Snapshot& now) {
@@ -216,9 +228,9 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     row.SetGo(Tally(state));
     row.OnPress([this, id = state.id] {
       if (id == urnet::SidecarTeamRowDevices) {
-        if (this->context().host.window().showDevices) this->context().host.window().showDevices();
-      } else if (const std::string page = RowPage(id); !page.empty()) {
-        this->context().open(Route{page});
+        this->context().host.window().showDevices();
+      } else {
+        this->context().open(Route{RowPage(id)});
       }
     });
   }
@@ -435,7 +447,8 @@ Snapshot SampleTeam(const char* role) {
     removals.count = 1;
     snapshot.attention = {removals, waiting};
     add(urnet::SidecarTeamSectionAccess, {SampleRow(urnet::SidecarTeamRowAuthKeys, 4),
-                                          SampleRow(urnet::SidecarTeamRowOauthClients)});
+                                          SampleRow(urnet::SidecarTeamRowOauthClients),
+                                          SampleRow("a_row_without_a_page")});
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider),
          SampleRow(urnet::SidecarTeamRowCustomDomain, 1), SampleRow(urnet::SidecarTeamRowAuditLog),
