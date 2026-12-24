@@ -1446,6 +1446,38 @@ void AFileOpensWhereItsCursorIs() {
   Expect(open(2000, 70'000), "one with its cursor further on opens there");
 }
 
+// A text that was laid out at one width asked for no less, and held the window that wide.
+void AFieldLetsTheWindowShrink() {
+  std::string text;
+  for (int i = 0; i < 40; ++i) text += "a line that is much longer than the window is wide ";
+  auto* file =
+      Gtk::make_managed<bot::FileField>([](int64_t, int64_t, const std::string&, int64_t) {});
+  file->Take(text, 0);
+  auto* answer = Gtk::make_managed<bot::AnswerField>("Reply", [](const std::string&) {});
+  answer->Set(text);
+  auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+  box->append(*file);
+  box->append(*answer);
+  Gtk::Window window;
+  window.set_child(*box);
+  window.set_default_size(1100, 600);
+  window.present();
+  Settle();
+  const auto least = [](Gtk::Widget& widget) {
+    int minimum = 0;
+    int natural = 0;
+    int minimumBaseline = 0;
+    int naturalBaseline = 0;
+    widget.measure(Gtk::Orientation::HORIZONTAL, -1, minimum, natural, minimumBaseline,
+                   naturalBaseline);
+    return minimum;
+  };
+  Expect(file->get_width() > 1000 && least(*file) < 360,
+         "a file's text goes with the window: " + std::to_string(least(*file)));
+  Expect(answer->get_width() > 1000 && least(*answer) < 360,
+         "and so does an answer's: " + std::to_string(least(*answer)));
+}
+
 // The name of a folded part, and its count, on one line where they fit.
 void AFoldedPartIsNamedOnOneLine() {
   Column column;
@@ -1544,6 +1576,7 @@ extern "C" int __wrap_main(int, char**) {
   AnEffectShowsWhatItQuotes();
   AFoldedPartIsNamedOnOneLine();
   AFileOpensWhereItsCursorIs();
+  AFieldLetsTheWindowShrink();
   AColumnInAColumnStandsAtItsEdges();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
