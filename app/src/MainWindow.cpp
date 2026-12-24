@@ -386,6 +386,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     ObserveProFeaturesFront();
     // ...and Settings' preferences, when it shows them
     ObserveSettingsFront();
+    sidecar_->SetShown(windowVisible_);
     // ...and a sidecar that was not there is looked for again
     if (windowVisible_) sidecar_->Retry();
     // ...records a connection that is up, and a showing signed in asks about

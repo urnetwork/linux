@@ -87,6 +87,7 @@ SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
     auto* icon = MakeSectionIcon(info.section, kIcon);
     shipped::MarkDecorative(*icon);
     icon->set_halign(Gtk::Align::CENTER);
+    tab.moving = dynamic_cast<SectionIcon*>(icon);
     tab.marked.set_child(*icon);
     tab.marked.set_halign(Gtk::Align::CENTER);
     tab.line.append(tab.accent);
@@ -155,7 +156,7 @@ void SectionTabs::Select(Section section) {
   }
 }
 
-void SectionTabs::SetBadges(const std::vector<Badge>& badges) {
+void SectionTabs::Show(const std::vector<Badge>& badges, const std::vector<std::string>& working) {
   for (const SectionInfo& info : kSections) {
     Tab& tab = tabs_[static_cast<size_t>(info.section)];
     const auto badge = std::find_if(badges.begin(), badges.end(),
@@ -164,6 +165,10 @@ void SectionTabs::SetBadges(const std::vector<Badge>& badges) {
     tab.badge.set_visible(!text.empty());
     tab.badge.set_text(text);
     Glib::ustring name = T_(info.title.key, info.title.english);
+    const bool works =
+        tab.moving && std::find(working.begin(), working.end(), info.id) != working.end();
+    if (tab.moving) tab.moving->SetWorking(works);
+    if (works) name += ", " + Glib::ustring(T_("bot_agent_status_working", "Working"));
     if (!text.empty()) name += ", " + SpokenBadge(info.section, badge->count);
     shipped::SetAccessibleLabel(tab.button, name);
   }

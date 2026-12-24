@@ -59,6 +59,15 @@ class Host::Shell {
     }
   }
 
+  // Hidden, the sdk asks nobody what moves the icons.
+  void SetShown(bool shown) {
+    shown_ = shown;
+    try {
+      if (controller_) controller_.setForeground(shown);
+    } catch (const std::exception&) {
+    }
+  }
+
   void Attach(std::shared_ptr<const urnet::Sidecar> sidecar) {
     sidecar_ = std::move(sidecar);
     GiveSidecar();
@@ -89,6 +98,7 @@ class Host::Shell {
     controller_.setBuild(false, false);
 #endif
     controller_.setDeveloperShell(developer_);
+    controller_.setForeground(shown_);
     controller_.start();
     GiveSidecar();
     return true;
@@ -108,6 +118,7 @@ class Host::Shell {
   urnet::Sub changes_;
   std::shared_ptr<const urnet::Sidecar> sidecar_;
   bool developer_ = false;
+  bool shown_ = false;
 };
 
 // What the daemon and its sidecar say now.
@@ -302,6 +313,10 @@ std::function<std::optional<Host::Member>()> Host::member() const {
   };
 }
 
+void Host::SetShown(bool shown) {
+  loops_.worker([shell = shell_, shown] { shell->SetShown(shown); });
+}
+
 void Host::SetAccount(Account account) {
   if (account == account_) return;
   account_ = std::move(account);
@@ -358,6 +373,7 @@ void Host::ReadShell(bool ask) {
       if (signIn_ && signIn == signIn_) {
         ShellState state = state_;
         state.badges = read.badges;
+        state.working = read.working;
         state.settingsRows = read.settingsRows;
         state.bar = read.bar;
         SetOpen(std::move(state), open);

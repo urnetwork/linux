@@ -380,6 +380,10 @@ void AddShellPreviews(Areas& areas) {
   state.badges = {{"burner", 7}, {"bot", 40, true}, {"support", 99, true}};
   state.bar = {"waiting", 3, 1'288'490'188, 0, "sam-phone", "nas", {}, 0, "move", "storage_move"};
   areas.AddPreview("burner", {Section::Burner, {}, {}, state});
+  ShellState working;
+  working.working = {"bot", "burner"};
+  working.badges = {{"bot", 3}};
+  areas.AddPreview("working", {Section::Bot, {}, {}, working});
   state.bar = {"moving", 3, 1'288'490'188, 429'496'729,   "sam-phone", "nas",
                {},       0, "open",        "storage_move"};
   for (const auto& [group, ids] : std::vector<std::pair<std::string, std::vector<std::string>>>{

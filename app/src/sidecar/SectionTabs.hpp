@@ -1,6 +1,7 @@
 // The five sections as tabs, an icon and a title each (DESIGN-UI.md Tabs): beside
 // the title down a wide window's side, over it on a medium one's, and along a
-// narrow one's foot. A section with something unread or waiting carries its count.
+// narrow one's foot. A section with something unread or waiting carries its count, and
+// Bot's and Burner's icon moves while there is work.
 //
 // GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
@@ -9,6 +10,7 @@
 #include <array>
 #include <functional>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <gtkmm.h>
@@ -17,6 +19,8 @@
 #include "sidecar/ShellState.hpp"
 
 namespace urnw::sidecar {
+
+class SectionIcon;
 
 // A section's icon: today's, for one that today's rail has too.
 Gtk::Widget* MakeSectionIcon(Section section, int sizePx);
@@ -27,7 +31,8 @@ class SectionTabs : public Gtk::Box {
 
   void SetForm(SectionBar form);
   void Select(Section section);
-  void SetBadges(const std::vector<Badge>& badges);
+  // `working` has the ids of the sections at work.
+  void Show(const std::vector<Badge>& badges, const std::vector<std::string>& working);
 
  private:
   struct Tab {
@@ -37,6 +42,7 @@ class SectionTabs : public Gtk::Box {
     Gtk::Label title;
     Gtk::Label badge;
     Gtk::Overlay marked;  // the icon, with the badge over its corner
+    SectionIcon* moving = nullptr;  // that icon, where it can move
   };
   std::array<Tab, kSections.size()> tabs_;
   std::optional<SectionBar> form_;

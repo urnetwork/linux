@@ -19,6 +19,7 @@ sidecar_sources = files(
 )
 sidecar_test_sources = files(
   '../../tests/SidecarCodeBreaksTest.cpp',
+  '../../tests/SidecarSectionMotionTest.cpp',
   '../../tests/SidecarSeenToEndTest.cpp',
 )
 if developer_shell
