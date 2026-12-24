@@ -131,7 +131,8 @@ void CodeText::Shape() const {
 // place may break. The spaces at a line's end take no room. And the last of them would take
 // a whole line: a place to break is not yet a break, and Pango would put "rm -rf /srv/web/"
 // on one line where it fits, with a path that goes on. A space that a line ends with is
-// drawn without a width, so nobody sees one.
+// drawn without a width, so nobody sees one. It is widened by its letter spacing: a shape
+// keeps its own size in the line's, and the line would then never fit.
 PangoAttrList* CodeText::Kept(const std::vector<CodeBreak>& breaks) const {
   PangoAttrList* list = pango_attr_list_new();
   pango_attr_list_insert(list, pango_attr_insert_hyphens_new(FALSE));
@@ -140,8 +141,8 @@ PangoAttrList* CodeText::Kept(const std::vector<CodeBreak>& breaks) const {
     attribute->end_index = static_cast<guint>(bytes_[end]);
     pango_attr_list_insert(list, attribute);
   };
-  const auto space = [](int width) {
-    const PangoRectangle nothing = {0, 0, width, 0};
+  const auto noRoom = [] {
+    const PangoRectangle nothing = {0, 0, 0, 0};
     return pango_attr_shape_new(&nothing, &nothing);
   };
   auto next = breaks.begin();
@@ -154,8 +155,8 @@ PangoAttrList* CodeText::Kept(const std::vector<CodeBreak>& breaks) const {
     size_t spaces = end;
     while (spaces > start && IsSpace(chars_[spaces - 1])) --spaces;
     if (start < spaces && spaces < end) {
-      if (wraps) put(space(at_.width * PANGO_SCALE), --end, i);
-      if (spaces < end) put(space(0), spaces, end);
+      if (wraps) put(pango_attr_letter_spacing_new(at_.width * PANGO_SCALE), --end, i);
+      if (spaces < end) put(noRoom(), spaces, end);
     }
     start = i;
   }
@@ -178,6 +179,20 @@ PangoAttrList* CodeText::Guarded() const {
   return list;
 }
 
+namespace {
+// Whether a line begins at each of these characters.
+bool LinesBeginAt(PangoLayout* layout, const std::vector<CodeBreak>& breaks,
+                  const std::vector<size_t>& bytes) {
+  auto next = breaks.begin();
+  for (GSList* at = pango_layout_get_lines_readonly(layout); at && next != breaks.end();
+       at = at->next) {
+    const auto start = static_cast<size_t>(static_cast<PangoLayoutLine*>(at->data)->start_index);
+    if (start == bytes[next->at]) ++next;
+  }
+  return next == breaks.end();
+}
+}  // namespace
+
 const CodeText::Lines& CodeText::At(int width) const {
   Shape();
   if (at_.width == width) return at_;
@@ -192,7 +207,9 @@ const CodeText::Lines& CodeText::At(int width) const {
     pango_layout_get_pixel_size(layout_, &across, &at_.height);
     return across <= width;
   };
-  at_.byRule = !guarded_ && fits(Kept(at_.breaks), PANGO_WRAP_CHAR);
+  // a tab at a line's end takes no spacing, so the lines are looked at too
+  at_.byRule = !guarded_ && fits(Kept(at_.breaks), PANGO_WRAP_CHAR) &&
+               LinesBeginAt(layout_, at_.breaks, bytes_);
   if (!at_.byRule) fits(Guarded(), PANGO_WRAP_WORD_CHAR);
   return at_;
 }

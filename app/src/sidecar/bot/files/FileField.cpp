@@ -72,11 +72,17 @@ FileField::FileField(Typed typed)
   scroller_.get_vadjustment()->signal_value_changed().connect([this] { numbers_.queue_draw(); });
   scroller_.get_vadjustment()->signal_changed().connect([this] { numbers_.queue_draw(); });
   append(scroller_);
+  text_.signal_map().connect([this] {
+    if (within_ >= 0) ShowCursor(within_);
+  });
   MeasureNumbers();
 }
 
 // The numbers draw from the text, so they go first.
-FileField::~FileField() { text_.unset_gutter(Gtk::TextWindowType::LEFT); }
+FileField::~FileField() {
+  measured_.disconnect();
+  text_.unset_gutter(Gtk::TextWindowType::LEFT);
+}
 
 void FileField::Take(const std::string& sdkText, int64_t cursor) {
   std::string text = sdkText;
@@ -107,7 +113,7 @@ void FileField::Take(const std::string& sdkText, int64_t cursor) {
   taking_ = false;
   typing_.Reset(text);
   buffer->place_cursor(buffer->get_iter_at_offset(typing_.offsets().FromUnits(cursor)));
-  text_.scroll_to(buffer->get_insert(), 0.1);
+  ShowCursor(0.1);
   SetEditable(editable_);
 }
 
@@ -121,7 +127,23 @@ void FileField::Select(int64_t start, int64_t length) {
   const auto from = buffer->get_iter_at_offset(typing_.offsets().FromUnits(start));
   const auto to = buffer->get_iter_at_offset(typing_.offsets().FromUnits(start + length));
   buffer->select_range(to, from);
-  text_.scroll_to(buffer->get_insert(), 0.2);
+  ShowCursor(0.2);
+}
+
+// Before the text has its width a line's place is a guess, and the page went there. After
+// that GTK measures a long text piece by piece, and until the last one it only notes where
+// to go. An idle of a lower priority than its own comes when all is measured.
+void FileField::ShowCursor(double within) {
+  within_ = within;
+  measured_.disconnect();
+  scrolling_.Once(text_, [this] {
+    measured_ = Glib::signal_idle().connect(
+        [this] {
+          text_.scroll_to(text_.get_buffer()->get_insert(), std::exchange(within_, -1));
+          return false;
+        },
+        Glib::PRIORITY_LOW);
+  });
 }
 
 void FileField::GoToLine(int64_t line) {

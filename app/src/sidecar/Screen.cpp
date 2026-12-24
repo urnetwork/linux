@@ -65,6 +65,11 @@ Gtk::Label* Column::AddNote(const Glib::ustring& text) {
 }
 
 void Column::Add(Block block, Gtk::Widget& widget) {
+  // a column in this one stands at its edges
+  if (dynamic_cast<Column*>(&widget)) {
+    widget.set_margin_start(0);
+    widget.set_margin_end(0);
+  }
   blocks_.emplace_back(block, &widget);
   append(widget);
   widget.property_visible().signal_changed().connect(sigc::mem_fun(*this, &Column::Space));
@@ -155,6 +160,7 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
 Screen::~Screen() {
   g_clear_weak_pointer(&openedFrom_);
   for (sigc::connection& connection : connections_) connection.disconnect();
+  footShown_.disconnect();
   held_.clear();
 }
 
@@ -383,13 +389,17 @@ void Screen::SetMenu(const std::vector<Action>& actions) {
   if (!actions.empty()) menuSlot_.append(*MakeMenuButton(actions));
 }
 
+// The bar goes with what stands in it: an empty one is a line and a strip.
 void Screen::SetFoot(Gtk::Widget* foot) {
+  footShown_.disconnect();
   while (auto* child = footSlot_.get_first_child()) footSlot_.remove(*child);
   if (foot) {
     footSlot_.append(footWarning_);
     footSlot_.append(*foot);
+    footShown_ = foot->property_visible().signal_changed().connect(
+        [this, foot] { foot_.set_visible(foot->get_visible()); });
   }
-  foot_.set_visible(foot != nullptr);
+  foot_.set_visible(foot && foot->get_visible());
 }
 
 void Screen::SetFootWarning(const Glib::ustring& text) {

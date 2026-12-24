@@ -166,7 +166,7 @@ CloudSetupScreen::CloudSetupScreen(const ScreenContext& context, BotLinkPtr link
   column().AddCard(manage_);
   for (Gtk::Label*& note : notes_) note = column().AddNote({});
 
-  price_ = MakeWords({}, "ur-sc-note", false);
+  price_ = MakeWords({}, "ur-sc-body", false);
   priced_.append(*price_);
   priced_.append(buttons_);
 

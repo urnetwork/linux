@@ -306,6 +306,7 @@ PlanSheet::PlanSheet(Gtk::Widget& over, Actions actions)
 }
 
 void PlanSheet::MakeBody() {
+  body_.set_margin(0);
   body_.SetUnder(0);
   column().append(body_);
   body_.AddCard(storage_);

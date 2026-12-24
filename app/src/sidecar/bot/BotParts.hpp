@@ -14,6 +14,10 @@
 #include "sidecar/Kit.hpp"
 #include "sidecar/SeenToEnd.hpp"
 
+namespace urnw::sidecar {
+class GrowingField;
+}
+
 namespace urnw::sidecar::bot {
 
 // The colours the kit has no word for: a tool's name, and lines added and removed.
@@ -190,11 +194,14 @@ class AnswerField : public Gtk::Box {
  public:
   AnswerField(const Glib::ustring& name, std::function<void(const std::string&)> onChange);
   void Set(const std::string& text);
+  // In a card that shares its height with a run.
+  void GiveWay();
 
  private:
   void ShowHint();
 
   Gtk::TextView text_;
+  GrowingField* scroller_ = nullptr;
   Gtk::Label hint_;
   std::string told_;
   bool setting_ = false;

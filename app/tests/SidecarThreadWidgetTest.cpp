@@ -19,16 +19,19 @@
 
 #include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/Screen.hpp"
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/DiffLines.hpp"
+#include "sidecar/bot/EffectCard.hpp"
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunHead.hpp"
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
+#include "sidecar/bot/files/FileField.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace {
@@ -1290,6 +1293,12 @@ void WhatIsCutEndsOnAWholeLine() {
   Find(words, scrollers);
   Expect(more && scrollers.size() == 1 && more->get_child_visible(), "it says that more follows");
   if (!more || scrollers.size() != 1) return;
+  char* named = gtk_test_accessible_check_property(
+      GTK_ACCESSIBLE(more->gobj()), GTK_ACCESSIBLE_PROPERTY_LABEL, "More below", -1);
+  Expect(!named && !gtk_test_accessible_has_relation(GTK_ACCESSIBLE(more->gobj()),
+                                                     GTK_ACCESSIBLE_RELATION_LABELLED_BY),
+         "a screen reader names it by its words");
+  g_free(named);
   const auto place = scrollers.front()->get_vadjustment();
   int lines = pango_layout_get_line_count(gtk_label_get_layout(label->gobj()));
   int layoutHeight = 0;
@@ -1329,6 +1338,164 @@ void WhatIsCutEndsOnAWholeLine() {
   words.SetRequest("another");
   Settle();
   Expect(place->get_value() == 0 && words.seen().isWaiting(), "another request shows from its top");
+}
+
+// Only among cards that share a height with a run does one give way. A page that scrolls
+// gives each thing its least, which was three lines of the card.
+void ACardOnAPageStandsWhole() {
+  Column column;
+  bot::AttentionCard card;
+  column.AddCard(card);
+  for (int i = 0; i < 20; ++i) column.AddNote("What else the page says, " + std::to_string(i));
+  std::string text = "These files are read-only.";
+  for (int i = 0; i < 12; ++i) text += " To move them, run it on your computer.";
+  card.Show("Hosted files will be deleted in 6 days.", text, "ur storage migrate", {});
+  NarrowPage page(column);
+  Gtk::Button* more = ButtonNamed(card, "More below");
+  Expect(StandsWhole(page.window(), "These files are read-only.") && more && !more->get_mapped(),
+         "a card on a page that scrolls says all of its words");
+}
+
+// The least of a scrolled window is the height of its bar, which cut the first line.
+void AFieldStandsWholeWhereItScrolls() {
+  Column column;
+  auto* field = Gtk::make_managed<bot::AnswerField>("Reply", [](const std::string&) {});
+  column.AddBlock(*field);
+  for (int i = 0; i < 20; ++i) column.AddNote("What else the page says, " + std::to_string(i));
+  NarrowPage page(column);
+  std::vector<Gtk::TextView*> texts;
+  Find(static_cast<Gtk::Widget&>(*field), texts);
+  std::vector<Gtk::ScrolledWindow*> scrollers;
+  Find(static_cast<Gtk::Widget&>(*field), scrollers);
+  Expect(texts.size() == 1 && scrollers.size() == 1, "an answer is written in one field");
+  if (texts.size() != 1 || scrollers.size() != 1) return;
+  const auto place = scrollers.front()->get_vadjustment();
+  const auto whole = [&] { return place->get_page_size() + 0.5 >= place->get_upper(); };
+  const double one = place->get_page_size();
+  Expect(StandsWhole(*field, "Reply") && whole(), "it shows its first line whole");
+  field->Set("The tests\nand the names");
+  Settle();
+  Expect(whole() && place->get_page_size() > 1.4 * one,
+         "and both of two: " + std::to_string(place->get_page_size()) + " of " +
+             std::to_string(place->get_upper()) + " after " + std::to_string(one));
+  // with more it is as high as it may be, and scrolls
+  field->Set("");
+  field->Set("The tests\nand the names\nof what they found\nand when\nand where\nand how\nand why");
+  Settle();
+  Expect(!whole() && place->get_page_size() > 1.8 * one,
+         "and no more than it may of seven: " + std::to_string(place->get_page_size()) + " of " +
+             std::to_string(place->get_upper()));
+  field->GiveWay();
+  Settle();
+  Expect(place->get_page_size() + 0.5 >= one && place->get_page_size() < 1.4 * one,
+         "where others share its height it goes down to one line: " +
+             std::to_string(place->get_page_size()));
+}
+
+// What a review quotes is what the person confirms (T36).
+void AnEffectShowsWhatItQuotes() {
+  Column column;
+  bot::EffectCard card;
+  column.AddCard(card);
+  card.row().SetExact("services/limiter/window.go");
+  card.Quote("");
+  NarrowPage page(column);
+  const int without = card.get_height();
+  Expect(!StandsWhole(card, "store.Load()"), "an effect without a quote has none");
+  card.Quote("window := store.Load()");
+  Settle();
+  Expect(StandsWhole(card, "window := store.Load()") && card.get_height() > without,
+         "and one with it shows it whole under its line");
+  card.Quote("");
+  Settle();
+  Expect(card.get_height() == without, "drawn again without one it has none");
+}
+
+// A file opens where its cursor is, a short one at its top (T44).
+void AFileOpensWhereItsCursorIs() {
+  const auto open = [](int lines, int64_t at) {
+    auto* field = Gtk::make_managed<bot::FileField>(
+        [](int64_t, int64_t, const std::string&, int64_t) {});
+    std::string text;
+    for (int i = 1; i <= lines; ++i) {
+      text += "line " + std::to_string(i) + ", wider than the window, so it goes on below\n";
+    }
+    field->Take(text, at);
+    Gtk::Window window;
+    window.set_child(*field);
+    window.set_default_size(420, 500);
+    window.present();
+    Settle();
+    std::vector<Gtk::ScrolledWindow*> scrollers;
+    Find(static_cast<Gtk::Widget&>(*field), scrollers);
+    if (scrollers.size() != 1) return false;
+    const auto place = scrollers.front()->get_vadjustment();
+    Gdk::Rectangle cursor;
+    Gdk::Rectangle seen;
+    field->text().get_iter_location(field->text().get_buffer()->get_insert()->get_iter(), cursor);
+    field->text().get_visible_rect(seen);
+    std::printf("      %d lines, cursor %d in %d to %d, at %.0f of %.0f, a page of %.0f\n", lines,
+                cursor.get_y(), seen.get_y(), seen.get_y() + seen.get_height(), place->get_value(),
+                place->get_upper(), place->get_page_size());
+    return cursor.get_y() >= seen.get_y() &&
+           cursor.get_y() + cursor.get_height() <= seen.get_y() + seen.get_height() &&
+           (at > 0 || place->get_value() < 1);
+  };
+  Expect(open(3, 0), "a short file opens at its top");
+  Expect(open(2000, 0), "and a long one too");
+  Expect(open(2000, 70'000), "one with its cursor further on opens there");
+}
+
+// The name of a folded part, and its count, on one line where they fit.
+void AFoldedPartIsNamedOnOneLine() {
+  Column column;
+  auto* rows = Gtk::make_managed<Group>();
+  auto* fold = Gtk::make_managed<FoldSection>("staticcheck \u00b7 Go", *rows);
+  fold->SetCount(2);
+  column.AddBlock(*fold);
+  NarrowPage page(column);
+  std::vector<Gtk::Label*> labels;
+  Find(static_cast<Gtk::Widget&>(*fold), labels);
+  Expect(!labels.empty() && labels.front()->get_layout()->get_line_count() == 1,
+         "a part's name stands on one line");
+}
+
+// The run's page knows how high it is a frame after its cards came. They have no room till
+// then, so nothing counts as seen that stood whole for that frame alone.
+void ACardWithoutRoomWasNotSeen() {
+  bot::CardStack stack;
+  bot::AttentionCard card;
+  stack.SetRoom(0);
+  stack.Put(card, nullptr);
+  std::string text = "The release checks need the build on the staging machine.";
+  for (int i = 0; i < 4; ++i) text += " It deletes what is there and not in the build.";
+  Action allow{"Allow", [] {}};
+  allow.approves = true;
+  card.Show("An agent asks", text, "", {{"Deny", [] {}}, allow}, true);
+  NarrowPage page(stack);
+  Gtk::Button* approve = ButtonNamed(card, "Allow");
+  Gtk::Button* refuse = ButtonNamed(card, "Deny");
+  Gtk::Button* more = ButtonNamed(card, "More below");
+  Expect(approve && !approve->get_sensitive() && refuse && refuse->get_sensitive() && more &&
+             more->get_mapped(),
+         "Allow waits for a card that has no room yet, and Deny doesn't");
+  if (!approve || !more) return;
+  stack.SetRoom(-1);
+  Settle();
+  Expect(approve->get_sensitive() && !more->get_mapped(), "and works once all of it stands");
+}
+
+void AColumnInAColumnStandsAtItsEdges() {
+  Column column;
+  Column part;
+  auto* over = column.AddNote("Over it");
+  column.AddBlock(part);
+  auto* in = part.AddNote("In it");
+  NarrowPage page(column);
+  double left = 0, top = 0;
+  Expect(in->translate_coordinates(*over, 0, 0, left, top) && left == 0 &&
+             in->get_width() == over->get_width(),
+         "a part of a page has the page's edges: " + std::to_string(left));
 }
 
 }  // namespace
@@ -1371,6 +1538,13 @@ extern "C" int __wrap_main(int, char**) {
   ANoticeIsAcceptedOnceItsEndWasSeen();
   WhatIsCutEndsOnAWholeLine();
   ATabInAChangeKeepsTheColumns();
+  ACardOnAPageStandsWhole();
+  AFieldStandsWholeWhereItScrolls();
+  ACardWithoutRoomWasNotSeen();
+  AnEffectShowsWhatItQuotes();
+  AFoldedPartIsNamedOnOneLine();
+  AFileOpensWhereItsCursorIs();
+  AColumnInAColumnStandsAtItsEdges();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

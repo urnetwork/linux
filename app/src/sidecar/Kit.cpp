@@ -357,6 +357,13 @@ void WrapButton(Gtk::Button& button) {
   }
 }
 
+void SetButtonContent(Gtk::Button& button, Gtk::Widget& content, const Glib::ustring& name) {
+  button.set_child(content);
+  // GTK named it by the label that is gone now, and asks that one first
+  gtk_accessible_reset_relation(GTK_ACCESSIBLE(button.gobj()), GTK_ACCESSIBLE_RELATION_LABELLED_BY);
+  shipped::SetAccessibleLabel(button, name);
+}
+
 void SetButtonBusy(Gtk::Button& button, bool busy) {
   button.set_sensitive(!busy);
   shipped::SetBusy(button, busy);
@@ -643,9 +650,9 @@ Row::Row(const Glib::ustring& title) {
   chevron_.add_css_class("ur-sc-chevron");
   chevron_.set_visible(false);
   shipped::MarkDecorative(chevron_);
-  line_.append(chevron_);
   spinner_.set_visible(false);
   line_.append(spinner_);
+  line_.append(chevron_);
   set_child(line_);
   SetTitle(title);
 }
