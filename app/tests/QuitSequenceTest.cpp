@@ -100,11 +100,36 @@ UR_TEST(quitSequenceBeginsOnce) {
   UR_EXPECT_FALSE(quit.OnDrained().startTeardown);
 }
 
+// Only "Quit anyway" quits: Enter, Escape and a closed question keep the app open.
+UR_TEST(quitQuestionKeepsTheAppOpenUnlessThePersonSaysSo) {
+  const std::string ask = wiring::FunctionBody(
+      wiring::ReadCode("QuitQuestion.cpp"),
+      "void QuitQuestion::Ask(Gtk::Window& window, std::function<void()> quit) {");
+  UR_EXPECT_TRUE(wiring::Before(ask, "window.present();", "adw_message_dialog_new("));
+  UR_EXPECT_TRUE(wiring::Contains(ask, "adw_message_dialog_set_default_response(message, \"stay\");"));
+  UR_EXPECT_TRUE(wiring::Contains(ask, "adw_message_dialog_set_close_response(message, \"stay\");"));
+  UR_EXPECT_TRUE(wiring::Contains(ask, "if (g_strcmp0(response, \"quit\") == 0 && run) run();"));
+}
+
 UR_TEST(quitSequenceIsWhatEveryEndingRuns) {
   const std::string app = wiring::ReadCode("main.cpp");
-  // the tray's Quit and the session's signals both end through the sequence
-  UR_EXPECT_TRUE(wiring::Before(app, "tray->on_quit = [&] { endApp(", "true); };"));
-  UR_EXPECT_TRUE(wiring::Before(app, "std::function<void()> onSessionEnd = [&] { endApp(", "false); };"));
+  // the tray's Quit, a page's and the session's signals all end through the sequence
+  UR_EXPECT_TRUE(wiring::Contains(app, "tray->on_quit = personQuits;"));
+  UR_EXPECT_TRUE(wiring::Contains(app, "window->on_quit = personQuits;"));
+  const std::string person = wiring::FunctionBody(app, "const auto personQuits = [&] {");
+  // the one question first (owner decision 1260), and none once the end has begun
+  UR_EXPECT_TRUE(wiring::Before(person,
+                                "if (!quit.Begun() && window && host->QuitLosesEnclave()) {",
+                                "quitQuestion.Ask(*window, [&] { endApp("));
+  UR_EXPECT_EQ(2, wiring::CountOf(person, "endApp("));
+  UR_EXPECT_EQ(1, wiring::CountOf(person, "return;"));
+  UR_EXPECT_FALSE(wiring::Contains(person, "false"));
+  // the end of the person's session waits for no answer
+  const std::string session =
+      wiring::FunctionBody(app, "std::function<void()> onSessionEnd = [&] {");
+  UR_EXPECT_TRUE(wiring::Before(session, "quitQuestion.Close();", "endApp("));
+  UR_EXPECT_TRUE(wiring::Contains(session, "false);"));
+  UR_EXPECT_FALSE(wiring::Contains(session, "QuitLosesEnclave"));
   UR_EXPECT_TRUE(wiring::Contains(app, "for (const int signum : {SIGTERM, SIGINT, SIGHUP}) {"));
   UR_EXPECT_TRUE(wiring::Contains(app, "&onSessionEnd);"));
   // which refuses connects first (a tray Connect during the ending would start

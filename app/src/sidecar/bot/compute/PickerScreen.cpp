@@ -480,7 +480,7 @@ void PickerScreen::DrawCombination(const Snapshot& snapshot) {
           return;
         }
         row.SetBusy(false);
-        row.SetTitle(T_("models_downloaded", "On this phone"));
+        row.SetTitle(T_("models_downloaded_computer", "On this computer"));
         row.SetNote(ModelFileWords(*model.on_device));
         row.SetNoteLines(-1);
         row.SetAction({T_("remove", "Remove"),
