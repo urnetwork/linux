@@ -660,10 +660,10 @@ urnet::SidecarAgentSnapshot AgentOf() {
   agent.child_count = 1;
   agent.runs_read = SampleRead<urnet::SidecarReadState>("content");
   agent.runs = urnet::SidecarAgentRunList{
-      {"run1", "Qwen 3.5 Coder 480B Instruct", Now() - 200 * kMinuteMillis,
-       Now() - 2 * kMinuteMillis, 118, true},
-      {"run2", "Claude Opus 5.5", Now() - 4000 * kMinuteMillis, Now() - 3900 * kMinuteMillis, 1,
-       false}};
+      {"run1", "qwen3.5-coder-480b-instruct", "Qwen 3.5 Coder 480B Instruct",
+       Now() - 200 * kMinuteMillis, Now() - 2 * kMinuteMillis, 118, true},
+      {"run2", "claude-opus-5-5", "Claude Opus 5.5", Now() - 4000 * kMinuteMillis,
+       Now() - 3900 * kMinuteMillis, 1, false}};
   agent.run_count = 2;
   agent.can_message = true;
   return agent;
