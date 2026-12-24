@@ -27,6 +27,10 @@
 #include "sidecar/Navigation.hpp"
 #include "sidecar/ShellState.hpp"
 
+namespace Gtk {
+class Widget;
+}
+
 namespace urnw::sidecar {
 
 class Host;

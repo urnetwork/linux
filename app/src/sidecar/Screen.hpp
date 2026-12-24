@@ -242,7 +242,7 @@ class Screen : public Gtk::Box {
   };
   void MakePage(ReadPage& page);
   // the one that is asked about: the open page, and without one the first
-  const ReadPage& Shown() const { return closeInner_ ? open_ : first_; }
+  const ReadPage& ReadNow() const { return closeInner_ ? open_ : first_; }
   void MeasureAfterLayout();
   void Measure();
   double RequestEnd(const ReadPage& page) const;
