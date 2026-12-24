@@ -137,6 +137,31 @@ UR_TEST(LogText_ALinkIsItsName) {
   UR_EXPECT_TEXT("<left out>", lt::LinkName(kSs58));
 }
 
+UR_TEST(LogText_AWholeLogGoesThroughTheMask) {
+  std::vector<std::string> given;
+  const auto mask = [&given](const std::string& text) {
+    given.push_back(text);
+    return "<" + text + ">";
+  };
+  const std::string log("a\r\nb\0c\0\0d\n", 10);
+  UR_EXPECT_TRUE(lt::MaskedLog(log, mask) == std::string("<a\r\nb>\0<c>\0\0<d\n>", 16));
+  UR_EXPECT_EQ(size_t{3}, given.size());
+  UR_EXPECT_TEXT("", lt::MaskedLog("", mask));
+  UR_EXPECT_TEXT("<one\ntwo>", lt::MaskedLog("one\ntwo", mask));
+}
+
+// Save logs writes the log as the sdk masks it, and never copies the file.
+UR_TEST(LogText_SaveLogsWritesTheMaskedLog) {
+  const std::string save =
+      wiring::FunctionBody(wiring::ReadCode("SettingsPage.cpp"), "void SettingsPage::SaveLogsToFile() {");
+  UR_EXPECT_FALSE(save.empty());
+  UR_EXPECT_FALSE(wiring::Contains(save, "g_file_copy"));
+  UR_EXPECT_TRUE(wiring::Before(save, "g_file_load_contents(from,", "logtext::MaskedLog("));
+  UR_EXPECT_TRUE(wiring::Before(save, "logtext::MaskedLog(", "return urnet::maskLogText(text);"));
+  UR_EXPECT_TRUE(wiring::Before(save, "return urnet::maskLogText(text);",
+                                "g_file_replace_contents(target, masked.data(), masked.size(),"));
+}
+
 // The reading below finds a raw text, and lets the helper's and the codes by.
 UR_TEST(LogText_TheScanKnowsARawText) {
   for (const char* const caught : {

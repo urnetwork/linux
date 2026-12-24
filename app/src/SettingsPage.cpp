@@ -31,6 +31,7 @@
 #include "LicensesSheet.hpp"
 #include "LocationFeed.hpp"       // TrimLocationQuery
 #include "LocationSelection.hpp"  // IsLocationSelected
+#include "LogText.hpp"            // MaskedLog
 #include "ManageDevicesPresentation.hpp"  // the Device pane's Manage devices row
 #include "PaneKit.hpp"
 #include "PostQuantumIdentity.hpp"  // ProviderIdentitiesSheet (reused as-is)
@@ -2610,8 +2611,25 @@ void SettingsPage::SaveLogsToFile() {
         }
         GFile* from = g_file_new_for_path(owned->source.c_str());
         GError* error = nullptr;
-        const bool ok = g_file_copy(from, target, G_FILE_COPY_OVERWRITE, nullptr, nullptr,
-                                    nullptr, &error) != FALSE;
+        // the log masked as android's and apple's exports are (the sdk's upload mask),
+        // before anything is written: a mask that fails leaves the target as it was
+        gchar* bytes = nullptr;
+        gsize length = 0;
+        bool ok = g_file_load_contents(from, nullptr, &bytes, &length, nullptr, &error) != FALSE;
+        std::string masked;
+        if (ok) {
+          try {
+            masked = logtext::MaskedLog(std::string_view(bytes, length), [](const std::string& text) {
+              return urnet::maskLogText(text);
+            });
+          } catch (const std::exception& e) {
+            g_warning("settings: urnet::maskLogText threw: %s", e.what());
+            ok = false;
+          }
+          g_free(bytes);
+        }
+        ok = ok && g_file_replace_contents(target, masked.data(), masked.size(), nullptr, FALSE,
+                                           G_FILE_CREATE_NONE, nullptr, nullptr, &error) != FALSE;
         if (!ok) {
           g_warning("settings: save logs failed: %s",
                     error ? error->message : "(no error text)");

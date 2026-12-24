@@ -62,4 +62,18 @@ inline std::string LinkName(std::string_view uri) {
   return std::string(uri.substr(0, start)) + WithoutAddresses(host);
 }
 
+// `log`, a whole log, through `mask`, which takes and gives a text that ends at its
+// first NUL: the parts between NULs go through it one by one, and the NULs stay.
+template <class Mask>
+std::string MaskedLog(std::string_view log, const Mask& mask) {
+  std::string out;
+  for (;;) {
+    const size_t end = log.find('\0');
+    if (end != 0 && !log.empty()) out += mask(std::string(log.substr(0, end)));
+    if (end == std::string_view::npos) return out;
+    out += '\0';
+    log.remove_prefix(end + 1);
+  }
+}
+
 }  // namespace urnw::logtext
