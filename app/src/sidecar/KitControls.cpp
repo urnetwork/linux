@@ -23,6 +23,7 @@ constexpr int kSheetWidth = 480;
 constexpr int kSheetMaxHeight = 640;
 // the foot's own 16 and this make the 24 of what stands over it
 constexpr int kFootInset = 8;
+constexpr int kColumnEnd = 24;  // under a sheet's last line
 
 void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
   cr->set_source_rgba(color.r, color.g, color.b, color.a);
@@ -434,6 +435,22 @@ void FoldSection::SetOpen(bool open, bool folds) {
 
 // ---- sheets and questions ----------------------------------------------------------------
 
+Gtk::Button* MakeMoreBelow(std::function<void()> run) {
+  const Glib::ustring words = T_("approval_more_below", "More below");
+  auto* button = MakeButton(ButtonKind::Text, {words, std::move(run)});
+  button->add_css_class("ur-sc-more");
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  line->set_halign(Gtk::Align::CENTER);
+  line->append(*Gtk::make_managed<Gtk::Label>(words));
+  auto* arrow = Gtk::make_managed<Gtk::Image>();
+  arrow->set_from_icon_name("pan-down-symbolic");
+  shipped::MarkDecorative(*arrow);
+  line->append(*arrow);
+  button->set_child(*line);
+  shipped::SetAccessibleLabel(*button, words);
+  return button;
+}
+
 Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   add_css_class("ur-sc-sheet");
   set_title(title);
@@ -456,16 +473,18 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   heading->set_margin_end(24);
   heading->set_margin_bottom(16);
   root->append(*heading);
-  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
-  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller->set_propagate_natural_height(true);
-  scroller->set_max_content_height(kSheetMaxHeight);
-  scroller->set_vexpand(true);
+  scroller_ = Gtk::make_managed<Gtk::ScrolledWindow>();
+  scroller_->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  scroller_->set_propagate_natural_height(true);
+  scroller_->set_max_content_height(kSheetMaxHeight);
+  scroller_->set_vexpand(true);
   column_.set_margin_start(24);
   column_.set_margin_end(24);
-  column_.set_margin_bottom(24);
-  scroller->set_child(column_);
-  root->append(*scroller);
+  column_.set_margin_bottom(kColumnEnd);
+  scroller_->set_child(column_);
+  auto* overlay = Gtk::make_managed<Gtk::Overlay>();
+  overlay->set_child(*scroller_);
+  root->append(*overlay);
   foot_.add_css_class("ur-sc-foot");
   foot_.set_homogeneous(true);
   foot_.set_visible(false);
@@ -473,10 +492,25 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   set_child(*root);
 }
 
+Sheet::~Sheet() {
+  for (sigc::connection& connection : placed_) connection.disconnect();
+  looking_.disconnect();
+}
+
 void Sheet::SetFoot(const Action& primary) {
   while (auto* child = foot_.get_first_child()) foot_.remove(*child);
   auto* cancel = MakeButton(ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }});
-  primary_ = MakeButton(ButtonKind::Primary, primary);
+  Action act = primary;
+  waits_ = act.approves && act.enabled;
+  if (waits_) {
+    act.enabled = !seen_.isWaiting();
+    // the press asks too: before the first layout nobody can tell
+    act.run = [this, run = primary.run] {
+      if (seen_.isSeen() && run) run();
+    };
+    WaitForEnd();
+  }
+  primary_ = MakeButton(ButtonKind::Primary, act);
   for (Gtk::Button* button : {cancel, primary_}) {
     button->set_hexpand(true);
     WrapButton(*button);
@@ -490,11 +524,43 @@ void Sheet::SetFoot(const Action& primary) {
 void Sheet::SetFoot(Gtk::Widget& foot) {
   while (auto* child = foot_.get_first_child()) foot_.remove(*child);
   primary_ = nullptr;
+  waits_ = false;
   foot.set_hexpand(true);
   foot.set_margin_start(kFootInset);
   foot.set_margin_end(kFootInset);
   foot_.append(foot);
   foot_.set_visible(true);
+}
+
+void Sheet::WaitForEnd() {
+  if (more_) return;
+  const auto place = scroller_->get_vadjustment();
+  more_ = MakeMoreBelow([place] { place->set_value(place->get_upper()); });
+  more_->set_valign(Gtk::Align::END);
+  more_->set_visible(false);
+  static_cast<Gtk::Overlay*>(scroller_->get_parent())->add_overlay(*more_);
+  placed_ = {place->signal_changed().connect(sigc::mem_fun(*this, &Sheet::LookLater)),
+             place->signal_value_changed().connect(sigc::mem_fun(*this, &Sheet::LookLater))};
+}
+
+// Told while the column is laid out, when nothing may come or go.
+void Sheet::LookLater() {
+  if (looking_.connected()) return;
+  looking_ = Glib::signal_idle().connect([this] {
+    Look();
+    return false;
+  });
+}
+
+void Sheet::Look() {
+  const auto place = scroller_->get_vadjustment();
+  if (!scroller_->get_mapped() || place->get_page_size() <= 0) return;
+  const bool waited = seen_.isWaiting();
+  seen_.LaidOut(place->get_value() + place->get_page_size(), place->get_upper() - kColumnEnd);
+  // the arrow keys go on from where it was pressed
+  if (!seen_.isMore() && more_->has_focus()) scroller_->grab_focus();
+  more_->set_visible(seen_.isMore());
+  if (waits_ && seen_.isWaiting() != waited) primary_->set_sensitive(waited);
 }
 
 LiveSheet::LiveSheet(Gtk::Widget& over, const Glib::ustring& title, std::function<void()> left)

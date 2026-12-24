@@ -47,6 +47,39 @@ std::vector<std::string> WarningsOf(const Detail& detail) {
   return warnings;
 }
 
+// All that the page says of the item, and nothing of what the person did there or of how
+// long ago it was: the same request read again stays read.
+std::string RequestOf(const Detail& detail) {
+  std::string request;
+  const auto add = [&request](const std::string& part) { request += part + "\n"; };
+  const auto addFields = [&add](const std::optional<urnet::SidecarApprovalFieldList>& fields) {
+    for (const Field& field : ValuesOf(fields)) {
+      add(field.label_id);
+      add(field.text);
+      add(field.changes ? field.before : "");
+    }
+  };
+  const auto addFlags = [&add](const std::optional<urnet::StringList>& flags) {
+    for (const std::string& flag : ValuesOf(flags)) add(flag);
+  };
+  for (const std::string& part :
+       {detail.key, detail.kind_id, detail.action_id, detail.approval_id, detail.device_id,
+        detail.member_id, detail.device_name, detail.safety_number, detail.text}) {
+    add(part);
+  }
+  add(std::to_string(detail.template_ ? 0 : detail.use_count));
+  addFields(detail.fields);
+  addFlags(detail.flags);
+  for (const auto& event : ValuesOf(detail.events)) {
+    add(event.operation_id);
+    add(event.title);
+    addFields(event.fields);
+    addFlags(event.flags);
+  }
+  for (const auto& worker : ValuesOf(detail.workers)) add(worker.device_id);
+  return request;
+}
+
 // The lines, each that changes something with what it replaces. An item's proposal
 // is an id, and stands with the other ids.
 void AddFields(FactsCard::Facts& facts,
@@ -148,6 +181,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       shown_ = 0;
       ShowFoot({});
       SetFootWarning({});
+      SetFootRequest({});
       CloseInner();
       return;
     }
@@ -180,6 +214,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     const FactsCard::Facts ids = IdsOf(detail);
     ids_.Show(ids);
     idsTitle_->set_visible(!ids.empty());
+    SetFootRequest(detail.offers_approve ? RequestOf(detail) : "");
     ShowDecisions(detail, deciding);
     shown_ = detail.version;
     OpenInner(detail.key, ApprovalTitle(detail.kind_id, detail.action_id),
@@ -274,7 +309,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     const FootButton approve{ButtonKind::Primary,
                              {T_("bot_run_approve", "Approve"),
                               [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
-                              false, detail.can_approve && idle},
+                              false,
+                              detail.can_approve && idle,
+                              {},
+                              true},
                              deciding == urnet::SidecarDecisionApprove};
     const FootButton revoke{
         ButtonKind::Primary,

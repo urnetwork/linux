@@ -19,6 +19,7 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -29,10 +30,12 @@
 namespace urnw::sidecar {
 
 class Host;
+class Notices;
 class Screen;
 
 struct ScreenContext {
   Host& host;
+  Notices& notices;
   Route route;
   // Opens a screen over this one, or, from a section's list, in the pane beside
   // it. A page of today's app opens the same way, by its tag.
@@ -52,6 +55,14 @@ class Areas {
     const auto found = screens_.find(id);
     return found == screens_.end() ? nullptr : &found->second;
   }
+
+  // What an area follows for as long as the shell is open, whichever screen is in sight
+  // and while the window is hidden: a controller (Following.hpp) whose news it tells the
+  // desktop (Notices.hpp). Made as the shell opens, and gone with it.
+  using Follower = std::function<std::shared_ptr<void>(Host&, Notices&)>;
+
+  void AddFollower(Follower make) { followers_.push_back(std::move(make)); }
+  const std::vector<Follower>& followers() const { return followers_; }
 
 #ifdef UR_DEVELOPER_SHELL
   // Something to look at with no account and no network: screens drawn from values
@@ -77,6 +88,7 @@ class Areas {
 
  private:
   std::map<std::string, Factory> screens_;
+  std::vector<Follower> followers_;
 #ifdef UR_DEVELOPER_SHELL
   std::map<std::string, Preview> previews_;
 #endif

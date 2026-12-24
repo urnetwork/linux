@@ -8,13 +8,17 @@ sidecar_sources = files(
   'Kit.cpp',
   'KitControls.cpp',
   'ListBesidePage.cpp',
+  'Notices.cpp',
   'Page.cpp',
   'Screen.cpp',
   'SectionTabs.cpp',
   'ShellFrame.cpp',
   'WindowedList.cpp',
 )
-sidecar_test_sources = files('../../tests/SidecarCodeBreaksTest.cpp')
+sidecar_test_sources = files(
+  '../../tests/SidecarCodeBreaksTest.cpp',
+  '../../tests/SidecarSeenToEndTest.cpp',
+)
 if developer_shell
   sidecar_sources += files('Previews.cpp')
 endif

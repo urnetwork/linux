@@ -5,6 +5,7 @@
 #include <exception>
 #include <utility>
 
+#include "ClientEvents.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 #include "sidecar/StateWords.hpp"
@@ -407,6 +408,15 @@ void Host::OnRead(Reading reading) {
   state.actionError = std::move(reading.actionError);
   Publish(std::move(state));
   if (!another) return;
+  if (attached_.sidecar) {
+    // the notices come in the person's language; before any controller asks for one
+    loops_.worker([sidecar = attached_.sidecar, locale = ClientEventLocale()] {
+      try {
+        sidecar->setDisclosureLocale(locale);
+      } catch (const std::exception&) {
+      }
+    });
+  }
   sidecarChanged_.emit();
   DeviceChanged();
 }
