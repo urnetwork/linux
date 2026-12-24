@@ -49,7 +49,7 @@ std::string NoticeWords(const urnet::SidecarCloudSetupSnapshot& snapshot,
               "No answer came for "
               "that change. Check "
               "what’s shown here.");
-  return CloudErrorWords(snapshot.notice_error_id, snapshot.notice_text, cloud);
+  return CloudErrorWords(snapshot.notice_error_id, cloud);
 }
 
 const urnet::SidecarCloudChoice& ChoiceOf(const urnet::SidecarCloudSetupSnapshot& snapshot) {
@@ -109,7 +109,7 @@ std::string PriceWords(const urnet::SidecarCloudSetupSnapshot& snapshot) {
   }
   if (snapshot.price_read) {
     if (!snapshot.price_read->error_id.empty())
-      return CloudErrorWords(snapshot.price_read->error_id, {}, choice.cloud_id);
+      return CloudErrorWords(snapshot.price_read->error_id, choice.cloud_id);
     if (snapshot.price_read->can_retry)
       return T_("cloud_price_unread", "The price couldn’t be read.");
   }
@@ -512,7 +512,7 @@ void CloudSetupScreen::DrawMaking(const Snapshot& snapshot, bool shows) {
                      [this] { context().open(Route{"pending_approvals"}); }}});
   }
   failed_.Show(machine && machine->state_id == urnet::SidecarCloudMachineFailed
-                   ? CloudErrorWords(machine->error_id, machine->error_text, machine->cloud_id)
+                   ? CloudErrorWords(machine->error_id, machine->cloud_id)
                    : std::string());
 
   const auto& makes = ValuesOf(snapshot.makes);
