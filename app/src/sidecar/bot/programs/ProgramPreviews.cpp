@@ -112,6 +112,8 @@ void AddProgramPreviews(Areas& areas) {
   archive("bot-program-export", false, ExportOf);
   archive("bot-program-export-proposal", false, ProposalOf);
   archive("bot-program-share", true, ShareOf);
+  archive("bot-program-share-team", true, ShareTeamOf);
+  archive("bot-program-share-unsaid", true, ShareUnsaidOf);
   archive("bot-program-shared", true, SharedOf);
 
   const auto import = [&add](const char* name,

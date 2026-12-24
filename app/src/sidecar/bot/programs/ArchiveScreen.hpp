@@ -94,6 +94,7 @@ class ArchiveScreen final : public BotScreen<urnet::SidecarProgramArchiveViewCon
 
   // the file, and where it goes once it is written
   enum class Placing { None, Going, Arrived, Failed };
+  std::vector<Gtk::Label*> linkNotes_;  // on each of the two pages, of a link alone
   std::unique_ptr<StagedFile> file_;
   Glib::RefPtr<Gio::File> place_;
   Placing placing_ = Placing::None;

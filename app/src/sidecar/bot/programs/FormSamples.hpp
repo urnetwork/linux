@@ -20,6 +20,9 @@ urnet::SidecarProgramArchiveSnapshot ExportOf();
 // A smaller program, as its model made it.
 urnet::SidecarProgramArchiveSnapshot ProposalOf();
 urnet::SidecarProgramArchiveSnapshot ShareOf();
+// For the network's members alone; and before it is known whom it is for.
+urnet::SidecarProgramArchiveSnapshot ShareTeamOf();
+urnet::SidecarProgramArchiveSnapshot ShareUnsaidOf();
 // Once the link is made.
 urnet::SidecarProgramArchiveSnapshot SharedOf();
 urnet::SidecarProgramImportSnapshot ImportOf();

@@ -108,3 +108,11 @@ UR_TEST(ArchiveOfASmallerProgramTakesEachStepInTurn) {
   state.done = true;
   UR_EXPECT_TRUE(state.leaves());
 }
+
+UR_TEST(LinkIsForNobodyKnownUntilTheReviewSaysWhom) {
+  UR_EXPECT_TRUE(LinkForOf("team") == LinkFor::Team);
+  UR_EXPECT_TRUE(LinkForOf("anyone") == LinkFor::AnyAccount);
+  UR_EXPECT_TRUE(LinkForOf("") == LinkFor::Unsaid);
+  // a word of a later version is no team
+  UR_EXPECT_TRUE(LinkForOf("members") == LinkFor::Unsaid);
+}

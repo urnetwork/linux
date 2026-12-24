@@ -31,6 +31,15 @@ std::string CountWords(const std::string& kind) {
   if (kind == "sessions") return T_("bot_sessions_title", "Sessions");
   if (kind == "files") return T_("templates_new_files", "Files");
   if (kind == "binary files") return T_("programs_unread_files", "Files no scan can read");
+  if (kind == "messages") return T_("programs_count_messages", "Messages");
+  if (kind == "untrusted") return T_("programs_count_untrusted", "Messages with outside text");
+  if (kind == "omitted") return T_("programs_count_omitted", "Files left out");
+  if (kind == "private runs") return T_("programs_count_private", "Private sessions left out");
+  if (kind == "outside mail") return T_("programs_count_mail", "Emails");
+  if (kind == "calendar events") return T_("programs_count_calendar", "Calendar events");
+  if (kind == "fetched pages") return T_("programs_count_pages", "Web pages");
+  if (kind == "file reads") return T_("programs_count_reads", "File reads");
+  if (kind == "web searches") return T_("programs_count_searches", "Web searches");
   if (kind == "connected services") return T_("settings_connected_services", "Connected services");
   return Shown(kind);
 }
@@ -45,6 +54,29 @@ std::string WarningWords(const std::string& warning) {
     return T_("programs_share_none", "No device can serve the link now, so it doesn’t answer yet.");
   return T_("programs_share_unproved",
             "The name of the device that serves the link isn’t proved yet.");
+}
+
+LinkFor AudienceOf(const Snapshot& shown) {
+  return shown.contents ? LinkForOf(shown.contents->audience) : LinkFor::Unsaid;
+}
+
+// What a link shows, and to whom. "" while that is unsaid.
+std::string LinkWords(const Snapshot& shown) {
+  const LinkFor audience = AudienceOf(shown);
+  if (audience == LinkFor::Unsaid) return {};
+  if (audience == LinkFor::Team)
+    return T_("programs_link_warning",
+              "Anyone with the link sees the program’s name, its description and your network’s "
+              "name. Only members of your network who sign in can see its agents and import it, "
+              "while a verified device serves the link.");
+  return JoinLines(
+      {T_("programs_link_warning_accounts",
+          "Anyone with the link sees the program’s name, its description and your network’s "
+          "name. Anyone who signs in with a URnetwork account, in any network, can see its "
+          "agents and import it, while a verified device serves the link."),
+       T_("programs_share_accounts_notice",
+          "They read each agent’s full instructions. The file is shared as written: names, "
+          "addresses, folder names and notes in it are not removed.")});
 }
 
 std::string HiddenWords(int64_t count) {
@@ -134,11 +166,9 @@ ArchiveScreen::ArchiveScreen(const ScreenContext& context, BotLinkPtr link, bool
   inner().AddBlock(contentAsks_);
   inner().AddBlock(content_.body);
   if (shares_) {
-    // who sees what of a link, from the choices to the link itself
+    // who sees what of a link, from the choices to the link itself, once that is known
     for (Column* page : {&column(), &inner()}) {
-      page->AddNote(T_("programs_link_warning",
-                       "Anyone with the link can read the description. Signed-in viewers can "
-                       "import while a verified device serves the link."));
+      linkNotes_.push_back(page->AddNote({}));
     }
   }
   saved_ = MakeNote({});
@@ -197,6 +227,11 @@ void ArchiveScreen::Draw(const Snapshot* snapshot) {
     return;
   }
   const ArchiveState state = StateOf(*snapshot);
+  const std::string link = LinkWords(*snapshot);
+  for (auto* note : linkNotes_) {
+    note->set_text(link);
+    note->set_visible(!link.empty());
+  }
   DrawChoices(*snapshot, state.step());
   // the whole program's, under the choices and then in their place
   const bool under = !state.forGoal && state.contents;
@@ -222,6 +257,12 @@ void ArchiveScreen::DrawChoices(const Snapshot& shown, ArchiveStep step) {
   history_->SetTitle(shown.for_goal
                          ? T_("programs_allow_history", "Let the editor read history")
                          : T_("programs_include_history", "Include history in the file"));
+  history_->SetNoteLines(-1);
+  history_->SetNote(!shown.for_goal && AudienceOf(shown) == LinkFor::AnyAccount
+                        ? T_("programs_share_accounts_history",
+                             "Anyone with a URnetwork account could then read its past sessions "
+                             "and their files.")
+                        : "");
   history_->SetSwitch(shown.for_goal ? shown.allow_history : shown.history, [this](bool on) {
     const bool forGoal = shown_ && shown_->for_goal;
     Act([on, forGoal](const Controller& c) {
@@ -406,9 +447,9 @@ void ArchiveScreen::DrawContents(Contents& into, const Snapshot& shown, const Ar
       auto* row = AddRow(*body.AddGroup(), T_("vless_copy_link", "Copy link"), Shown(contents.link));
       row->OnPress([this, link = contents.link] { CopyText(*this, link); });
     }
-    if (!contents.audience.empty()) {
+    if (const LinkFor audience = AudienceOf(shown); audience != LinkFor::Unsaid) {
       AddRow(*body.AddGroup(), T_("programs_audience", "Who can open it"),
-             JoinFacts({contents.audience == urnet::SidecarShareTeam
+             JoinFacts({audience == LinkFor::Team
                             ? T_("your_network", "Your network")
                             : T_("bridge_visitor_accounts", "Anyone with a URnetwork account"),
                         WarningWords(contents.warning),
@@ -536,7 +577,10 @@ void ArchiveScreen::DrawFoot(const Snapshot& shown, const ArchiveState& state) {
   other_.set_visible(!buttons.empty());
   editorFoot_.set_visible(editorFoot_.Show(edits && shown.editor ? &*shown.editor : nullptr,
                                            T_("programs_propose", "Propose changes")));
-  foot_.set_visible(foot_.Show(reviews && shown.review ? &*shown.review : nullptr, ActWords()));
+  auto review = reviews ? shown.review : std::nullopt;
+  // no link before the page has said whom it is for
+  if (review && shares_ && AudienceOf(shown) == LinkFor::Unsaid) review->can_act = false;
+  foot_.set_visible(foot_.Show(review ? &*review : nullptr, ActWords()));
   feet_.set_visible(problem_.get_visible() || saved_->get_visible() || other_.get_visible() ||
                     editorFoot_.get_visible() || foot_.get_visible());
 }

@@ -194,6 +194,18 @@ urnet::SidecarProgramArchiveSnapshot ShareOf() {
   return archive;
 }
 
+urnet::SidecarProgramArchiveSnapshot ShareTeamOf() {
+  urnet::SidecarProgramArchiveSnapshot archive = ShareOf();
+  archive.contents->audience = urnet::SidecarShareTeam;
+  return archive;
+}
+
+urnet::SidecarProgramArchiveSnapshot ShareUnsaidOf() {
+  urnet::SidecarProgramArchiveSnapshot archive = ShareOf();
+  archive.contents->audience.clear();
+  return archive;
+}
+
 urnet::SidecarProgramArchiveSnapshot SharedOf() {
   urnet::SidecarProgramArchiveSnapshot archive = ShareOf();
   archive.review = ReviewOf(urnet::SidecarReviewStageDone, false);

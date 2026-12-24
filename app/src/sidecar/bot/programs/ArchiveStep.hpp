@@ -4,7 +4,20 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string>
+
 namespace urnw::sidecar::bot {
+
+// Whom a link is for, by the sdk's SidecarShare* audience. The page says what a link
+// shows by this alone, and makes none while it is Unsaid: not read yet, or a word that
+// this version doesn't know.
+enum class LinkFor { Unsaid, Team, AnyAccount };
+
+inline LinkFor LinkForOf(const std::string& audience) {
+  if (audience == "team") return LinkFor::Team;
+  if (audience == "anyone") return LinkFor::AnyAccount;
+  return LinkFor::Unsaid;
+}
 
 enum class ArchiveStep { Choices, Editor, Proposal, Contents };
 
