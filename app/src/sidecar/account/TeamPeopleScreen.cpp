@@ -156,6 +156,7 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
       face.act = Action{T_("remove", "Remove"),
                         [this, id] { Act([id](const Controller& c) { c.confirmRemoval(id); }); },
                         true, step == urnet::SidecarTeamStepConfirm};
+      face.act->approves = !checking;
       face.busy = step == urnet::SidecarTeamStepSending;
     }
     face.left = [this, id] { Act([id](const Controller& c) { c.cancelRemoval(id); }); };

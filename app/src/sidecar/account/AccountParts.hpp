@@ -67,7 +67,8 @@ class ActSheet {
     int64_t id = 0;
     std::string phase;
     Glib::ustring title;
-    // beside Cancel; without one there is Done alone
+    // beside Cancel; without one there is Done alone. One that `approves` waits until the
+    // end of the words of this phase was on screen.
     std::optional<Action> act;
     bool busy = false;
     // Cancel, Done, Escape

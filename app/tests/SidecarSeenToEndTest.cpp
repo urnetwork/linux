@@ -1,9 +1,11 @@
 // When Approve of an agent's request works (sidecar/SeenToEnd.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 #include "sidecar/SeenToEnd.hpp"
 
 using urnw::sidecar::SeenToEnd;
+namespace wiring = urnw::testing::wiring;
 
 UR_TEST(SidecarSeenToEndLongRequest) {
   SeenToEnd seen;
@@ -55,4 +57,19 @@ UR_TEST(SidecarSeenToEndChangedRequest) {
   // a larger window has all of it
   seen.LaidOut(90, 90);
   UR_EXPECT_TRUE(seen.isSeen() && !seen.isWaiting());
+}
+
+// What says yes in these pages waits by one flag each (decision 1156), so their source is
+// read: a waiting device by its safety number (TM3), a person's removal (TM2), and a
+// delivery that didn't pass review (T71).
+UR_TEST(SidecarSeenToEndIsAskedForByWhatDecides) {
+  const std::string device = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp"), "RequestButtons(");
+  UR_EXPECT_TRUE(wiring::Contains(device, "approve.approves = true;"));
+  const std::string removal =
+      wiring::FunctionBody(wiring::ReadCode("sidecar/account/TeamPeopleScreen.cpp"),
+                           "void ShowRemoval(");
+  UR_EXPECT_TRUE(wiring::Contains(removal, "face.act->approves = !checking;"));
+  const std::string delivery = wiring::ReadCode("sidecar/bot/RunCards.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(delivery, "WhenSeen(asked_, said_)"));
 }
