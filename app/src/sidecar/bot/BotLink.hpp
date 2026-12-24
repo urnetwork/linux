@@ -202,6 +202,8 @@ inline Route ModelsRoute(const std::string& task = {}) { return {"T4", task}; }
 inline Route ModelSettingsRoute() { return {"T49"}; }
 inline Route ProvidersRoute(const std::string& provider = {}) { return {"T60", provider}; }
 inline Route PersonalPlansRoute(const std::string& plan = {}) { return {"A6", plan}; }
+// Which settings of a model solve more for less (B9): every model, or one of them.
+inline Route TuningRoute(const std::string& model = {}) { return {"B9", model}; }
 // One of the person's own provider keys; without one the list of them, under the plans.
 inline Route ProviderKeyRoute(const std::string& key) {
   return key.empty() ? PersonalPlansRoute() : Route{"A8", key};

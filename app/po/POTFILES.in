@@ -220,6 +220,10 @@ src/sidecar/bot/programs/SkillParts.cpp
 src/sidecar/bot/programs/SkillsScreen.cpp
 src/sidecar/bot/programs/TemplateResultsScreen.cpp
 src/sidecar/bot/programs/TemplatesScreen.cpp
+# which settings of a model solve more for less
+src/sidecar/bot/tuning/ModelTuningScreen.cpp
+src/sidecar/bot/tuning/TuningScreen.cpp
+src/sidecar/bot/tuning/TuningWords.cpp
 # the sidecar's Support
 src/sidecar/support/MessageRow.cpp
 src/sidecar/support/SupportComposer.cpp
