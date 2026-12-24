@@ -427,7 +427,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
       facts.emplace_back(T_("other_device_last_held", "When did you last have this device?"),
                          TimeText(revocation.held_at_millis));
     if (revocation.since_at_millis) {
-      facts.emplace_back(T_("other_device_undone_from", "Undone from"),
+      facts.emplace_back(T_("other_device_undone_from", "No longer counts from"),
                          TimeText(revocation.since_at_millis));
     }
     if (revocation.signature_count > 1) {

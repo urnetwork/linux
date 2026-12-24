@@ -342,6 +342,38 @@ urnet::SidecarRunRequest LimitRequest() {
   return request;
 }
 
+// A call to the model whose answer was lost: it may have been paid for already.
+urnet::SidecarRunRequest ChargedRequest() {
+  urnet::SidecarRunRequest request;
+  request.key = "charged";
+  request.version = 1;
+  request.kind = urnet::SidecarRunRequestSelect;
+  request.purpose = urnet::SidecarRunPurposeModelFailure;
+  request.title = "The model call failed";
+  request.message = "The connection to the provider broke off.";
+  request.model_name = "Claude Opus 5.5";
+  request.code = urnet::SidecarThreadFailedEngineFailed;
+  request.buyer = "Dana";
+  request.maybe_charged = true;
+  request.can_answer = request.can_cancel = true;
+  urnet::SidecarRunRequestOption retry;
+  retry.option = "retry";
+  retry.choice = urnet::SidecarRunChoiceRetry;
+  urnet::SidecarRunRequestOption other;
+  other.option = "model";
+  other.label = "Pick another model";
+  other.choice = urnet::SidecarRunChoiceAnotherModel;
+  urnet::SidecarRunRequestOption budget;
+  budget.option = "budget";
+  budget.label = "Raise it";
+  budget.choice = urnet::SidecarRunChoiceRaiseBudget;
+  urnet::SidecarRunRequestOption stop;
+  stop.option = "stop";
+  stop.choice = urnet::SidecarRunChoiceStop;
+  request.options = urnet::SidecarRunRequestOptionList{retry, other, budget, stop};
+  return request;
+}
+
 urnet::SidecarRunRequest NoticeRequest() {
   urnet::SidecarRunRequest request;
   request.key = "notice";
@@ -804,6 +836,26 @@ void AddBotPreviews(Areas& areas) {
     WordedMail(detail);
     return sample;
   });
+  // a device that was offline when the person went on here may have done it already
+  run("bot-approval-away", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->agents_wait = true;
+    sample.approvals = ApprovalOf("the core's own text, which isn't drawn beside the parts");
+    auto& detail = *sample.approvals->approvals->front().detail;
+    detail.kind_id = "request";
+    detail.action_id = "mail_send";
+    WordedMail(detail);
+    urnet::SidecarApprovalNoteValue device;
+    device.id = "device";
+    device.kind_id = urnet::SidecarApprovalValueDevice;
+    device.text = "workstation in the back office";
+    urnet::SidecarApprovalNote away;
+    away.id = urnet::SidecarApprovalNoteActOffline;
+    away.values = urnet::SidecarApprovalNoteValueList{device};
+    detail.warnings->push_back(away);
+    sample.thread->stop_asking_id = urnet::SidecarThreadStopAskingFailed;
+    return sample;
+  });
   // this device may not decide it: where it can be, and never that one of them is on
   run("bot-approval-elsewhere", [] {
     Sample sample = Running(ShortThread());
@@ -821,6 +873,11 @@ void AddBotPreviews(Areas& areas) {
     row.approval->answer_devices =
         urnet::StringList{"Sam's phone", "workstation in the back office", "home-server"};
     sample.thread->waiting = urnet::SidecarThreadRowList{row};
+    return sample;
+  });
+  run("bot-charged", [] {
+    Sample sample = Running(ShortThread());
+    sample.requests = RequestsOf({ChargedRequest()});
     return sample;
   });
   run("bot-limit", [] {
@@ -1248,6 +1305,14 @@ void AddBotPreviews(Areas& areas) {
     return thread;
   };
   remote("bot-session-asks", [asking] { return asking(urnet::SidecarRunRequestSelect); });
+  remote("bot-session-charged", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestSelect);
+    auto& request = *thread.waiting->front().request;
+    request.message = "The connection to the provider broke off.";
+    request.options = urnet::StringList{"Retry", "Stop"};
+    request.maybe_charged = true;
+    return thread;
+  });
   // the answer didn't go out, and neither did a message, for all that is known
   remote("bot-session-unsure", [asking] {
     urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestInput);

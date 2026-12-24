@@ -106,7 +106,7 @@ std::string CloudErrorWords(const std::string& error, const std::string& cloud) 
   if (error == urnet::SidecarCloudErrorHoldsStore)
     return T_("cloud_error_holds_store",
               "Your network’s storage is on it. "
-              "Move or export the storage first.");
+              "Move the storage first.");
   if (error == urnet::SidecarCloudErrorEnroll)
     return T_("cloud_error_enroll",
               "The machine didn’t join your network "

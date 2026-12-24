@@ -82,4 +82,16 @@ class RunCards : public CardStack {
   bool came_ = false;
 };
 
+// Under the approvals that say a device was offline when the person went on here: from
+// now on nothing waits for them because of that. It answers none of the cards.
+class StopAskingRow : public Gtk::Box {
+ public:
+  explicit StopAskingRow(std::function<void()> stop);
+  void Show(const std::string& stopAskingId);  // the thread's, "" for no such row
+
+ private:
+  FailedLine failed_;
+  Gtk::Button* stop_ = nullptr;
+};
+
 }  // namespace urnw::sidecar::bot

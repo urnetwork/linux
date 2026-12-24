@@ -244,6 +244,26 @@ void WhatIsLeftOpenIsFinishedOnceAllOfItWasInView(Shell& shell) {
          "what became of an action that was dropped stands under it");
 }
 
+// A second try can cost a second time, which is said with the question and not beside it.
+void ASecondTrySaysThatItMayCostAgain(Shell& shell) {
+  Shown run(shell, "bot-charged", 1100);
+  Expect(Says(*run.page, "The first try may have been charged. Trying again may cost you a second "
+                         "time."),
+         "a call that may have been paid for says so");
+  Expect(Says(*run.page, "Retry") && Says(*run.page, "Stop"), "over its answers");
+  Expect(Says(*run.page, "couldn’t answer") && Says(*run.page, "can add credit.") &&
+             Says(*run.page, "Another model") && Says(*run.page, "Raise the budget"),
+         "what failed, who can help and each answer are in the person's language");
+  Expect(!Says(*run.page, "The model call failed") && !Says(*run.page, "Pick another model"),
+         "and not in the core's words");
+  Shown remote(shell, "bot-session-charged", 1100);
+  Expect(Says(*remote.page, "The first try may have been charged. Trying again may cost you a "
+                            "second time."),
+         "and so does one of a run on another device");
+  Shown limit(shell, "bot-limit", 1100);
+  Expect(!Says(*limit.page, "The first try may have been charged"), "and no other question does");
+}
+
 // Somebody may wipe the computer on "Nothing left behind", so it is said only where the sdk
 // says that nothing is, and never because a count is 0 (decision 1273).
 void NothingIsLeftOnlyWhereThatIsKnown(Shell& shell) {
@@ -296,7 +316,8 @@ extern "C" int __wrap_main(int, char**) {
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
         ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
         SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView,
-        NothingIsLeftOnlyWhereThatIsKnown, ATeamHasNoRowThatLeadsNowhere})
+        ASecondTrySaysThatItMayCostAgain, NothingIsLeftOnlyWhereThatIsKnown,
+        ATeamHasNoRowThatLeadsNowhere})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

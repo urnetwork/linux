@@ -242,6 +242,7 @@ std::optional<urnet::SidecarRunRequest> RemoteScreen::Offered(
   request.untrusted = row.untrusted;
   request.title = asked.title;
   request.message = asked.message;
+  request.maybe_charged = asked.maybe_charged;
   request.placeholder = asked.placeholder;
   urnet::SidecarRunRequestOptionList options;
   for (const std::string& option : ValuesOf(asked.options)) {
