@@ -463,7 +463,8 @@ UR_TEST(TrayNetworkMenu_LeftOpenIsAReadOnlyVersionedDestination) {
   snapshot.threadProblems = 0;
   ++snapshot.threadVersion;
   rows.Set(MenuOf(snapshot));
-  UR_EXPECT_TRUE(rows.leftOpen()[0].label == "Nothing left behind");
+  // the counts don't know the folders with unsaved work, so it doesn't say that nothing is left
+  UR_EXPECT_TRUE(rows.leftOpen()[0].label == "Left open");
   const auto quiet = rows.leftOpen()[0].id;
   rows.NoteDisplayed(quiet);
   UR_EXPECT_TRUE(rows.Destination(quiet).has_value());

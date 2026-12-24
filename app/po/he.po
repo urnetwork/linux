@@ -5720,6 +5720,11 @@ msgctxt "bot_thr_ignored"
 msgid "Ignored files, not archived"
 msgstr "קבצים שמתעלמים מהם, לא בארכיון"
 
+#. Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.
+msgctxt "bot_thr_kept_unread"
+msgid "Couldn’t check for unsaved work"
+msgstr "לא ניתן לבדוק אם יש עבודה שלא נשמרה"
+
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_lost"
 msgid "Its branch or folder is gone"
@@ -17270,6 +17275,11 @@ msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "הצטרף ל-URnetwork"
 
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
+msgctxt "kept_title"
+msgid "Unsaved work"
+msgstr "עבודה שלא נשמרה"
+
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"
 msgid "key"
@@ -25359,8 +25369,8 @@ msgstr "לא ניתן לטעון את פרטי החידוש. מציגים את �
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "מסתיים ב-{date}"
+msgid "Ends on {}"
+msgstr "מסתיים ב-{}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -25429,8 +25439,8 @@ msgstr "המנוי Pro שלך מחויב דרך Google Play. כדי לשנות �
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "מתחדש ב-{date}"
+msgid "Renews on {}"
+msgstr "מתחדש ב-{}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"

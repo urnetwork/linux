@@ -1486,10 +1486,10 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     ++current.threadVersion;
     sdk.Publish(*tray, current);
     const auto zero = host.Layout();
-    const int quiet = zero ? RowId(*zero, "Nothing left behind") : -1;
+    const int quiet = zero ? RowId(*zero, "Left open") : -1;
     Check(quiet >= 100 && host.Event(quiet, "clicked") && sdk.destinations.size() == openings + 2 &&
               sdk.destinations.back().screen == nm::Screen::Threads && sdk.copies.size() == copies,
-          "threads: a verified zero still opens the review of dropped work");
+          "threads: three zeros say only where to look, and open the review of dropped work");
   }
 
   // Devices opened alone closes with Devices.

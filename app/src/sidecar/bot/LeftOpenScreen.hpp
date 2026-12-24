@@ -80,6 +80,7 @@ class LeftOpenScreen final
   WaitCards waits_;
   ProviderCards* providers_ = nullptr;
   MessageCard said_;
+  KeyedGroup kept_;  // folders with unsaved work, on a page of their own
   Gtk::SearchEntry* search_ = nullptr;
   Filters* groups_ = nullptr;
   MessageCard none_;

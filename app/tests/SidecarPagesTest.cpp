@@ -301,6 +301,40 @@ void WhatIsOnItsWayCantBeLeft(Shell& shell) {
   sheet->close();
   Settle();
   Expect(sheet->get_visible(), "and closing it stops nothing");
+
+// Somebody may wipe the computer on "Nothing left behind", so it is said only where the sdk
+// says that nothing is, and never because a count is 0 (decision 1273).
+void NothingIsLeftOnlyWhereThatIsKnown(Shell& shell) {
+  const std::string none = "Nothing left behind";
+  const std::string work = "Unsaved work";
+  const std::string unread = "Couldn’t check for unsaved work";
+  {
+    Shown fresh(shell, "bot-new", 700);
+    Expect(Says(*fresh.page, none), "where nothing is left it says so");
+  }
+  {
+    Shown run(shell, "bot-kept", 700);
+    // by name, or as a number where the line is too short for the names
+    const bool counts = Says(*run.page, "2 questions") || Says(*run.page, "2 to check");
+    Expect(Says(*run.page, work) && counts && !Says(*run.page, none),
+           "unsaved work stands beside the counts");
+  }
+  {
+    Shown run(shell, "bot-kept-unread", 700);
+    Expect(Says(*run.page, unread) && !Says(*run.page, none), "what wasn't read isn't none");
+  }
+  {
+    Shown run(shell, "bot-kept-unknown", 700);
+    Expect(!Says(*run.page, none) && !Says(*run.page, work) && !Says(*run.page, unread),
+           "and what isn't known yet is left out");
+  }
+  {
+    Shown list(shell, "bot-left-open-empty", 700);
+    Expect(Says(*list.page, none), "the list's page says it too");
+  }
+  Shown list(shell, "bot-left-open-kept", 700);
+  Expect(Says(*list.page, work) && !Says(*list.page, none),
+         "but an empty list with unsaved work has a row for that work");
 }
 
 }  // namespace
@@ -321,7 +355,8 @@ extern "C" int __wrap_main(int, char**) {
         ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
         SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView,
         ASecondTrySaysThatItMayCostAgain, NobodyIsSignedOutWhileNothingAnswers,
-        AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft})
+        AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft,
+        NothingIsLeftOnlyWhereThatIsKnown})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

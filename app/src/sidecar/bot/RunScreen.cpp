@@ -116,7 +116,8 @@ void RunScreen::MakeParts() {
     return [this, screen] { context().open({screen}); };
   };
   head_ = std::make_unique<RunHead>(
-      HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"), open("T7"), open("T35")});
+      HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"), open("T7"), open("T35"),
+                 open("T85")});
 
   links_->link = [](const std::string& url) {
     // a page of the web alone, in the person's own browser
@@ -615,15 +616,21 @@ void RunScreen::DrawAll() {
 }
 
 LeftOpenFact RunScreen::LeftOpenWords() const {
-  if (!leftOpen_ || !leftOpen_->read) return {};
-  const std::string& state = leftOpen_->read->state;
-  if (state != urnet::SidecarReadContent && state != urnet::SidecarReadEmpty) return {};
+  if (!leftOpen_) return {};
   const auto& open = *leftOpen_;
-  const auto count = [](int64_t n) { return static_cast<unsigned long>(n); };
-  if (open.open_count == 0) {
+  // said whatever the counts say, and where they weren't read
+  const std::string kept = KeptWords(open.kept_id);
+  if (open.nothing_left) {
+    // somebody may wipe the computer on this: only the sdk says so, and never a count of 0
     const std::string none = T_("bot_thr_zero", "Nothing left behind");
-    return {none, none, open.amber};
+    return {none, none, open.amber, kept};
   }
+  const std::string state = open.read ? open.read->state : "";
+  if ((state != urnet::SidecarReadContent && state != urnet::SidecarReadEmpty) ||
+      open.open_count == 0) {
+    return {{}, {}, false, kept};
+  }
+  const auto count = [](int64_t n) { return static_cast<unsigned long>(n); };
   const std::string all =
       Format(TN_("bot_thr_open", "{} to check", "{} to check", count(open.open_count)),
              open.open_count);
@@ -640,7 +647,7 @@ LeftOpenFact RunScreen::LeftOpenWords() const {
            ? Format(TN_("bot_thr_problems", "{} problem", "{} problems", count(open.problem_count)),
                     open.problem_count)
            : ""});
-  return {facts.empty() ? all : facts, all, open.amber};
+  return {facts.empty() ? all : facts, all, open.amber, kept};
 }
 
 void RunScreen::DrawHead() { head_->Show(bot_ ? &*bot_ : nullptr, LeftOpenWords()); }

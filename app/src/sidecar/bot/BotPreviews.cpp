@@ -242,6 +242,8 @@ urnet::SidecarLeftOpenSnapshot LeftOpenOf(int64_t questions, int64_t work, bool 
   open.work_count = work;
   open.open_count = questions + work;
   open.amber = amber;
+  open.kept_id = urnet::SidecarLeftOpenKeptNone;
+  open.nothing_left = open.open_count == 0;
   return open;
 }
 
@@ -772,6 +774,20 @@ void AddBotPreviews(Areas& areas) {
     sample.leftOpen = LeftOpenOf(0, 0, false);
     return sample;
   });
+  // folders with unsaved work beside the counts, and alone; and where nobody knows of any
+  const auto kept = [&run](const char* name, int64_t questions, const char* id) {
+    run(name, [questions, id] {
+      Sample sample = Running(ShortThread());
+      sample.leftOpen = LeftOpenOf(questions, 0, false);
+      sample.leftOpen->kept_id = id;
+      sample.leftOpen->kept_count = 2;
+      sample.leftOpen->nothing_left = false;
+      return sample;
+    });
+  };
+  kept("bot-kept", 2, urnet::SidecarLeftOpenKeptWork);
+  kept("bot-kept-unread", 0, urnet::SidecarLeftOpenKeptUnread);
+  kept("bot-kept-unknown", 0, urnet::SidecarLeftOpenKeptUnknown);
   run("bot-long", [] { return Running(LongThread()); });
   run("bot-approval", [] {
     Sample sample = Running(ShortThread());
@@ -1173,7 +1189,17 @@ void AddBotPreviews(Areas& areas) {
     urnet::SidecarLeftOpenSnapshot none;
     none.version = 1;
     none.read = SampleRead<urnet::SidecarReadState>("empty");
+    none.kept_id = urnet::SidecarLeftOpenKeptNone;
+    none.nothing_left = true;
     return none;
+  });
+  leftOpen("bot-left-open-kept", [] {
+    urnet::SidecarLeftOpenSnapshot kept;
+    kept.version = 1;
+    kept.read = SampleRead<urnet::SidecarReadState>("empty");
+    kept.kept_id = urnet::SidecarLeftOpenKeptWork;
+    kept.kept_count = 2;
+    return kept;
   });
   const auto attached = [&areas](const char* name,
                                  std::function<urnet::SidecarAttachedRunsSnapshot()> make) {
