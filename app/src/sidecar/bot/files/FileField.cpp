@@ -151,7 +151,7 @@ void FileField::GoToLine(int64_t line) {
   const auto last = static_cast<int64_t>(buffer->get_line_count());
   buffer->place_cursor(
       buffer->get_iter_at_line(static_cast<int>(std::clamp<int64_t>(line, 1, last) - 1)));
-  text_.scroll_to(buffer->get_insert(), 0.2);
+  ShowCursor(0.2);
 }
 
 void FileField::MeasureNumbers() {
