@@ -10,6 +10,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/SectionTabs.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -176,7 +177,7 @@ RunHead::Pill RunHead::MakePill(std::function<void()> open, bool name) {
   Pill pill;
   pill.words = Gtk::make_managed<Gtk::Label>();
   auto* line = Gtk::make_managed<Gtk::Box>(kAcross, 4);
-  pill.mark = MakeIcon(icons::kBot, 16);
+  pill.mark = MakeSectionIcon(Section::Bot, 16);
   pill.mark->set_visible(false);
   line->append(*pill.mark);
   line->append(*pill.words);
