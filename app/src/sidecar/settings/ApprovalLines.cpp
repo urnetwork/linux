@@ -143,6 +143,26 @@ std::vector<ApprovalSentence> ApprovalSentencesOf(const ApprovalNotes& notes) {
   return sentences;
 }
 
+std::vector<ApprovalSentence> ApprovalReasonsOf(const urnet::SidecarApprovalDetail& detail) {
+  std::vector<ApprovalSentence> reasons = ApprovalSentencesOf(detail.reasons);
+  if (!detail.instead) return reasons;
+  urnet::SidecarApprovalNote instead = *detail.instead;
+  // a Flatpak reaches no security key
+  if (g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS)) {
+    if (instead.id == urnet::SidecarApprovalNoteInsteadKey) {
+      reasons.push_back({T_("settings_approvals_presence",
+                            "This request needs a device with a presence key."),
+                         {}});
+      return reasons;
+    }
+    if (instead.id == urnet::SidecarApprovalNoteInsteadDeviceKey)
+      instead.id = urnet::SidecarApprovalNoteInsteadDevice;
+  }
+  for (ApprovalSentence& sentence : ApprovalSentencesOf(urnet::SidecarApprovalNoteList{instead}))
+    reasons.push_back(std::move(sentence));
+  return reasons;
+}
+
 std::string ApprovalWordsOf(const std::vector<ApprovalSentence>& sentences) {
   std::string words;
   for (const ApprovalSentence& sentence : sentences)

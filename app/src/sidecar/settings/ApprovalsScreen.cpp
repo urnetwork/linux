@@ -173,10 +173,15 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                     T_("approvals_failed", "Couldn’t load approvals.")};
     words.emptyMustBeNew = true;
     ShowRows(snapshot, words);
+    const bool notUnlocked =
+        snapshot && snapshot->outcome_id == urnet::SidecarApprovalsOutcomeUnlock;
     const std::string outcome =
-        snapshot
+        notUnlocked ? ApprovalUnlockWords(snapshot->outcome_unlock_id)
+        : snapshot
             ? ApprovalOutcome(snapshot->outcome_id, snapshot->outcome_text, snapshot->closed_id)
             : "";
+    PasswordRefused(notUnlocked && snapshot->outcome_unlock_id == urnet::SidecarUnlockNotInstalled);
+    if (snapshot && snapshot->detail && snapshot->detail->asks_unlock) AsksPassword(true);
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }};
     outcome_.Show(outcome, dismiss);
@@ -312,7 +317,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                           deciding == urnet::SidecarDecisionDeny};
     const FootButton approve{ButtonKind::Primary,
                              {T_("bot_run_approve", "Approve"),
-                              [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
+                              [this, version, unlocks = detail.asks_unlock] {
+                                if (unlocks && !CanAskPassword()) return;
+                                Decide(version, urnet::SidecarDecisionApprove);
+                              },
                               false,
                               detail.can_approve && idle,
                               {},
@@ -335,7 +343,11 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       if (detail.can_deny) buttons.push_back(deny);
       if (detail.offers_approve) buttons.push_back(approve);
     }
-    ShowReasons(ApprovalSentencesOf(detail.reasons), buttons);
+    std::vector<ApprovalSentence> reasons = ApprovalReasonsOf(detail);
+    // the system's prompt, which follows Approve, has the same code
+    if (detail.asks_unlock && detail.offers_approve && !detail.unlock_code.empty())
+      reasons.push_back({ApprovalUnlockCode(detail.unlock_code), {}});
+    ShowReasons(std::move(reasons), buttons);
   }
 
   // Why this device takes no approval of it stands where Approve would be, over what is
@@ -567,6 +579,24 @@ void AddPreviews(Areas& areas) {
       SampleNote(urnet::SidecarApprovalNoteRequestNewer), SampleNote("of_a_later_core")};
   newer.detail->offers_approve = newer.detail->can_approve = false;
   add("approval-newer", newer);
+
+  // what this computer's own agent asks: the system's prompt follows Approve, with this code
+  Snapshot unlock = mail;
+  unlock.detail->asks_unlock = true;
+  unlock.detail->unlock_code = "K7Q2M4";
+  add("approval-unlock", unlock);
+  unlock.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
+  unlock.outcome_unlock_id = urnet::SidecarUnlockTooMany;
+  add("approval-unlock-too-many", unlock);
+  unlock.outcome_unlock_id = urnet::SidecarUnlockNotInstalled;
+  add("approval-unlock-no-service", unlock);
+  // one that lasts, for which the unlock is not enough here
+  Snapshot lasting = record;
+  lasting.detail->reasons =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteUnlockLasting)};
+  lasting.detail->instead = SampleNote(urnet::SidecarApprovalNoteInsteadDeviceKey);
+  lasting.detail->offers_approve = lasting.detail->can_approve = false;
+  add("approval-unlock-lasting", lasting);
 
   Snapshot calendar = Sample(5);
   calendar.detail = SampleDetail("request", "calendar_write");

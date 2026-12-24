@@ -222,6 +222,7 @@ void RunScreen::MakeParts() {
       });
     }
   };
+  act.canAskPassword = [this] { return CanAskPassword(); };
   act.sendDelivery = [this](const std::string& key, int64_t revision) {
     if (deliveriesHolder_) {
       deliveriesHolder_->Act(

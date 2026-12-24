@@ -2284,6 +2284,66 @@ msgctxt "approval_for_support"
 msgid "For support"
 msgstr "Für den Support"
 
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was made and registered here, and the network has not recorded it yet.
+msgctxt "approval_key_adding"
+msgid "Added here. It works once your network has recorded it."
+msgstr "Hier hinzugefügt. Er gilt, sobald dein Netzwerk ihn erfasst hat."
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.
+msgctxt "approval_key_failed"
+msgid "The approval key can’t be used right now. Nothing changed. Try again."
+msgstr "Der Freigabeschlüssel ist gerade nicht nutzbar. Nichts wurde geändert. Versuche es erneut."
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The network still counts on the key, and the phone no longer has it, as after its passcode was turned off.
+msgctxt "approval_key_lost"
+msgid "The approval key is gone from this device, so it can’t approve. Remove it on another device of yours that has an approval key, then add a new one here."
+msgstr "Der Freigabeschlüssel ist nicht mehr auf diesem Gerät, darum kann es nichts freigeben. Entferne ihn auf einem anderen deiner Geräte mit Freigabeschlüssel und füge hier dann einen neuen hinzu."
+
+#. Settings > Privacy on Linux, the approval key, and Pending approvals: the person added or used an approval key, and no security key that can check a fingerprint answered: none is plugged in, it has no fingerprint reader, or this computer doesn't let the app reach it. Nothing changed and nothing was approved.
+msgctxt "approval_key_no_security"
+msgid "No security key with a fingerprint reader answered. Plug one in, then try again."
+msgstr "Kein Sicherheitsschlüssel mit Fingerabdruckleser hat geantwortet. Steck einen ein und versuche es noch einmal."
+
+#. Settings > Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.
+msgctxt "approval_key_none_security"
+msgid "With a security key that has a fingerprint reader, this computer can approve changes itself. Plug it in, then add it."
+msgstr "Mit einem Sicherheitsschlüssel mit Fingerabdruckleser kann dieser Computer Änderungen selbst freigeben. Steck ihn ein und füge ihn dann hinzu."
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The person cancelled the check, or the phone did not know them.
+msgctxt "approval_key_refused"
+msgid "Not confirmed. Nothing changed. You can try again."
+msgstr "Nicht bestätigt. Nichts wurde geändert. Du kannst es erneut versuchen."
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The heading of the question before one is removed, and what the phone’s own prompt then says.
+msgctxt "approval_key_remove"
+msgid "Remove the approval key"
+msgstr "Freigabeschlüssel entfernen"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What removing one does, in the question before it.
+msgctxt "approval_key_remove_body"
+msgid "That device can no longer approve with it. You can add a new one later."
+msgstr "Das Gerät kann damit nichts mehr freigeben. Du kannst später einen neuen hinzufügen."
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was removed here, and the network has not recorded that yet.
+msgctxt "approval_key_removing"
+msgid "Removed here. It ends once your network has recorded that."
+msgstr "Hier entfernt. Er endet, sobald dein Netzwerk das erfasst hat."
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. Its heading.
+msgctxt "approval_key_title"
+msgid "Approval key"
+msgstr "Freigabeschlüssel"
+
+#. Settings > Privacy on Linux, the approval key: shown while the person's USB security key waits for their finger. The key itself blinks, and no window of the system appears.
+msgctxt "approval_key_touch"
+msgid "Put your finger on the security key when it blinks."
+msgstr "Leg deinen Finger auf den Sicherheitsschlüssel, wenn er blinkt."
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. How long a key signs. {date} is a date.
+msgctxt "approval_key_until"
+msgid "Works until {}."
+msgstr "Gilt bis {}."
+
 #. Pending approvals: a device joined this person's network without asking this device. The person may revoke it
 msgctxt "approval_kind_admission_alarm"
 msgid "A device was added"
@@ -2679,6 +2739,26 @@ msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
 msgstr "Sie liest die eingehenden E-Mails aller Mitglieder und jedes Postfach, für das ein Mitglied Zugriff gibt."
 
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.
+msgctxt "approval_note_instead_device"
+msgid "Approve it on another of your devices."
+msgstr "Genehmige sie auf einem anderen deiner Geräte."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
+msgctxt "approval_note_instead_device_key"
+msgid "Approve it on another of your devices, or add an approval key to this computer and approve it here."
+msgstr "Genehmige sie auf einem anderen deiner Geräte, oder füge diesem Computer einen Freigabeschlüssel hinzu und genehmige sie hier."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.
+msgctxt "approval_note_instead_git_list"
+msgid "Another device can approve this, or add the repository yourself in Settings."
+msgstr "Ein anderes Gerät kann das genehmigen, oder du fügst das Repository selbst in den Einstellungen hinzu."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
+msgctxt "approval_note_instead_key"
+msgid "Add an approval key to this computer, then approve it here."
+msgstr "Füge diesem Computer einen Freigabeschlüssel hinzu und genehmige sie dann hier."
+
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
 msgctxt "approval_note_link_host"
 msgid "The host name in this link isn’t valid."
@@ -2759,6 +2839,26 @@ msgctxt "approval_note_support_readers_triage"
 msgid "A person on URnetwork’s support team, the AI agent and its model’s provider will read this message."
 msgstr "Ein Mensch aus dem Support-Team von URnetwork, der KI-Agent und der Anbieter seines Modells lesen diese Nachricht."
 
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.
+msgctxt "approval_note_unlock_lasting"
+msgid "An unlock on this computer approves one act at a time. This request allows more than that."
+msgstr "Mit dem Entsperren an diesem Computer genehmigst du jeweils nur eine Aktion. Diese Anfrage erlaubt mehr als das."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: the rules of the person's network, which its Admins set, take no unlock for a request like this one. It stands where the button would be.
+msgctxt "approval_note_unlock_policy"
+msgid "Your network’s rules don’t accept an unlock on this computer for this request."
+msgstr "Nach den Regeln deines Netzwerks reicht für diese Anfrage das Entsperren an diesem Computer nicht aus."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: this computer has not read the rules of the person's network that say what this request takes, as while it has not synced yet. It stands where the button would be.
+msgctxt "approval_note_unlock_policy_unread"
+msgid "This computer couldn’t read your network’s rules for this request."
+msgstr "Dieser Computer konnte die Regeln deines Netzwerks für diese Anfrage nicht lesen."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: this computer can't show the person everything that the request would do. It stands where the button would be.
+msgctxt "approval_note_unlock_unshown"
+msgid "This computer can’t show all of this request, so it can’t approve it."
+msgstr "Dieser Computer kann diese Anfrage nicht vollständig anzeigen und sie deshalb nicht genehmigen."
+
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
 msgid "Devices to remove"
@@ -2793,6 +2893,41 @@ msgstr "Dieses Gerät kann das nicht genehmigen"
 msgctxt "approval_revoke_title"
 msgid "Revoke this device?"
 msgstr "Diesem Gerät den Zugriff entziehen?"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). One line beside the Approve button, before the person presses it. The system's own prompt, which appears after the press, holds the same short code, so the person can see that it asks for this request and not for another one. code is four to eight letters and digits.
+msgctxt "approval_unlock_code"
+msgid "Your system’s prompt will show this code: {}. Unlock only if it matches."
+msgstr "Die Abfrage deines Systems zeigt diesen Code: {}. Entsperre nur, wenn er übereinstimmt."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The system's prompt itself failed (UNLOCK_FAILED).
+msgctxt "approval_unlock_failed"
+msgid "The system’s unlock prompt failed, so nothing was approved. Try again."
+msgstr "Die Abfrage des Systems zum Entsperren ist fehlgeschlagen, daher wurde nichts genehmigt. Versuche es noch einmal."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).
+msgctxt "approval_unlock_keys_lost"
+msgid "Nothing can be approved here while a network on this computer has lost its keys. Open or start it new first."
+msgstr "Solange einem Netzwerk auf diesem Computer die Schlüssel fehlen, lässt sich hier nichts genehmigen. Öffne es zuerst oder beginne es neu."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).
+msgctxt "approval_unlock_never_asks"
+msgid "This computer is set to allow this without asking you, so nothing was approved. Its administrator can change that."
+msgstr "Dieser Computer erlaubt das, ohne dich zu fragen, daher wurde nichts genehmigt. Sein Administrator kann das ändern."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.
+msgctxt "approval_unlock_no_agent"
+msgid "Nothing on this desktop can ask for your password. Approve it on another of your devices."
+msgstr "Auf diesem Desktop kann nichts nach deinem Passwort fragen. Genehmige sie auf einem anderen deiner Geräte."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Another program on the computer asked for an unlock while this one was open, so both were closed (UNLOCK_OTHER_ASKED).
+msgctxt "approval_unlock_other_asked"
+msgid "Another program on this computer asked for an unlock at the same moment, so nothing was approved. Try again."
+msgstr "Ein anderes Programm auf diesem Computer wollte im selben Moment eine Entsperrung, daher wurde nichts genehmigt. Versuche es noch einmal."
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.
+msgctxt "approval_unlock_unsupported"
+msgid "URnetwork can’t ask for an unlock on this computer. Approve it on another of your devices."
+msgstr "URnetwork kann auf diesem Computer keine Entsperrung anfordern. Genehmige sie auf einem anderen deiner Geräte."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.
 msgctxt "approval_word_afterwards"
@@ -12148,10 +12283,10 @@ msgctxt "daemon_tunnel_owned_by_other_user"
 msgid "Another user on this device is connected through URnetwork. Disconnect it from their session, or take it over with administrator permission."
 msgstr "Ein anderer Benutzer auf diesem Gerät ist über URnetwork verbunden. Trenne es aus dessen Sitzung oder übernimm es mit Administratorberechtigung."
 
-#. Shown on linux outside Connect (Developer, the kill switch) when the urnetworkd system service cannot be reached over its control socket: not installed or not running. Connect's own banner sets it up. Distinct from daemon_too_old by contract.
+#. Shown on the linux home screen when the privileged urnetworkd system service cannot be reached over its control socket (not installed, not running, or the user lacks access). Distinct from daemon_too_old by contract.
 msgctxt "daemon_unreachable"
-msgid "The URnetwork system service isn't running. Open Connect to set it up."
-msgstr "Der URnetwork-Systemdienst läuft nicht. Öffne Verbinden, um ihn einzurichten."
+msgid "The URnetwork system service is not running. Install or start it, then try again."
+msgstr "Der URnetwork-Systemdienst läuft nicht. Installiere oder starte ihn und versuche es erneut."
 
 #. Key of the daily data balance row on the Account page, in the data info sheet and under the usage bar: a label beside its right-aligned value, so it carries no colon.
 msgctxt "daily_data_balance"
