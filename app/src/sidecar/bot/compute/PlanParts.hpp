@@ -54,7 +54,7 @@ class FirstSuggestion : public Group {
   void Show(const std::string& suggestion);
   void Go();
 
-  const std::function<void(Section, std::vector<Route>)> follow_;
+  const ScreenContext context_;
   Plans& plans_;
   const std::string own_;
   const std::function<void()> start_;
@@ -64,5 +64,10 @@ class FirstSuggestion : public Group {
   bool used_ = false;
   sigc::connection changed_;
 };
+
+// Burner's, for its first screen: AddBurner makes this once, and the screen calls it.
+using MakesSuggestion =
+    std::function<FirstSuggestion*(const ScreenContext& context, std::function<void()> start)>;
+MakesSuggestion BurnerSuggestion(const Areas& areas);
 
 }  // namespace urnw::sidecar::bot
