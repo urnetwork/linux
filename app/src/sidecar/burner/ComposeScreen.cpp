@@ -456,8 +456,8 @@ class ComposeScreen : public Screen {
         quote.sender_name.empty() ? quote.sender_address : quote.sender_name);
     const std::string line = quote.kind == urnet::SidecarMailComposeForward
                                  ? std::string(T_("burner_forwarded_line", "Forwarded message"))
-                                 : Format(T_("burner_quote_line", "On {0}, {1} wrote:"),
-                                          LocalDateTime(quote.time_millis / 1000), sender);
+                                 : urnw::Format(T_("burner_quote_line", "On {0}, {1} wrote:"),
+                                                LocalDateTime(quote.time_millis / 1000), sender);
     Act([line](const Compose& compose) { compose.setQuoteLine(line); });
   }
 

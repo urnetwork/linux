@@ -216,12 +216,13 @@ inline std::string CalledText(const std::string& name) {
 
 // "a, b, +3": the names there is room for and how many more.
 inline std::string NamesText(const std::vector<std::string>& names, int64_t more) {
+  const std::string comma = OwnZero().empty() ? ", " : "\u060C ";
   std::string text;
   for (const std::string& name : names) {
     if (name.empty()) continue;
-    text += (text.empty() ? "" : ", ") + name;
+    text += (text.empty() ? "" : comma) + name;
   }
-  if (more > 0 && !text.empty()) text += ", +" + std::to_string(more);
+  if (more > 0 && !text.empty()) text += comma + "+" + InOwnDigits(std::to_string(more));
   return text;
 }
 

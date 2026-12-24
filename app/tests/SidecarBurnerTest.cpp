@@ -4,16 +4,22 @@
 // SPDX-License-Identifier: MPL-2.0
 #include <cstdlib>
 #include <ctime>
+#include <fstream>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
 #include "TestHarness.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/burner/BurnerRules.hpp"
+
+#ifndef UR_SRC_DIR
+#define UR_SRC_DIR ""
+#endif
 
 using namespace urnw::sidecar;
 using namespace urnw::sidecar::burner;
@@ -201,6 +207,37 @@ UR_TEST(BurnerSaysWhyTheComputerDidNotUnlock) {
   // any other refusal keeps its own words
   for (const char* id : {"", "MAIL_OFFLINE", "not_consented", "UNLOCK_DECLINED"}) {
     UR_EXPECT_TRUE_MSG(id, UnlockWords(id).key == nullptr);
+  }
+}
+
+UR_TEST(BurnerWritesCountsInThePagesDigitsAndLeavesCodesAlone) {
+  OwnZero() = "\u0660";
+  UR_EXPECT_TRUE(NamesText({"shop.example", "market.example"}, 3) ==
+                 "shop.example\u060C market.example\u060C +\u0663");
+  // a person types a code and an address as they are
+  UR_EXPECT_TRUE(AddressText("418 302").find("418 302") != std::string::npos);
+  UR_EXPECT_TRUE(AddressText("sam2@lee").find("sam2@") != std::string::npos);
+  OwnZero() = "";
+  UR_EXPECT_TRUE(NamesText({"shop.example"}, 3) == "shop.example, +3");
+}
+
+// Sidecar's own Format puts a mark before a sentence in Arabic, Persian and Hebrew. The words
+// that go out with a reply, and those that stay in a login's notes, are kept without it.
+UR_TEST(BurnerTextThatLeavesTheScreenHasNoMarks) {
+  for (const auto& [file, key] : std::vector<std::pair<std::string, std::string>>{
+           {"ComposeScreen.cpp", "burner_quote_line"},
+           {"CategoryScreen.cpp", "burner_rotate_password_note"}}) {
+    std::ifstream in(std::string(UR_SRC_DIR) + "/sidecar/burner/" + file, std::ios::binary);
+    std::stringstream buffer;
+    buffer << in.rdbuf();
+    const std::string source = buffer.str();
+    const size_t at = source.find("T_(\"" + key + "\"");
+    UR_EXPECT_TRUE_MSG(file, at != std::string::npos);
+    if (at == std::string::npos) continue;
+    const std::string call = "urnw::Format(";
+    const size_t from = source.rfind(call, at);
+    UR_EXPECT_TRUE_MSG(key, from != std::string::npos &&
+                                source.find_first_not_of(" \n", from + call.size()) == at);
   }
 }
 

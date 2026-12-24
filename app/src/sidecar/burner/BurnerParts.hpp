@@ -79,7 +79,8 @@ Tone ToneOf(Say say);
 void SetLine(Gtk::Label& label, const Line& line);
 void SetTone(Gtk::Label& label, Tone tone);
 
-// "8", in this machine's locale, and "999+" where there are more than were counted.
+// "8", in this machine's locale and the page's digits, and "999+" where there are more than
+// were counted.
 std::string CountText(int64_t count);
 std::string UnreadText(const urnet::SidecarMailCount& unread);
 
@@ -87,6 +88,7 @@ std::string UnreadText(const urnet::SidecarMailCount& unread);
 std::string AgoText(int64_t millis);
 // A date, a time or both, as this machine's locale writes them; `format` as strftime's.
 std::string TimeText(int64_t millis, const char* format);
+std::string DateText(int64_t millis);
 // "2026-11" as a month and its year, and the sdk's names of the days before it.
 std::string DayText(const std::string& day);
 // "1.0 MB", as the sdk rounded it; "" for none.

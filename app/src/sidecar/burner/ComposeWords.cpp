@@ -19,7 +19,7 @@ std::string DelayText(int64_t hours, int64_t minutes) {
 std::string RetryText(int64_t millis) {
   return TimeText(millis, "%F") == TimeText(g_get_real_time() / 1000, "%F")
              ? TimeText(millis, "%R")
-             : LocalDateTime(millis / 1000);
+             : InOwnDigits(LocalDateTime(millis / 1000));
 }
 
 }  // namespace

@@ -12,6 +12,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "ThemeHost.hpp"
+#include "sidecar/Page.hpp"
 
 namespace urnw::sidecar::burner {
 namespace {
@@ -180,6 +181,8 @@ void SetLine(Gtk::Label& label, const Line& line) {
 }
 
 std::string CountText(int64_t count) {
+  // the C library's mark between thousands is not one of these digits' own
+  if (!OwnZero().empty()) return sidecar::CountText(count);
   std::ostringstream text;
   try {
     text.imbue(std::locale(""));
@@ -195,18 +198,20 @@ std::string UnreadText(const urnet::SidecarMailCount& unread) {
 }
 
 std::string AgoText(int64_t millis) {
-  return RelativeTime(std::max<int64_t>(0, NowMillis() - millis) / 1000);
+  return InOwnDigits(RelativeTime(std::max<int64_t>(0, NowMillis() - millis) / 1000));
 }
 
 std::string TimeText(int64_t millis, const char* format) {
   GDateTime* time = g_date_time_new_from_unix_local(millis / 1000);
   if (!time) return {};
   char* text = g_date_time_format(time, format);
-  std::string shown = text ? text : "";
+  const std::string shown = InOwnDigits(text ? text : "");
   g_free(text);
   g_date_time_unref(time);
   return shown;
 }
+
+std::string DateText(int64_t millis) { return InOwnDigits(LocalDate(millis / 1000)); }
 
 std::string DayText(const std::string& day) {
   if (day == "today") return T_("burner_today", "Today");
@@ -215,14 +220,8 @@ std::string DayText(const std::string& day) {
   int year = 0;
   int month = 0;
   if (std::sscanf(day.c_str(), "%d-%d", &year, &month) != 2) return day;
-  // its middle, which no zone moves into another month
-  GDateTime* time = g_date_time_new_local(year, month, 15, 12, 0, 0);
-  if (!time) return day;
-  char* text = g_date_time_format(time, "%OB %Y");
-  std::string shown = text ? text : day;
-  g_free(text);
-  g_date_time_unref(time);
-  return shown;
+  const std::string shown = MonthText(year, month);
+  return shown.empty() ? day : shown;
 }
 
 std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
@@ -233,9 +232,12 @@ std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
                                                                     : "GB";
   char* number = g_strdup_printf("%.*f", static_cast<int>(size->fraction_digit_count),
                                  static_cast<double>(size->tenths) / 10);
-  const std::string text = std::string(number) + " " + unit;
+  std::string text = number;
   g_free(number);
-  return text;
+  // glibc gives these digits a dot, which they don't have
+  if (const size_t dot = text.find('.'); !OwnZero().empty() && dot != std::string::npos)
+    text.replace(dot, 1, "\u066B");
+  return InOwnDigits(text) + " " + unit;
 }
 
 std::string MailTime(int64_t millis, const std::string& heading) {
@@ -247,12 +249,11 @@ std::string MailTime(int64_t millis, const std::string& heading) {
     case MailTimeForm::Date:
       break;
   }
-  return LocalDate(millis / 1000);
+  return DateText(millis);
 }
 
 std::string WhenText(int64_t millis) {
-  return LocalDay(millis) == LocalDay(NowMillis()) ? TimeText(millis, "%R")
-                                                   : LocalDate(millis / 1000);
+  return LocalDay(millis) == LocalDay(NowMillis()) ? TimeText(millis, "%R") : DateText(millis);
 }
 
 ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWords& words) {
@@ -859,7 +860,7 @@ std::string SpamText(const std::string& reason, int64_t percent) {
   if (reason == "filter") {
     return percent < 0 ? T_("burner_spam_filter_plain", "Your filter")
                        : Format(T_("burner_spam_filter", "Your filter, {} sure"),
-                                std::to_string(percent) + "%");
+                                InOwnDigits(std::to_string(percent)) + "%");
   }
   return T_("burner_folder_spam", "Spam");
 }

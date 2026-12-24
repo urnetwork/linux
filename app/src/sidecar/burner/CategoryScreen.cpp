@@ -217,7 +217,7 @@ class AddressSheet : public Sheet {
       before_->SetNote(rotation.ends_millis == 0
                            ? std::string(T_("burner_category_burned", "Burned"))
                            : Format(T_("burner_address_receives_until", "Receives until {}"),
-                                    LocalDate(rotation.ends_millis / 1000)));
+                                    DateText(rotation.ends_millis)));
       ShowSaid(*said_, {});
       if (!done_) SetSheetDone(*this, {T_("done", "Done"), [this] { close(); }});
       done_ = true;
@@ -273,10 +273,11 @@ class PasswordSheet : public Sheet {
     said_ = SaidLine();
     column().append(*said_);
     SetFoot({T_("burner_category_rotate_password", "Rotate password"), [this] {
-               // what the old one stands after in the login's notes
+               // what the old one stands after in the login's notes: kept, so with none of the
+               // marks that a sentence has on the screen
                const std::string note =
-                   Format(T_("burner_rotate_password_note", "Old password, replaced {}:"),
-                          LocalDate(g_get_real_time() / G_USEC_PER_SEC));
+                   urnw::Format(T_("burner_rotate_password_note", "Old password, replaced {}:"),
+                                LocalDate(g_get_real_time() / G_USEC_PER_SEC));
                act_([note](const Category& category) { category.rotatePassword(note); });
              }});
   }
@@ -633,7 +634,7 @@ class CategoryScreen : public Screen {
           state = T_("burner_category_burned", "Burned");
         } else if (address.ends_millis != 0) {
           state = Format(T_("burner_address_receives_until", "Receives until {}"),
-                         LocalDate(address.ends_millis / 1000));
+                         DateText(address.ends_millis));
         }
         rows.push_back({address.address, state, [this, address = address.address, state](Row& row) {
                           row.SetTitle(AddressText(address));

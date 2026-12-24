@@ -492,7 +492,7 @@ class IndexerScreen : public Screen {
                                           "Set aside from your balance for this indexer alone. "
                                           "If it stops early, the rest comes back."))
                          : Format(T_("burner_indexer_reserved", "Reserved until {}"),
-                                  LocalDate(machine.reserved_until_millis / 1000)));
+                                  DateText(machine.reserved_until_millis)));
       row->SetSwitch(machine.reserve_renews, [this, id = machine.enclave_id](bool on) {
         Act([id, on](const Indexer& indexer) { indexer.setReserve(id, on); });
       });
