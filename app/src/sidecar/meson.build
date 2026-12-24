@@ -9,6 +9,7 @@ sidecar_sources = files(
   'ListBesidePage.cpp',
   'Page.cpp',
   'Screen.cpp',
+  'SectionIcon.cpp',
   'SectionTabs.cpp',
   'ShellFrame.cpp',
   'WindowedList.cpp',
