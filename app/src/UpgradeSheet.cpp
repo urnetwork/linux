@@ -22,6 +22,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "ApiFailureText.hpp"
 #include "CardPaymentReport.hpp"
 #include "CheckoutBridgeError.hpp"
 #include "CheckoutCrashRoute.hpp"
@@ -30,6 +31,7 @@
 #include "DisplayText.hpp"
 #include "GuestConversion.hpp"
 #include "I18n.hpp"
+#include "KeyedFlow.hpp"
 #include "PricePresentation.hpp"
 #include "ServerRefusalText.hpp"
 #include "SubscriptionState.hpp"
@@ -524,6 +526,10 @@ void UpgradeSheet::BuildUi() {
   trialRing_->set_halign(Gtk::Align::START);
   trialRing_->set_size_request(24, 24);
   trialBox_->append(*trialRing_);
+  trialStillWorking_ = trialLabel("dim-label");
+  trialStillWorking_->add_css_class("caption");
+  trialStillWorking_->set_text(T_(kStillWorking.key, kStillWorking.english));
+  trialStillWorking_->set_visible(false);
   trialPay_ = Gtk::make_managed<Gtk::Button>();
   trialPay_->add_css_class("suggested-action");
   trialPay_->add_css_class("pill");
@@ -1351,8 +1357,8 @@ void UpgradeSheet::ApplyTrialQuestion(trial_question::TrialQuestionView view) {
   if (!trialQuestion_) return;
   const bool confirm = trial_question::OpensConfirmation(trialView_, view);
   if (view.phase != trialView_.phase) g_message("trial question: %s", view.phase.c_str());
-  if (trial_question::Answering(view) && !trial_question::Answering(trialView_)) {
-    answeringSince_ = std::chrono::steady_clock::now();
+  if (trial_question::Answering(view) != trial_question::Answering(trialView_)) {
+    SetTrialAnswering(trial_question::Answering(view));
   }
   trialView_ = std::move(view);
   switch (trial_question::EndFor(trialView_)) {
@@ -1405,6 +1411,19 @@ void UpgradeSheet::ApplyTrialQuestion(trial_question::TrialQuestionView view) {
   RenderTrialQuestion();
   // the bank's page, once; the button opens it again
   if (confirm) OpenTrialConfirmation();
+}
+
+void UpgradeSheet::SetTrialAnswering(bool answering) {
+  trialSlow_.disconnect();
+  trialStillWorking_->set_visible(false);
+  if (!answering) return;
+  answeringSince_ = std::chrono::steady_clock::now();
+  trialSlow_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        trialStillWorking_->set_visible(true);
+        return false;  // one shot
+      },
+      static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
 }
 
 void UpgradeSheet::RenderTrialQuestion() {
@@ -1467,6 +1486,7 @@ void UpgradeSheet::OpenTrialConfirmation() {
 
 void UpgradeSheet::EndTrialQuestion() {
   ++*trialEpoch_;
+  trialSlow_.disconnect();
   // the listener first: nothing is posted for the controller that closes
   trialQuestionSub_.reset();
   if (!trialQuestion_) return;

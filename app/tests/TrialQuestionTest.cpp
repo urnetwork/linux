@@ -152,8 +152,14 @@ UR_TEST(TrialQuestion_TheSheetWaitsForTheAnswer) {
                           "std::chrono::steady_clock::now() - answeringSince_));",
                           "CloseOnDismiss(*this, std::move(dismissal));"});
   QuestionInOrder(FunctionBody(sheet, "void UpgradeSheet::ApplyTrialQuestion("),
-                  {"if (trial_question::Answering(view) && !trial_question::Answering(trialView_)) {",
-                   "answeringSince_ = std::chrono::steady_clock::now();", "trialView_ = std::move(view);"});
+                  {"if (trial_question::Answering(view) != trial_question::Answering(trialView_)) {",
+                   "SetTrialAnswering(trial_question::Answering(view));", "trialView_ = std::move(view);"});
+  // and says after a while that it is still working; no timer outlives the question
+  QuestionInOrder(FunctionBody(sheet, "void UpgradeSheet::SetTrialAnswering("),
+                  {"trialSlow_.disconnect();", "trialStillWorking_->set_visible(false);", "if (!answering) return;",
+                   "answeringSince_ = std::chrono::steady_clock::now();", "trialStillWorking_->set_visible(true);",
+                   "keyed::DefaultSettings().slowNoticeMs"});
+  QuestionInOrder(FunctionBody(sheet, "void UpgradeSheet::EndTrialQuestion() {"), {"trialSlow_.disconnect();"});
 }
 
 // Someone whose way to pay was no card can still have the trial, with a card, and

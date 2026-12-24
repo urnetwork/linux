@@ -203,6 +203,9 @@ class UpgradeSheet : public Gtk::Window {
   bool AskTrialQuestion();
   // The controller's state: the page, or what follows when the question ends.
   void ApplyTrialQuestion(trial_question::TrialQuestionView view);
+  // An answer went out or came: how long the sheet waits, and the line that it
+  // is still working (owner decision 8).
+  void SetTrialAnswering(bool answering);
   void RenderTrialQuestion();
   void RunTrialCommand();
   void OpenTrialConfirmation();
@@ -285,7 +288,9 @@ class UpgradeSheet : public Gtk::Window {
   // drops what a controller that went posted
   std::shared_ptr<uint64_t> trialEpoch_ = std::make_shared<uint64_t>(0);
   trial_question::TrialQuestionView trialView_;
-  std::chrono::steady_clock::time_point answeringSince_;  // the answer on its way
+  // the answer on its way: since when, and what shows its line
+  std::chrono::steady_clock::time_point answeringSince_;
+  sigc::connection trialSlow_;
   std::string trialSubscriptionId_;  // the question's, for the purchase event
   bool withoutTrial_ = false;        // the attempt has no free days: it skips them, or is a yes
   bool skipTrial_ = false;           // what this attempt's checkouts ask of the server
@@ -308,6 +313,7 @@ class UpgradeSheet : public Gtk::Window {
   Gtk::Label* trialText_ = nullptr;
   Gtk::Label* trialTerms_ = nullptr;
   Gtk::Spinner* trialRing_ = nullptr;
+  Gtk::Label* trialStillWorking_ = nullptr;  // "Still working…" while the answer runs long
   Gtk::Button* trialPay_ = nullptr;
   Gtk::Button* trialOtherWay_ = nullptr;
   Gtk::Button* trialNotNow_ = nullptr;
