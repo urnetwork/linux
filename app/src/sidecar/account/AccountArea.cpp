@@ -20,6 +20,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamDomains(areas);
   account::AddTeamAudit(areas);
   account::AddTeamJoin(areas);
+  account::AddTeamAsk(areas);
   account::AddTeamPlan(areas);
   account::AddBridge(areas);
   account::AddBridgeSignIn(areas);

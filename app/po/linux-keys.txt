@@ -5242,6 +5242,7 @@ team_role_tag
 team_role_tag_devices
 team_role_tag_empty
 team_role_tag_owners
+team_role_temporary_device
 team_roles
 team_roles_block
 team_roles_block_services

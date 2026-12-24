@@ -8,6 +8,7 @@ sidecar_sources += files(
   'LostKeysScreen.cpp',
   'SetUpScreen.cpp',
   'TeamAccessScreen.cpp',
+  'TeamAskScreen.cpp',
   'TeamAuditScreen.cpp',
   'TeamDomainsScreen.cpp',
   'TeamJoinScreen.cpp',

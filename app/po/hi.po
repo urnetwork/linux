@@ -30789,6 +30789,11 @@ msgctxt "team_role_tag_owners"
 msgid "Who may give this tag"
 msgstr "यह टैग कौन दे सकता है"
 
+#. One role of a team (TM6 in DESIGN-UI.md): a fact about one device in the list of those that carry a tag. The device is removed by itself when it goes offline. The key team_key_ephemeral has the same words for many.
+msgctxt "team_role_temporary_device"
+msgid "Temporary device"
+msgstr "अस्थायी डिवाइस"
+
 #. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The page’s title, and its row on the Team page.
 msgctxt "team_roles"
 msgid "Roles"

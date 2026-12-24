@@ -15,6 +15,8 @@ inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
 inline constexpr const char* kTeamAdd = "TM2";
 inline constexpr const char* kTeamJoin = "team_join";
+// this device, which waits outside the Team's network
+inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 inline constexpr const char* kTeamAuthKeys = "TM4";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
@@ -53,6 +55,7 @@ void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
+void AddTeamAsk(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);

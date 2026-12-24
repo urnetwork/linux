@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "sidecar/ReadState.hpp"
 
@@ -38,6 +39,10 @@ template <typename Read>
 ReadWords TeamReadWords(const Read& read, const std::string& empty = {}) {
   return TeamReadWords(read ? read->error_id : std::string(), empty);
 }
+
+// A safety number: three lines of four groups, read left to right in every language and
+// never in other digits. The person compares them with the ones on the other device.
+std::string NumberLines(const std::vector<std::string>& groups);
 
 // A day and a time, "" for 0.
 std::string DayAndTime(int64_t atMillis);

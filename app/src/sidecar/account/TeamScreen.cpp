@@ -72,6 +72,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(waits_);
+    column().AddCard(ask_);
     column().AddCard(join_);
     column().AddCard(standing_);
     plan_ = MakeParagraph(
@@ -94,6 +95,15 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamViewController(api);
     });
+    // whether this device is in the Team's network at all
+    Hold<urnet::SidecarTeamAskViewController, urnet::SidecarTeamAskSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openTeamAskViewController(api);
+        },
+        [this](const urnet::SidecarTeamAskSnapshot* ask) {
+          askDevice_ = ask ? ask->device_id : std::string();
+          ShowAsk();
+        });
   }
 
  protected:
@@ -106,6 +116,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     const bool member = now.account_id == urnet::SidecarTeamAccountMember;
     const bool personal = now.account_id == urnet::SidecarTeamAccountPersonal;
     ShowWaits(now);
+    member_ = member;
+    ShowAsk();
     join_.Show(now.show_join ? std::vector<std::string>{"join"} : std::vector<std::string>{},
                [this](Row& row, size_t) {
                  row.SetTitle(T_("team_join", "Join a Team"));
@@ -144,17 +156,37 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     KeyedGroup* rows = nullptr;
   };
 
+  // The way to be let in, for a member's device that waits outside the Team's network.
+  void ShowAsk() {
+    const bool waits = askDevice_ == urnet::SidecarTeamAskWaits;
+    const bool asks = member_ && (waits || askDevice_ == urnet::SidecarTeamAskNone);
+    ask_.Show(asks ? std::vector<std::string>{"ask"} : std::vector<std::string>{},
+              [this, waits](Row& row, size_t) {
+                row.SetTitle(T_("team_ask", "Ask to be let in"));
+                row.SetNote(waits ? T_("team_ask_waits", "Waiting for somebody to let this device in")
+                                  : "");
+                row.SetGo();
+                row.OnPress([this] { this->context().open(Route{kTeamAsk}); });
+              });
+  }
+
   // The most urgent first. A person removed at the server keeps their devices' access
   // until this one signs it, and a device waits for someone to look at it.
   void ShowWaits(const Snapshot& now) {
+    // one that a later sdk adds has no words or page here
+    std::vector<urnet::SidecarTeamAttention> known;
     std::string shown;
     for (const auto& waits : ValuesOf(now.attention)) {
+      if (waits.id != urnet::SidecarTeamAttentionRemovals &&
+          waits.id != urnet::SidecarTeamAttentionWaiting)
+        continue;
+      known.push_back(waits);
       shown += waits.id + " " + std::to_string(waits.count) + "\n";
     }
     if (shown == shownWaits_) return;
     shownWaits_ = shown;
     while (Gtk::Widget* child = waits_.get_first_child()) waits_.remove(*child);
-    for (const auto& waits : ValuesOf(now.attention)) {
+    for (const auto& waits : known) {
       const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
       AttentionParts parts;
       parts.title = JoinFacts({removals ? T_("team_removals_owed", "Removals to sign")
@@ -299,6 +331,9 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
   std::string shownWaits_ = "?";
+  KeyedGroup ask_;
+  std::string askDevice_;  // where this device stands, "" until it was read
+  bool member_ = false;
   KeyedGroup join_;
   MessageCard standing_;
   Gtk::Label* plan_ = nullptr;

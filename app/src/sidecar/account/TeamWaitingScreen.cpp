@@ -63,18 +63,6 @@ std::string Reads(const std::string& id) {
   return {};
 }
 
-// Three lines of four groups, read left to right in every language and never in other
-// digits: the person compares them with the ones on the device.
-std::string NumberLines(const std::vector<std::string>& groups) {
-  constexpr size_t kPerLine = 4;
-  std::string lines;
-  for (size_t i = 0; i < groups.size(); ++i) {
-    if (i) lines += i % kPerLine ? " " : "\n";
-    lines += groups[i];
-  }
-  return lines;
-}
-
 // One request on a page: whose device it is, the number, and what follows from it.
 class RequestParts {
  public:
