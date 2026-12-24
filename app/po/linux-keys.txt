@@ -316,6 +316,7 @@ approval_field_agent_reason
 approval_field_also_read
 approval_field_amount_kept
 approval_field_answer_by
+approval_field_answers_to
 approval_field_branch
 approval_field_budget
 approval_field_budget_now
@@ -325,6 +326,7 @@ approval_field_confirm
 approval_field_connection
 approval_field_content
 approval_field_content_hash
+approval_field_conversation
 approval_field_criterion
 approval_field_criterion_met
 approval_field_details
@@ -335,8 +337,11 @@ approval_field_effort
 approval_field_enclave
 approval_field_evidence
 approval_field_file
+approval_field_file_names
 approval_field_file_text
 approval_field_filed_by
+approval_field_files
+approval_field_files_unnamed
 approval_field_finding
 approval_field_folder
 approval_field_for
@@ -404,6 +409,7 @@ approval_field_target
 approval_field_to
 approval_field_tool
 approval_field_tools
+approval_field_unshown
 approval_field_until
 approval_field_url
 approval_field_version
@@ -532,6 +538,7 @@ approval_word_no
 approval_word_no_end
 approval_word_nobody
 approval_word_not_read
+approval_word_other_text
 approval_word_own_data
 approval_word_per_day
 approval_word_per_month
@@ -882,6 +889,15 @@ bot_run_duration
 bot_run_ended
 bot_run_exited
 bot_run_exposed
+bot_run_failed_busy
+bot_run_failed_credit
+bot_run_failed_disclosure
+bot_run_failed_engine
+bot_run_failed_long
+bot_run_failed_model
+bot_run_failed_paused
+bot_run_failed_plan_limit
+bot_run_failed_unproved
 bot_run_gone_away
 bot_run_gone_erased
 bot_run_gone_expired
@@ -941,6 +957,7 @@ bot_run_waiting_to_go
 bot_runs
 bot_session_files_elsewhere
 bot_session_files_elsewhere_unnamed
+bot_session_stop_unsure
 bot_sessions_another_device
 bot_sessions_context_used
 bot_sessions_current
