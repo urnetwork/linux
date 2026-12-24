@@ -22,6 +22,7 @@ using NoteValue = urnet::SidecarApprovalNoteValue;
 std::optional<Value> ValueOf(const NoteValue& value) {
   const std::string& kind = value.kind_id;
   if (kind == urnet::SidecarApprovalValueCount) return Value{CountText(value.number)};
+  if (kind == urnet::SidecarApprovalValueSize) return Value{StoredSize(value.number)};
   if (kind == urnet::SidecarApprovalValueTime)
     return Value{InOwnDigits(LocalDateTime(value.number / 1000))};
   if (kind == urnet::SidecarApprovalValueAmount) {

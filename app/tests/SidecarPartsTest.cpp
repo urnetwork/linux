@@ -189,6 +189,11 @@ void NothingOfARequestIsLeftOut() {
   };
   Expect(only(FieldOf("record_kept", "3600", {ValueOf("count", "", 3600)})) == "3600",
          "a count is its number");
+  const auto files = LinesOf({FieldOf("files", "2 files, 1200000 bytes",
+                                      {ValueOf("count", "", 2), ValueOf("size", "", 1'200'000)})});
+  Expect(files[0].under && files[0].values.size() == 2 && files[0].values[0].text == "2" &&
+             files[0].values[1].text == "1.2\u00a0MB",
+         "the files of a mail are how many they are and how large");
   Expect(only(FieldOf("quorum", "3 of 5", {ValueOf("share", "", 3)})) == "3 of 5",
          "a value of a kind this build doesn't know shows the core's line");
   Expect(only(FieldOf("budget", "7 EUR", {ValueOf("amount", "EUR", 7'000'000'000)})) == "7 EUR",

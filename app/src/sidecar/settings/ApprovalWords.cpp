@@ -193,6 +193,14 @@ std::string ApprovalFieldLabel(const std::string& label) {
     return T_("approval_field_keeps_versions", "Keeps earlier versions");
   if (label == "restored_run") return T_("approval_field_restored_run", "Undoes the changes of");
   if (label == "restored") return T_("approval_field_restored", "Files put back");
+  if (label == "conversation")
+    return T_("approval_field_conversation", "Reply in the conversation");
+  if (label == "answers_to") return T_("approval_field_answers_to", "Answers go to");
+  if (label == "files") return T_("approval_field_files", "Files");
+  if (label == "file_names") return T_("approval_field_file_names", "File names");
+  if (label == "files_unnamed")
+    return T_("approval_field_files_unnamed", "More files, not named here");
+  if (label == "unshown") return T_("approval_field_unshown", "Not shown here");
   if (label == "record_name") return T_("approval_field_record_name", "Name");
   if (label == "record_type") return T_("approval_field_record_type", "Type");
   if (label == "record_value") return T_("approval_field_record_value", "Value");
@@ -476,6 +484,9 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "no_end") return T_("approval_word_no_end", "No end");
   if (id == "nobody") return T_("approval_word_nobody", "No one");
   if (id == "not_read") return T_("approval_word_not_read", "Couldn’t be read on this device");
+  if (id == "other_text")
+    return T_("approval_word_other_text",
+              "Another version of the text, which can say something else");
   if (id == "own_data") return T_("approval_word_own_data", "Your own data in the service");
   if (id == "per_day") return T_("approval_word_per_day", "Each day");
   if (id == "per_month") return T_("approval_word_per_month", "Each month");

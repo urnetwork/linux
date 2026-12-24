@@ -504,6 +504,31 @@ void AddPreviews(Areas& areas) {
       SampleField(urnet::SidecarApprovalFieldContentHash, {SampleValue(kCode, hash)})};
   add("approval", mail);
 
+  // as a newer core writes it: an answer with files, and everything that the mail has
+  Snapshot answer = mail;
+  answer.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleField(urnet::SidecarApprovalFieldFrom,
+                  {SampleValue(kContent, "sam@example.ur.network")}),
+      SampleField(urnet::SidecarApprovalFieldTo, {SampleValue(kContent, "billing@example.com")}),
+      SampleField(urnet::SidecarApprovalFieldSubject, {SampleValue(kContent, "Re: Invoice 4417")},
+                  true),
+      SampleField(urnet::SidecarApprovalFieldConversation, {SampleValue(kContent, "Invoice 4417")},
+                  true),
+      SampleField(urnet::SidecarApprovalFieldAnswersTo,
+                  {SampleValue(kContent, "accounts@example.org")}, true),
+      SampleField(urnet::SidecarApprovalFieldFiles,
+                  {SampleValue(urnet::SidecarApprovalValueCount, "", "", 14),
+                   SampleValue(urnet::SidecarApprovalValueSize, "", "", 3'410'000)}),
+      SampleField(urnet::SidecarApprovalFieldFileNames,
+                  {SampleValue(kContent, "Invoice 4417.pdf, terms-and-conditions-2026.pdf")}, true),
+      SampleField(urnet::SidecarApprovalFieldFilesUnnamed,
+                  {SampleValue(urnet::SidecarApprovalValueCount, "", "", 12)}),
+      SampleField(urnet::SidecarApprovalFieldUnshown,
+                  {SampleValue(kWord, "", urnet::SidecarApprovalWordOtherText)}),
+      SampleField(urnet::SidecarApprovalFieldContent,
+                  {SampleValue(kContent, "Hello,\n\nthe corrected invoice is attached.")}, true)};
+  add("approval-mail", answer);
+
   // it warns though the text goes on past the window
   Snapshot outside = mail;
   std::string longer = "Hello,\n";
