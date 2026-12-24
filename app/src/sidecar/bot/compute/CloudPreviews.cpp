@@ -110,6 +110,26 @@ urnet::SidecarCloudMachinesSnapshot CloudMachinesOf() {
   return sample;
 }
 
+// An enclave that the app was making as it closed: as the page opens, once its cloud wants a
+// sign-in first, and once the cloud lets this device in no more.
+urnet::SidecarCloudMachinesSnapshot UnfinishedOf(const std::string& error) {
+  urnet::SidecarCloudMachinesSnapshot sample = CloudMachinesOf();
+  auto left = CloudMachineOf(urnet::SidecarCloudMachineCreating);
+  left.key = "c3";
+  left.is_unfinished = true;
+  sample.machines->insert(sample.machines->begin(), left);
+  sample.unfinished_count = 1;
+  sample.machine.reset();
+  sample.machine_key.clear();
+  if (error.empty()) return sample;
+  sample.machine = left;
+  sample.machine_key = left.key;
+  sample.notice_id = urnet::SidecarCloudMachineNoticeRefused;
+  sample.notice_error_id = error;
+  sample.can_delete_removed = error == urnet::SidecarCloudErrorAccessRemoved;
+  return sample;
+}
+
 }  // namespace
 
 void AddCloudPreviews(Areas& areas) {
@@ -125,6 +145,13 @@ void AddCloudPreviews(Areas& areas) {
   setup("compute-cloud-making", urnet::SidecarCloudSetupMaking);
   AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
       areas, "compute-cloud-machines", Section::Account, CloudMachinesOf);
+  const auto unfinished = [&areas](const char* name, const char* error) {
+    AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
+        areas, name, Section::Account, [error] { return UnfinishedOf(error); });
+  };
+  unfinished("compute-cloud-unfinished", "");
+  unfinished("compute-cloud-unfinished-sign-in", urnet::SidecarCloudErrorSignIn);
+  unfinished("compute-cloud-unfinished-removed", urnet::SidecarCloudErrorAccessRemoved);
 }
 
 }  // namespace urnw::sidecar::bot
