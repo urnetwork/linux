@@ -5302,6 +5302,10 @@ void SdkHost::RetryClientStep(std::function<void(AuthResult)> done) {
   RegisterNetworkClient(pending->byJwt, std::move(done), pending->epoch);
 }
 
+void SdkHost::SignInWith(const std::string& byJwt, std::function<void(AuthResult)> done) {
+  RegisterNetworkClient(byJwt, std::move(done), CaptureAuthEpoch());
+}
+
 void SdkHost::SaveSignIn(const std::string& byJwt, uint64_t authEpoch) {
   // as RegisterNetworkClient writes it: on the command worker, after any
   // logout already admitted, and only for the sign-in still current

@@ -91,6 +91,15 @@ class Host {
   // Where every controller runs, and how it comes back to the main loop.
   const Loops& loops() const { return loops_; }
 
+  // What the app's window does for a screen: it shows the list of the network's devices,
+  // and signs this app in to another of the person's networks, in place of the one now.
+  struct Window {
+    std::function<void()> showDevices;
+    std::function<void(const std::string& byJwt)> switchNetwork;
+  };
+  void SetWindow(Window window) { window_ = std::move(window); }
+  const Window& window() const { return window_; }
+
   // The state changed.
   sigc::signal<void()>& signal_state() { return stateChanged_; }
   // Another sidecar is attached, or none: a controller belongs to the one before.
@@ -129,6 +138,7 @@ class Host {
   std::shared_ptr<Daemon> daemon_;  // while the shell is open
   Attached attached_;
   ShellState state_;
+  Window window_;
   sigc::signal<void()> stateChanged_;
   sigc::signal<void()> sidecarChanged_;
 };

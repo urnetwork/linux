@@ -1,0 +1,977 @@
+// Bridge (BR1 to BR4): every device with what it offers, one device's endpoints or
+// everyone's, and one endpoint with what would open it where it is blocked. One
+// controller holds them all, so a device's endpoints stand beside the devices.
+// SPDX-License-Identifier: MPL-2.0
+#include "ExternalLaunch.hpp"
+#include "Formatters.hpp"
+#include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/account/Account.hpp"
+#include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamWords.hpp"
+#include "sidecar/settings/DisclosureView.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::account {
+namespace {
+
+using Controller = urnet::SidecarBridgeViewController;
+using Snapshot = urnet::SidecarBridgeSnapshot;
+using Device = urnet::SidecarBridgeDeviceRow;
+using Entry = urnet::SidecarBridgeEntryRow;
+using Live = urnet::SidecarBridgeLive;
+using Local = urnet::SidecarBridgeLocal;
+using Port = urnet::SidecarBridgeLocalPort;
+using Rule = urnet::SidecarBridgeRule;
+using Use = urnet::SidecarBridgeUse;
+using Change = urnet::SidecarBridgeLocalChange;
+using Facts = FactsCard::Facts;
+
+constexpr const char* kThisDevice = "this_device";
+
+// ---- words ---------------------------------------------------------------------
+
+std::string Upper(const std::string& text) { return Glib::ustring(text).uppercase(); }
+
+std::string OwnerWords(const std::string& id) {
+  if (id == kThisDevice) return T_("manage_devices_this_device", "This device");
+  if (id == "own") return T_("bridge_own_device", "Your other device");
+  if (id == "member") return T_("bridge_member_device", "Member’s device");
+  if (id == "tagged") return T_("bridge_tagged_device", "Tagged device");
+  return {};
+}
+
+// "" for a device that answers.
+std::string StatusWords(const std::string& id) {
+  if (id == urnet::SidecarBridgeStatusSuspended)
+    return T_("bridge_device_suspended", "Device suspended");
+  if (id == urnet::SidecarBridgeStatusOffline) return T_("network_menu_offline", "Offline");
+  if (id == urnet::SidecarBridgeStatusWaiting) return T_("network_menu_badge_waiting", "Waiting");
+  if (id == urnet::SidecarBridgeStatusUnavailable)
+    return T_("bridge_list_unavailable", "Device list unavailable");
+  if (id == urnet::SidecarBridgeStatusNoAddress)
+    return T_("network_menu_badge_no_address", "No address");
+  if (id == urnet::SidecarBridgeStatusNotFromHere)
+    return T_("network_menu_badge_not_from_here", "Not from here");
+  return {};
+}
+
+std::string BadgeWords(const std::string& id) {
+  if (id == "listed") return T_("bridge_listed", "Listed");
+  if (id == "reachable") return T_("bridge_reachable", "Reachable");
+  if (id == "blocked") return T_("blocked", "Blocked");
+  if (id == "shared_port") return T_("network_menu_badge_shared_port", "Shared port");
+  if (id == "not_from_here") return T_("network_menu_badge_not_from_here", "Not from here");
+  if (id == "no_address") return T_("network_menu_badge_no_address", "No address");
+  if (id == "offline") return T_("network_menu_offline", "Offline");
+  return {};
+}
+
+std::string SectionWords(const std::string& id) {
+  if (id == urnet::SidecarBridgeSectionPublic) return T_("bridge_section_public", "Public names");
+  if (id == urnet::SidecarBridgeSectionServices) return T_("bridge_section_services", "Services");
+  if (id == urnet::SidecarBridgeSectionForwards) return T_("bridge_section_forwards", "Forwards");
+  if (id == urnet::SidecarBridgeSectionRoutes)
+    return T_("bridge_section_routes", "Subnets and local devices");
+  return {};
+}
+
+std::string DeviceName(const Device& device) {
+  if (!device.name.empty()) return Outside(device.name);
+  if (device.whose_id == kThisDevice) return OwnerWords(kThisDevice);
+  if (!device.private_name.empty()) return Outside(device.private_name);
+  return T_("sessions_device_unknown", "Unknown device");
+}
+
+// The address, else the name it is published under, else its port.
+std::string EntryName(const Entry& entry) {
+  for (const std::string& name : {entry.address, entry.name, entry.private_name}) {
+    if (!name.empty()) return Outside(name);
+  }
+  return std::to_string(entry.port);
+}
+
+std::string KindWords(const Entry& entry) {
+  std::string kind;
+  if (entry.kind_id == "forward") kind = T_("bridge_forward", "Forward");
+  if (entry.kind_id == "map") kind = T_("bridge_port_map", "Port map");
+  if (entry.kind_id == "sock") kind = T_("bridge_named_socket", "Named socket");
+  if (entry.kind_id == "tls" || entry.kind_id == "ssh") kind = Upper(entry.kind_id);
+  return JoinFacts({kind, Upper(entry.proto_id)});
+}
+
+// "TCP 3000", in the digits the port is typed in.
+std::string PortName(const Port& port) {
+  const std::string number = std::to_string(port.port);
+  return Outside(port.proto_id.empty() ? number : Upper(port.proto_id) + " " + number);
+}
+
+// ---- the page -------------------------------------------------------------------
+
+class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
+ public:
+  explicit BridgeScreen(const ScreenContext& context)
+      : ControllerScreen(context, T_("account_bridge", "Bridge")),
+        devices_(ListWindow::Newest::Top, T_("account_bridge", "Bridge")),
+        endpoints_(ListWindow::Newest::Top, T_("bridge_endpoints", "Endpoints")),
+        use_(*this),
+        change_(*this) {
+    MakeDevices();
+    MakeEndpoints();
+    MakeEntry();
+    SetBody(devices_);
+    KeepTitleEnd();
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openBridgeViewController(api);
+    });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    ReadWords words{T_("bridge_no_devices", "No devices listed"),
+                    T_("bridge_list_unavailable", "Device list unavailable")};
+    devices_.failed = endpoints_.failed = words.failed;
+    const ReadView view = ReadViewFor(snapshot, words);
+    for (HeadRead* read : {&devicesRead_, &endpointsRead_, &entryRead_}) read->Show(view);
+    DrawDevices(snapshot, view.body == ReadBody::Content);
+    DrawEndpoints(snapshot, view.body == ReadBody::Content);
+    const bool open = snapshot && snapshot->entry;
+    DrawEntry(open ? snapshot : nullptr);
+    ShowPage(snapshot);
+    ShowUse(snapshot ? snapshot->use : std::nullopt);
+    ShowChange(snapshot);
+  }
+
+  void OnInner() override {
+    devices_.RedrawRows();
+    endpoints_.RedrawRows();
+  }
+
+ private:
+  // ---- the devices (BR1) ----
+
+  void MakeDevices() {
+    head_.SetUnder(kGapBlock);
+    head_.AddBlock(waits_);
+    head_.AddCard(live_);
+    search_ =
+        MakeSearch(T_("bridge_search_devices", "Search devices"), [this](const std::string& query) {
+          Act([query](const Controller& c) { c.setDevicesQuery(query); });
+        });
+    head_.AddBlock(*search_);
+    head_.AddBlock(devicesRead_);
+    head_.AddCard(everyone_);
+    ownOnly_ = head_.AddNote(T_("bridge_own_only", "Only your own devices are listed here."));
+    incomplete_ = head_.AddNote(T_("bridge_list_truncated", "Some endpoints aren’t shown"));
+    devices_.SetHead(head_);
+    devicesRead_.OnRetry([this] { Refresh(); });
+    devices_.onOlder = [this] { Act([](const Controller& c) { c.loadMoreDevices(); }); };
+    devices_.onNewer = [this] { Act([](const Controller& c) { c.loadEarlierDevices(); }); };
+    devices_.onAtNewest = [this](bool at) {
+      devicesAtStart_ = at;
+      TellStart();
+    };
+    devices_.MakeCards([this](Row& row, const Device& device) {
+      row.SetTitle(DeviceName(device));
+      // whose it is, unless its name says so
+      const bool said = device.whose_id == kThisDevice && device.name.empty();
+      row.SetNote(JoinFacts({said ? "" : OwnerWords(device.whose_id), Outside(device.address)}));
+      const std::string status = StatusWords(device.status_id);
+      row.SetGo(status.empty() ? CountText(device.public_count + device.port_count +
+                                           device.subnet_count + device.lan_device_count)
+                               : status);
+      row.SetSelected(device.key == shownDevice_ && !openKey().empty());
+      row.OnPress(
+          [this, key = device.key] { Act([key](const Controller& c) { c.openDevice(key); }); });
+    });
+  }
+
+  void DrawDevices(const Snapshot* snapshot, bool shown) {
+    if (snapshot && snapshot->devices) devices_.ShowRows(*snapshot->devices, snapshot->device_rows);
+    search_->set_visible(snapshot && snapshot->devices_size_id != urnet::SidecarSizeSmall);
+    everyone_.Show(
+        shown ? std::vector<std::string>{"all"} : std::vector<std::string>{},
+        [&](Row& row, size_t) {
+          row.SetTitle(T_("bridge_endpoints", "Endpoints"));
+          row.SetNote(JoinFacts({Outside(snapshot->network_name), Outside(snapshot->block)}));
+          row.SetGo(CountText(snapshot->endpoint_count));
+          row.SetSelected(snapshot->endpoints_open && !snapshot->device);
+          row.OnPress([this] { Act([](const Controller& c) { c.openEndpoints(std::string()); }); });
+        });
+    ownOnly_->set_visible(shown && snapshot->own_lists_only);
+    incomplete_->set_visible(shown && snapshot->subnets_incomplete);
+    ShowLive(snapshot ? snapshot->live : std::nullopt);
+  }
+
+  // Nothing while the page follows the network, which is how it should be.
+  void ShowLive(const std::optional<Live>& live) {
+    const std::string state = live ? live->state_id : std::string();
+    if (state != urnet::SidecarBridgeLiveReview) disclosing_ = false;
+    if (state != shownLive_) {
+      shownLive_ = state;
+      while (Gtk::Widget* child = waits_.get_first_child()) waits_.remove(*child);
+      const bool review = state == urnet::SidecarBridgeLiveReview;
+      if (review) {
+        AttentionParts parts;
+        parts.title = T_("bridge_not_live", "This list isn’t live");
+        parts.text = T_("bridge_not_live_you",
+                        "Changes don’t show here until you agree to share this device’s list.");
+        parts.actions = {{T_("other_device_review", "Review"), [this] { ReviewDisclosure(); }}};
+        waits_.append(*MakeAttention(parts));
+      }
+      waits_.set_visible(review);
+    }
+    const bool network = state == urnet::SidecarBridgeLiveNetwork;
+    const bool said = network || state == urnet::SidecarBridgeLiveUnknown;
+    live_.Show(
+        said ? std::vector<std::string>{state} : std::vector<std::string>{}, [&](Row& row, size_t) {
+          row.SetTitle(T_("bridge_not_live", "This list isn’t live"));
+          row.ShowWhole();
+          row.SetNoteLines(-1);
+          row.SetNote(network ? T_("bridge_not_live_admin",
+                                   "Changes don’t show here until an Owner or Admin agrees to "
+                                   "share the devices’ lists.")
+                              : T_("bridge_publish_unavailable",
+                                   "Publishing consent could not be verified"));
+          if (network) {
+            row.SetIcon(*MakeStatus(Dot::Waiting, {}));
+          } else {
+            row.SetAction({T_("retry", "Retry"), [this] { Refresh(); }});
+          }
+        });
+  }
+
+  // The whole text that is asked before this device tells the others what it offers.
+  void ReviewDisclosure() {
+    disclosing_ = true;
+    if (shownText_) Act([version = shownText_](const Controller& c) { c.openDisclosure(version); });
+    Act([](const Controller& c) {
+      c.closeEntry();
+      c.closeEndpoints();
+    });
+    ShowDisclosure();
+  }
+
+  // ---- the endpoints of a device (BR2), or of everyone (BR3) ----
+
+  void MakeEndpoints() {
+    endpointsHead_.SetUnder(kGapBlock);
+    endpointsHead_.AddBlock(entrySearchSlot_);
+    endpointsHead_.AddBlock(filterSlot_);
+    endpointsHead_.AddBlock(endpointsRead_);
+    endpointsHead_.AddCard(device_);
+    updated_ = endpointsHead_.AddNote({});
+    endpointsHead_.AddBlock(confirm_);
+    endpointsHead_.AddCard(local_);
+    truncated_ = endpointsHead_.AddNote(T_("bridge_list_truncated", "Some endpoints aren’t shown"));
+    none_ = endpointsHead_.AddNote({});
+    endpoints_.SetHead(endpointsHead_);
+    endpointsRead_.OnRetry([this] { Refresh(); });
+    endpoints_.onOlder = [this] { Act([](const Controller& c) { c.loadMoreEndpoints(); }); };
+    endpoints_.onNewer = [this] { Act([](const Controller& c) { c.loadEarlierEndpoints(); }); };
+    endpoints_.onAtNewest = [this](bool at) {
+      endpointsAtStart_ = at;
+      TellStart();
+    };
+    endpoints_.MakeCards(
+        [this](Row& row, const Entry& entry) {
+          row.SetTitle(EntryName(entry));
+          row.SetNote(JoinFacts({shownDevice_.empty() ? Outside(entry.device_name) : "",
+                                 BadgeWords(entry.badge_id), KindWords(entry),
+                                 Outside(entry.description)}));
+          // what a person comes for; the page has the rest
+          if (entry.can_copy) {
+            row.SetAction({T_("copy", "Copy"),
+                           [this, entry] { UseEntry(entry, urnet::SidecarBridgeUseCopy); }});
+          } else {
+            row.SetGo();
+          }
+          row.OnPress(
+              [this, key = entry.key] { Act([key](const Controller& c) { c.openEntry(key); }); });
+        },
+        [](const Entry& entry) { return SectionWords(entry.section_id); });
+  }
+
+  void DrawEndpoints(const Snapshot* snapshot, bool shown) {
+    const bool open = snapshot && snapshot->endpoints_open;
+    const Device* device = open && snapshot->device ? &*snapshot->device : nullptr;
+    const std::string shownDevice = device ? device->key : std::string();
+    const bool another = shownDevice != shownDevice_;
+    shownDevice_ = shownDevice;
+    using_ =
+        snapshot && snapshot->use && snapshot->use->state_id == urnet::SidecarBridgeStepWorking;
+    if (snapshot && snapshot->endpoints)
+      endpoints_.ShowRows(*snapshot->endpoints, snapshot->endpoint_rows);
+    if (another) devices_.RedrawRows();
+    // another device's endpoints start with an empty search
+    if (another || !entrySearch_) {
+      if (entrySearch_) entrySearchSlot_.remove(*entrySearch_);
+      entrySearch_ = MakeSearch(T_("bridge_search_endpoints", "Search names, ports and addresses"),
+                                [this](const std::string& query) {
+                                  Act([query](const Controller& c) { c.setQuery(query); });
+                                });
+      entrySearchSlot_.append(*entrySearch_);
+    }
+    entrySearchSlot_.set_visible(open && snapshot->endpoints_size_id != urnet::SidecarSizeSmall);
+    ShowFilters(open && !device ? snapshot : nullptr);
+    Facts facts;
+    if (device) {
+      const auto add = [&facts](const char* name, const std::string& value) {
+        if (!value.empty()) facts.emplace_back(name, value);
+      };
+      add(T_("device", "Device"), OwnerWords(device->whose_id));
+      add(T_("burner_address_label", "Address"), Outside(device->address));
+      add(T_("name_label", "Name"), Outside(device->private_name));
+      add(T_("bot_agent_status", "Status"), StatusWords(device->status_id));
+    }
+    device_.Show(facts);
+    const std::string updated =
+        device && 0 < device->updated_millis
+            ? Format(T_("widget_updated_ago", "Updated {}"), AgoText(device->updated_millis))
+            : std::string();
+    updated_->set_text(updated);
+    updated_->set_visible(!updated.empty());
+    ShowLocal(open ? snapshot->local : std::nullopt);
+    truncated_->set_visible(device && device->truncated);
+    none_->set_text(snapshot && (!snapshot->query.empty() || !snapshot->filter_id.empty())
+                        ? T_("bridge_no_matching", "No matching published endpoints.")
+                        : T_("bridge_no_endpoints", "No endpoints listed"));
+    none_->set_visible(shown && open && snapshot->endpoints_empty);
+  }
+
+  // Made again where what can be chosen changed.
+  void ShowFilters(const Snapshot* snapshot) {
+    std::vector<Option> options;
+    std::string made;
+    if (snapshot && 1 < ValuesOf(snapshot->filters).size()) {
+      options.push_back({{}, T_("burner_all", "All")});
+      for (const auto& filter : ValuesOf(snapshot->filters)) {
+        const std::string name = filter.id == urnet::SidecarBridgeFilterBlocked
+                                     ? T_("blocked", "Blocked")
+                                     : SectionWords(filter.id);
+        options.push_back({filter.id, JoinFacts({name, CountText(filter.count)})});
+        made += options.back().label + "\n";
+      }
+    }
+    if (made != filtersMade_) {
+      filtersMade_ = made;
+      if (filters_) filterSlot_.remove(*filters_);
+      filters_ = nullptr;
+      if (!options.empty()) {
+        filters_ = Gtk::make_managed<Choice>(
+            T_("bridge_endpoints", "Endpoints"), options, [this](const std::string& id) {
+              Act([id](const Controller& c) { c.openEndpoints(id); });
+            });
+        filterSlot_.append(*filters_);
+      }
+      filterSlot_.set_visible(filters_ != nullptr);
+    }
+    if (filters_ && snapshot) filters_->Set(snapshot->filter_id);
+  }
+
+  // What this device tells the others of itself, and the ports it keeps to itself.
+  void ShowLocal(const std::optional<Local>& local) {
+    std::string unconfirmed;
+    std::vector<Port> hidden;
+    if (local) {
+      std::vector<std::string> shown;
+      for (const Port& port : ValuesOf(local->ports)) {
+        if (port.hidden) {
+          hidden.push_back(port);
+        } else {
+          shown.push_back(PortName(port));
+        }
+      }
+      if (local->unconfirmed) unconfirmed = JoinFacts(shown) + " ";
+      if (local->hidden) hidden.clear();
+    }
+    if (unconfirmed != shownUnconfirmed_) {
+      shownUnconfirmed_ = unconfirmed;
+      while (Gtk::Widget* child = confirm_.get_first_child()) confirm_.remove(*child);
+      if (!unconfirmed.empty()) {
+        AttentionParts parts;
+        parts.title = T_("bridge_confirm_ports",
+                         "Other devices don’t see these ports until you confirm "
+                         "them.");
+        parts.text = unconfirmed;
+        parts.actions = {{T_("bridge_confirm", "Confirm ports"),
+                          [this] { Act([](const Controller& c) { c.confirmDevice(); }); }}};
+        confirm_.append(*MakeAttention(parts));
+      }
+      confirm_.set_visible(!unconfirmed.empty());
+    }
+    std::vector<std::string> keys;
+    if (local) keys.push_back("visible");
+    for (const Port& port : hidden) keys.push_back("port " + port.key);
+    local_.Show(keys, [&](Row& row, size_t i) {
+      if (i == 0) {
+        row.SetTitle(T_("bridge_visible", "Visible to other devices"));
+        row.SetNote(T_("bridge_all_endpoints", "All endpoints on this device"));
+        row.SetSwitch(!local->hidden, [this](bool on) {
+          Act([on](const Controller& c) { c.setDeviceHidden(!on); });
+        });
+        return;
+      }
+      const Port& port = hidden[i - 1];
+      row.SetTitle(PortName(port));
+      row.SetNote(Outside(port.label.empty() ? port.description : port.label));
+      row.SetAction({T_("burner_category_show", "Show"), [this, key = port.key] {
+                       Act([key](const Controller& c) { c.setPortHidden(key, false); });
+                     }});
+    });
+  }
+
+  // ---- one endpoint, and what would open a blocked one (BR4) ----
+
+  void MakeEntry() {
+    inner().AddBlock(entryRead_);
+    inner().AddCard(facts_);
+    uncertain_ = inner().AddNote(
+        T_("bridge_address_uncertain", "This address may belong to another device."));
+    inner().AddCard(signIn_);
+    inner().AddCard(port_);
+    ruleTitle_ = inner().AddTitle(T_("bridge_rule_title", "What would open it"));
+    inner().AddBlock(ruleRead_);
+    inner().AddCard(ruleNone_);
+    inner().AddCard(ruleCode_);
+    inner().AddCard(ruleFacts_);
+    ruleSaid_ = inner().AddNote({});
+    inner().AddBlock(disclosure_);
+    disclosureFailed_ = inner().AddNote(
+        T_("bridge_publish_unavailable", "Publishing consent could not be verified"));
+    entryRead_.OnRetry([this] { Refresh(); });
+    ruleRead_.OnRetry([this] { Act([](const Controller& c) { c.retryRule(); }); });
+  }
+
+  // Null for none, and then nothing of one shows.
+  void DrawEntry(const Snapshot* snapshot) {
+    const Entry* entry = snapshot ? &*snapshot->entry : nullptr;
+    Facts facts;
+    if (entry) {
+      const auto add = [&facts](const char* name, const std::string& value) {
+        if (!value.empty()) facts.emplace_back(name, value);
+      };
+      add(T_("device", "Device"), Outside(entry->device_name));
+      add(T_("bot_agent_status", "Status"), BadgeWords(entry->badge_id));
+      add(T_("bridge_service", "Service"),
+          JoinFacts({KindWords(*entry), Outside(entry->description)}));
+      add(T_("name_label", "Name"), Outside(entry->private_name));
+      add(T_("bridge_destination", "Destination"), Outside(entry->destination));
+      add(T_("expires", "Expires"), DayAndTime(entry->until_millis));
+      add(T_("rules", "Rules"), Outside(entry->rule));
+    }
+    if (!entry) entryRead_.set_visible(false);
+    facts_.Show(facts);
+    uncertain_->set_visible(entry && entry->address_uncertain);
+    signIn_.Show(entry && entry->can_sign_in ? std::vector<std::string>{"sign-in"}
+                                             : std::vector<std::string>{},
+                 [&](Row& row, size_t) {
+                   row.SetTitle(T_("bridge_visitor_sign_in", "Sign in with URnetwork"));
+                   row.SetGo(BridgeAudience(entry->audience_id));
+                   row.OnPress([this, route = Route{kBridgeSignIn, std::to_string(entry->port) +
+                                                                       " " + entry->name}] {
+                     context().open(route);
+                   });
+                 });
+    ShowPort(snapshot);
+    ShowRule(snapshot);
+  }
+
+  void ShowPort(const Snapshot* snapshot) {
+    const Port* mine = nullptr;
+    if (snapshot && snapshot->local && snapshot->local->device_id == snapshot->entry->device_id) {
+      for (const Port& port : ValuesOf(snapshot->local->ports)) {
+        if (!port.hidden && port.port == snapshot->entry->port &&
+            port.proto_id == snapshot->entry->proto_id)
+          mine = &port;
+      }
+    }
+    if (!mine) labels_.reset();
+    port_.Show(mine ? std::vector<std::string>{"label", "visible"} : std::vector<std::string>{},
+               [&](Row& row, size_t i) {
+                 if (i == 0) {
+                   row.SetTitle(T_("bridge_port_label", "Port label"));
+                   row.SetGo(Outside(mine->label));
+                   row.OnPress([this, port = *mine] { AskLabel(port); });
+                   return;
+                 }
+                 row.SetTitle(T_("bridge_visible", "Visible to other devices"));
+                 row.SetSwitch(true, [this, key = mine->key](bool on) {
+                   if (!on) Act([key](const Controller& c) { c.setPortHidden(key, true); });
+                 });
+               });
+  }
+
+  // A type names what the label describes, so it goes with one, and is one word.
+  void AskLabel(const Port& port) {
+    labels_ = std::make_unique<LiveSheet>(*this, T_("bridge_port_label", "Port label"), [] {});
+    auto* label = Gtk::make_managed<LineField>(T_("bridge_port_label", "Port label"));
+    auto* type = Gtk::make_managed<LineField>(T_("bridge_service_type", "DNS-SD service type"),
+                                              LineField::Kind::Address);
+    label->Fill(port.label);
+    Gtk::Box& words = labels_->column();
+    words.append(*label);
+    words.append(*type);
+    words.append(*MakeNote(T_("bridge_label_scope",
+                              "This replaces the port label and DNS-SD type. Leave both empty to "
+                              "clear the label and restore the default type.")));
+    labels_->SetFoot(Action{T_("save", "Save"), [this, label, type, key = port.key] {
+                              Act([key, text = label->text(), service = type->text()](
+                                      const Controller& c) { c.setPortLabel(key, text, service); });
+                              labels_->Finish();
+                            }});
+    const auto check = [this, label, type](const std::string&) {
+      const std::string text = TrimWhitespace(label->text()),
+                        service = TrimWhitespace(type->text());
+      labels_->primary()->set_sensitive(
+          service.empty() || (!text.empty() && service.find_first_of(" \t") == std::string::npos));
+    };
+    label->onEdit = type->onEdit = check;
+    labels_->present();
+  }
+
+  // The one rule that would open a blocked endpoint, and whom else it lets in. Adding it
+  // is at the foot.
+  void ShowRule(const Snapshot* snapshot) {
+    const Rule* rule = snapshot && snapshot->rule ? &*snapshot->rule : nullptr;
+    ReadView view{ReadBody::Content, {}, false, Staleness::None, 0};
+    if (rule && rule->read)
+      view = ReadViewOf(*rule->read,
+                        ReadWords{"", T_("bridge_rule_unread",
+                                         "The access rules couldn’t be "
+                                         "read.")},
+                        UnavailableLine({}), LockedLine());
+    ruleRead_.Show(view);
+    const bool shown = rule && view.body == ReadBody::Content;
+    const bool none = shown && (!rule->unplanned_id.empty() || rule->id.empty());
+    ruleTitle_->set_visible(rule);
+    ruleNone_.Show(none ? std::vector<std::string>{"none"} : std::vector<std::string>{},
+                   [&](Row& row, size_t) {
+                     row.SetTitle(T_("bridge_rule_none", "No single rule would open this."));
+                     row.ShowWhole();
+                     row.SetNoteLines(-1);
+                     row.SetNote(Outside(rule->fix.empty() ? snapshot->entry->rule : rule->fix));
+                   });
+    ruleCode_.Show(shown && !none ? Outside(rule->rule) : std::string());
+    ruleFacts_.Show(
+        shown && !none
+            ? Facts{{T_("bridge_own_device", "Your other device"), CountText(rule->own_count)},
+                    {T_("bridge_member_device", "Member’s device"), CountText(rule->member_count)},
+                    {T_("bridge_tagged_device", "Tagged device"), CountText(rule->tagged_count)}}
+            : Facts{});
+    const std::string said = rule ? RuleSaid(*rule, *snapshot->entry, shown) : std::string();
+    ruleSaid_->set_text(said);
+    ruleSaid_->set_visible(!said.empty());
+  }
+
+  static std::string RuleSaid(const Rule& rule, const Entry& entry, bool shown) {
+    if (rule.step_id == urnet::SidecarBridgeRuleAdded)
+      return T_("bridge_rule_added", "Rule added.");
+    if (rule.step_id == urnet::SidecarBridgeRuleChanged)
+      return RefusalText(urnet::SidecarTeamErrorChanged, {});
+    if (rule.step_id == urnet::SidecarBridgeStepFailed)
+      return RefusalText(urnet::SidecarTeamErrorUnknown, {});
+    const bool stands = shown && !rule.id.empty() && !rule.can_add && rule.step_id.empty();
+    if (stands && entry.can_ask_access)
+      return T_("bridge_request_unavailable", "Access requests for this endpoint are unavailable.");
+    if (stands || rule.step_id == urnet::SidecarBridgeRuleMayNotEdit)
+      return TeamReason(urnet::SidecarTeamNotRole);
+    return {};
+  }
+
+  // Copy and Open, or for a blocked one that this person may open up, Copy and the rule
+  // that does it.
+  std::vector<FootButton> EntryFoot(const Snapshot& snapshot) {
+    const Entry& entry = *snapshot.entry;
+    std::vector<FootButton> foot;
+    const bool adding = snapshot.rule && snapshot.rule->step_id == urnet::SidecarBridgeStepWorking;
+    const bool adds = snapshot.rule && (snapshot.rule->can_add || adding);
+    const bool opens = entry.can_open && !adds;
+    if (entry.can_copy)
+      foot.push_back(
+          {adds || opens ? ButtonKind::Secondary : ButtonKind::Primary,
+           {T_("copy", "Copy"), [this, entry] { UseEntry(entry, urnet::SidecarBridgeUseCopy); },
+            false, !using_}});
+    if (adds)
+      foot.push_back(
+          {ButtonKind::Primary,
+           {T_("bridge_rule_add", "Add this rule"),
+            [this, id = snapshot.rule->id] { Act([id](const Controller& c) { c.addRule(id); }); }},
+           adding});
+    if (opens)
+      foot.push_back(
+          {ButtonKind::Primary,
+           {T_("widget_open", "Open"),
+            [this, entry] { UseEntry(entry, urnet::SidecarBridgeUseOpen); }, false, !using_}});
+    return foot;
+  }
+
+  void UseEntry(const Entry& entry, const char* act) {
+    Act([key = entry.key, version = entry.version, act = std::string(act)](const Controller& c) {
+      c.useEntry(key, version, act);
+    });
+  }
+
+  // ---- which page is open ----
+
+  void ShowPage(const Snapshot* snapshot) {
+    const Live* live = snapshot && snapshot->live ? &*snapshot->live : nullptr;
+    shownText_ = live && live->disclosure ? live->disclosure->version : 0;
+    if (shownText_) disclosure_.Show(*live->disclosure);
+    const bool asks = disclosing_ && shownText_ != 0;
+    disclosure_.set_visible(asks);
+    disclosureFailed_->set_visible(asks && live->failed);
+    canAcknowledge_ = asks && live->can_acknowledge;
+    acknowledging_ = asks && live->working;
+    if (asks) {
+      ShowDisclosure();
+    } else if (snapshot && snapshot->entry) {
+      ShowFoot(EntryFoot(*snapshot));
+      SetFootRequest({});
+      OpenInner("entry " + snapshot->entry->key, EntryName(*snapshot->entry),
+                [this] { Act([](const Controller& c) { c.closeEntry(); }); });
+    } else if (snapshot && snapshot->endpoints_open) {
+      ShowFoot({});
+      SetFootRequest({});
+      OpenInner(
+          "endpoints " + shownDevice_,
+          snapshot->device ? DeviceName(*snapshot->device)
+                           : std::string(T_("bridge_endpoints", "Endpoints")),
+          [this] { Act([](const Controller& c) { c.closeEndpoints(); }); }, &endpoints_);
+    } else {
+      ShowFoot({});
+      SetFootRequest({});
+      CloseInner();
+    }
+  }
+
+  void ShowDisclosure() {
+    if (shownText_ == 0) return;
+    disclosure_.set_visible(true);
+    // the version goes with it, so it is of the words the person read
+    ShowFoot({{ButtonKind::Primary,
+               {T_("bot_run_understand", "I understand"),
+                [this, version = shownText_] {
+                  Act([version](const Controller& c) { c.acknowledgeDisclosure(version); });
+                },
+                false,
+                canAcknowledge_,
+                {},
+                true},
+               acknowledging_}});
+    SetFootRequest(disclosure_.Words());
+    OpenInner("disclosure", T_("bridge_share_list", "Share this device’s list"), [this] {
+      disclosing_ = false;
+      disclosure_.set_visible(false);
+      disclosureFailed_->set_visible(false);
+      ShowFoot({});
+      SetFootRequest({});
+      CloseInner();
+    });
+  }
+
+  // ---- what came of an act ----
+
+  // Copied or opened once the controller has checked that it is still the one shown.
+  void ShowUse(const std::optional<Use>& use) {
+    if (!use || use->state_id == urnet::SidecarBridgeStepWorking) {
+      use_.Show(std::nullopt);
+      return;
+    }
+    const int64_t id = use->id;
+    const auto close = [this, id] { Act([id](const Controller& c) { c.closeUse(id); }); };
+    if (use->state_id == urnet::SidecarBridgeStepDone) {
+      use_.Show(std::nullopt);
+      if (used_ == id) return;
+      used_ = id;
+      if (use->act_id == urnet::SidecarBridgeUseCopy) {
+        CopyText(*this, use->text, true);
+      } else {
+        ext_launch::OpenUri(use->text);
+      }
+      close();
+      return;
+    }
+    ActSheet::Face face;
+    face.id = id;
+    face.phase = use->state_id;
+    face.title = T_("bridge_endpoints", "Endpoints");
+    face.left = close;
+    if (use_.Show(face))
+      use_.column().append(
+          *MakeParagraph(use->state_id == urnet::SidecarBridgeStepChanged
+                             ? RefusalText(urnet::SidecarTeamErrorChanged, {})
+                             : T_("something_went_wrong", "Something went wrong.")));
+  }
+
+  // Asks before a change that tells other devices more, and says one that did not take.
+  // Hiding and labelling are made at once, and show in the list.
+  void ShowChange(const Snapshot* snapshot) {
+    const std::optional<Change> change = snapshot ? snapshot->change : std::nullopt;
+    const bool works = change && change->state_id == urnet::SidecarBridgeStepWorking;
+    if (!change || (works && (change->hide || change->act_id == urnet::SidecarBridgeActLabel))) {
+      change_.Show(std::nullopt);
+      return;
+    }
+    const int64_t id = change->id;
+    const auto close = [this, id] { Act([id](const Controller& c) { c.closeChange(id); }); };
+    if (change->state_id == urnet::SidecarBridgeStepDone) {
+      change_.Show(std::nullopt);
+      close();
+      return;
+    }
+    const bool changed = change->state_id == urnet::SidecarBridgeStepChanged;
+    const bool told = changed || change->state_id == urnet::SidecarBridgeStepFailed;
+    const std::string verb = change->act_id == urnet::SidecarBridgeActConfirmDevice
+                                 ? T_("bridge_confirm", "Confirm ports")
+                                 : T_("burner_category_show", "Show");
+    std::string what = T_("bridge_all_endpoints", "All endpoints on this device");
+    if (snapshot->local) {
+      for (const Port& port : ValuesOf(snapshot->local->ports)) {
+        if (port.key == change->port_key) what = PortName(port);
+      }
+    }
+    ActSheet::Face face;
+    face.id = id;
+    face.phase = told ? change->state_id : "confirm";
+    face.title = JoinFacts({verb, what});
+    if (!told) {
+      face.act =
+          Action{verb, [this, id] { Act([id](const Controller& c) { c.confirmChange(id); }); }};
+      face.busy = works;
+    }
+    face.left = close;
+    if (change_.Show(face))
+      change_.column().append(
+          *MakeParagraph(changed ? RefusalText(urnet::SidecarTeamErrorChanged, {})
+                         : told  ? RefusalText(urnet::SidecarTeamErrorUnknown, {})
+                                 : T_("bridge_visibility_scope",
+                                      "This changes which endpoints other devices can see.")));
+  }
+
+  void Refresh() {
+    Act([](const Controller& c) { c.refresh(); });
+  }
+  void TellStart() {
+    Act([devices = devicesAtStart_, endpoints = endpointsAtStart_](const Controller& c) {
+      c.setAtStart(devices, endpoints);
+    });
+  }
+
+  WindowedList<Device> devices_;
+  Column head_;
+  Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
+  KeyedGroup live_;
+  std::string shownLive_ = "?";
+  Gtk::SearchEntry* search_ = nullptr;
+  HeadRead devicesRead_;
+  KeyedGroup everyone_;
+  Gtk::Label* ownOnly_ = nullptr;
+  Gtk::Label* incomplete_ = nullptr;
+
+  WindowedList<Entry> endpoints_;
+  Column endpointsHead_;
+  Gtk::Box entrySearchSlot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::SearchEntry* entrySearch_ = nullptr;
+  Gtk::Box filterSlot_{Gtk::Orientation::VERTICAL, 0};
+  Choice* filters_ = nullptr;
+  std::string filtersMade_ = "?";
+  HeadRead endpointsRead_;
+  FactsCard device_;
+  Gtk::Label* updated_ = nullptr;
+  Gtk::Box confirm_{Gtk::Orientation::VERTICAL, 0};
+  std::string shownUnconfirmed_ = "?";
+  KeyedGroup local_;
+  Gtk::Label* truncated_ = nullptr;
+  Gtk::Label* none_ = nullptr;
+  std::string shownDevice_;  // whose endpoints are open, "" for everyone's
+
+  HeadRead entryRead_;
+  FactsCard facts_;
+  Gtk::Label* uncertain_ = nullptr;
+  KeyedGroup signIn_;
+  KeyedGroup port_;
+  Gtk::Label* ruleTitle_ = nullptr;
+  HeadRead ruleRead_;
+  KeyedGroup ruleNone_;
+  TextCard ruleCode_{true};
+  FactsCard ruleFacts_;
+  Gtk::Label* ruleSaid_ = nullptr;
+  std::unique_ptr<LiveSheet> labels_;
+
+  DisclosureView disclosure_;
+  Gtk::Label* disclosureFailed_ = nullptr;
+  bool disclosing_ = false;
+  int64_t shownText_ = 0;  // the disclosure's version, 0 for none
+  bool canAcknowledge_ = false;
+  bool acknowledging_ = false;
+
+  ActSheet use_;
+  ActSheet change_;
+  int64_t used_ = 0;
+  bool using_ = false;
+  bool devicesAtStart_ = true;
+  bool endpointsAtStart_ = true;
+};
+
+#ifdef UR_DEVELOPER_SHELL
+Device SampleDevice(const char* key, const char* name, const char* whose, const char* address,
+                    int64_t ports, const char* status = urnet::SidecarBridgeStatusOk) {
+  Device device;
+  device.key = key;
+  device.name = name;
+  device.whose_id = whose;
+  device.address = address;
+  device.port_count = ports;
+  device.status_id = status;
+  device.updated_millis = g_get_real_time() / 1000 - 4 * 60 * 1000;
+  return device;
+}
+
+Snapshot Sample(const char* live = urnet::SidecarBridgeLiveOn) {
+  Snapshot snapshot;
+  snapshot.read = SampleRead<urnet::SidecarReadState>("content");
+  snapshot.network_name = "northwind";
+  snapshot.block = "100.64.12.0/24";
+  snapshot.endpoint_count = 14;
+  snapshot.devices_size_id = snapshot.endpoints_size_id = urnet::SidecarSizeSmall;
+  snapshot.live = Live{};
+  snapshot.live->state_id = live;
+  snapshot.live->disclosure = SampleDisclosure<urnet::SidecarDisclosureText>();
+  snapshot.live->can_acknowledge = true;
+  SampleRows(
+      snapshot.devices, snapshot.device_rows,
+      std::vector<Device>{
+          SampleDevice("1", "", kThisDevice, "100.64.12.4", 3),
+          SampleDevice("2", "build-01", "own", "100.64.12.9", 9),
+          SampleDevice("3", "a-colleague-with-a-long-machine-name", "member", "100.64.12.31", 2),
+          SampleDevice("4", "nas", "own", "100.64.12.12", 0, urnet::SidecarBridgeStatusOffline)});
+  return snapshot;
+}
+
+Entry SampleEntry(const char* key, const char* section, const char* kind, const char* address,
+                  const char* description, const char* badge) {
+  Entry entry;
+  entry.key = key;
+  entry.device_id = "1";
+  entry.device_name = "sam-laptop";
+  entry.section_id = section;
+  entry.kind_id = kind;
+  entry.proto_id = "tcp";
+  entry.port = 3000;
+  entry.address = address;
+  entry.description = description;
+  entry.badge_id = badge;
+  entry.can_copy = true;
+  return entry;
+}
+
+Snapshot SampleEndpoints(bool everyone) {
+  Snapshot snapshot = Sample();
+  snapshot.endpoints_open = true;
+  std::vector<Entry> entries = {
+      SampleEntry("1", urnet::SidecarBridgeSectionPublic, "tls", "https://demo.northwind.example",
+                  "Preview", "reachable"),
+      SampleEntry("2", urnet::SidecarBridgeSectionServices, "", "sam-laptop:3000", "Vite",
+                  "reachable"),
+      SampleEntry("3", urnet::SidecarBridgeSectionServices, "", "sam-laptop:5432", "PostgreSQL",
+                  "blocked"),
+      SampleEntry("4", urnet::SidecarBridgeSectionForwards, "forward", "sam-laptop:8080",
+                  "Forward to the staging proxy", "listed")};
+  entries[0].audience_id = urnet::SidecarBridgeAudienceMembers;
+  entries[0].can_open = entries[0].can_sign_in = true;
+  entries[0].name = "demo.northwind.example";
+  entries[2].rule = "deny member -> tag:db:5432";
+  if (everyone) {
+    snapshot.filters.emplace();
+    for (const char* id :
+         {urnet::SidecarBridgeFilterBlocked, urnet::SidecarBridgeSectionPublic,
+          urnet::SidecarBridgeSectionServices, urnet::SidecarBridgeSectionForwards}) {
+      urnet::SidecarBridgeFilter filter;
+      filter.id = id;
+      filter.count = 3;
+      snapshot.filters->push_back(filter);
+    }
+  } else {
+    snapshot.device = snapshot.device_rows->at(0);
+    snapshot.local = Local{};
+    snapshot.local->device_id = "1";
+    snapshot.local->unconfirmed = true;
+    Port open;
+    open.key = "tcp 3000";
+    open.proto_id = "tcp";
+    open.port = 3000;
+    open.label = "Vite";
+    Port hidden = open;
+    hidden.key = "tcp 9229";
+    hidden.port = 9229;
+    hidden.hidden = true;
+    hidden.label = {};
+    hidden.description = "Node inspector";
+    snapshot.local->ports = {open, hidden};
+  }
+  SampleRows(snapshot.endpoints, snapshot.endpoint_rows, std::move(entries));
+  return snapshot;
+}
+
+Snapshot SampleOpen(size_t index) {
+  Snapshot snapshot = SampleEndpoints(false);
+  snapshot.entry = snapshot.endpoint_rows->at(index);
+  return snapshot;
+}
+
+void AddPreviews(Areas& areas) {
+  const auto add = [&areas](const std::string& name, const Snapshot& sample) {
+    areas.AddPreview(name, {Section::Account, {}, MakesSample<BridgeScreen>(sample)});
+  };
+  add("bridge", Sample(urnet::SidecarBridgeLiveReview));
+  add("bridge-admin", Sample(urnet::SidecarBridgeLiveNetwork));
+  add("bridge-device", SampleEndpoints(false));
+  add("bridge-everyone", SampleEndpoints(true));
+  add("bridge-entry", SampleOpen(1));
+  add("bridge-entry-public", SampleOpen(0));
+  Snapshot blocked = SampleOpen(2);
+  blocked.rule = Rule{};
+  blocked.rule->read = SampleRead<urnet::SidecarReadState>("content");
+  blocked.rule->id = "1";
+  blocked.rule->rule = "allow group:dev -> tag:db:5432";
+  blocked.rule->own_count = 2;
+  blocked.rule->member_count = 11;
+  blocked.rule->can_add = true;
+  add("bridge-blocked", blocked);
+  Snapshot shows = SampleEndpoints(false);
+  shows.change = Change{};
+  shows.change->id = 1;
+  shows.change->act_id = urnet::SidecarBridgeActHidePort;
+  shows.change->port_key = "tcp 9229";
+  shows.change->state_id = urnet::SidecarBridgeStepConfirm;
+  add("bridge-show", shows);
+}
+#endif
+
+}  // namespace
+
+std::string BridgeAudience(const std::string& id) {
+  if (id == urnet::SidecarBridgeAudienceMembers)
+    return T_("bridge_visitor_members", "Network members");
+  if (id == urnet::SidecarBridgeAudienceDevices)
+    return T_("bridge_visitor_device", "Members with a verified device");
+  if (id == urnet::SidecarBridgeAudienceAccounts)
+    return T_("bridge_visitor_accounts", "Anyone with a URnetwork account");
+  if (id == urnet::SidecarBridgeAudienceInvited)
+    return T_("bridge_visitor_invited", "Invited accounts");
+  if (id == urnet::SidecarBridgeAudienceLink)
+    return T_("bridge_visitor_link", "Anyone with the signed link");
+  if (id == urnet::SidecarBridgeAudiencePublic) return T_("bridge_visitor_public", "Public");
+  return {};
+}
+
+void AddBridge(Areas& areas) {
+  areas.AddScreen(kBridge, MakesScreen<BridgeScreen>());
+#ifdef UR_DEVELOPER_SHELL
+  AddPreviews(areas);
+#endif
+}
+
+}  // namespace urnw::sidecar::account

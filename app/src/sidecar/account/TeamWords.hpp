@@ -1,0 +1,45 @@
+// The Team's words: a role, a person, and why a thing can't be done now. The sdk gives
+// the ids (sidecar_team_view.go), and decides all that they stand for.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <string>
+
+#include "sidecar/ReadState.hpp"
+
+namespace urnw::sidecar::account {
+
+// An address, a name or a key somebody else wrote.
+std::string Outside(const std::string& text);
+
+// A role; one that no device has verified is said to be unavailable, never guessed.
+std::string TeamRole(const std::string& id);
+// A plan's name, "" for one that is not known.
+std::string TeamTier(const std::string& id);
+
+// A person's name: their address, else that there is none. It is never an id, which
+// stands in the second line.
+std::string PersonName(const std::string& email);
+// The start of an id, which tells two without an address apart: "ID 1a2b3c4d".
+std::string ShortId(const std::string& id);
+// The same for a person without an address, "" for one with an address.
+std::string PersonId(const std::string& email, const std::string& id);
+
+// Why a thing can't be done now, "" where nothing is in the way.
+std::string TeamReason(const std::string& id);
+// What a refusal says: the server's words where it gave some, else the app's own. "" for
+// none.
+std::string RefusalText(const std::string& errorId, const std::string& message);
+
+// The words of a page over the Team's own read, which failed for `errorId`.
+ReadWords TeamReadWords(const std::string& errorId, const std::string& empty = {});
+template <typename Read>
+ReadWords TeamReadWords(const Read& read, const std::string& empty = {}) {
+  return TeamReadWords(read ? read->error_id : std::string(), empty);
+}
+
+// A day and a time, "" for 0.
+std::string DayAndTime(int64_t atMillis);
+
+}  // namespace urnw::sidecar::account

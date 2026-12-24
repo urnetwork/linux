@@ -5067,6 +5067,21 @@ msgctxt "bridge_no_matching"
 msgid "No matching published endpoints."
 msgstr "Eşleşen yayımlanmış uç nokta yok."
 
+#. Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.
+msgctxt "bridge_not_live"
+msgid "This list isn’t live"
+msgstr "Bu liste canlı değil"
+
+#. Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.
+msgctxt "bridge_not_live_admin"
+msgid "Changes don’t show here until an Owner or Admin agrees to share the devices’ lists."
+msgstr "Bir Sahip veya Yönetici cihaz listelerini paylaşmayı kabul edene kadar değişiklikler burada görünmez."
+
+#. Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.
+msgctxt "bridge_not_live_you"
+msgid "Changes don’t show here until you agree to share this device’s list."
+msgstr "Bu cihazın listesini paylaşmayı kabul edene kadar değişiklikler burada görünmez."
+
 #. Android Account Bridge BR1 ownership label for one of the person's other devices.
 msgctxt "bridge_own_device"
 msgid "Your other device"
@@ -5176,6 +5191,11 @@ msgstr "Hizmet"
 msgctxt "bridge_service_type"
 msgid "DNS-SD service type"
 msgstr "DNS-SD hizmet türü"
+
+#. Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.
+msgctxt "bridge_share_list"
+msgid "Share this device’s list"
+msgstr "Bu cihazın listesini paylaş"
 
 #. Android Account Bridge BR1 ownership label for a network device admitted with tags.
 msgctxt "bridge_tagged_device"
@@ -10706,6 +10726,13 @@ msgctxt "days_ago_abbrev"
 msgid "{}d ago"
 msgstr "{} gün önce"
 
+#. How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.
+msgctxt "days_count"
+msgid "{} day"
+msgid_plural "{} days"
+msgstr[0] "{} gün"
+msgstr[1] "{} gün"
+
 #. Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).
 msgctxt "default_daily_data"
 msgid "By default, you get {} every day."
@@ -11251,7 +11278,7 @@ msgctxt "dev_exits_actions_detail"
 msgid "Drop, Stall and Shuffle degrade the live connection on purpose, immediately. Nothing here is queued or retried — an action that misses is reported, not replayed."
 msgstr "“Düşür”, “Dondur” ve “Karıştır” canlı bağlantıyı kasıtlı olarak ve anında bozar. Buradaki hiçbir işlem kuyruğa alınmaz veya yeniden denenmez — hedefini ıskalayan bir işlem yeniden yürütülmez, bildirilir."
 
-#. Developer tools screen: action for exporting all diagnostic logs without redaction.
+#. Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.
 msgctxt "dev_export_all_logs"
 msgid "Export all logs (raw)"
 msgstr "Tüm günlükleri dışa aktar (ham)"
@@ -24811,10 +24838,310 @@ msgctxt "team_add"
 msgid "Add to the team"
 msgstr "Ekibe ekle"
 
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_created"
+msgid "API key created"
+msgstr "API anahtarı oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_deleted"
+msgid "API key deleted"
+msgstr "API anahtarı silindi"
+
+#. Team, the audit log. An Owner or Admin disconnected an app that another member had connected.
+msgctxt "team_audit_app_disconnected"
+msgid "A person’s app was disconnected"
+msgstr "Bir kişinin uygulamasının bağlantısı kesildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_created"
+msgid "Auth key created"
+msgstr "Kimlik doğrulama anahtarı oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_revoked"
+msgid "Auth key revoked"
+msgstr "Kimlik doğrulama anahtarı iptal edildi"
+
+#. Team, the audit log. In an event's details: the person, device or key that did it.
+msgctxt "team_audit_by"
+msgid "Done by"
+msgstr "Yapan"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_changed"
+msgid "Custom certificate changed"
+msgstr "Özel sertifika değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_due"
+msgid "Custom certificate needs renewal"
+msgstr "Özel sertifikanın yenilenmesi gerekiyor"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_due"
+msgid "Planned change made"
+msgstr "Planlanan değişiklik yapıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_proposed"
+msgid "Change proposed"
+msgstr "Değişiklik önerildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_signed"
+msgid "Change signed"
+msgstr "Değişiklik imzalandı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_off"
+msgid "Paying for data on other sites turned off"
+msgstr "Diğer sitelerdeki veriler için ödeme kapatıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_on"
+msgid "Paying for data on other sites turned on"
+msgstr "Diğer sitelerdeki veriler için ödeme açıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_access_ended"
+msgid "Device’s access ended"
+msgstr "Cihazın erişimi sona erdi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_owner_changed"
+msgid "Device’s owner changed"
+msgstr "Cihazın sahibi değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_added"
+msgid "Domain added"
+msgstr "Alan adı eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_dropped"
+msgid "Domain dropped"
+msgstr "Alan adı düşürüldü"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_removed"
+msgid "Domain removed"
+msgstr "Alan adı kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_verified"
+msgid "Domain verified"
+msgstr "Alan adı doğrulandı"
+
+#. Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.
+msgctxt "team_audit_event"
+msgid "Event"
+msgstr "Olay"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_group_changed"
+msgid "Directory group changed"
+msgstr "Dizin grubu değişti"
+
 #. Android Account and Team: Audit log section; status appears on the next line.
 msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "Denetim günlüğü"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_asked"
+msgid "Mail record fix requested"
+msgstr "Posta kaydı düzeltmesi istendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_changed"
+msgid "Mail records changed"
+msgstr "Posta kayıtları değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fault"
+msgid "Mail records need a fix"
+msgstr "Posta kayıtlarının düzeltilmesi gerekiyor"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fixed"
+msgid "Mail records fixed"
+msgstr "Posta kayıtları düzeltildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_alias_changed"
+msgid "Network alias changed"
+msgstr "Ağın takma adı değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_name_returned"
+msgid "Network name restored"
+msgstr "Ağ adı geri geldi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_renamed"
+msgid "Network renamed"
+msgstr "Ağın adı değiştirildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_created"
+msgid "OAuth client created"
+msgstr "OAuth istemcisi oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_revoked"
+msgid "OAuth client revoked"
+msgstr "OAuth istemcisi iptal edildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_access_ended"
+msgid "Person’s access ended"
+msgstr "Kişinin erişimi sona erdi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_added"
+msgid "Person added"
+msgstr "Kişi eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_approved"
+msgid "Person approved"
+msgstr "Kişi onaylandı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_asked"
+msgid "Person requested"
+msgstr "Kişi eklenmesi istendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_invited"
+msgid "Person invited"
+msgstr "Kişi davet edildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_removed"
+msgid "Person removed"
+msgstr "Kişi kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_withdrawn"
+msgid "Person request withdrawn"
+msgstr "Kişi isteği geri çekildi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_preapproval_added"
+msgid "Pre-approval added"
+msgstr "Ön onay eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_not_restored"
+msgid "Project not restored"
+msgstr "Proje geri yüklenmedi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_partly_restored"
+msgid "Project partly restored"
+msgstr "Proje kısmen geri yüklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_added"
+msgid "Identity provider added"
+msgstr "Kimlik sağlayıcısı eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_changed"
+msgid "DNS records changed"
+msgstr "DNS kayıtları değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_paused"
+msgid "DNS records paused"
+msgstr "DNS kayıtları duraklatıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_restored"
+msgid "DNS records changed by a restore"
+msgstr "DNS kayıtları bir geri yüklemeyle değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_resumed"
+msgid "DNS records resumed"
+msgstr "DNS kayıtları sürdürüldü"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_removal_signed"
+msgid "Removal signed"
+msgstr "Kaldırma imzalandı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_added"
+msgid "Restriction added"
+msgstr "Kısıtlama eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_lifted"
+msgid "Restriction lifted"
+msgstr "Kısıtlama kaldırıldı"
+
+#. Team, the audit log. In an event's details: the server's own word for how it ended.
+msgctxt "team_audit_result"
+msgid "Result"
+msgstr "Sonuç"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_roles_changed"
+msgid "Roles changed"
+msgstr "Roller değişti"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_token_created"
+msgid "Directory sync token created"
+msgstr "Dizin eşitleme belirteci oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_turned_off"
+msgid "Directory sync turned off"
+msgstr "Dizin eşitleme kapatıldı"
+
+#. Team, the audit log. In an event's details: the person, device or key it was done to.
+msgctxt "team_audit_target"
+msgid "Applies to"
+msgstr "İlgili"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_team_created"
+msgid "Team created"
+msgstr "Ekip oluşturuldu"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_added"
+msgid "Public name added"
+msgstr "Herkese açık ad eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_checked"
+msgid "Public name checked"
+msgstr "Herkese açık ad denetlendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_removed"
+msgid "Public name removed"
+msgstr "Herkese açık ad kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_added"
+msgid "Webhook added"
+msgstr "Web kancası eklendi"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_removed"
+msgid "Webhook removed"
+msgstr "Web kancası kaldırıldı"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_skipped"
+msgid "Webhook missed events"
+msgstr "Web kancası olayları kaçırdı"
 
 #. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
 msgctxt "team_auth_client_secret"
@@ -24840,6 +25167,36 @@ msgstr "Özel anahtar"
 msgctxt "team_billing"
 msgid "Billing"
 msgstr "Faturalama"
+
+#. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
+msgctxt "team_charges"
+msgid "Pay for data on other people’s sites"
+msgstr "Başkalarının sitelerindeki veriler için öde"
+
+#. Team (TM1). Under the switch “Pay for data on other people’s sites”.
+msgctxt "team_charges_about"
+msgid "Some sites ask visitors to pay for their own data. When someone on your team agrees, the team pays. Your team’s own sites aren’t affected."
+msgstr "Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinden biri kabul ettiğinde ekip öder. Ekibinin kendi siteleri etkilenmez."
+
+#. Team (TM1). Under the switch, just after it was turned off.
+msgctxt "team_charges_off_done"
+msgid "Sites that are open now stop within about 10 minutes."
+msgstr "Şu anda açık olan siteler yaklaşık 10 dakika içinde durur."
+
+#. Team (TM1). What turning it off does. Never say that it stops at once.
+msgctxt "team_charges_off_effect"
+msgid "Off also ends what members already agreed to. Turning it on again doesn’t bring that back. Sites that require visitors to pay won’t open for your team. A site that’s open now can take about 10 minutes to stop."
+msgstr "Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibin için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir."
+
+#. Team (TM1). The question before the switch is turned off.
+msgctxt "team_charges_off_title"
+msgid "Stop paying for other people’s sites?"
+msgstr "Başkalarının siteleri için ödeme durdurulsun mu?"
+
+#. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
+msgctxt "team_charges_who"
+msgid "An Owner, Admin or Billing admin can change this."
+msgstr "Bunu bir sahip, yönetici veya faturalandırma yöneticisi değiştirebilir."
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -25111,6 +25468,11 @@ msgctxt "team_people_you"
 msgid "You"
 msgstr "Siz"
 
+#. Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.
+msgctxt "team_person_no_email"
+msgid "No email address"
+msgstr "E-posta adresi yok"
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
@@ -25286,15 +25648,15 @@ msgctxt "team_sync_turn_off_effect"
 msgid "Your directory no longer adds or removes people. Nobody is removed now."
 msgstr "Dizininiz artık kişi eklemez veya kaldırmaz. Şu anda kimse kaldırılmıyor."
 
+#. The approval of a new device, when another of the person's devices approved it meanwhile.
+msgctxt "team_wait_admitted"
+msgid "This device is already approved."
+msgstr "Bu cihaz zaten onaylandı."
+
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "Güvenlik numarasını diğer cihazdaki numarayla karşılaştırdım."
-
-#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
-msgctxt "team_wait_compare_own"
-msgid "Look for this number on your new device. Approve only if it’s the same."
-msgstr "Bu numarayı yeni cihazında bul. Yalnızca aynıysa onayla."
 
 #. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
 msgctxt "team_wait_compare_person"
@@ -25321,6 +25683,21 @@ msgctxt "team_wait_leave"
 msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
 msgstr "Bir cihazı henüz reddedemezsiniz. Bunu tanımıyorsanız olduğu gibi bırakın. Biri onaylayana kadar erişemez."
 
+#. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
+msgctxt "team_wait_matches"
+msgid "It matches. Approve"
+msgstr "Aynı. Onayla"
+
+#. The approval of a new device. The button that leads to a warning. It refuses nothing.
+msgctxt "team_wait_no_match"
+msgid "It doesn’t match"
+msgstr "Aynı değil"
+
+#. The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.
+msgctxt "team_wait_no_match_warning"
+msgid "Don’t approve it. Somebody else may be trying to get in."
+msgstr "Onaylama. Başka biri girmeye çalışıyor olabilir."
+
 #. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
 msgctxt "team_wait_no_number"
 msgid "No safety number yet, so there’s nothing to compare."
@@ -25335,6 +25712,26 @@ msgstr "Güvenlik numarası"
 msgctxt "team_wait_other"
 msgid "An Owner, Admin or IT admin has to approve this device."
 msgstr "Bu cihazı bir sahip, yönetici veya BT yöneticisi onaylamalı."
+
+#. Team (TM3) and Other devices. The name of the person's own device that waits to be approved.
+msgctxt "team_wait_own_device"
+msgid "Your new device"
+msgstr "Yeni cihazın"
+
+#. The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.
+msgctxt "team_wait_question"
+msgid "Does the new device show this number?"
+msgstr "Yeni cihaz bu numarayı gösteriyor mu?"
+
+#. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
+msgctxt "team_wait_reads_all"
+msgid "Whoever has that device can then read your mail, passwords and bot sessions."
+msgstr "O cihaz kimdeyse e-postalarını, parolalarını ve bot oturumlarını okuyabilir."
+
+#. The approval of the person's own new device, in a team. What it can read once it is approved.
+msgctxt "team_wait_reads_mail"
+msgid "Whoever has that device can then read your mail and passwords."
+msgstr "O cihaz kimdeyse e-postalarını ve parolalarını okuyabilir."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

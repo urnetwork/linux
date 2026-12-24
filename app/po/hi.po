@@ -5067,6 +5067,21 @@ msgctxt "bridge_no_matching"
 msgid "No matching published endpoints."
 msgstr "कोई मेल खाता प्रकाशित एंडपॉइंट नहीं है।"
 
+#. Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.
+msgctxt "bridge_not_live"
+msgid "This list isn’t live"
+msgstr "यह सूची लाइव नहीं है"
+
+#. Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.
+msgctxt "bridge_not_live_admin"
+msgid "Changes don’t show here until an Owner or Admin agrees to share the devices’ lists."
+msgstr "जब तक कोई मालिक या एडमिन डिवाइसों की सूचियाँ शेयर करने के लिए सहमत नहीं होता, बदलाव यहाँ नहीं दिखेंगे।"
+
+#. Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.
+msgctxt "bridge_not_live_you"
+msgid "Changes don’t show here until you agree to share this device’s list."
+msgstr "जब तक आप इस डिवाइस की सूची शेयर करने के लिए सहमत नहीं होते, बदलाव यहाँ नहीं दिखेंगे।"
+
 #. Android Account Bridge BR1 ownership label for one of the person's other devices.
 msgctxt "bridge_own_device"
 msgid "Your other device"
@@ -5176,6 +5191,11 @@ msgstr "सेवा"
 msgctxt "bridge_service_type"
 msgid "DNS-SD service type"
 msgstr "DNS-SD सेवा प्रकार"
+
+#. Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.
+msgctxt "bridge_share_list"
+msgid "Share this device’s list"
+msgstr "इस डिवाइस की सूची शेयर करें"
 
 #. Android Account Bridge BR1 ownership label for a network device admitted with tags.
 msgctxt "bridge_tagged_device"
@@ -10706,6 +10726,13 @@ msgctxt "days_ago_abbrev"
 msgid "{}d ago"
 msgstr "{} दिन पहले"
 
+#. How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.
+msgctxt "days_count"
+msgid "{} day"
+msgid_plural "{} days"
+msgstr[0] "{} दिन"
+msgstr[1] "{} दिन"
+
 #. Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).
 msgctxt "default_daily_data"
 msgid "By default, you get {} every day."
@@ -11251,7 +11278,7 @@ msgctxt "dev_exits_actions_detail"
 msgid "Drop, Stall and Shuffle degrade the live connection on purpose, immediately. Nothing here is queued or retried — an action that misses is reported, not replayed."
 msgstr "हटाएँ, अटकाएँ और फेंटें जानबूझकर और तुरंत लाइव कनेक्शन को खराब करते हैं। यहाँ कुछ भी कतार में नहीं जाता और न ही दोबारा आज़माया जाता है — जो कार्रवाई चूक जाती है, उसकी रिपोर्ट होती है, उसे दोहराया नहीं जाता।"
 
-#. Developer tools screen: action for exporting all diagnostic logs without redaction.
+#. Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.
 msgctxt "dev_export_all_logs"
 msgid "Export all logs (raw)"
 msgstr "सभी लॉग एक्सपोर्ट करें (रॉ)"
@@ -24811,10 +24838,310 @@ msgctxt "team_add"
 msgid "Add to the team"
 msgstr "टीम में जोड़ें"
 
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_created"
+msgid "API key created"
+msgstr "API कुंजी बनाई गई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_deleted"
+msgid "API key deleted"
+msgstr "API कुंजी मिटाई गई"
+
+#. Team, the audit log. An Owner or Admin disconnected an app that another member had connected.
+msgctxt "team_audit_app_disconnected"
+msgid "A person’s app was disconnected"
+msgstr "एक व्यक्ति का ऐप डिस्कनेक्ट किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_created"
+msgid "Auth key created"
+msgstr "प्रमाणीकरण कुंजी बनाई गई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_revoked"
+msgid "Auth key revoked"
+msgstr "प्रमाणीकरण कुंजी रद्द की गई"
+
+#. Team, the audit log. In an event's details: the person, device or key that did it.
+msgctxt "team_audit_by"
+msgid "Done by"
+msgstr "किसने किया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_changed"
+msgid "Custom certificate changed"
+msgstr "कस्टम प्रमाणपत्र बदला गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_due"
+msgid "Custom certificate needs renewal"
+msgstr "कस्टम प्रमाणपत्र को नवीनीकृत करना है"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_due"
+msgid "Planned change made"
+msgstr "तय बदलाव किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_proposed"
+msgid "Change proposed"
+msgstr "बदलाव प्रस्तावित हुआ"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_signed"
+msgid "Change signed"
+msgstr "बदलाव पर हस्ताक्षर हुए"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_off"
+msgid "Paying for data on other sites turned off"
+msgstr "दूसरी साइटों पर डेटा का भुगतान बंद किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_on"
+msgid "Paying for data on other sites turned on"
+msgstr "दूसरी साइटों पर डेटा का भुगतान चालू किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_access_ended"
+msgid "Device’s access ended"
+msgstr "डिवाइस की पहुँच खत्म हुई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_owner_changed"
+msgid "Device’s owner changed"
+msgstr "डिवाइस का मालिक बदला गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_added"
+msgid "Domain added"
+msgstr "डोमेन जोड़ा गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_dropped"
+msgid "Domain dropped"
+msgstr "डोमेन छोड़ा गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_removed"
+msgid "Domain removed"
+msgstr "डोमेन हटाया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_verified"
+msgid "Domain verified"
+msgstr "डोमेन सत्यापित हुआ"
+
+#. Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.
+msgctxt "team_audit_event"
+msgid "Event"
+msgstr "घटना"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_group_changed"
+msgid "Directory group changed"
+msgstr "डायरेक्टरी समूह बदला गया"
+
 #. Android Account and Team: Audit log section; status appears on the next line.
 msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "ऑडिट लॉग"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_asked"
+msgid "Mail record fix requested"
+msgstr "मेल रिकॉर्ड ठीक करने का अनुरोध किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_changed"
+msgid "Mail records changed"
+msgstr "मेल रिकॉर्ड बदले गए"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fault"
+msgid "Mail records need a fix"
+msgstr "मेल रिकॉर्ड ठीक करने हैं"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fixed"
+msgid "Mail records fixed"
+msgstr "मेल रिकॉर्ड ठीक किए गए"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_alias_changed"
+msgid "Network alias changed"
+msgstr "नेटवर्क का उपनाम बदला गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_name_returned"
+msgid "Network name restored"
+msgstr "नेटवर्क का नाम वापस मिला"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_renamed"
+msgid "Network renamed"
+msgstr "नेटवर्क का नाम बदला गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_created"
+msgid "OAuth client created"
+msgstr "OAuth क्लाइंट बनाया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_revoked"
+msgid "OAuth client revoked"
+msgstr "OAuth क्लाइंट रद्द किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_access_ended"
+msgid "Person’s access ended"
+msgstr "व्यक्ति की पहुँच खत्म हुई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_added"
+msgid "Person added"
+msgstr "व्यक्ति जोड़ा गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_approved"
+msgid "Person approved"
+msgstr "व्यक्ति को मंज़ूरी दी गई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_asked"
+msgid "Person requested"
+msgstr "व्यक्ति जोड़ने का अनुरोध किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_invited"
+msgid "Person invited"
+msgstr "व्यक्ति को आमंत्रित किया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_removed"
+msgid "Person removed"
+msgstr "व्यक्ति हटाया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_withdrawn"
+msgid "Person request withdrawn"
+msgstr "व्यक्ति का अनुरोध वापस लिया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_preapproval_added"
+msgid "Pre-approval added"
+msgstr "पूर्व-मंज़ूरी जोड़ी गई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_not_restored"
+msgid "Project not restored"
+msgstr "प्रोजेक्ट रीस्टोर नहीं हुआ"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_partly_restored"
+msgid "Project partly restored"
+msgstr "प्रोजेक्ट का कुछ हिस्सा रीस्टोर हुआ"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_added"
+msgid "Identity provider added"
+msgstr "पहचान प्रदाता जोड़ा गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_changed"
+msgid "DNS records changed"
+msgstr "DNS रिकॉर्ड बदले गए"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_paused"
+msgid "DNS records paused"
+msgstr "DNS रिकॉर्ड रोके गए"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_restored"
+msgid "DNS records changed by a restore"
+msgstr "रीस्टोर से DNS रिकॉर्ड बदले"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_resumed"
+msgid "DNS records resumed"
+msgstr "DNS रिकॉर्ड फिर शुरू हुए"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_removal_signed"
+msgid "Removal signed"
+msgstr "हटाने पर हस्ताक्षर हुए"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_added"
+msgid "Restriction added"
+msgstr "पाबंदी जोड़ी गई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_lifted"
+msgid "Restriction lifted"
+msgstr "पाबंदी हटाई गई"
+
+#. Team, the audit log. In an event's details: the server's own word for how it ended.
+msgctxt "team_audit_result"
+msgid "Result"
+msgstr "नतीजा"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_roles_changed"
+msgid "Roles changed"
+msgstr "भूमिकाएँ बदली गईं"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_token_created"
+msgid "Directory sync token created"
+msgstr "डायरेक्टरी सिंक टोकन बनाया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_turned_off"
+msgid "Directory sync turned off"
+msgstr "डायरेक्टरी सिंक बंद किया गया"
+
+#. Team, the audit log. In an event's details: the person, device or key it was done to.
+msgctxt "team_audit_target"
+msgid "Applies to"
+msgstr "किस पर लागू"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_team_created"
+msgid "Team created"
+msgstr "टीम बनाई गई"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_added"
+msgid "Public name added"
+msgstr "सार्वजनिक नाम जोड़ा गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_checked"
+msgid "Public name checked"
+msgstr "सार्वजनिक नाम जाँचा गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_removed"
+msgid "Public name removed"
+msgstr "सार्वजनिक नाम हटाया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_added"
+msgid "Webhook added"
+msgstr "वेबहुक जोड़ा गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_removed"
+msgid "Webhook removed"
+msgstr "वेबहुक हटाया गया"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_skipped"
+msgid "Webhook missed events"
+msgstr "वेबहुक से घटनाएँ छूट गईं"
 
 #. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
 msgctxt "team_auth_client_secret"
@@ -24840,6 +25167,36 @@ msgstr "निजी कुंजी"
 msgctxt "team_billing"
 msgid "Billing"
 msgstr "बिलिंग"
+
+#. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
+msgctxt "team_charges"
+msgid "Pay for data on other people’s sites"
+msgstr "दूसरों की साइटों पर डेटा के लिए भुगतान करें"
+
+#. Team (TM1). Under the switch “Pay for data on other people’s sites”.
+msgctxt "team_charges_about"
+msgid "Some sites ask visitors to pay for their own data. When someone on your team agrees, the team pays. Your team’s own sites aren’t affected."
+msgstr "कुछ साइटें विज़िटर से उनके अपने डेटा का भुगतान करने को कहती हैं। जब आपकी टीम का कोई सदस्य सहमत होता है, तो टीम भुगतान करती है। आपकी टीम की अपनी साइटों पर असर नहीं पड़ता।"
+
+#. Team (TM1). Under the switch, just after it was turned off.
+msgctxt "team_charges_off_done"
+msgid "Sites that are open now stop within about 10 minutes."
+msgstr "अभी खुली साइटें करीब 10 मिनट में रुक जाती हैं।"
+
+#. Team (TM1). What turning it off does. Never say that it stops at once.
+msgctxt "team_charges_off_effect"
+msgid "Off also ends what members already agreed to. Turning it on again doesn’t bring that back. Sites that require visitors to pay won’t open for your team. A site that’s open now can take about 10 minutes to stop."
+msgstr "बंद करने पर वह सहमति भी खत्म हो जाती है जो सदस्य पहले दे चुके हैं। फिर से चालू करने पर वह वापस नहीं आती। जिन साइटों पर विज़िटर का भुगतान ज़रूरी है, वे आपकी टीम के लिए नहीं खुलेंगी। अभी खुली साइट को रुकने में करीब 10 मिनट लग सकते हैं।"
+
+#. Team (TM1). The question before the switch is turned off.
+msgctxt "team_charges_off_title"
+msgid "Stop paying for other people’s sites?"
+msgstr "दूसरों की साइटों के लिए भुगतान बंद करें?"
+
+#. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
+msgctxt "team_charges_who"
+msgid "An Owner, Admin or Billing admin can change this."
+msgstr "इसे कोई मालिक, व्यवस्थापक या बिलिंग व्यवस्थापक बदल सकता है।"
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -25111,6 +25468,11 @@ msgctxt "team_people_you"
 msgid "You"
 msgstr "आप"
 
+#. Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.
+msgctxt "team_person_no_email"
+msgid "No email address"
+msgstr "कोई ईमेल पता नहीं"
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
@@ -25286,15 +25648,15 @@ msgctxt "team_sync_turn_off_effect"
 msgid "Your directory no longer adds or removes people. Nobody is removed now."
 msgstr "आपकी डायरेक्टरी अब लोगों को न जोड़ेगी, न हटाएगी। अभी किसी को नहीं हटाया जाएगा।"
 
+#. The approval of a new device, when another of the person's devices approved it meanwhile.
+msgctxt "team_wait_admitted"
+msgid "This device is already approved."
+msgstr "यह डिवाइस पहले से मंज़ूर है।"
+
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "मैंने सुरक्षा नंबर का दूसरे डिवाइस के नंबर से मिलान किया है।"
-
-#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
-msgctxt "team_wait_compare_own"
-msgid "Look for this number on your new device. Approve only if it’s the same."
-msgstr "अपने नए डिवाइस पर यह नंबर देखें। वही नंबर हो, तभी मंज़ूरी दें।"
 
 #. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
 msgctxt "team_wait_compare_person"
@@ -25321,6 +25683,21 @@ msgctxt "team_wait_leave"
 msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
 msgstr "अभी किसी डिवाइस को अस्वीकार नहीं किया जा सकता। अगर आप इसे नहीं पहचानते, तो इसे रहने दें। किसी के मंज़ूर करने तक इसे पहुँच नहीं मिलेगी।"
 
+#. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
+msgctxt "team_wait_matches"
+msgid "It matches. Approve"
+msgstr "नंबर वही है। मंज़ूर करें"
+
+#. The approval of a new device. The button that leads to a warning. It refuses nothing.
+msgctxt "team_wait_no_match"
+msgid "It doesn’t match"
+msgstr "नंबर अलग है"
+
+#. The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.
+msgctxt "team_wait_no_match_warning"
+msgid "Don’t approve it. Somebody else may be trying to get in."
+msgstr "इसे मंज़ूर न करें। हो सकता है कोई और अंदर आने की कोशिश कर रहा हो।"
+
 #. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
 msgctxt "team_wait_no_number"
 msgid "No safety number yet, so there’s nothing to compare."
@@ -25335,6 +25712,26 @@ msgstr "सुरक्षा नंबर"
 msgctxt "team_wait_other"
 msgid "An Owner, Admin or IT admin has to approve this device."
 msgstr "इस डिवाइस को किसी मालिक, व्यवस्थापक या आईटी व्यवस्थापक को मंज़ूर करना होगा।"
+
+#. Team (TM3) and Other devices. The name of the person's own device that waits to be approved.
+msgctxt "team_wait_own_device"
+msgid "Your new device"
+msgstr "आपका नया डिवाइस"
+
+#. The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.
+msgctxt "team_wait_question"
+msgid "Does the new device show this number?"
+msgstr "क्या नए डिवाइस पर यही नंबर दिख रहा है?"
+
+#. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
+msgctxt "team_wait_reads_all"
+msgid "Whoever has that device can then read your mail, passwords and bot sessions."
+msgstr "तब जिसके पास वह डिवाइस होगा, वह आपकी मेल, पासवर्ड और बॉट सत्र पढ़ सकेगा।"
+
+#. The approval of the person's own new device, in a team. What it can read once it is approved.
+msgctxt "team_wait_reads_mail"
+msgid "Whoever has that device can then read your mail and passwords."
+msgstr "तब जिसके पास वह डिवाइस होगा, वह आपकी मेल और पासवर्ड पढ़ सकेगा।"
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

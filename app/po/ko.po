@@ -5048,6 +5048,21 @@ msgctxt "bridge_no_matching"
 msgid "No matching published endpoints."
 msgstr "일치하는 공개 엔드포인트가 없습니다."
 
+#. Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.
+msgctxt "bridge_not_live"
+msgid "This list isn’t live"
+msgstr "이 목록은 실시간이 아닙니다"
+
+#. Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.
+msgctxt "bridge_not_live_admin"
+msgid "Changes don’t show here until an Owner or Admin agrees to share the devices’ lists."
+msgstr "소유자나 관리자가 기기 목록 공유에 동의할 때까지 변경 사항이 여기에 표시되지 않습니다."
+
+#. Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.
+msgctxt "bridge_not_live_you"
+msgid "Changes don’t show here until you agree to share this device’s list."
+msgstr "이 기기의 목록을 공유하는 데 동의할 때까지 변경 사항이 여기에 표시되지 않습니다."
+
 #. Android Account Bridge BR1 ownership label for one of the person's other devices.
 msgctxt "bridge_own_device"
 msgid "Your other device"
@@ -5157,6 +5172,11 @@ msgstr "서비스"
 msgctxt "bridge_service_type"
 msgid "DNS-SD service type"
 msgstr "DNS-SD 서비스 유형"
+
+#. Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.
+msgctxt "bridge_share_list"
+msgid "Share this device’s list"
+msgstr "이 기기의 목록 공유"
 
 #. Android Account Bridge BR1 ownership label for a network device admitted with tags.
 msgctxt "bridge_tagged_device"
@@ -10675,6 +10695,12 @@ msgctxt "days_ago_abbrev"
 msgid "{}d ago"
 msgstr "{}일 전"
 
+#. How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.
+msgctxt "days_count"
+msgid "{} day"
+msgid_plural "{} days"
+msgstr[0] "{}일"
+
 #. Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).
 msgctxt "default_daily_data"
 msgid "By default, you get {} every day."
@@ -11220,7 +11246,7 @@ msgctxt "dev_exits_actions_detail"
 msgid "Drop, Stall and Shuffle degrade the live connection on purpose, immediately. Nothing here is queued or retried — an action that misses is reported, not replayed."
 msgstr "제외, 멈추기, 섞기는 활성 연결을 의도적으로 즉시 저하시킵니다. 여기서는 아무것도 대기열에 넣거나 재시도하지 않으며, 실패한 작업은 다시 실행하지 않고 보고만 합니다."
 
-#. Developer tools screen: action for exporting all diagnostic logs without redaction.
+#. Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.
 msgctxt "dev_export_all_logs"
 msgid "Export all logs (raw)"
 msgstr "모든 로그 내보내기(원본)"
@@ -24728,10 +24754,310 @@ msgctxt "team_add"
 msgid "Add to the team"
 msgstr "팀에 추가"
 
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_created"
+msgid "API key created"
+msgstr "API 키 생성됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_deleted"
+msgid "API key deleted"
+msgstr "API 키 삭제됨"
+
+#. Team, the audit log. An Owner or Admin disconnected an app that another member had connected.
+msgctxt "team_audit_app_disconnected"
+msgid "A person’s app was disconnected"
+msgstr "한 사람의 앱 연결이 해제됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_created"
+msgid "Auth key created"
+msgstr "인증 키 생성됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_revoked"
+msgid "Auth key revoked"
+msgstr "인증 키 취소됨"
+
+#. Team, the audit log. In an event's details: the person, device or key that did it.
+msgctxt "team_audit_by"
+msgid "Done by"
+msgstr "수행자"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_changed"
+msgid "Custom certificate changed"
+msgstr "맞춤 인증서 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_due"
+msgid "Custom certificate needs renewal"
+msgstr "맞춤 인증서 갱신 필요"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_due"
+msgid "Planned change made"
+msgstr "예정된 변경 적용됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_proposed"
+msgid "Change proposed"
+msgstr "변경 제안됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_signed"
+msgid "Change signed"
+msgstr "변경 서명됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_off"
+msgid "Paying for data on other sites turned off"
+msgstr "다른 사이트의 데이터 요금 지불이 꺼짐"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_on"
+msgid "Paying for data on other sites turned on"
+msgstr "다른 사이트의 데이터 요금 지불이 켜짐"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_access_ended"
+msgid "Device’s access ended"
+msgstr "기기의 액세스 종료됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_owner_changed"
+msgid "Device’s owner changed"
+msgstr "기기 소유자 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_added"
+msgid "Domain added"
+msgstr "도메인 추가됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_dropped"
+msgid "Domain dropped"
+msgstr "도메인 제외됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_removed"
+msgid "Domain removed"
+msgstr "도메인 삭제됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_verified"
+msgid "Domain verified"
+msgstr "도메인 확인됨"
+
+#. Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.
+msgctxt "team_audit_event"
+msgid "Event"
+msgstr "이벤트"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_group_changed"
+msgid "Directory group changed"
+msgstr "디렉터리 그룹 변경됨"
+
 #. Android Account and Team: Audit log section; status appears on the next line.
 msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "감사 로그"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_asked"
+msgid "Mail record fix requested"
+msgstr "메일 레코드 수정 요청됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_changed"
+msgid "Mail records changed"
+msgstr "메일 레코드 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fault"
+msgid "Mail records need a fix"
+msgstr "메일 레코드 수정 필요"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fixed"
+msgid "Mail records fixed"
+msgstr "메일 레코드 수정됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_alias_changed"
+msgid "Network alias changed"
+msgstr "네트워크 별칭 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_name_returned"
+msgid "Network name restored"
+msgstr "네트워크 이름 복원됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_renamed"
+msgid "Network renamed"
+msgstr "네트워크 이름 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_created"
+msgid "OAuth client created"
+msgstr "OAuth 클라이언트 생성됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_revoked"
+msgid "OAuth client revoked"
+msgstr "OAuth 클라이언트 취소됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_access_ended"
+msgid "Person’s access ended"
+msgstr "사람의 액세스 종료됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_added"
+msgid "Person added"
+msgstr "사람 추가됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_approved"
+msgid "Person approved"
+msgstr "사람 승인됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_asked"
+msgid "Person requested"
+msgstr "사람 추가 요청됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_invited"
+msgid "Person invited"
+msgstr "사람 초대됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_removed"
+msgid "Person removed"
+msgstr "사람 삭제됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_withdrawn"
+msgid "Person request withdrawn"
+msgstr "사람 추가 요청 철회됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_preapproval_added"
+msgid "Pre-approval added"
+msgstr "사전 승인 추가됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_not_restored"
+msgid "Project not restored"
+msgstr "프로젝트 복원되지 않음"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_partly_restored"
+msgid "Project partly restored"
+msgstr "프로젝트 일부 복원됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_added"
+msgid "Identity provider added"
+msgstr "ID 공급자 추가됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_changed"
+msgid "DNS records changed"
+msgstr "DNS 레코드 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_paused"
+msgid "DNS records paused"
+msgstr "DNS 레코드 일시중지됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_restored"
+msgid "DNS records changed by a restore"
+msgstr "복원으로 DNS 레코드 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_resumed"
+msgid "DNS records resumed"
+msgstr "DNS 레코드 재개됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_removal_signed"
+msgid "Removal signed"
+msgstr "삭제 서명됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_added"
+msgid "Restriction added"
+msgstr "제한 추가됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_lifted"
+msgid "Restriction lifted"
+msgstr "제한 해제됨"
+
+#. Team, the audit log. In an event's details: the server's own word for how it ended.
+msgctxt "team_audit_result"
+msgid "Result"
+msgstr "결과"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_roles_changed"
+msgid "Roles changed"
+msgstr "역할 변경됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_token_created"
+msgid "Directory sync token created"
+msgstr "디렉터리 동기화 토큰 생성됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_turned_off"
+msgid "Directory sync turned off"
+msgstr "디렉터리 동기화 꺼짐"
+
+#. Team, the audit log. In an event's details: the person, device or key it was done to.
+msgctxt "team_audit_target"
+msgid "Applies to"
+msgstr "적용 대상"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_team_created"
+msgid "Team created"
+msgstr "팀 생성됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_added"
+msgid "Public name added"
+msgstr "공개 이름 추가됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_checked"
+msgid "Public name checked"
+msgstr "공개 이름 점검됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_removed"
+msgid "Public name removed"
+msgstr "공개 이름 삭제됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_added"
+msgid "Webhook added"
+msgstr "웹훅 추가됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_removed"
+msgid "Webhook removed"
+msgstr "웹훅 삭제됨"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_skipped"
+msgid "Webhook missed events"
+msgstr "웹훅이 이벤트를 놓침"
 
 #. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
 msgctxt "team_auth_client_secret"
@@ -24757,6 +25083,36 @@ msgstr "개인 키"
 msgctxt "team_billing"
 msgid "Billing"
 msgstr "결제"
+
+#. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
+msgctxt "team_charges"
+msgid "Pay for data on other people’s sites"
+msgstr "다른 사람의 사이트에서 데이터 요금 내기"
+
+#. Team (TM1). Under the switch “Pay for data on other people’s sites”.
+msgctxt "team_charges_about"
+msgid "Some sites ask visitors to pay for their own data. When someone on your team agrees, the team pays. Your team’s own sites aren’t affected."
+msgstr "일부 사이트는 방문자에게 자신의 데이터 요금을 내도록 요청합니다. 팀원이 동의하면 팀이 냅니다. 팀의 자체 사이트에는 영향이 없습니다."
+
+#. Team (TM1). Under the switch, just after it was turned off.
+msgctxt "team_charges_off_done"
+msgid "Sites that are open now stop within about 10 minutes."
+msgstr "지금 열려 있는 사이트는 약 10분 안에 멈춥니다."
+
+#. Team (TM1). What turning it off does. Never say that it stops at once.
+msgctxt "team_charges_off_effect"
+msgid "Off also ends what members already agreed to. Turning it on again doesn’t bring that back. Sites that require visitors to pay won’t open for your team. A site that’s open now can take about 10 minutes to stop."
+msgstr "끄면 팀원이 이미 동의한 것도 끝납니다. 다시 켜도 돌아오지 않습니다. 방문자가 반드시 내야 하는 사이트는 팀에서 열리지 않습니다. 지금 열려 있는 사이트는 멈추는 데 약 10분이 걸릴 수 있습니다."
+
+#. Team (TM1). The question before the switch is turned off.
+msgctxt "team_charges_off_title"
+msgid "Stop paying for other people’s sites?"
+msgstr "다른 사람의 사이트에 대한 지불을 중단할까요?"
+
+#. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
+msgctxt "team_charges_who"
+msgid "An Owner, Admin or Billing admin can change this."
+msgstr "소유자, 관리자 또는 결제 관리자가 변경할 수 있습니다."
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -25028,6 +25384,11 @@ msgctxt "team_people_you"
 msgid "You"
 msgstr "나"
 
+#. Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.
+msgctxt "team_person_no_email"
+msgid "No email address"
+msgstr "이메일 주소 없음"
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
@@ -25203,15 +25564,15 @@ msgctxt "team_sync_turn_off_effect"
 msgid "Your directory no longer adds or removes people. Nobody is removed now."
 msgstr "디렉터리가 더 이상 사람을 추가하거나 삭제하지 않습니다. 지금 삭제되는 사람은 없습니다."
 
+#. The approval of a new device, when another of the person's devices approved it meanwhile.
+msgctxt "team_wait_admitted"
+msgid "This device is already approved."
+msgstr "이 기기는 이미 승인되었습니다."
+
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "다른 기기에 표시된 안전 번호와 대조했습니다."
-
-#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
-msgctxt "team_wait_compare_own"
-msgid "Look for this number on your new device. Approve only if it’s the same."
-msgstr "새 기기에서 이 번호를 확인하세요. 번호가 같을 때만 승인하세요."
 
 #. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
 msgctxt "team_wait_compare_person"
@@ -25238,6 +25599,21 @@ msgctxt "team_wait_leave"
 msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
 msgstr "아직 기기를 거부할 수 없습니다. 모르는 기기라면 그대로 두세요. 누군가 승인할 때까지 액세스할 수 없습니다."
 
+#. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
+msgctxt "team_wait_matches"
+msgid "It matches. Approve"
+msgstr "일치합니다. 승인"
+
+#. The approval of a new device. The button that leads to a warning. It refuses nothing.
+msgctxt "team_wait_no_match"
+msgid "It doesn’t match"
+msgstr "일치하지 않습니다"
+
+#. The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.
+msgctxt "team_wait_no_match_warning"
+msgid "Don’t approve it. Somebody else may be trying to get in."
+msgstr "승인하지 마세요. 다른 사람이 들어오려는 것일 수 있습니다."
+
 #. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
 msgctxt "team_wait_no_number"
 msgid "No safety number yet, so there’s nothing to compare."
@@ -25252,6 +25628,26 @@ msgstr "안전 번호"
 msgctxt "team_wait_other"
 msgid "An Owner, Admin or IT admin has to approve this device."
 msgstr "소유자, 관리자 또는 IT 관리자가 이 기기를 승인해야 합니다."
+
+#. Team (TM3) and Other devices. The name of the person's own device that waits to be approved.
+msgctxt "team_wait_own_device"
+msgid "Your new device"
+msgstr "내 새 기기"
+
+#. The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.
+msgctxt "team_wait_question"
+msgid "Does the new device show this number?"
+msgstr "새 기기에 이 번호가 표시되나요?"
+
+#. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
+msgctxt "team_wait_reads_all"
+msgid "Whoever has that device can then read your mail, passwords and bot sessions."
+msgstr "그 기기를 가진 사람은 내 메일, 비밀번호, 봇 세션을 읽을 수 있게 됩니다."
+
+#. The approval of the person's own new device, in a team. What it can read once it is approved.
+msgctxt "team_wait_reads_mail"
+msgid "Whoever has that device can then read your mail and passwords."
+msgstr "그 기기를 가진 사람은 내 메일과 비밀번호를 읽을 수 있게 됩니다."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

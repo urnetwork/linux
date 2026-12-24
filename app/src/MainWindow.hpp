@@ -366,6 +366,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Label* finishSignInNotice_ = nullptr;  // finish_signing_in_notice, beside it
   void RefreshFinishSigningIn();
   void OnFinishSigningIn();
+  // Signs in to another of the person's networks in place of this one.
+  void SwitchNetwork(const std::string& byJwt);
+  void FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask);
   Gtk::PasswordEntry password_;           // lives on the password step
   Gtk::Button* signInBtn_ = nullptr;      // disabled while a sign-in is in flight
   bool signingIn_ = false;

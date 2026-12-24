@@ -5048,6 +5048,21 @@ msgctxt "bridge_no_matching"
 msgid "No matching published endpoints."
 msgstr "ไม่พบปลายทางที่เผยแพร่ซึ่งตรงกัน"
 
+#. Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.
+msgctxt "bridge_not_live"
+msgid "This list isn’t live"
+msgstr "รายการนี้ไม่ได้อัปเดตสด"
+
+#. Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.
+msgctxt "bridge_not_live_admin"
+msgid "Changes don’t show here until an Owner or Admin agrees to share the devices’ lists."
+msgstr "การเปลี่ยนแปลงจะไม่แสดงที่นี่จนกว่าเจ้าของหรือผู้ดูแลระบบจะยินยอมแชร์รายการของอุปกรณ์"
+
+#. Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.
+msgctxt "bridge_not_live_you"
+msgid "Changes don’t show here until you agree to share this device’s list."
+msgstr "การเปลี่ยนแปลงจะไม่แสดงที่นี่จนกว่าคุณจะยินยอมแชร์รายการของอุปกรณ์นี้"
+
 #. Android Account Bridge BR1 ownership label for one of the person's other devices.
 msgctxt "bridge_own_device"
 msgid "Your other device"
@@ -5157,6 +5172,11 @@ msgstr "บริการ"
 msgctxt "bridge_service_type"
 msgid "DNS-SD service type"
 msgstr "ประเภทบริการ DNS-SD"
+
+#. Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.
+msgctxt "bridge_share_list"
+msgid "Share this device’s list"
+msgstr "แชร์รายการของอุปกรณ์นี้"
 
 #. Android Account Bridge BR1 ownership label for a network device admitted with tags.
 msgctxt "bridge_tagged_device"
@@ -10675,6 +10695,12 @@ msgctxt "days_ago_abbrev"
 msgid "{}d ago"
 msgstr "{} วันที่แล้ว"
 
+#. How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.
+msgctxt "days_count"
+msgid "{} day"
+msgid_plural "{} days"
+msgstr[0] "{} วัน"
+
 #. Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).
 msgctxt "default_daily_data"
 msgid "By default, you get {} every day."
@@ -11220,7 +11246,7 @@ msgctxt "dev_exits_actions_detail"
 msgid "Drop, Stall and Shuffle degrade the live connection on purpose, immediately. Nothing here is queued or retried — an action that misses is reported, not replayed."
 msgstr "ตัดทิ้ง ทำให้ค้าง และสับเปลี่ยน ตั้งใจทำให้การเชื่อมต่อที่ใช้งานอยู่แย่ลงทันที ไม่มีสิ่งใดที่นี่ถูกเข้าคิวหรือลองใหม่ — การดำเนินการที่พลาดจะถูกรายงาน ไม่ถูกทำซ้ำ"
 
-#. Developer tools screen: action for exporting all diagnostic logs without redaction.
+#. Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.
 msgctxt "dev_export_all_logs"
 msgid "Export all logs (raw)"
 msgstr "ส่งออกล็อกทั้งหมด (ดิบ)"
@@ -24728,10 +24754,310 @@ msgctxt "team_add"
 msgid "Add to the team"
 msgstr "เพิ่มเข้าทีม"
 
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_created"
+msgid "API key created"
+msgstr "สร้างคีย์ API แล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_api_key_deleted"
+msgid "API key deleted"
+msgstr "ลบคีย์ API แล้ว"
+
+#. Team, the audit log. An Owner or Admin disconnected an app that another member had connected.
+msgctxt "team_audit_app_disconnected"
+msgid "A person’s app was disconnected"
+msgstr "ยกเลิกการเชื่อมต่อแอปของบุคคลหนึ่งแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_created"
+msgid "Auth key created"
+msgstr "สร้างคีย์การตรวจสอบสิทธิ์แล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_auth_key_revoked"
+msgid "Auth key revoked"
+msgstr "เพิกถอนคีย์การตรวจสอบสิทธิ์แล้ว"
+
+#. Team, the audit log. In an event's details: the person, device or key that did it.
+msgctxt "team_audit_by"
+msgid "Done by"
+msgstr "ทำโดย"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_changed"
+msgid "Custom certificate changed"
+msgstr "เปลี่ยนใบรับรองที่กำหนดเองแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_certificate_due"
+msgid "Custom certificate needs renewal"
+msgstr "ต้องต่ออายุใบรับรองที่กำหนดเอง"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_due"
+msgid "Planned change made"
+msgstr "ดำเนินการเปลี่ยนแปลงตามแผนแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_proposed"
+msgid "Change proposed"
+msgstr "เสนอการเปลี่ยนแปลงแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_change_signed"
+msgid "Change signed"
+msgstr "ลงนามการเปลี่ยนแปลงแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_off"
+msgid "Paying for data on other sites turned off"
+msgstr "ปิดการจ่ายค่าข้อมูลบนเว็บไซต์อื่นแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_charges_on"
+msgid "Paying for data on other sites turned on"
+msgstr "เปิดการจ่ายค่าข้อมูลบนเว็บไซต์อื่นแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_access_ended"
+msgid "Device’s access ended"
+msgstr "การเข้าถึงของอุปกรณ์สิ้นสุดแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_device_owner_changed"
+msgid "Device’s owner changed"
+msgstr "เปลี่ยนเจ้าของอุปกรณ์แล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_added"
+msgid "Domain added"
+msgstr "เพิ่มโดเมนแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_dropped"
+msgid "Domain dropped"
+msgstr "โดเมนถูกตัดออก"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_removed"
+msgid "Domain removed"
+msgstr "นำโดเมนออกแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_domain_verified"
+msgid "Domain verified"
+msgstr "ยืนยันโดเมนแล้ว"
+
+#. Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.
+msgctxt "team_audit_event"
+msgid "Event"
+msgstr "เหตุการณ์"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_group_changed"
+msgid "Directory group changed"
+msgstr "เปลี่ยนกลุ่มในไดเรกทอรีแล้ว"
+
 #. Android Account and Team: Audit log section; status appears on the next line.
 msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "บันทึกการตรวจสอบ"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_asked"
+msgid "Mail record fix requested"
+msgstr "ขอแก้ไขระเบียนอีเมลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_changed"
+msgid "Mail records changed"
+msgstr "เปลี่ยนระเบียนอีเมลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fault"
+msgid "Mail records need a fix"
+msgstr "ต้องแก้ไขระเบียนอีเมล"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_records_fixed"
+msgid "Mail records fixed"
+msgstr "แก้ไขระเบียนอีเมลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_alias_changed"
+msgid "Network alias changed"
+msgstr "เปลี่ยนชื่อแทนของเครือข่ายแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_name_returned"
+msgid "Network name restored"
+msgstr "คืนชื่อเครือข่ายแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_network_renamed"
+msgid "Network renamed"
+msgstr "เปลี่ยนชื่อเครือข่ายแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_created"
+msgid "OAuth client created"
+msgstr "สร้างไคลเอนต์ OAuth แล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_oauth_client_revoked"
+msgid "OAuth client revoked"
+msgstr "เพิกถอนไคลเอนต์ OAuth แล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_access_ended"
+msgid "Person’s access ended"
+msgstr "การเข้าถึงของบุคคลสิ้นสุดแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_added"
+msgid "Person added"
+msgstr "เพิ่มบุคคลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_approved"
+msgid "Person approved"
+msgstr "อนุมัติบุคคลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_asked"
+msgid "Person requested"
+msgstr "ขอเพิ่มบุคคลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_invited"
+msgid "Person invited"
+msgstr "เชิญบุคคลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_removed"
+msgid "Person removed"
+msgstr "นำบุคคลออกแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_withdrawn"
+msgid "Person request withdrawn"
+msgstr "ถอนคำขอเพิ่มบุคคลแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_preapproval_added"
+msgid "Pre-approval added"
+msgstr "เพิ่มการอนุมัติล่วงหน้าแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_not_restored"
+msgid "Project not restored"
+msgstr "ไม่ได้กู้คืนโปรเจ็กต์"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_project_partly_restored"
+msgid "Project partly restored"
+msgstr "กู้คืนโปรเจ็กต์บางส่วนแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_added"
+msgid "Identity provider added"
+msgstr "เพิ่มผู้ให้บริการข้อมูลประจำตัวแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_changed"
+msgid "DNS records changed"
+msgstr "เปลี่ยนระเบียน DNS แล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_paused"
+msgid "DNS records paused"
+msgstr "หยุดระเบียน DNS ชั่วคราวแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_restored"
+msgid "DNS records changed by a restore"
+msgstr "การกู้คืนเปลี่ยนระเบียน DNS"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_records_resumed"
+msgid "DNS records resumed"
+msgstr "ใช้ระเบียน DNS ต่อแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_removal_signed"
+msgid "Removal signed"
+msgstr "ลงนามการนำออกแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_added"
+msgid "Restriction added"
+msgstr "เพิ่มข้อจำกัดแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_restriction_lifted"
+msgid "Restriction lifted"
+msgstr "ยกเลิกข้อจำกัดแล้ว"
+
+#. Team, the audit log. In an event's details: the server's own word for how it ended.
+msgctxt "team_audit_result"
+msgid "Result"
+msgstr "ผลลัพธ์"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_roles_changed"
+msgid "Roles changed"
+msgstr "เปลี่ยนบทบาทแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_token_created"
+msgid "Directory sync token created"
+msgstr "สร้างโทเค็นการซิงค์ไดเรกทอรีแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sync_turned_off"
+msgid "Directory sync turned off"
+msgstr "ปิดการซิงค์ไดเรกทอรีแล้ว"
+
+#. Team, the audit log. In an event's details: the person, device or key it was done to.
+msgctxt "team_audit_target"
+msgid "Applies to"
+msgstr "มีผลกับ"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_team_created"
+msgid "Team created"
+msgstr "สร้างทีมแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_added"
+msgid "Public name added"
+msgstr "เพิ่มชื่อสาธารณะแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_checked"
+msgid "Public name checked"
+msgstr "ตรวจสอบชื่อสาธารณะแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_web_name_removed"
+msgid "Public name removed"
+msgstr "นำชื่อสาธารณะออกแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_added"
+msgid "Webhook added"
+msgstr "เพิ่มเว็บฮุกแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_removed"
+msgid "Webhook removed"
+msgstr "นำเว็บฮุกออกแล้ว"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_webhook_skipped"
+msgid "Webhook missed events"
+msgstr "เว็บฮุกพลาดเหตุการณ์"
 
 #. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
 msgctxt "team_auth_client_secret"
@@ -24757,6 +25083,36 @@ msgstr "คีย์ส่วนตัว"
 msgctxt "team_billing"
 msgid "Billing"
 msgstr "การเรียกเก็บเงิน"
+
+#. Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.
+msgctxt "team_charges"
+msgid "Pay for data on other people’s sites"
+msgstr "จ่ายค่าข้อมูลบนเว็บไซต์ของผู้อื่น"
+
+#. Team (TM1). Under the switch “Pay for data on other people’s sites”.
+msgctxt "team_charges_about"
+msgid "Some sites ask visitors to pay for their own data. When someone on your team agrees, the team pays. Your team’s own sites aren’t affected."
+msgstr "บางเว็บไซต์ขอให้ผู้เข้าชมจ่ายค่าข้อมูลของตนเอง เมื่อมีคนในทีมของคุณตกลง ทีมจะเป็นผู้จ่าย เว็บไซต์ของทีมคุณเองไม่ได้รับผลกระทบ"
+
+#. Team (TM1). Under the switch, just after it was turned off.
+msgctxt "team_charges_off_done"
+msgid "Sites that are open now stop within about 10 minutes."
+msgstr "เว็บไซต์ที่เปิดอยู่ตอนนี้จะหยุดภายในประมาณ 10 นาที"
+
+#. Team (TM1). What turning it off does. Never say that it stops at once.
+msgctxt "team_charges_off_effect"
+msgid "Off also ends what members already agreed to. Turning it on again doesn’t bring that back. Sites that require visitors to pay won’t open for your team. A site that’s open now can take about 10 minutes to stop."
+msgstr "การปิดจะยุติสิ่งที่สมาชิกตกลงไว้แล้วด้วย การเปิดอีกครั้งจะไม่นำกลับมา เว็บไซต์ที่กำหนดให้ผู้เข้าชมจ่ายจะเปิดไม่ได้สำหรับทีมของคุณ เว็บไซต์ที่เปิดอยู่ตอนนี้อาจใช้เวลาประมาณ 10 นาทีกว่าจะหยุด"
+
+#. Team (TM1). The question before the switch is turned off.
+msgctxt "team_charges_off_title"
+msgid "Stop paying for other people’s sites?"
+msgstr "หยุดจ่ายให้เว็บไซต์ของผู้อื่นไหม"
+
+#. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
+msgctxt "team_charges_who"
+msgid "An Owner, Admin or Billing admin can change this."
+msgstr "เจ้าของ ผู้ดูแล หรือผู้ดูแลการเรียกเก็บเงินเปลี่ยนการตั้งค่านี้ได้"
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -25028,6 +25384,11 @@ msgctxt "team_people_you"
 msgid "You"
 msgstr "คุณ"
 
+#. Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.
+msgctxt "team_person_no_email"
+msgid "No email address"
+msgstr "ไม่มีที่อยู่อีเมล"
+
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
@@ -25203,15 +25564,15 @@ msgctxt "team_sync_turn_off_effect"
 msgid "Your directory no longer adds or removes people. Nobody is removed now."
 msgstr "ไดเรกทอรีของคุณจะไม่เพิ่มหรือนำคนออกอีก ตอนนี้ไม่มีใครถูกนำออก"
 
+#. The approval of a new device, when another of the person's devices approved it meanwhile.
+msgctxt "team_wait_admitted"
+msgid "This device is already approved."
+msgstr "อุปกรณ์นี้ได้รับการอนุมัติแล้ว"
+
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "ฉันเปรียบเทียบหมายเลขความปลอดภัยกับอุปกรณ์อีกเครื่องแล้ว"
-
-#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
-msgctxt "team_wait_compare_own"
-msgid "Look for this number on your new device. Approve only if it’s the same."
-msgstr "ดูหมายเลขนี้บนอุปกรณ์เครื่องใหม่ของคุณ อนุมัติเฉพาะเมื่อเป็นหมายเลขเดียวกัน"
 
 #. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
 msgctxt "team_wait_compare_person"
@@ -25238,6 +25599,21 @@ msgctxt "team_wait_leave"
 msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
 msgstr "ยังปฏิเสธอุปกรณ์ไม่ได้ หากไม่รู้จักเครื่องนี้ ให้ปล่อยไว้ จะเข้าถึงไม่ได้จนกว่าจะมีคนอนุมัติ"
 
+#. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
+msgctxt "team_wait_matches"
+msgid "It matches. Approve"
+msgstr "ตรงกัน อนุมัติ"
+
+#. The approval of a new device. The button that leads to a warning. It refuses nothing.
+msgctxt "team_wait_no_match"
+msgid "It doesn’t match"
+msgstr "ไม่ตรงกัน"
+
+#. The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.
+msgctxt "team_wait_no_match_warning"
+msgid "Don’t approve it. Somebody else may be trying to get in."
+msgstr "อย่าอนุมัติ อาจมีคนอื่นกำลังพยายามเข้ามา"
+
 #. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
 msgctxt "team_wait_no_number"
 msgid "No safety number yet, so there’s nothing to compare."
@@ -25252,6 +25628,26 @@ msgstr "หมายเลขความปลอดภัย"
 msgctxt "team_wait_other"
 msgid "An Owner, Admin or IT admin has to approve this device."
 msgstr "เจ้าของ ผู้ดูแล หรือผู้ดูแลไอทีต้องอนุมัติอุปกรณ์นี้"
+
+#. Team (TM3) and Other devices. The name of the person's own device that waits to be approved.
+msgctxt "team_wait_own_device"
+msgid "Your new device"
+msgstr "อุปกรณ์เครื่องใหม่ของคุณ"
+
+#. The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.
+msgctxt "team_wait_question"
+msgid "Does the new device show this number?"
+msgstr "อุปกรณ์เครื่องใหม่แสดงหมายเลขนี้ไหม"
+
+#. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
+msgctxt "team_wait_reads_all"
+msgid "Whoever has that device can then read your mail, passwords and bot sessions."
+msgstr "ผู้ที่ถืออุปกรณ์นั้นจะอ่านอีเมล รหัสผ่าน และเซสชันบอตของคุณได้"
+
+#. The approval of the person's own new device, in a team. What it can read once it is approved.
+msgctxt "team_wait_reads_mail"
+msgid "Whoever has that device can then read your mail and passwords."
+msgstr "ผู้ที่ถืออุปกรณ์นั้นจะอ่านอีเมลและรหัสผ่านของคุณได้"
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

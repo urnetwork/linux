@@ -1,0 +1,297 @@
+// The Team's people: everyone in it, a person's page, and taking one out of it (TM1).
+// SPDX-License-Identifier: MPL-2.0
+#include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/account/Account.hpp"
+#include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamWords.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::account {
+namespace {
+
+using Controller = urnet::SidecarTeamPeopleViewController;
+using Snapshot = urnet::SidecarTeamPeopleSnapshot;
+using Person = urnet::SidecarTeamPersonRow;
+using Removal = urnet::SidecarTeamRemoval;
+
+// The person's own mark, what tells one without an address apart, the role, and what is
+// not finished about them.
+std::string Facts(const Person& person) {
+  return JoinFacts({person.me ? T_("team_people_you", "You") : "",
+                    PersonId(person.email, person.key), TeamRole(person.role_id),
+                    person.pending ? T_("team_people_pending", "Pending") : ""});
+}
+
+class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
+ public:
+  explicit TeamPeopleScreen(const ScreenContext& context)
+      : ListScreen(context, T_("team_people", "People")), removal_(*this) {
+    head().AddBlock(owed_);
+    search_ =
+        MakeSearch(T_("team_people_search", "Search people"), [this](const std::string& query) {
+          Act([query](const Controller& c) { c.setQuery(query); });
+        });
+    search_->set_visible(false);
+    head().AddBlock(*search_);
+    head().AddBlock(read());
+    list().onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
+    list().MakeCards([this](Row& row, const Person& person) {
+      row.SetTitle(PersonName(person.email));
+      row.SetNote(Facts(person));
+      row.SetGo();
+      row.SetSelected(person.key == openKey());
+      row.OnPress(
+          [this, key = person.key] { Act([key](const Controller& c) { c.openPerson(key); }); });
+    });
+
+    inner().AddCard(person_);
+    inner().AddCard(remove_);
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openTeamPeopleViewController(api);
+    });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    ReadWords words = TeamReadWords(snapshot && snapshot->read ? snapshot->read->error_id : "",
+                                    T_("team_people_empty", "No people to show"));
+    words.notAllowed =
+        T_("team_people_role_refused", "You don’t have permission to view this team’s people.");
+    ShowRows(snapshot, words);
+    search_->set_visible(snapshot && snapshot->show_search);
+    ShowOwed(snapshot);
+    if (snapshot && snapshot->person && snapshot->person->row) {
+      ShowPerson(*snapshot->person->row, snapshot->person->remove_reason_id);
+    } else {
+      CloseInner();
+    }
+    ShowRemoval(snapshot ? snapshot->removal : std::nullopt);
+  }
+
+ private:
+  // A person the server removed, whose devices keep their access until this person signs it.
+  void ShowOwed(const Snapshot* snapshot) {
+    std::string shown;
+    std::vector<std::pair<std::string, std::string>> owed;
+    if (snapshot) {
+      for (const std::string& id : ValuesOf(snapshot->owed_member_ids)) {
+        const Person* person = list().Find(id);
+        owed.emplace_back(id, person ? person->email : std::string());
+        shown += id + " " + owed.back().second + "\n";
+      }
+    }
+    if (shown == shownOwed_) return;
+    shownOwed_ = shown;
+    while (Gtk::Widget* child = owed_.get_first_child()) owed_.remove(*child);
+    for (const auto& [id, email] : owed) {
+      AttentionParts parts;
+      parts.title = PersonName(email);
+      parts.text = JoinFacts(
+          {PersonId(email, id), T_("team_removal_owed",
+                                   "Removed at the server. Their devices keep access until an "
+                                   "admin signs it.")});
+      parts.actions = {{T_("other_device_review", "Review"), [this, id = id] {
+                          Act([id](const Controller& c) { c.openRemoval(id); });
+                        }}};
+      owed_.append(*MakeAttention(parts));
+    }
+    owed_.set_visible(!owed.empty());
+  }
+
+  void ShowPerson(const Person& person, const std::string& reason) {
+    person_.Show({"role", "address", "id"}, [&](Row& row, size_t index) {
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      if (index == 0) {
+        row.SetTitle(TeamRole(person.role_id));
+        row.SetNote(
+            JoinFacts({person.me ? T_("team_people_you", "You") : "",
+                       person.role_signed ? T_("team_people_signed_role", "Signed role") : "",
+                       person.pending ? T_("team_people_pending", "Pending") : ""}));
+      } else if (index == 1) {
+        // the page's name is cut where it is long, and this one never
+        row.SetTitle(T_("site_app_email", "Email"));
+        row.SetNote(PersonName(person.email));
+      } else {
+        row.SetTitle(T_("team_people_member_id", "Member ID"));
+        row.SetNote(Outside(person.key));
+      }
+    });
+    const bool offered = reason != urnet::SidecarTeamNotRole && reason != urnet::SidecarTeamNotMe;
+    remove_.Show(offered ? std::vector<std::string>{reason.empty() ? "remove" : "remove off"}
+                         : std::vector<std::string>{},
+                 [&](Row& row, size_t) {
+                   row.SetTitle(T_("team_remove", "Remove from the team"));
+                   if (!reason.empty()) {
+                     row.SetOff(TeamReason(reason));
+                     return;
+                   }
+                   row.SetGo();
+                   row.OnPress([this, key = person.key] {
+                     Act([key](const Controller& c) { c.openRemoval(key); });
+                   });
+                 });
+    OpenInner(person.key, PersonName(person.email),
+              [this] { Act([](const Controller& c) { c.closePerson(); }); });
+  }
+
+  // What removing the person signs, asked once, and then what became of it.
+  void ShowRemoval(const std::optional<Removal>& removal) {
+    if (!removal) {
+      removal_.Show(std::nullopt);
+      return;
+    }
+    const std::string& step = removal->state_id;
+    const bool told = step == urnet::SidecarTeamStepDone || step == urnet::SidecarTeamStepFailed;
+    const bool checking = step == urnet::SidecarTeamStepChecking;
+    ActSheet::Face face;
+    const int64_t id = face.id = removal->id;
+    face.phase = told ? step : checking ? "checking" : "confirm";
+    face.title = removal->email.empty() ? T_("team_remove", "Remove from the team")
+                                        : Format(T_("models_remove_title", "Remove {}?"),
+                                                 InSentence(PersonName(removal->email)));
+    if (!told) {
+      face.act = Action{T_("remove", "Remove"),
+                        [this, id] { Act([id](const Controller& c) { c.confirmRemoval(id); }); },
+                        true, step == urnet::SidecarTeamStepConfirm};
+      face.busy = step == urnet::SidecarTeamStepSending;
+    }
+    face.left = [this, id] { Act([id](const Controller& c) { c.cancelRemoval(id); }); };
+    if (removal_.Show(face)) FillRemoval(*removal, told, checking);
+  }
+
+  void FillRemoval(const Removal& removal, bool told, bool checking) {
+    Gtk::Box& words = removal_.column();
+    if (removal.email.empty()) words.append(*MakeNote(ShortId(removal.member_id)));
+    if (checking) {
+      words.append(*MakeSkeletonRows(1));
+      return;
+    }
+    if (told && removal.state_id == urnet::SidecarTeamStepFailed) {
+      words.append(*MakeParagraph(RefusalText(removal.error_id, removal.error_message)));
+      return;
+    }
+    if (told) {
+      words.append(
+          *MakeParagraph(removal.signature_id == urnet::SidecarTeamSignatureProposed
+                             ? T_("other_device_pending", "Waiting for another admin")
+                         : removal.signature_id == urnet::SidecarTeamSignaturePending
+                             ? T_("team_remove_pending",
+                                  "Signed on this device. It takes effect once you’re online.")
+                             : T_("team_removed", "Removed. Their access has ended.")));
+      if (removal.key_still_admits)
+        words.append(*MakeParagraph(
+            T_("team_remove_key_admits",
+               "A copy of an auth key can still add a device until the key expires.")));
+      return;
+    }
+    words.append(*MakeParagraph(
+        T_("team_remove_effect",
+           "They lose access to this team on all their devices. They keep their own account.")));
+    std::vector<std::pair<Glib::ustring, Glib::ustring>> facts = {
+        {T_("team_remove_devices", "Devices that lose access"), CountText(removal.device_count)}};
+    if (0 < removal.agent_count)
+      facts.emplace_back(T_("team_remove_agents", "Agents that stay with the team"),
+                         CountText(removal.agent_count));
+    if (0 < removal.project_count)
+      facts.emplace_back(T_("team_remove_projects", "Projects that get a new key"),
+                         CountText(removal.project_count));
+    if (1 < removal.signatures_needed)
+      facts.emplace_back(T_("other_device_signatures", "Signatures required"),
+                         CountText(removal.signatures_needed));
+    words.append(*MakeFacts(facts));
+  }
+
+  Gtk::Box owed_{Gtk::Orientation::VERTICAL, 12};
+  std::string shownOwed_ = "?";
+  Gtk::SearchEntry* search_ = nullptr;
+  KeyedGroup person_;
+  KeyedGroup remove_;
+  ActSheet removal_;
+};
+
+#ifdef UR_DEVELOPER_SHELL
+Person SamplePerson(const char* key, const char* email, const char* role) {
+  Person person;
+  person.key = key;
+  person.email = email;
+  person.role_id = role;
+  person.role_signed = true;
+  return person;
+}
+
+Snapshot Sample() {
+  Snapshot snapshot;
+  snapshot.read = SampleRead<urnet::SidecarReadState>("content");
+  snapshot.show_search = true;
+  urnet::SidecarTeamPersonRowList people = {
+      SamplePerson("0190a1f2-88f1-7a4f-9d10-2f6c1b7e0001", "sam@northwind.example",
+                   urnet::SidecarTeamRoleOwner),
+      SamplePerson("0190a1f2-88f1-7a4f-9d10-2f6c1b7e0002", "dana@northwind.example",
+                   urnet::SidecarTeamRoleAdmin),
+      SamplePerson("0190a1f2-88f1-7a4f-9d10-2f6c1b7e0003",
+                   "somebody.with-a-very-long-address@design.northwind.example",
+                   urnet::SidecarTeamRoleMember),
+      SamplePerson("4be81c70-88f1-7a4f-9d10-2f6c1b7e0004", "", urnet::SidecarTeamRoleMember),
+      SamplePerson("0190a1f2-88f1-7a4f-9d10-2f6c1b7e0005", "lee@northwind.example",
+                   urnet::SidecarTeamRoleAuditor)};
+  people[0].me = true;
+  people[3].pending = true;
+  SampleRows(snapshot.list, snapshot.rows, std::move(people));
+  return snapshot;
+}
+
+Snapshot SampleOpen(size_t index, const char* reason) {
+  Snapshot snapshot = Sample();
+  snapshot.person = urnet::SidecarTeamPerson{};
+  snapshot.person->row = snapshot.rows->at(index);
+  snapshot.person->remove_reason_id = reason;
+  return snapshot;
+}
+
+Snapshot SampleRemoval(const char* step) {
+  Snapshot snapshot = SampleOpen(2, "");
+  snapshot.removal = Removal{};
+  Removal& removal = *snapshot.removal;
+  removal.id = 1;
+  removal.member_id = snapshot.person->row->key;
+  removal.email = snapshot.person->row->email;
+  removal.state_id = step;
+  removal.device_count = 3;
+  removal.agent_count = 2;
+  removal.signatures_needed = 2;
+  removal.signature_id = urnet::SidecarTeamSignaturePending;
+  removal.key_still_admits = true;
+  return snapshot;
+}
+
+void AddPreviews(Areas& areas) {
+  const auto add = [&areas](const std::string& name, const Snapshot& sample) {
+    areas.AddPreview(name, {Section::Account, {}, MakesSample<TeamPeopleScreen>(sample)});
+  };
+  add("team-people", Sample());
+  Snapshot owed = Sample();
+  owed.owed_member_ids = {owed.rows->at(3).key};
+  add("team-people-owed", owed);
+  add("team-person", SampleOpen(2, ""));
+  add("team-person-off", SampleOpen(3, urnet::SidecarTeamNotOffline));
+  add("team-remove", SampleRemoval(urnet::SidecarTeamStepConfirm));
+  add("team-removed", SampleRemoval(urnet::SidecarTeamStepDone));
+  Snapshot refused;
+  refused.read = SampleRead<urnet::SidecarReadState>("not_allowed");
+  add("team-people-refused", refused);
+}
+#endif
+
+}  // namespace
+
+void AddTeamPeople(Areas& areas) {
+  areas.AddScreen(kTeamPeople, MakesScreen<TeamPeopleScreen>());
+#ifdef UR_DEVELOPER_SHELL
+  AddPreviews(areas);
+#endif
+}
+
+}  // namespace urnw::sidecar::account

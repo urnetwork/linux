@@ -167,6 +167,21 @@ class Screen : public Gtk::Box {
     held_.push_back(std::move(held));
     return holder;
   }
+  // One that needs the person's sign-in alone, so it opens whether or not a sidecar is
+  // attached and stays open as one comes or goes. With ShowsWithoutSidecar(). A sign-in
+  // that changes closes every screen (Host::SetSignIn).
+  template <typename Controller, typename Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldByApi(
+      std::function<Controller(const urnet::Api&)> open, std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    ControllerHolder<Controller, Snapshot>& holder = Hold<Controller, Snapshot>(
+        {}, std::move(draw), std::move(beforeStart));
+    holder.Open([api = context_.host.api(), open = std::move(open)] {
+      const urnet::Api now = api();
+      return now ? open(now) : Controller();
+    });
+    return holder;
+  }
 
  private:
   struct HeldBase {
@@ -185,6 +200,7 @@ class Screen : public Gtk::Box {
             draw(snapshot.get());
           }, std::move(beforeStart)) {}
     void Attach(const Attached& attached) override {
+      if (!open) return;  // HoldByApi's
       if (attached.sidecar) {
         holder.Open([attached, open = open] { return open(*attached.sidecar, *attached.api); });
       } else {

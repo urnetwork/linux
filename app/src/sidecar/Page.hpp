@@ -118,7 +118,8 @@ class Warnings : public Gtk::Box {
   std::vector<std::string> shown_;
 };
 
-// The page's one primary, or a pair with it: the act that is less first.
+// The page's one primary, or a pair with it: the act that is less first. What stands in its
+// way, or went wrong with it, stands over it.
 struct FootButton {
   ButtonKind kind = ButtonKind::Primary;
   Action action;
@@ -127,7 +128,7 @@ struct FootButton {
 class Foot : public Gtk::Box {
  public:
   Foot();
-  void Show(const std::vector<FootButton>& buttons);
+  void Show(const std::vector<FootButton>& buttons, const Glib::ustring& why = {});
 
  private:
   struct Shown {
@@ -136,6 +137,8 @@ class Foot : public Gtk::Box {
     bool danger = false;
     std::function<void()> run;
   };
+  Gtk::Label why_;
+  Gtk::Box line_{Gtk::Orientation::HORIZONTAL, 8};
   std::vector<std::unique_ptr<Shown>> shown_;
 };
 
@@ -196,6 +199,14 @@ class ControllerScreen : public Screen {
         std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
         std::move(beforeStart));
   }
+  // The same with the person's sign-in alone: the page shows without a sidecar.
+  void OpenByApi(std::function<Controller(const urnet::Api&)> open,
+                 std::function<void(const Controller&)> beforeStart = {}) {
+    ShowsWithoutSidecar();
+    holder_ = &HoldByApi<Controller, Snapshot>(
+        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
+        std::move(beforeStart));
+  }
   void Act(std::function<void(const Controller&)> action) {
     if (holder_) holder_->Act(std::move(action));
   }
@@ -212,9 +223,10 @@ class ControllerScreen : public Screen {
       });
     });
   }
-  // Rebuilt from each snapshot, and none without a button.
-  void ShowFoot(const std::vector<FootButton>& buttons) {
+  // Rebuilt from each snapshot, and none without a button. `why` stands over them.
+  void ShowFoot(const std::vector<FootButton>& buttons, const Glib::ustring& why = {}) {
     buttons_ = buttons;
+    footWhy_ = why;
     DrawFoot();
     if (hasFoot_ == !buttons.empty()) return;
     hasFoot_ = !buttons.empty();
@@ -235,12 +247,13 @@ class ControllerScreen : public Screen {
         if (this->request().isSeen()) run();
       };
     }
-    foot_.Show(drawn);
+    foot_.Show(drawn, footWhy_);
   }
 
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   Foot foot_;
   std::vector<FootButton> buttons_;
+  Glib::ustring footWhy_;
   bool hasFoot_ = false;
   ControllerHolder<Controller, Snapshot>* holder_ = nullptr;
 };

@@ -140,9 +140,18 @@ void Warnings::Show(const std::vector<std::string>& warnings) {
   set_visible(!warnings.empty());
 }
 
-Foot::Foot() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) { set_homogeneous(true); }
+Foot::Foot() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
+  why_.add_css_class("ur-sc-detail");
+  why_.set_xalign(0);
+  why_.set_wrap(true);
+  append(why_);
+  line_.set_homogeneous(true);
+  append(line_);
+}
 
-void Foot::Show(const std::vector<FootButton>& buttons) {
+void Foot::Show(const std::vector<FootButton>& buttons, const Glib::ustring& why) {
+  why_.set_text(why);
+  why_.set_visible(!why.empty());
   const auto same = [&] {
     if (buttons.size() != shown_.size()) return false;
     for (size_t i = 0; i < buttons.size(); ++i) {
@@ -153,7 +162,7 @@ void Foot::Show(const std::vector<FootButton>& buttons) {
     return true;
   };
   if (!same()) {
-    while (auto* child = get_first_child()) remove(*child);
+    while (auto* child = line_.get_first_child()) line_.remove(*child);
     shown_.clear();
     for (const FootButton& each : buttons) {
       auto shown = std::make_unique<Shown>();
@@ -164,7 +173,7 @@ void Foot::Show(const std::vector<FootButton>& buttons) {
         if (const auto run = shown->run) run();
       };
       shown->button = MakeButton(each.kind, action);
-      append(*shown->button);
+      line_.append(*shown->button);
       shown_.push_back(std::move(shown));
     }
   }

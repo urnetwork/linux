@@ -69,6 +69,7 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 
 .ur-sc-attention { background-color: $card; border: 1px solid $amber; border-radius: 12px; padding: 12px 16px; }
 .ur-sc-attention .ur-sc-body.title { color: $amber; }
+entry.ur-input.error, entry.ur-input.error:focus-within { border-bottom: 1px solid $danger; }
 .ur-sc-codeblock { background-color: alpha($line, .06); border-radius: 8px; padding: 8px 12px; }
 
 button.ur-sc-button {
