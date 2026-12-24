@@ -95,10 +95,16 @@ class DisclosuresScreen : public ListScreen<Controller, Snapshot, Service> {
     const bool needed = service.standing_id == urnet::SidecarDisclosureNeeded;
     const std::string updated =
         service.changed ? T_("settings_disclosure_changed", "Updated text") : "";
-    const bool named = !DisclosureSubject(service.disclosure_id).empty();
-    row.SetTitle(DisclosureTitle(service.disclosure_id, service.label_text));
-    row.SetNote(
-        JoinFacts({named ? service.label_text : "", service.summary, needed ? updated : ""}));
+    const bool hasSubject = !DisclosureSubject(service.disclosure_id).empty();
+    const bool bySentence = GoesBySentence(service.disclosure_id, service.label_text);
+    row.SetTitle(DisclosureTitle(service.disclosure_id, service.label_text, service.summary));
+    if (bySentence) {
+      row.ShowWhole();
+    } else {
+      row.SetTitleLines(1);
+    }
+    row.SetNote(JoinFacts({hasSubject ? service.label_text : "", bySentence ? "" : service.summary,
+                           needed ? updated : ""}));
     if (needed) {
       row.SetChip(T_("disclosures_to_read", "To read"), Tone::Caution);
     } else if (!updated.empty()) {
@@ -123,7 +129,8 @@ class DisclosuresScreen : public ListScreen<Controller, Snapshot, Service> {
                          SanitizeExternalDisplayText(detail.acknowledged_device_name));
     }
     standing_.Show(facts);
-    text_.Show(*detail.text);
+    const bool bySentence = GoesBySentence(detail.text->id, detail.text->label_text);
+    text_.Show(*detail.text, bySentence);
 
     const bool network = detail.group_id == urnet::SidecarDisclosureGroupNetwork;
     if (detail.can_acknowledge || detail.acknowledging) {
@@ -156,7 +163,9 @@ class DisclosuresScreen : public ListScreen<Controller, Snapshot, Service> {
       ShowFoot({});
       SetFootRequest({});
     }
-    OpenInner(detail.key, DisclosureTitle(detail.text->id, detail.text->label_text),
+    ShowTitleWhole(bySentence);
+    OpenInner(detail.key,
+              DisclosureTitle(detail.text->id, detail.text->label_text, detail.text->summary),
               [this] { Act([](const Controller& c) { c.closeDetail(); }); });
   }
 
@@ -192,6 +201,8 @@ Snapshot Sample() {
       "The search provider sees what an agent searches for.", "needed", true);
   add("inference:sample", "person", "No TEE", "A model provider sees the conversation.",
       "acknowledged", true);
+  add("later:sample", "person", "",
+      "A service this version doesn't know sees what an agent sends to it.", "needed", false);
   add("mail", urnet::SidecarDisclosureGroupNetwork, "Mail",
       "Mail servers on the way see who writes to whom.", "needed", false);
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
@@ -213,6 +224,10 @@ void AddDisclosures(Areas& areas) {
   open.detail->can_acknowledge = true;
   open.detail->text = SampleDisclosure<urnet::SidecarDisclosureText>();
   areas.AddPreview("disclosure", {Section::Account, {}, MakesSample<DisclosuresScreen>(open)});
+  open.detail->text->id = "later:sample";
+  open.detail->text->label_text = "";
+  areas.AddPreview("disclosure-later",
+                   {Section::Account, {}, MakesSample<DisclosuresScreen>(open)});
 #endif
 }
 

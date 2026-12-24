@@ -176,6 +176,12 @@ void SetAsPageName(Gtk::Label& title) {
   title.set_ellipsize(Pango::EllipsizeMode::END);
 }
 
+void Screen::ShowTitleWhole(bool whole) {
+  innerTitle_.set_wrap(whole);
+  innerTitle_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  innerTitle_.set_ellipsize(whole ? Pango::EllipsizeMode::NONE : Pango::EllipsizeMode::END);
+}
+
 // The page's name, after what leads back.
 void Screen::MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title) {
   bar.add_css_class("ur-sc-bar");
