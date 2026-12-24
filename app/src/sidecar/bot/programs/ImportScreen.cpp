@@ -30,16 +30,18 @@ std::string BudgetWords(const urnet::SidecarProgramBudget& budget) {
 
 ImportScreen::ImportScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("programs_import", "Import"), std::move(link)),
-      skill_(column(), {[this](std::function<void(const SkillGetPage::Controller&)> act) {
-                         if (pack_) pack_->Act(std::move(act));
-                       },
-                       [this](const std::string& name) {
-                         this->context().open(SkillImportRoute(name));
-                       }}),
+      skill_(column(), request(),
+             {[this](std::function<void(const SkillGetPage::Controller&)> act) {
+                if (pack_) pack_->Act(std::move(act));
+              },
+              [this](const std::string& name) {
+                this->context().open(SkillImportRoute(name));
+              }}),
       foot_({[this] { reader_->Act([](const Controller& c) { c.review(); }); },
              [this](int64_t version) {
                reader_->Act([version](const Controller& c) { c.add(version); });
-             }}) {
+             }},
+            &request()) {
   notice_ = column().AddNote(
       T_("programs_import_notice",
          "Import instructions only. History stays in the file. Trust and schedules stay off. "
@@ -140,10 +142,6 @@ void ImportScreen::Draw(const Snapshot* snapshot) {
     fileShown_.clear();
   }
   DrawProblem();
-  const auto* review = snapshot && snapshot->review ? &*snapshot->review : nullptr;
-  const bool done = review && review->stage == urnet::SidecarReviewStageDone;
-  foot_.set_visible(foot_.Show(file ? review : nullptr, T_("programs_add", "Add to programs")));
-  done_.set_visible(done);
 
   // the same bytes hold skills: their own page reads them, by the digest found here
   const std::string pack = snapshot ? snapshot->pack_sha256 : std::string();
@@ -171,8 +169,26 @@ void ImportScreen::DrawPack() {
   const bool open = !packOf_.empty();
   skill_.SetVisible(open);
   if (open) reading_->set_visible(false);
-  skill_.foot().set_visible(open && skill_.hasFoot());
+  DrawFoot();
+}
+
+void ImportScreen::DrawFoot() {
+  const bool pack = !packOf_.empty();
+  const auto* file = shown_ && shown_->import ? &*shown_->import : nullptr;
+  const auto* review = shown_ && shown_->review ? &*shown_->review : nullptr;
+  const bool done = review && review->stage == urnet::SidecarReviewStageDone;
+  // a stranger may have written the file: these bytes are read to their end once, whatever
+  // model is chosen for an agent in it
+  SetFootRequest(pack ? skill_.request() : file && !done ? file->sha256 : std::string());
+  foot_.set_visible(foot_.Show(file ? review : nullptr, T_("programs_add", "Add to programs")));
+  done_.set_visible(done);
+  skill_.foot().set_visible(pack && skill_.hasFoot());
   feet_.set_visible(foot_.get_visible() || done_.get_visible() || skill_.foot().get_visible());
+}
+
+void ImportScreen::OnRequestSeen() {
+  if (!packOf_.empty()) skill_.DrawFoot();
+  DrawFoot();
 }
 
 // Without a file: it is being read, or why it isn't, and what to do then.
