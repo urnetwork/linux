@@ -287,6 +287,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // a sign-in is added to THIS network and verified, so its plan and balance
   // stay. Signing out would abandon the network for good (it has no login).
   void OpenGuestConversion();
+  // What a payment in the Bot's sections has to know of the account (sidecar::Host).
+  void TellSidecarAccount();
   // A guest's purchase entry: the in-place conversion first, then `checkout`
   // once it is done and the network no longer reads as a guest
   // (GuestUpgradeContinuation).
@@ -501,6 +503,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   void OpenAdvanced();
   std::unique_ptr<DataInfoSheet> dataInfoSheet_;  // lazily built
   std::unique_ptr<GuestConversionSheet> guestConversionSheet_;  // lazily built
+  // a payment in the Bot's sections that waits for the guest's sign-in
+  std::function<void(bool added)> signInThen_;
+  bool signInAdded_ = false;
   GuestUpgradeContinuation guestUpgrade_;
   std::unique_ptr<OnboardingWindow> onboarding_;
   void OpenOnboardingIfPending();

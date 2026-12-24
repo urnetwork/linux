@@ -3,6 +3,7 @@
 
 #include "sidecar/Area.hpp"
 #include "sidecar/bot/compute/AgentSettingsScreen.hpp"
+#include "sidecar/bot/compute/ComputeScreen.hpp"
 #include "sidecar/bot/compute/ModelSettingsScreen.hpp"
 #include "sidecar/bot/compute/PickerScreen.hpp"
 #include "sidecar/bot/compute/ProvidersScreen.hpp"
@@ -26,6 +27,8 @@ void AddCompute(Areas& areas, const BotLinkPtr& link) {
   Add<PickerScreen>(areas, link, {"T4"});
   Add<ModelSettingsScreen>(areas, link, {"T49", "models"});
   Add<ProvidersScreen>(areas, link, {"T60", "model_providers"});
+  // the plans' sheets stand over the balance
+  Add<ComputeScreen>(areas, link, {"T7", "T63"});
   Add<AgentSettingsScreen>(areas, link, {"T72", "agents"});
 }
 

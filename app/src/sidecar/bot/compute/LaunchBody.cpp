@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-#include "sidecar/bot/CreateHarness.hpp"
+#include "sidecar/bot/compute/LaunchBody.hpp"
 
 #include <utility>
-#include <vector>
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
@@ -14,6 +13,7 @@ namespace {
 
 // the one operator whose own disclosure says who can get in
 constexpr const char* kCathedral = "cathedral";
+constexpr const char* kIndexer = "indexer";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
@@ -59,73 +59,6 @@ std::string CloudWords(const std::string& line) {
             "boots without your devices detecting it.");
 }
 
-// Why the start didn't go on, by a SidecarComputeError* id.
-std::string ErrorWords(const std::string& id) {
-  if (id.empty()) return {};
-  if (id == urnet::SidecarComputeErrorOfferChanged)
-    return T_("compute_pay_offer_changed",
-              "The price or the plan changed. "
-              "Check it, then continue.");
-  if (id == urnet::SidecarComputeErrorOffline)
-    return T_("compute_pay_offline",
-              "You’re offline. Connect, then try "
-              "again.");
-  if (id == urnet::SidecarComputeErrorBusy)
-    return T_("compute_redeem_rate_limited",
-              "Too many tries. Wait a moment and try "
-              "again.");
-  if (id == urnet::SidecarComputeErrorMayNotBuy)
-    return T_("compute_may_not_buy",
-              "Only an Owner or a Billing admin "
-              "can add credit.");
-  if (id == urnet::SidecarComputeErrorSalesClosed)
-    return T_("compute_sales_closed", "Credit isn’t on sale right now.");
-  if (id == urnet::SidecarComputeErrorGuest)
-    return T_("compute_pay_guest",
-              "Add a sign-in so you can get back to "
-              "what you buy.");
-  if (id == urnet::SidecarComputeErrorGuestUnknown)
-    return T_("compute_pay_guest_unknown",
-              "We couldn’t check how you sign "
-              "in. Try again.");
-  if (id == urnet::SidecarComputeErrorTermsChanged)
-    return T_("compute_launch_changed",
-              "The seller’s terms changed. "
-              "Check them, then continue.");
-  return T_("compute_launch_failed",
-            "That didn’t go through. Check your enclaves, then try again.");
-}
-
-// Why the button is off; "" for a reason that the sheet says already.
-std::string ReasonWords(const std::string& reason) {
-  if (reason == urnet::SidecarComputeReasonMayNotBuy)
-    return T_("compute_may_not_buy",
-              "Only an Owner or a Billing "
-              "admin can add credit.");
-  if (reason == urnet::SidecarComputeReasonSalesClosed ||
-      reason == urnet::SidecarComputeReasonNoCredits) {
-    return T_("compute_sales_closed", "Credit isn’t on sale right now.");
-  }
-  if (reason == urnet::SidecarComputeReasonNameNeeded)
-    return T_("compute_launch_name_needed", "Name the enclave first.");
-  if (reason == urnet::SidecarComputeReasonChooseSeller)
-    return T_("compute_launch_seller", "Choose a seller first.");
-  if (reason == urnet::SidecarComputeReasonNoSellers)
-    return T_("compute_launch_no_sellers",
-              "No seller offers this machine "
-              "right now.");
-  if (reason == urnet::SidecarComputeReasonDisclosure)
-    return T_("compute_launch_read_first", "Read the text above first.");
-  return {};
-}
-
-std::string ActWords(const std::string& act) {
-  if (act == urnet::SidecarComputeActRetry) return T_("retry", "Retry");
-  if (act == urnet::SidecarComputeActAcknowledge) return T_("bot_run_understand", "I understand");
-  if (act == urnet::SidecarComputeActStart) return T_("settings_calendar_start", "Start");
-  return T_("continue_txt", "Continue");
-}
-
 template <typename Rows, typename KeyOf>
 std::vector<std::string> KeysOf(const Rows& rows, KeyOf keyOf) {
   std::vector<std::string> keys;
@@ -141,49 +74,22 @@ void ShowAll(Row& row) {
 
 }  // namespace
 
-urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar,
-                                                   const urnet::Api& api) {
-  auto plans = sidecar.openComputePlansViewController(api);
-  if (!plans) return plans;
-  plans.setBuild(urnet::ClientDistributionLinux, false);
-  return plans;
-}
-
-CreateHarnessSheet::CreateHarnessSheet(Gtk::Widget& over, Actions actions,
-                                       std::function<void()> left)
-    : LiveSheet(over, T_("cloud_kind_agents_enclave", "An agents’ enclave for you"),
-                std::move(left)),
-      actions_(std::move(actions)) {
-  body_.SetUnder(0);
+LaunchBody::LaunchBody(Actions actions) : actions_(std::move(actions)) {
+  SetUnder(0);
   terms_.SetUnder(0);
   MakeChoice();
-  body_.AddBlock(terms_);
-  column().append(body_);
-
-  state_ = MakeWords({});
-  state_->set_visible(false);
-  foot_.append(*state_);
-  foot_.append(why_);
-  reason_ = MakeNote({});
-  reason_->set_visible(false);
-  foot_.append(*reason_);
-  next_ = MakeButton(ButtonKind::Primary,
-                     {T_("continue_txt", "Continue"), [this] {
-                        actions_.act([offer = offer_](const Controller& c) { c.proceed(offer); });
-                      }});
-  foot_.append(*next_);
-  leave_ = MakeButton(ButtonKind::Text, {T_("not_now", "Not now"), [this] { close(); }});
-  leave_->set_halign(Gtk::Align::CENTER);
-  for (Gtk::Button* button : {next_, leave_}) WrapButton(*button);
-  foot_.append(*leave_);
-  SetFoot(foot_);
+  AddBlock(terms_);
 }
 
-void CreateHarnessSheet::MakeChoice() {
+void LaunchBody::MakeChoice() {
   loading_ = MakeSkeletonRows(3);
-  body_.AddCard(*loading_);
-  body_.AddCard(failed_);
-  body_.AddCard(enclaves_);
+  AddCard(*loading_);
+  AddCard(failed_);
+  // what runs is not what is being started, so each has its heading
+  runningTitle_ = AddTitle(T_("compute_launch_already_running", "Already running"));
+  AddCard(running_);
+  stoppedTitle_ = AddTitle(T_("compute_launch_start_again", "Start a stopped one"));
+  AddCard(stopped_);
 
   auto* label = MakeWords(T_("compute_launch_name", "Enclave name"), "ur-sc-detail");
   label->set_margin_bottom(4);
@@ -198,43 +104,43 @@ void CreateHarnessSheet::MakeChoice() {
         [name = std::string(name_.get_text())](const Controller& c) { c.setEnclaveName(name); });
   });
   naming_.append(name_);
-  body_.AddBlock(naming_);
+  AddBlock(naming_);
 
-  machines_ = body_.AddTitle(T_("compute_launch_machine", "Machine"));
-  body_.AddCard(shapes_);
-  shapeMore_ = body_.AddNote({});
+  machines_ = AddTitle(T_("compute_launch_machine", "Machine"));
+  AddCard(shapes_);
+  shapeMore_ = AddNote({});
 
-  sellersTitle_ = body_.AddTitle(T_("compute_launch_sellers", "Seller"));
+  sellersTitle_ = AddTitle(T_("compute_launch_sellers", "Seller"));
   search_ =
       MakeSearch(T_("compute_sellers_search", "Search sellers"), [this](const std::string& query) {
         actions_.act([query](const Controller& c) { c.searchSellers(query); });
       });
-  body_.AddBlock(*search_);
-  body_.AddCard(sellers_);
-  body_.AddCard(noSellers_);
+  AddBlock(*search_);
+  AddCard(sellers_);
+  AddCard(noSellers_);
   more_ = MakeButton(ButtonKind::Text,
                      {T_("compute_sellers_more", "Show more sellers"),
                       [this] { actions_.act([](const Controller& c) { c.moreSellers(); }); }});
   more_->set_halign(Gtk::Align::START);
   WrapButton(*more_);
-  body_.AddBlock(*more_);
+  AddBlock(*more_);
 
   auto* cloud = Gtk::make_managed<Row>(T_("cloud_setup_entry", "In your own cloud"));
   cloud->SetGo();
   cloud->OnPress([this] { actions_.openCloud(); });
   cloud_.Add(*cloud);
-  body_.AddCard(cloud_);
+  AddCard(cloud_);
 
   reserve_ = Gtk::make_managed<Row>(T_("compute_launch_reserve", "Reserve this month"));
   ShowAll(*reserve_);
   reserves_.Add(*reserve_);
-  body_.AddCard(reserves_);
-  reserveNote_ = body_.AddNote(T_("compute_tier_return",
-                                  "Only this enclave can use the reserve. If it stops early, "
-                                  "you get the rest back."));
+  AddCard(reserves_);
+  reserveNote_ = AddNote(T_("compute_tier_return",
+                            "Only this enclave can use the reserve. If it stops early, "
+                            "you get the rest back."));
 }
 
-void CreateHarnessSheet::Show(const urnet::SidecarComputePlansSnapshot& snapshot) {
+void LaunchBody::Show(const urnet::SidecarComputePlansSnapshot& snapshot) {
   if (!snapshot.launch) return;
   const auto& launch = *snapshot.launch;
   const bool started = launch.state == urnet::SidecarComputeLaunchStarted;
@@ -256,38 +162,51 @@ void CreateHarnessSheet::Show(const urnet::SidecarComputePlansSnapshot& snapshot
   if (failed) cloud_.set_visible(true);
   terms_.set_visible(terms);
   if (terms) DrawTerms(launch);
-  DrawFoot(snapshot);
+  if (!terms) {
+    request_.clear();
+    asks_.reset();
+    // one that comes again is told again
+    told_.clear();
+  }
+}
+
+// The enclaves that there are: those that run, and one that can be started again.
+void LaunchBody::DrawEnclaves(const urnet::SidecarComputePlansSnapshot& snapshot, bool shows) {
+  using Enclave = urnet::SidecarComputeEnclaveRow;
+  const auto show = [&](Gtk::Label& title, KeyedGroup& group, bool running) {
+    std::vector<const Enclave*> held;
+    std::vector<std::string> keys;
+    for (const Enclave& enclave : ValuesOf(snapshot.enclaves)) {
+      if (!shows || enclave.running != running) continue;
+      held.push_back(&enclave);
+      keys.push_back(enclave.enclave_id);
+    }
+    title.set_visible(!held.empty());
+    group.Show(keys, [&](Row& row, size_t index) {
+      const Enclave& enclave = *held[index];
+      ShowAll(row);
+      row.SetTitle(Shown(enclave.name));
+      row.SetNote(enclave.reserved_until_millis == 0
+                      ? std::string()
+                      : Format(T_("compute_tier_reserved", "Reserved until {0} · {1}"),
+                               DayText(enclave.reserved_until_millis),
+                               MoneyText(enclave.reserve_left_nano_usd, Money::Exact)));
+      if (running) return;
+      row.SetChoice(enclave.chosen);
+      row.OnPress([this, id = enclave.chosen ? std::string() : enclave.enclave_id] {
+        actions_.act([id](const Controller& c) { c.chooseEnclave(id); });
+      });
+    });
+  };
+  show(*runningTitle_, running_, true);
+  show(*stoppedTitle_, stopped_, false);
 }
 
 // The first step: a saved enclave or a new one, its machine, who runs it, and whether
 // its month is set aside.
-void CreateHarnessSheet::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot,
-                                    bool shows) {
+void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, bool shows) {
   const auto& launch = *snapshot.launch;
-  const auto& enclaves = ValuesOf(snapshot.enclaves);
-  enclaves_.Show(
-      shows ? KeysOf(enclaves, [](const auto& row) { return row.enclave_id; })
-            : std::vector<std::string>{},
-      [&](Row& row, size_t index) {
-        const auto& enclave = enclaves[index];
-        ShowAll(row);
-        row.SetTitle(Shown(enclave.name));
-        row.SetNote(enclave.reserved_until_millis == 0
-                        ? std::string()
-                        : Format(T_("compute_tier_reserved", "Reserved until {0} · {1}"),
-                                 DayText(enclave.reserved_until_millis),
-                                 MoneyText(enclave.reserve_left_nano_usd, Money::Exact)));
-        if (enclave.running) {
-          row.SetValue(T_("programs_section_running", "Running"));
-          row.OnPress({});
-          return;
-        }
-        row.SetChoice(enclave.chosen);
-        row.OnPress([this, id = enclave.chosen ? std::string() : enclave.enclave_id] {
-          actions_.act([id](const Controller& c) { c.chooseEnclave(id); });
-        });
-      });
-
+  DrawEnclaves(snapshot, shows);
   // one that is started again has its name and its machine
   const bool fresh = shows && launch.restart_id.empty();
   naming_.set_visible(fresh);
@@ -332,7 +251,7 @@ void CreateHarnessSheet::DrawChoice(const urnet::SidecarComputePlansSnapshot& sn
           row.OnPress([this] { actions_.openCloud(); });
           return;
         }
-        row.SetTitle(Shown(seller.provider));
+        row.SetTitle(Shown(seller.provider_name));
         row.SetNote(JoinFacts({hour, more, claim, HolderWords(seller.provider)}));
         row.SetChoice(seller.chosen);
         row.OnPress([this, provider = seller.provider] {
@@ -358,10 +277,15 @@ void CreateHarnessSheet::DrawChoice(const urnet::SidecarComputePlansSnapshot& sn
 }
 
 // The second: the terms this device was answered, and what has to be read first.
-void CreateHarnessSheet::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
+void LaunchBody::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
   const auto& terms = *launch.terms;
   nlohmann::json shown = nlohmann::json::array({nlohmann::json(terms)});
-  if (launch.disclosure) shown.push_back(nlohmann::json(*launch.disclosure));
+  if (launch.disclosure) {
+    // what it says, whether or not it was seen
+    urnet::SidecarComputeDisclosure said = *launch.disclosure;
+    said.shown = false;
+    shown.push_back(nlohmann::json(said));
+  }
   const std::string digest = shown.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
   if (digest != termsDigest_) {
     termsDigest_ = digest;
@@ -371,7 +295,7 @@ void CreateHarnessSheet::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
         {T_("compute_launch_name", "Enclave name"), Shown(terms.name)},
         {T_("compute_launch_machine", "Machine"), Shown(terms.shape)},
         {T_("compute_launch_sellers", "Seller"),
-         JoinFacts({Shown(terms.provider), Shown(terms.label),
+         JoinFacts({Shown(terms.provider_name), Shown(terms.label),
                     cathedral ? "" : T_("models_holder", "anonymous holder")})},
         {T_("compute_launch_price", "Price"), HourText(terms.hour_nano_usd)}};
     if (terms.reserve) {
@@ -380,17 +304,20 @@ void CreateHarnessSheet::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
     }
     terms_.AddGroup()->AddBlock(*MakeFacts(facts));
     if (!terms.region_claim.empty()) terms_.AddNote(ClaimText(terms.region_claim));
-    terms_.AddNote(HolderWords(terms.provider));
+    // who could read what runs there is what the person decides by, so it is no quiet note
+    terms_.AddBlock(*MakeWords(HolderWords(terms.provider)));
+    if (terms.role == kIndexer && !cathedral) {
+      terms_.AddBlock(*MakeWords(
+          T_("compute_holder_indexer", "Its holder could read every member’s mail it receives.")));
+    }
     if (launch.disclosure) {
       const auto& notice = *launch.disclosure;
-      terms_.AddTitle(Format(T_("support_notice_version", "{0}, version {1}"), Shown(notice.id),
-                             notice.version));
       const auto paragraph = [this](const std::string& text) {
         if (!text.empty()) terms_.AddBlock(*MakeWords(Shown(text), "ur-sc-body", true));
       };
-      paragraph(notice.label);
       paragraph(notice.asks);
       paragraph(notice.summary);
+      paragraph(notice.label);
       const auto lines = [&](const char* title, const std::vector<std::string>& all) {
         if (all.empty()) return;
         terms_.AddTitle(title);
@@ -400,42 +327,17 @@ void CreateHarnessSheet::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
       lines(T_("bot_run_private", "Private"), ValuesOf(notice.private_lines));
     }
   }
-  // on the screen by now, and only then can it be accepted
-  if (!launch.disclosure || launch.disclosure->shown) return;
-  const std::string notice =
-      launch.disclosure->id + " " + std::to_string(launch.disclosure->version);
-  if (notice == told_) return;
-  told_ = notice;
-  actions_.act([id = launch.disclosure->id, version = launch.disclosure->version](
-                   const Controller& c) { c.disclosureShown(id, version); });
+  request_ = launch.disclosure ? digest : "";
+  asks_ = launch.disclosure;
 }
 
-// What came of the start, why the button is off, and the one button.
-void CreateHarnessSheet::DrawFoot(const urnet::SidecarComputePlansSnapshot& snapshot) {
-  const auto& launch = *snapshot.launch;
-  const bool started = launch.state == urnet::SidecarComputeLaunchStarted;
-  SetWords(*state_, started ? Format(T_("compute_launch_started", "{} is starting."),
-                                     InSentence(Shown(launch.name)))
-                            : std::string());
-  state_->set_visible(started);
-  why_.Show(ErrorWords(launch.error_id));
-  // a disclosure that comes again is told again
-  if (launch.state != urnet::SidecarComputeLaunchReview) told_.clear();
-
-  const urnet::SidecarComputeButton button =
-      snapshot.button ? *snapshot.button : urnet::SidecarComputeButton{};
-  const bool ready = button.state == urnet::SidecarComputeButtonReady;
-  const bool busy = button.state == urnet::SidecarComputeButtonBusy;
-  const std::string reason =
-      button.act.empty() || ready || busy ? std::string() : ReasonWords(button.reason);
-  SetWords(*reason_, reason);
-  reason_->set_visible(!reason.empty());
-  offer_ = button.offer_id;
-  next_->set_visible(!button.act.empty());
-  next_->set_label(ActWords(button.act));
-  SetButtonBusy(*next_, busy || button.reason == urnet::SidecarComputeReasonLoading);
-  next_->set_sensitive(ready);
-  leave_->set_label(started ? T_("done", "Done") : T_("not_now", "Not now"));
+void LaunchBody::TellSeen() {
+  if (!asks_ || asks_->shown) return;
+  const std::string notice = asks_->id + " " + std::to_string(asks_->version);
+  if (std::exchange(told_, notice) == notice) return;
+  actions_.act([id = asks_->id, version = asks_->version](const Controller& c) {
+    c.disclosureShown(id, version);
+  });
 }
 
 }  // namespace urnw::sidecar::bot

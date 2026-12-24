@@ -107,7 +107,6 @@ src/sidecar/bot/AttachedParts.cpp
 src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
 src/sidecar/bot/BotWords.cpp
-src/sidecar/bot/CreateHarness.cpp
 src/sidecar/bot/ExitsScreen.cpp
 src/sidecar/bot/FeedParts.cpp
 src/sidecar/bot/FeedScreen.cpp
@@ -130,10 +129,15 @@ src/sidecar/bot/VerdictView.cpp
 src/sidecar/bot/WaitCards.cpp
 src/sidecar/bot/WorkLine.cpp
 src/sidecar/bot/compute/AgentSettingsScreen.cpp
+src/sidecar/bot/compute/ComputeScreen.cpp
+src/sidecar/bot/compute/LaunchBody.cpp
 src/sidecar/bot/compute/ModelRows.cpp
 src/sidecar/bot/compute/ModelSettingsScreen.cpp
 src/sidecar/bot/compute/ModelWords.cpp
 src/sidecar/bot/compute/PickerScreen.cpp
+src/sidecar/bot/compute/PlanParts.cpp
+src/sidecar/bot/compute/PlanSheet.cpp
+src/sidecar/bot/compute/PlanWords.cpp
 src/sidecar/bot/compute/ProviderParts.cpp
 src/sidecar/bot/compute/ProvidersScreen.cpp
 src/sidecar/bot/compute/WaysView.cpp

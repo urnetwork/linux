@@ -279,11 +279,34 @@ void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
                                : Format(T_("bot_run_reply_to", "Reply to {}"), InSentence(name)),
                   snapshot.can_queue ? T_("bot_run_steer", "Send now to steer") : "",
                   snapshot.can_send, !snapshot.sending_mode.empty()});
-  std::vector<Action> more;
-  if (snapshot.can_queue) {
-    more.push_back({T_("bot_run_queue", "Queue"), actions_.queue, false, snapshot.can_send});
+  run_ = snapshot.session ? snapshot.session->run_id : "";
+  canQueue_ = snapshot.can_queue;
+  canSend_ = snapshot.can_send;
+  canStop_ = snapshot.can_stop;
+  // asked for, Stop is on its way until the run itself ends, or it is known that it failed
+  if (!canStop_ || run_ != stopping_ ||
+      (snapshot.notice && snapshot.notice->id == urnet::SidecarBotNoticeStopFailed)) {
+    stopping_.clear();
   }
-  if (snapshot.can_stop) more.push_back({T_("bot_run_stop", "Stop"), actions_.stop, true});
+  ShowMenu();
+}
+
+void RunFoot::ShowMenu() {
+  std::vector<Action> more;
+  if (canQueue_) more.push_back({T_("bot_run_queue", "Queue"), actions_.queue, false, canSend_});
+  if (canStop_) {
+    more.push_back({T_("bot_run_stop", "Stop"),
+                    [this] {
+                      stopping_ = run_;
+                      actions_.stop();
+                      // once the menu that this came from has closed
+                      menuDue_ = Glib::signal_idle().connect([this] {
+                        ShowMenu();
+                        return false;
+                      });
+                    },
+                    true, stopping_.empty()});
+  }
   composer_.SetMenu(more);
 }
 

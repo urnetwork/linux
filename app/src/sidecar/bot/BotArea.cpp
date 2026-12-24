@@ -47,6 +47,7 @@ void AddBot(Areas& areas) {
 #ifdef UR_DEVELOPER_SHELL
   bot::AddBotPreviews(areas);
   bot::AddModelPreviews(areas);
+  bot::AddComputePreviews(areas);
 #endif
 }
 

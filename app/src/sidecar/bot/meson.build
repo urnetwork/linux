@@ -7,7 +7,6 @@ sidecar_sources += files(
   'BotPreviews.cpp',
   'BotSamples.cpp',
   'BotWords.cpp',
-  'CreateHarness.cpp',
   'ExitsScreen.cpp',
   'FeedParts.cpp',
   'FeedScreen.cpp',

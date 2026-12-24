@@ -186,6 +186,9 @@ void RunScreen::MakeParts() {
   work_ = Gtk::make_managed<WorkLine>([this] { context().open(PlanRoute(agent_, run_)); });
   due_ = std::make_unique<DeadlineCard>(due);
   over_.append(head_->under());
+  suggestion_ = Gtk::make_managed<FirstSuggestion>(context(), link_,
+                                                   urnet::SidecarComputeSuggestionBot, open("T4"));
+  over_.append(*suggestion_);
   over_.append(*work_);
   over_.append(*due_);
   over_.set_margin_top(4);
@@ -581,6 +584,9 @@ void RunScreen::DrawAll() {
     footShown_ = foot;
     SetFoot(footShown_ ? foot_.get() : nullptr);
   }
+  const std::string read = shows && bot_ && bot_->read ? bot_->read->state : "";
+  suggestion_->Set(read == urnet::SidecarReadContent || read == urnet::SidecarReadEmpty,
+                   bot_ && bot_->session);
   DrawMenu();
   DrawHead();
   DrawTranscriptHead();

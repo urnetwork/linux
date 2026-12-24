@@ -16,6 +16,7 @@
 namespace urnw::sidecar::bot {
 
 void AddModelPreviews(Areas& areas);
+void AddComputePreviews(Areas& areas);
 
 urnet::SidecarModelProvidersSnapshot ProvidersOf(bool open);
 

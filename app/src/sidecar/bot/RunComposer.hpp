@@ -83,6 +83,7 @@ class RunFoot : public Gtk::Box {
   };
 
   explicit RunFoot(Actions actions);
+  ~RunFoot() override { menuDue_.disconnect(); }
 
   void Show(const urnet::SidecarBotRunSnapshot& snapshot);
   // The thread beside it, or null where there is no session.
@@ -91,6 +92,7 @@ class RunFoot : public Gtk::Box {
 
  private:
   void ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot);
+  void ShowMenu();
   void ShowHold(const urnet::SidecarBotRunSnapshot& snapshot);
   void ShowCommands(const std::vector<std::string>& commands);
 
@@ -99,6 +101,13 @@ class RunFoot : public Gtk::Box {
   Gtk::Button notice_;
   Gtk::Label noticeWords_;
   std::string noticeId_;
+  // what the composer's menu has, for the run that shows
+  std::string run_;
+  std::string stopping_;  // the run whose end was asked for
+  bool canQueue_ = false;
+  bool canSend_ = false;
+  bool canStop_ = false;
+  sigc::connection menuDue_;
   Gtk::Label hold_;
   Group local_;
   Row* localRow_ = nullptr;

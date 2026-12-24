@@ -27,6 +27,7 @@
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "sidecar/bot/WorkLine.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -153,6 +154,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   Gtk::Box body_{Gtk::Orientation::VERTICAL, 0};
   SizeWatch watched_{body_};
   Gtk::Box overPlace_{Gtk::Orientation::VERTICAL, 0};  // where over_ stands but in a low window
+  FirstSuggestion* suggestion_ = nullptr;
   Gtk::Box over_{Gtk::Orientation::VERTICAL, 8};       // under the bar, over the transcript
   Gtk::Widget* overColumn_ = nullptr;
   WorkLine* work_ = nullptr;

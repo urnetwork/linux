@@ -253,6 +253,7 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
       asked_(LeftOpenItemOf(context.route)),
       opened_(asked_.item.empty()),
       rows_(ListWindow::Newest::Top, T_("bot_thr_title", "Left open")),
+      requests_(*this, context, link_),
       waits_(*this, context, link_, false),
       effects_(ListWindow::Newest::Top, T_("bot_thr_review", "Review")),
       question_({[this](int64_t part, int64_t option, bool chosen) {
@@ -263,7 +264,21 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
                  }}) {
   head_.SetUnder(12);
   head_.AddCard(said_);
+  head_.AddCard(requests_);
   head_.AddBlock(waits_);
+  using Providers = urnet::SidecarModelProvidersViewController;
+  auto* providers = &Hold<Providers, urnet::SidecarModelProvidersSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openModelProvidersViewController(api);
+      },
+      [this](const urnet::SidecarModelProvidersSnapshot* snapshot) {
+        if (providers_) providers_->Show(snapshot);
+      });
+  providers_ = Gtk::make_managed<ProviderCards>(
+      [providers](std::function<void(const Providers&)> act) { providers->Act(std::move(act)); },
+      false,
+      [this](const std::string& provider) { this->context().open(ProvidersRoute(provider)); });
+  head_.AddBlock(*providers_);
   search_ =
       MakeSearch(T_("bot_thr_search", "Search what’s left open"), [this](const std::string& query) {
         query_ = query;

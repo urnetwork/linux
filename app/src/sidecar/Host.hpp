@@ -23,9 +23,11 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include <sigc++/sigc++.h>
 
@@ -89,6 +91,38 @@ class Host {
     std::string memberId;
   };
   std::function<std::optional<Member>()> member() const;
+  // What the app itself knows of the person's account and a payment depends on
+  // (MainWindow tells it).
+  struct Account {
+    std::optional<bool> guest;  // none until it was read
+    std::string proStore;       // the family of the store that Pro is paid in, "" for none
+    // when each store renews Pro, in milliseconds; none until it was read
+    std::optional<std::map<std::string, int64_t>> proRenewals;
+
+    bool operator==(const Account& other) const {
+      return guest == other.guest && proStore == other.proStore && proRenewals == other.proRenewals;
+    }
+  };
+  void SetAccount(Account account);
+  const Account& account() const { return account_; }
+  sigc::signal<void()>& signal_account() { return accountChanged_; }
+  // What the app does of its own on the way of a payment: a guest adds a sign-in, and
+  // their account is read again.
+  struct AccountSteps {
+    std::function<void(std::function<void(bool added)> then)> addSignIn;
+    std::function<void()> read;
+  };
+  void SetAccountSteps(AccountSteps steps) { accountSteps_ = std::move(steps); }
+  void AddSignIn(std::function<void(bool added)> then) {
+    if (accountSteps_.addSignIn) {
+      accountSteps_.addSignIn(std::move(then));
+    } else {
+      then(false);
+    }
+  }
+  void ReadAccount() {
+    if (accountSteps_.read) accountSteps_.read();
+  }
   // Where every controller runs, and how it comes back to the main loop.
   const Loops& loops() const { return loops_; }
 
@@ -123,6 +157,9 @@ class Host {
   Loops loops_;
   std::shared_ptr<Shell> shell_;
   std::optional<uint64_t> signIn_;
+  Account account_;
+  AccountSteps accountSteps_;
+  sigc::signal<void()> accountChanged_;
   // one read of the shell at a time: what is asked meanwhile is one more
   bool reading_ = false;
   bool readAgain_ = false;

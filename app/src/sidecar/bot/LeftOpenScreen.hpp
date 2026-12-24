@@ -17,6 +17,8 @@
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/QuestionParts.hpp"
 #include "sidecar/bot/WaitCards.hpp"
+#include "sidecar/bot/compute/PlanParts.hpp"
+#include "sidecar/bot/compute/ProviderParts.hpp"
 
 namespace urnw::sidecar::bot {
 
@@ -67,7 +69,9 @@ class LeftOpenScreen final
   // the list
   WindowedList<RowT> rows_;
   Column head_;
+  PlanRequests requests_;
   WaitCards waits_;
+  ProviderCards* providers_ = nullptr;
   MessageCard said_;
   Gtk::SearchEntry* search_ = nullptr;
   Filters* groups_ = nullptr;

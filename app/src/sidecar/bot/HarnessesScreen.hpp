@@ -13,7 +13,8 @@
 
 #include "sidecar/KitControls.hpp"
 #include "sidecar/bot/BotScreen.hpp"
-#include "sidecar/bot/CreateHarness.hpp"
+#include "sidecar/bot/compute/PlanSheet.hpp"
+#include "sidecar/bot/compute/Plans.hpp"
 
 namespace urnw::sidecar::bot {
 
@@ -21,6 +22,7 @@ class HarnessesScreen final
     : public BotScreen<urnet::SidecarHarnessesViewController, urnet::SidecarHarnessesSnapshot> {
  public:
   HarnessesScreen(const ScreenContext& context, BotLinkPtr link);
+  ~HarnessesScreen() override;
 
 #ifdef UR_DEVELOPER_SHELL
   // The page of a preview, with the agents of a harness or the sheet that creates one.
@@ -37,15 +39,16 @@ class HarnessesScreen final
 
  private:
   using RowT = urnet::SidecarHarnessRow;
-  using Plans = urnet::SidecarComputePlansViewController;
 
   void DrawRow(Row& row, const RowT& value);
   void DrawHere(const urnet::SidecarHarnessesSnapshot* snapshot);
   void DrawKey();
   void DrawAgents();
   void DrawAgentsLater();
-  void DrawPlans(const urnet::SidecarComputePlansSnapshot* snapshot);
-  void ActPlans(std::function<void(const Plans&)> action);
+  void ShowCreate(bool can);
+
+  Plans* const plans_;  // the link's; a new harness in the cloud (T3) is their sheet
+  sigc::connection plansChanged_;
 
   WindowedList<RowT> rows_;
   Column head_;
@@ -67,9 +70,9 @@ class HarnessesScreen final
   urnet::SidecarHarnessKey ssh_;
   std::unique_ptr<LiveSheet> keySheet_;
 
-  ControllerHolder<Plans, urnet::SidecarComputePlansSnapshot>* plans_ = nullptr;
-  std::unique_ptr<CreateHarnessSheet> createSheet_;
-  std::string plansSheet_;  // one of the plans' own, which another page shows
+#ifdef UR_DEVELOPER_SHELL
+  std::unique_ptr<PlanSheet> sampleSheet_;
+#endif
 };
 
 }  // namespace urnw::sidecar::bot
