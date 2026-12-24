@@ -19,6 +19,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/SecretSight.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/storage/LeftStorage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -26,6 +27,8 @@ namespace {
 
 using Controller = urnet::SidecarSetUpViewController;
 using Snapshot = urnet::SidecarSetUpSnapshot;
+using KeptController = urnet::SidecarKeptStorageViewController;
+using KeptSnapshot = urnet::SidecarKeptStorageSnapshot;
 
 // The 12 words, a secret: overwritten when the last who holds them lets go.
 struct CodeWords {
@@ -128,14 +131,29 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     error_->remove_css_class("ur-sc-body");
     error_->add_css_class("ur-sc-error");
     offline_ = column().AddNote(T_("sidecar_state_offline", "Offline. Reconnecting…"));
+    // what an earlier sign-in, the old device or another person left here
+    left_.emplace(column(), [this](const std::string& key) {
+      if (kept_) kept_->Act([key](const KeptController& c) { c.delete_(key); });
+    });
+    SetFootRequestEnd(left_->title());
     Open([](const urnet::Sidecar& sidecar,
             const urnet::Api& api) { return sidecar.openSetUpViewController(api); },
          [none = network_.reader()](const Controller& c) { c.setOffline(none()); });
+    kept_ = &Hold<KeptController, KeptSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api&) {
+          return sidecar.openKeptStorageViewController();
+        },
+        [this](const KeptSnapshot* kept) { ShowKept(kept); });
   }
 
   // Beside its list there is nowhere to go back to.
   void OnCanGoBack(bool can) override {
     canGoBack_ = can;
+    DrawNow();
+  }
+
+  void ShowKept(const KeptSnapshot* kept) {
+    keptNow_ = kept ? std::optional(*kept) : std::nullopt;
     DrawNow();
   }
 
@@ -237,6 +255,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     if (!error.empty() && error_->get_text().raw() != error) Announce(*this, error);
     Set(*error_, error);
     offline_->set_visible(now.offline);
+    left_->Show(At(urnet::SidecarSetUpIntro) && keptNow_ ? &*keptNow_ : nullptr);
     DrawActs(now);
   }
 
@@ -363,6 +382,8 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> now_;
   bool drawn_ = false;
+  std::optional<KeptSnapshot> keptNow_;
+  ControllerHolder<KeptController, KeptSnapshot>* kept_ = nullptr;
   bool canGoBack_ = false;
   // while they show
   CodeWordsPtr words_;
@@ -379,6 +400,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
   WordList list_;
   Gtk::Label* error_ = nullptr;
   Gtk::Label* offline_ = nullptr;
+  std::optional<storage::LeftStorage> left_;
   const SecretSight sight_{*this, [this](bool seen) { OnSeen(seen); }};
   const NetworkWatch network_{
       [this](bool none) { Act([none](const Controller& c) { c.setOffline(none); }); }};
@@ -404,21 +426,25 @@ Snapshot SampleEnd(const char* code, bool canCreate) {
 }
 
 void AddSamples(Areas& areas) {
-  const auto add = [&areas](const char* name, const Snapshot& sample) {
-    areas.AddPreview(name, {Section::Account, {}, [sample](const ScreenContext& context) {
+  const auto add = [&areas](const char* name, const Snapshot& sample, bool left = false) {
+    areas.AddPreview(name, {Section::Account, {}, [sample, left](const ScreenContext& context) {
                               auto* screen = Gtk::make_managed<SetUpScreen>(context);
                               // nobody's code: the words of a sentence
                               screen->ShowSampleWords({"these", "are", "only", "sample", "words",
                                                        "and", "they", "open", "nothing", "for",
                                                        "anybody", "here"});
                               screen->ShowSample(sample);
+                              if (left) {
+                                const KeptSnapshot kept = storage::SampleLeftStorage();
+                                screen->ShowKept(&kept);
+                              }
                               return screen;
                             }});
   };
   add("set-up", Sample(urnet::SidecarSetUpIntro));
   Snapshot own = Sample(urnet::SidecarSetUpIntro);
   own.own_store = true;
-  add("set-up-own", own);
+  add("set-up-left", own, true);
   own.error_id = urnet::SidecarSetUpErrorPresence;
   add("set-up-free", own);
   Snapshot signIn = Sample(urnet::SidecarSetUpIntro);

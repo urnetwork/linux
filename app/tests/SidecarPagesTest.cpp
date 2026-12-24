@@ -152,7 +152,7 @@ void TheWordsGoWhenThePageIsOutOfSight(Shell& shell) {
 }
 
 void AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade(Shell& shell) {
-  Shown own(shell, "set-up-own", 240);
+  Shown own(shell, "set-up-left", 240);
   Expect(!Works(*own.page, "Set up"), "what is lost with this computer has to be seen first");
   own.ScrollTo(1);
   Expect(Works(*own.page, "Set up"), "and then it is set up");

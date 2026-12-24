@@ -3,8 +3,9 @@
 // it keeps them while the person is on the page, whatever becomes of the window, and lets
 // them go when the page is left. What an approval holds (settings/ApprovalLines.hpp):
 // nothing of it is left out, not even what this build has no words for. A windowed list
-// that goes to a row and says what is in view (WindowedList.hpp). The app's Go compiler
-// (storage/GoCompiler.hpp): it goes without a question.
+// that goes to a row and says what is in view (WindowedList.hpp). The storage that isn't in
+// use (storage/LeftStorage.hpp): another person's has no delete, and a delete asks first.
+// The app's Go compiler (storage/GoCompiler.hpp): it goes without a question.
 // The app's own objects draw them; a runner with no display skips it (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
@@ -23,6 +24,7 @@
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
+#include "sidecar/storage/LeftStorage.hpp"
 
 using namespace urnw::sidecar;
 
@@ -326,6 +328,104 @@ Gtk::Button* ButtonOf(Gtk::Widget& from, const Glib::ustring& label) {
   }
   return nullptr;
 }
+Gtk::Button* DeleteOf(Gtk::Widget& from) { return ButtonOf(from, "Delete"); }
+
+// Presses the row's Delete, and answers the question that it opens.
+void PressDelete(Gtk::Widget& from, const Glib::ustring& body, const char* answer) {
+  auto* button = DeleteOf(from);
+  Expect(button != nullptr, "there is a Delete");
+  if (!button) return;
+  g_signal_emit_by_name(button->gobj(), "clicked");
+  Settle();
+  Expect(Shown("Delete this storage for good?") && Shown(body), "it asks, and says what goes");
+  for (Gtk::Window* window : Gtk::Window::list_toplevels()) {
+    if (!ADW_IS_MESSAGE_DIALOG(window->gobj())) continue;
+    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+    adw_message_dialog_response(ADW_MESSAGE_DIALOG(window->gobj()), answer);
+    G_GNUC_END_IGNORE_DEPRECATIONS
+    break;
+  }
+  Settle();
+}
+
+void StorageThatIsNotInUse() {
+  const Glib::ustring person =
+      "Only the person who left it here can open or delete it, after signing in on this device.";
+  const Glib::ustring ownBody =
+      "It’s from an earlier sign-in and may belong to someone else who used this device. Other "
+      "devices may still need it.";
+  const Glib::ustring oldBody =
+      "It holds what this device stored before it started over: files, mail, saved logins and "
+      "sessions.";
+  Gtk::Window window;
+  window.set_default_size(700, 700);
+  Column column;
+  window.set_child(column);
+  std::vector<std::string> deleted;
+  storage::LeftStorage left(column, [&](const std::string& key) { deleted.push_back(key); });
+  window.present();
+  Settle();
+  Expect(!Says(column, "On this device"), "where nothing was left nothing is said");
+
+  urnet::SidecarKeptStorageSnapshot kept;
+  urnet::SidecarKeptStorageRow row;
+  row.key = "left-0";
+  row.reason_id = urnet::SidecarKeptStorageLeftSignedIn;
+  row.last_used_at_millis = 1'766'000'000'000;
+  row.byte_count = 120'000'000;
+  kept.rows = urnet::SidecarKeptStorageRowList{row};
+  left.Show(&kept);
+  Settle();
+  Expect(Says(column, "Storage from an earlier sign-in") && Says(column, person),
+         "another person's is there to see, with who can open it");
+  Expect(Says(column, JoinFacts({Format("Last used {}", InSentence(DayText(1'766'000'000'000))),
+                                 StoredSize(120'000'000)})),
+         "with when it was used last and its size");
+  Expect(!DeleteOf(column), "and nobody else deletes it");
+
+  // one that couldn't be read
+  kept.rows->front().last_used_at_millis = 0;
+  kept.rows->front().byte_count = 0;
+  left.Show(&kept);
+  Settle();
+  Expect(Says(column, "Storage from an earlier sign-in"), "that it is here is all there is to say");
+
+  row.key = "own";
+  row.reason_id = urnet::SidecarKeptStorageSignOut;
+  row.kept_at_millis = row.last_used_at_millis;
+  row.last_used_at_millis = 0;
+  row.can_delete = true;
+  kept.rows = urnet::SidecarKeptStorageRowList{row};
+  left.Show(&kept);
+  Settle();
+  Expect(!Says(column, person), "a sign-out's own says nothing of another person");
+  PressDelete(column, ownBody, "cancel");
+  Expect(deleted.empty(), "Cancel leaves it");
+  PressDelete(column, ownBody, "act");
+  Expect(deleted == std::vector<std::string>{"own"}, "and only the question's Delete deletes it");
+  kept.rows->front().deleting = true;
+  left.Show(&kept);
+  Settle();
+  Expect(DeleteOf(column) && !DeleteOf(column)->is_sensitive(), "one that goes is asked once");
+
+  row.key = "old";
+  row.reason_id = urnet::SidecarKeptStorageStartOver;
+  row.can_use = true;
+  kept.rows = urnet::SidecarKeptStorageRowList{row};
+  left.Show(&kept);
+  Settle();
+  Expect(Says(column, "Storage of the old device"), "the old device's is said to be that");
+  PressDelete(column,
+              oldBody + "\n\nAfter this, your recovery code can’t bring it back.", "cancel");
+  kept.rows->front().can_delete = false;
+  left.Show(&kept);
+  Settle();
+  const Glib::ustring started =
+      "This device was the only one with your network’s storage, so it started a new one. The old "
+      "storage stays here until you open it again or delete it.";
+  Expect(!DeleteOf(column) && !Says(column, started),
+         "where it can't be deleted, nothing says that it can");
+}
 
 void TheGoCompilerGoesWithoutAQuestion() {
   Gtk::Window window;
@@ -378,6 +478,7 @@ extern "C" int __wrap_main(int, char**) {
   EverySentenceIsSaid();
   ADisclosureIsNamed();
   AListGoesToARow();
+  StorageThatIsNotInUse();
   TheGoCompilerGoesWithoutAQuestion();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
