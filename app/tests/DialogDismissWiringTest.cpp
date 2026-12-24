@@ -133,6 +133,30 @@ UR_TEST(DialogDismissWiring_NoOtherKindOfDialogAndNoEscapeOfItsOwn) {
   }
 }
 
+// What closes a dialog closes that one alone, and presses nothing under it: the
+// second half of a double click and the repeats of a held Escape are taken in
+// every dialog and in the main window.
+UR_TEST(DialogDismissWiring_WhatClosesADialogDoesNothingUnderIt) {
+  const std::string ui = ReadCode("Ui.cpp");
+  const std::string pointer = FunctionBody(ui, "gboolean OnDialogPointer(");
+  UR_EXPECT_TRUE(Before(pointer, "LastClosingClick().Takes(now)", "state.click.Press("));
+  UR_EXPECT_TRUE(Before(pointer, "LastClosingClick().Closed(", "RunDismissal(state);"));
+  // the buttons down come from the event, not from a press remembered
+  UR_EXPECT_TRUE(Contains(pointer, "gdk_event_get_modifier_state(event)"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(ui, "DismissState& ListenForDismissal("),
+                          "TakeEscapeRepeats(window);"));
+  const std::string repeats = FunctionBody(ui, "void TakeEscapeRepeats(");
+  UR_EXPECT_TRUE(
+      Contains(repeats, "gtk_event_controller_set_propagation_phase(key, GTK_PHASE_CAPTURE);"));
+  UR_EXPECT_TRUE(Contains(repeats, "!Escape().Press(MonotonicMs())"));
+  UR_EXPECT_TRUE(Contains(repeats, "Escape().Release();"));
+  const std::string echo = FunctionBody(ui, "void IgnoreDismissalEcho(");
+  UR_EXPECT_TRUE(Contains(echo, "LastClosingClick().Takes(MonotonicMs())"));
+  UR_EXPECT_TRUE(Contains(echo, "TakeEscapeRepeats(window.gobj());"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(ReadCode("MainWindow.cpp"), "MainWindow::MainWindow("),
+                          "IgnoreDismissalEcho(*this);"));
+}
+
 // What is shown once stays until its button closes it, and so does the card page.
 UR_TEST(DialogDismissWiring_WhatWouldBeLostStays) {
   UR_EXPECT_TRUE(
@@ -187,14 +211,17 @@ UR_TEST(DialogDismissWiring_ClosingTheTimedOutPageClearsItsMarker) {
 }
 
 // Closed early, the introduction isn't finished, and it doesn't come back
-// before the next start; its offer page's way out is Continue with the free plan.
+// before the next start; its offer page's way out is Continue with the free plan,
+// and for who has paid there, or has an invoice open, no answer to the offer.
 UR_TEST(DialogDismissWiring_TheIntroductionComesBackOnce) {
   const std::string flow = ReadCode("Onboarding.cpp");
   UR_EXPECT_TRUE(Contains(flow, "dismissal.close = [this] { CloseEarly(); };"));
   UR_EXPECT_TRUE(Contains(flow, "if (finished_ && !standalone_ && on_finished) on_finished();"));
   const std::string early = FunctionBody(flow, "void OnboardingWindow::CloseEarly()");
   UR_EXPECT_TRUE(Before(early, "KeepFreePlan();", "on_closed();"));
-  UR_EXPECT_FALSE(Contains(early, "Finish()"));
+  UR_EXPECT_TRUE(Before(early, "balance_.IsPro() || balance_.IsPolling()", "Finish();"));
+  UR_EXPECT_TRUE(Before(early, "crypto_pay::InvoiceStage::Paid", "Finish();"));
+  UR_EXPECT_TRUE(Before(early, "Finish();", "KeepFreePlan();"));
   const std::string window = ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(Contains(FunctionBody(window, "void MainWindow::EnsureOnboarding()"),
                           "keep(OnboardingAfterClose("));

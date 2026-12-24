@@ -99,6 +99,10 @@ void CloseOnDismiss(Gtk::Window& window, Dismissal dismissal = {});
 // The same for an AdwMessageDialog: libadwaita brings its Escape, and the click
 // gives the same close response.
 void CloseOnDismiss(GtkWidget* messageDialog);
+// The second half of a double click, and the repeats of a held Escape, that
+// closed a dialog do nothing in `window`. The main window calls it once: it lies
+// under every dialog, and the dialogs do the same among themselves.
+void IgnoreDismissalEcho(Gtk::Window& window);
 // A search field keeps Escape for itself (stop-search): it dismisses the dialog
 // the field is in.
 void DismissOnStopSearch(Gtk::SearchEntry& search);
