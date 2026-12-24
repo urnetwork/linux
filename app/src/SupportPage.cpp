@@ -11,7 +11,6 @@
 #include "ClientEvents.hpp"
 #include "FeedbackSendState.hpp"
 #include "I18n.hpp"
-#include "LogUpload.hpp"
 #include "PaneKit.hpp"
 #include "Ui.hpp"
 
@@ -416,36 +415,19 @@ void SupportPage::UploadLogs(const std::string& feedbackId) {
   }
   // The daemon first. The logs support reads are urnetworkd's, and it uploads
   // them itself whether or not a tunnel runs, which is when a report about a
-  // connection that will not come up has to carry them. The DeviceRemote below
+  // connection that will not come up has to carry them. The DeviceRemote
   // reaches the same files only through a running tunnel's device; it is what
   // a daemon that predates upload_logs (or refuses it) still gets.
-  const logupload::DaemonAnswer answer = host_.UploadDaemonLogs(feedbackId);
-  const logupload::GuiStep step = logupload::GuiStepAfterDaemon(answer, host_.hasDevice());
-  if (step == logupload::GuiStep::Done) return;
-  if (step == logupload::GuiStep::Skip) {
-    g_message("support: skipping log upload (the system service did not take it and no "
-              "device is bound)");
-    return;
-  }
-  try {
-    host_.device().uploadLogs(
-        feedbackId,
-        [](std::optional<urnet::UploadLogsResult> result,
-           std::optional<std::string> err) {
-          // Failure is silent BY DESIGN here and only here: the feedback
-          // itself WAS accepted — telling the user their report failed would
-          // be false. Log-only; no widget touch, so no marshal needed.
-          if (err.has_value()) {
-            g_warning("support: uploadLogs transport failure: %s", err->c_str());
-          } else if (result && result->error) {
-            g_warning("support: uploadLogs failed: %s", result->error->message.c_str());
-          }
-        });
-  } catch (const std::exception& e) {
-    // uploadLogs can also throw synchronously (C-call failure)
-    g_warning("support: uploadLogs threw: %s", e.what());
-  } catch (...) {
-    g_warning("support: uploadLogs threw");
+  //
+  // Asked off the main loop, the DeviceRemote's rpc included
+  // (SdkHost::RequestLogUpload): this ran here, in the send's completion, and
+  // froze the window while urnetworkd did not answer (monitor alert 220).
+  if (!host_.RequestLogUpload(feedbackId)) {
+    // An ask for an earlier feedback is still out: its upload, or the daemon's
+    // busy answer, stands for this one (the server takes one upload per
+    // network per 5 minutes).
+    g_message("support: skipping log upload (an earlier one is still being handed to "
+              "urnetworkd)");
   }
 }
 

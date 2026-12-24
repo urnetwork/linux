@@ -31,6 +31,7 @@
 #include "InstanceHandover.hpp"
 #include "LaunchAtStartup.hpp"
 #include "BittensorKeyHost.hpp"
+#include "ConnectionRegionSheet.hpp"  // CountryDisplayName: the lookup the location rows name a country with
 #include "ExternalLaunch.hpp"
 #include "GuiScope.hpp"
 #include "MainWindow.hpp"
@@ -42,7 +43,9 @@
 #include "RuntimePaths.hpp"
 #include "SdkHost.hpp"
 #include "SingleInstance.hpp"
+#include "SnFleetClaimHost.hpp"
 #include "StartupFailure.hpp"
+#include "StorageBackup.hpp"
 #include "ThemeHost.hpp"
 #include "Tray.hpp"
 #include "TrayPolicy.hpp"
@@ -291,6 +294,10 @@ int main(int argc, char** argv) {
     urnw::gui_scope::EnterOwnScope();
     exemption->Start(urnw::SdkHost::SdkVersion());
     exemption->WaitForFirstAnswer(urnw::gui_scope::ExemptionHolder::kFirstAnswerWaitMillis);
+    // the sign-in token and device keys stay out of backups (StorageBackup.hpp)
+    if (!urnw::storage_backup::Exclude(storageDir)) {
+      g_warning("launch: the sdk storage could not be marked excluded from backups");
+    }
     if (!host->Initialize(storageDir, logDir)) {
       // No window and no tray can come now. Said where a desktop launch can
       // see it, not only on stderr, and the app ends when the dialog closes.
@@ -300,6 +307,14 @@ int main(int argc, char** argv) {
       if (!urnw::startup_failure::Show(*app, host->InitializeError(), logDir)) app->quit();
       return;
     }
+    // The location searches find a country by the name the rows show
+    // (LocationDisplayName): the sdk matches a search against the rows' own
+    // lookup, CountryDisplayName, beside the server's English names.
+    // Process-wide, before any list opens; the sdk calls it from its own
+    // threads, and dgettext is safe there.
+    urnet::setCountryNamer([](std::string countryCode) {
+      return urnw::CountryDisplayName(countryCode);
+    });
     adw_init();  // libadwaita stylesheet + platform integration
     // Every label link and link button opens through the one launcher, never
     // GTK's default, which would start the browser inside this app's exempt
@@ -339,6 +354,10 @@ int main(int argc, char** argv) {
     // the one-tap Bittensor key's reminder: a click opens Earnings on the Key screen
     app->add_action(urnw::BittensorKeyHost::kReminderAction, [&] {
       if (window) window->OpenEarningsKeyScreen();
+    });
+    // the Top 200 claim's: a click opens Earnings on the Top 200 screen
+    app->add_action(urnw::SnFleetClaimHost::kReminderAction, [&] {
+      if (window) window->OpenTop200Claim();
     });
     // the trial reminder: a click opens Account, where the plan and the trial show
     app->add_action(urnw::MainWindow::kTrialReminderAction, [&] {
@@ -384,6 +403,10 @@ int main(int argc, char** argv) {
     // the slow-internet tunnel in the tray, and its line in the tooltip
     window->on_tray_slow = [&](int level, const std::string& text) {
       if (tray) tray->SetSlow(level, text);
+    };
+    // the device clock message in the tooltip (DeviceClock.hpp)
+    window->on_tray_clock = [&](const std::string& text) {
+      if (tray) tray->SetDeviceClock(text);
     };
     // The recovery items, for when the window holds no session
     // (failsafe_notice::TrayRecovery).

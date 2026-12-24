@@ -142,7 +142,7 @@ UR_TEST(controlVerbNamesRoundTrip) {
       ctl::Verb::LocationOverrideAvailable,
       ctl::Verb::LocationOverrideWrite, ctl::Verb::LocationOverrideClear,
       ctl::Verb::UploadLogs,     ctl::Verb::Logout,
-      ctl::Verb::ExemptGui,
+      ctl::Verb::ExemptGui,      ctl::Verb::HoldConnect,
   };
   for (const ctl::Verb v : verbs) {
     UR_EXPECT_TRUE_MSG(ctl::ToString(v), ctl::VerbFromString(ctl::ToString(v)) == v);
@@ -171,6 +171,7 @@ UR_TEST(controlVerbNamesRoundTrip) {
   UR_EXPECT_TRUE(ctl::VerbFromString("upload_logs") == ctl::Verb::UploadLogs);
   UR_EXPECT_TRUE(ctl::VerbFromString("logout") == ctl::Verb::Logout);
   UR_EXPECT_TRUE(ctl::VerbFromString("exempt_gui") == ctl::Verb::ExemptGui);
+  UR_EXPECT_TRUE(ctl::VerbFromString("hold_connect") == ctl::Verb::HoldConnect);
 }
 
 UR_TEST(controlTunnelStateNamesRoundTrip) {
@@ -718,6 +719,35 @@ UR_TEST(controlStatusCarriesTheNetworkCountry) {
   UR_EXPECT_TRUE(fromOlder.network_country_code.empty());
 
   UR_EXPECT_TRUE(ctl::RedactStatusForForeignUid(status).network_country_code.empty());
+}
+
+// The device clock as the session's device measures it (DeviceClock.hpp; owner
+// 2026-12-18) is in the status a terminal reads; a daemon that predates it
+// reports a clock that is not wrong, and another user's view carries none.
+UR_TEST(controlStatusCarriesTheDeviceClock) {
+  ctl::StatusReply status;
+  status.tunnel_state = ctl::TunnelState::Up;
+  status.device_clock_wrong = true;
+  status.device_clock_skew_millis = -2 * 60 * 60 * 1000;
+  const nlohmann::json wire = nlohmann::json(status);
+  UR_EXPECT_TRUE(wire.contains("device_clock_wrong"));
+  UR_EXPECT_TRUE(wire.contains("device_clock_skew_millis"));
+  const auto back = ctl::DecodeFrame(ctl::EncodeFrame(
+      ctl::MakeReply(13, true, wire)))->get<ctl::StatusReply>();
+  UR_EXPECT_TRUE(back.device_clock_wrong);
+  UR_EXPECT_EQ(int64_t{-2 * 60 * 60 * 1000}, back.device_clock_skew_millis);
+
+  nlohmann::json older = wire;
+  older.erase("device_clock_wrong");
+  older.erase("device_clock_skew_millis");
+  const auto fromOlder = ctl::DecodeFrame(ctl::EncodeFrame(
+      ctl::MakeReply(14, true, older)))->get<ctl::StatusReply>();
+  UR_EXPECT_FALSE(fromOlder.device_clock_wrong);
+  UR_EXPECT_EQ(int64_t{0}, fromOlder.device_clock_skew_millis);
+
+  const ctl::StatusReply redacted = ctl::RedactStatusForForeignUid(status);
+  UR_EXPECT_FALSE(redacted.device_clock_wrong);
+  UR_EXPECT_EQ(int64_t{0}, redacted.device_clock_skew_millis);
 }
 
 // The dead-tunnel failsafe's countdown and its stop reasons reach the GUI; a
@@ -1770,4 +1800,41 @@ UR_TEST(authMissingControlGroupFailsClosed) {
 UR_TEST(authUidIsTheIdentityNeverAdjacentFields) {
   // a peer claiming gid 0 without uid 0 is NOT root
   UR_EXPECT_FALSE(ctl::AuthorizeControlPeer(1000, 0, {0}, kUrnetworkGid));
+}
+
+// ---- whose session is held -------------------------------------------------
+// A session its owner's app is restarting (stop_tunnel with hold) sits in Error
+// with held_for_reconnect: the floor holds the owner's traffic for their app's
+// reconnect. It is still theirs. Before, the daemon counted only Up, Starting,
+// Stopping and a provider, so another user at the seat could start, stop, log
+// out or lift the floor of the held session without the take-over action
+// (security inbox 122 sweep).
+
+UR_TEST(heldSessionIsStillItsOwners) {
+  ctl::StatusReply held;
+  held.tunnel_state = ctl::TunnelState::Error;
+  held.held_for_reconnect = true;
+  held.kill_switch = ctl::KillSwitchState::Armed;
+  UR_EXPECT_TRUE(ctl::HoldsSessionForOwner(held));
+}
+
+UR_TEST(liveSessionOrProviderIsItsOwners) {
+  for (const ctl::TunnelState state :
+       {ctl::TunnelState::Up, ctl::TunnelState::Starting, ctl::TunnelState::Stopping}) {
+    ctl::StatusReply live;
+    live.tunnel_state = state;
+    UR_EXPECT_TRUE(ctl::HoldsSessionForOwner(live));
+  }
+  ctl::StatusReply provider;
+  provider.provider_running = true;
+  UR_EXPECT_TRUE(ctl::HoldsSessionForOwner(provider));
+}
+
+UR_TEST(endedSessionHoldsNothing) {
+  ctl::StatusReply stopped;
+  UR_EXPECT_FALSE(ctl::HoldsSessionForOwner(stopped));
+  // a failed start that holds nothing for a reconnect is no one's
+  ctl::StatusReply failed;
+  failed.tunnel_state = ctl::TunnelState::Error;
+  UR_EXPECT_FALSE(ctl::HoldsSessionForOwner(failed));
 }

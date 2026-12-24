@@ -5,6 +5,7 @@
 // exit, as android and apple do. The rows need GTK and the SDK, so the wiring
 // cases read their source.
 // SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
 #include <cstdint>
 #include <fstream>
 #include <optional>
@@ -139,8 +140,8 @@ UR_TEST(networkPagePeerRowsConnectThroughPeerConnectLocation) {
 }
 
 // The provider-only device's peers reach the GUI with no PeerViewController,
-// so the GUI filters them as the controller filters a session's: the ones that
-// provide, in the device's order.
+// so the GUI lists them as the controller lists a session's: the ones that
+// provide, in client id order whatever the device's.
 UR_TEST(connectablePeersKeepTheProvidingOnesInOrder) {
   using List = std::vector<Peer>;
   Peer office = MakePeer("Office laptop", "Ubuntu 24.04");
@@ -150,7 +151,7 @@ UR_TEST(connectablePeersKeepTheProvidingOnesInOrder) {
   phone.ProvideEnabled = false;
   Peer desk = MakePeer("Desk", "Fedora 43");
   desk.ClientId = std::string("c");
-  const List connectable = urnw::ConnectablePeers(List{office, phone, desk});
+  const List connectable = urnw::ConnectablePeers(List{desk, phone, office});
   UR_EXPECT_EQ(size_t(2), connectable.size());
   if (connectable.size() != 2) return;
   UR_EXPECT_TRUE(connectable[0].ClientId == std::optional<std::string>("a"));
@@ -182,10 +183,71 @@ UR_TEST(samePeerRowsComparesEveryFieldARowUses) {
   Peer principal = office;
   principal.Principal = "someone";
   UR_EXPECT_TRUE(urnw::SamePeerRows(List{office}, List{principal}));
-  // the order is the rows' order
+  // one of two peers gone and the other twice is not the same list
   Peer second = MakePeer("Desk", "Fedora 43");
   second.ClientId = std::string("c");
-  UR_EXPECT_FALSE(urnw::SamePeerRows(List{office, second}, List{second, office}));
+  UR_EXPECT_FALSE(urnw::SamePeerRows(List{office, second}, List{office, office}));
+  UR_EXPECT_FALSE(urnw::SamePeerRows(List{office, office}, List{office, second}));
+}
+
+// The device lists its peers from a map, so the same peers come in another
+// order at every read. With two devices of the network online the health poll
+// took every other reading for a change, and rebuilt the peer lists of the
+// Connect page, the Network page and an open chooser every 5 s, in the new
+// order (owner, 2026-12-18: the comparison is independent of order).
+UR_TEST(samePeersInAnotherOrderAreNotAChange) {
+  using List = std::vector<Peer>;
+  List peers;
+  for (const char* id : {"a", "b", "c", "d"}) {
+    Peer peer = MakePeer(std::string("Device ") + id, "Ubuntu 24.04");
+    peer.ClientId = std::string(id);
+    peers.push_back(peer);
+  }
+  std::sort(peers.begin(), peers.end(),
+            [](const Peer& x, const Peer& y) { return *x.ClientId < *y.ClientId; });
+  const List shown = peers;
+  // a daemon's status polls, each with the same peers in the next order: what
+  // SdkHost::NoteDaemonProviderLocked pushes on
+  int pushes = 0;
+  do {
+    if (!urnw::SamePeerRows(peers, shown)) ++pushes;
+  } while (std::next_permutation(
+      peers.begin(), peers.end(),
+      [](const Peer& x, const Peer& y) { return *x.ClientId < *y.ClientId; }));
+  UR_EXPECT_EQ(0, pushes);
+  // and a real change among them still is one, whatever the order
+  List renamed(shown.rbegin(), shown.rend());
+  renamed[1].DeviceName = "Renamed";
+  UR_EXPECT_FALSE(urnw::SamePeerRows(renamed, shown));
+}
+
+// The pages compare feeds that can be unavailable: that is not "no peers".
+UR_TEST(anUnavailablePeerFeedIsNotAnEmptyOne) {
+  using Feed = std::optional<std::vector<Peer>>;
+  const Peer office = MakePeer("Office laptop", "Ubuntu 24.04");
+  Peer desk = MakePeer("Desk", "Fedora 43");
+  desk.ClientId = std::string("c");
+  UR_EXPECT_TRUE(urnw::SamePeerFeed(Feed(), Feed()));
+  UR_EXPECT_FALSE(urnw::SamePeerFeed(Feed(), Feed(std::vector<Peer>{})));
+  UR_EXPECT_FALSE(urnw::SamePeerFeed(Feed(std::vector<Peer>{}), Feed()));
+  UR_EXPECT_TRUE(urnw::SamePeerFeed(Feed({office, desk}), Feed({desk, office})));
+  UR_EXPECT_FALSE(urnw::SamePeerFeed(Feed({office, desk}), Feed({desk})));
+}
+
+// Every surface that draws the peers asks SamePeerFeed before it builds its
+// rows again.
+UR_TEST(peerSurfacesRedrawOnlyForAChange) {
+  const std::string connect = ReadSource("ConnectPage.cpp");
+  const std::string read = DefinitionBody(connect, "bool ConnectPage::ReadPeers(bool force)");
+  UR_EXPECT_TRUE(read.find("SamePeerFeed(peers, peers_)) return false;") != std::string::npos);
+  UR_EXPECT_TRUE(Count(connect, "host_.ConnectedProvidePeers()") == 1);
+  const std::string network =
+      DefinitionBody(ReadSource("NetworkPage.cpp"), "void NetworkPage::OnPeersEvent()");
+  UR_EXPECT_TRUE(network.find("if (SamePeerFeed(peers, peers_)) return;") != std::string::npos);
+  const std::string chooser =
+      DefinitionBody(ReadSource("LocationsSheet.cpp"), "void LocationsSheet::OnPeersEvent()");
+  UR_EXPECT_TRUE(chooser.find("if (SamePeerFeed(host_.ConnectedProvidePeers(), drawnPeers_)) return;") !=
+                 std::string::npos);
 }
 
 // a hand-built client id location is how the rows lost the flag. The

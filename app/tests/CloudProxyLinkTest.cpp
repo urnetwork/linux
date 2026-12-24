@@ -46,7 +46,8 @@ UR_TEST(connectionsPaneOpensTheCloudProxyLink) {
   // the row for a TV, a console or a router (owner 2026-12-15)
   UR_EXPECT_TRUE(source.find("T_(\"use_on_tv_console_router\", "
                              "\"Use on a TV, console or router\")") != std::string::npos);
-  UR_EXPECT_TRUE(source.find("T_(\"use_on_tv_console_router_note\",") != std::string::npos);
+  // its note is ProFeaturesNotice.hpp's, for what the server reports
+  UR_EXPECT_TRUE(source.find("pro_features::EntryNote(hostedProxiesEntry_)") != std::string::npos);
   UR_EXPECT_TRUE(source.find("use_wireguard_socks_https_proxy") == std::string::npos);
 }
 

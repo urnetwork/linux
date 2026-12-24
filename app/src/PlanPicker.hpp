@@ -1,10 +1,12 @@
 // The plan picker the onboarding welcome page and the upgrade sheet share:
-// the yearly plan in the Pro-gold dress (price, saving, the free trial line,
-// the Best value pill) selected by default, the monthly plan plain below it
-// with no trial. ONE implementation, so the two surfaces cannot drift in
-// order, default, copy or the CTA label rule (yearly -> "Start free trial",
-// monthly -> "Subscribe": only the yearly plan carries the trial, and only
-// while the server states one, PriceTierView::yearlyTrialDays).
+// the yearly plan in the Pro-gold dress (the billed price, the per-month
+// equivalent under it, the free trial line) selected by default, the monthly
+// plan plain below it with no trial. No saving badge on either: neither
+// "Save N%" nor "Best value" (owner 2026-12-19). ONE implementation, so the
+// two surfaces cannot drift in order, default, copy or the CTA label rule
+// (yearly -> "Start free trial", monthly -> "Subscribe": only the yearly plan
+// carries the trial, and only while the server states one,
+// PriceTierView::yearlyTrialDays).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once

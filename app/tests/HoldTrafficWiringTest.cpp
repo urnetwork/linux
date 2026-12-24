@@ -122,8 +122,8 @@ UR_TEST(HoldTrafficWiring_TheDestinationIsSetBeforeTheFirstCapturedPacket) {
   // a failure there lands as every failed start does: the kill switch decides
   UR_EXPECT_TRUE(HoldInOrder(start, {"device_->setConnectLocationChecked(destination);",
                                      "} catch (const std::exception& e) {",
-                                     "const bool restoreArmed = (entryFloor && "
-                                     "killSwitchRequested_.load()) || entryHeld;"}));
+                                     "LandingForFailedStart(killSwitchRequested_.load(), "
+                                     "entryHeld) == FilterState::Armed;"}));
 }
 
 // The start_tunnel verb carries the destination both ways, and both halves run
@@ -282,18 +282,22 @@ UR_TEST(HoldTrafficWiring_TheFloorCarriesTheHoldThroughTheReconnect) {
   const std::string start = HoldBody(host, "void TunnelHost::RunStart(");
   UR_EXPECT_TRUE(HoldInOrder(
       start, {"if (tunnel_ != nullptr) {", "LandHeldLocked(&holdError)",
-              "const bool entryFloor = filter_.floorInstalled();",
               "const bool entryHeld = heldForReconnect_.load();", "StopInternalLocked(std::string());",
               "ApplyFilterLocked(FilterState::Connecting, &filterError)",
               "heldForReconnect_.store(false);",
               "ApplyFilterLocked(FilterState::Connected, &filterError)",
               "status_.tunnel_state = ctl::TunnelState::Up;", "} catch (const std::exception& e) {",
-              "const bool restoreArmed = (entryFloor && killSwitchRequested_.load()) || entryHeld;",
+              "LandingForFailedStart(killSwitchRequested_.load(), entryHeld) == "
+              "FilterState::Armed;",
               "if (entryHeld) {", "heldForReconnect_.store(true);",
               "ApplyFilterLocked(FilterState::Armed, &filterError)"}));
-  // the pure rule it rides on: a floored Connecting only from Armed
+  // the pure rule it rides on: since 2026-12-18 every Connecting the kernel can
+  // floor is floored (capture starts at Connect), and a reconnect from Armed
+  // keeps asking for the floor it had where it cannot
   const std::string ruleset = ReadHoldSource("NftRuleset.cpp");
-  UR_EXPECT_TRUE(HoldHas(HoldBody(ruleset, "bool FloorForTransition("), "FilterState::Armed"));
+  UR_EXPECT_TRUE(HoldHas(HoldBody(ruleset, "bool FloorForTransition("),
+                         "return cgroupMatch || (killSwitchRequested && previous == "
+                         "FilterState::Armed);"));
 }
 
 // The hold outlives the daemon's own restart over a wedged sdk, and not a
@@ -450,14 +454,15 @@ UR_TEST(HoldTrafficWiring_LockdownKeepsTheFloorAcrossStopsAndRestarts) {
       stop, {"const bool endsSessionOrFloor = device_.has_value() || tunnel_ != nullptr ||",
              "RevertSessionMachineLocked();", "if (!reason.empty()) {",
              "heldForReconnect_.store(false);",
-             "if (LandingForStop(killSwitchRequested_.load(), endsSessionOrFloor) == "
+             "if (LandingForStop(killSwitchRequested_.load(), endsSessionOrFloor, systemStop) ==",
              "FilterState::Armed) {",
              "ApplyFilterLocked(FilterState::Armed, &ignored)",
              "ApplyFilterLocked(FilterState::Off, &ignored);", "device_->setTunnelStarted(false);"}));
   // the clean shutdown is a stop with a reason
   const std::string main = ReadHoldSource("daemon/main.cpp");
   UR_EXPECT_TRUE(HoldHas(HoldBody(main, "gboolean OnTerminate(gpointer data) {"),
-                         "d->tunnel->Stop(\"daemon_shutdown\");"));
+                         "d->tunnel->Stop(systemStop ? \"system_stop\" : \"daemon_shutdown\", "
+                         "systemStop);"));
   UR_EXPECT_TRUE(HoldHas(HoldBody(host, "TunnelHost::~TunnelHost() {"), "Stop(\"daemon_shutdown\");"));
   // the kill switch's armed floor outlives the process, a hold's does not
   const std::string tunnel = ReadHoldSource("Tunnel.cpp");
@@ -508,7 +513,12 @@ UR_TEST(HoldTrafficWiring_EveryWayOutOfLockdownWorks) {
   const std::string prerm = script("deb/scripts/prerm");
   UR_EXPECT_TRUE(HoldInOrder(prerm, {"stop \"$UNIT\"", "case \"$1\" in", "remove)",
                                      "/usr/lib/urnetwork/urnetworkd --revert"}));
-  UR_EXPECT_FALSE(HoldHas(prerm, "upgrade)"));
+  // an upgrade's only branch says the stop is an update's (owner decision
+  // 2026-12-18; SystemStopWiringTest.cpp), before the stop, and reverts nothing
+  UR_EXPECT_EQ(1, HoldCount(prerm, "upgrade)"));
+  UR_EXPECT_TRUE(HoldInOrder(prerm, {"upgrade|failed-upgrade)", ";;", "stop \"$UNIT\"",
+                                     "remove)", "--revert"}));
+  UR_EXPECT_FALSE(HoldHas(HoldBetween(prerm, "upgrade|failed-upgrade)", ";;"), "--revert"));
   UR_EXPECT_TRUE(HoldInOrder(script("rpm/scripts/preun"),
                              {"if [ \"${1:-0}\" -eq 0 ]; then", "disable --now",
                               "/usr/lib/urnetwork/urnetworkd --revert"}));
@@ -541,7 +551,8 @@ UR_TEST(HoldTrafficWiring_TheReaperReleasesAnOrphanedHoldByTheKillSwitch) {
              "heldForReconnect_.load() && tunnel_ == nullptr &&",
              "HoldOrphaned(settings_, heldSinceMillis_, MonotonicMillis())",
              "heldForReconnect_.store(false);", "heldSinceMillis_ = 0;",
-             "LandingForStop(killSwitchRequested_.load(), /*endsSessionOrFloor=*/true);",
+             "LandingForStop(killSwitchRequested_.load(),",
+             "/*endsSessionOrFloor=*/true, /*systemStop=*/false);",
              "ApplyFilterLocked(landing, &error)"}));
   UR_EXPECT_TRUE(HoldInOrder(HoldBody(host, "bool TunnelHost::LandHeldLocked("),
                              {"heldForReconnect_.store(true);",
@@ -610,4 +621,29 @@ UR_TEST(HoldTrafficWiring_TheAppShowsTheWait) {
                                       "health::HeldLineFor(", "T_(line.key, line.english)"}));
   const std::string set = HoldBody(page, "void ConnectPage::SetProviderWait(bool waiting) {");
   UR_EXPECT_TRUE(HoldInOrder(set, {"providerWait_ = waiting;", "ApplyConnectStatus();"}));
+}
+
+// A held session stays its owner's (security inbox 122 sweep). stop_tunnel with
+// hold clears the owning connection (the app is restarting) and keeps the
+// owner's uid; only a stop that ends the session clears it. And the predicate
+// that gates another uid counts the hold (ctl::HoldsSessionForOwner, run in
+// ControlProtocolTest.cpp), so another user at the seat needs the take-over
+// action to start, stop, log out or lift the floor of a held session.
+UR_TEST(HoldTrafficWiring_AHeldSessionKeepsItsOwner) {
+  const std::string server = ReadHoldSource("daemon/ControlServer.cpp");
+  const size_t start = server.find("case ctl::Verb::StopTunnel: {");
+  const size_t end = server.find("case ctl::Verb::Logout: {", start);
+  UR_EXPECT_TRUE(start != std::string::npos && end != std::string::npos);
+  const std::string stop = server.substr(start, end - start);
+  UR_EXPECT_TRUE(HoldInOrder(stop, {"tunnel_.Hold(ctl::kStopReasonAppRestart);",
+                                    "if (!hold) {", "tunnelOwnerUid_ = -1;",
+                                    "tunnel_.SetOwnerUid(-1);"}));
+  // the only clearing of the uid in the stop is behind the hold check
+  UR_EXPECT_TRUE(HoldCount(stop, "tunnelOwnerUid_ = -1;") == 1);
+  UR_EXPECT_TRUE(HoldInOrder(stop, {"if (!hold) {", "tunnelOwnerUid_ = -1;"}));
+  const std::string owned = HoldBody(server, "bool ControlServer::TunnelOwnedByOtherUid(");
+  UR_EXPECT_TRUE(HoldHas(owned, "return ctl::HoldsSessionForOwner(status);"));
+  const std::string protocol = ReadHoldSource("ControlProtocol.hpp");
+  UR_EXPECT_TRUE(HoldHas(HoldBody(protocol, "inline bool HoldsSessionForOwner("),
+                         "status.held_for_reconnect"));
 }

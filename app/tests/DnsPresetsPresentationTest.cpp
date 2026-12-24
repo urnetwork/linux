@@ -112,6 +112,7 @@ const char* const kSdkKeys[] = {
     "fast_dns_on_connect",
     "dns_builtin_blocker_label",
     "dns_lookup_source_local",
+    "bypass_vpn",
 };
 
 // The sdk's error ids (DnsPresetError*).

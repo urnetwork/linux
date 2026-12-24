@@ -4,7 +4,7 @@
 // /subscription/verify-stripe-checkout).
 //
 //   - credited or already_credited: the server holds the credit, so the sheet
-//     reads the balance now and its state follows the balance, as before.
+//     reads the balance now and shows its success with it (CardPaymentConfirmed).
 //   - an answer that carries an error is a refusal, whatever its status (the
 //     SDK's rule: the server's last word on the purchase, which every later
 //     report of it answers the same). Today that is a yearly trial whose card
@@ -56,6 +56,14 @@ inline CardReportOutcome CardReportOutcomeFor(bool credited, bool refused) {
   if (credited) return CardReportOutcome::Credited;
   if (refused) return CardReportOutcome::Refused;
   return CardReportOutcome::Confirming;
+}
+
+// Whether the sheet says the payment arrived. An account that was free as the
+// attempt started has its answer in the balance: it is Pro now. One that already
+// was Pro reads Pro whatever became of the payment, so only the report's credit
+// (`credited`) says it arrived; without one the wait runs its time and says so.
+inline bool CardPaymentConfirmed(bool proBeforeAttempt, bool credited, bool isPro) {
+  return isPro && (!proBeforeAttempt || credited);
 }
 
 // Where the sheet is when a refusal lands (its State, as far as a refusal

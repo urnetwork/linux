@@ -125,11 +125,14 @@ inline KillSwitchCopy KillSwitchStateLine(const KillSwitchStatus& status) {
 
     case KillSwitchDisplay::InForce:
       // Armed and Connected are both "in force", but they block different
-      // things and the user is entitled to know which one they are in.
-      if (status.installed == ctl::KillSwitchState::Armed) {
+      // things and the user is entitled to know which one they are in. The
+      // floor of a connect in flight is the connect's, not the switch armed
+      // (owner decision 2026-12-18): the line says what the switch, on, does
+      // for the connection coming up.
+      if (status.installed == ctl::KillSwitchState::Armed && !status.connecting) {
         out.line = T_("adv_kill_switch_state_armed",
-                      "In force: nothing but local network traffic leaves this device "
-                      "until you connect.");
+                      "In force: until you connect, only local network traffic and the apps and "
+                      "sites you chose to bypass can leave this device.");
         // Armed is the in-force state a user can mistake for a broken machine:
         // no tunnel, and nothing reaches the internet. The daemon IS reachable
         // here (that is how we know the state), so the cheap way out is the
@@ -141,8 +144,8 @@ inline KillSwitchCopy KillSwitchStateLine(const KillSwitchStatus& status) {
                        "connecting.");
       } else {
         out.line = T_("adv_kill_switch_state_connected",
-                      "In force: if the tunnel drops, this device's traffic is blocked "
-                      "instead of going out unprotected.");
+                      "In force: if the tunnel drops, traffic is held instead of going out "
+                      "unprotected. Only apps and sites you chose to bypass can still connect.");
       }
       return out;
 

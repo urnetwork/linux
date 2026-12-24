@@ -139,7 +139,10 @@ UR_TEST(ProvideWiring_TheControlServerGatesAndOwnsTheProvider) {
   UR_EXPECT_TRUE(Before(handle, "CheckTunnelOwner(", "tunnel_.StartProvider(req)"));
   UR_EXPECT_TRUE(Before(handle, "tunnel_.StartProvider(req)", "ClaimTunnelOwnership(conn);"));
   const std::string owned = FunctionBody(server, "bool ControlServer::TunnelOwnedByOtherUid(");
-  UR_EXPECT_TRUE(Has(owned, "status.provider_running"));
+  UR_EXPECT_TRUE(Has(owned, "ctl::HoldsSessionForOwner(status)"));
+  const std::string protocol = ReadProvideSource("ControlProtocol.hpp");
+  UR_EXPECT_TRUE(Has(FunctionBody(protocol, "inline bool HoldsSessionForOwner("),
+                     "status.provider_running"));
 }
 
 // Disconnect keeps providing: after stop_tunnel the GUI reconciles the provider.
@@ -330,7 +333,7 @@ UR_TEST(ProvideWiring_TheDisconnectKeepsTheSessionDevice) {
   UR_EXPECT_TRUE(Before(disconnect, "JoinWorker();",
                         "StopInternalLocked(\"user\", /*disconnect=*/true);"));
   const std::string plain = FunctionBody(host, "void TunnelHost::Stop(");
-  UR_EXPECT_TRUE(Has(plain, "StopInternalLocked(reason);"));
+  UR_EXPECT_TRUE(Has(plain, "StopInternalLocked(reason, /*disconnect=*/false, systemStop);"));
   const std::string stop = FunctionBody(host, "void TunnelHost::StopInternalLocked(");
   UR_EXPECT_TRUE(Has(stop, "if (disconnect && device_ && !activeConfig_.by_jwt.empty()) {"));
   UR_EXPECT_TRUE(Before(stop, "RevertSessionMachineLocked();", "provide::KeepsSessionDevice(facts)"));

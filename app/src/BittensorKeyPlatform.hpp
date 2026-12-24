@@ -31,8 +31,18 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <fcntl.h>
+#include <unistd.h>
+
+#include <cerrno>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <string_view>
+#include <system_error>
+#include <utility>
 
 #include <nlohmann/json.hpp>
 
@@ -72,11 +82,56 @@ constexpr StoreFailure StoreFailureFor(std::string_view remoteError) noexcept {
 // through a synced temporary file renamed over it (PrefsFile.hpp), mode 0600.
 inline constexpr const char* kNotesFileName = "bittensor_key_notes.json";
 
-// The note, or "" for none (a missing or malformed file reads as no notes).
+// The note of a conversion that was sent (its transaction hash, address and
+// block numbers): while it is there, nothing else may be sold.
+inline constexpr std::string_view kPendingConvertNote = "pending_convert";
+
+// What the notes file answered. Missing is an answer: no notes.
+enum class NotesFile {
+  Read,
+  Malformed,   // it holds something else, and the next write starts it again
+  Unreadable,  // it is there and can't be read now: nothing may take its place
+};
+struct Notes {
+  NotesFile file = NotesFile::Read;
+  nlohmann::json all = nlohmann::json::object();
+};
+inline Notes ReadNotesAt(const std::string& path) {
+  Notes notes;
+  std::error_code error;
+  const std::uintmax_t size = std::filesystem::file_size(path, error);
+  if (error) {
+    if (error != std::errc::no_such_file_or_directory) notes.file = NotesFile::Unreadable;
+    return notes;
+  }
+  if (size > prefs::kMaxFileBytes) {
+    notes.file = NotesFile::Malformed;
+    return notes;
+  }
+  std::ifstream in(path, std::ios::binary);
+  std::string text(static_cast<std::size_t>(size), '\0');
+  if (!in.good() || !in.read(text.data(), static_cast<std::streamsize>(size))) {
+    notes.file = NotesFile::Unreadable;
+    return notes;
+  }
+  nlohmann::json parsed = nlohmann::json::parse(text, nullptr, false);
+  if (parsed.is_object()) {
+    notes.all = std::move(parsed);
+  } else {
+    notes.file = NotesFile::Malformed;
+  }
+  return notes;
+}
+
+// The note, or "" for none. A file that can't answer reads as no notes, except
+// for a sent conversion's, which is `unreadable` (the SDK's
+// BittensorLocalKeyStoreUnavailable): "" there would sell a second time.
 inline std::string ReadNoteAt(const std::string& path, const std::string& networkId,
-                              const std::string& name) {
+                              const std::string& name, const std::string& unreadable = {}) {
   if (networkId.empty() || name.empty()) return {};
-  const nlohmann::json all = prefs::ReadAllAt(path);
+  const Notes notes = ReadNotesAt(path);
+  if (notes.file != NotesFile::Read && name == kPendingConvertNote) return unreadable;
+  const nlohmann::json& all = notes.all;
   const auto network = all.find(networkId);
   if (network == all.end() || !network->is_object()) return {};
   const auto value = network->find(name);
@@ -84,13 +139,27 @@ inline std::string ReadNoteAt(const std::string& path, const std::string& networ
   return value->get<std::string>();
 }
 
-// Writes the note; "" removes it, and a network left with no note goes too.
-// 0, or the errno of the write that failed (the file is then as it was).
+// The rename itself outlasts a power cut only once its directory is synced too. A
+// filesystem that can't has done what it does.
+inline void SyncDirectoryOf(const std::string& path) {
+  const std::string directory = std::filesystem::path(path).parent_path().string();
+  const int fd = ::open(directory.empty() ? "." : directory.c_str(), O_RDONLY | O_CLOEXEC);
+  if (fd < 0) return;
+  (void)::fsync(fd);
+  ::close(fd);
+}
+
+// Writes the note; "" removes it, and a network left with no note goes too. The
+// note is on disk when this returns. 0, or the errno of the write that failed
+// (the file is then as it was); EIO for a file that is there and can't be read,
+// whose notes a write would drop.
 inline int WriteNoteAt(const std::string& path, const std::string& networkId,
                        const std::string& name, const std::string& value) {
   if (networkId.empty() || name.empty()) return 0;
   std::scoped_lock lock(prefs::WriteLock());
-  nlohmann::json all = prefs::ReadAllAt(path);
+  Notes notes = ReadNotesAt(path);
+  if (notes.file == NotesFile::Unreadable) return EIO;
+  nlohmann::json& all = notes.all;
   const nlohmann::json before = all;
   auto network = all.find(networkId);
   if (value.empty()) {
@@ -102,7 +171,9 @@ inline int WriteNoteAt(const std::string& path, const std::string& networkId,
     all[networkId][name] = value;
   }
   if (all == before) return 0;
-  return prefs::ReplaceFile(path, all.dump(2) + "\n");
+  const int failure = prefs::ReplaceFile(path, all.dump(2) + "\n");
+  if (failure == 0) SyncDirectoryOf(path);
+  return failure;
 }
 
 // ---- device authentication -----------------------------------------------------

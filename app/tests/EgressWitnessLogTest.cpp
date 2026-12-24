@@ -128,8 +128,10 @@ UR_TEST(EgressWitnessLog_ARefusedLoadRetriesWithoutTheLogFirst) {
       "cfg.witness_log = false;",
       "loaded = ApplyScript(BuildNftRuleset(cfg), ToString(cfg.state), error);",
       "if (!loaded) {",
-      "if (cfg.exclude_cgroups.empty()) return false;",
+      "if (cfg.exclude_cgroups.empty() && !cfg.include_mode && cfg.bypass_routes.empty()) {",
+      "return false;",
       "cfg.exclude_cgroups.clear();",
+      "cfg.bypass_routes.clear();",
       "if (!ApplyScript(BuildNftRuleset(cfg), ToString(cfg.state), error)) {",
       "if (error) error->clear();",
       "applied_ = cfg;",
@@ -142,7 +144,7 @@ UR_TEST(EgressWitnessLog_ARefusedLoadRetriesWithoutTheLogFirst) {
     at = next + 1;
   }
   // The journal says whether the log is in force.
-  UR_EXPECT_TRUE(Contains(apply, "excluded=%d witness_log=%d)\\n\""));
+  UR_EXPECT_TRUE(Contains(apply, "witness_log=%d)\\n\""));
   UR_EXPECT_TRUE(Contains(apply, "RulesetLogsWitness(cfg) ? 1 : 0);"));
 }
 

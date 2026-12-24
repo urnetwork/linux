@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <initializer_list>
 #include <utility>
 
 #include <adwaita.h>
@@ -13,24 +14,28 @@
 #include <gtk/gtk.h>
 
 #include "AdvancedPresentation.hpp"
+#include "ClientLimitText.hpp"
+#include "ConnectPillStack.hpp"
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"
 #include "DnsPresetsPresentation.hpp"
 #include "ExtenderProvideRowPaint.hpp"
 #include "FailsafeNotice.hpp"
 #include "FastDnsCopy.hpp"
+#include "FeedClock.hpp"
 #include "Formatters.hpp"
 #include "HelpButton.hpp"
 #include "I18n.hpp"
 #include "KeyedReconcile.hpp"
 #include "KillSwitchCopy.hpp"
-#include "KillSwitchNotice.hpp"
 #include "LocationSelection.hpp"
 #include "LocationsSheet.hpp"  // PeerDisplayName — shared with the chooser
 #include "ManageDevicesPresentation.hpp"  // the notice's Manage devices
+#include "ProFeaturesText.hpp"
 #include "ProvideLine.hpp"
 #include "ProvideModeGlyph.hpp"
 #include "SlowInternetPill.hpp"
+#include "SplitModeText.hpp"
 #include "ThemeHost.hpp"
 #include "Ui.hpp"
 
@@ -195,12 +200,6 @@ uint64_t HashText(uint64_t h, const std::string& text) {
   for (const unsigned char c : text) h = HashMix(h, c);
   return h;
 }
-uint64_t HashList(uint64_t h, const std::optional<urnet::StringList>& values) {
-  if (!values) return HashMix(h, 1);
-  h = HashMix(h, values->size());
-  for (const auto& value : *values) h = HashText(h, value);
-  return h;
-}
 
 uint64_t BlockActionsSig(const std::optional<urnet::BlockActionList>& actions) {
   if (!actions) return kAbsentSig;
@@ -228,40 +227,11 @@ uint64_t ContractRowsSig(const std::optional<urnet::ContractPeerRowList>& rows) 
   return h;
 }
 
-uint64_t SplitRulesSig(const std::optional<urnet::BlockActionOverrideList>& rules) {
-  if (!rules) return kAbsentSig;
-  uint64_t h = HashMix(3, rules->size());
-  for (const auto& rule : *rules) {
-    h = HashText(h, rule.OverrideId.value_or(std::string()));
-    h = HashList(h, rule.Hosts);
-    h = HashMix(h, rule.RouteOverride && rule.RouteOverride->Local ? 1u : 0u);
-  }
-  return h;
-}
-
-uint64_t HostRulesSig(const std::vector<quick_action::HostRule>& rules) {
-  uint64_t h = HashMix(7, rules.size());
-  for (const auto& rule : rules) {
-    h = HashText(h, rule.overrideId);
-    h = HashMix(h, rule.hosts.size());
-    for (const auto& host : rule.hosts) h = HashText(h, host);
-    h = HashMix(h, (rule.hasBlockOverride ? 1u : 0u) | (rule.block ? 2u : 0u) |
-                       (rule.hasRouteOverride ? 4u : 0u) | (rule.routeLocal ? 8u : 0u));
-  }
-  return h;
-}
-
-uint64_t PeersSig(const std::optional<urnet::NetworkPeerList>& peers, int64_t count) {
-  if (!peers) return kAbsentSig;
-  uint64_t h = HashMix(4, static_cast<uint64_t>(count));
-  h = HashMix(h, peers->size());
-  for (const auto& peer : *peers) {
-    h = HashText(h, peer.ClientId.value_or(std::string()));
-    h = HashText(h, peer.DeviceName);
-    h = HashText(h, peer.DeviceSpec);
-    h = HashMix(h, peer.ProvideEnabled ? 1u : 0u);
-  }
-  return h;
+// The split rules snapshot's identity: its controller's version, which moves
+// on every change, and whether one is loaded at all.
+uint64_t SplitRulesSig(const urnet::SplitRulesSnapshot& snapshot) {
+  if (!snapshot.Loaded) return kAbsentSig;
+  return HashMix(3, static_cast<uint64_t>(snapshot.Version));
 }
 
 uint64_t ProfileSig(const std::optional<urnet::PerformanceProfile>& profile) {
@@ -345,36 +315,6 @@ const char* ReasonText(const urnet::BlockAction& action) {
   if (action.BlockOverride) return T_("adv_reason_block", "Block override");
   if (action.RouteOverride) return T_("adv_reason_route", "Route override");
   return T_("adv_reason_override", "Override");
-}
-
-// What the quick actions read of a decision (QuickAction.hpp).
-quick_action::Facts QuickFacts(const urnet::BlockAction& action) {
-  quick_action::Facts facts;
-  if (action.Hosts) facts.hosts = *action.Hosts;
-  if (action.Ips) facts.ips = *action.Ips;
-  if (action.MatchedHosts) facts.matchedHosts = *action.MatchedHosts;
-  if (action.MatchedIps) facts.matchedIps = *action.MatchedIps;
-  facts.overrideId = action.OverrideId.value_or(std::string());
-  facts.hasBlockOverride = action.BlockOverride.has_value();
-  facts.hasRouteOverride = action.RouteOverride.has_value();
-  facts.block = action.Block;
-  facts.local = action.Local;
-  return facts;
-}
-
-// A quick action's label: what the press leaves behind.
-const char* QuickActionText(quick_action::Label label) {
-  switch (label) {
-    case quick_action::Label::BlockHost:
-      return T_("adv_block_host", "Block this host");
-    case quick_action::Label::AllowHost:
-      return T_("adv_allow_host", "Allow this host");
-    case quick_action::Label::BypassTunnel:
-      return T_("adv_bypass_tunnel", "Bypass the tunnel");
-    case quick_action::Label::AlwaysTunnel:
-      return T_("adv_always_tunnel", "Always tunnel");
-  }
-  return "";
 }
 
 std::string ShortId(const std::string& id) {
@@ -519,22 +459,25 @@ ConnectPage::ConnectPage(SdkHost& host)
   paneCRule_ = kit::MakePaneVRule();
   append(*paneCRule_);
   BuildPaneC();
-  // The top right: the slow-internet pill, and the kill switch notice under
-  // it, 8 px apart while both show. Pane A's header until the fold says
-  // otherwise. The column shows while either does, so a header with neither
-  // spaces nothing for it.
-  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  // The top right: the slow-internet pill, and the pill stack under it (the
+  // design's one stack, 6 px apart, on one right edge). Pane A's header until
+  // the fold says otherwise. The column shows while either does, so a header
+  // with neither spaces nothing for it. 4 px above and below, so the 44 px
+  // mode pill does not touch the header's edges; a 30 px pill alone still
+  // fits the 40 px header.
+  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
   topRight_->set_valign(Gtk::Align::CENTER);
+  topRight_->set_margin_top(4);
+  topRight_->set_margin_bottom(4);
   slowPill_ = Gtk::make_managed<SlowInternetPill>();
   topRight_->append(*slowPill_);
-  killSwitchNotice_ = Gtk::make_managed<KillSwitchNotice>();
-  topRight_->append(*killSwitchNotice_);
+  pillStack_ = Gtk::make_managed<ConnectPillStack>([this] { OnModePillPressed(); });
+  topRight_->append(*pillStack_);
   const auto showTopRight = [this] {
-    topRight_->set_visible(slowPill_->get_visible() || killSwitchNotice_->get_visible());
+    topRight_->set_visible(slowPill_->get_visible() || pillStack_->get_visible());
   };
   slowPillShown_ = slowPill_->property_visible().signal_changed().connect(showTopRight);
-  killSwitchNoticeShown_ =
-      killSwitchNotice_->property_visible().signal_changed().connect(showTopRight);
+  pillStackShown_ = pillStack_->property_visible().signal_changed().connect(showTopRight);
   showTopRight();
   paneA_.header->append(*topRight_);
   ApplyConnectStatus();
@@ -546,6 +489,10 @@ ConnectPage::ConnectPage(SdkHost& host)
     ApplyConnectStatus();
     // the DNS pill's country dot is a span in a data color
     ApplyDnsRecommendationPill();
+    // so are the peers line's and the rows', which a push redraws only for a change
+    ApplyPeerCount();
+    ApplyContractsList();
+    ApplyPeersList();
   });
   ApplyMoreOptionsVisibility();
   // Seed every pane B/C surface at build time: a page that has never had a
@@ -585,7 +532,7 @@ ConnectPage::~ConnectPage() {
   tick_.disconnect();
   // the top right column follows its two children, which die after this page
   slowPillShown_.disconnect();
-  killSwitchNoticeShown_.disconnect();
+  pillStackShown_.disconnect();
   // and the theme host outlives it
   schemeChanged_.disconnect();
   // the row menu is parented by hand, so it is unparented by hand
@@ -697,6 +644,50 @@ void ConnectPage::BuildPaneA() {
   }
   postQuantumNoticeActions_->set_visible(false);
   statusColumn->append(*postQuantumNoticeActions_);
+  // The device clock message (DeviceClock.hpp; owner 2026-12-18), under the
+  // status it explains: how far off this computer's clock is and how to set
+  // it right, then what puts a dual-booted computer or a virtual machine whole
+  // hours off. Both lines are one tap, which opens the desktop's date and time
+  // settings where it has them; the prominent form also has a close
+  // (ApplyDeviceClockNotice).
+  deviceClockAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  deviceClockAlert_->set_margin_top(4);
+  {
+    deviceClockTap_ = Gtk::make_managed<Gtk::Button>();
+    deviceClockTap_->add_css_class("flat");
+    deviceClockTap_->set_has_frame(false);
+    deviceClockTap_->set_hexpand(true);
+    auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
+    deviceClockMessage_ = Gtk::make_managed<Gtk::Label>();
+    deviceClockMessage_->set_xalign(0);
+    deviceClockMessage_->set_wrap(true);
+    CapNatural(deviceClockMessage_, 20);
+    lines->append(*deviceClockMessage_);
+    deviceClockDualBoot_ = Gtk::make_managed<Gtk::Label>();
+    deviceClockDualBoot_->add_css_class("ur-caption");
+    deviceClockDualBoot_->set_xalign(0);
+    deviceClockDualBoot_->set_wrap(true);
+    CapNatural(deviceClockDualBoot_, 34);
+    lines->append(*deviceClockDualBoot_);
+    deviceClockTap_->set_child(*lines);
+    deviceClockTap_->signal_clicked().connect([this] {
+      if (on_device_clock_open) on_device_clock_open();
+    });
+    deviceClockAlert_->append(*deviceClockTap_);
+    // a small close, named for the screen reader and the pointer alike
+    deviceClockClose_ = Gtk::make_managed<Gtk::Button>();
+    deviceClockClose_->set_icon_name("window-close-symbolic");
+    deviceClockClose_->add_css_class("flat");
+    deviceClockClose_->set_valign(Gtk::Align::START);
+    deviceClockClose_->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*deviceClockClose_, T_("close", "Close"));
+    deviceClockClose_->signal_clicked().connect([this] {
+      if (on_device_clock_close) on_device_clock_close();
+    });
+    deviceClockAlert_->append(*deviceClockClose_);
+  }
+  deviceClockAlert_->set_visible(false);
+  statusColumn->append(*deviceClockAlert_);
   statusRow->append(*statusColumn);
   paneAContent_->append(*statusRow);
   paneAContent_->append(*kit::MakeDivider());
@@ -731,7 +722,20 @@ void ConnectPage::BuildPaneA() {
     focus->signal_leave().connect([this] { canvas_->SetFocusRingVisible(false); });
     hero_->add_controller(focus);
   }
-  paneAContent_->append(*hero_);
+  // The mode pill's toast (ConnectPillToast) over the foot of the hero, above
+  // the location row, 20 px in from each side (the design's).
+  {
+    auto* heroOverlay = Gtk::make_managed<Gtk::Overlay>();
+    heroOverlay->set_child(*hero_);
+    pillToast_ = Gtk::make_managed<ConnectPillToast>();
+    pillToast_->set_halign(Gtk::Align::FILL);
+    pillToast_->set_valign(Gtk::Align::END);
+    pillToast_->set_margin_start(20);
+    pillToast_->set_margin_end(20);
+    pillToast_->set_margin_bottom(8);
+    heroOverlay->add_overlay(*pillToast_);
+    paneAContent_->append(*heroOverlay);
+  }
   paneAContent_->append(*kit::MakeDivider());
 
   // 2.3 the selected-provider row -> the location chooser
@@ -952,8 +956,8 @@ void ConnectPage::BuildPaneA() {
     title->set_wrap(true);
     CapNatural(title, 20);
     clientLimitAlert_->append(*title);
-    clientLimitBody_ = Gtk::make_managed<Gtk::Label>(
-        T_(client_limit::kUpgradeBody.key, client_limit::kUpgradeBody.english));
+    clientLimitBody_ =
+        Gtk::make_managed<Gtk::Label>(client_limit::BodyText(client_limit::kUpgradeBody));
     clientLimitBody_->set_xalign(0);
     clientLimitBody_->set_wrap(true);
     CapNatural(clientLimitBody_, 20);
@@ -991,7 +995,8 @@ void ConnectPage::BuildPaneA() {
   // 2.4e a network without Pro whose hosted proxies hold SOCKS or WireGuard
   // (ProFeaturesNotice.hpp; owner decision 2026-11-11), while the sdk's
   // controller says so: before enforcement that they are part of Pro, after it
-  // that they stopped. Get Pro is the window's upgrade path, the client limit
+  // that they stopped, and once hosted proxies as a whole are part of Pro until
+  // when they work. Get Pro is the window's upgrade path, the client limit
   // notice's; Manage devices the device list, which lists the proxies; the
   // close withdraws it until its prompt changes (the sdk's). Nothing here
   // disconnects or holds a connect back.
@@ -1025,6 +1030,9 @@ void ConnectPage::BuildPaneA() {
     proFeaturesBody_->set_wrap(true);
     CapNatural(proFeaturesBody_, 20);
     proFeaturesAlert_->append(*proFeaturesBody_);
+    proFeaturesEmbedPlan_ = pro_features::MakeEmbedPlanLink();
+    CapNatural(proFeaturesEmbedPlan_, 20);
+    proFeaturesAlert_->append(*proFeaturesEmbedPlan_);
     auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     actions->set_homogeneous(true);
     auto* upgrade = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
@@ -1523,6 +1531,7 @@ void ConnectPage::BuildPaneA() {
                              [this](bool) { PushPerformanceProfile(); });
   pqeToggle_ = addToggleRow(T_("post_quantum_encryption", "Post Quantum Encryption"), false,
                             [this](bool) { PushPerformanceProfile(); });
+  SetConnectOptionsSensitive(false);  // the rows' defaults, not a reading yet
   // Advanced (owner 2026-12-07; design1207 Drawer.dc.html): the row under
   // the provider controls that opens the Advanced editor, with a chip for each
   // setting that is not its default (RefreshAdvancedRow)
@@ -1572,7 +1581,8 @@ void ConnectPage::BuildPaneA() {
                                 [this](bool on) { host_.SetBlockerEnabled(on); },
                                 T_("dns_builtin_blocker_note",
                                    "URnetwork's own blocker. It works with any DNS choice and "
-                                   "checks each name first."));
+                                   "checks each name first. Sites your split rules send outside "
+                                   "the VPN are not checked."));
   // The kill switch. THREE legs behind this one control
   // (SdkHost::SetKillSwitch): the persisted preference, the device's
   // routeLocal, and — the leg that makes it a kill switch rather than a
@@ -1970,9 +1980,9 @@ void ConnectPage::BuildInspectorGroup() {
   headline->append(*verdictRow);
   inspectorGroup_->append(*headline);
 
-  // the per-connection quick actions (QuickAction.hpp): the block and route
-  // toggles and Copy details, labelled and lit by ApplyInspector from the live
-  // host rules; gone while nothing is selected. A flow, so a longer language
+  // the per-connection quick actions (the sdk's SplitRulesViewController): the
+  // block and route toggles and Copy details, labelled and lit by
+  // ApplyInspector from the live host rules; gone while nothing is selected. A flow, so a longer language
   // wraps the three onto two lines instead of widening the 380dip rail.
   {
     auto* actions = Gtk::make_managed<Gtk::FlowBox>();
@@ -1997,12 +2007,12 @@ void ConnectPage::BuildInspectorGroup() {
     add(inspectorCopyButton_, T_("adv_copy_details", "Copy details"));
     inspectorBlockButton_->signal_clicked().connect([this] {
       if (const auto* action = SelectedConnectionAction()) {
-        RunQuickAction(quick_action::Kind::Block, blockQuick_, QuickFacts(*action));
+        RunQuickAction(*action, urnet::SplitQuickKindBlock);
       }
     });
     inspectorRouteButton_->signal_clicked().connect([this] {
       if (const auto* action = SelectedConnectionAction()) {
-        RunQuickAction(quick_action::Kind::Route, routeQuick_, QuickFacts(*action));
+        RunQuickAction(*action, urnet::SplitQuickKindRoute);
       }
     });
     inspectorCopyButton_->signal_clicked().connect([this] {
@@ -2401,9 +2411,9 @@ void ConnectPage::ApplyConnectStatus() {
       rendered,
       sdkDisplayState ? urnet::connectDotToneFor(sdkDisplayState, statusNotice) : std::string());
   renderedState_ = view.state;
-  // the kill switch notice reads the status shown, in the sdk's words
-  killSwitchNoticeStatus_ = health::SdkStatusToken(signals);
-  ApplyKillSwitchNotice();
+  // the pill stack reads the status shown, in the sdk's words
+  pillStackStatus_ = health::SdkStatusToken(signals);
+  ApplyPillStack();
 
   Glib::ustring text = T_(view.textKey, view.textEnglish);
   const ThemedRgba* dotColor = &kDotIdle;
@@ -2599,20 +2609,53 @@ void ConnectPage::ApplyBalanceNotice(const balance_notice::Signals& signals) {
 
 void ConnectPage::ApplyClientLimitNotice(const client_limit::Notice& notice) {
   clientLimitAlert_->set_visible(notice.shows);
-  clientLimitBody_->set_text(T_(notice.body.key, notice.body.english));
+  clientLimitBody_->set_text(client_limit::BodyText(notice.body));
   clientLimitUpgrade_->set_visible(notice.offersUpgrade);
   clientLimitManage_->set_visible(!notice.offersUpgrade);
 }
 
-void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice) {
+void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice, int64_t endTimeMillis) {
   proFeaturesAlert_->set_visible(notice.shows);
   proFeaturesTitle_->set_text(T_(notice.title.key, notice.title.english));
-  proFeaturesBody_->set_text(T_(notice.body.key, notice.body.english));
+  proFeaturesBody_->set_text(pro_features::BodyText(notice, endTimeMillis));
+  proFeaturesEmbedPlan_->set_visible(notice.namesEmbedPlan);
 }
 
 void ConnectPage::ApplyProEndingNotice(bool shows, const std::string& endDate) {
   proEndingAlert_->set_visible(shows);
   if (shows) proEndingTitle_->set_text(Format(T_("pro_ending_title", "Your year of Pro ends {}"), endDate));
+}
+
+void ConnectPage::ApplyDeviceClockNotice(const DeviceClockView& view) {
+  if (!deviceClockAlert_) return;
+  const bool shows = view.prominence != device_clock::Prominence::None;
+  deviceClockAlert_->set_visible(shows);
+  if (!shows) return;
+  const bool prominent = view.prominence == device_clock::Prominence::Prominent;
+  deviceClockMessage_->set_text(view.message);
+  deviceClockDualBoot_->set_text(view.dualBoot);
+  // Prominent: the alerts' title, in the failure colour, as the can't-reach
+  // prompt it stands in for would have been raised. The banner: a supporting
+  // line under the status, like the lines above it.
+  if (prominent) {
+    deviceClockMessage_->remove_css_class("ur-caption");
+    deviceClockMessage_->add_css_class("ur-row-title");
+    deviceClockMessage_->add_css_class("ur-error-text");
+  } else {
+    deviceClockMessage_->remove_css_class("ur-row-title");
+    deviceClockMessage_->remove_css_class("ur-error-text");
+    deviceClockMessage_->add_css_class("ur-caption");
+  }
+  deviceClockClose_->set_visible(prominent);
+  // A tap opens the settings only where the desktop has them; elsewhere the
+  // lines are text, which neither the pointer nor the keyboard lands on.
+  deviceClockTap_->set_can_target(view.opensSettings);
+  deviceClockTap_->set_focusable(view.opensSettings);
+  if (view.opensSettings) {
+    SetPointerCursor(*deviceClockTap_);
+  } else {
+    deviceClockTap_->set_cursor(Glib::RefPtr<Gdk::Cursor>());
+  }
 }
 
 void ConnectPage::ApplyDataLowNotice(bool shows, const std::string& body) {
@@ -2658,6 +2701,12 @@ void ConnectPage::SetProviderWait(bool waiting) {
   if (waiting == providerWait_) return;
   providerWait_ = waiting;
   ApplyConnectStatus();
+}
+
+void ConnectPage::SetSystemStopped(bool systemStopped) {
+  if (systemStopped == systemStopped_) return;
+  systemStopped_ = systemStopped;
+  ApplyPillStack();
 }
 
 void ConnectPage::SetServiceKeepsStopping(bool keepsStopping) {
@@ -3061,13 +3110,13 @@ void ConnectPage::ApplyVerdictRatioBar() {
 // owned: the feed is live, and neither the menu nor its presses may point
 // into a list the next push replaces. A group resolves to its host's
 // aggregate over the same filtered feed the list folded, ruled on as the
-// host itself (quick_action::GroupFacts), with its newest decision's
-// deciding override; nullopt once the row has left the feed.
+// host itself, with its newest decision's deciding override; nullopt once the
+// row has left the feed.
 std::optional<ConnectPage::RowTarget> ConnectPage::ResolveRowTarget(const std::string& key) const {
   if (!blockActions_) return std::nullopt;
   if (key.rfind("g:", 0) != 0) {
     for (const auto& action : *blockActions_) {
-      if (ConnectionRowKey(action) == key) return RowTarget{action, QuickFacts(action)};
+      if (ConnectionRowKey(action) == key) return RowTarget{action};
     }
     return std::nullopt;
   }
@@ -3085,8 +3134,6 @@ std::optional<ConnectPage::RowTarget> ConnectPage::ResolveRowTarget(const std::s
   if (!newest) return std::nullopt;
   const connection_filter::Group group = connection_filter::FoldGroups(members).front();
   RowTarget target;
-  target.facts =
-      quick_action::GroupFacts(host, group.blocked(), group.bypassed(), QuickFacts(*newest));
   if (!host.empty()) target.action.Hosts = urnet::StringList{host};
   target.action.Block = group.blocked();
   target.action.Local = group.bypassed();
@@ -3112,11 +3159,11 @@ void ConnectPage::OpenConnectionRowMenu(const std::string& key, Gtk::Widget& anc
   if (!connectionsArea_) return;
   const std::optional<RowTarget> target = ResolveRowTarget(key);
   if (!target) return;  // aged out of the feed: nothing honest to offer
-  const quick_action::Facts& facts = target->facts;
-  const quick_action::State blockState =
-      quick_action::StateFor(facts, hostRules_, quick_action::Kind::Block);
-  const quick_action::State routeState =
-      quick_action::StateFor(facts, hostRules_, quick_action::Kind::Route);
+  // the sdk's reading of the rules in force now
+  const urnet::SplitQuickActions quick =
+      host_.SplitQuickActionsFor(target->action).value_or(urnet::SplitQuickActions{});
+  const urnet::SplitQuickAction blockState = quick.Block.value_or(urnet::SplitQuickAction{});
+  const urnet::SplitQuickAction routeState = quick.Route.value_or(urnet::SplitQuickAction{});
 
   if (!rowMenu_) {
     rowMenu_ = Gtk::make_managed<Gtk::Popover>();
@@ -3124,7 +3171,7 @@ void ConnectPage::OpenConnectionRowMenu(const std::string& key, Gtk::Widget& anc
     rowMenu_->set_position(Gtk::PositionType::BOTTOM);
   }
   auto* menu = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
-  auto item = [this, menu](const char* text, bool sensitive, bool active,
+  auto item = [this, menu](const std::string& text, bool sensitive, bool active,
                            std::function<void()> run) {
     auto* button = Gtk::make_managed<Gtk::Button>();
     auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -3142,14 +3189,10 @@ void ConnectPage::OpenConnectionRowMenu(const std::string& key, Gtk::Widget& anc
     });
     menu->append(*button);
   };
-  item(QuickActionText(quick_action::LabelFor(blockState, quick_action::Kind::Block, facts)),
-       blockState.enabled, blockState.active, [this, blockState, facts] {
-         RunQuickAction(quick_action::Kind::Block, blockState, facts);
-       });
-  item(QuickActionText(quick_action::LabelFor(routeState, quick_action::Kind::Route, facts)),
-       routeState.enabled, routeState.active, [this, routeState, facts] {
-         RunQuickAction(quick_action::Kind::Route, routeState, facts);
-       });
+  item(split_text::QuickActionLabel(blockState.Label), blockState.Enabled, blockState.Active,
+       [this, action = target->action] { RunQuickAction(action, urnet::SplitQuickKindBlock); });
+  item(split_text::QuickActionLabel(routeState.Label), routeState.Enabled, routeState.Active,
+       [this, action = target->action] { RunQuickAction(action, urnet::SplitQuickKindRoute); });
   menu->append(*Gtk::make_managed<Gtk::Separator>(Gtk::Orientation::HORIZONTAL));
   item(T_("adv_copy_details", "Copy details"), true, false,
        [this, action = target->action] { CopyConnectionDetails(action); });
@@ -3265,15 +3308,14 @@ void ConnectPage::ApplySessionCardsVisibility() {
 
 // ---- pane C: the session figures ----------------------------------------------
 
+// Every stats push, block count and decision lands here, several a second while
+// traffic moves, so the rows stay and a figure that moved is written in place;
+// they are built again only when the rows themselves change (the mode).
 void ConnectPage::ApplySessionRows() {
   if (!sessionHost_) return;
-  RemoveAllChildren(*sessionHost_);
-  auto add = [this](const Glib::ustring& key, const Glib::ustring& value) {
-    auto row = kit::MakePaneKeyValueRow(key, value, kKeyValueRowHeight);
-    CapNatural(row.key, 18);
-    CapNatural(row.value, 16);
-    sessionHost_->append(*row.root);
-    return row;
+  std::vector<std::pair<Glib::ustring, Glib::ustring>> figures;
+  auto add = [&figures](const Glib::ustring& key, const Glib::ustring& value) {
+    figures.emplace_back(key, value);
   };
   // an em dash is "no session", NOT a zero
   const Glib::ustring none = T_("adv_na", "—");
@@ -3317,14 +3359,47 @@ void ConnectPage::ApplySessionRows() {
         exits_ ? Glib::ustring(FormatCountCompact(static_cast<int64_t>(exits_->size())))
                : Glib::ustring(T_("adv_none", "none")));
   }
+  bool sameRows = figures.size() == sessionRows_.size();
+  for (size_t i = 0; sameRows && i < figures.size(); ++i) {
+    sameRows = sessionRows_[i].key->get_text() == figures[i].first;
+  }
+  if (!sameRows) {
+    RemoveAllChildren(*sessionHost_);
+    sessionRows_.clear();
+    for (const auto& [key, value] : figures) {
+      auto row = kit::MakePaneKeyValueRow(key, value, kKeyValueRowHeight);
+      CapNatural(row.key, 18);
+      CapNatural(row.value, 16);
+      sessionHost_->append(*row.root);
+      sessionRows_.push_back(row);
+    }
+    return;
+  }
+  for (size_t i = 0; i < figures.size(); ++i) {
+    const auto& [key, value] = figures[i];
+    if (sessionRows_[i].value->get_text() == value) continue;
+    sessionRows_[i].value->set_text(value);
+    kit::SetAccessibleLabel(*sessionRows_[i].value, key + ", " + value);
+  }
 }
 
 // ---- pane C: contracts ---------------------------------------------------------
 
+// Incremental, as the activity list is (ApplyConnectionsList): the feed pushes
+// about once a second while bytes move, and a rebuild dropped the selection a
+// user had just made in an Advanced row's id before they could copy it. Rows
+// are keyed by the peer's client id.
 void ConnectPage::ApplyContractsList() {
   if (!contractsHost_) return;
-  RemoveAllChildren(*contractsHost_);
-  if (!contractRows_ || contractRows_->empty()) {
+  const bool empty = !contractRows_ || contractRows_->empty();
+  // The sentence in the rows' place, and the mode (a row's text is selectable
+  // only in Advanced), are the changes an update in place cannot make.
+  if (empty || contractRowViews_.empty() || contractRowViewsAdvanced_ != advanced_) {
+    contractRowViews_.clear();
+    RemoveAllChildren(*contractsHost_);
+    contractRowViewsAdvanced_ = advanced_;
+  }
+  if (empty) {
     // still a ROW on the grid — never a hole
     auto row = MakeEmptySentenceRow(
         T_("contracts_appear_connected", "Contracts appear here while connected."),
@@ -3332,44 +3407,100 @@ void ConnectPage::ApplyContractsList() {
     contractsHost_->append(*row.root);
     return;
   }
-  for (const auto& peer : *contractRows_) {
-    auto row = kit::MakePaneListRow(kListRowHeight);
-    const bool live = 0 < peer.LastActivityMillis && !peer.Closing;
-    row.dot->set_markup(DotMarkup(7, live ? kDotGreen : kDotFaint));
-    // Advanced shows the full client id and lets you select it
-    row.title->set_text(advanced_ ? peer.ClientId : ShortId(peer.ClientId));
-    // COPYABLE, not a tab stop: Gtk::Label::set_selectable also makes the
-    // label focusable, which would inject one keyboard stop per open contract
-    // into pane C (§3 states the doctrine for the sibling list). The spec asks
-    // for text selection, and a mouse drag still selects with focus off.
-    row.title->set_selectable(advanced_);
-    row.title->set_can_focus(false);
-    row.title->set_focus_on_click(false);
-    CapNatural(row.title, 16);
-    row.meta->set_text("↑ " + FormatByteCountCompact(peer.SendByteCount) + "   ↓ " +
-                       FormatByteCountCompact(peer.ReceiveByteCount));
-    CapNatural(row.meta, 18);
-    // the row's name is the whole announcement (the full id, always)
-    kit::MarkDecorative(*row.title);
-    kit::MarkDecorative(*row.meta);
-    kit::SetAccessibleLabel(*row.root,
-                            Glib::ustring(T_("contract", "Contract")) + ", " + peer.ClientId);
-    contractsHost_->append(*row.root);
+  std::vector<std::string> onScreen;
+  onScreen.reserve(contractRowViews_.size());
+  for (const ContractRowView& view : contractRowViews_) onScreen.push_back(view.clientId);
+  std::vector<std::string> keys;
+  keys.reserve(contractRows_->size());
+  for (const auto& peer : *contractRows_) keys.push_back(peer.ClientId);
+  for (const reconcile::Step& step : reconcile::Plan(onScreen, keys)) {
+    const auto at = contractRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index);
+    switch (step.kind) {
+      case reconcile::StepKind::Remove:
+        contractsHost_->remove(*at->row.root);
+        contractRowViews_.erase(at);
+        break;
+      case reconcile::StepKind::Update:
+        UpdateContractRow(*at, (*contractRows_)[step.wantedIndex]);
+        break;
+      case reconcile::StepKind::Move: {
+        ContractRowView view = contractRowViews_[step.from];
+        contractRowViews_.erase(contractRowViews_.begin() +
+                                static_cast<std::ptrdiff_t>(step.from));
+        UpdateContractRow(view, (*contractRows_)[step.wantedIndex]);
+        if (step.index == 0) {
+          contractsHost_->reorder_child_at_start(*view.row.root);
+        } else {
+          contractsHost_->reorder_child_after(*view.row.root,
+                                              *contractRowViews_[step.index - 1].row.root);
+        }
+        contractRowViews_.insert(contractRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index),
+                                 view);
+        break;
+      }
+      case reconcile::StepKind::Insert: {
+        ContractRowView view = BuildContractRow(keys[step.wantedIndex]);
+        UpdateContractRow(view, (*contractRows_)[step.wantedIndex]);
+        if (step.index == 0) {
+          contractsHost_->insert_child_at_start(*view.row.root);
+        } else {
+          contractsHost_->insert_child_after(*view.row.root,
+                                             *contractRowViews_[step.index - 1].row.root);
+        }
+        contractRowViews_.insert(at, view);
+        break;
+      }
+    }
   }
+}
+
+// What a contract's row keeps for as long as its peer is listed.
+ConnectPage::ContractRowView ConnectPage::BuildContractRow(const std::string& clientId) {
+  ContractRowView view;
+  view.clientId = clientId;
+  view.row = kit::MakePaneListRow(kListRowHeight);
+  const kit::PaneListRow& row = view.row;
+  // Advanced shows the full client id and lets you select it
+  row.title->set_text(advanced_ ? clientId : ShortId(clientId));
+  // COPYABLE, not a tab stop: Gtk::Label::set_selectable also makes the
+  // label focusable, which would inject one keyboard stop per open contract
+  // into pane C (§3 states the doctrine for the sibling list). The spec asks
+  // for text selection, and a mouse drag still selects with focus off.
+  row.title->set_selectable(advanced_);
+  row.title->set_can_focus(false);
+  row.title->set_focus_on_click(false);
+  CapNatural(row.title, 16);
+  CapNatural(row.meta, 18);
+  // the row's name is the whole announcement (the full id, always)
+  kit::MarkDecorative(*row.title);
+  kit::MarkDecorative(*row.meta);
+  kit::SetAccessibleLabel(*row.root,
+                          Glib::ustring(T_("contract", "Contract")) + ", " + clientId);
+  return view;
+}
+
+// What moves: the dot and the two byte counts.
+void ConnectPage::UpdateContractRow(const ContractRowView& view,
+                                    const urnet::ContractPeerRow& peer) {
+  const bool live = 0 < peer.LastActivityMillis && !peer.Closing;
+  view.row.dot->set_markup(DotMarkup(7, live ? kDotGreen : kDotFaint));
+  view.row.meta->set_text("↑ " + FormatByteCountCompact(peer.SendByteCount) + "   ↓ " +
+                          FormatByteCountCompact(peer.ReceiveByteCount));
 }
 
 // ---- pane C: split rules --------------------------------------------------------
 
 void ConnectPage::ApplySplitRuleCount() {
-  size_t count = splitRules_ ? splitRules_->size() : 0;
+  const urnet::SplitHostRuleRowList rules = splitRules_.Rules.value_or(urnet::SplitHostRuleRowList{});
+  const size_t count = rules.size();
   if (splitRuleCountText_) {
     kit::SetTextOrCollapse(
         *splitRuleCountText_,
-        splitRules_ ? Glib::ustring(Format(TN_("split_rule_count", "{} split rule",
-                                               "{} split rules",
-                                               static_cast<unsigned long>(count)),
-                                           count))
-                    : Glib::ustring());
+        splitRules_.Loaded ? Glib::ustring(Format(TN_("split_rule_count", "{} split rule",
+                                                      "{} split rules",
+                                                      static_cast<unsigned long>(count)),
+                                                  count))
+                           : Glib::ustring());
   }
   if (!splitRulesHost_) return;
   RemoveAllChildren(*splitRulesHost_);
@@ -3379,19 +3510,19 @@ void ConnectPage::ApplySplitRuleCount() {
     splitRulesHost_->append(*row.root);
     return;
   }
-  for (const auto& rule : *splitRules_) {
+  for (const auto& rule : rules) {
     auto row = kit::MakePaneListRow(kListRowHeight);
-    const bool routeLocal = rule.RouteOverride && rule.RouteOverride->Local;
-    // amber = sent around the tunnel, the same "not protected, on purpose"
-    // color the connections table uses
-    row.dot->set_markup(DotMarkup(7, routeLocal ? kDotAmber : kDotGreen));
-    const size_t hosts = rule.Hosts ? rule.Hosts->size() : 0;
-    row.title->set_text(hosts > 0 ? rule.Hosts->front() : std::string(T_("unknown", "unknown")));
-    row.meta->set_text(hosts > 1 ? Glib::ustring(Format(TN_("host_count", "{} host", "{} hosts",
-                                                            static_cast<unsigned long>(hosts)),
-                                                        hosts))
-                                 : Glib::ustring(routeLocal ? T_("local", "Local")
-                                                            : T_("remote", "Remote")));
+    // amber = sent around the tunnel, coral = blocked, the colors the
+    // connections table uses; green keeps the tunnel
+    const ThemedRgba dot = rule.Mode == urnet::SplitModeBypass  ? kDotAmber
+                      : rule.Mode == urnet::SplitModeBlock ? kDotCoral
+                                                           : kDotGreen;
+    row.dot->set_markup(DotMarkup(7, dot));
+    const urnet::StringList hosts = rule.Hosts.value_or(urnet::StringList{});
+    std::string title = hosts.empty() ? std::string(T_("unknown", "unknown")) : hosts.front();
+    if (hosts.size() > 1) title += " +" + std::to_string(hosts.size() - 1);
+    row.title->set_text(title);
+    row.meta->set_text(split_text::HostModeChip(rule.Mode));
     CapNatural(row.title, 20);
     CapNatural(row.meta, 12);
     kit::SetAccessibleLabel(*row.root, row.title->get_text() + ", " + row.meta->get_text());
@@ -3610,8 +3741,6 @@ void ConnectPage::ApplyInspector() {
     // connection that is gone
     inspectorActions_->set_visible(false);
     inspectorReasonRow_->set_visible(false);
-    blockQuick_ = {};
-    routeQuick_ = {};
     return;
   }
 
@@ -3622,15 +3751,14 @@ void ConnectPage::ApplyInspector() {
   inspectorVerdict_->set_text(VerdictSentence(action->Block, action->Local));
   if (inspectorClear_) inspectorClear_->set_visible(true);
 
-  // The quick actions, derived on every render from the live host rules: the
-  // press handlers act on the stored state, so a press does exactly what the
-  // button showed.
+  // The quick actions, read on every render from the sdk's reading of the
+  // rules in force (SplitRulesViewController.QuickActionsFor); a press asks it
+  // again for the same connection.
   {
-    const quick_action::Facts facts = QuickFacts(*action);
-    blockQuick_ = quick_action::StateFor(facts, hostRules_, quick_action::Kind::Block);
-    routeQuick_ = quick_action::StateFor(facts, hostRules_, quick_action::Kind::Route);
-    ApplyQuickActionButton(*inspectorBlockButton_, blockQuick_, quick_action::Kind::Block, facts);
-    ApplyQuickActionButton(*inspectorRouteButton_, routeQuick_, quick_action::Kind::Route, facts);
+    const urnet::SplitQuickActions quick =
+        host_.SplitQuickActionsFor(*action).value_or(urnet::SplitQuickActions{});
+    ApplyQuickActionButton(*inspectorBlockButton_, quick.Block.value_or(urnet::SplitQuickAction{}));
+    ApplyQuickActionButton(*inspectorRouteButton_, quick.Route.value_or(urnet::SplitQuickAction{}));
     inspectorActions_->set_visible(true);
   }
 
@@ -3764,13 +3892,12 @@ const urnet::BlockAction* ConnectPage::SelectedConnectionAction() const {
 // rule, filled action blue while one is in force and a press removes it. The
 // word changes too, and the name says the on state, so the fill is never the
 // only channel.
-void ConnectPage::ApplyQuickActionButton(Gtk::Button& button, const quick_action::State& state,
-                                         quick_action::Kind kind,
-                                         const quick_action::Facts& facts) {
-  const char* label = QuickActionText(quick_action::LabelFor(state, kind, facts));
+void ConnectPage::ApplyQuickActionButton(Gtk::Button& button,
+                                         const urnet::SplitQuickAction& quick) {
+  const std::string label = split_text::QuickActionLabel(quick.Label);
   button.set_label(label);
-  button.set_sensitive(state.enabled);
-  if (state.active) {
+  button.set_sensitive(quick.Enabled);
+  if (quick.Active) {
     button.add_css_class("ur-quick-on");
     kit::SetAccessibleLabel(button, Glib::ustring(label) + ", " +
                                         T_("adv_rule_active", "rule active, click to remove"));
@@ -3780,53 +3907,29 @@ void ConnectPage::ApplyQuickActionButton(Gtk::Button& button, const quick_action
   }
 }
 
-// A quick action's press, from the inspector or a row's menu, against the
-// state its button showed: remove the rule in force, or write the inverse of
-// the verdict, then confirm with a toast whose Undo deletes the new rule by
-// id. The overrides are re-read at once: the local-state fallback (no
-// device) fires no override event.
-void ConnectPage::RunQuickAction(quick_action::Kind kind, const quick_action::State& state,
-                                 const quick_action::Facts& facts) {
-  const quick_action::Effect effect = quick_action::EffectFor(state, kind, facts);
-  std::string created;
-  const char* message = nullptr;
-  switch (effect) {
-    case quick_action::Effect::None:
-      return;
-    case quick_action::Effect::RemoveRule:
-      host_.RemoveBlockActionOverride(state.overrideId);
-      message = T_("adv_rule_removed", "Rule removed");
-      break;
-    case quick_action::Effect::CreateBlock:
-      created = host_.AddHostBlockRule(state.hosts, true);
-      message = T_("adv_host_blocked", "This host will be blocked");
-      break;
-    case quick_action::Effect::CreateAllow:
-      created = host_.AddHostBlockRule(state.hosts, false);
-      message = T_("adv_host_allowed", "This host will be allowed");
-      break;
-    case quick_action::Effect::CreateBypass:
-      created = host_.AddHostRouteRule(state.hosts, true);
-      message = T_("adv_host_bypassed", "This host will bypass the tunnel");
-      break;
-    case quick_action::Effect::CreateTunnel:
-      created = host_.AddHostRouteRule(state.hosts, false);
-      message = T_("adv_host_tunnelled", "This host will use the tunnel");
-      break;
-  }
-  // a create that found nowhere to write wrote nothing to confirm
-  if (effect != quick_action::Effect::RemoveRule && created.empty()) return;
-  // (a changed rule re-renders the inspector from there)
-  ApplyOverrides(host_.BlockActionOverrides(), /*force=*/false);
-  if (created.empty()) {
-    quickToast_.Show(*this, message);
-    return;
-  }
+// A quick action's press, from the inspector or a row's menu: the sdk removes
+// the rule in force or writes the inverse of the verdict, then a toast
+// confirms it, with an Undo that deletes the new rule by id.
+void ConnectPage::RunQuickAction(const urnet::BlockAction& action, const std::string& kind) {
+  const urnet::SplitQuickActions quick =
+      host_.SplitQuickActionsFor(action).value_or(urnet::SplitQuickActions{});
+  const urnet::SplitQuickAction state =
+      (kind == urnet::SplitQuickKindBlock ? quick.Block : quick.Route)
+          .value_or(urnet::SplitQuickAction{});
+  if (!state.Enabled) return;
+  const std::string message = split_text::QuickActionToast(state.Label, state.Active);
   auto alive = alive_;
-  quickToast_.Show(*this, message, T_("adv_undo", "Undo"), [this, alive, created] {
+  host_.RunSplitQuickAction(action, kind, [this, alive, message](std::string created) {
     if (!*alive) return;
-    host_.RemoveBlockActionOverride(created);
-    ApplyOverrides(host_.BlockActionOverrides(), /*force=*/false);
+    if (created.empty()) {
+      quickToast_.Show(*this, message);
+      return;
+    }
+    quickToast_.Show(*this, message, T_("adv_undo", "Undo"), [this, alive, created] {
+      if (!*alive) return;
+      host_.SplitRulesAction(
+          [created](const urnet::SplitRulesViewController& rules) { rules.removeRule(created); });
+    });
   });
 }
 
@@ -3955,15 +4058,61 @@ void ConnectPage::ApplyBlockerUi() {
   updatingControls_ = false;
 }
 
-// The sdk's rule, the one every app uses (owner, 2026-12-07): the kill switch
-// on and the network disconnected. The kill switch is the stored setting, read
-// as Settings reads it, through the main loop's read (SdkHost::CurrentKillSwitch),
-// which never waits on a command holding the host; the status is the page's
-// own, since Linux keeps no connect controller while disconnected.
-void ConnectPage::ApplyKillSwitchNotice() {
-  if (!killSwitchNotice_) return;
-  killSwitchNotice_->set_visible(
-      urnet::killSwitchNoticeVisible(host_.CurrentKillSwitch(), killSwitchNoticeStatus_));
+// The pill stack (ConnectPillStack.hpp; owner, 2026-12-21): the pills the sdk
+// decides (urnet::connectPillStackFor) from what this page shows. Linux keeps
+// no connect controller while disconnected, so the page asks the sdk's rule
+// for a host with none, which decides the mode pill (Pro, in Auto or Speed),
+// the post-quantum readout (connected with post-quantum on) and the two
+// notices by their own rules (urnet::killSwitchNoticeVisible,
+// systemStopNoticeVisible: a system stop hides the kill switch's).
+//
+// The inputs: the plan (SetBalancePlan, false while it is not known), the
+// profile's window type and post-quantum encryption as the connect options
+// last read them (SeedConnectControls), the status the page last showed in
+// the sdk's words, the stored kill switch, read as Settings reads it through
+// the main loop's read (SdkHost::CurrentKillSwitch), which never waits on a
+// command holding the host, and the daemon's system stop (SetSystemStopped,
+// owner decision 2026-12-18).
+void ConnectPage::ApplyPillStack() {
+  if (!pillStack_) return;
+  urnet::ConnectPillStackState state;
+  state.Platform = urnet::SplitPlatformLinux;
+  state.Pro = balancePro_;
+  state.WindowType = pillWindowType_;
+  state.PostQuantumEncryption = pillPostQuantum_;
+  state.ConnectionStatus = pillStackStatus_;
+  state.KillSwitch = host_.CurrentKillSwitch();
+  state.SystemStopped = systemStopped_;
+  std::vector<pill_stack::Pill> pills;
+  for (const urnet::ConnectPill& pill :
+       urnet::connectPillStackFor(state).value_or(urnet::ConnectPillList{})) {
+    pills.push_back(pill_stack::Pill{pill.Kind, pill.Visible, pill.LabelKey, pill.TagKey,
+                                     pill.IconId, pill.TrailingIconId,
+                                     pill.AccessibilityLabelKey, pill.Tappable, pill.Tone});
+  }
+  pillStack_->Apply(pill_stack::RowsFor(pills));
+}
+
+// A press on the mode pill: the sdk's next window type
+// (urnet::connectPillNextWindowType: Speed from Auto, Auto from Speed),
+// applied through the connect options' own mode segment, as a choice there
+// would be: its toggled handler moves Fixed IP and builds and sends the
+// profile through the one writer (OnConnectionModeChanged,
+// PushPerformanceProfile). The pill follows the profile once it reads back
+// (SeedConnectControls). The next is taken from the segments, which a press
+// moved at once, so a second press before the profile reads back switches
+// back. Then the toast for the mode it switched to, for
+// urnet::ConnectPillToastMillis. Nothing switches, and no toast shows, while
+// the options have not shown the stored profile (they take no change then).
+void ConnectPage::OnModePillPressed() {
+  if (!controlsSeeded_ || !modeAuto_ || !modeStreaming_) return;
+  const std::string next = urnet::connectPillNextWindowType(SelectedWindowType());
+  Gtk::ToggleButton* segment = next == urnet::WindowTypeSpeed  ? modeStreaming_
+                               : next == urnet::WindowTypeAuto ? modeAuto_
+                                                               : nullptr;
+  if (!segment) return;
+  segment->set_active(true);
+  if (pillToast_) pillToast_->Show(urnet::connectPillToastKeyFor(next));
 }
 
 // ONE writer for both halves: the switch shows the REQUEST (local, instant),
@@ -3990,14 +4139,14 @@ void ConnectPage::ApplyKillSwitchUi() {
 
 // ---- the provider extender row (EXTENDER.md N7) -------------------------------
 
-// Re-reads the status, and beside a status that shows, the setting the switch
+// Draws the status, and beside a status that shows, the setting the switch
 // takes its position from: the bound device's, or while disconnected the
 // provider-only device's when the daemon takes the switch's write. No status
 // and an unsupported role both hide the row, and a row that will not show
-// reads nothing else. The status is read once, so the port mapping line under
+// reads nothing else. It is one status, so the port mapping line under
 // the switches speaks for the same role as the row.
-void ConnectPage::ApplyExtenderProvideState() {
-  const auto status = host_.GetExtenderProvideStatus();
+void ConnectPage::ApplyExtenderProvideState(
+    const std::optional<urnet::ExtenderProvideStatus>& status) {
   DrawExtenderRow(extender::ProvideRowOf(status, [this] { return host_.GetProvideExtender(); }));
   // the lag.dev speed tests switch under it, beside the row as just drawn: its
   // setting is read only when it will show
@@ -4130,7 +4279,12 @@ void ConnectPage::OnExtenderToggled() {
 // none does it is hidden, never disabled (N1: the daemon has no verb for
 // them). Both pickers are drawn from the limits, then the line.
 void ConnectPage::ApplyShareLimits() {
-  if (!shareSpeedPicker_ || !shareMonthlyPicker_) return;
+  // a hidden section reads nothing
+  ApplyShareStatus(DrawShareLimits() ? host_.GetProvideShareStatus() : std::nullopt);
+}
+
+bool ConnectPage::DrawShareLimits() {
+  if (!shareSpeedPicker_ || !shareMonthlyPicker_) return false;
   shareLimits_ = host_.GetProvideShareLimits();
   const bool shown = shareLimits_.has_value();
   shareLimitsHeader_.root->set_visible(shown);
@@ -4144,7 +4298,7 @@ void ConnectPage::ApplyShareLimits() {
     DrawSharePicker(*shareMonthlyPicker_, shareMonthlyDrawn_,
                     provide_share::MonthlyPickerFor(shareLimits_->monthly_byte_count, words));
   }
-  ApplyShareStatus();
+  return shown;
 }
 
 void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker& drawn,
@@ -4164,11 +4318,8 @@ void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker
 // once the month's budget is reached, the day sharing with others resumes, in
 // the reader's own date format and zone; otherwise the month's data, of the
 // limit while there is one. Collapsed while there is no status.
-void ConnectPage::ApplyShareStatus() {
+void ConnectPage::ApplyShareStatus(const std::optional<urnet::ProvideShareStatus>& status) {
   if (!shareStatusText_) return;
-  // a hidden section reads nothing
-  const std::optional<urnet::ProvideShareStatus> status =
-      shareLimits_ ? host_.GetProvideShareStatus() : std::nullopt;
   std::string text;
   switch (provide_share::LineFor(status.has_value(), status && status->budget_reached,
                                  status ? status->monthly_byte_count : 0)) {
@@ -4192,7 +4343,7 @@ void ConnectPage::ApplyShareStatus() {
   kit::SetTextOrCollapse(*shareStatusText_, text);
 }
 
-// A choice writes both limits: the one chosen, and the other as last read.
+// A choice writes the limit chosen, and the other stays as the device has it.
 // Never while hidden: no device takes them then (N1). The line follows at
 // once, since the device's status answers for the new limits.
 void ConnectPage::OnShareLimitChosen(bool speed) {
@@ -4203,13 +4354,15 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
   const guint selected = dropDown->get_selected();
   if (selected >= drawn.options.size()) return;
   drawn.selected = selected;
-  urnet::ProvideShareLimits limits = *shareLimits_;
-  int64_t& limit = speed ? limits.max_bytes_per_second : limits.monthly_byte_count;
+  int64_t& limit = speed ? shareLimits_->max_bytes_per_second : shareLimits_->monthly_byte_count;
   if (limit == drawn.options[selected].value) return;
   limit = drawn.options[selected].value;
-  shareLimits_ = limits;
-  host_.SetProvideShareLimits(limits);
-  ApplyShareStatus();
+  if (speed) {
+    host_.SetProvideShareLimits(limit, std::nullopt);
+  } else {
+    host_.SetProvideShareLimits(std::nullopt, limit);
+  }
+  ApplyShareStatus(host_.GetProvideShareStatus());
 }
 
 // ---- connect options: the performance profile (§2.8) ---------------------------
@@ -4217,10 +4370,26 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
 // nil profile is the SDK's default profile: Auto, direct off and post-quantum on
 // (urnet::defaultPerformanceProfile).
 
+void ConnectPage::SetConnectOptionsSensitive(bool sensitive) {
+  for (Gtk::Widget* option : std::initializer_list<Gtk::Widget*>{
+           modeAuto_, modeWeb_, modeStreaming_, fixedIpToggle_, anonToggle_, pqeToggle_}) {
+    option->set_sensitive(sensitive);
+  }
+}
+
 void ConnectPage::SeedConnectControls() {
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
   auto profile = host_.GetPerformanceProfile();
+  // The four options are saved as one profile. One that was not read yet
+  // (the host's lock was taken) takes no change: it would save the defaults
+  // shown here over the options the user has. The page's clock reads again.
+  controlsSeeded_ = host_.PerformanceProfileRead();
+  SetConnectOptionsSensitive(controlsSeeded_);
+  if (!controlsSeeded_) return;
   if (!profile) profile = urnet::defaultPerformanceProfile();
+  // the pill stack shows the profile as read here
+  pillWindowType_ = profile ? profile->window_type : std::string();
+  pillPostQuantum_ = profile && profile->post_quantum_encryption;
   updatingControls_ = true;
   if (profile && profile->window_type == urnet::WindowTypeQuality) {
     modeWeb_->set_active(true);
@@ -4237,7 +4406,7 @@ void ConnectPage::SeedConnectControls() {
   fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
   fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   updatingControls_ = false;
-  controlsSeeded_ = true;
+  ApplyPillStack();
 }
 
 void ConnectPage::OnConnectionModeChanged() {
@@ -4264,6 +4433,7 @@ std::string ConnectPage::SelectedWindowType() const {
 void ConnectPage::PushPerformanceProfile() {
   if (updatingControls_) return;
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
+  if (!controlsSeeded_) return;  // the options show no reading yet
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
   // (allow direct, post quantum encryption) persist and apply in every mode.
   // The sdk builds it from these and the Advanced settings (the provider
@@ -4545,7 +4715,7 @@ void ConnectPage::RefreshFeeds(bool force) {
       if (contractsSheet_ && contractsSheet_->is_visible()) contractsSheet_->Refresh();
     }
   }
-  ApplyOverrides(host_.BlockActionOverrides(), force);
+  ApplySplitRules(force);
   {
     auto settings = host_.GetDnsResolverSettings();
     auto status = host_.GetDnsResolverStatus();
@@ -4567,26 +4737,12 @@ void ConnectPage::RefreshFeeds(bool force) {
     locationRowDirty = true;
     ApplyDnsRecommendationPill();
   }
-  {
-    // the peers feed drives BOTH the peers group and the provider row's peer
-    // name resolution; nullopt is "discovery unavailable", not "no peers"
-    auto peers = host_.ConnectedProvidePeers();
-    const int64_t count = host_.ConnectedPeerCount();
-    const uint64_t sig = PeersSig(peers, count);
-    if (force || sig != peersSig_) {
-      peersSig_ = sig;
-      peers_ = std::move(peers);
-      peerCount_ = count;
-      ApplyPeerCount();
-      ApplyPeersList();
-      locationRowDirty = true;  // a peer's device name comes off this list
-    }
-  }
+  if (ReadPeers(force)) locationRowDirty = true;  // a peer's device name comes off this list
   if (locationRowDirty) ApplyLocationRow();
   {
     // the connect-options controls echo the device/persisted profile
     const uint64_t sig = ProfileSig(host_.GetPerformanceProfile());
-    if (force || sig != profileSig_) {
+    if (force || !controlsSeeded_ || sig != profileSig_) {
       profileSig_ = sig;
       SeedConnectControls();
     }
@@ -4598,7 +4754,7 @@ void ConnectPage::RefreshFeeds(bool force) {
     PullThroughput();
     // the extender row's listener fires nothing on registration, so a device
     // arriving, a re-show and the build all re-read the status
-    ApplyExtenderProvideState();
+    ApplyExtenderProvideState(host_.GetExtenderProvideStatus());
     // nor does the share status's: the sharing limits and their line are
     // re-read the same way
     ApplyShareLimits();
@@ -4620,44 +4776,16 @@ void ConnectPage::RefreshFeeds(bool force) {
   }
 }
 
-// The overrides, read once, feed two surfaces: the split rules (an override
-// whose route override forces local) behind pane C's count and the sheet,
-// and the host rules the inspector's quick actions read, at full fidelity:
-// a rule's kind and value are the buttons' whole state, and a rule written
-// from any surface (the sheet, the row menu, another device) re-renders them.
-void ConnectPage::ApplyOverrides(std::optional<urnet::BlockActionOverrideList> overrides,
-                                 bool force) {
-  std::optional<urnet::BlockActionOverrideList> rules;
-  std::vector<quick_action::HostRule> hostRules;
-  if (overrides) {
-    urnet::BlockActionOverrideList kept;
-    for (const auto& override_ : *overrides) {
-      if (override_.RouteOverride && override_.RouteOverride->Local) kept.push_back(override_);
-      if (!override_.OverrideId || !override_.Hosts || override_.Hosts->empty()) continue;
-      quick_action::HostRule rule;
-      rule.overrideId = *override_.OverrideId;
-      rule.hosts = *override_.Hosts;
-      rule.hasBlockOverride = override_.BlockOverride.has_value();
-      rule.block = override_.BlockOverride && override_.BlockOverride->Block;
-      rule.hasRouteOverride = override_.RouteOverride.has_value();
-      rule.routeLocal = override_.RouteOverride && override_.RouteOverride->Local;
-      hostRules.push_back(std::move(rule));
-    }
-    rules = std::move(kept);
-  }
-  const uint64_t sig = SplitRulesSig(rules);
-  if (force || sig != splitRulesSig_) {
-    splitRulesSig_ = sig;
-    splitRules_ = std::move(rules);
-    ApplySplitRuleCount();
-    if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
-  }
-  const uint64_t hostSig = HostRulesSig(hostRules);
-  if (force || hostSig != hostRulesSig_) {
-    hostRulesSig_ = hostSig;
-    hostRules_ = std::move(hostRules);
-    if (!selectedConnectionId_.empty()) ApplyInspector();
-  }
+// The split rules controller's snapshot feeds pane C's rules and an open
+// sheet; the inspector's quick actions read the controller themselves.
+void ConnectPage::ApplySplitRules(bool force) {
+  urnet::SplitRulesSnapshot snapshot = host_.SplitRules();
+  const uint64_t sig = SplitRulesSig(snapshot);
+  if (!force && sig == splitRulesSig_) return;
+  splitRulesSig_ = sig;
+  splitRules_ = std::move(snapshot);
+  ApplySplitRuleCount();
+  if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
 }
 
 // The clock-driven fallback for the change feed.
@@ -4671,6 +4799,20 @@ void ConnectPage::ApplyOverrides(std::optional<urnet::BlockActionOverrideList> o
 // only what actually changed (each read is fingerprinted, so an idle session
 // rebuilds nothing). Once a real event has landed the poll steps back to 5 s.
 void ConnectPage::PollFeeds() { RefreshFeeds(false); }
+
+// The peers feed drives BOTH the peers group and the provider row's peer name
+// resolution; nullopt is "discovery unavailable", not "no peers". The same
+// peers in another order leave the rows on screen as they are (SamePeerRows).
+bool ConnectPage::ReadPeers(bool force) {
+  auto peers = host_.ConnectedProvidePeers();
+  const int64_t count = host_.ConnectedPeerCount();
+  if (!force && count == peerCount_ && SamePeerFeed(peers, peers_)) return false;
+  peers_ = std::move(peers);
+  peerCount_ = count;
+  ApplyPeerCount();
+  ApplyPeersList();
+  return true;
+}
 
 bool ConnectPage::ReadLocations(bool force) {
   // The provider row shows the selection, which a Disconnect leaves in place;
@@ -4737,7 +4879,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // did its recent lookups, and their event too when the queue held it.
       if (dnsSheet_ && dnsSheet_->is_visible()) {
         dnsSheet_->RefreshSettings();
-        dnsSheet_->RefreshStatus();
+        dnsSheet_->RefreshStatus(dnsStatus_);
         dnsSheet_->RefreshLookups();
       }
       if (transportBar_) transportBar_->SetDistribution(host_.ClientTransportDistribution());
@@ -4762,7 +4904,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
       break;
     case DrawerEvent::Overrides:
-      ApplyOverrides(host_.BlockActionOverrides(), /*force=*/true);
+      ApplySplitRules(/*force=*/false);
       break;
     case DrawerEvent::DnsSettings:
       dnsSettled_ = true;
@@ -4774,9 +4916,9 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::DnsStatus:
       // the provider's state and verification: the card's notice, and the
       // open sheet's status lines
-      dnsStatus_ = host_.GetDnsResolverStatus();
+      dnsStatus_ = host_.ToldDnsResolverStatus();
       ApplyDnsCard();
-      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus();
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus(dnsStatus_);
       break;
     case DrawerEvent::DnsLookups:
       // the open sheet's recent lookups, whose controller is open only while
@@ -4797,7 +4939,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::RouteLocal:
       ApplyKillSwitchUi();
-      ApplyKillSwitchNotice();
+      ApplyPillStack();
       break;
     case DrawerEvent::Contracts:
       // the SDK view controller already coalesced the two streams: one event
@@ -4826,12 +4968,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::Peers:
       // the peers line/list AND the provider row's peer-name resolution
-      peers_ = host_.ConnectedProvidePeers();
-      peerCount_ = host_.ConnectedPeerCount();
-      peersSig_ = PeersSig(peers_, peerCount_);
-      ApplyPeerCount();
-      ApplyPeersList();
-      ApplyLocationRow();
+      if (ReadPeers(/*force=*/false)) ApplyLocationRow();
       break;
     case DrawerEvent::Locations:
       // the location chooser is MainWindow's sheet
@@ -4845,19 +4982,29 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::ExtenderStatus:
       // the SDK coalesces this to one callback per second; the panel drops a
       // push that changes nothing, so this costs a read and a compare
-      if (extenderPanel_) extenderPanel_->SetStatus(host_.GetExtenderStatus());
+      if (extenderPanel_) extenderPanel_->SetStatus(host_.ToldExtenderStatus());
       break;
     case DrawerEvent::ExtenderProvideStatus:
-      ApplyExtenderProvideState();
+      ApplyExtenderProvideState(host_.ToldExtenderProvideStatus());
       break;
     case DrawerEvent::ProviderStatus:
       // the provider status is the earnings page's
       break;
-    case DrawerEvent::ProvideShareStatus:
+    case DrawerEvent::ProvideShareStatus: {
       // the month's sharing moved, or the limits, the month or the budget did:
-      // the line under the sharing limits re-reads the status
-      ApplyShareStatus();
+      // the line under the sharing limits follows, while the section shows
+      const std::optional<urnet::ProvideShareStatus> status = host_.ToldProvideShareStatus();
+      // The pickers follow limits set elsewhere (the cli), which the status
+      // carries, and the section shows with the device's first sync. The limits
+      // are read, not taken from the status: a write still on its way stands.
+      const bool moved = !shareLimits_ ||
+                         (status &&
+                          (status->max_bytes_per_second != shareLimits_->max_bytes_per_second ||
+                           status->monthly_byte_count != shareLimits_->monthly_byte_count));
+      const bool shown = moved ? DrawShareLimits() : true;
+      ApplyShareStatus(shown ? status : std::nullopt);
       break;
+    }
     case DrawerEvent::HotspotProxyStatus:
     case DrawerEvent::HotspotProxyDevices:
       // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
@@ -4866,6 +5013,16 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // the Advanced panel's controller: the row's chips (its editor is
       // MainWindow's sheet)
       RefreshAdvancedRow();
+      break;
+    case DrawerEvent::SplitRules:
+      // the split rules controller: pane C's rules, the open sheet, and the
+      // inspector's quick actions, which read the rules in force
+      ApplySplitRules(/*force=*/true);
+      if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
+      if (!selectedConnectionId_.empty()) ApplyInspector();
+      break;
+    case DrawerEvent::AppSplit:
+      // the app rules screen is the settings page's
       break;
   }
 }
@@ -5039,8 +5196,8 @@ void ConnectPage::ApplyFold(bool force) {
   }
 }
 
-// Moves the top right column, the pill with the kill switch notice under it,
-// to the rightmost pane's header.
+// Moves the top right column, the slow-internet pill with the pill stack under
+// it, to the rightmost pane's header.
 void ConnectPage::PlaceSlowPill(int panes) {
   if (!topRight_) return;
   Gtk::Box* header = panes == 3 ? paneC_.header : panes == 2 ? paneB_.header : paneA_.header;
@@ -5114,9 +5271,10 @@ void ConnectPage::Tick() {
       g_get_monotonic_time() - placeholdersSinceUs_ > kPlaceholderCeilingUs) {
     SettlePlaceholders();
   }
-  // the charts ride the throughput feed; at 2fps the 60s window still reads
-  // live and the read stays off the per-frame path
-  if (tickCount_ % 5 == 0) PullThroughput();
+  // the charts scroll on their own timer; their points come with the
+  // throughput event, and this is its safety net (FeedClock.hpp)
+  const feed_clock::Due due = feed_clock::At(tickCount_, eventsWired_);
+  if (due.throughput) PullThroughput();
   // every 10th tick (~1 s): re-read the feeds the page has no event path for
   // (see PollFeeds), re-run the open split-rules sheet and age the activity
   // rows' meta lines.
@@ -5131,7 +5289,7 @@ void ConnectPage::Tick() {
     // rebuilds only the sections whose VALUES changed, so on an idle session
     // those captions keep the age they had when the sheet was opened (only
     // Open() forces a rebuild). Fixing it needs that entry point on the sheet.
-    if (!eventsWired_ || tickCount_ % 50 == 0) PollFeeds();
+    if (due.feeds) PollFeeds();
     // the activity rows' age, on screen only (the rows outlive a fold)
     if (paneB_.root && paneB_.root->get_visible()) RefreshConnectionRowTimes();
     // and every 5th of those (5 s), Advanced only: the exit-routing cache

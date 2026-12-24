@@ -970,9 +970,19 @@ void SessionsPage::ShowConfirmation(const sessions::Confirmation& confirmation,
     // the target, once: a second press cannot send a second revoke
     const std::optional<sessions::Target> target = flow_.Confirm();
     confirmDialog_->set_visible(false);
-    // this app's own session: the window follows it with the app's sign-out
-    if (target && self && on_own_session_sign_out) on_own_session_sign_out();
-    if (target) binding_.Revoke(*target);
+    if (!target) return;
+    auto alive = alive_;
+    const auto revoke = [this, alive, self, target = *target] {
+      if (!*alive) return;
+      // this app's own session: the window follows it with the app's sign-out
+      if (self && on_own_session_sign_out) on_own_session_sign_out();
+      binding_.Revoke(target);
+    };
+    if (self && before_own_sign_out) {
+      before_own_sign_out(revoke);
+    } else {
+      revoke();
+    }
   });
   actions->append(*signOut);
   box->append(*actions);

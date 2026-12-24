@@ -359,7 +359,9 @@ inline bool PressStops(const Signals& s) { return SessionUp(s) || s.disconnectRe
 // evaluating, platform-unreachable, providers-unresponsive, rate-limited,
 // auth-failing). Only while the attempt is building, held, degraded or
 // failed; "evaluating", an unknown reason and the empty one of an SDK that
-// predates the field say nothing the headline does not. A failure with no
+// predates the field say nothing the headline does not. Nor does
+// "device-clock-wrong": the device clock message under the status says it,
+// with how far off and how to fix it (DeviceClock.hpp). A failure with no
 // reason says what Retry does. A null key is no line.
 struct ReasonLine {
   const char* key = nullptr;
@@ -464,8 +466,8 @@ struct HeldLine {
 inline HeldLine HeldLineFor(bool floorInForce) {
   if (floorInForce) {
     return {"conn_traffic_blocked",
-            "No working provider right now — your traffic is blocked, not exposed. Disconnect "
-            "to go back to your normal connection."};
+            "No working provider right now — your traffic is held, not exposed, except apps and "
+            "sites you chose to bypass. Disconnect to go back to your normal connection."};
   }
   return {"conn_traffic_blocked_unprotected",
           "No working provider right now — traffic sent into the tunnel is going nowhere, and "

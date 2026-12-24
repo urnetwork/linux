@@ -1,0 +1,60 @@
+// What a log line may say about a text or a link this app did not write. An
+// error's text can name a wallet: the sdk's claim errors say which address needs
+// gas, a failed request names its whole url, and a wallet page's link carries
+// the address and the message to sign. A line keeps the reason and drops those.
+//
+// Pure C++17 (no GTK, no SDK), so tests/LogTextTest.cpp runs it; the same test
+// reads the sources whose log lines have to come through here.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstddef>
+#include <string>
+#include <string_view>
+
+namespace urnw::logtext {
+
+// What stands in a line for a value left out.
+inline constexpr std::string_view kLeftOut = "<left out>";
+
+// The shortest wallet address in use has 26 characters. No word of a message is
+// that long, an id's groups are divided by '-' and a code's words by '_'.
+inline constexpr size_t kShortestAddress = 26;
+
+// `text` with every wallet address, public key, signature and transaction hash
+// left out: each unbroken run of kShortestAddress or more ASCII letters and
+// digits. No list of formats, so a new coin's address is left out too.
+inline std::string WithoutAddresses(std::string_view text) {
+  const auto part = [](char c) {
+    return ('0' <= c && c <= '9') || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z');
+  };
+  std::string out;
+  size_t at = 0;
+  while (at < text.size()) {
+    size_t end = at;
+    while (end < text.size() && part(text[end])) ++end;
+    if (end == at) {
+      out += text[at++];
+      continue;
+    }
+    if (end - at >= kShortestAddress) {
+      out += kLeftOut;
+    } else {
+      out += text.substr(at, end - at);
+    }
+    at = end;
+  }
+  return out;
+}
+
+// A link's name: its scheme, host and path, without the query, the fragment and
+// any address in the path. A link with no host (a coin's payment link, mailto)
+// is its scheme alone, because the rest is the address.
+inline std::string LinkName(std::string_view uri) {
+  const size_t colon = uri.find(':');
+  if (colon == std::string_view::npos) return std::string(kLeftOut);
+  if (uri.substr(colon, 3) != "://") return std::string(uri.substr(0, colon + 1));
+  return WithoutAddresses(uri.substr(0, uri.find_first_of("?#")));
+}
+
+}  // namespace urnw::logtext

@@ -60,10 +60,11 @@ class DnsSheet : public Gtk::Window {
                             const urnet::DnsResolverSettings& b);
 
   // The Connect page relays these while the sheet shows: the resolver's status
-  // changed (DrawerEvent::DnsStatus, or a device came or went), and the
+  // changed (DrawerEvent::DnsStatus, or a device came or went), as the page has
+  // it, and the
   // settings changed (DrawerEvent::DnsSettings), which re-seeds the sheet
   // unless Custom or the profile id field holds an edit.
-  void RefreshStatus();
+  void RefreshStatus(const std::optional<urnet::DnsResolverStatus>& status);
   void RefreshSettings();
   // ...and the recent lookups changed (DrawerEvent::DnsLookups, or a device
   // came or went). The rows are reconciled by lookup, newest first.

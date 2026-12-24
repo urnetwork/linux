@@ -41,6 +41,9 @@ class LocationsSheet : public Gtk::Window {
   // Re-read peers + filtered locations + the selected location and rebuild the
   // sections. Cheap enough to run on every locations/peers change event.
   void Refresh();
+  // The peers changed: Refresh, unless they are the peers it shows, in whatever
+  // order they came, so a push that moves no row leaves the rows alone.
+  void OnPeersEvent();
 
  private:
   void RebuildSections();
@@ -70,6 +73,8 @@ class LocationsSheet : public Gtk::Window {
   Gtk::Label statusLabel_;  // loading / no-results
   Gtk::Box sectionsBox_{Gtk::Orientation::VERTICAL, 12};
   std::string currentQuery_;
+  // the peers the sections were built with
+  std::optional<urnet::NetworkPeerList> drawnPeers_;
 };
 
 }  // namespace urnw

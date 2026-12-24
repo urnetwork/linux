@@ -206,11 +206,11 @@ UR_TEST(SlowInternetWiring_TheTrayThePillAndTheSwitch) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(tray, "void Tray::SetSlow(int level, const std::string& text) {"),
                          {"slow_level_ = level;", "slow_text_ = text;", "EmitIconAndToolTip();"}));
 
-  // the pill: at the top of the top right column (the kill switch notice under
-  // it, KillSwitchNoticeWiringTest), in pane A's header first, then wherever
-  // the fold puts the right end
+  // the pill: at the top of the top right column (the pill stack under it,
+  // ConnectPillStackWiringTest), in pane A's header first, then wherever the
+  // fold puts the right end
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
-  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);",
+  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);",
                                 "slowPill_ = Gtk::make_managed<SlowInternetPill>();",
                                 "topRight_->append(*slowPill_);",
                                 "paneA_.header->append(*topRight_);"}));

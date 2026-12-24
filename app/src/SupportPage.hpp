@@ -73,6 +73,8 @@ class SupportPage : public Gtk::Box {
   void SetRating(int value);
   void PaintStars();
   void OnSendFeedback();
+  // Asks for the logs of the feedback the server accepted, off the main loop
+  // (SdkHost::RequestLogUpload).
   void UploadLogs(const std::string& feedbackId);
   void SetSending(bool sending);
   // Send's sensitivity and label for the send in flight and the sdk's rule

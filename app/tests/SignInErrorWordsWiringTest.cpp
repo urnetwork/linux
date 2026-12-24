@@ -92,3 +92,22 @@ UR_TEST(SignInErrorWordsWiring_TheScreensShowTheSdksWords) {
   const std::string verify = SignInWordsBody(views, "void VerifyPage::Submit(");
   UR_EXPECT_TRUE(SignInWordsHas(verify, "r.verifyRefusalKind == urnet::VerifyRefusalKindCode"));
 }
+
+// Support inbox 10236: the api's attempt limit (a 429) read as each screen's
+// generic line. A call that failed carries the sdk's sign-in kind of its
+// error, read in its callback, and the email step, every AuthResult screen and
+// the create page word it (SignInFailureKindLine) when the server sent no
+// words of its own.
+UR_TEST(SignInErrorWordsWiring_TheScreensWordTheSignInKind) {
+  const std::string host = ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(SignInWordsHas(SignInWordsBody(host, "AuthResult SignInCallErrored("),
+                                "r.signInFailureKind = urnet::signInFailureKindForError(err);"));
+  UR_EXPECT_TRUE(SignInWordsHas(SignInWordsBody(host, "void SdkHost::StartLogin("),
+                                "routing.signInFailureKind = failed.signInFailureKind;"));
+  const std::string window = ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(SignInWordsHas(SignInWordsBody(window, "Glib::ustring SignInFailureText(const AuthResult& r,"),
+                                "SignInFailureKindLine(r.signInFailureKind)"));
+  UR_EXPECT_TRUE(SignInWordsHas(SignInWordsBody(window, "void MainWindow::OnGetStarted() {"),
+                                "SignInFailureKindLine(routing.signInFailureKind)"));
+  UR_EXPECT_TRUE(SignInWordsHas(ReadCode("AuthViews.cpp"), "SignInFailureKindLine(r.signInFailureKind)"));
+}

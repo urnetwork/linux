@@ -52,7 +52,8 @@ Ground rules (all final unless the owner says otherwise):
    address, a capture route set per family, and resolvers per family; the firewall refuses
    *off-tunnel* IPv6 in the same table (v6 leaves through the tunnel or not at all). A host with
    IPv6 disabled outright gets the v4 half only, reported as `ipv6_captured=false`.
-6. **Do not promise split tunneling in the UI.** It is not delivered on any platform (see §12).
+6. **Split tunneling is the sdk's** (sdk SPLIT-TUNNEL.md, 2026-12-21): the app draws the sdk's
+   SplitRulesViewController and AppSplitViewController and implements only the adapter (§6.7).
 7. **Product tiering (owner decision 2026-08-08):** mobile = simple floor; desktop = advanced.
    Linux, like Windows, ships an app-wide persisted **Advanced Mode** toggle (Portmaster-style,
    inline on every page — "same pages, deeper view", NOT a separate destination), read AND
@@ -962,9 +963,17 @@ no tun and refuses :53 on every interface; NetBIOS is dropped on every interface
 the LAN router's resolver, or NetBIOS to a LAN host, no longer leaves through the LAN permit while
 the kill switch holds. mDNS and LLMNR to their groups still pass, :853 is unchanged (it was not
 part of the decision), and a floorless state (the kill switch off) closes nothing.
-One difference from Windows remains: with the kill switch off, Windows still installs its
-Connecting policy (the floor, the :53 block and the host-resolver window 9b) during every
-connect, while a Linux first connect runs with no floor at all.
+Since 2026-12-18 Linux matches Windows here: every connect installs the floored Connecting
+ruleset (the floor, the :53 block off the tun and the resolver helper's window), kill switch
+on or off and from any state, where the kernel has the nftables socket-cgroup match
+(`FloorForTransition`, owner rule 2026-12-16 "capture starts at Connect"). The user's SMTP
+(port 25) is held with everything else until the tunnel has its destination, kill switch on
+or off (owner decision 2026-12-18); once connected the safety policy's port-25 exception
+applies as before. The app's start gate holds the traffic the same way while it reads a stale
+balance (`hold_connect`, `TunnelHost::HoldConnect`), and a BLOCKED answer releases it back to
+the machine's state before the press. A failed start lands by the kill switch
+(`LandingForFailedStart`): the ordinary route with it off, the armed floor with it on.
+Before 2026-12-18 a Linux first connect ran with no floor at all.
 
 Kill-switch semantics (soft by design, NOT Mullvad lockdown): user disconnect **always** lifts
 the policy; only unexpected drops/reconnect gaps keep or install Armed (the `hadRoutes`
@@ -1087,7 +1096,16 @@ kill switch ON, the user's Disconnect or Quit and a clean daemon stop or restart
 next daemon's sweep adopt it). Ways out: the switch turned off, a Connect, a sign-out, an uninstall
 (deb prerm `remove`, rpm `%preun` erase, arch `pre_remove`, the tarball's `uninstall.sh` all run
 `urnetworkd --revert`) or an explicit `urnetworkd --revert`. With the switch OFF every user stop
-lifts. The opt-in orphan timeout is such a stop. Fourth round: providing keeps working under
+lifts. The opt-in orphan timeout is such a stop. **Since 2026-12-18 (owner: "Yes, admin stop lifts
+it") an administrator's `systemctl stop urnetworkd` is the system stop**, as Android's VPN settings
+are: at the SIGTERM the daemon reads the unit's systemd job, systemd's `SystemState`, logind's
+`PreparingForShutdown` and the packages' `/run/urnetwork/stop-for-update` marker
+(`daemon/ServiceStop.hpp`, `ServiceStopFacts.cpp`) and asks the sdk's `ServiceStopIsSystemStop`; a stop
+job alone lifts the floor with the switch on too (`LandingForStop`'s `systemStop`) and keeps
+`/var/lib/urnetwork/system-stop` (`status.system_stopped`) until the user connects or signs out, and
+the app shows "VPN turned off outside the app" in the kill switch notice's place. A shutdown or reboot,
+a restart job, an update's stop (deb prerm upgrade, arch pre_upgrade, the tarball upgrade; rpm upgrades
+restart) and a bare signal keep the lockdown floor. Fourth round: providing keeps working under
 lockdown (the provider-only device is a daemon socket and leaves by the floor's rank-1 cgroup/mark
 permit; `StartProvider` refuses only while a session is held), and a hold no app has retried for
 `HostSettings::held_orphan_seconds` (120) is released as a quit (`HoldOrphaned`, `LandingForStop`).
@@ -1231,9 +1249,17 @@ SET_EXCLUDED_PATHS/CLEAR/SET_MODE`) rebinding excluded processes' sockets to the
 source address at bind() time (per-process, child-inheriting; graceful no-op when absent). On
 Linux this whole subsystem collapses to **cgroup v2 + fwmark + `ip rule`** (put excluded apps
 in a cgroup, match with nftables `socket cgroupv2` or a cgroup eBPF program setting an fwmark,
-route marked traffic via the physical table) — no kernel driver. But note the driver is
-**written yet unbuilt/undelivered** on Windows (§12): do not promise per-app bypass in the
-Linux UI until an implementation exists.
+route marked traffic via the physical table) — no kernel driver. Delivered (2026-12-21) as the
+sdk's split tunnel adapter: app rules (desktop ids, sdk `AppIdKind linux_desktop_id`) take
+effect through launcher copies — "(outside VPN)" runs `urnetwork-exclude` into
+`urnetwork-exclude.slice`, "(VPN only)" runs `urnetwork-exclude --include` into
+`urnetwork-include.slice` — which the GUI keeps in step with the sdk's plan
+(`SdkHost::ReconcileLaunchers`). urnetworkd marks the exclude slice (`kBypassMark`), and in
+include mode (an allowlist plan, its own `SplitTunnelEnforcement`) marks every other locally
+originated socket instead; marked traffic leaves through main, past every floor (owner: the
+kill switch holds only tunnel traffic), and its :53 is redirected to the daemon's native DNS
+forwarder. Host rules (bypass, tunnel, pin, block, allow) are the sdk's inside the tunnel. App
+pin is not offered: the daemon attributes no flow to an app (sock_diag + cgroup would).
 
 ### 6.8 Windows → Linux mechanism table
 
@@ -2478,11 +2504,12 @@ Connected requires proven ≥ 1; 7 s one-sided hysteresis).
   crash is still open** (windows task #39): 4× identical-offset AV in ntdll (`0x2f6a3`) +
   1× STATUS_INVALID_HANDLE under the storm, unexplained. A port embedding the cgo SDK should
   keep crash reporting enabled at entry.
-- **Split tunneling is NOT delivered**: the Windows driver is written but unbuilt (open task:
-  "stop promising what we cannot deliver"). What exists at the connect level and IS usable on
-  Linux: per-app/per-site exit **pinning** via `RouteOverride.Pin` + the `FlowOwnerLookup`
-  seam (`connect:ip_remote_multi_client.go` ~:1289, atomic.Pointer, nil-default) and site
-  split rules. The Linux UI must not promise per-app bypass until cgroup/fwmark work exists.
+- **Split tunneling** is delivered through the sdk's model (§6.7). Linux limits: app rules
+  take effect only for apps opened from their launcher copies (an app already running keeps
+  its path until relaunched; Flatpak and Snap apps leave the slices by themselves and are not
+  offered); app pin needs per-flow attribution the daemon does not have; a program that
+  resolves through systemd-resolved's varlink socket (nss-resolve) never sends :53, so its
+  lookups keep the tunnel's answer even when it is bypassed.
 - **Connect window honesty** (connect#199 track): the window has no deadline — a failing
   connect shows climbing yellow dots forever; fix is 45 s deadline → one silent rebuild →
   failure state with reason on WindowStatus. Consume it, don't reinvent.

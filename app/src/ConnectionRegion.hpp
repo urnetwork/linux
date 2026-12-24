@@ -144,7 +144,10 @@ class Picker {
 // signed in, the connect window's diagnosis turning to the platform being
 // unreachable (urnet::cantReachOnStall, which MainWindow::ApplyConnectReading
 // asks). Each app used to keep its own list of failure texts, and the lists
-// drifted; only Windows raised the prompt for a signed-in stall.
+// drifted; only Windows raised the prompt for a signed-in stall. On a computer
+// whose clock is measured wrong the stall says device-clock-wrong instead, and
+// the device clock message shows in the prompt's place (DeviceClock.hpp): no
+// connection region helps a wrong clock.
 
 // The prompt's state. It is raised for a failure or a stall the SDK's rule
 // found unreachable, and only shows or hides; it holds no store, so it cannot

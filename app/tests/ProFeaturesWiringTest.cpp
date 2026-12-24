@@ -15,7 +15,9 @@
 //     devices (the same list) and a close (the sdk's dismissal); nothing here
 //     disconnects or sends a desktop notification;
 //   - the device list says its snapshot's ProFeatures prompt above the rows,
-//     with Get Pro except in a refused sign-in's list, and no close.
+//     with Get Pro except in a refused sign-in's list, and no close;
+//   - the Settings row that leads to hosted proxies and every Get Pro sheet
+//     follow what the snapshot says of hosted proxies.
 // SPDX-License-Identifier: MPL-2.0
 #include <string>
 #include <vector>
@@ -115,12 +117,20 @@ UR_TEST(ProFeaturesWiring_TheConnectPageShowsTheMainPrompt) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(ProFeaturesInOrder(wiring::FunctionBody(window, "void MainWindow::ApplyProFeatures() {"),
                                     {"if (signedIn_ && proFeaturesVc_) {", "proFeaturesVc_->getSnapshot()",
-                                     "prompt = ToProFeaturesPrompt(snapshot->MainPrompt);",
-                                     "connectPage_->ApplyProFeaturesNotice(pro_features::NoticeFor(prompt));"}));
-  const std::string prompt =
-      wiring::FunctionBody(window, "pro_features::Prompt ToProFeaturesPrompt(const std::string& prompt) {");
-  UR_EXPECT_TRUE(wiring::Contains(prompt, "urnet::ProFeaturesPromptUpgrade"));
-  UR_EXPECT_TRUE(wiring::Contains(prompt, "urnet::ProFeaturesPromptStopped"));
+                                     "prompt = pro_features::PromptOf(snapshot->MainPrompt);",
+                                     "endTimeMillis = snapshot->Status->HostedProxies->EndTime;",
+                                     "connectPage_->ApplyProFeaturesNotice(pro_features::NoticeFor(prompt), "
+                                     "endTimeMillis);"}));
+  // the sdk's prompt values, read in one place
+  const std::string text = wiring::ReadCode("ProFeaturesText.hpp");
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(text, "inline Prompt PromptOf(const std::string& prompt) {"),
+      {"urnet::ProFeaturesPromptUpgrade) return Prompt::Upgrade;",
+       "urnet::ProFeaturesPromptStopped) return Prompt::Stopped;",
+       "urnet::ProFeaturesPromptStoppedGrace) return Prompt::StoppedGrace;",
+       "urnet::ProFeaturesPromptHostedProxiesGrace) return Prompt::HostedGrace;",
+       "urnet::ProFeaturesPromptHostedProxiesProRequired) return Prompt::HostedProRequired;",
+       "return Prompt::None;"}));
 
   UR_EXPECT_TRUE(wiring::Contains(
       window,
@@ -162,10 +172,13 @@ UR_TEST(ProFeaturesWiring_TheConnectPageShowsTheMainPrompt) {
              "if (on_pro_features_manage_devices) on_pro_features_manage_devices();",
              "proFeaturesAlert_->set_visible(false);", "paneAContent_->append(*proFeaturesAlert_);"}));
   const std::string render =
-      wiring::FunctionBody(page, "void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice) {");
+      wiring::FunctionBody(page,
+                           "void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice, "
+                           "int64_t endTimeMillis) {");
   UR_EXPECT_TRUE(wiring::Contains(render, "proFeaturesAlert_->set_visible(notice.shows);"));
   UR_EXPECT_TRUE(wiring::Contains(render, "T_(notice.title.key, notice.title.english)"));
-  UR_EXPECT_TRUE(wiring::Contains(render, "T_(notice.body.key, notice.body.english)"));
+  UR_EXPECT_TRUE(wiring::Contains(render, "pro_features::BodyText(notice, endTimeMillis)"));
+  UR_EXPECT_TRUE(wiring::Contains(render, "proFeaturesEmbedPlan_->set_visible(notice.namesEmbedPlan);"));
 }
 
 // The device list says its snapshot's prompt above the rows, by the sdk's
@@ -175,9 +188,9 @@ UR_TEST(ProFeaturesWiring_TheDeviceListSaysThePrompt) {
   const std::string sheet = wiring::ReadCode("ManageDevicesSheet.cpp");
   UR_EXPECT_TRUE(ProFeaturesInOrder(
       wiring::FunctionBody(sheet, "manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {"),
-      {"if (snapshot.ProFeatures) {", "urnet::ProFeaturesPromptUpgrade",
-       "plain.proFeatures = pro_features::Prompt::Upgrade;", "urnet::ProFeaturesPromptStopped",
-       "plain.proFeatures = pro_features::Prompt::Stopped;"}));
+      {"if (snapshot.ProFeatures) {",
+       "plain.proFeatures = pro_features::PromptOf(snapshot.ProFeatures->Prompt);",
+       "plain.hostedProxiesEndMillis = snapshot.ProFeatures->HostedProxies->EndTime;"}));
   UR_EXPECT_TRUE(ProFeaturesInOrder(
       wiring::FunctionBody(sheet, "void ManageDevicesSheet::BuildUi() {"),
       {"root->append(*message_);", "proFeaturesBox_ = Gtk::make_managed<Gtk::Box>(",
@@ -188,7 +201,8 @@ UR_TEST(ProFeaturesWiring_TheDeviceListSaysThePrompt) {
       wiring::FunctionBody(sheet, "void ManageDevicesSheet::Render() {"),
       {"pro_features::NoticeFor(snapshot_.proFeatures)", "proFeaturesBox_->set_visible(proFeatures.shows);",
        "T_(proFeatures.title.key, proFeatures.title.english)",
-       "T_(proFeatures.body.key, proFeatures.body.english)",
+       "pro_features::BodyText(proFeatures, snapshot_.hostedProxiesEndMillis)",
+       "proFeaturesEmbedPlan_->set_visible(proFeatures.namesEmbedPlan);",
        "proFeaturesGetPro_->set_visible(pro_features::ListOffersUpgrade(forSignIn_));"}));
   // the user's close is the Connect page notice's alone
   UR_EXPECT_FALSE(wiring::Contains(sheet, "dismissMainNotice"));
@@ -203,4 +217,57 @@ UR_TEST(ProFeaturesWiring_TheDeviceListSaysThePrompt) {
   const std::string build = wiring::ReadRaw("../meson.build");
   UR_EXPECT_TRUE(wiring::Contains(build, "'tests/ProFeaturesNoticeTest.cpp',"));
   UR_EXPECT_TRUE(wiring::Contains(build, "'tests/ProFeaturesWiringTest.cpp',"));
+}
+
+// The body's date is the locale's medium date of the server's time, filled in
+// only where the words name one; the Embed plan's line is a link to the page
+// the sdk names.
+UR_TEST(ProFeaturesWiring_TheDateAndTheEmbedLink) {
+  const std::string text = wiring::ReadCode("ProFeaturesText.hpp");
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(text, "inline std::string BodyText(const Notice& notice, int64_t endTimeMillis) {"),
+      {"if (!notice.dated) return T_(notice.body.key, notice.body.english);",
+       "LocalMediumDate(endTimeMillis / 1000)"}));
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(text, "inline Gtk::Label* MakeEmbedPlanLink() {"),
+      {"const std::string address = urnet::HostedProxiesEmbedAddress;", "<a href=\\\"https://",
+       "Format(T_(kEmbedPlan.key, kEmbedPlan.english), address)", "link->set_visible(false);"}));
+}
+
+// The Settings row and the Get Pro sheets say what the snapshot says of hosted
+// proxies, as before the server reports them with no snapshot: the row's note
+// and what its click opens, and the benefits sentence, read at every state of
+// a sheet, the onboarding's too.
+UR_TEST(ProFeaturesWiring_TheRowAndTheSheetsFollowTheServer) {
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(window, "void MainWindow::ApplyProFeatures() {"),
+      {"pro_features::HostedProxies hosted;", "if (signedIn_ && proFeaturesVc_) {",
+       "hosted = pro_features::HostedProxiesOf(*snapshot->Status->HostedProxies);",
+       "host_.SetHostedProxies(hosted);", "settingsPage_->SetHostedProxiesEntry(hosted.entry);"}));
+  UR_EXPECT_TRUE(wiring::Contains(
+      window,
+      "settingsPage_->on_hosted_proxies_upgrade = [this] {\n"
+      "    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);\n  };"));
+
+  const std::string settings = wiring::ReadCode("SettingsPage.cpp");
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(settings, "void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {"),
+      {"pro_features::EntryNote(hostedProxiesEntry_);", "cloudProxiesRow_ = kit::MakePaneTwoLineRowButton(",
+       "if (hostedProxiesEntry_ == pro_features::Entry::Upgrade) {",
+       "if (on_hosted_proxies_upgrade) on_hosted_proxies_upgrade();", "return;",
+       "OpenLink(cloudproxy::kProxiesUrl);", "host.append(*cloudProxiesRow_.root);"}));
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(settings, "void SettingsPage::SetHostedProxiesEntry(pro_features::Entry entry) {"),
+      {"hostedProxiesEntry_ = entry;", "pro_features::EntryNote(entry);", "cloudProxiesRow_.note->set_text(text);",
+       "kit::SetAccessibleLabel(*cloudProxiesRow_.root"}));
+
+  const std::string sheet = wiring::ReadCode("UpgradeSheet.cpp");
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(sheet, "void UpgradeSheet::ApplyBenefits() {"),
+      {"balance_notice::ProBenefits(host_.CurrentHostedProxies().partOfPro);",
+       "benefits_->set_text(T_(benefits.key, benefits.english));"}));
+  UR_EXPECT_TRUE(ProFeaturesInOrder(
+      wiring::FunctionBody(sheet, "void UpgradeSheet::SetState(State state) {"),
+      {"ApplyBenefits();", "optionsBox_->set_visible("}));
 }

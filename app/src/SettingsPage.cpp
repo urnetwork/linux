@@ -17,12 +17,13 @@
 #include <vector>
 
 #include "AppPrefs.hpp"
+#include "AppSplitPresentation.hpp"
 #include "ClientEvents.hpp"  // ClientEventLocale: the consent's language, as the events carry it
 #include "CloudProxyLink.hpp"
 #include "DataPlanAlerts.hpp"
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"            // SanitizeExternalDisplayText
-#include "ExcludeAppsSheet.hpp"
+#include "AppLaunchers.hpp"
 #include "HotspotProxySheet.hpp"
 #include "I18n.hpp"
 #include "KillSwitchCopy.hpp"
@@ -37,7 +38,7 @@
 #include "ReleaseNotesSheet.hpp"
 #include "SettingsFold.hpp"
 #include "SlowInternet.hpp"
-#include "SplitRulesSheet.hpp"      // reused as-is (the split-rule editor)
+#include "AppSplitSheet.hpp"
 #include "SupportContact.hpp"
 #include "SuspendClock.hpp"
 #include "TrialReminder.hpp"
@@ -285,10 +286,13 @@ Gtk::Label* AddValueRow(Gtk::Box& host, const Glib::ustring& label,
 
 // ButtonRow: the same row with an action verb on the right. GTK carries no
 // separate FullDescription channel, so the button's name is "verb. row label"
-// — the verb first, the way the windows pair announces.
+// — the verb first, the way the windows pair announces. *noteOut, when given,
+// gets the note's label, for a row whose note changes.
 Gtk::Button* AddButtonRow(Gtk::Box& host, const Glib::ustring& label,
-                          const Glib::ustring& note, const Glib::ustring& action) {
+                          const Glib::ustring& note, const Glib::ustring& action,
+                          Gtk::Label** noteOut = nullptr) {
   auto row = kit::MakePaneTwoLineRow(label, note, kRowTall);
+  if (noteOut != nullptr) *noteOut = row.note;
   auto* button = Gtk::make_managed<Gtk::Button>(action);
   button->set_valign(Gtk::Align::CENTER);
   kit::SetAccessibleLabel(*button, action + ". " + label);
@@ -1805,6 +1809,15 @@ void SettingsPage::OpenLink(const std::string& url) {
   }
 }
 
+void SettingsPage::SetHostedProxiesEntry(pro_features::Entry entry) {
+  hostedProxiesEntry_ = entry;
+  const pro_features::Text note = pro_features::EntryNote(entry);
+  const Glib::ustring text = T_(note.key, note.english);
+  cloudProxiesRow_.note->set_text(text);
+  // the row's name is its title and its note (kit::MakePaneTwoLineRowButton)
+  kit::SetAccessibleLabel(*cloudProxiesRow_.root, cloudProxiesRow_.title->get_text() + ". " + text);
+}
+
 // ---- Pane A: Connections (§3.2) --------------------------------------------
 
 void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
@@ -1899,10 +1912,11 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
                    .root);
   host.append(*MakeProseRow(
                    T_("adv_kill_switch_dns_window",
-                      "While it is on and nothing is connecting, nothing leaves this "
-                      "device - name lookups included. During a connection attempt, name "
-                      "lookups from any app on this device can leave in the clear so "
-                      "URnetwork can reach its servers; everything else stays blocked."),
+                      "While it is on and nothing is connecting, traffic is held, name lookups "
+                      "included. Only apps and sites you chose to bypass can still connect. "
+                      "During a connection attempt, name lookups from any app on this device can "
+                      "leave in the clear so URnetwork can reach its servers; everything else "
+                      "stays held."),
                    kProsePadY)
                    .root);
   // Rows 3b-3c — the kill switch exceptions, the two texts Windows shows
@@ -1949,37 +1963,37 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   vlessRow.root->signal_clicked().connect([this] { ShowVlessSheet(); });
   host.append(*vlessRow.root);
 
-  // Row 5 — app split rules.
-  auto* manage =
-      AddButtonRow(host, T_("app_split_rules", "App split rules"),
-                   T_("apps_listed_bypass_vpn", "Apps listed here bypass the VPN."),
-                   T_("manage_apps", "Manage apps"));
-  manage->signal_clicked().connect([this] { ShowAppSplitRulesSheet(); });
-
-  // Row 5a — apps outside the tunnel: a launcher copy per app that starts it
-  // through urnetwork-exclude (ExcludeAppsSheet.hpp). Hidden where the daemon
-  // cannot exclude anything: not the cgroup v2 unified hierarchy alone (its
-  // own check), or no urnetwork-exclude installed.
-  if (HostCanExcludeApps()) {
-    auto* excludeApps = AddButtonRow(
-        host, T_("exclude_apps_from_vpn", "Exclude apps from the VPN"),
-        T_("exclude_apps_from_vpn_note",
-           "Adds a launcher to your app menu that opens the app outside the VPN."),
-        T_("manage_apps", "Manage apps"));
-    excludeApps->signal_clicked().connect([this] { ShowExcludeAppsSheet(); });
+  // Row 5 — app split rules: the sdk's app rules screen (AppSplitSheet.hpp),
+  // whose rules take effect through launchers that start an app in or out of
+  // the tunnel (AppLaunchers.hpp). Hidden where the daemon cannot honor any:
+  // not the cgroup v2 unified hierarchy alone (its own check), or no
+  // urnetwork-exclude installed. Its note says what the rules do, or that
+  // urnetworkd reports they cannot take effect here (SetAppSplit).
+  if (launchers::HostCanExcludeApps()) {
+    auto* manage = AddButtonRow(host, T_("app_split_rules", "App split rules"),
+                                T_("app_split_active_none", "No app split — all apps use the VPN"),
+                                T_("manage_apps", "Manage apps"), &appSplitNote_);
+    manage->signal_clicked().connect([this] { ShowAppSplitRulesSheet(); });
+    DrawAppSplitNote();
   }
 
   // Row 5b — cloud proxies, for a TV, a console or a router (owner
   // 2026-12-15). The app has no protocol switch, so WireGuard, OpenVPN, SOCKS
   // and HTTPS proxies are created on ur.io, and this row opens that page in
-  // the browser (CloudProxyLink.hpp).
-  auto proxiesRow = kit::MakePaneTwoLineRowButton(
+  // the browser (CloudProxyLink.hpp). For an account that needs Pro for one, the
+  // row opens the window's Get Pro instead (SetHostedProxiesEntry).
+  const pro_features::Text proxiesNote = pro_features::EntryNote(hostedProxiesEntry_);
+  cloudProxiesRow_ = kit::MakePaneTwoLineRowButton(
       T_("use_on_tv_console_router", "Use on a TV, console or router"),
-      T_("use_on_tv_console_router_note",
-         "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."),
-      kRowTall);
-  proxiesRow.root->signal_clicked().connect([this] { OpenLink(cloudproxy::kProxiesUrl); });
-  host.append(*proxiesRow.root);
+      T_(proxiesNote.key, proxiesNote.english), kRowTall);
+  cloudProxiesRow_.root->signal_clicked().connect([this] {
+    if (hostedProxiesEntry_ == pro_features::Entry::Upgrade) {
+      if (on_hosted_proxies_upgrade) on_hosted_proxies_upgrade();
+      return;
+    }
+    OpenLink(cloudproxy::kProxiesUrl);
+  });
+  host.append(*cloudProxiesRow_.root);
 
   // Row 5c — the hotspot proxy, as the android app's Settings > Hotspot proxy:
   // this computer's connection shared with the devices on its hotspot or
@@ -2823,27 +2837,35 @@ void SettingsPage::ShowExcludedExitLocationsSheet(Gtk::Window* over) {
 void SettingsPage::ShowAppSplitRulesSheet() {
   Gtk::Window* root = RootWindow();
   if (root == nullptr) return;
-  // REUSED AS-IS (docs/parity/linux-reuse.md §2.13): the host-based split-rule
-  // editor already in this tree.
-  // TODO(sdk-wiring): SdkHost::CurrentAppRules / SetAppRule(imagePath,
-  // includeInTunnel) / RemoveAppRule + urnw::EnumerateInstalledApps — the
-  // windows sheet is PER-APP (a BlockActionOverride whose AppIds carry an
-  // executable path, with include-precedence over exclusions) and its Linux
-  // enumeration is a .desktop scan resolving Exec to the binary the
-  // cgroup/fwmark split-tunnel driver matches on. Neither the host accessors
-  // nor the enumeration exist here, so the row opens the host-rule sheet
-  // rather than fabricating an app list.
-  if (!splitRulesSheet_) {
-    splitRulesSheet_ = std::make_unique<SplitRulesSheet>(*root, host_);
-  }
-  splitRulesSheet_->Open();
+  if (!appSplitSheet_) appSplitSheet_ = std::make_unique<AppSplitSheet>(*root, host_);
+  appSplitSheet_->Open();
 }
 
-void SettingsPage::ShowExcludeAppsSheet() {
-  Gtk::Window* root = RootWindow();
-  if (root == nullptr) return;
-  if (!excludeAppsSheet_) excludeAppsSheet_ = std::make_unique<ExcludeAppsSheet>(*root);
-  excludeAppsSheet_->Open();
+void SettingsPage::SetAppSplit(const appsplit::State& state) {
+  if (state == appSplit_) return;  // every health poll hands it on
+  appSplit_ = state;
+  DrawAppSplitNote();
+}
+
+void SettingsPage::OnAppSplitEvent() {
+  DrawAppSplitNote();
+  if (appSplitSheet_) appSplitSheet_->Refresh();
+}
+
+void SettingsPage::DrawAppSplitNote() {
+  if (appSplitNote_ == nullptr) return;  // the row is hidden on this host
+  if (appsplit::ShowsUnavailableNotice(appSplit_)) {
+    kit::SetTextOrCollapse(*appSplitNote_, T_("app_split_unavailable", "Not available on this PC"));
+    return;
+  }
+  const std::string appMode = host_.AppSplit().AppMode;
+  kit::SetTextOrCollapse(
+      *appSplitNote_,
+      appMode == urnet::SplitAppModeAllowlist
+          ? T_("app_split_active_include", "Include active — only included apps use the VPN")
+      : appMode == urnet::SplitAppModeDenylist
+          ? T_("app_split_active_exclude", "Exclude active — excluded apps bypass the VPN")
+          : T_("app_split_active_none", "No app split — all apps use the VPN"));
 }
 
 void SettingsPage::ShowHotspotProxySheet() {

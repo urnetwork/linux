@@ -77,6 +77,19 @@ UR_TEST(checkAcceptsOnlyTheAttemptInFlight) {
   UR_EXPECT_TRUE_MSG(std::string("foreign error"), CheckReturn(foreignError, "google", "s1", "n1").error == "unexpected sign-in return");
 }
 
+// A log line says why a return was refused, and never the provider's text.
+UR_TEST(refusedReturnLogsItsReasonNotTheProvidersText) {
+  const Return failed{"google", "", "s1", "someone@example.com is not allowed"};
+  UR_EXPECT_TRUE(LogReason(failed, CheckReturn(failed, "google", "s1", "n1")) ==
+                 "the provider sent an error");
+  // the check's own reason comes first, also when the return carries an error
+  UR_EXPECT_TRUE(LogReason(failed, CheckReturn(failed, "google", "s2", "n1")) ==
+                 "unexpected sign-in return");
+  const Return noToken{"google", "", "s1", ""};
+  UR_EXPECT_TRUE(LogReason(noToken, CheckReturn(noToken, "google", "s1", "n1")) ==
+                 "sign-in returned no token");
+}
+
 // A return is the attempt in flight's only when it echoes that attempt's
 // state; another attempt's state, or any state with none in flight, is not.
 UR_TEST(returnIsTheAttemptsOnlyWithItsState) {

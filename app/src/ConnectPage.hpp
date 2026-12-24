@@ -41,6 +41,7 @@
 #include "ConnectionFilter.hpp"
 #include "ContractsSheet.hpp"
 #include "DataInfoSheet.hpp"
+#include "DeviceClock.hpp"
 #include "DnsSheet.hpp"
 #include "ExtenderPanel.hpp"
 #include "ExtenderProvidePresentation.hpp"
@@ -49,7 +50,6 @@
 #include "PaneKit.hpp"
 #include "ProFeaturesNotice.hpp"
 #include "ProvideSharePresentation.hpp"
-#include "QuickAction.hpp"
 #include "SdkHost.hpp"
 #include "SlowInternet.hpp"
 #include "SplitRulesSheet.hpp"
@@ -62,7 +62,8 @@
 
 namespace urnw {
 
-class KillSwitchNotice;
+class ConnectPillStack;
+class ConnectPillToast;
 class SlowInternetPill;
 
 class ConnectPage : public Gtk::Box {
@@ -104,6 +105,12 @@ class ConnectPage : public Gtk::Box {
   // of its own under the daemon notice, in the failure colour, so it never
   // hides that notice's actionable words.
   void SetServiceKeepsStopping(bool keepsStopping);
+  // An administrator stopped urnetworkd (StatusReply::system_stopped; owner
+  // decision 2026-12-18): the pill stack's system stop notice says the VPN was
+  // turned off outside the app, in the kill switch notice's place, which holds
+  // nothing until the user connects and does not show (the sdk's rules,
+  // ApplyPillStack).
+  void SetSystemStopped(bool systemStopped);
   // The out-of-balance held alert under the connect action (urnetwork/android#483):
   // shown when balance_notice::HeldAlert holds, with Upgrade and Disconnect.
   void ApplyBalanceNotice(const balance_notice::Signals& signals);
@@ -114,15 +121,30 @@ class ConnectPage : public Gtk::Box {
   void ApplyClientLimitNotice(const client_limit::Notice& notice);
   // The Pro features notice under it (ProFeaturesNotice.hpp; owner decision
   // 2026-11-11): a network without Pro whose hosted proxies hold SOCKS or
-  // WireGuard, while the sdk's controller says so (its MainPrompt), with Get
-  // Pro, Manage devices and a close. Nothing here disconnects or holds a
-  // connect back.
-  void ApplyProFeaturesNotice(const pro_features::Notice& notice);
+  // WireGuard, or whose hosted proxies as a whole need Pro, now or from
+  // `endTimeMillis`, while the sdk's controller says so (its MainPrompt), with
+  // the Embed plan's line, Get Pro, Manage devices and a close. Nothing here
+  // disconnects or holds a connect back.
+  void ApplyProFeaturesNotice(const pro_features::Notice& notice, int64_t endTimeMillis);
   // The Pro ending notice under them (DataPlanAlerts.hpp ProEndingDue): a
   // year of Pro that will not renew on its own, from 14 days before its end
   // (a coin's year: the grace's end, never before its paid term ends), titled
   // with the end's medium date, with Renew and a close for the UTC day.
   void ApplyProEndingNotice(bool shows, const std::string& endDate);
+  // The device clock message (DeviceClock.hpp), under the status row: the
+  // sentence that says how far off and the dual-boot line under it.
+  // Prominent (a connect stalled on the clock, where "Can't reach URnetwork"
+  // would have been raised): in the alerts' voice, with a close. Banner (the
+  // clock is wrong while connected): in the supporting lines' voice, no close.
+  // A tap opens the date and time settings where the desktop has them
+  // (`opensSettings`). None hides it.
+  struct DeviceClockView {
+    device_clock::Prominence prominence = device_clock::Prominence::None;
+    std::string message;
+    std::string dualBoot;
+    bool opensSettings = false;
+  };
+  void ApplyDeviceClockNotice(const DeviceClockView& view);
   // The low-data notice above it (DataPlanAlerts.hpp DataLow, BannerShows): a
   // free plan with a fifth or less of the day's data left, with what is left
   // and when it refreshes (`body`), Get Pro and a close for the rest of the
@@ -236,6 +258,10 @@ class ConnectPage : public Gtk::Box {
   // the UTC day)
   std::function<void()> on_data_low_get_pro;
   std::function<void()> on_data_low_dismiss;
+  // the device clock message's tap (the date and time settings) and its
+  // prominent form's close (it steps down to the banner)
+  std::function<void()> on_device_clock_open;
+  std::function<void()> on_device_clock_close;
   // the held alert's Disconnect: the user disconnect path only, never connects
   std::function<void()> on_balance_disconnect;
   // the held alert's Why?: the "About your data" sheet the window owns
@@ -299,15 +325,20 @@ class ConnectPage : public Gtk::Box {
   void ApplyProvideControlMode();
   void ApplyBlockerUi();
   void ApplyKillSwitchUi();
-  // The kill switch notice (KillSwitchNotice.hpp): shown by the sdk's rule
-  // (urnet::killSwitchNoticeVisible) over the stored kill switch and the
-  // status the page last showed (killSwitchNoticeStatus_).
-  void ApplyKillSwitchNotice();
+  // The pill stack (ConnectPillStack.hpp): the pills the sdk decides for a
+  // host with no controller (urnet::connectPillStackFor) from the plan, the
+  // profile the connect options last read, the status the page last showed
+  // (pillStackStatus_), the stored kill switch and the system stop. The kill
+  // switch and system stop notices are two of its pills.
+  void ApplyPillStack();
+  // A press on the mode pill: the sdk's next window type through the connect
+  // options' mode segment, then its toast.
+  void OnModePillPressed();
   // The provider extender row under the provide control (EXTENDER.md N7): one
-  // writer that re-reads the status and the setting beside it and draws the
-  // row, dropping a reading that changes nothing; the switch writes the
+  // writer that reads the setting beside the status given and draws the row,
+  // dropping a reading that changes nothing; the switch writes the
   // setting through the device and repaints with the guess.
-  void ApplyExtenderProvideState();
+  void ApplyExtenderProvideState(const std::optional<urnet::ExtenderProvideStatus>& status);
   void DrawExtenderRow(const extender::ProvideRow& row);
   void OnExtenderToggled();
   // The lag.dev speed tests switch under it (lag.dev/PLAN.md C4): drawn beside
@@ -330,9 +361,11 @@ class ConnectPage : public Gtk::Box {
   // that re-reads the limits, shows the section while a device takes them and
   // hides it otherwise (N1), draws both pickers (ProvideSharePresentation.hpp)
   // and then the line; the line alone follows the status feed. A choice writes
-  // both limits, the chosen one and the other as read.
+  // the chosen limit alone.
   void ApplyShareLimits();
-  void ApplyShareStatus();
+  // Reads the limits and draws the section's pickers; false while it is hidden.
+  bool DrawShareLimits();
+  void ApplyShareStatus(const std::optional<urnet::ProvideShareStatus>& status);
   // A picker's options and selection under the echo guard; its options are
   // replaced only when they change, and a reading that changes nothing draws
   // nothing.
@@ -354,6 +387,9 @@ class ConnectPage : public Gtk::Box {
   // from the device/persisted PerformanceProfile (echo-guarded), and the one
   // writer back to the SDK.
   void SeedConnectControls();
+  // The mode and the three switches, which are saved as one profile: none
+  // takes a change while the profile was not read (SeedConnectControls).
+  void SetConnectOptionsSensitive(bool sensitive);
   void PushPerformanceProfile();
   // The window type the mode segments select (auto, quality or speed).
   std::string SelectedWindowType() const;
@@ -422,7 +458,6 @@ class ConnectPage : public Gtk::Box {
   // for Copy details, and what the quick actions rule on.
   struct RowTarget {
     urnet::BlockAction action;
-    quick_action::Facts facts;
   };
   std::optional<RowTarget> ResolveRowTarget(const std::string& key) const;
   // the row's menu (Advanced Mode): the quick actions and Copy details
@@ -464,6 +499,13 @@ class ConnectPage : public Gtk::Box {
            renderedState_ == health::State::Evaluating ||
            renderedState_ == health::State::Degraded;
   }
+  // One open contract's row, keyed by its peer's client id.
+  struct ContractRowView {
+    std::string clientId;
+    kit::PaneListRow row;
+  };
+  ContractRowView BuildContractRow(const std::string& clientId);
+  void UpdateContractRow(const ContractRowView& view, const urnet::ContractPeerRow& peer);
   void ApplyContractsList();
   void ApplySplitRuleCount();
   void ApplyDnsCard();
@@ -475,18 +517,16 @@ class ConnectPage : public Gtk::Box {
   void ApplyInspectorVisibility();
   // the selection in the current feed, or nullptr (none, or aged out)
   const urnet::BlockAction* SelectedConnectionAction() const;
-  // ---- the per-connection quick actions (QuickAction.hpp) ----
+  // ---- the per-connection quick actions (sdk SplitRulesViewController) ----
   // label, sensitivity and on state of one inspector button
-  void ApplyQuickActionButton(Gtk::Button& button, const quick_action::State& state,
-                              quick_action::Kind kind, const quick_action::Facts& facts);
-  // one press, from the inspector or a row's menu, confirmed by a toast with
-  // Undo when it created a rule
-  void RunQuickAction(quick_action::Kind kind, const quick_action::State& state,
-                      const quick_action::Facts& facts);
+  void ApplyQuickActionButton(Gtk::Button& button, const urnet::SplitQuickAction& quick);
+  // one press (urnet::SplitQuickKind*), from the inspector or a row's menu,
+  // confirmed by a toast with Undo when it created a rule
+  void RunQuickAction(const urnet::BlockAction& action, const std::string& kind);
   void CopyConnectionDetails(const urnet::BlockAction& action);
-  // the overrides read once into the split rules and the host rules;
-  // force re-applies both
-  void ApplyOverrides(std::optional<urnet::BlockActionOverrideList> overrides, bool force);
+  // the split rules controller's snapshot into pane C and an open sheet;
+  // force re-applies it
+  void ApplySplitRules(bool force);
   // The exit a destination ip routed through, and that exit's health, joined
   // out of the reliability snapshot (DestinationExit.DestinationIp ->
   // ClientId -> Exit). nullopt = "no recorded address of this action is in the
@@ -523,6 +563,9 @@ class ConnectPage : public Gtk::Box {
   // The provider row's selection and the dns pill's connected country, read
   // together; true when either moved (or `force`).
   bool ReadLocations(bool force);
+  // re-reads the peers feed and redraws what shows it; false when the peers are
+  // the ones shown
+  bool ReadPeers(bool force);
   // The clock-driven fallback for the change feed (see PollFeeds' comment):
   // until MainWindow routes DrawerEvent into OnHostEvent, the page's own clock
   // is the only thing that can keep panes B and C alive.
@@ -626,7 +669,8 @@ class ConnectPage : public Gtk::Box {
   std::optional<urnet::BlockActionList> blockActions_;
   std::optional<urnet::BlockStats> blockStats_;
   std::optional<urnet::ContractPeerRowList> contractRows_;
-  std::optional<urnet::BlockActionOverrideList> splitRules_;
+  // the split rules controller's snapshot (unloaded with no controller)
+  urnet::SplitRulesSnapshot splitRules_;
   std::optional<urnet::DnsResolverSettings> dnsSettings_;
   // the dns resolver's status: nullopt with no device
   std::optional<urnet::DnsResolverStatus> dnsStatus_;
@@ -652,27 +696,35 @@ class ConnectPage : public Gtk::Box {
   uint64_t contractRowsSig_ = ~0ull;
   uint64_t splitRulesSig_ = ~0ull;
   uint64_t dnsSig_ = ~0ull;
-  uint64_t peersSig_ = ~0ull;
   uint64_t locationSig_ = ~0ull;
   uint64_t profileSig_ = ~0ull;
 
   // The top right of the rightmost pane's header, in one pane header at a time
-  // (PlaceSlowPill): the slow-internet pill, and the kill switch notice under
-  // it, in one column that moves as one. It shows while either does, so the
-  // header spaces it only then, and the notice takes the pill's place while the
-  // pill is not up.
+  // (PlaceSlowPill): the slow-internet pill, and the pill stack under it, in
+  // one column that moves as one. It shows while either does, so the header
+  // spaces it only then, and the stack takes the pill's place while the pill
+  // is not up.
   Gtk::Box* topRight_ = nullptr;
   SlowInternetPill* slowPill_ = nullptr;
-  KillSwitchNotice* killSwitchNotice_ = nullptr;
+  ConnectPillStack* pillStack_ = nullptr;
   // the column's visibility following each of the two, cut in the destructor
   sigc::connection slowPillShown_;
-  sigc::connection killSwitchNoticeShown_;
+  sigc::connection pillStackShown_;
+  // the mode pill's toast, over the foot of the hero (OnModePillPressed)
+  ConnectPillToast* pillToast_ = nullptr;
   // the status line rendered again at a scheme switch (theme::OnSchemeChanged)
   sigc::connection schemeChanged_;
   // The status the page last showed, in the sdk's words
-  // (health::SdkStatusToken), for the kill switch notice's rule. Unknown, and
-  // so no notice, until ApplyConnectStatus has run.
-  std::string killSwitchNoticeStatus_;
+  // (health::SdkStatusToken), for the pill stack's rules. Unknown, and so no
+  // notice and no post-quantum readout, until ApplyConnectStatus has run.
+  std::string pillStackStatus_;
+  // The profile's window type ("" is Auto) and post-quantum encryption as the
+  // connect options last read them (SeedConnectControls), for the pill stack.
+  std::string pillWindowType_;
+  bool pillPostQuantum_ = false;
+  // The daemon's system stop, as the last status that answered said it
+  // (SetSystemStopped).
+  bool systemStopped_ = false;
 
   // ---- pane A ---------------------------------------------------------------
   kit::Pane paneA_;
@@ -722,12 +774,20 @@ class ConnectPage : public Gtk::Box {
   Gtk::Box* proFeaturesAlert_ = nullptr;
   Gtk::Label* proFeaturesTitle_ = nullptr;
   Gtk::Label* proFeaturesBody_ = nullptr;
+  Gtk::Label* proFeaturesEmbedPlan_ = nullptr;  // the Embed plan's line under it
   // the Pro ending notice (ApplyProEndingNotice): its title names the end
   Gtk::Box* proEndingAlert_ = nullptr;
   Gtk::Label* proEndingTitle_ = nullptr;
   // the low-data notice (ApplyDataLowNotice): its body says what is left
   Gtk::Box* dataLowAlert_ = nullptr;
   Gtk::Label* dataLowBody_ = nullptr;
+  // the device clock message (ApplyDeviceClockNotice): the alert, the tap
+  // over its two lines, the lines, and the prominent form's close
+  Gtk::Box* deviceClockAlert_ = nullptr;
+  Gtk::Button* deviceClockTap_ = nullptr;
+  Gtk::Label* deviceClockMessage_ = nullptr;
+  Gtk::Label* deviceClockDualBoot_ = nullptr;
+  Gtk::Button* deviceClockClose_ = nullptr;
   Gtk::Button* hero_ = nullptr;
   ConnectCanvas* canvas_ = nullptr;
   Gtk::Label* locationText_ = nullptr;
@@ -889,11 +949,6 @@ class ConnectPage : public Gtk::Box {
   Gtk::Button* inspectorBlockButton_ = nullptr;
   Gtk::Button* inspectorRouteButton_ = nullptr;
   Gtk::Button* inspectorCopyButton_ = nullptr;
-  quick_action::State blockQuick_;
-  quick_action::State routeQuick_;
-  // the live host rules the quick actions read (ApplyOverrides)
-  std::vector<quick_action::HostRule> hostRules_;
-  uint64_t hostRulesSig_ = ~0ull;
   // the quick actions' confirmations, one at a time
   ToastSlot quickToast_;
   // the fields over Reason and under it, rebuilt on every render
@@ -912,7 +967,12 @@ class ConnectPage : public Gtk::Box {
   Gtk::Button* providerCountLine_ = nullptr;
   Gtk::Label* providerCountText_ = nullptr;
   Gtk::Box* sessionHost_ = nullptr;
+  std::vector<kit::PaneKeyValueRow> sessionRows_;  // sessionHost_'s rows, in order
   Gtk::Box* contractsHost_ = nullptr;
+  // contractsHost_'s rows, in order (none while it holds the sentence), and the
+  // mode they were built for
+  std::vector<ContractRowView> contractRowViews_;
+  bool contractRowViewsAdvanced_ = false;
   Gtk::Label* splitRuleCountText_ = nullptr;
   Gtk::Box* splitRulesHost_ = nullptr;
   Gtk::Widget* dnsPillRow_ = nullptr;

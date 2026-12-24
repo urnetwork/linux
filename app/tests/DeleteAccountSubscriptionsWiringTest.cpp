@@ -99,6 +99,12 @@ UR_TEST(DeleteAccountSubscriptionsWiring_TheCancelPageIsTheControllers) {
   UR_EXPECT_TRUE(Contains(page, "errorId == urnet::AccountDeletionCancelPageErrorNone"));
   UR_EXPECT_TRUE(Contains(page, "opened = ext_launch::OpenUri(url);"));
   UR_EXPECT_TRUE(Contains(page, "\"subscription_portal_open_failed\""));
+  // the controller's sign_in_again reads the sign-in-again line, never the
+  // portal's try-again line (owner 2026-12-17)
+  UR_EXPECT_TRUE(Contains(page, "errorId == urnet::AccountDeletionCancelPageErrorSignInAgain"));
+  UR_EXPECT_TRUE(Contains(page, "? T_(kApiSignInAgain.key, kApiSignInAgain.english)"));
+  UR_EXPECT_TRUE(Before(page, "urnet::AccountDeletionCancelPageErrorSignInAgain",
+                        "\"subscription_portal_open_failed\""));
   // no request of the sheet's own, and the portal's session is never logged
   UR_EXPECT_FALSE(Contains(page, "stripeCreateCustomerPortal"));
   UR_EXPECT_FALSE(Contains(page, "launchError->message"));

@@ -337,18 +337,19 @@ UR_TEST(ProviderOnlyStatus_TheEarningsExtenderReadsTheDaemonWithoutADevice) {
                           "return daemonProviderStats_->extenderProvideStatus;"));
 
   const std::string page = ReadProviderOnlySource("EarningsPage.cpp");
-  const std::string apply = ProviderOnlyBody(page, "void EarningsPage::ApplyExtenderProvideState()");
-  UR_EXPECT_TRUE(Contains(apply, "host_.ProviderExtenderProvideStatus()"));
-  UR_EXPECT_TRUE(!Contains(apply, "GetExtenderProvideStatus"));
+  const std::string apply = ProviderOnlyBody(page, "void EarningsPage::ApplyExtenderProvideState(");
+  UR_EXPECT_TRUE(!Contains(page, "host_.GetExtenderProvideStatus()"));
   UR_EXPECT_TRUE(Contains(apply, "const bool running = status && status->Enabled;"));
   UR_EXPECT_TRUE(Contains(ProviderOnlyBody(page, "void EarningsPage::PullProviderThroughput(bool forced)"),
                           "host_.ExtenderThroughputPoints()"));
   UR_EXPECT_TRUE(Contains(ProviderOnlyBody(page, "void EarningsPage::OnHostEvent(DrawerEvent event)"),
-                          "case DrawerEvent::ExtenderProvideStatus:\n      ApplyExtenderProvideState();"));
+                          "case DrawerEvent::ExtenderProvideStatus:\n      "
+                          "ApplyExtenderProvideState(host_.ToldProviderExtenderProvideStatus());"));
+  UR_EXPECT_TRUE(Contains(ProviderOnlyBody(page, "void EarningsPage::OnHostEvent(DrawerEvent event)"),
+                          "ApplyExtenderProvideState(host_.ProviderExtenderProvideStatus());"));
 
-  const std::string connect = ProviderOnlyBody(ReadProviderOnlySource("ConnectPage.cpp"),
-                                               "void ConnectPage::ApplyExtenderProvideState()");
-  UR_EXPECT_TRUE(Contains(connect, "host_.GetExtenderProvideStatus()"));
+  const std::string connect = ReadProviderOnlySource("ConnectPage.cpp");
+  UR_EXPECT_TRUE(Contains(connect, "ApplyExtenderProvideState(host_.GetExtenderProvideStatus());"));
   UR_EXPECT_TRUE(!Contains(connect, "ProviderExtenderProvideStatus"));
 }
 
@@ -458,8 +459,8 @@ UR_TEST(ProviderOnlyStatus_TheConnectSwitchReadsAndWritesTheDaemonWithoutADevice
 
   // the page reads the switch through these, and writes only a shown row
   const std::string page = ReadProviderOnlySource("ConnectPage.cpp");
-  const std::string apply = ProviderOnlyBody(page, "void ConnectPage::ApplyExtenderProvideState()");
-  UR_EXPECT_TRUE(Contains(apply, "host_.GetExtenderProvideStatus()"));
+  const std::string apply = ProviderOnlyBody(page, "void ConnectPage::ApplyExtenderProvideState(");
+  UR_EXPECT_TRUE(Contains(page, "ApplyExtenderProvideState(host_.GetExtenderProvideStatus());"));
   UR_EXPECT_TRUE(Contains(apply, "host_.GetProvideExtender()"));
   const std::string toggled = ProviderOnlyBody(page, "void ConnectPage::OnExtenderToggled()");
   UR_EXPECT_TRUE(Precedes(toggled, "if (!extenderRowDrawn_.visible) return;", "host_.SetProvideExtender(on);"));

@@ -450,13 +450,18 @@ inline constexpr CssToken kCssTokens[] = {
     // the Advanced row's chips (design1207 Drawer.dc.html): a pill in the
     // info blue on this fill
     {"chipFill", "#2B2B2B", "#E9EBEF"},
-    // the notice pills (the slow-internet pill, the kill switch notice):
+    // the notice pills (the slow-internet pill, the pill stack's notices):
     // black in dark as they were, raised in light
     {"pillFill", "#000000", "#E9EBEF"},
     // the snackbar: #101010 with #E9EBEF text in light (15.9:1); #1C1C1C
     // with the primary white in dark (17.0:1), its edge the hairline
     {"snackFill", "#1C1C1C", "#101010"},
     {"snackText", "#FFFFFF", "#E9EBEF"},
+    // the Connect page's mode switch toast (mmm design/pro-quality-speed-pill.html):
+    // the light card with ink in dark (15.9:1), the dark card with white in
+    // light (17.0:1)
+    {"pillToastFill", "#E9EBEF", "#1C1C1C"},
+    {"pillToastText", "#101010", "#FFFFFF"},
     // a floating surface's shadow in light (the snackbar): ink at 14%, blur
     // 16, 4 down; none in dark, as it was
     {"floatShadow", "none", "0 4px 16px alpha(#101010, 0.14)"},

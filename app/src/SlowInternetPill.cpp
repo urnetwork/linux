@@ -290,8 +290,8 @@ int SlowInternetPill::HeaderRoom() const {
 bool SlowInternetPill::Animates() const {
   // motion only while the page is on screen: a hidden window takes the end
   // state, and so does a desktop with animations off. The header says so: the
-  // column the pill shares with the kill switch notice is hidden while neither
-  // shows, and shows only as the pill appears
+  // column the pill shares with the pill stack is hidden while neither shows,
+  // and shows only as the pill appears
   const Gtk::Widget* parent = InHeader()->get_parent();
   return motion::ShouldAnimate() && parent != nullptr && parent->get_mapped();
 }

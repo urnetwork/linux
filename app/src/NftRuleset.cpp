@@ -12,6 +12,7 @@
 #include <netinet/in.h>
 
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,83 @@ bool CgroupQuotable(const CgroupRef& ref) {
 
 namespace {
 
+// A bypass route as nft matches it: the address with its host bits cleared,
+// and its prefix length (32 or 128 for an address).
+struct BypassRoute {
+  bool ipv6 = false;
+  unsigned char bytes[16] = {};
+  int length = 0;
+};
+
+// An address or a prefix of one ("192.0.2.10", "198.51.100.0/24",
+// "2001:db8::1"); nullopt for anything else, a name included, so no other
+// text reaches a rule.
+std::optional<BypassRoute> ParseBypassRoute(const std::string& value) {
+  if (value.empty() || value.size() > 64) return std::nullopt;
+  const size_t slash = value.find('/');
+  const std::string address = value.substr(0, slash);
+  BypassRoute route;
+  if (::inet_pton(AF_INET, address.c_str(), route.bytes) == 1) {
+    route.length = 32;
+  } else if (::inet_pton(AF_INET6, address.c_str(), route.bytes) == 1) {
+    route.ipv6 = true;
+    route.length = 128;
+  } else {
+    return std::nullopt;
+  }
+  if (slash != std::string::npos) {
+    const std::string length = value.substr(slash + 1);
+    if (length.empty() || length.size() > 3 ||
+        length.find_first_not_of("0123456789") != std::string::npos) {
+      return std::nullopt;
+    }
+    const int bits = std::stoi(length);
+    if (bits > route.length) return std::nullopt;
+    route.length = bits;
+  }
+  // the network address, as nft lists a prefix
+  for (int bit = route.length; bit < (route.ipv6 ? 128 : 32); ++bit) {
+    route.bytes[bit / 8] &= static_cast<unsigned char>(~(0x80 >> (bit % 8)));
+  }
+  return route;
+}
+
+bool BypassRouteCovers(const BypassRoute& outer, const BypassRoute& inner) {
+  if (outer.ipv6 != inner.ipv6 || outer.length > inner.length) return false;
+  for (int bit = 0; bit < outer.length; ++bit) {
+    const int mask = 0x80 >> (bit % 8);
+    if ((outer.bytes[bit / 8] & mask) != (inner.bytes[bit / 8] & mask)) return false;
+  }
+  return true;
+}
+
+std::string BypassRouteText(const BypassRoute& route) {
+  char text[INET6_ADDRSTRLEN] = {};
+  ::inet_ntop(route.ipv6 ? AF_INET6 : AF_INET, route.bytes, text, sizeof(text));
+  if (route.length == (route.ipv6 ? 128 : 32)) return text;
+  return std::string(text) + "/" + std::to_string(route.length);
+}
+
+// The routes nft can take, per family: each one parsed, less one that another
+// covers or repeats, so no element of a set overlaps another.
+void DeriveBypassRoutes(const std::vector<std::string>& values, std::vector<std::string>* routes4,
+                        std::vector<std::string>* routes6) {
+  std::vector<BypassRoute> parsed;
+  for (const auto& value : values) {
+    if (const auto route = ParseBypassRoute(value)) parsed.push_back(*route);
+  }
+  for (size_t i = 0; i < parsed.size(); ++i) {
+    bool covered = false;
+    for (size_t j = 0; j < parsed.size() && !covered; ++j) {
+      if (i == j || !BypassRouteCovers(parsed[j], parsed[i])) continue;
+      // of two equal routes the first stays
+      covered = parsed[j].length < parsed[i].length || j < i;
+    }
+    if (covered) continue;
+    (parsed[i].ipv6 ? routes6 : routes4)->push_back(BypassRouteText(parsed[i]));
+  }
+}
+
 // Everything BuildNftRuleset derives from a config, in ONE place, so the
 // predicates below and the emitted text can never disagree.
 struct FilterDerived {
@@ -76,6 +154,22 @@ struct FilterDerived {
   // The urnetwork-exclude slices to mark, route around the tunnel and accept.
   // Only with the socket-cgroup match: the mark rule is that match.
   std::vector<CgroupRef> excluded;
+  // Include mode and its include slices, under the same match.
+  bool include_mode = false;
+  std::vector<CgroupRef> included;
+  std::vector<CgroupRef> includeResolvers;
+  // Something leaves outside the tunnel: an excluded slice or include mode.
+  // The bypass accept, the masquerade and the native DNS redirect follow it.
+  bool bypassing = false;
+  // The native DNS forwarder's port: its guard in every installed state, so
+  // nothing in the tunnel resolves around it, and its redirect while
+  // something is bypassed.
+  uint16_t native_dns_port = 0;
+  bool native_dns_redirect = false;
+  // The host bypasses' addresses and ranges, per family, that every installed
+  // state lets through (FilterConfig::bypass_routes).
+  std::vector<std::string> bypass_routes4;
+  std::vector<std::string> bypass_routes6;
 };
 
 FilterDerived DeriveFilter(const FilterConfig& cfg) {
@@ -114,7 +208,20 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
     for (const auto& excluded : cfg.exclude_cgroups) {
       if (CgroupQuotable(excluded)) d.excluded.push_back(excluded);
     }
+    d.include_mode = cfg.include_mode;
+    if (d.include_mode) {
+      for (const auto& included : cfg.include_cgroups) {
+        if (CgroupQuotable(included)) d.included.push_back(included);
+      }
+      for (const auto& resolver : cfg.include_resolver_cgroups) {
+        if (CgroupQuotable(resolver)) d.includeResolvers.push_back(resolver);
+      }
+    }
   }
+  d.bypassing = !d.excluded.empty() || d.include_mode;
+  d.native_dns_port = cfg.native_dns_port;
+  d.native_dns_redirect = d.bypassing && d.native_dns_port != 0;
+  DeriveBypassRoutes(cfg.bypass_routes, &d.bypass_routes4, &d.bypass_routes6);
   return d;
 }
 
@@ -144,7 +251,8 @@ const char* ToString(FilterState s) {
   return "off";
 }
 
-bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested) {
+bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested,
+                        bool cgroupMatch) {
   switch (next) {
     case FilterState::Off:
       // Off is the table removed: nothing to carry a floor. Whether a stop
@@ -158,11 +266,28 @@ bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchR
     case FilterState::Connected:
       return killSwitchRequested;
     case FilterState::Connecting:
-      // A first connect from a clean machine fails OPEN — a failed start must
-      // never cut the user off the network. A reconnect made from Armed keeps
-      // the floor it already had, because that is precisely the window the
-      // kill switch exists to close.
-      return killSwitchRequested && previous == FilterState::Armed;
+      // CAPTURE STARTS AT CONNECT (owner rule 2026-12-16, connect/CODESTYLE.md
+      // "Connected apps hold traffic until a provider is available"; fixed on
+      // Linux 2026-12-18). Every bring-up holds the user's traffic from the
+      // press on, kill switch on or off and from wherever it starts: the floor
+      // goes in before the device, the tun and the capture routes, so nothing
+      // the user sends takes the ordinary route while they land. Until
+      // 2026-12-18 a first connect from a clean machine (Off) was floorless,
+      // and its IPv4 left in the clear for the 0.3-1 s the routes took; only a
+      // reconnect from Armed with the kill switch on was floored.
+      //
+      // A failed start does not cut the user off because of this: where it
+      // lands is LandingForFailedStart's (Tunnel.hpp), Off with the switch off.
+      // The floor's /run marker stays the kill switch's alone
+      // (FilterConfig::floor_survives_crash), so a crash mid-connect with the
+      // switch off lifts it.
+      //
+      // Where this kernel has no nftables socket-cgroup match, a floor cannot
+      // exempt the daemon's own sockets once its BPF program is gone, and
+      // NetFilter::Apply refuses one (SelectNftCgroupMode): there a first
+      // connect stays floorless, as before, and a reconnect from Armed keeps
+      // asking for the floor it had.
+      return cgroupMatch || (killSwitchRequested && previous == FilterState::Armed);
   }
   return false;
 }
@@ -260,6 +385,26 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   for (const auto& excluded : d.excluded) {
     line("\t\t" + ExcludeMarkRule(excluded.path, excluded.level));
   }
+  // Include mode: the include slice and the system resolver's queries to the
+  // tunnel resolvers keep the tunnel, and what is left unmarked gets the
+  // exclusion's mark ("per-app include mode", TunnelPolicy.hpp). After the
+  // daemon's rule, so its own packets keep kEgressMark.
+  if (d.include_mode) {
+    for (const auto& included : d.included) {
+      line("\t\t" + IncludeKeepRule(included.path, included.level));
+    }
+    for (const auto& resolver : d.includeResolvers) {
+      if (!d.resolvers.empty()) {
+        line("\t\t" + IncludeResolverKeepRule(resolver.path, resolver.level, /*ipv6=*/false,
+                                               NftSetText(d.resolvers)));
+      }
+      if (!d.resolvers6.empty()) {
+        line("\t\t" + IncludeResolverKeepRule(resolver.path, resolver.level, /*ipv6=*/true,
+                                               NftSetText(d.resolvers6)));
+      }
+    }
+    line("\t\t" + IncludeBypassRule());
+  }
   line("\t}");
   line("");
 
@@ -315,6 +460,18 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   line(std::string("\t\ttype filter hook output priority ") +
        std::to_string(kFilterChainPriority) + "; policy " + policy + ";");
   line("");
+  // Rank 0: the native DNS forwarder takes only the queries urnw_dns
+  // redirected to it, which carry kBypassMark, so nothing in the tunnel
+  // resolves around it.
+  if (d.native_dns_port != 0) {
+    for (const bool tcp : {false, true}) {
+      line("\t\t" + NativeDnsGuardRule(/*ipv6=*/false, tcp, d.native_dns_port));
+      if (cfg.native_dns_ipv6) {
+        line("\t\t" + NativeDnsGuardRule(/*ipv6=*/true, tcp, d.native_dns_port));
+      }
+    }
+    line("");
+  }
   // Rank 1: our own sockets. By CGROUP first — SO_MARK needs CAP_NET_ADMIN, so
   // a privileged third party could forge the mark and inherit our exemption,
   // while cgroup membership cannot be forged. Without this rule the machine is
@@ -354,12 +511,13 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // itself — because the command was explicitly asked to leave outside the
   // tunnel. Only packets the mark chain marked from the tunnel owner's slice
   // carry this mark.
-  if (!d.excluded.empty()) {
+  if (d.bypassing) {
     line("\t\t" + ExcludeAcceptRule());
     line("");
   }
 
-  // The Connecting-with-floor DNS path. On a systemd-resolved host the SDK's
+  // The Connecting-with-floor DNS path (every bring-up since 2026-12-18,
+  // FloorForTransition). On a systemd-resolved host the SDK's
   // wire query leaves RESOLVED's cgroup, not ours — the Linux reappearance of
   // the Windows svchost/Dnscache problem. Scoped to one service instead of
   // Windows' address-scoped machine-wide permit, and bounded by the caller's
@@ -451,6 +609,24 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("");
   }
 
+  // The hosts the user sends around the VPN (owner decisions 2026-12-21: a
+  // bypassed host always goes out directly, and the kill switch holds only
+  // the traffic meant for the VPN), in every installed state. Armed has no
+  // tunnel and no packet reaches the sdk, so this is what lets them out under
+  // the floor; with a tunnel the routes send them into it, and the sdk sends
+  // them out locally. Below the DNS floors, so :53 to such a host is decided
+  // there, as Windows' DNS sublayer decides it, and above the off-tunnel v6
+  // block, which would refuse a bypassed v6 host.
+  if (!d.bypass_routes4.empty() || !d.bypass_routes6.empty()) {
+    if (!d.bypass_routes4.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/false, NftSetText(d.bypass_routes4)));
+    }
+    if (!d.bypass_routes6.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/true, NftSetText(d.bypass_routes6)));
+    }
+    line("");
+  }
+
   if (d.block_v6) {
     // OFF-TUNNEL v6 ONLY. Everything the v6 capture routes send into the tun
     // was accepted by the `oifname` permit just above, and the daemon's own
@@ -470,6 +646,12 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("\t\tmeta nfproto ipv6 counter reject");
     line("");
   }
+
+  // No SMTP permit while a connect is in flight (owner decision 2026-12-18,
+  // "Hold port 25 everywhere"): from the press until the tunnel has its
+  // destination the user's port 25 is held with everything else, kill switch
+  // on or off. Once connected, the safety policy sends port 25 on the ordinary
+  // route from inside the tunnel (connect ip_smtp_policy.go), as before.
 
   // DHCPv4. Precise sport/dport pairs, not a bare `dport {67,68}`. The initial
   // DISCOVER/OFFER uses AF_PACKET and never reaches this hook; what this rule
@@ -512,6 +694,17 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("\t\tiifname \"" + cfg.tun_name + "\" counter accept");
   }
   line("");
+  // From a host the user sends around the VPN, as Windows' floor permits it
+  // in (urnw_out's bypass permit).
+  if (!d.bypass_routes4.empty() || !d.bypass_routes6.empty()) {
+    if (!d.bypass_routes4.empty()) {
+      line("\t\t" + BypassHostsSourceAcceptRule(/*ipv6=*/false, NftSetText(d.bypass_routes4)));
+    }
+    if (!d.bypass_routes6.empty()) {
+      line("\t\t" + BypassHostsSourceAcceptRule(/*ipv6=*/true, NftSetText(d.bypass_routes6)));
+    }
+    line("");
+  }
   if (d.block_v6) {
     // From the lan, and to a multicast group: the same table as the egress
     // permits, matched by source so nothing on the internet reaches in.
@@ -554,6 +747,17 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("\t\tiifname \"" + cfg.tun_name + "\" counter accept");
   }
   line("");
+  // To a host the user sends around the VPN: forwarded traffic reaches it
+  // through the sdk while a tunnel is up, so the floor lets it out too.
+  if (!d.bypass_routes4.empty() || !d.bypass_routes6.empty()) {
+    if (!d.bypass_routes4.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/false, NftSetText(d.bypass_routes4)));
+    }
+    if (!d.bypass_routes6.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/true, NftSetText(d.bypass_routes6)));
+    }
+    line("");
+  }
   if (d.block_v6) {
     line("\t\t" + LanAcceptRule(/*ipv6=*/true));
     line("\t\tmeta nfproto ipv6 counter drop");
@@ -571,12 +775,35 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   //    tun's address; the mark re-routes the packet out of the physical
   //    interface but keeps that address (see EgressSocketMarker). Masquerade
   //    gives it the physical one. Only in the states that route into a tun.
-  if (!d.excluded.empty() && d.tun_named) {
+  if (d.bypassing && d.tun_named) {
     line("");
     line(std::string("\tchain ") + kNftNatChainName + " {");
     line("\t\ttype nat hook postrouting priority " + std::to_string(kNatChainPriority) +
          "; policy accept;");
     line("\t\t" + ExcludeMasqueradeRule(cfg.tun_name));
+    line("\t}");
+  }
+
+  // -- 5. Native DNS for what leaves outside the tunnel (owner decision
+  //    2026-12-21): a bypassed query for a local stub or a tunnel resolver
+  //    goes to the forwarder, which asks the native network's resolvers. In
+  //    every installed state: under the armed floor it is also how an
+  //    excluded app resolves at all.
+  if (d.native_dns_redirect) {
+    std::vector<std::string> targets4 = NativeDnsStubAddresses();
+    targets4.insert(targets4.end(), d.resolvers.begin(), d.resolvers.end());
+    line("");
+    line(std::string("\tchain ") + kNftDnsChainName + " {");
+    line("\t\ttype nat hook output priority " + std::to_string(kDnatChainPriority) +
+         "; policy accept;");
+    for (const bool tcp : {false, true}) {
+      line("\t\t" + NativeDnsRedirectRule(/*ipv6=*/false, NftSetText(targets4), tcp,
+                                           d.native_dns_port));
+      if (cfg.native_dns_ipv6 && !d.resolvers6.empty()) {
+        line("\t\t" + NativeDnsRedirectRule(/*ipv6=*/true, NftSetText(d.resolvers6), tcp,
+                                             d.native_dns_port));
+      }
+    }
     line("\t}");
   }
   line("}");
@@ -594,6 +821,31 @@ bool RulesetPinsDns(const FilterConfig& cfg) { return DeriveFilter(cfg).dns_floo
 bool RulesetOpensHelperDns(const FilterConfig& cfg) { return DeriveFilter(cfg).helper_dns; }
 
 bool RulesetExcludesApps(const FilterConfig& cfg) { return !DeriveFilter(cfg).excluded.empty(); }
+
+bool RulesetIncludesApps(const FilterConfig& cfg) { return DeriveFilter(cfg).include_mode; }
+
+std::string ExcludeStateText(const FilterConfig& cfg) {
+  const FilterDerived d = DeriveFilter(cfg);
+  std::string text;
+  for (const auto& excluded : d.excluded) text += excluded.path + "\n";
+  if (d.include_mode) {
+    text += std::string(kIncludeModeStateLine) + "\n";
+    for (const auto& included : d.included) text += included.path + "\n";
+  }
+  return text;
+}
+
+bool RulesetRedirectsNativeDns(const FilterConfig& cfg) {
+  return DeriveFilter(cfg).native_dns_redirect;
+}
+
+std::vector<std::string> RulesetBypassRoutes(const FilterConfig& cfg) {
+  const FilterDerived d = DeriveFilter(cfg);
+  std::vector<std::string> routes = d.bypass_routes4;
+  routes.insert(routes.end(), d.bypass_routes6.begin(), d.bypass_routes6.end());
+  return routes;
+}
+
 
 // The log rides on urnw_probe's tun rule, so only a ruleset with a tun has it.
 bool RulesetLogsWitness(const FilterConfig& cfg) {

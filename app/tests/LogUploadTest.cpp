@@ -16,6 +16,7 @@
 #include <chrono>
 #include <future>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <thread>
 
@@ -92,6 +93,73 @@ UR_TEST(logUploadGuiFallsBackOnlyWhenTheDaemonDidNotTakeIt) {
   UR_EXPECT_TRUE(logupload::GuiStepAfterDaemon(DaemonAnswer::NotTaken, true) ==
                  GuiStep::DeviceRemote);
   UR_EXPECT_TRUE(logupload::GuiStepAfterDaemon(DaemonAnswer::NotTaken, false) == GuiStep::Skip);
+}
+
+// Monitor alert 220 (support inbox 10071, 10094, 10095): the GUI's ask ran on
+// the main loop, in the send's completion, and a daemon that took the frame and
+// never answered held the window until the desktop called it not responding.
+// The ask now runs on a thread of its own: Start returns while the ask (here a
+// daemon that never answers, held by a barrier) is still out, refuses a second
+// meanwhile, and admits the next once the first returned.
+UR_TEST(logUploadGuiAskNeverHoldsTheCaller) {
+  // control: the ask before this change, a call on the caller's own thread
+  const std::thread::id caller = std::this_thread::get_id();
+  std::thread::id askedOnBefore;
+  const auto askBefore = [&askedOnBefore] { askedOnBefore = std::this_thread::get_id(); };
+  askBefore();
+  UR_EXPECT_TRUE(askedOnBefore == caller);
+
+  logupload::GuiAsk ask;
+  UR_EXPECT_FALSE(ask.Busy());
+  std::atomic<bool> ranOnCaller{false};
+  std::promise<void> entered;
+  std::promise<void> release;
+  std::shared_future<void> released = release.get_future().share();
+  std::promise<void> returned;
+  UR_EXPECT_TRUE(ask.Start([&ranOnCaller, &entered, released, &returned, caller] {
+    if (std::this_thread::get_id() == caller) {
+      // an ask that runs in place: report it instead of waiting forever
+      ranOnCaller = true;
+      return;
+    }
+    entered.set_value();
+    // the daemon took the frame and does not answer
+    released.wait();
+    returned.set_value();
+  }));
+  UR_EXPECT_FALSE(ranOnCaller.load());
+  if (ranOnCaller.load()) return;
+  entered.get_future().wait();
+
+  // the caller is back while the ask is out, and a second ask is refused
+  UR_EXPECT_TRUE(ask.Busy());
+  bool secondRan = false;
+  UR_EXPECT_FALSE(ask.Start([&secondRan] { secondRan = true; }));
+
+  // the daemon answers: the ask returns, and the next one is admitted
+  release.set_value();
+  returned.get_future().wait();
+  ask.Join();
+  UR_EXPECT_FALSE(ask.Busy());
+  UR_EXPECT_FALSE(secondRan);
+  std::promise<std::thread::id> nextRanOn;
+  UR_EXPECT_TRUE(ask.Start([&nextRanOn] { nextRanOn.set_value(std::this_thread::get_id()); }));
+  UR_EXPECT_TRUE(nextRanOn.get_future().get() != caller);
+  ask.Join();
+  UR_EXPECT_FALSE(ask.Busy());
+}
+
+// An ask that throws is contained on its thread (an escaping exception there
+// is std::terminate), and the next ask is admitted.
+UR_TEST(logUploadGuiAskSurvivesAThrowingAsk) {
+  logupload::GuiAsk ask;
+  UR_EXPECT_TRUE(ask.Start([] { throw std::runtime_error("the control call threw"); }));
+  ask.Join();
+  UR_EXPECT_FALSE(ask.Busy());
+  std::atomic<bool> ran{false};
+  UR_EXPECT_TRUE(ask.Start([&ran] { ran = true; }));
+  ask.Join();
+  UR_EXPECT_TRUE(ran.load());
 }
 
 // status' words for where the upload is, and back

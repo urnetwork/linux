@@ -30,6 +30,10 @@ std::string RelativeTime(int64_t secondsAgo);
 // tooltip carry. "" when the second cannot be represented.
 std::string LocalDate(int64_t unixSeconds);
 std::string LocalDateTime(int64_t unixSeconds);
+// The locale's medium date, with no time ("Dec 29, 2026"): the day a notice
+// names (parity P16; plan_alerts::MediumDatePattern over the C library's date
+// order and month names).
+std::string LocalMediumDate(int64_t unixSeconds);
 
 // Valid IPv4 or IPv6 literal.
 bool IsIpAddressValue(const std::string& value);

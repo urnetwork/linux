@@ -51,6 +51,12 @@ class Snapshots {
     return T{};
   }
 
+  // A value of `key` was read or kept in this generation: Get answers T{} for
+  // one that was not, which can pass for a real reading.
+  bool Has(const char* key, std::uint64_t epoch) {
+    return Select(epoch) && values_.find(key) != values_.end();
+  }
+
   template <typename T>
   void Keep(const char* key, std::uint64_t epoch, T value) {
     if (!Select(epoch)) return;

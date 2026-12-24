@@ -113,6 +113,10 @@ class OnboardingWindow : public Gtk::Window {
   void ApplyMethods(bool remembered);
   // What the method changes on both pages.
   void ApplyMethod();
+  // The offer page's line under its price: the offer's renewal, which a
+  // coin's year never pays (hidden for one), or the regular plan's per-month
+  // equivalent, which stays (offerThenRenews_ says which).
+  void ApplyOfferThen();
   void SelectMethod(const std::string& method);
   Glib::ustring StartLabel() const;
   Glib::ustring OfferCtaLabel() const;
@@ -180,6 +184,7 @@ class OnboardingWindow : public Gtk::Window {
   Gtk::Label* offerHeadline_ = nullptr;
   Gtk::Label* offerPrice_ = nullptr;
   Gtk::Label* offerThen_ = nullptr;
+  bool offerThenRenews_ = false;  // offerThen_ is the offer's renewal line
   Gtk::Label* offerTrial_ = nullptr;
   OfferCard* offerCard_ = nullptr;
   Gtk::Button* offerCta_ = nullptr;

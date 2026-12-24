@@ -80,6 +80,34 @@ inline ApiLine ApiFailureLine(std::string_view kind, const ApiLine& failed,
   return failed;
 }
 
+// ---- a sign-in call that failed (SdkHost's SignInCallErrored) ----------------
+// The sdk's kinds of a failed sign-in call (urnet::SignInFailureKind*,
+// urnet::signInFailureKindForError), read in its callback: too many tries (a
+// 429: the api's attempt limit, or the edge's own), no answer, busy (a 503),
+// else failed. The api's attempt limit read as the screen's generic line, so a
+// person tried again on every device and each try was refused and counted
+// again (support inbox 10236). No line tells whether an account exists.
+namespace sign_in_failure {
+inline constexpr const char* kTooManyTries = "too_many_tries";
+inline constexpr const char* kUnreachable = "unreachable";
+inline constexpr const char* kBusy = "busy";
+inline constexpr const char* kFailed = "failed";
+}  // namespace sign_in_failure
+
+inline constexpr ApiLine kSignInTooManyTries{"account_too_many_tries",
+                                             "Too many tries. Please try again later."};
+inline constexpr ApiLine kSignInUnreachable{
+    "site_payment_error_network", "Could not connect. Check your internet connection and try again."};
+
+// A failed sign-in call's line by its kind: too many tries, could not
+// connect, busy; {"", ""} for any other kind, which keeps the screen's line.
+inline ApiLine SignInFailureKindLine(std::string_view kind) {
+  if (kind == sign_in_failure::kTooManyTries) return kSignInTooManyTries;
+  if (kind == sign_in_failure::kUnreachable) return kSignInUnreachable;
+  if (kind == sign_in_failure::kBusy) return kApiBusy;
+  return ApiLine{"", ""};
+}
+
 // ---- a sign-in to finish (SdkHost::RetryClientStep) ---------------------------
 // The account exists (a create, a verify or a sign-in answered with its
 // token), and only this device's client did not register: the screen's

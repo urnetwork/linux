@@ -91,6 +91,7 @@
 #include "ProtocolBoard.hpp"
 #include "ProviderStatusPresentation.hpp"
 #include "SdkHost.hpp"
+#include "SnFleetClaimHost.hpp"
 #include "SnLedgerPresentation.hpp"
 #include "SnPayoutPresentation.hpp"
 #include "TransferChart.hpp"
@@ -126,7 +127,10 @@ struct AccountEpochRow {
   int64_t startMillis = 0;
   int64_t endMillis = 0;
   double points = 0;
+  // rounded down to whole basis points: a share under 0.01% is 0 beside amountRao
   int64_t shareBps = 0;
+  // a settlement v2 epoch's amount (1 α = 1e9 rao); 0 for a v1 epoch
+  int64_t amountRao = 0;
 };
 
 struct SnClaimRow {
@@ -154,10 +158,12 @@ struct SnWalletCheck {
   std::string message;
 };
 
+class BittensorConvertScreen;
 class BittensorKeyScreen;
 class ClaimAlphaSheet;
 class EmojiTagSheet;
 class LedgerClaimSheet;
+class SnFleetClaimScreen;
 class Top200SignSheet;
 class WalletDisconnectSheet;
 
@@ -172,6 +178,9 @@ class EarningsPage : public Gtk::Box {
   // v2's, is the session's, not a load's: its answers still land (claim_,
   // ledgerClaim_).
   void Load();
+
+  // The command queue settled: what was held back while it was busy runs.
+  void OnCommandsSettled();
 
   // Sign-out: forgets the own-account facts of the network that left, ends
   // its claims in flight, v1's and v2's (no answer of either counts any more,
@@ -276,6 +285,15 @@ class EarningsPage : public Gtk::Box {
   // Back up first (sign out, account deletion) and the reminder's notification:
   // the Key screen of the signed-in network's key, once Earnings has its flow.
   void OpenBittensorKeyScreen();
+
+  // Signed in, whatever page shows: the network's Top 200 claim starts
+  // (SnFleetClaimHost), and runs until the sign-out.
+  void SignedIn();
+  // The app is in front again: the claim, and an open conversion, look again.
+  void AppInFront();
+  // The Top 200 screen: the tile, its link and the claim's notification. False
+  // when it can't show (signed out, or another sheet is up). It taps nothing.
+  bool OpenTop200Screen();
 
   // ---- window-level routing --------------------------------------------------
   // The window's one-ContentDialog-at-a-time gate.
@@ -435,9 +453,9 @@ class EarningsPage : public Gtk::Box {
   // contract view controller, which asks the device for the provider stats
   // flag rather than the controller, which has not sampled yet.
   void PullProviderThroughput(bool forced);
-  // Re-reads the extender status: the read-only row (N7) and the running state
+  // Draws the extender status: the read-only row (N7) and the running state
   // of the role, re-applying the sections when it flips.
-  void ApplyExtenderProvideState();
+  void ApplyExtenderProvideState(const std::optional<urnet::ExtenderProvideStatus>& status);
   void DrawExtenderRow(const extender::ProvideRow& row);
   // The O8 rule over its three inputs, applied to the two groups' rows.
   void ApplyStatsSections();
@@ -478,13 +496,16 @@ class EarningsPage : public Gtk::Box {
   // through its extension, WalletConnect through the bridge's pairing): `chosen`
   // gets its id; a dismissed chooser chooses nothing. The coldkey connect hands it to
   // StartWalletSignature, the payout consent to its flow.
-  void ChooseBittensorWallet(std::function<void(const std::string& walletId)> chosen);
+  // `parent`: the sheet that asks, null for the page itself.
+  void ChooseBittensorWallet(std::function<void(const std::string& walletId)> chosen,
+                             Gtk::Window* parent = nullptr);
   // The wallet as a signer: `expectedAddress` is the typed address (the wallet
   // must sign with that account) or empty (whichever account the wallet picks).
   void StartWalletSignature(const std::string& walletId, const std::string& expectedAddress);
   // The wallet's step is in the system browser now: the snackbar says where to
   // look.
   void NotifyContinueInBrowser(const std::string& walletId);
+  static Glib::ustring ContinueInBrowserText(const std::string& walletId);
   void OnWalletSigned(uint32_t generation, const SdkHost::WalletSignature& signature,
                       const std::string& expectedAddress);
   void SetSnWallet(const std::string& address, const std::string& signature,
@@ -540,6 +561,44 @@ class EarningsPage : public Gtk::Box {
   bool Top200Registered();
   // the flow's mirror changed: everything it draws, and the Key screen
   void OnKeysChanged();
+
+  // ---- the one-tap Top 200 spot (SnFleetClaimHost) and Convert to TAO ----------
+  // The SDK's controllers decide; the tile, the Top 200 screen and the Convert
+  // screen draw what they say.
+  // the claim's mirror changed: the tile and the screen
+  void OnSpotChanged();
+  // What the tile says above its button while the button is the one tap: the
+  // snapshot's own texts, read before it.
+  struct SpotTile {
+    bool tap = false;
+    std::string label;
+    std::string title;
+    std::string body;
+    std::string detail;
+    std::string warning;
+    bool operator==(const SpotTile& other) const {
+      return tap == other.tap && label == other.label && title == other.title &&
+             body == other.body && detail == other.detail && warning == other.warning;
+    }
+  };
+  SpotTile SpotTileNow() const;
+  // The tile's button: the one tap where the snapshot offers it, and the screen
+  // either way.
+  void OnTop200Claim();
+  // Whether a tile that offers or shows a claim is on screen.
+  void ApplySpotTileShown();
+  // Set up payouts, from the screen: the payout card.
+  void ShowPayoutCard();
+  void ScrollPaneATo(Gtk::Widget& widget);
+  // The approval of the spot's key by a wallet: the shared chooser, then the
+  // consent's own bridge (SdkHost::SignFleetAuthorization). How it goes shows on
+  // the screen.
+  void OnSpotSignInWallet();
+  void StartSpotSignature(const std::string& walletId, const std::string& message,
+                          const std::string& address);
+  void OnSpotSigned(uint32_t generation, const SdkHost::WalletSignature& signature);
+  void SetSpotNote(const Glib::ustring& text, bool failed);
+  void OpenConvertScreen();
   void RebuildKeyBanner();
   // The payout card leads Earnings, right under the banner, while the flow
   // says it needs action (ShowsKeyPath); otherwise it keeps its place.
@@ -870,6 +929,8 @@ class EarningsPage : public Gtk::Box {
   uint64_t pointsVcApi_ = 0;
   std::string pointsVcNetwork_;
   bool pointsBoardShowing_ = false;
+  // a look at the points board waits for the commands (EnsurePointsBoard)
+  bool pointsBoardOwed_ = false;
   std::vector<PointsRowUi> pointsRowsUi_;
   std::string pointsSort_ = urnet::PointsLeaderboardSortPoints;
   std::string pointsRenderedSort_;
@@ -953,6 +1014,15 @@ class EarningsPage : public Gtk::Box {
   std::optional<KeyConsentFed> keyConsentFed_;
   std::shared_ptr<BittensorKeyScreen> keyScreen_;
   bool keyLeads_ = false;  // the payout card sits at the top of pane A
+
+  // the one-tap Top 200 spot, its screen and its wallet step, and the Convert
+  // screen
+  std::unique_ptr<SnFleetClaimHost> spot_;
+  Flow spotSignFlow_;
+  SpotTile spotTile_;            // what the tile draws of the claim
+  bool spotTileOffers_ = false;  // the tile is one that offers or shows a claim
+  std::weak_ptr<SnFleetClaimScreen> spotScreen_;
+  std::weak_ptr<BittensorConvertScreen> convertScreen_;
 
   // claims through the relay: what it said last (nullopt: never asked, or no
   // device), and Claim now's answer and its sheet

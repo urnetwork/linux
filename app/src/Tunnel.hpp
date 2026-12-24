@@ -466,6 +466,10 @@ inline constexpr const char* kNftProbeChainName = "urnw_probe";
 // "per-app split tunnel" in TunnelPolicy.hpp for why the source address needs
 // it).
 inline constexpr const char* kNftNatChainName = "urnw_nat";
+// The seventh chain, present only while the native DNS forwarder runs and
+// something is bypassed: it redirects kBypassMark queries to the forwarder
+// ("native DNS for apps outside the tunnel", TunnelPolicy.hpp).
+inline constexpr const char* kNftDnsChainName = "urnw_dns";
 
 // Named counters, so the readers find them BY NAME instead of by position in a
 // chain listing. `nft` is free to print rules in any order it likes and a
@@ -512,6 +516,8 @@ inline constexpr int kEgressProbePort = 9;
 inline constexpr int kMarkChainPriority = -150;
 // NF_IP_PRI_NAT_SRC, for urnw_nat.
 inline constexpr int kNatChainPriority = 100;
+// NF_IP_PRI_NAT_DST, for urnw_dns: after urnw_mark_out marked the packet.
+inline constexpr int kDnatChainPriority = -100;
 // NF_IP_PRI_FILTER. Post-DNAT, so the LAN matches are on the address the
 // packet actually goes to. Priority is NOT the defence here: at
 // every hook every registered base chain runs, `accept` is terminal only for
@@ -544,17 +550,23 @@ enum class FilterState {
 const char* ToString(FilterState s);
 
 // The single authority on whether a transition carries the block floor. PURE.
-// `previous` is NetFilter::state() BEFORE the transition, and it is the whole
-// point: installing the bring-up state with the floor unconditionally lifted
-// is correct for a FIRST connect (a failed start must never cut the machine
-// off the net) but on a RECONNECT AFTER AN UNEXPECTED DROP it would lift the
-// kill switch for the entire attempt — exactly the window the kill switch
-// exists to close. Splitting on `previous` gets both.
+// `previous` is NetFilter::state() BEFORE the transition; `cgroupMatch` is
+// whether this kernel has the nftables socket-cgroup match, without which a
+// floor cannot exempt the daemon's own sockets (SelectNftCgroupMode).
+//
+// Every bring-up holds the user's traffic from the press on (owner rule
+// 2026-12-16, connect/CODESTYLE.md "Capture starts at Connect"; Linux since
+// 2026-12-18), so Connecting is floored whatever it comes from and whatever the
+// kill switch says. A failed start does not leave the machine blocked because
+// of it: LandingForFailedStart decides where it lands. Until 2026-12-18 only a
+// reconnect from Armed with the switch on was floored, and a first connect let
+// IPv4 out in the clear until its capture routes landed.
 //   Off        -> false
 //   Armed      -> true (structural; an Armed state without a floor is nothing)
 //   Connected  -> killSwitchRequested
-//   Connecting -> killSwitchRequested && previous == Armed
-bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested);
+//   Connecting -> cgroupMatch || (killSwitchRequested && previous == Armed)
+bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested,
+                        bool cgroupMatch);
 
 // Where a stop with a reason lands (TunnelHost::StopInternalLocked): the user's
 // Disconnect or Quit, a sign-out's stop, the daemon's clean shutdown or restart,
@@ -567,8 +579,84 @@ bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchR
 // nothing (turning the switch on while disconnected does not block). With the
 // switch OFF every stop lifts. Until 2026-12-16 every such stop lifted, the
 // switch on too.
-inline FilterState LandingForStop(bool killSwitchRequested, bool endsSessionOrFloor) {
+//
+// The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+// daemon/ServiceStop.hpp): an administrator's `systemctl stop urnetworkd` lifts
+// the floor with the switch on too, and the kill switch holds nothing until the
+// user connects in the app. A shutdown or reboot, a restart, an update and a
+// crash are not system stops and keep the lockdown above.
+inline FilterState LandingForStop(bool killSwitchRequested, bool endsSessionOrFloor,
+                                  bool systemStop) {
+  if (systemStop) return FilterState::Off;
   return killSwitchRequested && endsSessionOrFloor ? FilterState::Armed : FilterState::Off;
+}
+
+// Where a start that failed lands (TunnelHost::RunStart). PURE.
+//
+// connect/CODESTYLE.md's table: "The user's Connect fails before a tunnel
+// comes up": the ordinary route with the kill switch off, blocked with it on.
+// A held session's reconnect (owner rule 2026-12-16) stays held on the armed
+// floor, kill switch on or off: the user is still connected and the app tries
+// again. Since 2026-12-18 the switch decides whatever the start came from;
+// before, a failed first connect from a clean machine lifted even the switch.
+inline FilterState LandingForFailedStart(bool killSwitchRequested, bool entryHeld) {
+  return killSwitchRequested || entryHeld ? FilterState::Armed : FilterState::Off;
+}
+
+// ---- the connect hold (hold_connect) ----------------------------------------
+//
+// The app's start gate reads a stale balance before it starts a connection (the
+// sdk's ConnectStartGate answers WAITING for up to 5 s), and until 2026-12-18
+// nothing held the user's traffic while it did, though the app already showed
+// Connecting. The app now asks the daemon to hold it first (hold_connect): the
+// floored Connecting the start installs anyway, installed early. The start that
+// follows takes it over; a gate that answers BLOCKED (out of balance) releases
+// it, and the machine is back exactly as it was before the press.
+
+// What hold_connect does with a request to hold (TunnelHost::HoldConnect). PURE.
+enum class ConnectHoldStep {
+  Install,      // a clean machine: install the floored Connecting, record the hold
+  Refresh,      // a hold is in force: keep it, re-installed for the switch it carries
+  SessionHolds, // a session is up or starting: its own capture and floor hold the traffic
+  FloorHolds,   // a floor is already in force (the armed floor, a held session): nothing to add
+  Unsupported,  // no socket-cgroup match: a floor cannot be installed, so no hold
+};
+
+inline const char* ToString(ConnectHoldStep step) {
+  switch (step) {
+    case ConnectHoldStep::Install: return "installed";
+    case ConnectHoldStep::Refresh: return "kept";
+    case ConnectHoldStep::SessionHolds: return "session_holds";
+    case ConnectHoldStep::FloorHolds: return "floor_holds";
+    case ConnectHoldStep::Unsupported: return "unsupported";
+  }
+  return "unsupported";
+}
+
+inline ConnectHoldStep ConnectHoldStepFor(bool sessionLiveOrStarting, bool holdInForce,
+                                          bool floorInForce, bool cgroupMatch) {
+  if (sessionLiveOrStarting) return ConnectHoldStep::SessionHolds;
+  if (holdInForce) return ConnectHoldStep::Refresh;
+  if (floorInForce) return ConnectHoldStep::FloorHolds;
+  if (!cgroupMatch) return ConnectHoldStep::Unsupported;
+  return ConnectHoldStep::Install;
+}
+
+// Where a released hold lands (the gate answered BLOCKED, or the app's start
+// never reached the daemon). PURE. A hold is installed only over a machine with
+// no floor (ConnectHoldStepFor), so the state before the press is the table
+// removed. Never the kill switch's lockdown: the release is not the user's
+// Disconnect.
+inline FilterState LandingForConnectHoldRelease() { return FilterState::Off; }
+
+// A hold no start and no release has followed within the bound has been
+// abandoned by its app (killed or hung while its gate waited): the reaper lands
+// it as an app that went away, by the kill switch (LandingForStop). The gate
+// waits at most 5 s; the bound is the Connecting window's, which the floored
+// Connecting's resolver-helper permit already promises (kConnectingWindowSeconds).
+inline bool ConnectHoldExpired(int64_t heldSinceMillis, int64_t nowMillis) {
+  return heldSinceMillis > 0 &&
+         nowMillis - heldSinceMillis >= static_cast<int64_t>(kConnectingWindowSeconds) * 1000;
 }
 
 struct FilterConfig {
@@ -635,6 +723,40 @@ struct FilterConfig {
   // TunnelPolicy.hpp). Emitted only with the socket-cgroup match
   // (CgroupAndMark), and NetFilter::Apply drops a path that does not exist.
   std::vector<CgroupRef> exclude_cgroups;
+  // Include mode (the sdk's app rules include an app; "per-app include mode",
+  // TunnelPolicy.hpp): only the tunnel owner's include slice and the tunnel
+  // resolvers keep the tunnel, and every other locally originated packet is
+  // marked like an excluded one. Emitted only with the socket-cgroup match,
+  // like the exclusion. NetFilter::Apply drops an include slice that does not
+  // exist, which leaves every app outside the tunnel, as include mode with no
+  // included app running means.
+  bool include_mode = false;
+  std::vector<CgroupRef> include_cgroups;
+  // In include mode, the system resolver's cgroups (DnsHelperCgroupsV2): their
+  // queries to the tunnel resolvers keep the tunnel. Only ones that exist
+  // (NetFilter::Apply drops the rest).
+  std::vector<CgroupRef> include_resolver_cgroups;
+  // The native DNS forwarder's loopback port (NativeDnsForwarder), 0 for none.
+  // urnw_out lets only redirected queries reach it, in every installed state,
+  // and while something is bypassed (an exclusion or include mode) urnw_dns
+  // redirects bypassed queries for the local stubs and the tunnel resolvers
+  // onto it.
+  uint16_t native_dns_port = 0;
+  // The forwarder also listens on [::1] (a host without IPv6 on loopback
+  // cannot), so the IPv6 tunnel resolvers are redirected too.
+  bool native_dns_ipv6 = false;
+  // The addresses and ranges the user's host bypass rules name (the sdk
+  // plan's BypassHostRoutes: no names, nothing a block rule overlaps). They
+  // pass the firewall off the tun in every installed state, the floor
+  // included, out, in and forwarded (owner decisions 2026-12-21: a bypassed
+  // host always goes out directly, and the kill switch holds only the traffic
+  // meant for the VPN). While a tunnel is up the routes send them into it and
+  // the sdk sends them out locally; with none (armed) no packet reaches the
+  // sdk, so only the firewall can let them out. :53 to them stays the DNS
+  // floors' to decide, as Windows' DNS sublayer does, and a rule by name stays
+  // held under the floor (no address to match). A value that is not an
+  // address or a prefix is left out.
+  std::vector<std::string> bypass_routes;
   // The kernel log on urnw_probe_tun's rule (TunnelPolicy.hpp, ProbeTunRule),
   // so a leg-3 refusal can say where the packets were going. A diagnostic:
   // NetFilter::Apply loads the ruleset without it when the kernel refuses it.
@@ -665,6 +787,20 @@ bool RulesetBlocksIpv6(const FilterConfig& cfg);
 bool RulesetPinsDns(const FilterConfig& cfg);
 bool RulesetOpensHelperDns(const FilterConfig& cfg);  // log at BOTH edges
 bool RulesetExcludesApps(const FilterConfig& cfg);
+bool RulesetIncludesApps(const FilterConfig& cfg);
+bool RulesetRedirectsNativeDns(const FilterConfig& cfg);
+// The bypass routes the ruleset lifts, each in nft's text (an address, or a
+// prefix with its host bits cleared), v4 then v6: FilterConfig::bypass_routes
+// without a value that is no address or prefix, or that another value covers.
+std::vector<std::string> RulesetBypassRoutes(const FilterConfig& cfg);
+
+// The launcher's state file (NetFilter::ExcludeStatePath), one path per line:
+// the exclude slices in force, then, in include mode, kIncludeModeStateLine
+// and the include slices in force. A "(VPN only)" launcher waits for its slice
+// only while the file says include mode, because only then would an included
+// app's first connections leave outside the tunnel.
+inline constexpr const char* kIncludeModeStateLine = "include-mode";
+std::string ExcludeStateText(const FilterConfig& cfg);
 bool RulesetLogsWitness(const FilterConfig& cfg);
 
 // Read-only probe (`ip route show default table all`, both families): TRUE

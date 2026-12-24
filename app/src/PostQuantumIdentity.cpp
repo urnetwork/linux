@@ -70,14 +70,6 @@ std::vector<IdentityRow> ReadProviderIdentityRows(SdkHost& host) {
   return rows;
 }
 
-bool SameIdentityRows(const std::vector<IdentityRow>& a, const std::vector<IdentityRow>& b) {
-  if (a.size() != b.size()) return false;
-  for (size_t i = 0; i < a.size(); ++i) {
-    if (a[i].clientId != b[i].clientId || a[i].hash != b[i].hash) return false;
-  }
-  return true;
-}
-
 // ---- identicon raster cache -------------------------------------------------
 
 Glib::RefPtr<Gdk::Pixbuf> IdenticonCache::Get(SdkHost& host, const std::vector<uint8_t>& key,

@@ -139,6 +139,12 @@ struct AccountBalance {
   // the store's last read failed with none loaded since (PlanReadFailed)
   bool planReadFailed = false;
   bool guest = false;
+  // a guest whose payment the server refuses (the store's SignsInFirst): it
+  // creates an account before it can buy
+  bool signsInFirst = false;
+  // The button that sells Pro (the store's BuyPro): for someone with Pro one
+  // more year, or a monthly card plan's change to yearly. nullopt for none.
+  std::optional<urnet::BuyProOffer> buyPro;
   // SubscriptionStoreFamily: Manage Subscription shows only for "stripe",
   // "crypto" (a one-time crypto year) reads "does not renew", and "gift" (a
   // gift code's year of Pro) reads "A gift. It doesn't renew."
@@ -151,6 +157,10 @@ struct AccountBalance {
   // PaymentFailed): a free trial's first charge or a renewal its store is
   // still retrying. nullopt for none.
   std::optional<urnet::PaymentFailedNotice> paymentFailed;
+  // The other-plan notice (the store's OtherPlan): a crypto payment was
+  // credited beside another plan, whose renewal we turned off or the user has
+  // to cancel. nullopt for none.
+  std::optional<urnet::OtherPlanNotice> otherPlan;
   // The free trial's status (the store's Trial), nullopt outside a trial.
   std::optional<urnet::TrialStatus> trial;
   bool loaded = false;      // HasFetched: a snapshot has landed at least once
@@ -212,10 +222,16 @@ class AccountPage : public Gtk::Box {
   void ShowPreviewState();
 
   // ---- window-level routing --------------------------------------------------
-  // The plan pane's primary action. Guests get the sign-out-and-create-account
-  // offer, everyone else the UpgradeSheet the window/drawer owns. A crypto
+  // The plan pane's primary action: the UpgradeSheet the window owns, or for a
+  // guest whose payment the server refuses the in-place conversion. A crypto
   // year's notice offers Renew, which opens the same sheet.
   std::function<void()> on_open_upgrade;
+  // "Create an account" beside it, for a guest that can pay: the conversion.
+  std::function<void()> on_create_account;
+  // The quiet button beside the plan of someone with Pro, by what it opens
+  // (subscription_state::BuyProActionFor): the plans go through on_open_upgrade.
+  std::function<void()> on_buy_with_crypto;
+  std::function<void()> on_change_to_yearly;
   // "Payment in progress": the window opens the saved crypto invoice
   // (UpgradeSheet::OpenInvoice).
   std::function<void()> on_open_crypto_invoice;
@@ -228,6 +244,9 @@ class AccountPage : public Gtk::Box {
   // upgrade sheet's crypto payment for the yearly plan
   // (UpgradeSheet::OpenCrypto).
   std::function<void()> on_pay_with_crypto;
+  // The user closed the other-plan notice: the window tells the store
+  // (SubscriptionBalanceStore::CloseOtherPlanNotice).
+  std::function<void()> on_close_other_plan;
   // The signed-in network's crypto invoice, relayed by the window
   // (CryptoInvoiceHost): an unpaid one shows the "Payment in progress" row,
   // with the network it is paid on under it.
@@ -256,6 +275,9 @@ class AccountPage : public Gtk::Box {
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen
   std::function<void()> on_back_up_bittensor_key;
+  // The window asks a guest that has paid before the sign-out goes on, and
+  // calls `signOut` at once for anyone else (MainWindow::AskBeforeSignOut).
+  std::function<void(std::function<void()> signOut)> before_sign_out;
   // The window's one-modal-at-a-time gate (§0.8): every sheet path asks first
   // and reports both edges.
   std::function<bool()> sheet_open;
@@ -313,6 +335,10 @@ class AccountPage : public Gtk::Box {
   // The payment failed notice's "Retry payment": the failing invoice's page
   // the notice names (its RetryUrl), in the browser.
   void OpenRetryPayment();
+  // The other-plan notice's "Cancel the other plan": the page the notice names
+  // (its CancelUrl), in the browser; ur.io's Manage Subscription signed in.
+  void OpenOtherPlan();
+  void OpenBuyMorePro();
   // The payment failed notice's "Update payment method": a one-time auth code,
   // then ur.io's Manage Subscription signed in with it
   // (past_due::UpdatePaymentUrl).
@@ -337,6 +363,7 @@ class AccountPage : public Gtk::Box {
   void ShowDeleteAccountSheet();
   // Sign out, with the warning while the network's one-tap key isn't backed up
   void RequestSignOut();
+  void SignOutUnlessKeyNeedsBackup();
   void ShowKeySignOutWarning();
   void ShowExtenderShareSheet();
   void ShowExtenderImportSheet();
@@ -392,6 +419,11 @@ class AccountPage : public Gtk::Box {
   Gtk::Button* planRetryButton_ = nullptr;  // shown only after a failed balance read
   AccountUsageBar* usageBar_ = nullptr;
   Gtk::Button* upgradeButton_ = nullptr;
+  Gtk::Button* createAccountButton_ = nullptr;
+  // the quiet button that sells someone with Pro more, and the line under it
+  Gtk::Widget* buyMoreProRow_ = nullptr;
+  Gtk::Button* buyMoreProButton_ = nullptr;
+  Gtk::Label* buyMoreProNote_ = nullptr;
   // the account the plan is on, the row under the plan value (ApplyPlanAccount)
   Gtk::Widget* planAccountRow_ = nullptr;
   Gtk::Label* planAccountLine_ = nullptr;
@@ -404,6 +436,12 @@ class AccountPage : public Gtk::Box {
   // the sdk offers it)
   Gtk::Widget* paymentFailedRow_ = nullptr;
   Gtk::Label* paymentFailedLine_ = nullptr;
+  // the other plan beside a crypto payment: the other-plan notice, with a close
+  // once we turned its renewal off, or "Cancel the other plan" while it renews
+  Gtk::Widget* otherPlanRow_ = nullptr;
+  Gtk::Label* otherPlanLine_ = nullptr;
+  Gtk::Button* otherPlanClose_ = nullptr;
+  Gtk::Button* otherPlanCancelButton_ = nullptr;
   // A new account whose recovery phrase was never confirmed (owner decision
   // 10; RecoveryPhraseNotice.hpp): the notice and Show recovery phrase, its
   // Regenerate (a keyed call) and the sheet that shows the new phrase once.

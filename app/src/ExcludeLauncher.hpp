@@ -1,6 +1,11 @@
-// Excluding an installed app from the tunnel from the GUI (Settings >
-// Connections > Exclude apps from the VPN): which .desktop apps can be
-// excluded, and the launcher copy that excludes one.
+// The launcher copies that enforce the sdk's app rules on Linux (sdk
+// SPLIT-TUNNEL.md; the app rules screen is the sdk's AppSplitViewController):
+// which .desktop apps a rule can name, and the copy that starts one outside the
+// tunnel ("<App> (outside VPN)", an Exclude rule) or, in include mode, in it
+// ("<App> (VPN only)", an Include or Pin rule). The rules are the sdk's;
+// copies are written and removed to match them (PlanCopies), never the other
+// way round, except once: the copies a build before the sdk rules wrote are
+// imported as Exclude rules (ImportedExcludeAppIds).
 //
 // The daemon packages install `urnetwork-exclude <command>`
 // (app/packaging/urnetwork-exclude), which runs a command in the user's
@@ -24,12 +29,14 @@
 // app into a systemd scope of their own, out of the slice, so the copy would
 // start them inside the tunnel while it says otherwise.
 //
-// Pure C++17, no GTK, GLib or SDK: ExcludeAppsSheet.cpp finds the apps (GIO)
+// Pure C++17, no GTK, GLib or SDK: AppLaunchers.cpp finds the apps (GIO)
 // and writes the files; tests/ExcludeLauncherTest.cpp covers everything here.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -45,6 +52,12 @@ inline constexpr const char* kCopyIdPrefix = "urnetwork-exclude-";
 // The key that marks a file as one of the copies and names its app's id. A
 // file without it is never removed.
 inline constexpr const char* kSourceKey = "X-URnetwork-Exclude-Source";
+// The key that says an include copy ("include"); a copy without it excludes,
+// as every copy did before include mode.
+inline constexpr const char* kModeKey = "X-URnetwork-Exclude-Mode";
+inline constexpr const char* kIncludeModeValue = "include";
+// The launcher's option that starts the command in the include slice.
+inline constexpr const char* kIncludeOption = "--include";
 // URnetwork's own entry (packaging/com.bringyour.network.desktop): excluding
 // the app from its own tunnel would change nothing.
 inline constexpr const char* kOwnDesktopId = "com.bringyour.network.desktop";
@@ -105,10 +118,15 @@ std::optional<std::vector<std::string>> SplitExec(std::string_view exec);
 // the options and NAME=value assignments it takes. "" when there is none.
 std::string ProgramOf(const std::vector<std::string>& args);
 
-// The copy's Exec: the launcher, then the original raw command line
-// unchanged. nullopt when the original does not parse or already runs through
-// the launcher.
-std::optional<std::string> WrapExec(std::string_view rawExec);
+// Which slice a copy starts its app in: outside the tunnel (Exclude), or the
+// include slice, which keeps the tunnel in include mode (Include).
+enum class CopyMode { Exclude, Include };
+
+// The copy's Exec: the launcher (with --include for an include copy), then the
+// original raw command line unchanged. nullopt when the original does not
+// parse or already runs through the launcher.
+std::optional<std::string> WrapExec(std::string_view rawExec,
+                                    CopyMode mode = CopyMode::Exclude);
 
 // Whether an app is offered in the sheet.
 enum class Offer {
@@ -127,15 +145,46 @@ Offer Classify(const DesktopEntryFile& file, std::string_view desktopId);
 // an id that is not a plain .desktop file name or is itself a copy's.
 std::string CopyFileName(std::string_view desktopId);
 
-// The copy of an offered app's entry, named `name` (the sheet passes
-// "<App> (outside VPN)" in the user's language). nullopt when the app is not
+// The copy of an offered app's entry, named `name` ("<App> (outside VPN)" or
+// "<App> (VPN only)" in the user's language). nullopt when the app is not
 // offered.
 std::optional<std::string> MakeCopy(const DesktopEntryFile& file, std::string_view desktopId,
-                                    std::string_view name);
+                                    std::string_view name, CopyMode mode = CopyMode::Exclude);
 
 // The app id a copy was made for, from the copy's text; nullopt for any file
 // that is not one of the copies.
 std::optional<std::string> CopySource(std::string_view text);
+
+// A copy's mode, from its text; nullopt for any file that is not one of the
+// copies. A copy without the mode key excludes.
+std::optional<CopyMode> CopyModeOf(std::string_view text);
+
+// The copies the app rules want: an exclude copy for each app the rules send
+// outside the tunnel, and, in include mode, an include copy for each app they
+// keep in it (included and pinned apps). An app in both gets the exclude
+// copy, as the sdk's first-wins derivation puts it outside.
+std::map<std::string, CopyMode> WantedCopies(const std::vector<std::string>& bypassAppIds,
+                                             const std::vector<std::string>& tunnelAppIds,
+                                             bool includeMode);
+
+// What to write and remove so the copies on disk match the wanted ones. A copy
+// of the wrong mode is rewritten. `canWrite` false (per-app rules unavailable
+// on this machine, AppSplitPresentation.hpp) writes nothing and only removes,
+// as the sheet never made a launcher that could not work. An app whose rule
+// names it but which is not installed (`installed` lacks it) is not written.
+struct CopyPlan {
+  std::vector<std::pair<std::string, CopyMode>> write;  // by app id, in id order
+  std::vector<std::string> remove;                       // by app id, in id order
+};
+CopyPlan PlanCopies(const std::map<std::string, CopyMode>& wanted,
+                    const std::map<std::string, CopyMode>& onDisk,
+                    const std::set<std::string>& installed, bool canWrite);
+
+// The app ids of the copies a build before the sdk rules wrote, to import once
+// as Exclude rules: every exclude copy on disk whose app has no app rule yet
+// (`ruledAppIds`), in id order. Include copies did not exist then.
+std::vector<std::string> ImportedExcludeAppIds(const std::map<std::string, CopyMode>& onDisk,
+                                               const std::set<std::string>& ruledAppIds);
 
 // Whether this host can exclude apps: the cgroup v2 unified hierarchy alone
 // (the daemon's own check, IsCgroupV2Only on /proc/self/cgroup) and the

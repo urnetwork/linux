@@ -17,9 +17,15 @@
 // goes beside them. Nothing here disconnects or holds a connect back, and no
 // desktop notification says it.
 //
-// Pure and dependency-free (the sdk's prompt arrives as the enum below, read by
-// MainWindow and ManageDevicesSheet, which have the sdk), so
-// tests/ProFeaturesNoticeTest.cpp runs it without GTK or the SDK.
+// Once the server reports hosted proxies as a whole as part of Pro, the notice
+// says that instead: until when the network's work, or that they need Pro (sdk
+// hosted_proxies_status.go). The same status says what the Settings row that
+// leads to them reads and opens (EntryNote), and which benefits sentence the Get
+// Pro sheet shows (balance_notice::ProBenefits).
+//
+// Pure and dependency-free (the sdk's values arrive as the enums below, read by
+// ProFeaturesText.hpp, which has the sdk), so tests/ProFeaturesNoticeTest.cpp
+// runs it without GTK or the SDK.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -45,12 +51,35 @@ inline constexpr Text kStoppedBody{
     "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS "
     "still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect, "
     "and OpenVPN devices need to connect again."};
+// Stopped while hosted proxies as a whole are moving to Pro
+// (ProFeaturesPromptStoppedGrace): HTTP and HTTPS work until the date.
+inline constexpr Text kStoppedGraceBody{
+    "pro_features_stopped_grace_message",
+    "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS "
+    "are moving to Pro too: they work until {}. Upgrade to keep using all of them. WireGuard can take up to "
+    "30 minutes to reconnect, and OpenVPN devices need to connect again."};
+// Hosted proxies as a whole: moving to Pro, the network's until the date
+// (ProFeaturesPromptHostedProxiesGrace), and part of it
+// (ProFeaturesPromptHostedProxiesProRequired).
+inline constexpr Text kHostedTitle{"hosted_proxies", "Hosted proxies"};
+inline constexpr Text kHostedGraceBody{"hosted_proxies_grace",
+                                       "Hosted proxies are moving to Pro. Yours works until {}."};
+inline constexpr Text kHostedProRequiredBody{
+    "hosted_proxies_pro_required_message", "Hosted proxies are part of Pro. Upgrade to use them again."};
+// The Settings row's note, which also stands where the account never had a
+// proxy: the body's first sentence, without the call to upgrade.
+inline constexpr Text kHostedProRequiredNote{"hosted_proxies_pro_required", "Hosted proxies are part of Pro."};
+// One line under a notice about hosted proxies as a whole, for someone running
+// many: the Embed plan, a link to its page (ProFeaturesText.hpp
+// MakeEmbedPlanLink). This app ships outside the stores that limit such a link.
+inline constexpr Text kEmbedPlan{"embed_plan_many_proxies",
+                                 "Running many proxies? Ask about the Embed plan: {}"};
 
-// The sdk's prompt: ProFeaturesPromptUpgrade, ProFeaturesPromptStopped, or none
-// (a Pro network, no SOCKS, WireGuard or OpenVPN proxy, a server that does not report
-// the plan, a list not loaded yet, a daemon or sdk too old to say, or a
-// Connect page notice the user closed).
-enum class Prompt { None, Upgrade, Stopped };
+// The sdk's prompt, by the values above, or none (a Pro network, no proxy the
+// prompt is about, a server that does not report the plan, a list not loaded
+// yet, a daemon or sdk too old to say, or a Connect page notice the user
+// closed).
+enum class Prompt { None, Upgrade, Stopped, StoppedGrace, HostedGrace, HostedProRequired };
 
 // What a surface shows for a prompt.
 struct Notice {
@@ -58,6 +87,10 @@ struct Notice {
   bool shows = false;
   Text title = kInUseTitle;
   Text body = kUpgradeBody;
+  // the body has one placeholder, the day hosted proxies stop
+  bool dated = false;
+  // the Embed plan's line stands under it
+  bool namesEmbedPlan = false;
 };
 
 inline constexpr Notice NoticeFor(Prompt prompt) {
@@ -73,6 +106,26 @@ inline constexpr Notice NoticeFor(Prompt prompt) {
       notice.title = kStoppedTitle;
       notice.body = kStoppedBody;
       break;
+    case Prompt::StoppedGrace:
+      notice.shows = true;
+      notice.title = kStoppedTitle;
+      notice.body = kStoppedGraceBody;
+      notice.dated = true;
+      notice.namesEmbedPlan = true;
+      break;
+    case Prompt::HostedGrace:
+      notice.shows = true;
+      notice.title = kHostedTitle;
+      notice.body = kHostedGraceBody;
+      notice.dated = true;
+      notice.namesEmbedPlan = true;
+      break;
+    case Prompt::HostedProRequired:
+      notice.shows = true;
+      notice.title = kHostedTitle;
+      notice.body = kHostedProRequiredBody;
+      notice.namesEmbedPlan = true;
+      break;
     case Prompt::None:
       break;
   }
@@ -85,6 +138,29 @@ inline constexpr Notice NoticeFor(Prompt prompt) {
 // no Get Pro, as that sign-in's refusal offers none
 // (MainWindow::OfferSignInManageDevices).
 inline constexpr bool ListOffersUpgrade(bool forSignIn) { return !forSignIn; }
+
+// What the Settings row that leads to hosted proxies does
+// (HostedProxiesStatus.Entry): as before the server reports them, the page
+// with a note that names no plan, or the app's Get Pro in place of the page.
+enum class Entry { Unchanged, Site, Upgrade };
+
+// What the server reports of hosted proxies (the sdk's HostedProxiesStatus), as
+// before it reports them until the first read, and signed out.
+struct HostedProxies {
+  Entry entry = Entry::Unchanged;
+  // hosted proxies are part of Pro: no text may say the free plan has one
+  bool partOfPro = false;
+};
+
+// The row's note. Once hosted proxies are part of Pro the page the row opens
+// sells it, so the note names no plan beside the link, the same words as the
+// store apps'.
+inline constexpr Text EntryNote(Entry entry) {
+  if (entry == Entry::Site) return Text{"opens_ur_io_in_browser", "Opens ur.io in your browser."};
+  if (entry == Entry::Upgrade) return kHostedProRequiredNote;
+  return Text{"use_on_tv_console_router_note",
+              "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."};
+}
 
 }  // namespace pro_features
 }  // namespace urnw

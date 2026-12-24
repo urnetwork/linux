@@ -105,6 +105,7 @@ struct TransportSettings {
 };
 struct ProvideShareLimits {
   int64_t max_bytes_per_second = 0;
+  int64_t monthly_byte_count = 0;
 };
 struct BlockOverride {
   bool Block = false;
@@ -179,8 +180,11 @@ class FakeDevice {
     effects.Add("device provide mode " + mode);
   }
   std::string getProvideControlMode() const { return Get(store_->provideControlMode); }
-  void setProvideShareLimits(const ProvideShareLimits& limits) const {
-    effects.Add("device share limits " + std::to_string(limits.max_bytes_per_second));
+  void setProvideShareMaxBytesPerSecond(int64_t limit) const {
+    effects.Add("device share speed " + std::to_string(limit));
+  }
+  void setProvideShareMonthlyByteCount(int64_t limit) const {
+    effects.Add("device share month " + std::to_string(limit));
   }
   void setProvideExtender(bool on) const {
     effects.Add(std::string("device provide extender ") + (on ? "on" : "off"));
@@ -373,7 +377,7 @@ struct SessionMutex : std::mutex {
 };
 
 // The negative control's lock: mutex_ taken first again in each setter, once
-// per thread, since one setter calls another (AddHostBlockRule).
+// per thread, since one setter may call another.
 struct ControlLock {
   static thread_local int depth;
   SessionMutex& mutex;
@@ -387,7 +391,9 @@ struct ControlLock {
 thread_local int ControlLock::depth = 0;
 
 struct ConnectReading {};
-enum class DrawerEvent { RouteLocal, ProviderStatus, Overrides, ExtenderProvideStatus, DnsLookups };
+enum class DrawerEvent {
+  RouteLocal, ProviderStatus, Overrides, ExtenderProvideStatus, DnsLookups, Locations, Peers
+};
 namespace auth_logout {
 struct Report {
   std::string cause;
@@ -402,6 +408,7 @@ struct KillSwitchStatus {
   ctl::KillSwitchState installed = ctl::KillSwitchState::Off;
   bool installed_known = false;
   bool in_force = false;
+  bool connecting = false;
   std::string detail;
   bool pending = false;
 };
@@ -445,7 +452,11 @@ class SdkHost {
   void SetTransportSettings(const urnet::TransportSettings& settings);
   void SetProviderTransportSettings(const urnet::TransportSettings& settings);
   void SetProvideControlMode(const std::string& mode);
-  void SetProvideShareLimits(const urnet::ProvideShareLimits& limits);
+  void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
+                             std::optional<int64_t> monthlyByteCount);
+  std::optional<urnet::ProvideShareLimits> GetProvideShareLimits() {
+    return urnet::ProvideShareLimits{};
+  }
   void SetProvideExtender(bool on);
   void SetMeasurementsEnabled(bool on);
   void SetProvideExtenderPortMapping(bool on);
@@ -454,9 +465,6 @@ class SdkHost {
   void SetProvideExtenderPortMappingLocked(bool on);
   void RefreshJwt();
   void AddBlockActionOverride(const urnet::BlockActionOverride& override_);
-  std::string AddHostBlockRule(const urnet::StringList& hosts, bool block);
-  std::string AddHostRouteRule(const urnet::StringList& hosts, bool local);
-  void SetBlockActionOverrideHosts(const std::string& overrideId, const urnet::StringList& hosts);
   void RemoveBlockActionOverride(const std::string& overrideId);
   void SetContractsAtTop(bool atTop);
   void SetDnsLookupsAtTop(bool atTop);
@@ -763,7 +771,6 @@ int main() {
     bool privateSaved = false;
     bool shareAnswered = false;
     std::string region;
-    std::string ruleId;
     urnet::DnsResolverSettings pick;
     pick.preset = "preset-picked";
     urnet::TransportSettings mode;
@@ -823,9 +830,7 @@ int main() {
          [&](SdkHost& h) { h.SetProviderTransportSettings(providerMode); }},
         {"SetProvideControlMode", [](SdkHost& h) { h.SetProvideControlMode("always"); }},
         {"SetProvideShareLimits", [](SdkHost& h) {
-           urnet::ProvideShareLimits limits;
-           limits.max_bytes_per_second = 1000;
-           h.SetProvideShareLimits(limits);
+           h.SetProvideShareLimits(1000, std::nullopt);
          }},
         {"SetProvideExtender", [](SdkHost& h) { h.SetProvideExtender(false); }},
         {"SetMeasurementsEnabled", [](SdkHost& h) { h.SetMeasurementsEnabled(false); }},
@@ -837,12 +842,8 @@ int main() {
            override_.Hosts = {"split.example"};
            h.AddBlockActionOverride(override_);
          }},
-        {"AddHostBlockRule",
-         [&](SdkHost& h) { ruleId = h.AddHostBlockRule({"blocked.example"}, true); }},
-        {"AddHostRouteRule", [](SdkHost& h) { h.AddHostRouteRule({"local.example"}, true); }},
-        {"SetBlockActionOverrideHosts",
-         [](SdkHost& h) { h.SetBlockActionOverrideHosts("rule-split", {"split2.example"}); }},
-        {"RemoveBlockActionOverride", [&](SdkHost& h) { h.RemoveBlockActionOverride(ruleId); }},
+        {"RemoveBlockActionOverride",
+         [](SdkHost& h) { h.RemoveBlockActionOverride("rule-split"); }},
         {"SetFavoriteLocation", [](SdkHost& h) { h.SetFavoriteLocation(Place("north"), true); }},
         {"SetExcludedExitLocation", [](SdkHost& h) { h.SetExcludedExitLocation(Place("south"), true); }},
         {"SetContractsAtTop", [](SdkHost& h) { h.SetContractsAtTop(false); }},
@@ -954,8 +955,7 @@ int main() {
       for (const auto& o : overrides.value_or(urnet::BlockActionOverrideList{})) {
         for (const auto& name : o.Hosts) hosts += " " + name;
       }
-      check(hosts == " split2.example local.example",
-            ("the split rules as" + hosts + ", not as edited").c_str());
+      check(hosts.empty(), ("the split rules as" + hosts + ", not as edited").c_str());
     }
 
     Drain(host);
@@ -991,13 +991,10 @@ int main() {
       "device always use extenders on", "route local off", "kill switch leg 3 on",
       "dns preset-direct", "dns preset-picked", "transport mode-picked", "transport mode-direct",
       "provider transport provider-mode-picked", "device provide mode always",
-      "local provide mode always", "reconcile provide mode changed", "device share limits 1000",
+      "local provide mode always", "reconcile provide mode changed", "device share speed 1000",
       "device provide extender off", "device measurements off", "device port mapping on",
       "device refresh token", "device set overrides split.example",
-      "device set overrides split.example blocked.example",
-      "device set overrides split.example blocked.example local.example",
-      "device set overrides split2.example blocked.example local.example",
-      "device remove override rule-1", "local favorite north", "local exclude south",
+      "device remove override rule-split", "local favorite north", "local exclude south",
       "contracts at top no", "dns lookups at top no", "locations filter west",
       "provider stats poll armed", "provider status start", "provider stats poll armed",
       "space vless vless.example", "reconcile after VLESS settings saved",

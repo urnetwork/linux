@@ -30,6 +30,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -337,6 +338,67 @@ constexpr GuiStep GuiStepAfterDaemon(DaemonAnswer answer, bool deviceRemoteBound
   if (deviceRemoteBound) return GuiStep::DeviceRemote;
   return GuiStep::Skip;
 }
+
+// The ask is a round trip to urnetworkd, and the fallback a DeviceRemote rpc
+// to the same process, and both run off the GTK main loop (GuiAsk below). They
+// used to run on it, inside the send's completion, right after "Thanks for
+// the feedback!": a daemon slow to answer, or another control call holding the
+// client meanwhile (a start_tunnel waits up to 180 s), held the window until
+// the desktop called it not responding, and a user powered the computer off
+// (monitor alert 220, support inbox 10071, 10094 and 10095).
+//
+// One ask at a time, on a thread of its own: Start runs `ask` there and
+// returns at once, or refuses while an earlier ask is still out (the daemon
+// would answer that one busy anyway: the server takes one upload per network
+// per 5 minutes). `ask` hands its answer back to the main loop itself and
+// touches nothing of it. Join waits for the ask out, for the host's teardown.
+class GuiAsk {
+ public:
+  GuiAsk() = default;
+  GuiAsk(const GuiAsk&) = delete;
+  GuiAsk& operator=(const GuiAsk&) = delete;
+  ~GuiAsk() { Join(); }
+
+  bool Start(std::function<void()> ask) {
+    bool expected = false;
+    if (!busy_.compare_exchange_strong(expected, true)) return false;
+    std::scoped_lock lock(threadMutex_);
+    // The last ask cleared busy_ as its last step, so its thread may still be
+    // joinable, and assigning over a joinable std::thread is std::terminate.
+    // That join waits for no more than its return.
+    if (thread_.joinable()) thread_.join();
+    try {
+      thread_ = std::thread([this, ask = std::move(ask)] {
+        // an escaping exception on a worker thread is std::terminate
+        try {
+          ask();
+        } catch (...) {
+        }
+        busy_.store(false);
+      });
+    } catch (...) {
+      // no thread: nothing is out, and the next ask may start
+      busy_.store(false);
+      return false;
+    }
+    return true;
+  }
+
+  // An ask is out.
+  bool Busy() const { return busy_.load(); }
+
+  // Waits for the ask out, if any, to return.
+  void Join() {
+    std::scoped_lock lock(threadMutex_);
+    if (thread_.joinable()) thread_.join();
+  }
+
+ private:
+  std::atomic<bool> busy_{false};
+  // guards only the thread object
+  std::mutex threadMutex_;
+  std::thread thread_;
+};
 
 // The upload's outcome, once the daemon's status names the upload the GUI
 // waits on (`pendingId`, from the reply) as finished; none before, and none

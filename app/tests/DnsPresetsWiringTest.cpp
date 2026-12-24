@@ -27,7 +27,10 @@
 //     listens), and leave the sheet when it hides;
 //   - their "N new" chip leads to the section's title, and neither the focus
 //     nor a fling takes the sheet elsewhere; telling the controller of a
-//     scroll never holds the window behind a device command.
+//     scroll never holds the window behind a device command;
+//   - Custom's Update stays off while its draft names no resolver (the sdk's
+//     dnsResolverSettingsHasResolver): one saved with every switch off showed
+//     Connected with nothing loading.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
@@ -223,9 +226,9 @@ UR_TEST(DnsPresetsWiring_TheStatusReachesTheCardAndTheSheet) {
   const std::string events =
       wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {");
   const std::string status = CaseBody(events, "case DrawerEvent::DnsStatus:");
-  UR_EXPECT_TRUE(wiring::Before(status, "dnsStatus_ = host_.GetDnsResolverStatus();",
+  UR_EXPECT_TRUE(wiring::Before(status, "dnsStatus_ = host_.ToldDnsResolverStatus();",
                                 "ApplyDnsCard();"));
-  UR_EXPECT_TRUE(wiring::Contains(status, "dnsSheet_->RefreshStatus();"));
+  UR_EXPECT_TRUE(wiring::Contains(status, "dnsSheet_->RefreshStatus(dnsStatus_);"));
   UR_EXPECT_TRUE(wiring::Contains(CaseBody(events, "case DrawerEvent::DnsSettings:"),
                                   "dnsSheet_->RefreshSettings();"));
   // a device that came or went takes its status with it, and a change the
@@ -233,7 +236,7 @@ UR_TEST(DnsPresetsWiring_TheStatusReachesTheCardAndTheSheet) {
   // an open sheet re-reads both
   const std::string lifecycle = CaseBody(events, "case DrawerEvent::DeviceLifecycle:");
   UR_EXPECT_TRUE(wiring::Before(lifecycle, "dnsSheet_->RefreshSettings();",
-                                "dnsSheet_->RefreshStatus();"));
+                                "dnsSheet_->RefreshStatus(dnsStatus_);"));
   // the poll re-reads the status too, for a push that landed while hidden
   const std::string feeds = wiring::FunctionBody(page, "void ConnectPage::RefreshFeeds(bool force) {");
   UR_EXPECT_TRUE(wiring::Contains(feeds, "!DnsStatusSame(status, dnsStatus_)"));
@@ -408,4 +411,14 @@ UR_TEST(DnsPresetsWiring_TheLookupsAtTopReportNeverWaitsForACommand) {
   UR_EXPECT_TRUE(wiring::Before(
       wiring::FunctionBody(host, "void SdkHost::SetDnsLookupsShown(bool shown) {"),
       "dnsLookupsAtTop_.store(true);", "RunCommand("));
+}
+
+// Custom's Update stays off while the draft names no resolver: a draft saved
+// with every switch off answered no lookup, so the app showed Connected while
+// nothing loaded. The rule is the sdk's, asked of the draft Update saves.
+UR_TEST(DnsPresetsWiring_UpdateNeedsAResolver) {
+  const std::string dirty =
+      wiring::FunctionBody(wiring::ReadCode("DnsSheet.cpp"), "void DnsSheet::RefreshDirty(");
+  UR_EXPECT_TRUE(wiring::Contains(dirty, "updateBtn_->set_sensitive("));
+  UR_EXPECT_TRUE(wiring::Contains(dirty, "urnet::dnsResolverSettingsHasResolver(draft_)"));
 }

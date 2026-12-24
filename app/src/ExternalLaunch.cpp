@@ -3,6 +3,7 @@
 // launchers: tests/ExternalLaunchTest.cpp fails on any other.
 // SPDX-License-Identifier: MPL-2.0
 #include "ExternalLaunch.hpp"
+#include "LogText.hpp"
 
 #include <sys/wait.h>
 
@@ -46,7 +47,8 @@ GDBusConnection* SessionBus() {
   GError* error = nullptr;
   GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
   if (bus == nullptr) {
-    g_warning("external launch: no session bus: %s", error ? error->message : "unknown");
+    g_warning("external launch: no session bus: %s",
+              logtext::WithoutAddresses(error ? error->message : "unknown").c_str());
     if (error) g_error_free(error);
   }
   return bus;  // owned by the caller
@@ -101,12 +103,14 @@ std::string PixbufCachePath() {
 }
 
 // systemd-run --user --scope -- <command>, watched: a non-zero exit (the scope
-// could not be made, or the opener found no handler) is reported. The child
+// could not be made, or the opener found no handler) is reported. `what` names
+// the command in the log and in the scope's description: never a whole link
+// (LogText.hpp). The child
 // gets no file descriptor of ours but stdin/out/err (GLib closes the rest).
 bool SpawnInNewScope(const std::vector<std::string>& command, const std::string& what) {
   const std::string systemdRun = FindProgram("systemd-run");
   if (systemdRun.empty() || command.empty()) return false;
-  const std::vector<std::string> argv = SystemdRunArgv(systemdRun, command);
+  const std::vector<std::string> argv = SystemdRunArgv(systemdRun, what, command);
   const std::vector<std::string> env =
       LaunchEnvironment(CurrentEnvironment(), EnvValue("APPDIR"), PixbufCachePath());
   std::vector<gchar*> cargv;
@@ -121,7 +125,7 @@ bool SpawnInNewScope(const std::vector<std::string>& command, const std::string&
       static_cast<GSpawnFlags>(G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDIN_FROM_DEV_NULL);
   if (!g_spawn_async(nullptr, cargv.data(), cenv.data(), flags, nullptr, nullptr, &pid, &error)) {
     g_warning("external launch: systemd-run could not start for %s: %s", what.c_str(),
-              error ? error->message : "unknown");
+              logtext::WithoutAddresses(error ? error->message : "unknown").c_str());
     if (error) g_error_free(error);
     return false;
   }
@@ -143,10 +147,11 @@ bool OpenWithSystemdRun(const std::string& uri) {
   const std::vector<std::string> opener =
       OpenerCommand(FindProgram("xdg-open"), FindProgram("gio"), uri);
   if (opener.empty()) {
-    g_warning("external launch: neither xdg-open nor gio is installed to open %s", uri.c_str());
+    g_warning("external launch: neither xdg-open nor gio is installed to open %s",
+              logtext::LinkName(uri).c_str());
     return false;
   }
-  return SpawnInNewScope(opener, uri);
+  return SpawnInNewScope(opener, logtext::LinkName(uri));
 }
 
 void OpenWithPortal(GDBusConnection* bus, const std::string& uri) {
@@ -165,12 +170,13 @@ void OpenWithPortal(GDBusConnection* bus, const std::string& uri) {
           g_variant_unref(reply);
           return;
         }
-        g_warning("external launch: the portal did not open %s: %s", asked->c_str(),
-                  error ? error->message : "unknown");
+        g_warning("external launch: the portal did not open %s: %s",
+                  logtext::LinkName(*asked).c_str(),
+                  logtext::WithoutAddresses(error ? error->message : "unknown").c_str());
         if (error) g_error_free(error);
         const Route next = RouteAfterPortalError(!FindProgram("systemd-run").empty());
         if (next == Route::SystemdRun && OpenWithSystemdRun(*asked)) return;
-        ReportFailure("no portal or systemd-run could open " + *asked);
+        ReportFailure("no portal or systemd-run could open " + logtext::LinkName(*asked));
       },
       new std::string(uri));
 }
@@ -210,7 +216,7 @@ bool OpenUri(const std::string& uri) {
       // scope, outside the tunnel (ExternalLaunch.hpp).
       g_warning("external launch: refused %s: no desktop portal and no systemd-run to start it "
                 "outside the app",
-                uri.c_str());
+                logtext::LinkName(uri).c_str());
       break;
   }
   if (bus != nullptr) g_object_unref(bus);

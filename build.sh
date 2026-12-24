@@ -3,7 +3,9 @@
 #
 # Smoketest build for the linux app — regenerates the gettext catalogs from
 # the localization store (../localizations/keys) like the pipeline does, checks
-# the SDK's license list (../sdk/license.yml) for drift, then runs the same build the pipeline runs: build/all/build-linux.sh (cgo SDK .so
+# the SDK's license list (../sdk/license.yml) for drift and the compiled copy
+# of the SDK's local destinations (TunnelPolicy.hpp) against the SDK's list,
+# then runs the same build the pipeline runs: build/all/build-linux.sh (cgo SDK .so
 # cross-built natively via zig for both arches, then per arch two Docker
 # images: the daemon .deb + install tarball on ubuntu 22.04, and the GUI
 # AppImage on 24.04). See build/BUILD-PLATFORMS.md and linux/APPIMAGE.md.
@@ -42,6 +44,13 @@ echo "== sync localizations (store -> app/po/*.po)"
 # prebuilt SDK zip. Offline: -check compares names/versions, never fetches text.
 echo "== license list drift check (sdk/license.yml, linux)"
 go -C "$root/sdk" run ./licenses -check linux
+
+# The daemon compiles in a copy of the SDK's local destinations and their
+# complements (TunnelPolicy.hpp's route and ruleset tables). Fail before the
+# build when a copy is not the SDK's list in the SDK's order; like the license
+# check it runs on the host, where the sdk sibling is.
+echo "== local routes copy check (TunnelPolicy.hpp vs the sdk's list)"
+go -C "$root/sdk" run ./tools/localroutescopy linux "$here"
 
 echo "== pipeline linux build (zig cgo cross + daemon/gui containers)"
 SRC_HOME="$root" \

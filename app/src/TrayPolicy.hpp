@@ -81,4 +81,12 @@ inline std::string ToolTipFor(const std::string& status, const std::string& slow
   return status + " · " + slow;
 }
 
+// Then the device clock message on its own lines while it shows
+// (DeviceClock.hpp): "Connected\nThis device's clock is 2 hours ahead. ...".
+inline std::string WithClockLine(const std::string& toolTip, const std::string& clock) {
+  if (clock.empty()) return toolTip;
+  if (toolTip.empty()) return clock;
+  return toolTip + "\n" + clock;
+}
+
 }  // namespace urnw::tray_policy

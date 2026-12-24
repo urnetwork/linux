@@ -90,7 +90,8 @@ UR_TEST(GlogFlushWiring_StartsAndStopsAskAndTheReaperSaysWhenActive) {
   const std::string host = ReadFlushSource("daemon/TunnelHost.cpp");
   UR_EXPECT_TRUE(host.find("flushGlog") == std::string::npos);
   const std::string stop = FlushBody(host, "void TunnelHost::Stop(");
-  UR_EXPECT_TRUE(InOrder(stop, {"std::scoped_lock lock(opMutex_);", "StopInternalLocked(reason);",
+  UR_EXPECT_TRUE(InOrder(stop, {"std::scoped_lock lock(opMutex_);",
+                                "StopInternalLocked(reason, /*disconnect=*/false, systemStop);",
                                 "}", "glogflush::Request();"}));
   const std::string start = FlushBody(host, "void TunnelHost::RunStart(");
   UR_EXPECT_TRUE(InOrder(start, {"busy_.store(false);", "glogflush::Request();"}));

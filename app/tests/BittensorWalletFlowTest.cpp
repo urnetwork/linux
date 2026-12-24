@@ -238,6 +238,44 @@ UR_TEST(BittensorWalletFlow_TheBridgeWaitsOutTheChallenge) {
                  std::string::npos);
 }
 
+// The Top 200 spot's key approval signs a message this app was given, as the
+// payout consent does: only its own hand-back counts, a page's words never show,
+// and its expiry is worded by the screen. Its session keeps for 30 minutes, so the
+// wait outlasts that; and it waits so long that any newer signature request has to
+// answer it, rather than drop it without a word.
+UR_TEST(BittensorWalletFlow_TheSpotsApprovalSignsAGivenMessage) {
+  constexpr uint32_t kFleetSessionMs = 30 * 60 * 1000;
+  UR_EXPECT_TRUE(bt::kPurposeFleet == "fleet");
+  UR_EXPECT_TRUE(bt::kFleetBridgeTimeoutMs > kFleetSessionMs);
+  UR_EXPECT_TRUE(bt::SignsGivenMessage(bt::kPurposeFleet));
+  UR_EXPECT_TRUE(bt::SignsGivenMessage(bt::kPurposeConsent));
+  UR_EXPECT_TRUE(bt::ReportsCode(bt::kPurposeFleet, "challenge_expired"));
+  UR_EXPECT_FALSE(bt::ReportsCode(bt::kPurposeFleet, "wallet_error"));
+  UR_EXPECT_FALSE(bt::ShowsPageText(bt::kPurposeFleet));
+  UR_EXPECT_TRUE(bt::KeepsWaiting(bt::kPurposeFleet, bt::kStateAwaitingWallet, false));
+  UR_EXPECT_FALSE(bt::KeepsWaiting(bt::kPurposeFleet, bt::kStateAwaitingWallet, true));
+  UR_EXPECT_FALSE(bt::KeepsWaiting(bt::kPurposeFleet, "failed", false));
+  for (const std::string_view purpose :
+       {bt::kPurposeLogin, bt::kPurposeCreate, bt::kPurposeConnect, bt::kPurposeAdd}) {
+    UR_EXPECT_FALSE(bt::SignsGivenMessage(purpose));
+  }
+  const std::string host = ReadFile("SdkHost.cpp");
+  const std::string start = FunctionBody(host, "void SdkHost::StartBittensorSession(");
+  UR_EXPECT_TRUE_MSG(
+      "the claim's message goes to the session with the coldkey that signs it",
+      start.find("session->setFleetAuthorization(*fleetMessage, expectedAddress,") !=
+          std::string::npos);
+  for (const char* signature :
+       {"void SdkHost::SignBittensorConnect(", "void SdkHost::SignBittensorConsent(",
+        "void SdkHost::SignFleetAuthorization("}) {
+    const std::string body = FunctionBody(host, signature);
+    const size_t answered = body.find("CancelPendingWalletSign(\"superseded by ");
+    const size_t begun = body.find("walletFlows_.Begin();");
+    UR_EXPECT_TRUE_MSG(signature, answered != std::string::npos && begun != std::string::npos &&
+                                      answered < begun);
+  }
+}
+
 // The bridge is how a session signs on linux: every chooser wallet opens the
 // page (the SDK's BittensorWalletTransportFor), and the app has no form of its
 // own. A session of any other transport has no bridge url, so asking for one

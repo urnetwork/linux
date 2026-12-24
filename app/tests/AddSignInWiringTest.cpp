@@ -9,6 +9,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "WiringSource.hpp"
 
@@ -73,6 +74,45 @@ UR_TEST(AddSignInWiring_HostAddFlowsNeverSignIn) {
   // the Bittensor add asks for its own purpose
   UR_EXPECT_TRUE(FunctionBody(host, "void SdkHost::AddSignInWithBittensor(")
                      .find("bittensor::kPurposeAdd") != std::string::npos);
+}
+
+// The Solana add's challenge (asked on the connect return, which a sign-in
+// shares) carries the route's purpose to the request: the server issues an add
+// challenge only to the network whose credential asks, and add-auth takes no
+// other. A network creation still asks for a sign-in challenge.
+UR_TEST(AddSignInWiring_TheSolanaAddAsksForTheAddChallenge) {
+  namespace wiring = urnw::testing::wiring;
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(!host.empty());
+  const std::string request = wiring::FunctionBody(host, "void SdkHost::RequestWalletChallenge(");
+  UR_EXPECT_TRUE_MSG("the request sends the purpose",
+                     wiring::Contains(request, "args.purpose = purpose;"));
+  // each call's arguments up to its callback's capture list, less the definition
+  std::vector<std::string> calls;
+  const std::string call = "RequestWalletChallenge(";
+  for (size_t at = host.find(call); at != std::string::npos; at = host.find(call, at + 1)) {
+    if (at >= 9 && host.compare(at - 9, 9, "SdkHost::") == 0) continue;
+    const size_t args = at + call.size();
+    calls.push_back(host.substr(args, host.find('[', args) - args));
+  }
+  UR_EXPECT_TRUE_MSG("the connect return's and the creation's challenges", calls.size() >= 2);
+  int adds = 0;
+  for (const std::string& args : calls) {
+    if (wiring::Contains(args, "ChallengePurpose(") || wiring::Contains(args, "kPurposeAdd")) {
+      ++adds;
+    }
+  }
+  UR_EXPECT_TRUE_MSG("only the connect return's challenge may ask for the add purpose", adds == 1);
+  const size_t handler = host.find("wallet_.on_public_key = ");
+  const size_t end = host.find("wallet_.on_signature = ", handler);
+  const size_t connect = host.find(call, handler);
+  UR_EXPECT_TRUE_MSG("the connect return asks for a challenge",
+                     handler != std::string::npos && connect < end && end != std::string::npos);
+  if (handler == std::string::npos || connect >= end || end == std::string::npos) return;
+  const size_t args = connect + call.size();
+  UR_EXPECT_TRUE_MSG("the connect return's challenge asks under the route's purpose",
+                     wiring::Contains(host.substr(args, host.find('[', args) - args),
+                                      "bridge::ChallengePurpose(route)"));
 }
 
 // The api's sso return is routed by owner: the sign-in call sits only under

@@ -331,6 +331,14 @@ inline Verdict CheckReturn(const Return& r, const std::string& provider,
   return {true, std::string()};
 }
 
+// What a log line says of a return CheckReturn refused: the check's own reason,
+// or that the provider sent an error. Its text stays out of the log, because it
+// is the provider's free text.
+inline std::string LogReason(const Return& r, const Verdict& verdict) {
+  if (!r.error.empty() && verdict.error == r.error) return "the provider sent an error";
+  return verdict.error;
+}
+
 // A token shaped like an identity token, for the simulated round trip
 // (URNETWORK_SSO_SIMULATE) and the tests: unsigned, the server rejects it.
 inline std::string SimulatedIdentityToken(const std::string& nonce, const std::string& issuer) {

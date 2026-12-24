@@ -263,7 +263,9 @@ inline constexpr Text kClaimSpotText{"claim_your_spot", "Claim your spot"};
 inline constexpr Text kSignBindingText{"top200_sign_binding", "Sign fleet binding"};
 inline constexpr Text kBoundStatusText{"top200_bound_status", "UID {0} · rank #{1}"};
 inline constexpr Text kBoundDetailText{
-    "top200_bound_detail", "Emission is paid to your coldkey directly. Bindings renew per epoch."};
+    "top200_bound_detail",
+    "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be "
+    "renewed."};
 inline constexpr Text kDemotionText{
     "top200_demotion_warning",
     "Your score is close to the eviction floor. Add routable IPs to keep the spot."};

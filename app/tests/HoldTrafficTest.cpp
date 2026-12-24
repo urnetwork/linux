@@ -617,12 +617,13 @@ UR_TEST(HoldTraffic_TheStopRecordCarriesTheHold) {
 }
 
 // The countdown warning says what happens now: the connection restarts and the
-// traffic stays blocked. It no longer promises the internet back.
-UR_TEST(HoldTraffic_TheWarningSaysTheTrafficStaysBlocked) {
+// traffic is held (the 2026-12-21 wording, 5786593d). It no longer promises the
+// internet back.
+UR_TEST(HoldTraffic_TheWarningSaysTheTrafficIsHeld) {
   const notice::Copy armed = notice::ArmedCopy();
   UR_EXPECT_TRUE(std::string(armed.key) == "conn_failsafe_armed");
   const std::string english = armed.english;
-  UR_EXPECT_TRUE(english.find("blocked") != std::string::npos);
+  UR_EXPECT_TRUE(english.find("traffic is held") != std::string::npos);
   UR_EXPECT_TRUE(english.find("restarts") != std::string::npos);
   UR_EXPECT_TRUE(english.find("keep your internet") == std::string::npos);
   UR_EXPECT_TRUE(english.find("turn the tunnel off") == std::string::npos);
@@ -635,10 +636,10 @@ UR_TEST(HoldTraffic_TheWarningSaysTheTrafficStaysBlocked) {
 // restart); one that ends nothing arms nothing; with the switch off every stop
 // lifts. Until 2026-12-16 every such stop lifted.
 UR_TEST(HoldTraffic_LockdownKeepsTheFloorOnlyWithTheKillSwitchOn) {
-  UR_EXPECT_TRUE(urnw::LandingForStop(true, true) == urnw::FilterState::Armed);
-  UR_EXPECT_TRUE(urnw::LandingForStop(true, false) == urnw::FilterState::Off);
-  UR_EXPECT_TRUE(urnw::LandingForStop(false, true) == urnw::FilterState::Off);
-  UR_EXPECT_TRUE(urnw::LandingForStop(false, false) == urnw::FilterState::Off);
+  UR_EXPECT_TRUE(urnw::LandingForStop(true, true, false) == urnw::FilterState::Armed);
+  UR_EXPECT_TRUE(urnw::LandingForStop(true, false, false) == urnw::FilterState::Off);
+  UR_EXPECT_TRUE(urnw::LandingForStop(false, true, false) == urnw::FilterState::Off);
+  UR_EXPECT_TRUE(urnw::LandingForStop(false, false, false) == urnw::FilterState::Off);
 }
 
 // Every way out of lockdown, as the app sees it: with no tunnel and the armed
@@ -678,8 +679,8 @@ UR_TEST(HoldTraffic_AHoldNoAppRetriesForTwoMinutesIsTheAppHavingQuit) {
   UR_EXPECT_TRUE(notice::HeldReconnectPacer::kMaxGapMillis * 2 <=
                  static_cast<int64_t>(settings.held_orphan_seconds) * 1000);
   // the landing once it is released: the kill switch's
-  UR_EXPECT_TRUE(urnw::LandingForStop(true, true) == urnw::FilterState::Armed);
-  UR_EXPECT_TRUE(urnw::LandingForStop(false, true) == urnw::FilterState::Off);
+  UR_EXPECT_TRUE(urnw::LandingForStop(true, true, false) == urnw::FilterState::Armed);
+  UR_EXPECT_TRUE(urnw::LandingForStop(false, true, false) == urnw::FilterState::Off);
 }
 
 // Providing keeps working under lockdown: the app starts the provider-only

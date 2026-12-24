@@ -2,6 +2,7 @@
 #include "AuthViews.hpp"
 
 
+#include "ClientLimitText.hpp"
 #include "Formatters.hpp"
 #include "KeyedFlow.hpp"
 #include "I18n.hpp"
@@ -58,7 +59,7 @@ Gtk::Label* MakeStepHeading(const Glib::ustring& text) {
 Glib::ustring SignInRefusalText(const AuthResult& r) {
   const client_limit::Text* body =
       session_limit::SignInRefusalBody(r.sessionLimit, r.clientLimitPrompt);
-  return body ? Glib::ustring(T_(body->key, body->english)) : Glib::ustring();
+  return body ? Glib::ustring(client_limit::BodyText(*body)) : Glib::ustring();
 }
 
 }  // namespace
@@ -443,7 +444,12 @@ void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResul
   // the server's words by the sdk's rule (AuthResult::refusalText), never
   // the call's own error, nor a wallet flow's own English (owner decision 5)
   const std::string& words = r.refusalText;
-  const ApiLine failed = ApiFailureLine(r.apiErrorKind, kCreateNetworkFailed, kCreateNetworkFailed);
+  // too many tries (the api's attempt limit, a 429) and no answer by the
+  // sdk's sign-in kind, else by the call's api kind
+  const ApiLine kindLine = SignInFailureKindLine(r.signInFailureKind);
+  const ApiLine failed = kindLine.key[0] != '\0'
+                             ? kindLine
+                             : ApiFailureLine(r.apiErrorKind, kCreateNetworkFailed, kCreateNetworkFailed);
   errorLabel_->set_text(!refusal.empty() ? refusal
                         : !words.empty() ? Glib::ustring(words)
                                          : Glib::ustring(T_(failed.key, failed.english)));
@@ -758,15 +764,24 @@ void VerifyPage::Submit() {
         // A code that verified, whose sign-in the account's cap of active
         // sessions or whose device the client limit then refused, is not a bad
         // code: say what to do about the cap or the limit instead. Otherwise
-        // the sdk's kind of the failed verify (urnet::verifyRefusalKindFor)
-        // in this app's words: a refused code, or any other failure. Never
-        // the server's English.
+        // the sdk's kind of the failed verify (urnet::verifyRefusalKindForError)
+        // in this app's words: a refused code; a code that was not checked,
+        // and why (monitor alert 202, the lines ur.io's verify screen uses):
+        // too many tries (a 429), no answer, or a busy server (a 503); or any
+        // other failure. Never the server's English.
         const Glib::ustring refusal = SignInRefusalText(r);
         errorLabel_->set_text(
             !refusal.empty() ? refusal
             : r.verifyRefusalKind == urnet::VerifyRefusalKindCode
                 ? Glib::ustring(T_("verify_input_invalid",
                                    "There was a problem authenticating your verification code."))
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindTooManyTries
+                ? Glib::ustring(T_("account_too_many_tries", "Too many tries. Please try again later."))
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindUnreachable
+                ? Glib::ustring(T_("site_payment_error_network",
+                                   "Could not connect. Check your internet connection and try again."))
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindBusy
+                ? Glib::ustring(T_("api_error_busy", "The service is busy right now. Try again in a moment."))
                 : Glib::ustring(T_("there_was_an_error_logging_in", "There was an error logging in")));
         return;
       }

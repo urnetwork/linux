@@ -162,7 +162,9 @@ UR_TEST(CardPaymentReport_TheDeclinedCardReadsItsOwnLine) {
              "kPurchaseErrorCardDeclined);");
   const std::string refused = FunctionBody(
       sheet, "void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& code,");
-  Has(refused, "ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);");
+  // the person has paid: a refusal without a line of its own is an unknown
+  // outcome, not "nothing was charged"
+  Has(refused, "ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine);");
   UR_EXPECT_FALSE(Contains(sheet, "\"incorrect_cvc\"") || Contains(sheet, "\"card_declined\""));
   // the catalog the app reads carries it with that English
   const std::string pot = urnw::testing::wiring::ReadRaw("../po/urnetwork.pot");
@@ -184,7 +186,8 @@ UR_TEST(CardPaymentReport_TheReportHandsTheRefusalOn) {
                  "urnet::PurchaseReportStatusCredited",
                  "urnet::PurchaseReportStatusAlreadyCredited",
                  "switch (CardReportOutcomeFor(credited, refused)) {",
-                 "case CardReportOutcome::Credited:", "balance_.FetchNow();",
+                 "case CardReportOutcome::Credited:", "if (attempt == attempt_) cardCredited_ = true;",
+                 "balance_.FetchNow();",
                  "case CardReportOutcome::Refused:",
                  "OnCardPaymentRefused(attempt, code, result->error->message);",
                  "case CardReportOutcome::Confirming:"});
@@ -205,7 +208,7 @@ UR_TEST(CardPaymentReport_TheRefusalIsFinalForItsAttempt) {
                  "if (action == CardRefusalAction::Ignore) return;", "++*epoch_;",
                  "if (CardRefusalEndsConfirmation(stage)) balance_.StopConfirmationPolling();",
                  "EmitPurchase(\"failed\",",
-                 "ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine)",
+                 "ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine)",
                  "ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal)",
                  "if (action == CardRefusalAction::ShowAtOpen) {", "refusalAtOpen_ = true;",
                  "SetState(State::Options);", "return;", "ShowCardRefusal();"});
@@ -244,6 +247,7 @@ UR_TEST(CardPaymentReport_AttemptsAndTheNextOpen) {
           {"SetState(State::Launching);", "++attempt_;", "attemptYearly_ = plans_->Yearly();",
            "attemptNetwork_ = SignedInNetworkId(host_);", "refusal_.clear();",
            "refusalAtOpen_ = false;", "joinLabel_->set_text(JoinLabel());",
+           "proBeforeAttempt_ = balance_.IsPro();", "cardCredited_ = false;",
            "EmitPurchase(\"started\");"});
   InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCrypto(const std::string& plan) {"),
           {"SetState(State::Launching);", "++attempt_;", "refusal_.clear();",
@@ -270,8 +274,50 @@ UR_TEST(CardPaymentReport_AttemptsAndTheNextOpen) {
       "const bool yearly = coin || attemptYearly_;");
 }
 
+// A free account's payment arrived once the balance says Pro. One that already
+// was Pro (a plan beside another, never refused) reads Pro from the start, so
+// only the report's credit says it: before, the sheet thanked for a payment
+// nobody had confirmed at the first balance read.
+UR_TEST(CardPaymentReport_ProBeforeThePaymentIsNoConfirmation) {
+  UR_EXPECT_FALSE(urnw::CardPaymentConfirmed(false, false, false));
+  UR_EXPECT_TRUE(urnw::CardPaymentConfirmed(false, false, true));
+  UR_EXPECT_TRUE(urnw::CardPaymentConfirmed(false, true, true));
+  UR_EXPECT_FALSE(urnw::CardPaymentConfirmed(true, false, true));
+  UR_EXPECT_TRUE(urnw::CardPaymentConfirmed(true, true, true));
+  // credited, and the balance read that says Pro is still on its way
+  UR_EXPECT_FALSE(urnw::CardPaymentConfirmed(false, true, false));
+}
+
+// The sheet reads that rule on every balance; the store's poll and its give-up
+// don't end on Pro for such an account, so a payment that never lands still
+// times out; and a crypto year's own paid state goes on confirming it.
+UR_TEST(CardPaymentReport_TheWaitOfAnAccountThatAlreadyWasPro) {
+  const std::string sheet = Sheet();
+  const std::string balance = FunctionBody(sheet, "void UpgradeSheet::OnBalanceChanged() {");
+  InOrder(balance, {"CardPaymentConfirmed(proBeforeAttempt_, cardCredited_, balance_.IsPro());",
+                    "if (confirmed && (state_ == State::Waiting || state_ == State::TimedOut)) {",
+                    "SetState(State::Success);",
+                    "if (proBeforeAttempt_) balance_.StopConfirmationPolling();", "return;",
+                    "if (state_ == State::Waiting && balance_.PurchaseConfirmationTimedOut()) {",
+                    "SetState(State::TimedOut);"});
+  // every wait for a card passes the mark; the paid crypto invoice's does not
+  UR_EXPECT_EQ(size_t{3}, CountOf(sheet, "balance_.StartConfirmationPolling(proBeforeAttempt_);"));
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::OnCryptoPaid() {"),
+          {"proBeforeAttempt_ = false;", "balance_.StartConfirmationPolling();",
+           "SetState(State::Success);"});
+  const std::string store = ReadCode("SubscriptionBalance.cpp");
+  InOrder(FunctionBody(store, "void SubscriptionBalanceStore::StartConfirmationPolling(bool alreadyPro) {"),
+          {"confirmingAlreadyPro_ = alreadyPro;", "if (gate_.Confirming()) return;"});
+  InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FinishRead(bool ok) {"),
+          {"if (gate_.Confirming()) {", "if (IsSupporterWithBalance() && !confirmingAlreadyPro_) {",
+           "StopPolling();", "} else if (gate_.ExpiredAt(NowMillis())) {",
+           "GiveUpConfirmationPolling();"});
+  Has(store, "if (serverIsPro && !confirmingAlreadyPro_) {");
+}
+
 // The store ends a refused confirmation without the give-up's timed-out flag
-// and goes back to the background cadence; only the sheet's refusal ends one.
+// and goes back to the background cadence; only the sheet ends one: for a
+// refusal, and for the credit of an account that already was Pro.
 UR_TEST(CardPaymentReport_TheStoreEndsTheConfirmationWithoutAGiveUp) {
   const std::string store = ReadCode("SubscriptionBalance.cpp");
   const std::string body =
@@ -282,7 +328,7 @@ UR_TEST(CardPaymentReport_TheStoreEndsTheConfirmationWithoutAGiveUp) {
                  "gate_.Stop();", "if (started_ && !isPro_) StartBackgroundPolling(", "false);",
                  "Emit();"});
   UR_EXPECT_FALSE(Contains(body, "purchaseConfirmationTimedOut_ = true"));
-  UR_EXPECT_EQ(size_t{1}, CountOf(Sheet(), "StopConfirmationPolling("));
+  UR_EXPECT_EQ(size_t{2}, CountOf(Sheet(), "StopConfirmationPolling("));
   for (const char* file : {"MainWindow.cpp", "Onboarding.cpp", "AccountPage.cpp"}) {
     UR_EXPECT_TRUE_MSG(file, !Contains(ReadCode(file), "StopConfirmationPolling("));
   }

@@ -99,7 +99,7 @@ msgctxt "account_team"
 msgid "Team"
 msgstr "Команда"
 
-#. Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.
+#. Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.
 msgctxt "account_too_many_tries"
 msgid "Too many tries. Please try again later."
 msgstr "Слишком много попыток. Повторите позже."
@@ -396,10 +396,10 @@ msgctxt "adv_kill_switch_deliberate"
 msgid "Pressing Disconnect always restores your internet straight away. The kill switch only applies to drops you did not ask for - a tunnel that stops carrying traffic, a network change, or the URnetwork service stopping."
 msgstr "Нажатие «Отключить» всегда сразу возвращает интернет. Kill switch касается только обрывов, которых вы не запрашивали - туннель перестал передавать трафик, сменилась сеть или остановилась служба URnetwork."
 
-#. Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.
+#. Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "adv_kill_switch_dns_window"
-msgid "While it is on and nothing is connecting, nothing leaves this device - name lookups included. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays blocked."
-msgstr "Пока он включён и ничего не подключается, с этого устройства не уходит ничего - включая запросы имён. Во время попытки подключения запросы имён от любого приложения на этом устройстве могут уходить в открытом виде, чтобы URnetwork достиг своих серверов; всё остальное остаётся заблокированным."
+msgid "While it is on and nothing is connecting, traffic is held, name lookups included. Only apps and sites you chose to bypass can still connect. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays held."
+msgstr "Пока он включён и ничего не подключается, трафик удерживается, включая запросы имён. Подключаться могут только приложения и сайты, которые вы направили в обход VPN. Во время попытки подключения запросы имён от любого приложения на этом устройстве могут уходить без шифрования, чтобы URnetwork мог связаться со своими серверами; всё остальное по-прежнему удерживается."
 
 #. Settings: explanation under the kill switch switch.
 msgctxt "adv_kill_switch_note"
@@ -411,15 +411,15 @@ msgctxt "adv_kill_switch_recovery"
 msgid "If this device cannot reach the network, a block installed earlier may still be in place; remove it with: {}"
 msgstr "Если это устройство не может подключиться к сети, возможно, ещё действует установленная ранее блокировка; снимите её командой: {}"
 
-#. Kill switch status: in force and armed, only local traffic leaves until connected.
+#. Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "adv_kill_switch_state_armed"
-msgid "In force: nothing but local network traffic leaves this device until you connect."
-msgstr "Действует: пока вы не подключитесь, с этого устройства уходит только трафик локальной сети."
+msgid "In force: until you connect, only local network traffic and the apps and sites you chose to bypass can leave this device."
+msgstr "Действует: пока вы не подключитесь, с этого устройства уходит только трафик локальной сети и приложений и сайтов, которые вы направили в обход VPN."
 
-#. Kill switch status: in force while connected, traffic is blocked if the tunnel drops.
+#. Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "adv_kill_switch_state_connected"
-msgid "In force: if the tunnel drops, this device's traffic is blocked instead of going out unprotected."
-msgstr "Действует: если туннель оборвётся, трафик этого устройства будет заблокирован вместо выхода без защиты."
+msgid "In force: if the tunnel drops, traffic is held instead of going out unprotected. Only apps and sites you chose to bypass can still connect."
+msgstr "Действует: если туннель оборвётся, трафик будет удерживаться, а не уходить без защиты. Подключаться могут только приложения и сайты, которые вы направили в обход VPN."
 
 #. Kill switch status: the system service could not install the block.
 msgctxt "adv_kill_switch_state_failed"
@@ -1501,6 +1501,16 @@ msgctxt "app_split_active_none"
 msgid "No app split — all apps use the VPN"
 msgstr "Без разделения — VPN используют все приложения"
 
+#. Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.
+msgctxt "app_split_include_launcher_note_linux"
+msgid "An included app uses the VPN when you open it from its (VPN only) launcher."
+msgstr "Включённое приложение использует VPN, когда вы открываете его из ярлыка (только через VPN)."
+
+#. App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.
+msgctxt "app_split_lockdown_note"
+msgid "Android's “Block connections without VPN” setting is on: apps outside the VPN can't connect. Turn it off in Android's VPN settings to let them connect."
+msgstr "Настройка Android «Блокировать подключения без VPN» включена: приложения вне VPN не могут подключиться. Отключите её в настройках VPN Android, чтобы они могли подключаться."
+
 #. transfer stats and split rules
 msgctxt "app_split_precedence_note"
 msgid "Included apps take precedence: when any app is included, only included apps use the VPN and exclusions have no effect."
@@ -1515,6 +1525,26 @@ msgstr "Правила разделения приложений"
 msgctxt "app_split_starter"
 msgid "0 split apps"
 msgstr "0 приложений в разделении"
+
+#. Windows, App split rules: per-app split tunneling cannot work on this PC, because the driver it needs is not installed or Windows did not load it. Shown as the sheet's summary line and under the App split rules row in Settings. Keep PC as the usual word for the user's Windows computer.
+msgctxt "app_split_unavailable"
+msgid "Not available on this PC"
+msgstr "Недоступно на этом компьютере"
+
+#. Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.
+msgctxt "app_split_unavailable_blocked_note"
+msgid "Windows did not load the driver that per-app split tunneling needs, so app rules don't apply on this PC. Your app rules are kept."
+msgstr "Windows не загрузила драйвер, нужный для раздельного туннелирования по приложениям, поэтому правила для приложений на этом компьютере не действуют. Ваши правила для приложений сохранены."
+
+#. Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.
+msgctxt "app_split_unavailable_linux_note"
+msgid "This Linux system doesn't support the nftables rules that excluding apps needs, so apps opened from their (outside VPN) launchers stay in the VPN. Your launchers are kept."
+msgstr "Эта система Linux не поддерживает правила nftables, нужные для исключения приложений, поэтому приложения, открытые из ярлыков (вне VPN), остаются в VPN. Ваши ярлыки сохранены."
+
+#. Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.
+msgctxt "app_split_unavailable_unsigned_note"
+msgid "Per-app split tunneling needs a Windows driver that Microsoft must sign first. It's coming once the driver is signed. Your app rules are kept and will apply then."
+msgstr "Для раздельного туннелирования по приложениям нужен драйвер Windows, который сначала должна подписать Microsoft. Функция появится, как только драйвер будет подписан. Ваши правила для приложений сохранятся и тогда начнут действовать."
 
 #. Linux: the body of the dialog shown when the app cannot start (its SDK host failed to initialize, so there is no window and no tray), under the heading something_went_wrong. The argument is the folder that holds the app's log files. The raw error follows on its own lines, untranslated.
 msgctxt "app_start_failed_detail"
@@ -3391,11 +3421,6 @@ msgctxt "best_matches"
 msgid "Best matches"
 msgstr "Лучшие совпадения"
 
-#. Gold pill on the recommended (annual) plan card.
-msgctxt "best_value"
-msgid "Best value"
-msgstr "Выгоднее всего"
-
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.
 msgctxt "beta_channel_line"
 msgid "Beta builds come through TestFlight on iPhone, iPad and Mac, and Google Play testing on Android, and the web."
@@ -3450,6 +3475,176 @@ msgstr "Выберите кошелек Bittensor"
 msgctxt "bittensor_continue_in_browser"
 msgid "Continue in your browser and approve the request in the {} extension."
 msgstr "Продолжите в браузере и подтвердите запрос в расширении {}."
+
+#. Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.
+msgctxt "bittensor_convert_action"
+msgid "Convert to TAO"
+msgstr "Конвертировать в TAO"
+
+#. Convert SN25α to TAO screen, label before the SN25α this key holds.
+msgctxt "bittensor_convert_balance"
+msgid "On this key"
+msgstr "На этом ключе"
+
+#. Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.
+msgctxt "bittensor_convert_body"
+msgid "The TAO lands on this same key. To send it, use a Bittensor wallet with your recovery phrase."
+msgstr "TAO поступят на этот же ключ. Чтобы отправить их, используйте кошелек Bittensor с вашей фразой восстановления."
+
+#. Convert SN25α to TAO screen, the button that sends the conversion.
+msgctxt "bittensor_convert_confirm"
+msgid "Convert"
+msgstr "Конвертировать"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.
+msgctxt "bittensor_convert_done_body"
+msgid "{0} became {1}."
+msgstr "{0} конвертировано в {1}."
+
+#. Convert SN25α to TAO screen, title when the conversion is done.
+msgctxt "bittensor_convert_done_title"
+msgid "Converted"
+msgstr "Конвертировано"
+
+#. Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.
+msgctxt "bittensor_convert_error_amount"
+msgid "Enter an amount, like 1.5."
+msgstr "Введите сумму, например 1.5."
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_high"
+msgid "You can convert up to {}."
+msgstr "Вы можете конвертировать до {}."
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_low"
+msgid "The smallest conversion is about {}."
+msgstr "Минимальная конвертация — около {}."
+
+#. Convert SN25α to TAO screen, an error when Bittensor can't be reached.
+msgctxt "bittensor_convert_error_chain"
+msgid "Couldn't reach Bittensor. Try again in a minute."
+msgstr "Не удалось связаться с Bittensor. Повторите попытку через минуту."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.
+msgctxt "bittensor_convert_error_expired"
+msgid "This conversion didn't go through in time, and now it can't. Nothing was charged."
+msgstr "Эта конвертация не прошла вовремя и теперь уже не пройдёт. Ничего не списано."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.
+msgctxt "bittensor_convert_error_failed"
+msgid "Bittensor couldn't complete this conversion, so nothing was sold. The network fee was still charged."
+msgstr "Bittensor не смог завершить эту конвертацию, поэтому ничего не продано. Комиссия сети всё равно списана."
+
+#. Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.
+msgctxt "bittensor_convert_error_impact"
+msgid "That much at once would move the price too far. Convert less at a time."
+msgstr "Столько за один раз слишком сильно сдвинет цену. Конвертируйте меньше за раз."
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_nothing"
+msgid "There's no SN25α on this key yet."
+msgstr "На этом ключе ещё нет SN25α."
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_pending"
+msgid "Another transaction from this key is still on its way. Try again in a few minutes."
+msgstr "Другая транзакция с этого ключа ещё в пути. Повторите попытку через несколько минут."
+
+#. Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.
+msgctxt "bittensor_convert_error_price"
+msgid "The price moved, so nothing was sent. Check the new numbers and try again."
+msgstr "Цена изменилась, поэтому ничего не отправлено. Проверьте новые цифры и повторите попытку."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.
+msgctxt "bittensor_convert_error_refused"
+msgid "Bittensor refused this conversion. Nothing was charged."
+msgstr "Bittensor отклонил эту конвертацию. Ничего не списано."
+
+#. Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.
+msgctxt "bittensor_convert_error_too_little"
+msgid "This key holds too little SN25α to convert. It has to cover the fee and Bittensor's smallest conversion."
+msgstr "На этом ключе слишком мало SN25α для конвертации. Их должно хватать на комиссию и минимальную конвертацию Bittensor."
+
+#. Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.
+msgctxt "bittensor_convert_error_update"
+msgid "Bittensor changed how converting works. The app needs an update before it can convert."
+msgstr "В Bittensor изменилась конвертация. Приложению нужно обновление, прежде чем оно сможет конвертировать."
+
+#. Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.
+msgctxt "bittensor_convert_failed_title"
+msgid "Nothing was converted"
+msgstr "Ничего не конвертировано"
+
+#. Convert SN25α to TAO screen, label before Bittensor's network fee.
+msgctxt "bittensor_convert_fee"
+msgid "Network fee"
+msgstr "Комиссия сети"
+
+#. Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_fee_in_alpha"
+msgid "This key has too little TAO for the fee, so it pays about {} instead."
+msgstr "На этом ключе слишком мало TAO для комиссии, поэтому вместо этого он платит около {}."
+
+#. Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.
+msgctxt "bittensor_convert_max"
+msgid "Max"
+msgstr "Макс."
+
+#. Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.
+msgctxt "bittensor_convert_minimum"
+msgid "Sells for at least"
+msgstr "Продажа не менее чем за"
+
+#. Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.
+msgctxt "bittensor_convert_price"
+msgid "Price of 1 SN25α"
+msgstr "Цена 1 SN25α"
+
+#. Convert SN25α to TAO screen, label before the TAO that should arrive.
+msgctxt "bittensor_convert_receive"
+msgid "You get about"
+msgstr "Вы получите около"
+
+#. Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_remainder"
+msgid "The other {} converts too, because Bittensor doesn't keep a balance that small."
+msgstr "Остальные {} тоже конвертируются, потому что Bittensor не хранит такой маленький баланс."
+
+#. Convert SN25α to TAO screen, under bittensor_convert_sending_title.
+msgctxt "bittensor_convert_sending_body"
+msgid "This usually takes a few seconds."
+msgstr "Обычно это занимает несколько секунд."
+
+#. Convert SN25α to TAO screen, title while the conversion is being sent.
+msgctxt "bittensor_convert_sending_title"
+msgid "Sending your conversion"
+msgstr "Отправка вашей конвертации"
+
+#. Convert SN25α to TAO screen, title.
+msgctxt "bittensor_convert_title"
+msgid "Convert SN25α to TAO"
+msgstr "Конвертировать SN25α в TAO"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_unknown_title.
+msgctxt "bittensor_convert_unknown_body"
+msgid "We couldn't confirm what this conversion did. Check your balance before you convert again."
+msgstr "Нам не удалось подтвердить результат этой конвертации. Проверьте баланс, прежде чем конвертировать снова."
+
+#. Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.
+msgctxt "bittensor_convert_unknown_title"
+msgid "Check your balance"
+msgstr "Проверьте свой баланс"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_waiting_title.
+msgctxt "bittensor_convert_waiting_body"
+msgid "Your conversion was sent. It usually takes about a minute. You can close the app and look again later."
+msgstr "Ваша конвертация отправлена. Обычно это занимает около минуты. Вы можете закрыть приложение и посмотреть позже."
+
+#. Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.
+msgctxt "bittensor_convert_waiting_title"
+msgid "Waiting for Bittensor"
+msgstr "Ожидание Bittensor"
 
 #. Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).
 msgctxt "bittensor_error_address_not_in_wallet"
@@ -3981,7 +4176,7 @@ msgctxt "bittensor_manual_choice_hint"
 msgid "btcli, or any wallet that can sign a pasted message"
 msgstr "btcli или любой кошелек, который может подписать вставленное сообщение"
 
-#. Button in ur.io's manual signing form: copies the full btcli command, which contains the message to sign.
+#. Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.
 msgctxt "bittensor_manual_copy_command"
 msgid "Copy btcli command"
 msgstr "Скопировать команду btcli"
@@ -9167,6 +9362,31 @@ msgctxt "burner_yesterday"
 msgid "Yesterday"
 msgstr "Вчера"
 
+#. A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.
+msgctxt "buy_pro_add_year"
+msgid "Add a year"
+msgstr "Добавить год"
+
+#. A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.
+msgctxt "buy_pro_change_to_yearly"
+msgid "Change to yearly"
+msgstr "Перейти на годовой тариф"
+
+#. The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.
+msgctxt "buy_pro_difference_note"
+msgid "You pay only the difference today."
+msgstr "Сегодня вы платите только разницу."
+
+#. Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.
+msgctxt "buy_pro_new_plan_note"
+msgid "Your new plan starts when your current time ends."
+msgstr "Новый тариф начнётся, когда закончится текущий срок."
+
+#. The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.
+msgctxt "buy_pro_new_year_note"
+msgid "Your new year starts when your current time ends."
+msgstr "Новый год Pro начнётся, когда закончится текущий срок."
+
 #. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
 msgctxt "by_default_you_get_10_gib_month_here_s_how_you"
 msgid "By default you get 10 GiB/month. Here's how you can earn extra bandwidth:"
@@ -9177,7 +9397,7 @@ msgctxt "by_subscribing_you_agree_to_urnetwork_s_terms"
 msgid "By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)"
 msgstr "Подписываясь, вы соглашаетесь с [Условиями обслуживания](https://ur.io/terms) и [Политикой конфиденциальности](https://ur.io/privacy) URnetwork"
 
-#. App split rules: rule choice sending the app around the VPN (local route).
+#. App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.
 msgctxt "bypass_vpn"
 msgid "Bypass VPN"
 msgstr "В обход VPN"
@@ -9432,7 +9652,7 @@ msgctxt "claim_to_address_linux"
 msgid "To {}"
 msgstr "На {}"
 
-#. Shown when the device cannot send claims (no gas key on this host).
+#. Shown when the device cannot send claims (no gas key on this host). Linux and Windows.
 msgctxt "claim_unavailable_linux"
 msgid "Claiming is not available on this device yet."
 msgstr "Получение пока недоступно на этом устройстве."
@@ -9491,6 +9711,14 @@ msgstr "Ваш тариф достиг лимита одновременно п�
 msgctxt "client_limit_upgrade_message"
 msgid "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgstr "Бесплатный тариф позволяет подключать одновременно ограниченное число устройств. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
+
+#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
+msgctxt "client_limit_upgrade_message_count"
+msgid "Your free plan connects {} device at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
+msgid_plural "Your free plan connects {} devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
+msgstr[0] "Бесплатный тариф позволяет подключать одновременно {} устройство. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
+msgstr[1] "Бесплатный тариф позволяет подключать одновременно {} устройства. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
+msgstr[2] "Бесплатный тариф позволяет подключать одновременно {} устройств. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
 
 #. Title of a card that shows statistics about the client's network usage.
 msgctxt "client_statistics"
@@ -11059,15 +11287,15 @@ msgctxt "conn_failed_detail"
 msgid "No providers could be reached. Retry rebuilds the connection from scratch."
 msgstr "Не удалось связаться ни с одним провайдером. Повторная попытка заново выстраивает соединение с нуля."
 
-#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).
+#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_failsafe_armed"
-msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Your traffic stays blocked until it reconnects."
-msgstr "Если URnetwork вскоре не ответит, подключение автоматически перезапустится. Ваш трафик останется заблокированным, пока подключение не восстановится."
+msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Until it reconnects, traffic is held, except apps and sites you chose to bypass."
+msgstr "Если URnetwork вскоре не ответит, подключение автоматически перезапустится. Пока подключение не восстановится, трафик удерживается, кроме приложений и сайтов, которые вы направили в обход VPN."
 
-#. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.
+#. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_failsafe_blocked"
-msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch is on, so nothing leaves this machine until you connect again or turn the kill switch off — nothing is leaking."
-msgstr "Туннель не мог передавать трафик, поэтому URnetwork его отключил. Kill switch включён, поэтому ничто не покидает этот компьютер, пока вы снова не подключитесь или не выключите Kill switch, — утечек нет."
+msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch is on, so traffic is held until you connect again or turn the kill switch off. Only apps and sites you chose to bypass can still connect."
+msgstr "Туннель не мог передавать трафик, поэтому URnetwork его отключил. Kill switch включён, поэтому трафик удерживается, пока вы снова не подключитесь или не выключите Kill switch. Подключаться могут только приложения и сайты, которые вы направили в обход VPN."
 
 #. Windows and Linux Connect page line, and Windows tray notification, after the service stopped a tunnel that carried nothing, with the kill switch off. Keep the emphasis on NOT.
 msgctxt "conn_failsafe_restored"
@@ -11104,10 +11332,10 @@ msgctxt "conn_reason_rate_limited"
 msgid "Rate limited — waiting…"
 msgstr "Превышен лимит запросов — ожидание…"
 
-#. Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).
+#. Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_traffic_blocked"
-msgid "No working provider right now — your traffic is blocked, not exposed. Disconnect to go back to your normal connection."
-msgstr "Сейчас нет работающего провайдера — ваш трафик заблокирован, а не открыт. Отключитесь, чтобы вернуться к обычному подключению."
+msgid "No working provider right now — your traffic is held, not exposed, except apps and sites you chose to bypass. Disconnect to go back to your normal connection."
+msgstr "Сейчас нет работающего провайдера — ваш трафик удерживается, а не открыт, кроме приложений и сайтов, которые вы направили в обход VPN. Отключитесь, чтобы вернуться к обычному подключению."
 
 #. Windows and Linux Connect page line while connected but no provider carries traffic, and leak protection (the Windows firewall policy, the Linux kill switch's block floor) is not in force.
 msgctxt "conn_traffic_blocked_unprotected"
@@ -11129,10 +11357,10 @@ msgctxt "conn_tray_disconnecting"
 msgid "Disconnecting — traffic is still going through the tunnel"
 msgstr "Отключение — трафик всё ещё идёт через туннель"
 
-#. Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.
+#. Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_tray_failsafe_blocked"
-msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch is on, so this machine stays blocked and nothing is leaking. Reconnect, or turn off the kill switch from this menu."
-msgstr "Туннель не мог передавать трафик, поэтому URnetwork его отключил. Kill switch включён, поэтому этот компьютер остаётся заблокированным и утечек нет. Подключитесь снова или выключите Kill switch в этом меню."
+msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch holds traffic, except apps and sites you chose to bypass. Reconnect, or turn it off from this menu."
+msgstr "Туннель не мог передавать трафик, поэтому URnetwork его отключил. Kill switch удерживает трафик, кроме приложений и сайтов, которые вы направили в обход VPN. Подключитесь снова или выключите его в этом меню."
 
 #. Windows tray tooltip after the service stopped a tunnel that carried nothing.
 msgctxt "conn_tray_failsafe_stopped"
@@ -11183,6 +11411,41 @@ msgstr "Подключите кошелек Bittensor, чтобы добавит
 msgctxt "connect_options"
 msgid "Connect options"
 msgstr "Параметры подключения"
+
+#. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
+msgctxt "connect_pill_auto_accessibility"
+msgid "Connection mode Auto, using Quality providers. Switch to Speed."
+msgstr "Режим подключения: «Авто», с провайдерами уровня «Качество». Переключить на «Скорость»."
+
+#. The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.
+msgctxt "connect_pill_post_quantum"
+msgid "Post-quantum"
+msgstr "Постквантовое"
+
+#. The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Auto: Auto uses Quality providers, the higher tier of providers Pro includes, so the pill names the tier, followed by a small "Auto" tag. One word, a noun naming the provider tier; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Auto toast.
+msgctxt "connect_pill_quality"
+msgid "Quality"
+msgstr "Качество"
+
+#. The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Speed, which connects to more providers for the fastest setup. One word, the mode's name; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Speed toast. Apple reads the word from advanced_speed (the same English "Speed").
+msgctxt "connect_pill_speed"
+msgid "Speed"
+msgstr "Скорость"
+
+#. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
+msgctxt "connect_pill_speed_accessibility"
+msgid "Connection mode Speed. Switch back to Auto, which uses Quality."
+msgstr "Режим подключения: «Скорость». Вернуться к «Авто», который использует «Качество»."
+
+#. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.
+msgctxt "connect_pill_toast_auto"
+msgid "Auto: as a Pro member, Auto uses Quality providers."
+msgstr "«Авто»: для участников Pro режим «Авто» использует провайдеров уровня «Качество»."
+
+#. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.
+msgctxt "connect_pill_toast_speed"
+msgid "Speed: connects to more providers for the fastest setup. Tap again for Auto."
+msgstr "«Скорость»: подключается к большему числу провайдеров для самой быстрой настройки. Нажмите ещё раз, чтобы вернуться к «Авто»."
 
 #. Call to action
 msgctxt "connect_seeker_wallet"
@@ -11685,7 +11948,7 @@ msgctxt "couldn_t_load_subscription_options"
 msgid "Couldn't load subscription options. Check your connection and retry."
 msgstr "Не удалось загрузить варианты подписки. Проверьте подключение и повторите попытку."
 
-#. Restore-purchases outcome: the App Store sync failed (e.g. the user cancelled the credentials prompt or the store was unreachable) and no entitlement was found locally (Shared/ViewModels/AppStoreSubscriptionManager.swift).
+#. Restore-purchases outcome: the store could not be read (e.g. on apple the user cancelled the credentials prompt) and no purchase was found locally, or on android the server gave no answer yet (Shared/ViewModels/AppStoreSubscriptionManager.swift).
 msgctxt "couldn_t_restore_purchases"
 msgid "Couldn't restore purchases. Please try again."
 msgstr "Не удалось восстановить покупки. Попробуйте снова."
@@ -12050,7 +12313,7 @@ msgctxt "crypto_term_ended_notice"
 msgid "Your paid year of Pro has ended. Renew by {} to keep Pro."
 msgstr "Ваш оплаченный год Pro закончился. Продлите не позднее {}, чтобы сохранить Pro."
 
-#. Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.
+#. Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).
 msgctxt "crypto_term_renew"
 msgid "Renew"
 msgstr "Продлить"
@@ -14006,6 +14269,21 @@ msgctxt "device"
 msgid "Device"
 msgstr "Устройство"
 
+#. Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).
+msgctxt "device_clock_ahead"
+msgid "This device's clock is {} ahead. Turn on setting the date and time automatically, then connect again."
+msgstr "Часы этого устройства спешат, разница — {}. Включите автоматическую установку даты и времени, затем подключитесь снова."
+
+#. Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).
+msgctxt "device_clock_behind"
+msgid "This device's clock is {} behind. Turn on setting the date and time automatically, then connect again."
+msgstr "Часы этого устройства отстают, разница — {}. Включите автоматическую установку даты и времени, затем подключитесь снова."
+
+#. Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.
+msgctxt "device_clock_fix_dual_boot"
+msgid "If this computer also runs another operating system, or this is a virtual machine, they may disagree about the time zone of the hardware clock: set both to keep it in UTC."
+msgstr "Если на этом компьютере работает и другая операционная система или это виртуальная машина, они могут по-разному понимать часовой пояс аппаратных часов: настройте обе так, чтобы они хранили время в UTC."
+
 #. Status label shown when this device can be discovered by peers on the network.
 msgctxt "device_discoverable"
 msgid "This device is discoverable"
@@ -14294,10 +14572,10 @@ msgctxt "dns_builtin_blocker_label"
 msgid "URnetwork ad blocker"
 msgstr "Блокировщик рекламы URnetwork"
 
-#. Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.
+#. Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.
 msgctxt "dns_builtin_blocker_note"
-msgid "URnetwork's own blocker. It works with any DNS choice and checks each name first."
-msgstr "Собственный блокировщик URnetwork. Работает с любым выбранным DNS и проверяет каждое имя первым."
+msgid "URnetwork's own blocker. It works with any DNS choice and checks each name first. Sites your split rules send outside the VPN are not checked."
+msgstr "Собственный блокировщик URnetwork. Работает с любым выбранным DNS и проверяет каждое имя первым. Сайты, которые ваши правила разделения направляют вне VPN, не проверяются."
 
 #. DNS settings, Custom: note that a filtering DNS server added beside URnetwork's default servers doesn't filter, because each lookup takes the fastest answer, usually an unfiltered one.
 msgctxt "dns_custom_mix_note"
@@ -15109,6 +15387,11 @@ msgctxt "email_support_at"
 msgid "Email support at"
 msgstr "Пишите в поддержку:"
 
+#. One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.
+msgctxt "embed_plan_many_proxies"
+msgid "Running many proxies? Ask about the Embed plan: {}"
+msgstr "Используете много прокси? Спросите о тарифе Embed: {}"
+
 #. Emoji keyboard group: sports, games and activities.
 msgctxt "emoji_group_activities"
 msgid "Activities"
@@ -15379,30 +15662,15 @@ msgctxt "exclude_app_description"
 msgid "This app bypasses the tunnel."
 msgstr "Это приложение обходит туннель."
 
-#. Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.
-msgctxt "exclude_app_launcher_failed"
-msgid "Couldn't change the launcher. Check that your applications folder can be written."
-msgstr "Не удалось изменить ярлык. Проверьте, что в папку приложений можно записывать."
-
 #. Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.
 msgctxt "exclude_app_launcher_name"
 msgid "{} (outside VPN)"
 msgstr "{} (вне VPN)"
 
-#. Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).
-msgctxt "exclude_apps_from_vpn"
-msgid "Exclude apps from the VPN"
-msgstr "Исключить приложения из VPN"
-
-#. Settings, Connections: note under the Exclude apps from the VPN row.
-msgctxt "exclude_apps_from_vpn_note"
-msgid "Adds a launcher to your app menu that opens the app outside the VPN."
-msgstr "Добавляет в меню приложений ярлык, который открывает приложение вне VPN."
-
-#. Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.
+#. Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.
 msgctxt "exclude_apps_launcher_note"
-msgid "Each app you turn on gets a second launcher in your app menu, with (outside VPN) after its name. An app opened from that launcher bypasses the VPN and the kill switch. An app that is already running stays in the VPN until you quit it, and Flatpak and Snap apps are not listed."
-msgstr "Каждое включённое приложение получает в меню приложений второй ярлык с пометкой (вне VPN) после названия. Приложение, открытое из этого ярлыка, обходит VPN и kill switch. Уже запущенное приложение остаётся в VPN, пока вы его не закроете, а приложения Flatpak и Snap не показываются."
+msgid "Each app you turn on gets a second launcher in your app menu, with (outside VPN) after its name. An app opened from that launcher bypasses the VPN and the kill switch, but on some systems it can't look up names while the kill switch is blocking traffic. An app that is already running stays in the VPN until you quit it, and Flatpak and Snap apps are not listed."
+msgstr "Каждое включённое приложение получает в меню приложений второй ярлык с пометкой (вне VPN) после названия. Приложение, открытое из этого ярлыка, обходит VPN и kill switch, но в некоторых системах не может разрешать имена, пока kill switch блокирует трафик. Уже запущенное приложение остаётся в VPN, пока вы его не закроете, а приложения Flatpak и Snap не показываются."
 
 #. Button beside a search result on the Excluded exit locations screen: adds that country, region or city to the excluded list. Short.
 msgctxt "exclude_exit_location"
@@ -15629,6 +15897,11 @@ msgctxt "extension_data_limit_disconnect_first"
 msgid "To buy data, press Disconnect first. Payment can't get through until you do."
 msgstr "Чтобы купить данные, сначала выберите «Отключить». До этого оплата не пройдёт."
 
+#. What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.
+msgctxt "extension_grace"
+msgid "The browser extension is moving to Pro. Yours works until {}."
+msgstr "Расширение браузера переходит в Pro. Ваше работает до {}."
+
 #. Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.
 msgctxt "extension_ip_checking"
 msgid "Checking IP…"
@@ -15658,6 +15931,36 @@ msgstr "Получайте уведомление, когда закончатс
 msgctxt "extension_out_of_data_held"
 msgid "Pages won't load in this browser until data is available or you disconnect."
 msgstr "Страницы в этом браузере не будут загружаться, пока не появятся данные или пока вы не отключитесь."
+
+#. Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.
+msgctxt "extension_payment_not_made"
+msgid "I haven't paid"
+msgstr "Оплаты не было"
+
+#. The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.
+msgctxt "extension_pro_finish_on_site"
+msgid "Complete your purchase on ur.io. Your plan updates here automatically once payment is confirmed."
+msgstr "Завершите покупку на ur.io. Ваш тариф обновится здесь автоматически, как только платеж будет подтвержден."
+
+#. The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.
+msgctxt "extension_pro_opens_site"
+msgid "Opens ur.io in a new tab, signed in to {}."
+msgstr "Открывает ur.io в новой вкладке со входом в {}."
+
+#. The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.
+msgctxt "extension_pro_price_on_site"
+msgid "You'll see the price on ur.io before you pay."
+msgstr "Вы увидите цену на ur.io до оплаты."
+
+#. What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.
+msgctxt "extension_pro_required"
+msgid "The browser extension is part of Pro."
+msgstr "Расширение браузера входит в Pro."
+
+#. The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.
+msgctxt "extension_pro_trial_cancel"
+msgid "Cancel at {} before the trial ends and you won't be charged."
+msgstr "Отмените на {} до конца пробного периода, и с вас ничего не спишут."
 
 #. Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.
 msgctxt "extension_proxy_active_network_unreachable"
@@ -15689,6 +15992,11 @@ msgctxt "extension_status_proxy_policy"
 msgid "Proxy managed by policy"
 msgstr "Прокси управляется правилом"
 
+#. Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.
+msgctxt "extension_traffic_direct_now"
+msgid "This browser's traffic now goes out directly, without URnetwork."
+msgstr "Трафик этого браузера теперь идёт напрямую, без URnetwork."
+
 #. Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.
 msgctxt "extension_turn_on_alerts"
 msgid "Turn on alerts"
@@ -15698,6 +16006,16 @@ msgstr "Включить уведомления"
 msgctxt "extension_waiting_for_provider_held"
 msgid "Pages won't load in this browser until a provider answers or you disconnect."
 msgstr "Страницы в этом браузере не будут загружаться, пока не ответит провайдер или пока вы не отключитесь."
+
+#. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
+msgctxt "extension_webrtc_not_limited"
+msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
+msgstr "URnetwork не может ограничить WebRTC в этом браузере, поэтому сайты по-прежнему могут видеть ваш настоящий IP-адрес через WebRTC."
+
+#. Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.
+msgctxt "extension_webrtc_other_extension"
+msgid "Another extension controls this browser's WebRTC setting, so websites can still see your real IP address through WebRTC. Turn that extension off so URnetwork can hide it."
+msgstr "Другое расширение управляет настройкой WebRTC в этом браузере, поэтому сайты по-прежнему могут видеть ваш настоящий IP-адрес через WebRTC. Отключите это расширение, чтобы URnetwork мог его скрыть."
 
 #. Used in Shared/Intents/ConnectIntent.swift.
 msgctxt "failed_to_connect"
@@ -15749,6 +16067,11 @@ msgctxt "feedback_header"
 msgid "Get in touch"
 msgstr "Свяжитесь с нами"
 
+#. Feedback screen, the card shown after feedback is sent (under "Sent! Thanks for your feedback."): the small label above the sent feedback's id, which the user can copy with the Copy button beside it and quote to support. The id itself is shown as is.
+msgctxt "feedback_id"
+msgid "Feedback ID"
+msgstr "ID отзыва"
+
 #. Call to action
 msgctxt "feedback_include_logs"
 msgid "Attach logs to feedback (optional)"
@@ -15758,6 +16081,31 @@ msgstr "Приложить логи к отзыву (необязательно)
 msgctxt "feedback_label"
 msgid "Feedback box"
 msgstr "Поле для отзыва"
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the server refused the attached device logs because it takes only one log upload per network (the user's URnetwork network) every 5 minutes. The feedback itself was sent; only its logs are missing.
+msgctxt "feedback_logs_rate_limited"
+msgid "Logs not uploaded: only one upload per network every 5 minutes. Try again later."
+msgstr "Логи не отправлены: одна сеть может отправлять их не чаще одного раза в 5 минут. Попробуйте позже."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.
+msgctxt "feedback_logs_upload_failed"
+msgid "Logs upload failed."
+msgstr "Не удалось отправить логи."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs were handed off for upload (by the VPN extension) but no answer came back to confirm the upload finished, so they may or may not have arrived. The feedback itself was sent.
+msgctxt "feedback_logs_upload_unconfirmed"
+msgid "Logs sent, but the upload did not confirm it finished."
+msgstr "Логи отправлены, но подтверждение о завершении передачи не получено."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line once the attached device logs finished uploading.
+msgctxt "feedback_logs_uploaded"
+msgid "Logs uploaded."
+msgstr "Логи отправлены."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line while the attached device logs are still uploading. The feedback itself has already been sent.
+msgctxt "feedback_logs_uploading"
+msgid "Uploading logs…"
+msgstr "Отправка логов…"
 
 #. Feedback Screen
 msgctxt "feedback_placeholder"
@@ -16062,6 +16410,26 @@ msgctxt "guest_mode"
 msgid "Guest Mode"
 msgstr "Гостевой режим"
 
+#. Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).
+msgctxt "guest_paid_add_sign_in_body"
+msgid "What you paid for is tied to this device. Add a sign-in method so you don't lose it if you lose the device."
+msgstr "То, что вы оплатили, привязано к этому устройству. Добавьте способ входа, чтобы не потерять покупку, если потеряете устройство."
+
+#. Button under guest_paid_sign_out_body: signs out although what was paid for is lost.
+msgctxt "guest_paid_sign_out_anyway"
+msgid "Sign out anyway"
+msgstr "Всё равно выйти"
+
+#. Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.
+msgctxt "guest_paid_sign_out_body"
+msgid "You can't sign back in to this network yet, so you would lose what you paid for. Add a sign-in method first."
+msgstr "Войти в эту сеть снова пока нельзя, поэтому вы потеряете то, что оплатили. Сначала добавьте способ входа."
+
+#. Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.
+msgctxt "guest_paid_sign_out_title"
+msgid "Sign out and lose what you paid for?"
+msgstr "Выйти и потерять то, что вы оплатили?"
+
 msgctxt "hash_count"
 msgid "#{}"
 msgstr "#{}"
@@ -16112,6 +16480,41 @@ msgid_plural "{} hosts"
 msgstr[0] "{} хост"
 msgstr[1] "{} хоста"
 msgstr[2] "{} хостов"
+
+#. Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.
+msgctxt "hosted_proxies"
+msgid "Hosted proxies"
+msgstr "Размещённые прокси"
+
+#. What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.
+msgctxt "hosted_proxies_grace"
+msgid "Hosted proxies are moving to Pro. Yours works until {}."
+msgstr "Размещённые прокси переходят в Pro. Ваш работает до {}."
+
+#. What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.
+msgctxt "hosted_proxies_pro_required"
+msgid "Hosted proxies are part of Pro."
+msgstr "Размещённые прокси входят в Pro."
+
+#. Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.
+msgctxt "hosted_proxies_pro_required_message"
+msgid "Hosted proxies are part of Pro. Upgrade to use them again."
+msgstr "Размещённые прокси входят в Pro. Перейдите на Pro, чтобы снова ими пользоваться."
+
+#. The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
+msgctxt "hosted_proxy_smtp_warning_message"
+msgid "Hosted proxies block SMTP port 25, the port mail servers use to deliver to each other. On {0}, a hosted proxy on this network hit this block. This is a warning: your network is not suspended. The block checks only the port number, and we keep only the time of this warning. To send email through a hosted proxy, use your email provider's submission port (587 or 465) or an email service. Please make that change before {1}."
+msgstr "Размещённые прокси блокируют SMTP-порт 25 — порт, через который почтовые серверы доставляют почту друг другу. {0} размещённый прокси в этой сети попал под эту блокировку. Это предупреждение: ваша сеть не приостановлена. Блокировка проверяет только номер порта, и мы храним только время этого предупреждения. Чтобы отправлять почту через размещённый прокси, используйте порт отправки вашего почтового провайдера (587 или 465) или почтовый сервис. Пожалуйста, сделайте это до {1}."
+
+#. The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
+msgctxt "hosted_proxy_smtp_warning_repeat"
+msgid "If a hosted proxy on this network hits the block again between {0} and {1}, the network will be suspended. From {1}, the next one gets a new warning instead."
+msgstr "Если размещённый прокси в этой сети снова попадёт под блокировку в период с {0} по {1}, сеть будет приостановлена. Начиная с {1}, следующий случай получит вместо этого новое предупреждение."
+
+#. The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
+msgctxt "hosted_proxy_smtp_warning_title"
+msgid "Port 25 is blocked on hosted proxies"
+msgstr "Порт 25 заблокирован на размещённых прокси"
 
 #. The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.
 msgctxt "hotspot_proxy"
@@ -16360,6 +16763,11 @@ msgstr "Направить через VPN"
 msgctxt "include_app_description"
 msgid "Only included apps use the tunnel."
 msgstr "Туннель используют только включённые приложения."
+
+#. Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.
+msgctxt "include_app_launcher_name"
+msgid "{} (VPN only)"
+msgstr "{} (только через VPN)"
 
 #. Toggle on the share screen: also include the extender DNS name, gossip URL and root keys in the code.
 msgctxt "include_extender_settings"
@@ -18243,7 +18651,7 @@ msgctxt "not_available_yet"
 msgid "This isn’t available yet."
 msgstr "Это пока недоступно."
 
-#. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
+#. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).
 msgctxt "not_now"
 msgid "Not now"
 msgstr "Не сейчас"
@@ -18405,6 +18813,11 @@ msgstr "Открываем ваш кошелек Bittensor в браузере�
 msgctxt "opening_wallet_in_browser"
 msgid "Opening your wallet in the browser…"
 msgstr "Открываем ваш кошелек в браузере…"
+
+#. Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.
+msgctxt "opens_ur_io_in_browser"
+msgid "Opens ur.io in your browser."
+msgstr "Открывает ur.io в браузере."
 
 #. Referring to the two options 'Get started' *or* 'Login with Apple'
 msgctxt "or"
@@ -18601,6 +19014,56 @@ msgctxt "other_devices_none"
 msgid "No other devices."
 msgstr "Других устройств нет."
 
+#. Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.
+msgctxt "other_plan_cancel"
+msgid "Cancel the other plan"
+msgstr "Отменить другой тариф"
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.
+msgctxt "other_plan_card_renewal_off"
+msgid "Your card payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
+msgstr "Ваш платёж картой получен. Мы отключили продление вашего другого тарифа Pro, поэтому за него больше ничего не спишут."
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.
+msgctxt "other_plan_card_renews_apple"
+msgid "You have two active payments for Pro. Your card payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again."
+msgstr "У вас два активных платежа за Pro. Ваш платёж картой получен, но ваш тариф из App Store по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.
+msgctxt "other_plan_card_renews_gamma"
+msgid "You have two active payments for Pro. Your card payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again."
+msgstr "У вас два активных платежа за Pro. Ваш платёж картой получен, но ваш тариф с оплатой через Gamma по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.
+msgctxt "other_plan_card_renews_google"
+msgid "You have two active payments for Pro. Your card payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again."
+msgstr "У вас два активных платежа за Pro. Ваш платёж картой получен, но ваш тариф из Google Play по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.
+msgctxt "other_plan_renewal_off"
+msgid "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
+msgstr "Ваш платёж криптовалютой получен. Мы отключили продление вашего другого тарифа Pro, поэтому за него больше ничего не спишут."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.
+msgctxt "other_plan_renews_apple"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again."
+msgstr "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф из App Store по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.
+msgctxt "other_plan_renews_card"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your card plan still renews. Cancel it so you aren't charged again."
+msgstr "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф с оплатой картой по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.
+msgctxt "other_plan_renews_gamma"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again."
+msgstr "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф с оплатой через Gamma по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.
+msgctxt "other_plan_renews_google"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again."
+msgstr "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф из Google Play по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+
 #. Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.
 msgctxt "out_of_data_buy_data"
 msgid "Buy data"
@@ -18616,7 +19079,7 @@ msgctxt "out_of_data_buy_data_kill_switch_note"
 msgid "The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device."
 msgstr "Kill switch включён, поэтому эта страница не может загрузиться здесь. Выключите его в разделе «Настройки» или откройте ur.io/buy-data на другом устройстве."
 
-#. Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
+#. What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
 msgctxt "out_of_data_free_body"
 msgid "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
 msgstr "UR Pro добавляет 10 TiB в месяц, уровень качества провайдеров и профили WireGuard, OpenVPN и SOCKS."
@@ -18981,6 +19444,11 @@ msgctxt "payment_confirmation_processing"
 msgid "We're confirming your payment now. Your plan will update automatically — you don't need to do anything."
 msgstr "Мы подтверждаем ваш платёж. Ваш тариф обновится автоматически — ничего делать не нужно."
 
+#. Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.
+msgctxt "payment_failed_not_charged"
+msgid "Your payment didn't go through, and nothing was charged. Try again, or pay another way."
+msgstr "Платёж не прошёл, и ничего не списано. Попробуйте ещё раз или оплатите другим способом."
+
 #. Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.
 msgctxt "payment_failed_pay_with_crypto"
 msgid "Pay with crypto"
@@ -18996,10 +19464,10 @@ msgctxt "payment_failed_trial_notice"
 msgid "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
 msgstr "Ваш бесплатный пробный период закончился, но первый платёж не прошёл. Повторите оплату, чтобы сохранить Pro."
 
-#. Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.
-msgctxt "payment_not_completed"
-msgid "Your payment could not be completed."
-msgstr "Не удалось завершить платёж."
+#. Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.
+msgctxt "payment_outcome_unknown"
+msgid "We couldn't tell whether your payment went through. Check your plan in a few minutes before you pay again."
+msgstr "Нам не удалось узнать, прошёл ли платёж. Через несколько минут проверьте свой тариф, прежде чем платить снова."
 
 #. In-app notice while the renewal payment of a UR Pro subscription has failed (a declined card, for example) and the store is still retrying it. If no payment goes through before the retries end, the subscription is cancelled. Keep UR Pro and Pro (the plan's name) unchanged. Didn't go through = failed.
 msgctxt "payment_past_due_notice"
@@ -19324,6 +19792,31 @@ msgctxt "plan_billed_yearly_price_for_country"
 msgid "Billed once a year · price for {}"
 msgstr "Списание раз в год · цена для страны {}"
 
+#. Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.
+msgctxt "plan_change_bank_confirm"
+msgid "Your bank wants to confirm this payment. Finish it in the browser, then come back here."
+msgstr "Ваш банк хочет подтвердить этот платёж. Завершите подтверждение в браузере и вернитесь сюда."
+
+#. The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.
+msgctxt "plan_change_credit"
+msgid "We took off {} for the unused days of your month."
+msgstr "Мы вычли {} за неиспользованные дни вашего месяца."
+
+#. The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.
+msgctxt "plan_change_pay"
+msgid "Pay {}"
+msgstr "Оплатить {}"
+
+#. The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).
+msgctxt "plan_change_to_pay_today"
+msgid "To pay today: {}"
+msgstr "К оплате сегодня: {}"
+
+#. The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.
+msgctxt "plan_change_year_ends"
+msgid "Your year ends on {0}, then renews at {1} a year."
+msgstr "Ваш год закончится {0}, затем тариф будет продлеваться по цене {1} в год."
+
 #. Android T25 to T27, a live plan and the steps in it. Critical path
 msgctxt "plan_critical_path"
 msgid "Critical path"
@@ -19413,11 +19906,6 @@ msgstr "Рекомендуется"
 msgctxt "plan_request"
 msgid "Your request"
 msgstr "Ваш запрос"
-
-#. Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.
-msgctxt "plan_save_percent"
-msgid "Save {}%"
-msgstr "Экономия {}%"
 
 #. Android T25 to T27, a live plan and the steps in it. {count} running at once {count} is the number of steps the plan reports as running at the same time.
 msgctxt "plan_simultaneous"
@@ -20082,17 +20570,22 @@ msgctxt "pro_benefits_simple"
 msgid "The best version of URnetwork."
 msgstr "Лучшая версия URnetwork."
 
-#. Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
+#. The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
 msgctxt "pro_benefits_tooltip"
 msgid "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies."
 msgstr "UR Pro добавляет 10 TiB в месяц, уровень качества провайдеров, профили WireGuard, OpenVPN и SOCKS и больше размещённых прокси."
+
+#. The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.
+msgctxt "pro_benefits_with_extension"
+msgid "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN."
+msgstr "UR Pro добавляет 10 TiB в месяц, уровень качества провайдеров, расширение браузера и размещённые прокси: HTTPS, SOCKS, WireGuard и OpenVPN."
 
 #. Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.
 msgctxt "pro_ending_body"
 msgid "It doesn't renew on its own. Renew to keep Pro."
 msgstr "Он не продлевается автоматически. Продлите, чтобы сохранить Pro."
 
-#. The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.
+#. The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play), and the Account screen's button that sells another year of Pro. Same words as crypto_term_renew in every language.
 msgctxt "pro_ending_renew"
 msgid "Renew"
 msgstr "Продлить"
@@ -20111,6 +20604,11 @@ msgstr "Используются функции Pro"
 msgctxt "pro_features_stopped"
 msgid "SOCKS, WireGuard and OpenVPN stopped working"
 msgstr "SOCKS, WireGuard и OpenVPN перестали работать"
+
+#. Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.
+msgctxt "pro_features_stopped_grace_message"
+msgid "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until {}. Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again."
+msgstr "SOCKS, WireGuard и OpenVPN входят в Pro, поэтому на ваших прокси они больше не работают. HTTP и HTTPS тоже переходят в Pro: они работают до {}. Перейдите на Pro, чтобы и дальше пользоваться всеми. Повторное подключение WireGuard может занять до 30 минут, а устройства с OpenVPN нужно подключить заново."
 
 #. Body under pro_features_stopped: SOCKS, WireGuard and OpenVPN are Pro features, so the hosted proxies of an account on the free plan no longer accept SOCKS, WireGuard or OpenVPN connections, while their HTTP and HTTPS proxies keep working. Upgrading to Pro turns them back on: SOCKS at once, WireGuard within 30 minutes, and OpenVPN once its devices connect again (an OpenVPN client stops when it is refused). Get Pro is the button beside it. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.
 msgctxt "pro_features_stopped_message"
@@ -22408,7 +22906,7 @@ msgctxt "restore_default_transports"
 msgid "Restore default transports"
 msgstr "Восстановить транспорты по умолчанию"
 
-#. Action label that resyncs App Store purchases (AppStore.sync + entitlement scan). Shown in Settings and in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).
+#. Action label that reads the store's purchases again and reports them to the server: the App Store on apple (AppStore.sync + entitlement scan), Google Play on android (settings/RestorePurchasesRow.kt). Shown in Settings and on apple in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).
 msgctxt "restore_purchases"
 msgid "Restore purchases"
 msgstr "Восстановить покупки"
@@ -23609,6 +24107,16 @@ msgctxt "sign_in_failed"
 msgid "Sign in failed"
 msgstr "Не удалось войти"
 
+#. Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.
+msgctxt "sign_in_link_details"
+msgid "Sign in only if you opened this link yourself: a link from someone else signs you in to their network."
+msgstr "Входите, только если вы сами открыли эту ссылку: ссылка от другого человека выполняет вход в его сеть."
+
+#. Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.
+msgctxt "sign_in_link_title"
+msgid "Sign in to {}?"
+msgstr "Войти в {}?"
+
 #. Account > sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
 msgctxt "sign_in_method_add_failed"
 msgid "We couldn't add the sign-in method. Try again."
@@ -23661,6 +24169,11 @@ msgstr "Войдите через Microsoft, чтобы добавить это�
 msgctxt "sign_in_with_seedphrase"
 msgid "Sign in with Seedphrase"
 msgstr "Войти по сид-фразе"
+
+#. The official Sign in with URnetwork button on the browser extension's sign-in screen. {logo} is where the button draws the URnetwork logo; a screen reader hears URnetwork there. Keep {logo} exactly once and never write the name in letters. The words are those of sign_in_with_google.
+msgctxt "sign_in_with_urnetwork"
+msgid "Sign in with {logo}"
+msgstr "Войти через {logo}"
 
 #. Sign-in screen and the add sign-in method sheet: the Sign in with X button.
 msgctxt "sign_in_with_x"
@@ -24377,6 +24890,16 @@ msgctxt "site_app_top200_add_signature"
 msgid "Add device"
 msgstr "Добавить устройство"
 
+#. App top200: how the URnetwork app claims the spot; {path} is Earnings › Top 200 and {button} the button Claim your spot (claim_your_spot), both in the reader's language. The payout key is the Bittensor key the network is paid to
+msgctxt "site_app_top200_app_body"
+msgid "In the newest version of the URnetwork app, open {0} and tap {1}. If your payout key is in your own wallet, you also sign one message and run one btcli command on a computer."
+msgstr "В последней версии приложения URnetwork откройте {0} и нажмите «{1}». Если ваш ключ для выплат находится в вашем собственном кошельке, вы также подписываете одно сообщение и выполняете одну команду btcli на компьютере."
+
+#. App top200: heads the first card, for a network that may claim a spot, about claiming in the URnetwork app
+msgctxt "site_app_top200_app_title"
+msgid "Claim in the app"
+msgstr "Займите место в приложении"
+
 #. App top200: re-check every device with the hotkey signature
 msgctxt "site_app_top200_apply_hotkey_sig"
 msgid "Apply hotkey signature"
@@ -24521,6 +25044,16 @@ msgstr "Создайте манифест парка на устройстве �
 msgctxt "site_app_top200_manifest_hotkey_mismatch"
 msgid "The manifest's hotkey is not the hotkey entered in step 1."
 msgstr "Hotkey в манифесте не совпадает с hotkey, указанным на шаге 1."
+
+#. App top200: above the manual steps; someone who claims in the app must skip them, or pays the registration a second time
+msgctxt "site_app_top200_manual_body"
+msgid "Use the steps below only if you run your own hotkey. If you claim in the app, skip them: registering twice costs twice."
+msgstr "Выполняйте шаги ниже, только если используете свой hotkey. Если вы занимаете место в приложении, пропустите их: за две регистрации придётся заплатить дважды."
+
+#. App top200: heads the card above the manual steps, for people who run their own hotkey
+msgctxt "site_app_top200_manual_title"
+msgid "Run your own hotkey"
+msgstr "Используйте свой hotkey"
 
 #. App top200 limits: when the next settlement epoch starts. {when} is an estimated local date and time
 msgctxt "site_app_top200_next_epoch"
@@ -24702,11 +25235,6 @@ msgctxt "site_clear_location"
 msgid "Clear location"
 msgstr "Сбросить локацию"
 
-#. Account panel: concurrent-client-limit upgrade prompt
-msgctxt "site_client_limit_upgrade"
-msgid "Your plan is at its concurrent client limit — Pro raises it to 1,000."
-msgstr "Достигнут лимит одновременных клиентов вашего тарифа — Pro повышает его до 1000."
-
 #. Account, compute billing
 msgctxt "site_compute_paygo_bill"
 msgid "Billing threshold (USD)"
@@ -24851,6 +25379,16 @@ msgstr "Расширение обнаружено, вход выполнен"
 msgctxt "site_connect_ext_unlinked_body"
 msgid "The extension is installed but signed out. Set it up with your network to connect."
 msgstr "Расширение установлено, но вход не выполнен. Настройте его для вашей сети, чтобы подключиться."
+
+#. Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.
+msgctxt "site_connect_free_app_body"
+msgid "The URnetwork app is free, and it covers this whole device. Install it and sign in to this account to connect."
+msgstr "Приложение URnetwork бесплатное и работает для всего устройства. Установите его и войдите в этот аккаунт, чтобы подключиться."
+
+#. Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.
+msgctxt "site_connect_free_app_title"
+msgid "Connect with the free app"
+msgstr "Подключитесь через бесплатное приложение"
 
 #. Connect: disconnected status line
 msgctxt "site_connect_ready"
@@ -25066,6 +25604,16 @@ msgstr "Пакеты из 2 и более подарочных лет, купл�
 msgctxt "site_gift_gamma_outcome_unknown"
 msgid "We couldn't confirm the gift order. If your Gamma deposit holds the price, it may already be paid: check your email before giving again."
 msgstr "Не удалось подтвердить заказ подарка. Если ваш депозит Gamma покрывает цену, заказ, возможно, уже оплачен: проверьте почту, прежде чем дарить снова."
+
+#. Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another block starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP, 25, 587 and 465 as they are. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
+msgctxt "site_hosted_smtp_warning_message"
+msgid "Hosted proxies block SMTP port 25, the port mail servers use to deliver to each other. On {0}, a hosted proxy on this network hit this block. This is a warning: your network is not suspended. The block checks only the port number, and we keep only the time of this warning. To send email through a hosted proxy, use your email provider's submission port (587 or 465) or an email service. Please make that change before {1}. If a hosted proxy on this network hits the block again between {1} and {2}, the network will be suspended. From {2}, the next one gets a new warning instead."
+msgstr "Размещённые прокси блокируют SMTP-порт 25 — порт, через который почтовые серверы доставляют почту друг другу. {0} размещённый прокси в этой сети попал под эту блокировку. Это предупреждение: ваша сеть не приостановлена. Блокировка проверяет только номер порта, и мы храним только время этого предупреждения. Чтобы отправлять почту через размещённый прокси, используйте порт отправки вашего почтового провайдера (587 или 465) или почтовый сервис. Пожалуйста, сделайте это до {1}. Если размещённый прокси в этой сети снова попадёт под блокировку в период с {1} по {2}, сеть будет приостановлена. Начиная с {2}, следующий случай получит вместо этого новое предупреждение."
+
+#. Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block. The connection was blocked and the network was warned, not suspended. Keep 25 as it is. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
+msgctxt "site_hosted_smtp_warning_title"
+msgid "Port 25 is blocked on hosted proxies"
+msgstr "Порт 25 заблокирован на размещённых прокси"
 
 #. Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path
 msgctxt "site_https_socks_no_seal"
@@ -25557,7 +26105,7 @@ msgctxt "site_payment_error_item_unavailable"
 msgid "This data pack is not available right now. Try again later."
 msgstr "Этот пакет данных сейчас недоступен. Попробуйте позже."
 
-#. Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: Stripe or URnetwork's server could not be reached (offline, timed out, or blocked by the network).
+#. A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).
 msgctxt "site_payment_error_network"
 msgid "Could not connect. Check your internet connection and try again."
 msgstr "Не удалось подключиться. Проверьте подключение к интернету и попробуйте снова."
@@ -25577,7 +26125,7 @@ msgctxt "site_payment_error_offer_unavailable"
 msgid "The welcome offer is no longer available."
 msgstr "Приветственное предложение больше недоступно."
 
-#. ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.
+#. The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.
 msgctxt "site_payment_error_outcome_unknown"
 msgid "We couldn't confirm checkout started. Nothing was charged, so you can try again."
 msgstr "Не удалось подтвердить, что оформление оплаты началось. Ничего не списано, поэтому можно попробовать снова."
@@ -25642,11 +26190,6 @@ msgctxt "site_plan_per_year"
 msgid "{} / year"
 msgstr "{} / год"
 
-#. Plan picker: the saving badge on the yearly card. {percent} is a whole number.
-msgctxt "site_plan_save_percent"
-msgid "Save {}%"
-msgstr "Экономия {}%"
-
 #. Under the yearly CTA: the trial terms. {price} is the yearly amount.
 msgctxt "site_plan_trial_terms"
 msgid "{0} day free, then {1}/year. Cancel anytime."
@@ -25675,10 +26218,30 @@ msgctxt "site_proxies"
 msgid "Proxies"
 msgstr "Прокси"
 
+#. ur.io create-proxy flow: the create button's label for an account on the free plan that picked a type the free plan does not create (site_proxy_type_pro_note); it opens the Pro purchase and then creates the proxy. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. Get Pro is the site's Get Pro (site_pay_sheet_title). English approved by the owner 2026-12-21.
+msgctxt "site_proxy_get_pro_create"
+msgid "Get Pro and create {} proxy"
+msgstr "Получить Pro и создать прокси {}"
+
+#. ur.io create-proxy flow: the free plan's cap on active hosted proxies, against UR Pro's (server model/network_client_proxy_limit.go: 1 on the free plan, 20 on UR Pro). Shown to an account on the free plan. The numbers are those caps; a language may write the free plan's 1 as its word for one where that word agrees with the noun (ar). Keep UR Pro as it is. English approved by the owner 2026-12-21.
+msgctxt "site_proxy_limit_free"
+msgid "The free plan has 1 active hosted proxy. UR Pro has up to 20."
+msgstr "В бесплатном тарифе 1 активный размещённый прокси. В UR Pro — до 20."
+
 #. Account panel: proxy-type picker aria-label
 msgctxt "site_proxy_type"
 msgid "Proxy type"
 msgstr "Тип прокси"
+
+#. ur.io create-proxy flow: the note under the proxy-type picker (site_proxy_type) once hosted proxies are part of Pro, for an account without Pro that picks a type it cannot create now. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. The second sentence of site_proxy_type_pro_note, which stands before then. Keep UR Pro as it is.
+msgctxt "site_proxy_type_part_of_pro"
+msgid "{} proxies are part of UR Pro."
+msgstr "Прокси {} входят в UR Pro."
+
+#. ur.io create-proxy flow: the note under the proxy-type picker (site_proxy_type) for an account on the free plan, when it picks a type the free plan does not create. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. HTTPS is the one type the free plan creates. Keep HTTPS and UR Pro as they are. English approved by the owner 2026-12-21.
+msgctxt "site_proxy_type_pro_note"
+msgid "The free plan creates HTTPS hosted proxies. {} proxies are part of UR Pro."
+msgstr "Бесплатный тариф создаёт размещённые прокси HTTPS. Прокси {} входят в UR Pro."
 
 #. ur.io Redeem page and balance codes: a keyed redeem ended without an answer (outcome_unknown, in_progress or failed) and the network's list of redeemed codes did not show the code; it may still have applied.
 msgctxt "site_redeem_outcome_unknown"
@@ -26927,6 +27490,21 @@ msgctxt "split_rule_host_placeholder"
 msgid "example.com, *.example.com, 10.0.0.0/8"
 msgstr "example.com, *.example.com, 10.0.0.0/8"
 
+#. Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.
+msgctxt "split_rule_mode_allow_description"
+msgid "Selected hosts are never blocked, even by a safety rule."
+msgstr "Выбранные хосты никогда не блокируются, даже правилом безопасности."
+
+#. Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.
+msgctxt "split_rule_mode_block_description"
+msgid "Selected hosts are blocked, with the whole network cluster they belong to."
+msgstr "Выбранные хосты блокируются вместе со всем сетевым кластером, к которому они относятся."
+
+#. Split rule editor: title of the mode that blocks the selected hosts.
+msgctxt "split_rule_mode_block_title"
+msgid "Block"
+msgstr "Блокировать"
+
 #. Split rule editor: description of the Route locally mode.
 msgctxt "split_rule_mode_excluded_description"
 msgid "Selected hosts bypass the tunnel."
@@ -26967,11 +27545,6 @@ msgctxt "split_rules_activity_hint"
 msgid "Routing activity appears here while connected."
 msgstr "Активность маршрутизации появится здесь при подключении."
 
-#. Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.
-msgctxt "split_rules_connect_to_load"
-msgid "Connect once to load the rules you already have."
-msgstr "Подключитесь один раз, чтобы загрузить уже созданные правила."
-
 #. A description of how to route traffic locally.
 msgctxt "split_rules_hint"
 msgid "Tap traffic below to route it locally, bypassing the tunnel."
@@ -26987,15 +27560,10 @@ msgctxt "split_rules_host_hint_modes"
 msgid "Add a host above, or tap traffic below to route it locally or hold it to one provider."
 msgstr "Добавьте хост выше или нажмите на трафик ниже, чтобы направить его локально или закрепить за одним провайдером."
 
-#. transfer stats and split rules
-msgctxt "split_rules_info_note"
-msgid "Exclusions apply to the whole co-associated network cluster, so related traffic is caught together."
-msgstr "Исключения применяются ко всему связанному сетевому кластеру, поэтому сопутствующий трафик исключается вместе."
-
-#. Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.
-msgctxt "split_rules_info_note_modes"
-msgid "Rules apply to the whole co-associated network cluster, so related traffic is caught together."
-msgstr "Правила применяются ко всему связанному сетевому кластеру, поэтому сопутствующий трафик учитывается вместе."
+#. Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.
+msgctxt "split_rules_info_note_block_cluster"
+msgid "A block covers the whole co-associated network cluster, so related traffic is caught together. Other rules apply only to the hosts and addresses they name."
+msgstr "Блокировка действует на весь связанный сетевой кластер, поэтому сопутствующий трафик учитывается вместе. Остальные правила применяются только к указанным в них хостам и адресам."
 
 #. Split rules screen on macOS 15 and later: the rules match sites and addresses, and an app is kept off the VPN by adding it in the Apps section below (the section is titled with the "Apps" string, so use the same word as that title). Notes that local network addresses already bypass the VPN. Keep Mac and VPN unchanged.
 msgctxt "split_rules_match_sites_and_apps_macos"
@@ -28423,6 +28991,21 @@ msgctxt "system"
 msgid "System"
 msgstr "Система"
 
+#. Label in the small square notice at the top right of the connect screen on Android, in the kill switch notice's spot, shown after Android stopped the VPN from outside the app (its VPN settings, or another VPN app took the slot) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Name Android as what stopped the VPN, and keep it short: the notice has very little room.
+msgctxt "system_stop_notice"
+msgid "VPN stopped by Android"
+msgstr "VPN остановлен Android"
+
+#. Label in the small square notice at the top right of the connect screen on iPhone, iPad and Mac, in the kill switch notice's spot, shown after the VPN was turned off outside the app (in Settings, in Control Center, or by another VPN) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Keep it short: the notice has very little room.
+msgctxt "system_stop_notice_outside_app"
+msgid "VPN turned off outside the app"
+msgstr "VPN выключен вне приложения"
+
+#. What VoiceOver reads for the connect screen's system stop notice on iPhone, iPad and Mac (the notice reads "VPN turned off outside the app"): the VPN was turned off in Settings, in Control Center, or by another VPN, and it stays off until the person connects in the app. Use the same words as the notice for its first sentence.
+msgctxt "system_stop_notice_outside_app_accessibility"
+msgid "VPN turned off outside the app. Connect to turn it back on."
+msgstr "VPN выключен вне приложения. Подключитесь, чтобы снова его включить."
+
 #. Navigation: the Bot tab's title under its icon, and the title of the Bot tab's screen (DESIGN-UI.md Tabs, Q-UI-18; T1). Bot is the product's name in the app and stays in English.
 msgctxt "tab_bot"
 msgid "Bot"
@@ -29238,6 +29821,26 @@ msgctxt "team_secret_once"
 msgid "Copy it now. It’s shown only once."
 msgstr "Скопируйте сейчас. Это показывается только один раз."
 
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_api_key"
+msgid "API key"
+msgstr "API-ключ"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_consumer_subscription"
+msgid "Consumer subscription"
+msgstr "Личная подписка"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_team_plan"
+msgid "Team or business plan"
+msgstr "Командный или бизнес-тариф"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_terms_notice"
+msgid "The vendor's terms apply to every use of this login, and sharing a consumer subscription across a Team may break them."
+msgstr "Условия сервиса распространяются на каждое использование этих данных для входа, а совместное использование личной подписки в Team может их нарушать."
+
 #. Team (TM1). The network became a team after this device signed in, so its sign-in names no member.
 msgctxt "team_standing"
 msgid "This network is a team now. Sign in again to see its people and settings."
@@ -29768,11 +30371,6 @@ msgctxt "thanks_for_the_feedback"
 msgid "Thanks for the feedback!"
 msgstr "Спасибо за отзыв!"
 
-#. Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.
-msgctxt "the_purchase_could_not_be_completed"
-msgid "The purchase could not be completed. Please try again."
-msgstr "Не удалось завершить покупку. Попробуйте снова."
-
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"
 msgid "There was an error logging in"
@@ -29819,13 +30417,379 @@ msgstr "Топ-200"
 
 #. Detail under the bound status.
 msgctxt "top200_bound_detail"
-msgid "Emission is paid to your coldkey directly. Bindings renew per epoch."
-msgstr "Эмиссия выплачивается напрямую на ваш coldkey. Привязки обновляются каждую эпоху."
+msgid "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed."
+msgstr "Эмиссия выплачивается напрямую на ваш coldkey. Привязка действует не более 12 эпох, затем её нужно обновить."
 
 #. Status row once bound.
 msgctxt "top200_bound_status"
 msgid "UID {0} · rank #{1}"
 msgstr "UID {0} · место #{1}"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.
+msgctxt "top200_claim_again_body"
+msgid "Another miner's registration replaced yours. Claiming again pays the registration cost again, and it isn't refunded."
+msgstr "Регистрация другого майнера заменила вашу. Чтобы снова занять место, придётся ещё раз оплатить регистрацию, и эта сумма не возвращается."
+
+#. Top 200 screen of the one-tap claim, title when another registration replaced the network's.
+msgctxt "top200_claim_again_title"
+msgid "You lost your spot"
+msgstr "Вы потеряли своё место"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.
+msgctxt "top200_claim_choosing_body"
+msgid "This takes about 12 hours after you claim. Your devices check in, then URnetwork picks one for each IP prefix. Open the app again after that to finish."
+msgstr "Это занимает около 12 часов после того, как вы заняли место. Ваши устройства отмечаются, затем URnetwork выбирает по одному на каждый IP-префикс. После этого снова откройте приложение, чтобы завершить."
+
+#. Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.
+msgctxt "top200_claim_choosing_title"
+msgid "Choosing your devices"
+msgstr "Выбор ваших устройств"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.
+msgctxt "top200_claim_convert_all_body"
+msgid "Registering needs TAO, and your SN25α balance is too small to convert only part of it. The app would convert all {0} into about {1}. Registering uses part of that, and the rest stays on your key. Or send about {2} TAO to the address below, then open this screen again."
+msgstr "Для регистрации нужны TAO, а ваш баланс SN25α слишком мал, чтобы конвертировать только часть. Приложение конвертировало бы всё, {0}, примерно в {1}. Часть уйдёт на регистрацию, остальное останется на вашем ключе. Или отправьте около {2} TAO на адрес ниже, а затем снова откройте этот экран."
+
+#. Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.
+msgctxt "top200_claim_convert_all_confirm"
+msgid "Convert all and claim"
+msgstr "Конвертировать всё и занять место"
+
+#. Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.
+msgctxt "top200_claim_convert_all_title"
+msgid "Convert all your SN25α?"
+msgstr "Конвертировать все ваши SN25α?"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.
+msgctxt "top200_claim_converting_body"
+msgid "This pays the registration cost. Any TAO left over stays on your key."
+msgstr "Это оплачивает регистрацию. Оставшиеся TAO останутся на вашем ключе."
+
+#. Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.
+msgctxt "top200_claim_converting_title"
+msgid "Converting SN25α to TAO"
+msgstr "Конвертация SN25α в TAO"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.
+msgctxt "top200_claim_cost_body"
+msgid "Registering costs more than usual right now. It usually drops within hours, and the app goes on by itself while it's open."
+msgstr "Сейчас регистрация стоит дороже обычного. Обычно цена снижается за несколько часов, и приложение продолжит само, пока оно открыто."
+
+#. Top 200 screen of the one-tap claim, title while the registration cost is unusually high.
+msgctxt "top200_claim_cost_title"
+msgid "Waiting for lower cost"
+msgstr "Ожидание более низкой цены"
+
+#. Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.
+msgctxt "top200_claim_device_in"
+msgid "This device is in the spot, so it isn't in the pool."
+msgstr "Это устройство входит в место, поэтому его нет в пуле."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.
+msgctxt "top200_claim_device_joining"
+msgid "This device joins the spot on {}. Until then it stays in the pool."
+msgstr "Это устройство войдёт в место в это время: {}. До этого оно остаётся в пуле."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.
+msgctxt "top200_claim_device_left"
+msgid "This device left the spot. It's back in the pool from {}."
+msgstr "Это устройство вышло из места. Оно вернётся в пул в это время: {}."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.
+msgctxt "top200_claim_device_left_now"
+msgid "This device left the spot. It's in the pool."
+msgstr "Это устройство вышло из места. Оно в пуле."
+
+#. Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.
+msgctxt "top200_claim_device_stopped"
+msgid "Your network's payout key or spot key changed, so this device stopped signing. If you changed it, let it join again."
+msgstr "Ключ для выплат вашей сети или ключ места изменился, поэтому это устройство перестало подписывать. Если его изменили вы, разрешите устройству присоединиться снова."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.
+msgctxt "top200_claim_devices_body"
+msgid "Signed: {0} of {1}. Each device signs by itself while it's online."
+msgstr "Подписано: {0} из {1}. Каждое устройство подписывает само, пока оно в сети."
+
+#. Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.
+msgctxt "top200_claim_devices_title"
+msgid "Your devices are signing"
+msgstr "Ваши устройства подписывают"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.
+msgctxt "top200_claim_done_body"
+msgid "{} device is in it."
+msgid_plural "{} devices are in it."
+msgstr[0] "В нём {} устройство."
+msgstr[1] "В нём {} устройства."
+msgstr[2] "В нём {} устройств."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_body.
+msgctxt "top200_claim_done_renew"
+msgid "It renews by itself if you open the app on this device at least once a week."
+msgstr "Оно продлевается само, если вы открываете приложение на этом устройстве хотя бы раз в неделю."
+
+#. Top 200 screen of the one-tap claim, title when the spot is claimed.
+msgctxt "top200_claim_done_title"
+msgid "Your spot is claimed"
+msgstr "Ваше место занято"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.
+msgctxt "top200_claim_elsewhere_body"
+msgid "The key for this spot is on another device in your network. Open the app there at least once a week to keep the spot renewed."
+msgstr "Ключ этого места находится на другом устройстве вашей сети. Открывайте там приложение хотя бы раз в неделю, чтобы место продлевалось."
+
+#. Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.
+msgctxt "top200_claim_elsewhere_title"
+msgid "Claimed on another device"
+msgstr "Занято на другом устройстве"
+
+#. Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.
+msgctxt "top200_claim_error_chain"
+msgid "Couldn't finish this step on Bittensor. The app tries again by itself."
+msgstr "Не удалось завершить этот шаг в Bittensor. Приложение само повторит попытку."
+
+#. Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.
+msgctxt "top200_claim_error_closed"
+msgid "Bittensor isn't taking registrations right now, so the registration cost wasn't paid. Try again later."
+msgstr "Сейчас Bittensor не принимает регистрации, поэтому регистрация не оплачена. Повторите попытку позже."
+
+#. Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.
+msgctxt "top200_claim_error_list"
+msgid "The device list didn't pass this device's checks, so nothing was signed. The app tries again by itself."
+msgstr "Список устройств не прошёл проверки этого устройства, поэтому ничего не подписано. Приложение само повторит попытку."
+
+#. Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.
+msgctxt "top200_claim_error_no_store"
+msgid "This device has no secure storage for the spot's key. Claim on another device in your network."
+msgstr "На этом устройстве нет защищённого хранилища для ключа места. Займите место на другом устройстве вашей сети."
+
+#. Top 200 screen of the one-tap claim, an error after the payout key changed.
+msgctxt "top200_claim_error_old_key"
+msgid "This spot belongs to your earlier payout key, so the new one can't register it. The registration cost wasn't paid."
+msgstr "Это место принадлежит вашему прежнему ключу для выплат, поэтому новый не может его зарегистрировать. Регистрация не оплачена."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.
+msgctxt "top200_claim_error_refused"
+msgid "URnetwork didn't accept this key's approval. Try again."
+msgstr "URnetwork не приняла подтверждение этого ключа. Повторите попытку."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.
+msgctxt "top200_claim_error_server"
+msgid "Couldn't finish this step with URnetwork. The app tries again by itself."
+msgstr "Не удалось завершить этот шаг с URnetwork. Приложение само повторит попытку."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.
+msgctxt "top200_claim_error_top_up"
+msgid "URnetwork can't cover the registration cost right now. Try again later."
+msgstr "Сейчас URnetwork не может оплатить регистрацию. Повторите попытку позже."
+
+#. Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.
+msgctxt "top200_claim_failed_title"
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.
+msgctxt "top200_claim_funds_body"
+msgid "Your payout key needs about {} TAO more to register. Send it to the address below, then try again."
+msgstr "Вашему ключу для выплат не хватает для регистрации около {} TAO. Отправьте их на адрес ниже и повторите попытку."
+
+#. Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.
+msgctxt "top200_claim_funds_title"
+msgid "Not enough TAO"
+msgstr "Недостаточно TAO"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.
+msgctxt "top200_claim_leave"
+msgid "Take this device out"
+msgstr "Вывести это устройство"
+
+#. Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.
+msgctxt "top200_claim_leave_body"
+msgid "When the next epoch starts, on {}, it's out of the spot and in the pool. Your other devices stay in the spot."
+msgstr "Когда начнётся следующая эпоха ({}), оно выйдет из места и будет в пуле. Другие ваши устройства останутся в месте."
+
+#. Top 200 screen of the one-tap claim, the confirmation's button. It is this device.
+msgctxt "top200_claim_leave_confirm"
+msgid "Take it out"
+msgstr "Вывести"
+
+#. Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.
+msgctxt "top200_claim_leave_failed"
+msgid "Couldn't take this device out yet. It won't sign anything new. Try again."
+msgstr "Пока не удалось вывести это устройство. Оно не подпишет ничего нового. Повторите попытку."
+
+#. Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.
+msgctxt "top200_claim_leave_title"
+msgid "Take this device out?"
+msgstr "Вывести это устройство?"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.
+msgctxt "top200_claim_needs_device_online"
+msgid "None of your devices can join the spot yet. Turn on providing on a device with the latest URnetwork, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "Ни одно из ваших устройств пока не может войти в место. Включите предоставление подключения на устройстве с последней версией URnetwork и держите его в сети. Регистрация оплачивается, только когда одно из них готово."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.
+msgctxt "top200_claim_needs_device_stopped"
+msgid "Your payout key or spot key changed, so your devices stopped signing. If you changed it, let each device join again, in the app on that device. The registration cost isn't paid until one is ready."
+msgstr "Ваш ключ для выплат или ключ места изменился, поэтому ваши устройства перестали подписывать. Если его изменили вы, разрешите каждому устройству присоединиться снова, в приложении на этом устройстве. Регистрация оплачивается, только когда одно из них готово."
+
+#. Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.
+msgctxt "top200_claim_needs_device_title"
+msgid "No device ready yet"
+msgstr "Пока нет готовых устройств"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.
+msgctxt "top200_claim_needs_device_update"
+msgid "None of your devices can join the spot yet. Update URnetwork on a device that provides, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "Ни одно из ваших устройств пока не может войти в место. Обновите URnetwork на устройстве, которое предоставляет подключение, и держите его в сети. Регистрация оплачивается, только когда одно из них готово."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.
+msgctxt "top200_claim_new_key_body"
+msgid "Your network's payout key changed. One tap lets the new key keep this spot going. Anything the spot earns still goes to the earlier key."
+msgstr "Ключ для выплат вашей сети изменился. Одно касание позволит новому ключу сохранить это место. Всё, что заработает место, по-прежнему поступает на прежний ключ."
+
+#. Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.
+msgctxt "top200_claim_new_key_title"
+msgid "Approve new payout key"
+msgstr "Подтвердите новый ключ для выплат"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.
+msgctxt "top200_claim_no_payout_body"
+msgid "A spot needs a payout key, and your network doesn't have one yet."
+msgstr "Для места нужен ключ для выплат, а у вашей сети его ещё нет."
+
+#. Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.
+msgctxt "top200_claim_no_payout_title"
+msgid "Set up payouts first"
+msgstr "Сначала настройте выплаты"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.
+msgctxt "top200_claim_not_yet_body"
+msgid "You can claim while your network is measured and projected in the top 200. The leaderboard shows where it stands."
+msgstr "Вы можете занять место, пока ваша сеть измеряется и по прогнозу входит в Топ-200. Рейтинг показывает, где она находится."
+
+#. Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.
+msgctxt "top200_claim_not_yet_title"
+msgid "Not ready to claim"
+msgstr "Пока недоступно"
+
+#. Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.
+msgctxt "top200_claim_open"
+msgid "See your spot"
+msgstr "Посмотреть своё место"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.
+msgctxt "top200_claim_owner_body"
+msgid "Only the network owner can claim a spot. If that's you, sign in as the owner."
+msgstr "Занять место может только владелец сети. Если это вы, войдите как владелец."
+
+#. Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.
+msgctxt "top200_claim_owner_title"
+msgid "Ask the network owner"
+msgstr "Обратитесь к владельцу сети"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.
+msgctxt "top200_claim_publishing_body"
+msgid "The list of picked devices is being recorded on Bittensor. This goes on by itself."
+msgstr "Список выбранных устройств записывается в Bittensor. Дальше всё идёт само."
+
+#. Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.
+msgctxt "top200_claim_publishing_title"
+msgid "Publishing your devices"
+msgstr "Публикация ваших устройств"
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.
+msgctxt "top200_claim_ready_body"
+msgid "One tap claims a spot for your whole network. URnetwork picks the devices that add score. They leave the pool when the spot starts, and the rest stay in it. Open the app again a day or more later to finish."
+msgstr "Одно касание занимает место для всей вашей сети. URnetwork выбирает устройства, которые повышают результат. Они выходят из пула, когда место начинает действовать, а остальные остаются в нём. Чтобы завершить, откройте приложение снова через день или позже."
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.
+msgctxt "top200_claim_ready_cost"
+msgid "Registering costs a little TAO and isn't refunded. If your key has too little TAO, the app converts some of its SN25α, or URnetwork may cover the cost once. The app asks before it converts all your SN25α."
+msgstr "Регистрация стоит немного TAO, и эта сумма не возвращается. Если на вашем ключе слишком мало TAO, приложение конвертирует часть его SN25α, или, возможно, URnetwork один раз оплатит регистрацию. Прежде чем конвертировать все ваши SN25α, приложение спросит."
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.
+msgctxt "top200_claim_ready_cost_wallet"
+msgid "Registering costs a little TAO and isn't refunded. You'll sign one message in your wallet, then run one btcli command on a computer."
+msgstr "Регистрация стоит немного TAO, и эта сумма не возвращается. Вы подпишете одно сообщение в своём кошельке, а затем выполните одну команду btcli на компьютере."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.
+msgctxt "top200_claim_registering_body"
+msgid "Bittensor is confirming it. This usually takes about a minute."
+msgstr "Bittensor подтверждает регистрацию. Обычно это занимает около минуты."
+
+#. Top 200 screen of the one-tap claim, title while the registration is being confirmed.
+msgctxt "top200_claim_registering_title"
+msgid "Registering your spot"
+msgstr "Регистрация вашего места"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.
+msgctxt "top200_claim_rejoin"
+msgid "Let it join again"
+msgstr "Разрешить присоединиться снова"
+
+#. Text of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_body"
+msgid "Open URnetwork on this device for the next step."
+msgstr "Откройте URnetwork на этом устройстве для следующего шага."
+
+#. Title of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_title"
+msgid "Continue your Top 200 claim"
+msgstr "Продолжите занимать место в Топ-200"
+
+#. Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.
+msgctxt "top200_claim_still_to_update"
+msgid "{} device can't be picked yet. It may need an update."
+msgid_plural "{} devices can't be picked yet. They may need an update."
+msgstr[0] "{} устройство пока нельзя выбрать. Возможно, ему нужно обновление."
+msgstr[1] "{} устройства пока нельзя выбрать. Возможно, им нужно обновление."
+msgstr[2] "{} устройств пока нельзя выбрать. Возможно, им нужно обновление."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.
+msgctxt "top200_claim_top_up_body"
+msgid "URnetwork is covering the registration cost. This can take up to an hour."
+msgstr "URnetwork оплачивает регистрацию. Это может занять до часа."
+
+#. Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.
+msgctxt "top200_claim_top_up_title"
+msgid "Waiting for the TAO"
+msgstr "Ожидание TAO"
+
+#. Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.
+msgctxt "top200_claim_wallet_register_body"
+msgid "Run this btcli command on the computer that holds your payout key. It costs about {} TAO, which isn't refunded. The app goes on by itself once it's registered."
+msgstr "Выполните эту команду btcli на компьютере, где находится ваш ключ для выплат. Она стоит около {} TAO, и эта сумма не возвращается. После регистрации приложение продолжит само."
+
+#. Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.
+msgctxt "top200_claim_wallet_register_title"
+msgid "Register from a computer"
+msgstr "Зарегистрируйте с компьютера"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.
+msgctxt "top200_claim_wallet_sign_body"
+msgid "Sign one message with the wallet that holds your payout key. It approves this device's key for the spot and moves no funds."
+msgstr "Подпишите одно сообщение кошельком, в котором находится ваш ключ для выплат. Это подтверждает ключ этого устройства для места и не перемещает средства."
+
+#. Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.
+msgctxt "top200_claim_wallet_sign_title"
+msgid "Approve in your wallet"
+msgstr "Подтвердите в своём кошельке"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.
+msgctxt "top200_claim_window_body"
+msgid "Open the app after {} and it goes on by itself. Registering earlier could lose the spot before it starts. The registration cost isn't paid yet."
+msgstr "Откройте приложение после этого времени, и оно продолжит само: {}. Если зарегистрироваться раньше, место можно потерять до его начала. Регистрация ещё не оплачена."
+
+#. Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.
+msgctxt "top200_claim_window_title"
+msgid "Registering opens later"
+msgstr "Регистрация откроется позже"
+
+#. Top 200 claim: button under the payout key's address that copies it to the clipboard. The claim is in every Android build, and the Google Play one may not use the crypto invoice's texts (crypto_invoice_copy_address). Same words as crypto_invoice_copy_address in every language.
+msgctxt "top200_copy_address"
+msgid "Copy address"
+msgstr "Копировать адрес"
 
 #. Warning when the score nears the floor.
 msgctxt "top200_demotion_warning"

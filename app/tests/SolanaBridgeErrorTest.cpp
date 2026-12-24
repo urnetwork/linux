@@ -244,7 +244,8 @@ UR_TEST(SolanaWalletFailure_ThePagesWordsAreOnlyLogged) {
   UR_EXPECT_TRUE(answer != std::string::npos);
   if (answer == std::string::npos) return;
   UR_EXPECT_TRUE(wiring::Contains(fail.substr(0, answer), "std::fprintf(stderr,"));
-  UR_EXPECT_TRUE(wiring::Contains(fail.substr(0, answer), "detail.c_str()"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(fail.substr(0, answer), "logtext::WithoutAddresses(detail).c_str()"));
   UR_EXPECT_FALSE(wiring::Contains(fail.substr(answer), "detail"));
   UR_EXPECT_FALSE(wiring::Contains(fail.substr(answer), "code"));
   UR_EXPECT_FALSE(wiring::Contains(wallet, "LocalizedBridgeError"));

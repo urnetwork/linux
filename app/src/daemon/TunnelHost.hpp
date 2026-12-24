@@ -61,6 +61,7 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "AppSplit.hpp"
 #include "ControlProtocol.hpp"
 #include "LogUpload.hpp"
 #include "NetworkQuality.hpp"
@@ -69,6 +70,7 @@
 #include "TunnelWatchdog.hpp"
 #include "daemon/ExitSampler.hpp"
 #include "daemon/HostSettings.hpp"
+#include "daemon/NativeDnsForwarder.hpp"
 
 namespace urnw {
 
@@ -92,6 +94,14 @@ class TunnelHost {
   // tunnel stopped by the daemon that replaced it, and deletes the record. A
   // no-op without a fresh one. Call before the control socket serves anyone.
   void RestoreStopRecord();
+
+  // Asks nftables, without committing anything, whether this kernel takes the
+  // `socket cgroupv2` match per-app exclusion needs, and publishes the answer
+  // (StatusReply app_split, AppSplit.hpp), so the Exclude apps sheet tells the
+  // truth before the first connect too. Every bring-up asks again. Call before
+  // the control socket serves anyone. Where something can be bypassed, also
+  // starts the native DNS forwarder for bypassed apps (NativeDnsForwarder).
+  void ProbeAppSplit();
 
   TunnelHost(const TunnelHost&) = delete;
   TunnelHost& operator=(const TunnelHost&) = delete;
@@ -150,7 +160,16 @@ class TunnelHost {
   // stop_tunnel, "daemon_shutdown" at exit; the reaper supplies "io_loop".
   // Blocks until a running bring-up has finished (bounded by the SDK call it
   // is inside). Main loop only.
-  void Stop(const std::string& reason = "user");
+  //
+  // `systemStop`: the daemon's exit is an administrator's `systemctl stop`
+  // (main.cpp OnTerminate, daemon/ServiceStop.hpp; owner decision 2026-12-18).
+  // The floor lifts with the kill switch on too (LandingForStop), and the
+  // system stop is kept (kSystemStopFileName) until the user connects.
+  void Stop(const std::string& reason = "user", bool systemStop = false);
+  // The system stop a previous daemon kept (Stop with systemStop), into the
+  // status (system_stopped), at startup. main.cpp calls it once, before the
+  // control socket serves.
+  void RestoreSystemStop();
   // The owning user's Disconnect (stop_tunnel with disconnect): Stop("user"),
   // with one difference. When a provider-only device could run in its place
   // (provide::KeepsSessionDevice), the session's DeviceLocal is not closed:
@@ -169,6 +188,28 @@ class TunnelHost {
   // for the user's Disconnect or Quit. Nothing live, nothing held: a no-op.
   // Main loop only.
   void Hold(const std::string& reason);
+
+  // THE CONNECT HOLD (hold_connect; owner rule 2026-12-16, connect/CODESTYLE.md
+  // "Capture starts at Connect, not at the first working provider"). The app's
+  // start gate reads a stale balance for up to 5 s before a connection starts,
+  // while the app shows Connecting; the app asks for this first, and the
+  // user's traffic is held from the press on: the floored Connecting the start
+  // installs anyway (FloorForTransition), installed early, with its exemptions
+  // (this daemon and its provider, the lan, DHCP, the resolver helper, SMTP
+  // with the switch off). `killSwitch` is the switch the start will carry, and
+  // becomes the daemon's as a start's does. ConnectHoldStepFor decides: a
+  // session up or starting, or a floor already in force, holds the traffic
+  // already and nothing changes. The start that follows takes the hold over
+  // (RunStart); every stop ends it (StopInternalLocked); the reaper lands one
+  // abandoned for the Connecting window by the kill switch (Reap). Never waits
+  // behind a bring-up. Main loop only.
+  ctl::HoldConnectReply HoldConnect(bool killSwitch);
+  // The gate answered BLOCKED (out of balance), or the app's start never
+  // reached the daemon: the hold is lifted and the machine is back exactly as
+  // it was before the press (LandingForConnectHoldRelease). Not the user's
+  // Disconnect, so it arms nothing whatever the kill switch says. Only a hold
+  // no start has taken over; anything else is a no-op. Main loop only.
+  ctl::HoldConnectReply ReleaseConnectHold();
 
   // Applies the provide control mode to the live device, or stashes it for
   // the next Start when the tunnel is down. With no tunnel session it also
@@ -329,6 +370,17 @@ class TunnelHost {
   // change up on its next tick.
   void SetOwnerUid(int64_t uid);
 
+  // Whether the sdk's app rules include an app, so only the owner's include
+  // slice keeps the tunnel ("per-app include mode", TunnelPolicy.hpp); the
+  // reaper picks a change up on its next tick.
+  void SetIncludeMode(bool includeMode);
+
+  // The addresses and ranges the split rules' host bypasses name (the sdk
+  // plan's BypassHostRoutes), which the ruleset lets through in every
+  // installed state, the kill switch's floor included (FilterConfig::
+  // bypass_routes); the reaper picks a change up on its next tick.
+  void SetBypassHostRoutes(std::vector<std::string> routes);
+
   // The country of the mobile network this machine is on, "" for none
   // (NetworkCountry.hpp, P052; the daemon's NetworkCountryWatcher reads it).
   // Process-wide in the sdk, so it is in force for every device built after
@@ -407,7 +459,16 @@ class TunnelHost {
   //
   // `disconnect` is Disconnect()'s: the session's device stays as the
   // provider-only device when provide::KeepsSessionDevice says it may.
-  void StopInternalLocked(const std::string& reason, bool disconnect = false);
+  // `systemStop` is Stop()'s: the landing lifts whatever the kill switch says,
+  // and the system stop is kept (SetSystemStoppedLocked).
+  void StopInternalLocked(const std::string& reason, bool disconnect = false,
+                          bool systemStop = false);
+  // Keeps the system stop in the state directory (kSystemStopFileName) and
+  // publishes it as StatusReply::system_stopped, or clears both: set by an
+  // administrator's stop, cleared by a start_tunnel (the user's connect) and a
+  // sign-out. Requires opMutex_.
+  void SetSystemStoppedLocked(bool systemStopped);
+  std::string SystemStopPath() const;
   // One device across connect and disconnect (ProvideLifecycle.hpp). A start
   // whose identity is the provider-only device's takes that device out of its
   // role into promotedDevice_ (its view controllers close, its published
@@ -596,6 +657,28 @@ class TunnelHost {
   // with its cgroup id (the directory's inode) in *id; an invalid ref and 0
   // otherwise. Requires opMutex_.
   CgroupRef ExcludeSliceLocked(uint64_t* id) const;
+  // The same for the owner's urnetwork-include slice, while include mode is
+  // asked for. Requires opMutex_.
+  CgroupRef IncludeSliceLocked(uint64_t* id) const;
+  // The split tunnel plan for the session's device (sdk SplitTunnelEnforcement):
+  // its adapter turns include mode on and off (SetIncludeMode). Opened with
+  // the session's device, closed before it goes. Require opMutex_.
+  void OpenSplitEnforcementLocked();
+  void CloseSplitEnforcementLocked();
+  // Linux's capabilities with the app split availability published now.
+  urnet::SplitTunnelCapabilities SplitCapabilities() const;
+  // The native resolvers the forwarder asks (NativeDns.hpp), read from the
+  // machine's resolver files now; from the forwarder's thread.
+  std::vector<std::string> ReadNativeResolvers();
+  // Per-app exclusion's availability (AppSplit.hpp): what nftables said
+  // (ProbeAppSplit, a bring-up), and whether the kernel refused the slice's
+  // rules (InstallFilterLocked). Each takes statusMutex_ and publishes the
+  // answer in status_, logging a change.
+  void NoteAppSplitProbe(bool nftInstalled, bool socketCgroupMatch);
+  void NoteAppSplitRulesRefused(bool refused);
+  // Requires statusMutex_. The answer appSplitFacts_ gives, into status_; true
+  // when it changed.
+  bool PublishAppSplitLocked();
   // Reaper duty: verify the table is still ours and re-install it when it is
   // not, and retry a teardown that failed. Requires opMutex_.
   void MaintainFilterLocked();
@@ -709,9 +792,44 @@ class TunnelHost {
   // ruleset without them). Not offered again until its id changes, so a kernel
   // without nftables NAT does not cost an nft run every second.
   uint64_t excludeRefusedId_ = 0;
+  // ---- per-app include mode and native DNS ----------------------------------
+  // See "per-app include mode" in TunnelPolicy.hpp. Whether the sdk's app
+  // rules include an app (SetIncludeMode, from the device's app rules); kept
+  // across a disconnect, so an armed floor keeps the mode the rules asked for,
+  // and cleared at sign-out.
+  std::atomic<bool> includeModeRequested_{false};
+  // What the installed ruleset carries: include mode and its slice's cgroup id,
+  // compared by MaintainFilterLocked like excludeAppliedId_.
+  bool includeModeApplied_ = false;
+  uint64_t includeAppliedId_ = 0;
+  // The host bypasses' routes the plan asks for (SetBypassHostRoutes, from the
+  // device's split rules), guarded by bypassRoutesMutex_ since the plan's
+  // adapter runs on an sdk thread; kept across a disconnect like include
+  // mode, so an armed floor keeps letting them out, and cleared at sign-out.
+  // What the installed ruleset was built with, compared by
+  // MaintainFilterLocked like excludeAppliedId_ (opMutex_).
+  mutable std::mutex bypassRoutesMutex_;
+  std::vector<std::string> bypassRoutesRequested_;
+  std::vector<std::string> bypassRoutesApplied_;
+  std::vector<std::string> BypassHostRoutesRequested() const;
+  // The session device's split tunnel plan (opMutex_).
+  std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
+  // The forwarder of bypassed apps' DNS (NativeDnsForwarder), started by
+  // ProbeAppSplit where something can be bypassed at all.
+  std::unique_ptr<NativeDnsForwarder> nativeDns_;
+  // What the forwarder's resolver read leaves out: the tunnel's resolvers and
+  // the tun's resolvconf file, as the last installed ruleset named them.
+  std::mutex nativeDnsMutex_;
+  std::vector<std::string> nativeDnsTunnelResolvers_;
+  std::string nativeDnsTunName_;
   // Backoff for a re-install that failed (main loop only).
   int excludeRetryTicks_ = 0;
   int excludeRetryFailures_ = 0;
+  // What per-app exclusion's availability is read from (AppSplit.hpp), and
+  // the answer last published. Guarded by statusMutex_: ProbeAppSplit runs
+  // before the loop, a bring-up on the worker and an install on either.
+  appsplit::HostFacts appSplitFacts_;
+  appsplit::State appSplit_;
 
   // $URNETWORK_ALLOW_UNPROTECTED_EGRESS — development escape hatch that lets
   // the tunnel come up with the daemon's own sockets INSIDE it. Logged loudly
@@ -796,6 +914,15 @@ class TunnelHost {
   // MonotonicMillis; 0 for no hold. The reaper releases a hold no app has
   // tried for HostSettings::held_orphan_seconds (HoldOrphaned). Under opMutex_.
   int64_t heldSinceMillis_ = 0;
+  // THE CONNECT HOLD (HoldConnect): the app's start gate is reading the balance
+  // for a Connect, and the floored Connecting holds the user's traffic
+  // meanwhile. Since when, on MonotonicMillis, so the reaper can land one its
+  // app abandoned (ConnectHoldExpired). Both under opMutex_; cleared by
+  // ClearConnectHoldLocked only.
+  bool connectHold_ = false;
+  int64_t connectHoldSinceMillis_ = 0;
+  // Requires opMutex_.
+  void ClearConnectHoldLocked();
   std::atomic<bool> ownerConnected_{false};
   std::atomic<int> orphanTimeoutSeconds_{0};
   int64_t ownerLostMonotonicSeconds_ = 0;

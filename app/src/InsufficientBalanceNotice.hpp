@@ -125,8 +125,28 @@ inline Text AlertTitle(const Signals& s) {
   return {"out_of_data_free_title", "You've used today's free data"};
 }
 
+// What UR Pro adds over the free plan, the line under the title of every Get
+// Pro sheet (UpgradeSheet), in the benefits sentence every Get Pro sheet uses,
+// Android's and Apple's too (pro_benefits_tooltip; owner 2026-12-21, "Longer,
+// with hosted proxies"). The out-of-data alert keeps its own approved line
+// (AlertBody, out_of_data_free_body).
+inline constexpr Text kProBenefits{
+    "pro_benefits_tooltip",
+    "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS "
+    "profiles, and more hosted proxies."};
+// Its sentence once the server reports hosted proxies as part of Pro
+// (pro_features::HostedProxies): hosted proxies and the browser extension.
+inline constexpr Text kProBenefitsWithExtension{
+    "pro_benefits_with_extension",
+    "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted "
+    "proxies: HTTPS, SOCKS, WireGuard and OpenVPN."};
+inline constexpr Text ProBenefits(bool hostedProxiesPartOfPro) {
+  return hostedProxiesPartOfPro ? kProBenefitsWithExtension : kProBenefits;
+}
+
 // The alert's line about what to do next: what UR Pro adds for a free account,
-// a data pack for a paying account at its limit.
+// in the out-of-data upsell's approved line, a data pack for a paying account
+// at its limit.
 inline Text AlertBody(const Signals& s) {
   if (s.dataLimit) {
     return {"out_of_data_pro_body",
@@ -150,8 +170,8 @@ inline Text TrafficText(const Signals& s) {
               "Your traffic is held in the tunnel until you upgrade or disconnect."};
     case TrafficLine::Blocked:
       return {"conn_traffic_blocked",
-              "No working provider right now — your traffic is blocked, not exposed. Disconnect "
-              "to go back to your normal connection."};
+              "No working provider right now — your traffic is held, not exposed, except apps "
+              "and sites you chose to bypass. Disconnect to go back to your normal connection."};
     case TrafficLine::NotProtected:
       break;
   }

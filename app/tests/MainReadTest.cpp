@@ -144,7 +144,7 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   UR_EXPECT_TRUE(wiring::Before(locked, "if (OnMainLoop()) return PublishedStoredSignIn();", "return ReadStoredSignInNow();"));
   // ...which the code under mutex_ that the main loop runs takes
   for (const char* signature : {"void SdkHost::ReconcileProviderLocked(",
-                                "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(",
+                                "bool SdkHost::RequestLogUpload(",
                                 "void SdkHost::RestoreApiAuthorizationLocked() {",
                                 "bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {"}) {
     UR_EXPECT_TRUE_MSG(signature, wiring::Contains(wiring::FunctionBody(host, signature),
@@ -200,8 +200,13 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "void SdkHost::SetProvideShareLimits(", "void SdkHost::SetProvideExtender(",
       "void SdkHost::SetMeasurementsEnabled(", "void SdkHost::SetProvideExtenderPortMapping(",
       "void SdkHost::RefreshJwt(", "void SdkHost::AddBlockActionOverride(",
-      "std::string SdkHost::AddHostBlockRule(", "std::string SdkHost::AddHostRouteRule(",
-      "void SdkHost::SetBlockActionOverrideHosts(", "void SdkHost::RemoveBlockActionOverride(",
+      "void SdkHost::RemoveBlockActionOverride(",
+      // the split tunnel's writes: the rules screen's, the inspector's quick
+      // actions, an app row's mode, the installed apps and the availability
+      // (sdk SplitRulesViewController, AppSplitViewController)
+      "void SdkHost::SplitRulesAction(", "void SdkHost::RunSplitQuickAction(",
+      "void SdkHost::SetSplitAppMode(", "void SdkHost::SetInstalledApps(",
+      "void SdkHost::SetAppSplitAvailability(",
       "void SdkHost::SetFavoriteLocation(", "void SdkHost::SetExcludedExitLocation(",
       "void SdkHost::SetContractsAtTop(", "void SdkHost::SetDnsLookupsAtTop(",
       "void SdkHost::FilterLocations(", "void SdkHost::SetProviderStatusPolling(",

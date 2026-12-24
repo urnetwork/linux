@@ -44,8 +44,8 @@ libcrypto = dependency('libcrypto', version : '>= 3.0', required : get_option('g
 build_gui = gtkmm.found() and adwaita.found()
 
 gio     = dependency('gio-2.0')         # raw GDBus C API for the SNI tray (also brings glib/gobject)
-# GDesktopAppInfo, behind the app list of Settings > Exclude apps from the VPN
-# (src/ExcludeAppsSheet.cpp). GUI only, like gtkmm.
+# GDesktopAppInfo, behind the app list of Settings > App split rules and the
+# launchers its rules make (src/AppLaunchers.cpp). GUI only, like gtkmm.
 gio_unix = dependency('gio-unix-2.0', required : get_option('gui'))
 json    = dependency('nlohmann_json')
 threads = dependency('threads')
@@ -171,6 +171,25 @@ if zxing.found() and build_gui
   zxing_args = ['-DUR_HAVE_ZXING']
 endif
 
+# THE DEVICE CLOCK MESSAGE'S DURATION in full words in the UI language ("2
+# hours, 5 minutes"; src/DurationWords.hpp): ICU's unit names and list patterns
+# (CLDR), since neither GLib nor GTK formats a duration and the localization
+# store holds no unit words. GUI-only, and required exactly when the GUI is, as
+# zxing is: ICU is already in the GUI's stack (gtk4's pango and harfbuzz build
+# against libicu-dev on Ubuntu 24.04, libxml2 links it under libadwaita's
+# appstream, and the GNOME runtime carries it for WebKitGTK), so the AppImage's
+# ldd walk bundles what it already bundled. Without it (an `auto` build) the
+# message names the duration with the catalog's compact "2h 5m".
+# icu-uc beside icu-i18n: the conversions and error names are the common
+# library's, and not every icu-i18n.pc pulls it in for the link.
+icu = dependency('icu-i18n', required : get_option('gui'))
+icu_uc = dependency('icu-uc', required : get_option('gui'))
+icu_args = []
+if icu.found() and icu_uc.found() and build_gui
+  gui_deps += [icu, icu_uc]
+  icu_args = ['-DUR_HAVE_ICU']
+endif
+
 # The vendored QR encoder's header (app/third_party/qrcodegen). is_system for
 # the same reason the SDK header is: it is upstream code kept verbatim, and a
 # local warning policy must never become a reason to patch it.
@@ -268,6 +287,13 @@ gui = executable('urnetwork-gui',
     'src/BittensorKeyText.cpp',
     'src/BittensorKeyHost.cpp',
     'src/BittensorKeyScreen.cpp',
+    # the one-tap Top 200 spot: its key's Secret Service store, the claim's host
+    # and words, and the screens it and Convert to TAO show on
+    'src/SnFleetKeyStore.cpp',
+    'src/SnFleetClaimWords.cpp',
+    'src/SnFleetClaimHost.cpp',
+    'src/SnFleetClaimScreen.cpp',
+    'src/BittensorConvertScreen.cpp',
     'src/ClaimRelay.cpp',
     'src/Top200SignSheet.cpp',
     'src/EmojiTagSheet.cpp',
@@ -276,10 +302,12 @@ gui = executable('urnetwork-gui',
     'src/LogTailClient.cpp',
     'src/Tray.cpp',
     # the slow-internet tunnel and the Connect page's pill around it, and the
-    # kill switch notice under the pill
+    # pill stack under the pill: the mode pill, the post-quantum readout and
+    # the notice pill of the kill switch and the system stop
     'src/TunnelIndicator.cpp',
     'src/SlowInternetPill.cpp',
     'src/KillSwitchNotice.cpp',
+    'src/ConnectPillStack.cpp',
     'src/Ui.cpp',
     'src/Formatters.cpp',
     'src/TransferChart.cpp',
@@ -300,7 +328,8 @@ gui = executable('urnetwork-gui',
     'src/ContractsSheet.cpp',
     'src/LocationsSheet.cpp',
     'src/SplitRulesSheet.cpp',
-    'src/ExcludeAppsSheet.cpp',
+    'src/AppSplitSheet.cpp',
+    'src/AppLaunchers.cpp',
     'src/ExcludeLauncher.cpp',
     'src/DnsSheet.cpp',
     'src/SubscriptionBalance.cpp',
@@ -315,6 +344,7 @@ gui = executable('urnetwork-gui',
     # the device list behind the client limit notice and Settings > Device
     'src/ManageDevicesSheet.cpp',
     'src/DataInfoSheet.cpp',
+    'src/PlanChangeSheet.cpp',
     'src/UpgradeSheet.cpp',
     # the payment-method toggle and the native crypto invoice
     'src/PaymentMethodRow.cpp',
@@ -333,10 +363,12 @@ gui = executable('urnetwork-gui',
     'src/LocationOverrideState.cpp',
     'src/LocationOverride.cpp',
     'src/LocationOverrideGuide.cpp',
+    # the device clock message's duration in full words (DurationWords.hpp)
+    'src/DurationWords.cpp',
   ] + sidecar_sources,
   include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
   dependencies : gui_deps,
-  cpp_args : wc_args + i18n_args + webkit_args + zxing_args + sdk_warn_args + pkgdata_args +
+  cpp_args : wc_args + i18n_args + webkit_args + zxing_args + icu_args + sdk_warn_args + pkgdata_args +
              version_args + distribution_args + developer_shell_args + exhaustive_switch_args,
   install : true,
   # AppDir layout: usr/bin/urnetwork-gui next to usr/lib/libURnetworkSdk.so
@@ -413,8 +445,10 @@ executable('urnetworkd',
     'src/daemon/ExitSampler.cpp',
     'src/daemon/HostMemory.cpp',
     'src/daemon/NetworkCountryWatcher.cpp',
+    'src/daemon/NativeDnsForwarder.cpp',
     'src/daemon/SupportDiagnostics.cpp',
     'src/daemon/GlogFlusher.cpp',
+    'src/daemon/ServiceStopFacts.cpp',
     'src/Tunnel.cpp',
     'src/NftRuleset.cpp',
     'src/ControlClient.cpp',
@@ -713,6 +747,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ControlProtocolTest.cpp',
     'tests/RpcSessionStoreTest.cpp',
     'tests/TunnelPolicyTest.cpp',
+    'tests/NativeDnsTest.cpp',
     'tests/TunnelLocalRoutesTest.cpp',
     'tests/LocalRoutesMatrixTest.cpp',
     'tests/EgressWitnessIpv6Test.cpp',
@@ -754,6 +789,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/CheckoutCrashRouteTest.cpp',
     'tests/CheckoutSessionModeTest.cpp',
     'tests/CheckoutBridgeErrorTest.cpp',
+    'tests/PayWebViewOriginWiringTest.cpp',
     'tests/ServerRefusalTextTest.cpp',
     'tests/AccountCodeTextTest.cpp',
     'tests/CardPaymentReportTest.cpp',
@@ -764,10 +800,16 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SnPayoutPresentationTest.cpp',
     'tests/SnClaimStatusTest.cpp',
     'tests/SnClaimStatusWiringTest.cpp',
+    'tests/EpochShareWiringTest.cpp',
     'tests/SnLedgerPresentationTest.cpp',
     'tests/NetworkConsentTest.cpp',
     'tests/BittensorKeyPlatformTest.cpp',
     'tests/BittensorKeyWiringTest.cpp',
+    'tests/SnFleetKeyRulesTest.cpp',
+    'tests/SnFleetClaimTextTest.cpp',
+    'tests/SnFleetReminderTest.cpp',
+    'tests/BittensorConvertTextTest.cpp',
+    'tests/SnFleetClaimWiringTest.cpp',
     'tests/WalletBridgeRouteTest.cpp',
     'tests/BittensorWalletFlowTest.cpp',
     'tests/ManageSubscriptionTest.cpp',
@@ -810,6 +852,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SupportContactTest.cpp',
     'tests/CloudProxyLinkTest.cpp',
     'tests/ConfirmationPollGateTest.cpp',
+    'tests/BalanceReadGateTest.cpp',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
     'tests/UserAuthFieldWiringTest.cpp',
@@ -827,6 +870,13 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/BlockedLocationsWiringTest.cpp',
     'tests/LocationsPostQuantumWiringTest.cpp',
     'tests/PostQuantumIdentityRowsWiringTest.cpp',
+    'tests/IdentityRowTest.cpp',
+    'tests/ToldValueTest.cpp',
+    'tests/FeedClockTest.cpp',
+    'tests/EventGateTest.cpp',
+    'tests/ConnectPageRowsWiringTest.cpp',
+    'tests/SettingsFeedWiringTest.cpp',
+    'tests/FirstValueWiringTest.cpp',
     'tests/IdentityKeyTitleWiringTest.cpp',
     'tests/ProviderIdleReasonTest.cpp',
     'tests/ProviderStatusPresentationTest.cpp',
@@ -843,7 +893,6 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ConnectFoldDoorsWiringTest.cpp',
     'tests/KeyedReconcileTest.cpp',
     'tests/ConnectionFilterTest.cpp',
-    'tests/QuickActionTest.cpp',
     'tests/QuickActionWiringTest.cpp',
     'tests/SplitRulesSheetWiringTest.cpp',
     'tests/SignOutTest.cpp',
@@ -853,6 +902,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SpeedTestsSwitchWiringTest.cpp',
     'tests/PortMappingSwitchWiringTest.cpp',
     'tests/ExcludeLauncherTest.cpp',
+    'tests/AppSplitTest.cpp',
+    'tests/AppSplitWiringTest.cpp',
     'tests/NetworkCountryTest.cpp',
     'tests/NetworkCountryWiringTest.cpp',
     'tests/DiagnosticLinesTest.cpp',
@@ -883,6 +934,10 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/FailsafeNoticeWiringTest.cpp',
     'tests/KillSwitchNoticeTest.cpp',
     'tests/KillSwitchNoticeWiringTest.cpp',
+    # the Connect page's pill stack (owner 2026-12-21): the rows it draws from
+    # the sdk's pills, and the page's inputs, mode switch and toast
+    'tests/ConnectPillStackPresentationTest.cpp',
+    'tests/ConnectPillStackWiringTest.cpp',
     'tests/ThemePaletteTest.cpp',
     'tests/ThemeWiringTest.cpp',
     'tests/AdvancedPresentationTest.cpp',
@@ -895,6 +950,18 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/HoldTrafficTest.cpp',
     'tests/HoldTrafficWiringTest.cpp',
     'tests/HoldTrafficRulesetTest.cpp',
+    # an administrator's stop of urnetworkd lifts the kill switch's floor
+    # (owner decision 2026-12-18): the stop's facts, the landing and the notice
+    'tests/ServiceStopTest.cpp',
+    'tests/SystemStopWiringTest.cpp',
+    'tests/ConnectStartHoldTest.cpp',
+    'tests/ConnectingStatusTest.cpp',
+    # the device clock message (owner 2026-12-18, "Server-clock offset + tell
+    # the user"): its turn handling, its duration and words, the desktop's
+    # date and time settings, and its sdk, window, page, tray and daemon call
+    # sites
+    'tests/DeviceClockTest.cpp',
+    'tests/DeviceClockWiringTest.cpp',
     'tests/ClientLimitNoticeTest.cpp',
     'tests/ClientLimitWiringTest.cpp',
     'tests/SessionLimitNoticeTest.cpp',
@@ -977,6 +1044,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProtocolBoardWiringTest.cpp',
     'tests/LeaderboardSdkFlagsWiringTest.cpp',
     'tests/Top200BindingTest.cpp',
+    # the sdk storage stays out of backups (owner 2026-12-18)
+    'tests/StorageBackupTest.cpp',
     'tests/ConnectCommandQueueTest.cpp',
     'tests/ConnectTapStateTest.cpp',
     'tests/QuitSequenceTest.cpp',
@@ -987,6 +1056,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/CryptoPayWiringTest.cpp',
     'tests/PaymentPastDueTest.cpp',
     'tests/SubscriptionStateTest.cpp',
+    'tests/PlanChangeTest.cpp',
     'tests/TrialReminderTest.cpp',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
@@ -997,6 +1067,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DataPlanAlertsTest.cpp',
     'tests/GuiExemptionTest.cpp',
     'tests/ExternalLaunchTest.cpp',
+    'tests/LogTextTest.cpp',
     'src/GlobeGeometry.cpp',
     'src/WorldTopology.cpp',
     'src/ProviderLocationRow.cpp',
@@ -1063,9 +1134,12 @@ urnetwork_tests = executable('urnetwork-tests',
               # SignOutWiringTest reads SdkHost, the health poll and the pages' sign-out
               # resets the same way.
               # ExcludeLauncherTest reads the exclusion sheet and its Settings row the same way.
+              # AppSplitWiringTest reads per-app exclusion's availability: the daemon's probe
+              # and status, the health poll, the Settings row and the sheet, the same way.
               # NetworkCountryWiringTest reads the network country's watcher and its daemon and
               # GUI call sites the same way, and DiagnosticLogWiringTest the support log's.
               # LogUploadWiringTest reads the log upload's daemon and GUI call sites the same way.
+              # StorageBackupTest reads main.cpp's launch the same way.
               # DeveloperExitPresentationTest reads DeveloperPage.cpp and po/ the same way.
               # InstanceHandoverWiringTest reads the launch's call sites in main.cpp and
               # SingleInstance.cpp, the autostart entry and the launcher the same way.
@@ -1087,14 +1161,25 @@ urnetwork_tests = executable('urnetwork-tests',
               # HoldTrafficWiringTest reads the bring-up's destination, the failsafe's
               # hold, the sampler's reconnect, the start_tunnel verb's halves and the
               # app's start and held line the same way.
+              # ConnectingStatusTest reads the daemon's connecting publish, the status
+              # strip's Routes field and the kill switch line's call sites the same way.
+              # DeviceClockWiringTest reads the device clock message's window, host,
+              # page, tray and daemon call sites, meson.build and po/ the same way.
+              # ConnectStartHoldTest reads the daemon's connect hold, its failed-start
+              # landing and hold_connect's dispatch, and the window's and SdkHost's
+              # start gate hold and release, the same way.
               # KillSwitchNoticeWiringTest reads the kill switch notice's Connect page,
               # widget and pill call sites, and the kill switch's defaults in SdkHost
               # and the daemon, the same way.
+              # ConnectPillStackWiringTest reads the pill stack's Connect page call
+              # sites, its widget, the toast, meson.build and po/ the same way.
               # TunPrefixRouteTest reads Tunnel::Configure's address steps and the
               # egress witness's tun-counter refusal the same way.
               # EgressWitnessLogTest reads the tun counter's rule, its load retry, the
               # refusal and the stop that carries it, and the window, the same way.
               # TeardownOrderWiringTest reads TunnelHost's teardowns the same way.
+              # SystemStopWiringTest reads the daemon's stop, the landing, the package
+              # scripts' update stops and the app's system stop notice the same way.
               # SelfRestartWiringTest reads the daemon's self-restart and the unit the same way.
               # RestartPaceTest reads the unit's restart pace and the daemon's reset of
               # systemd's restart count the same way.
@@ -1127,6 +1212,7 @@ urnetwork_tests = executable('urnetwork-tests',
               # TrayNetworkMenuWiringTest reads the network menu's main.cpp and
               # SdkHost halves the same way.
               # AccountPlanRowsTest reads the Account page's Plan pane the same way.
+              # BalanceReadGateTest reads the balance store's read and its deadline the same way.
               # AppPrefsTest reads AppPrefs.hpp's calls into PrefsFile.hpp the same way.
               # WindowGeometryTest reads the window's restore and save and their
               # callers the same way.
@@ -1183,6 +1269,10 @@ urnetwork_tests = executable('urnetwork-tests',
               # polkit check, host, Key screen, Earnings, Account and Sessions
               # pages, window, main.cpp, meson.build, po/POTFILES.in, the polkit
               # policy and the Flatpak manifest the same way.
+              # SnFleetClaimWiringTest reads the Top 200 spot's key store, host,
+              # words and screen, the Convert screen, the Earnings page, the
+              # window, SdkHost, main.cpp, meson.build and po/POTFILES.in the
+              # same way.
               # CryptoPayWiringTest reads the payment-method row, the crypto
               # invoice and its host, the upgrade sheet, the onboarding, the
               # Account plan pane, the window, meson.build and the Flatpak
@@ -1191,6 +1281,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # Account plan pane, the upgrade sheet's crypto payment and the
               # payment-method row the same way, and every source for the
               # wire's update_payment_url and payment_past_due.
+              # PlanChangeTest reads the change to yearly's sheet, the window and
+              # the Account plan pane the same way.
               # SubscriptionStateTest reads the balance store's tracker, the
               # window and the Account plan pane the same way, and every source
               # for the balance reads; TrialReminderTest reads the window's
@@ -1260,6 +1352,26 @@ sidecar_notice_target_tests = executable('sidecar-notice-target-tests',
   cpp_args : exhaustive_switch_args,
   install : false)
 test('sidecar-notice-target', sidecar_notice_target_tests, protocol : 'exitcode')
+
+# The device clock message's duration in full words (src/DurationWords.cpp)
+# against ICU itself, in the languages the catalogs carry. It needs ICU, which
+# the unit binary above leaves out, so it is a binary of its own, built
+# wherever ICU is found.
+icu_for_tests = dependency('icu-i18n', required : false)
+icu_uc_for_tests = dependency('icu-uc', required : false)
+if icu_for_tests.found() and icu_uc_for_tests.found()
+  duration_words_tests = executable('duration-words-tests',
+    sources : [
+      'tests/main.cpp',
+      'tests/DurationWordsTest.cpp',
+      'src/DurationWords.cpp',
+    ],
+    include_directories : include_directories('src', 'tests'),
+    dependencies : [icu_for_tests, icu_uc_for_tests],
+    cpp_args : ['-DUR_HAVE_ICU'] + exhaustive_switch_args,
+    install : false)
+  test('duration-words', duration_words_tests, protocol : 'exitcode')
+endif
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
@@ -1370,6 +1482,11 @@ foreach control : ['sender-guard', 'shown-guard', 'submenu-close', 'offline-head
        args : tray_menu_sni_smoke_args + ['--negative-control', control],
        env : tray_menu_sni_smoke_env, timeout : 300)
 endforeach
+
+# Run the Connect page's contract and session rows through a minute of pushes
+# over fake widgets: no push builds a row again, and a selected id stays so.
+connect_rows_regression = meson.current_source_dir() / 'tests/ConnectRowsRegression.py'
+test('connect-rows', auth_session_python, args : [connect_rows_regression])
 
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),

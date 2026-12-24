@@ -251,7 +251,7 @@ UR_TEST(BittensorKeyWiring_TheReminderOpensTheKeyScreen) {
 UR_TEST(BittensorKeyWiring_SignOutAndDeleteAccountWarn) {
   const std::string account = ReadCode("AccountPage.cpp");
   UR_EXPECT_TRUE(Contains(account, "row.root->signal_clicked().connect([this] { RequestSignOut(); });"));
-  const std::string signOut = FunctionBody(account, "void AccountPage::RequestSignOut()");
+  const std::string signOut = FunctionBody(account, "void AccountPage::SignOutUnlessKeyNeedsBackup()");
   UR_EXPECT_TRUE(Contains(signOut, "BittensorKeyNeedsBackup(networkId,"));
   UR_EXPECT_TRUE(Contains(signOut, "if (!needsBackup) {\n      host_.Logout();"));
   UR_EXPECT_TRUE(Contains(signOut, "ShowKeySignOutWarning();"));

@@ -47,6 +47,7 @@
 #include "LogUpload.hpp"
 #include "Health.hpp"
 #include "HotspotProxyPresentation.hpp"
+#include "ProFeaturesNotice.hpp"
 #include "ProvideLifecycle.hpp"
 #include "RowConnectCoalescer.hpp"
 #include "RpcSession.hpp"
@@ -57,11 +58,14 @@
 #include "TrayNetworkMenu.hpp"
 #include "VerifySendNotice.hpp"
 #include "AddSignInFlow.hpp"
+#include "AppLaunchers.hpp"
+#include "AppSplit.hpp"
 #include "ApiFailureText.hpp"
 #include "AuthLogout.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "SsoBridge.hpp"
 #include "ThemePalette.hpp"
+#include "ToldValue.hpp"
 #include "WalletBridgeRoute.hpp"
 #include "WalletConnect.hpp"
 
@@ -149,7 +153,7 @@ struct AuthResult {
   // (SdkHost::RetryClientStep), never the create or the verify again.
   bool clientStepPending = false;
   // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
-  // (urnet::verifyRefusalKindFor), which the verify page words in this app's
+  // (urnet::verifyRefusalKindForError), which the verify page words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind = {};
   // A call that failed (SignInCallErrored): the sdk's kind of its error
@@ -158,6 +162,12 @@ struct AuthResult {
   // "" for a refusal or a success. Screens word an outcome_unknown as
   // "couldn't confirm", never as failed (owner decision 2).
   std::string apiErrorKind = {};
+  // A call that failed (SignInCallErrored): the sdk's sign-in kind of its
+  // error (urnet::signInFailureKindForError, ApiFailureText.hpp
+  // sign_in_failure): too many tries (a 429), no answer, busy (a 503), else
+  // failed; "" for a refusal, a success, or a failure the app made itself.
+  // Screens word it with SignInFailureKindLine.
+  std::string signInFailureKind = {};
   int64_t retryAfterMillis = 0;
 };
 
@@ -205,6 +215,8 @@ struct LoginRouting {
   // Error, from a call that failed (AuthResult::apiErrorKind, retryAfterMillis)
   std::string apiErrorKind;
   int64_t retryAfterMillis = 0;
+  // Error, from a call that failed: its sign-in kind (AuthResult::signInFailureKind)
+  std::string signInFailureKind;
 };
 
 // Change notifications for the connect drawer (charts, block actions, dns,
@@ -262,6 +274,12 @@ enum class DrawerEvent {
   // presentation): a setting, the row's chips, the carriers, Fixed IP's
   // backup, a row's reason, the exit filter's status, or the speed check
   AdvancedPanel,
+  // the split rules screen's controller changed its snapshot (open with the
+  // presentation): a rule, the editor's modes, the presets or the counts
+  SplitRules,
+  // the app rules screen's controller changed its snapshot: a row, a mode,
+  // the availability or include mode
+  AppSplit,
 };
 
 // Outcome of StartTunnel. Everything except Started is a degraded state the
@@ -357,6 +375,15 @@ struct ConnectReading {
   bool postQuantumUnavailable = false;
   // the notice's location, by its name as the location list shows it
   std::string postQuantumUnavailableLocation;
+  // The device clock (sdk WindowStatus.DeviceClockWrong and
+  // DeviceClockSkewMillis; DeviceClock.hpp): the computer's clock is measured
+  // more than 5 minutes off URnetwork's, and by how much, to the minute,
+  // positive when it is ahead. Carried whenever a session is up, connected or
+  // not, with the presentation open or not (as the device's window status
+  // listener last said it): the message shows while connected and the tray
+  // says it with the window hidden. false and 0 otherwise.
+  bool deviceClockWrong = false;
+  int64_t deviceClockSkewMillis = 0;
 
   // Value equality, so a consumer can skip a rebuild when nothing moved. It
   // compares EVERY field on purpose: a partial comparison would be one more
@@ -368,7 +395,9 @@ struct ConnectReading {
            statusObserved == o.statusObserved &&
            stallReason == o.stallReason &&
            postQuantumUnavailable == o.postQuantumUnavailable &&
-           postQuantumUnavailableLocation == o.postQuantumUnavailableLocation;
+           postQuantumUnavailableLocation == o.postQuantumUnavailableLocation &&
+           deviceClockWrong == o.deviceClockWrong &&
+           deviceClockSkewMillis == o.deviceClockSkewMillis;
   }
   bool operator!=(const ConnectReading& o) const { return !(*this == o); }
 
@@ -454,6 +483,11 @@ struct KillSwitchStatus {
   bool installed_known = false;
   // A floor is really up (Armed or Connected).
   bool in_force = false;
+  // The floor up is a connect's in flight, not the kill switch's
+  // (ctl::StatusReply::connecting): the line shows the user's setting then,
+  // never "armed" and never a block left under an off switch (owner decision
+  // 2026-12-18). Meaningful only when installed_known.
+  bool connecting = false;
   // The daemon's own tunnel state, so the UI can tell the daemon's DELIBERATE
   // "requested, nothing connected, so nothing is blocked yet" (TunnelHost::
   // SetKillSwitch refuses to cut a machine off that never connected) apart
@@ -518,8 +552,11 @@ inline KillSwitchDisplay ClassifyKillSwitch(const KillSwitchStatus& s) {
   if (!s.requested) {
     // Silence is correct ONLY when the daemon has told us nothing is up.
     // A floor still standing under an off switch is not a nuance, it is the
-    // user's network being blocked with no explanation on screen.
-    if (s.installed_known && s.in_force) return KillSwitchDisplay::InForceUnrequested;
+    // user's network being blocked with no explanation on screen. The floor of
+    // a connect in flight is the connect's, and the switch is off: say that.
+    if (s.installed_known && s.in_force && !s.connecting) {
+      return KillSwitchDisplay::InForceUnrequested;
+    }
     return KillSwitchDisplay::Off;
   }
   if (s.installed_known && s.installed == ctl::KillSwitchState::Failed) {
@@ -844,6 +881,39 @@ class SdkHost {
                             const urnet::SnNetworkConsentChallengeResult& challenge,
                             std::function<void(WalletSignature)> done);
 
+  // The same signer for the Top 200 spot's key (SnFleetClaimHost.hpp): a session
+  // with purpose "fleet" takes the claim snapshot's wallet_message as it came,
+  // and `walletId` signs it with the coldkey the snapshot names. The session
+  // waits 30 minutes; a wallet flow started meanwhile takes its place, and its
+  // answer is then "superseded by ..." (bridge::IsSuperseded).
+  void SignFleetAuthorization(const std::string& walletId, const std::string& message,
+                              const std::string& coldkeySs58,
+                              std::function<void(WalletSignature)> done);
+
+  // ---- the one-tap Top 200 spot and Convert to TAO --------------------------
+  // Both of the SDK's controllers work on this process's own network space: the
+  // Api, the chain and the keys on this device, which are there from the sign-in
+  // to the sign-out. The DeviceRemote is there only while the tunnel is up, so
+  // the claim is given it as it comes (BindRemoteDeviceLocked) and told as it
+  // goes (TeardownDeviceLocked), for this device's own place in the spot.
+  //
+  // Each opens on the command queue, since the space is read under mutex_, and
+  // `opened` runs on the main loop, with null when there is none (signed out
+  // meanwhile, or the SDK made none). Main loop only.
+  void OpenFleetClaim(
+      urnet::SnFleetClaimStore store,
+      std::function<void(std::shared_ptr<urnet::SnFleetClaimViewController>)> opened);
+  // Ends the claim (a sign-out, another sign-in): no device reaches it any more.
+  // Never waits on mutex_.
+  void CloseFleetClaim(const std::shared_ptr<urnet::SnFleetClaimViewController>& claim);
+  // Keeps what was closed as long as this host lives: a goroutine of the SDK may
+  // still be in a closed controller's store or listener, whose callbacks the C++
+  // wrapper holds.
+  void KeepClosed(std::shared_ptr<void> closed);
+  void OpenBittensorConvert(
+      urnet::BittensorLocalKeyStore store,
+      std::function<void(std::shared_ptr<urnet::BittensorConvertViewController>)> opened);
+
   // ---- add a sign-in method to the signed-in network (AddSignInFlow.hpp) ----
   // Account > Login methods. Each runs the login's own flow (the provider's web
   // flow, the wallet bridge, the Bittensor session with purpose "add") but ends
@@ -1091,6 +1161,23 @@ class SdkHost {
   // queued, while a sign-out runs. Main loop.
   bool StartAndConnect(const char* reason, const ConnectTarget& target,
                        std::function<void(StartOutcome)> done);
+  // THE START GATE'S HOLD (owner rule 2026-12-16; connect/CODESTYLE.md "Capture
+  // starts at Connect, not at the first working provider"). While the start
+  // gate reads a stale balance for a press (MainWindow::ConnectBlockedByBalance
+  // answered WAITING, up to 5 s, the tap showing Connecting), the service holds
+  // this machine's traffic (hold_connect, TunnelHost::HoldConnect) with the
+  // kill switch the start will carry, so nothing the user sends leaves on the
+  // ordinary route between the press and the start. Queued as a connect is, so
+  // the start or the release the gate's answer queues runs after it. A service
+  // that predates the verb, or cannot hold, changes nothing: the connect goes
+  // on as before. Main loop.
+  void HoldForStartGate();
+  // The gate answered BLOCKED, or its wait ended with nothing to start: the
+  // service lifts the hold and the machine is back exactly as it was before the
+  // press. Only a hold this app placed, and only while no start came after it
+  // (the service's own record decides); never the user's Disconnect, so it arms
+  // nothing. Queued, as device work that always runs. Main loop.
+  void ReleaseStartGateHold();
   // A command is queued or running, or its result has not applied yet. While
   // one is, the GTK thread makes no device read (each would wait on the
   // device's state lock the command holds). Main loop.
@@ -1181,15 +1268,25 @@ class SdkHost {
   // (the daemon has no verb for them), so the getter answers nullopt, which the
   // connect page's Sharing limits section renders as hidden, and the setter,
   // never called while it is hidden (N1), drops the write. A read that throws
-  // reads as nullopt too.
+  // reads as nullopt too, and so do the limits until the device has synced
+  // once: the DeviceRemote answers {0, 0} then, which reads as No limit.
+  // The setter writes the limit it is given and leaves one passed as nullopt as
+  // the device has it, which the sdk sees to (setProvideShareMaxBytesPerSecond).
   std::optional<urnet::ProvideShareLimits> GetProvideShareLimits();
-  void SetProvideShareLimits(const urnet::ProvideShareLimits& limits);
+  void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
+                             std::optional<int64_t> monthlyByteCount);
   // This month's sharing against the limits, from the device; nullopt with no
   // device. Changes arrive as DrawerEvent::ProvideShareStatus: the SDK tells
   // the data growing at most once a second, and a change of the limits, the
   // month or the budget at once, and fires none on registration, so the page
   // re-reads it on DeviceLifecycle.
   std::optional<urnet::ProvideShareStatus> GetProvideShareStatus();
+  // The same as DrawerEvent::ProvideShareStatus' listener told it, for that
+  // event's handler: asking the device again in answer to its listener told the
+  // listener again, for as long as the device shared (ToldValue.hpp). The other
+  // Told getters below are the same for their events. Each reads like its
+  // getter when the event came from no listener. Main loop.
+  std::optional<urnet::ProvideShareStatus> ToldProvideShareStatus();
 
   // The hotspot proxy (Settings > Hotspot proxy): an HTTP and a SOCKS5 proxy
   // on this computer's hotspot or shared connection that shares the tunnel
@@ -1301,13 +1398,19 @@ class SdkHost {
   // daemon answers once it admitted the upload, which then runs on its own
   // thread: Accepted (its outcome is followed in status, FollowDaemonLogUpload),
   // Busy (one is in flight already), or NotTaken when it cannot be asked,
-  // predates the verb or refused, and the caller then falls back to the
-  // DeviceRemote as before (logupload::GuiStepAfterDaemon). Blocking, bounded by
-  // the control client's receive timeout, and never holding mutex_ across the
-  // call. Main loop. This process's own newest glog files ride with the
-  // request, by descriptor, into the daemon's zip (PassedLogFiles.hpp).
-  logupload::DaemonAnswer UploadDaemonLogs(const std::string& feedbackId);
-  // The outcome of the upload UploadDaemonLogs left pending, once the daemon's
+  // predates the verb or refused, and then the DeviceRemote's UploadLogs
+  // carries them as before while one is bound (logupload::GuiStepAfterDaemon).
+  // This process's own newest glog files ride with the request, by
+  // descriptor, into the daemon's zip (PassedLogFiles.hpp).
+  //
+  // Returns at once: the session's read under mutex_, the round trip (bounded
+  // by the control client's receive timeout) and the DeviceRemote's rpc run on
+  // logUploadAsk_ (logupload::GuiAsk), and the answer is logged on the main
+  // loop. They ran on the main loop, in the send's completion, and froze the
+  // window while urnetworkd did not answer (monitor alert 220). False while an
+  // earlier ask is still out. Main loop.
+  bool RequestLogUpload(const std::string& feedbackId);
+  // The outcome of the upload RequestLogUpload left pending, once the daemon's
   // status names it finished (logupload::CompletionFor): logged, and the wait
   // ends. Main loop (MainWindow::ApplyDaemonHealth, with the poll's status).
   void FollowDaemonLogUpload(const ctl::StatusReply& status);
@@ -1637,6 +1740,9 @@ class SdkHost {
   // connect location): what the DNS recommendation reads its country from.
   std::optional<urnet::ConnectLocation> ConnectedLocation();
   std::optional<urnet::PerformanceProfile> GetPerformanceProfile();
+  // Main loop only. GetPerformanceProfile has answered a reading in this
+  // sign-in: until then its nullopt may only say that mutex_ was taken.
+  bool PerformanceProfileRead();
   // Persists to LocalState and applies to the device: unlike the other device
   // settings, DeviceLocal does not persist the profile itself (macOS parity).
   void SetPerformanceProfile(const std::optional<urnet::PerformanceProfile>& profile);
@@ -1707,6 +1813,8 @@ class SdkHost {
   // DrawerEvent::DnsStatus, but for the blocked count, which changes with no
   // callback: GetDnsBlockedCount reads it, 0 with no device.
   std::optional<urnet::DnsResolverStatus> GetDnsResolverStatus();
+  // for DrawerEvent::DnsStatus' handler (ToldProvideShareStatus)
+  std::optional<urnet::DnsResolverStatus> ToldDnsResolverStatus();
   int64_t GetDnsBlockedCount();
   // The DNS sheet's recent lookups (sdk DnsLookupViewController), oldest
   // first, in the local traffic list's window (5 minutes, the newest 200).
@@ -1804,18 +1912,63 @@ class SdkHost {
   std::optional<urnet::BlockStats> BlockStatsSnapshot();
   std::optional<urnet::BlockActionOverrideList> BlockActionOverrides();
   void AddBlockActionOverride(const urnet::BlockActionOverride& override_);
-  // The connect inspector's host rules (QuickAction.hpp), written like any
-  // override and returning the new override's id for the press's Undo, or ""
-  // when nothing was written (no hosts, or no device and no local state).
-  // AddHostBlockRule: BlockOverride{block}, true blocks the hosts and false
-  // countermands a block. AddHostRouteRule: RouteOverride{local} with Pin
-  // off, true bypasses the tunnel and false keeps the hosts in it (a pin is
-  // exit placement inside the tunnel, never tunnel membership).
-  std::string AddHostBlockRule(const urnet::StringList& hosts, bool block);
-  std::string AddHostRouteRule(const urnet::StringList& hosts, bool local);
-  // Replaces the hosts of the override with the given id (full-list rebuild).
-  void SetBlockActionOverrideHosts(const std::string& overrideId, const urnet::StringList& hosts);
   void RemoveBlockActionOverride(const std::string& overrideId);
+
+  // ---- split tunnel (sdk SPLIT-TUNNEL.md) ----------------------------------
+  // The split rules screen, the inspector's quick actions and the app rules
+  // screen draw two controllers of the sdk's and nothing else (connect
+  // CODESTYLE, SDK): SplitRulesViewController (host rules, the typed editor,
+  // presets, the activity's editor choices and quick actions) and
+  // AppSplitViewController (app rows and modes by this platform's
+  // capabilities, availability, include mode). With no device they are the
+  // space's, over its stored rules (LocalState.OpenSplitRulesViewController
+  // and OpenAppSplitViewController), from the space's first read on, so the
+  // rules show and change before the first connect of a run; the next device
+  // applies what they wrote when it loads. While a device is there they open
+  // with its presentation, since the device keeps the rules in memory and a
+  // write to the stored list would not reach it. Each change of a snapshot is
+  // DrawerEvent::SplitRules or AppSplit (read again).
+  //
+  // The Linux adapter (SplitTunnelEnforcement on the same device) makes the
+  // launcher copies follow the plan: an "(outside VPN)" copy per bypassed app,
+  // and in include mode a "(VPN only)" copy per app kept in the tunnel
+  // (ExcludeLauncher.hpp PlanCopies). With no device the copies follow the
+  // stored rules' plan (NewSplitTunnelPlan) after each change of them.
+  // urnetworkd's own adapter applies the plan's mode and bypassed hosts to its
+  // ruleset. The copies a build before the sdk rules wrote are imported once
+  // as bypass rules (LocalState.MigrateSplitTunnelRules) before each device
+  // is made and before the stored rules' controllers open.
+  //
+  // The snapshots as last read; unloaded ones with no controller.
+  urnet::SplitRulesSnapshot SplitRules();
+  urnet::AppSplitSnapshot AppSplit();
+  // The rule editor's check of a typed host against the values already in the
+  // rule; nullopt with no controller.
+  std::optional<urnet::SplitHostValidation> ValidateSplitHost(const std::string& raw,
+                                                              const urnet::StringList& existing);
+  // An activity row's editor choices and quick actions, from the rules in
+  // force now; nullopt with no controller.
+  std::optional<urnet::SplitEditorChoices> SplitEditorChoicesFor(const urnet::BlockAction& action);
+  std::optional<urnet::SplitQuickActions> SplitQuickActionsFor(const urnet::BlockAction& action);
+  // A quick action's press (urnet::SplitQuickKind*): `done` gets, on the main
+  // loop, the id of a rule it made (for the press's Undo), or "" when it
+  // removed one or did nothing.
+  void RunSplitQuickAction(const urnet::BlockAction& action, const std::string& kind,
+                           std::function<void(std::string)> done);
+  // One of the split rules controller's writes (CreateHostRule, UpdateHostRule,
+  // RemoveRule, ApplyPreset, RouteLocally), queued behind the commands; nothing
+  // with no controller. The snapshot follows.
+  void SplitRulesAction(std::function<void(const urnet::SplitRulesViewController&)> action);
+  // An app row's mode (urnet::SplitMode*; Default removes the rule), queued
+  // behind the commands. The snapshot follows.
+  void SetSplitAppMode(const std::string& appId, const std::string& mode);
+  // The apps this host offers (AppLaunchers.hpp ScanInstalledApps), for the
+  // app rules screen's rows. Main loop.
+  void SetInstalledApps(const std::vector<launchers::InstalledApp>& apps);
+  // urnetworkd's answer on per-app rules here (AppSplit.hpp, the health
+  // poll): the capabilities' availability, for the screens and the adapter.
+  // Main loop.
+  void SetAppSplitAvailability(const appsplit::State& state);
   std::string ClientId();
   // Per-peer, per-contract rows for this device's own (client) traffic, straight
   // from the single-feed SDK ContractDetailsViewController. One row per peer client
@@ -1938,6 +2091,8 @@ class SdkHost {
   // (Windows' rule). Changes arrive as DrawerEvent::ExtenderStatus, coalesced
   // by the SDK to one callback per second.
   std::optional<urnet::ExtenderStatus> GetExtenderStatus();
+  // for DrawerEvent::ExtenderStatus' handler (ToldProvideShareStatus)
+  std::optional<urnet::ExtenderStatus> ToldExtenderStatus();
 
   // The status of this device's OWN extender role (EXTENDER.md N2, N3), read
   // off the DEVICE like GetExtenderStatus, because the role runs in the
@@ -1961,6 +2116,12 @@ class SdkHost {
   // connect page's row keeps GetExtenderProvideStatus: its switch must stay
   // hidden over a daemon that cannot take its write (N1).
   std::optional<urnet::ExtenderProvideStatus> ProviderExtenderProvideStatus();
+  // The two above for DrawerEvent::ExtenderProvideStatus' handlers
+  // (ToldProvideShareStatus): with a session its listener's status, which is
+  // both rows', and with none, where the provider_stats poll raises the event,
+  // each one's own reading.
+  std::optional<urnet::ExtenderProvideStatus> ToldExtenderProvideStatus();
+  std::optional<urnet::ExtenderProvideStatus> ToldProviderExtenderProvideStatus();
   // The provider extender setting of the daemon's space, through the device:
   // the queued or last-known value while the daemon is out of contact, so the
   // toggle never snaps back during a daemon restart (N2). With no device, the
@@ -2220,6 +2381,14 @@ class SdkHost {
   // sheets and the onboarding start it and show it, the window signs it in and
   // out. Main loop.
   CryptoInvoiceHost& CryptoInvoice() { return *cryptoInvoice_; }
+
+  // What the server reports of hosted proxies (ProFeaturesNotice.hpp), as
+  // MainWindow's controller last read it: every Get Pro sheet's benefits
+  // sentence follows it, the onboarding's too. Main loop only.
+  const pro_features::HostedProxies& CurrentHostedProxies() const { return hostedProxies_; }
+  void SetHostedProxies(const pro_features::HostedProxies& hostedProxies) {
+    hostedProxies_ = hostedProxies;
+  }
   // Where the crypto invoice controller saves the invoice and the last payment
   // method: a directory of the GUI's own per network server, under the SDK's
   // storage root (CryptoInvoiceStorage.hpp). Main loop.
@@ -2352,8 +2521,13 @@ class SdkHost {
   // Whether `flow` is still the newest wallet flow (walletFlows_); logs the drop
   // when it is not. Takes mutex_.
   bool WalletFlowIsCurrent(uint64_t flow);
+  // POST /auth/wallet-challenge on api_, which sends the signed-in network's
+  // credential when there is one. `purpose` is empty for a sign-in or a network
+  // creation, and bittensor::kPurposeAdd for a wallet being added
+  // (bridge::ChallengePurpose).
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
+      const std::string& purpose,
       std::function<void(std::optional<std::string> message, std::string error)> done);
   void FailWalletOperation(const std::string& error);
   // A Google or Apple return refused for the sso sign-in in flight: its screen
@@ -2367,12 +2541,15 @@ class SdkHost {
   // waiting flow (FailWalletOperation), or `fail` when given -- which also hears a
   // superseded flow (the create-network flow, whose slot is set by `prepare`).
   // A consent (SignBittensorConsent) brings its challenge, the
-  // SnNetworkConsentChallenge result, instead of /auth/wallet-challenge.
+  // SnNetworkConsentChallenge result, instead of /auth/wallet-challenge, and so
+  // does a spot's key approval (SignFleetAuthorization), signed by
+  // `expectedAddress`.
   void StartBittensorSession(
       const std::string& walletId, const std::string& purpose, const std::string& expectedAddress,
       uint64_t flow, std::function<bool(const std::string& message)> prepare,
       std::function<void(const std::string& error)> fail = nullptr,
-      std::optional<urnet::SnNetworkConsentChallengeResult> consent = std::nullopt);
+      std::optional<urnet::SnNetworkConsentChallengeResult> consent = std::nullopt,
+      std::optional<std::string> fleetMessage = std::nullopt);
   void FinishCreateNetworkWithWallet(const std::string& signature);
   // blockchain: "solana" (ed25519, base64 signature) | urnet::TAO (sr25519, hex)
   void AuthLoginWithWallet(const std::string& address, const std::string& signature,
@@ -2637,6 +2814,13 @@ class SdkHost {
   // False, with nothing queued, for a connect while a sign-out runs. Main loop.
   bool RunCommand(ConnectCommandQueue::Kind kind, std::function<void()> work,
                   std::function<void()> apply = nullptr);
+  // A hold this app placed for its start gate (HoldForStartGate) that no start
+  // has taken over yet, as far as this app knows: what a release is sent for.
+  // The service keeps the authoritative record; a release it no longer holds
+  // is a no-op there. Requires mutex_.
+  bool startGateHeld_ = false;
+  // Sends the release when startGateHeld_. Requires mutex_, on the worker.
+  void ReleaseStartGateHoldLocked(const char* why);
   // The commands' bodies, on the queue's worker. Each takes mutex_ itself.
   void ConnectBestAvailableNow();
   void ConnectNow(const std::optional<urnet::ConnectLocation>& location);
@@ -2801,6 +2985,12 @@ class SdkHost {
   // mutex_ held too, so the code under mutex_ reads it as it is.
   std::shared_ptr<urnet::ExtenderViewController> extenderVc_;
   std::mutex extenderMutex_;
+  // The Top 200 claim that takes the device as it comes and goes, null with none
+  // open (OpenFleetClaim). The leaf lock is held only to copy or swap it.
+  std::shared_ptr<urnet::SnFleetClaimViewController> fleetClaim_;
+  std::mutex fleetClaimMutex_;
+  std::vector<std::shared_ptr<void>> closed_;  // KeepClosed; main loop only
+  std::shared_ptr<urnet::SnFleetClaimViewController> FleetClaim();
   // A reference to extenderVc_, null with no presentation.
   std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // this device's provider status (P008), open with the presentation while the
@@ -2884,9 +3074,13 @@ class SdkHost {
   // The network country last applied to this process (FollowDaemonNetworkCountry).
   // Main loop only.
   std::string followedNetworkCountry_;
-  // The daemon's id of the log upload this process waits on (UploadDaemonLogs),
-  // 0 for none. Main loop only, like the calls that read and write it.
+  // The daemon's id of the log upload this process waits on
+  // (RequestLogUpload), 0 for none. Main loop only, like the calls that read
+  // and write it: the ask's answer sets it there.
   int64_t pendingLogUploadId_ = 0;
+  // RequestLogUpload's ask, one at a time off the main loop; ~SdkHost joins
+  // it.
+  logupload::GuiAsk logUploadAsk_;
   // The Reset extenders owed to urnetworkd (FollowDaemonExtenderReset). Main
   // loop only: a press's answer is noted from the main loop, where the health
   // poll takes it. Never persisted, so a GUI that quits drops it.
@@ -3036,6 +3230,9 @@ class SdkHost {
   // device_ is engaged: set with it, under mutex_, and read without the lock
   // by hasDevice() on the main loop while the worker may be setting it.
   std::atomic<bool> deviceBound_{false};
+  // device_ has synced with the daemon's device once, so its getters answer
+  // what that device holds (GetProvideShareLimits).
+  std::atomic<bool> deviceSynced_{false};
   // The reservation described by HoldDeviceRpcDefaultPortLocked: a bound,
   // NEVER-listening socket on 127.0.0.1:<ctl::kDeviceRpcPort>. -1 = not held.
   int deviceRpcDefaultPortFd_ = -1;
@@ -3089,6 +3286,26 @@ class SdkHost {
   // Registers the device's notice listener in subs_ (a device-lifetime feed)
   // and reads the notice once after registering. Requires mutex_ and a device.
   void BindPostQuantumNoticeLocked();
+  // ---- the device clock (DeviceClock.hpp) ---------------------------------------
+  // The window status as the device's listener last said it: its device clock
+  // fields and its stall reason. A change of any of them publishes a reading,
+  // so the clock message follows the device while connected, where no other
+  // event comes, and with the window hidden, for the tray. A reading takes the
+  // clock from here, with no device rpc, or with the presentation open and the
+  // attempt building, from the window status it reads for the stall reason
+  // (ReadConnectFacts). Its own lock, declared before subs_ the same way.
+  std::mutex deviceClockMutex_;
+  // moved by each bind: a push from a device torn down since changes nothing
+  uint64_t deviceClockGeneration_ = 0;  // guarded by deviceClockMutex_
+  // moved by each push: the bind's read loses to a push that lands meanwhile
+  uint64_t deviceClockRevision_ = 0;    // guarded by deviceClockMutex_
+  bool deviceClockWrongSeen_ = false;   // guarded by deviceClockMutex_
+  int64_t deviceClockSkewSeen_ = 0;     // guarded by deviceClockMutex_
+  std::string stallReasonSeen_;         // guarded by deviceClockMutex_
+  // Registers the device's window status listener in subs_ (a device-lifetime
+  // feed) and reads the window status once after registering. Requires mutex_
+  // and a device.
+  void BindDeviceClockLocked();
   // ---- the hotspot proxy's joins (SetHotspotProxyDeviceEventHandler) ---------
   HotspotProxyDeviceEventHandler onHotspotProxyDeviceEvent_;
   // Registers the device's hotspot proxy device event listener in subs_ (a
@@ -3178,6 +3395,12 @@ class SdkHost {
   void RetryRefusedSignIn();
   std::vector<urnet::Sub> subs_;
   std::vector<urnet::Sub> presentationSubs_;
+  // what the presentation's status listeners last told (SubscribeDrawer),
+  // dropped with them
+  ToldValue<std::optional<urnet::DnsResolverStatus>> toldDnsStatus_;
+  ToldValue<std::optional<urnet::ExtenderStatus>> toldExtenderStatus_;
+  ToldValue<std::optional<urnet::ExtenderProvideStatus>> toldExtenderProvideStatus_;
+  ToldValue<std::optional<urnet::ProvideShareStatus>> toldProvideShareStatus_;
 
   WalletConnect wallet_;
   // Guarded by mutex_: set on the UI thread (SignInWithSolana/Bittensor),
@@ -3231,6 +3454,10 @@ class SdkHost {
   addsignin::WalletChain walletAddChain_ = addsignin::WalletChain::Solana;
   // Answers a waiting add (wallet and sso) with `reason`. Takes mutex_.
   void CancelPendingAddSignIn(const std::string& reason);
+  // The same for a signature request another one takes the place of: a spot's key
+  // approval may wait for half an hour, and only the newest session's return is
+  // taken (bridge::IsSuperseded is how its caller reads this).
+  void CancelPendingWalletSign(const std::string& reason);
   // Identity from an sso sign-in with no network: the token and its type,
   // consumed by CreateNetworkWithPendingSso.
   bool pendingSsoAuth_ = false;
@@ -3246,6 +3473,7 @@ class SdkHost {
   // Advanced Mode standing state (D5): the atomic is the authority between
   // the disk read at startup and any later toggle.
   std::atomic<bool> advancedMode_{false};
+  pro_features::HostedProxies hostedProxies_;  // SetHostedProxies
   bool advancedModeLoaded_ = false;
   std::function<void(bool)> onAdvancedMode_;
   // the Appearance handler (main loop), and the listener on localState_'s
@@ -3266,6 +3494,47 @@ class SdkHost {
   // presentation while a device is there
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+
+  // ---- split tunnel ----
+  // The two screens' controllers and the adapter's enforcement (mutex_), and
+  // their listeners: the space's over its stored rules with no device, the
+  // device's with its presentation (splitSource_ says which).
+  enum class SplitTunnelSource { None, Stored, Device };
+  SplitTunnelSource splitSource_ = SplitTunnelSource::None;
+  std::optional<urnet::SplitRulesViewController> splitRulesVc_;
+  std::optional<urnet::Sub> splitRulesSub_;
+  std::optional<urnet::AppSplitViewController> appSplitVc_;
+  std::optional<urnet::Sub> appSplitSub_;
+  std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
+  // urnetworkd's answer on per-app rules and the installed apps last scanned,
+  // the capabilities' and the rows' inputs (mutex_; set from the main loop
+  // through the commands).
+  appsplit::State appSplitState_;
+  std::optional<urnet::SplitInstalledAppList> installedApps_;
+  // The same answer as the main loop last handed it on (main loop).
+  appsplit::State appSplitStateMain_;
+  // The capabilities of this host: Linux's matrix, the daemon's availability
+  // (and this GUI's own: the launcher installed, the unified hierarchy), and
+  // URnetwork's own desktop id. Requires mutex_.
+  urnet::SplitTunnelCapabilities SplitCapabilitiesLocked() const;
+  // Opens the device's three (in place of the stored rules' controllers),
+  // re-configures and closes whichever are open. Require mutex_.
+  void OpenSplitTunnelLocked();
+  void ApplySplitCapabilitiesLocked();
+  void CloseSplitTunnelLocked();
+  // Opens the two screens' controllers over the space's stored rules while
+  // there is no device and none is open, the launcher copies imported first;
+  // the reopen reads the stored rules again (a sign-in). Require mutex_.
+  void OpenStoredSplitTunnelLocked();
+  void ReopenStoredSplitTunnelLocked();
+  // The import of the pre-sdk launcher copies into the local state the device
+  // is made from. Requires mutex_.
+  void MigrateSplitTunnelRulesLocked();
+  // The adapter: the launcher copies to the plan. Main loop.
+  void ReconcileLaunchers(const urnet::SplitTunnelPlan& plan);
+  // With no device, the launcher copies to the stored rules' plan, read
+  // behind the commands. Main loop.
+  void ReconcileStoredLaunchers();
 
   // the Advanced panel's controller, opened with the presentation while a
   // device is there and closed with it. Require mutex_.

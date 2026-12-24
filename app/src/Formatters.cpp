@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "Formatters.hpp"
 
+#include "DataPlanAlerts.hpp"  // plan_alerts::MediumDatePattern
 #include "I18n.hpp"
 #include "RelativeTimeSpan.hpp"
 
@@ -10,6 +11,7 @@
 
 #include <arpa/inet.h>
 #include <glib.h>
+#include <langinfo.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 
@@ -102,6 +104,13 @@ std::string FormatLocal(int64_t unixSeconds, const char* pattern) {
 std::string LocalDate(int64_t unixSeconds) { return FormatLocal(unixSeconds, "%x"); }
 
 std::string LocalDateTime(int64_t unixSeconds) { return FormatLocal(unixSeconds, "%x, %R"); }
+
+std::string LocalMediumDate(int64_t unixSeconds) {
+  const char* order = nl_langinfo(D_FMT);
+  const std::string text =
+      FormatLocal(unixSeconds, plan_alerts::MediumDatePattern(order ? order : "").c_str());
+  return text.empty() ? LocalDate(unixSeconds) : text;
+}
 
 bool IsIpAddressValue(const std::string& value) {
   unsigned char buf[sizeof(struct in6_addr)];

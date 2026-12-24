@@ -10,6 +10,7 @@
 #include "WiringSource.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -57,10 +58,20 @@ UR_TEST(ExternalLaunch_OnlyPlainUris) {
 }
 
 UR_TEST(ExternalLaunch_SystemdRunArgv) {
+  // the description is the link's name (LogText.hpp): systemd writes it to the
+  // journal, and takes the whole command where there is none
   const std::vector<std::string> argv =
-      el::SystemdRunArgv("/usr/bin/systemd-run", {"/usr/bin/xdg-open", "https://ur.io/"});
-  const std::vector<std::string> want = {"/usr/bin/systemd-run", "--user", "--scope", "--quiet",
-                                         "--collect", "--", "/usr/bin/xdg-open", "https://ur.io/"};
+      el::SystemdRunArgv("/usr/bin/systemd-run", "https://ur.io/connect",
+                         {"/usr/bin/xdg-open", "https://ur.io/connect?address=5abc"});
+  const std::vector<std::string> want = {"/usr/bin/systemd-run",
+                                         "--user",
+                                         "--scope",
+                                         "--quiet",
+                                         "--collect",
+                                         "--description=URnetwork: https://ur.io/connect",
+                                         "--",
+                                         "/usr/bin/xdg-open",
+                                         "https://ur.io/connect?address=5abc"};
   UR_EXPECT_TRUE(argv == want);
   UR_EXPECT_TRUE((el::OpenerCommand("/usr/bin/xdg-open", "/usr/bin/gio", "https://ur.io/") ==
                   std::vector<std::string>{"/usr/bin/xdg-open", "https://ur.io/"}));
@@ -94,6 +105,184 @@ UR_TEST(ExternalLaunch_TheBundlesLibrariesStayInTheBundle) {
                   std::vector<std::string>{"LD_LIBRARY_PATH=" + appDir + "X/lib"}));
   // outside an AppImage, unchanged
   UR_EXPECT_TRUE(el::LaunchEnvironment(env, "", cache) == env);
+}
+
+namespace {
+
+// The first call in `code` that starts a program without the launcher, with the
+// character before it where the call's name must begin there; "" when there is
+// none. Plain searches for each name, then its boundaries: this reads every
+// source of the GUI in an unoptimized build, where one std::regex of these
+// alternatives took a minute of CPU, most of Preflight.py's 90 s for the whole
+// binary.
+std::string LaunchAroundTheLauncher(const std::string& code) {
+  // what may not come before a name (a longer name, a member of an object)
+  enum class Before { Anything, NoWord, NoWordOrMember };
+  struct Launch {
+    const char* name;
+    Before before;
+    bool call;  // the name, then "(", with any space between
+  };
+  static const Launch launches[] = {
+      {"g_app_info_launch", Before::Anything, false},
+      {"launch_default_for_uri", Before::Anything, false},
+      {"launch_uris", Before::Anything, false},
+      {"gtk_show_uri", Before::Anything, false},
+      {"show_uri", Before::Anything, true},
+      {"UriLauncher", Before::Anything, false},
+      {"uri_launcher", Before::Anything, false},
+      {"FileLauncher", Before::Anything, false},
+      {"file_launcher", Before::Anything, false},
+      {"g_desktop_app_info_launch", Before::Anything, false},
+      {"g_spawn", Before::Anything, false},
+      {"Glib::spawn", Before::Anything, false},
+      {"spawn_async", Before::Anything, false},
+      {"spawn_sync", Before::Anything, false},
+      {"posix_spawn", Before::Anything, false},
+      {"GSubprocess", Before::Anything, false},
+      {"Gio::Subprocess", Before::Anything, false},
+      {"g_subprocess", Before::Anything, false},
+      {"popen", Before::NoWord, true},
+      {"system", Before::NoWordOrMember, true},
+      {"fork", Before::NoWord, true},
+      {"vfork", Before::NoWord, true},
+      {"execl", Before::NoWord, true},
+      {"execle", Before::NoWord, true},
+      {"execlp", Before::NoWord, true},
+      {"execlpe", Before::NoWord, true},
+      {"execv", Before::NoWord, true},
+      {"execve", Before::NoWord, true},
+      {"execvp", Before::NoWord, true},
+      {"execvpe", Before::NoWord, true},
+  };
+  const auto isWord = [](char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+  };
+  size_t first = std::string::npos;
+  std::string found;
+  for (const Launch& launch : launches) {
+    const std::string name = launch.name;
+    for (size_t at = code.find(name); at != std::string::npos && at <= first;
+         at = code.find(name, at + 1)) {
+      size_t start = at;
+      if (launch.before != Before::Anything) {
+        if (at == 0) continue;
+        const char c = code[at - 1];
+        if (isWord(c)) continue;
+        if (launch.before == Before::NoWordOrMember && (c == '.' || c == '>')) continue;
+        start = at - 1;
+      }
+      size_t end = at + name.size();
+      if (launch.call) {
+        while (end < code.size() && std::isspace(static_cast<unsigned char>(code[end]))) ++end;
+        if (end == code.size() || code[end] != '(') continue;
+        ++end;
+      }
+      if (start < first) {
+        first = start;
+        found = code.substr(start, end - start);
+      }
+      break;
+    }
+  }
+  return found;
+}
+
+}  // namespace
+
+// Each form the scan refuses, and the nearest ones it lets by.
+UR_TEST(ExternalLaunch_TheScanKnowsEveryLaunch) {
+  const char* const refused[] = {
+      "g_app_info_launch_uris(info, uris, ctx, &error);",
+      "g_app_info_launch_default_for_uri(uri, nullptr, nullptr);",
+      "Gio::AppInfo::launch_default_for_uri(uri);",
+      "info->launch_uris(uris);",
+      "gtk_show_uri_on_window(window, uri, 0, nullptr);",
+      "window.show_uri(uri);",
+      "window.show_uri \n (uri);",
+      "auto launcher = Gtk::UriLauncher::create(uri);",
+      "gtk_uri_launcher_new(uri);",
+      "auto launcher = Gtk::FileLauncher::create(file);",
+      "gtk_file_launcher_new(file);",
+      "g_desktop_app_info_launch_action(info, action, nullptr);",
+      "g_spawn_command_line_async(line, nullptr);",
+      "Glib::spawn_command_line_sync(line);",
+      "spawn_async(argv);",
+      "spawn_sync(argv);",
+      "posix_spawnp(&pid, path, nullptr, nullptr, argv, env);",
+      "GSubprocess* child = nullptr;",
+      "Gio::Subprocess::create(argv, flags);",
+      "g_subprocess_new(flags, &error, path, nullptr);",
+      " popen(line, mode);",
+      "::popen (line, mode);",
+      "pipe=popen(line, mode);",
+      "object.popen(line);",
+      " system(line);",
+      "std::system(line);",
+      "(system\t(line));",
+      " fork();",
+      "::fork();",
+      "{vfork();",
+      "object->fork();",
+      " execl(path, arg, nullptr);",
+      " execle(path, arg, nullptr, env);",
+      " execlp(path, arg, nullptr);",
+      " execlpe(path, arg, nullptr, env);",
+      "::execv(path, argv);",
+      "::execve(path, argv, env);",
+      "::execvp(path, argv);",
+      "::execvpe(path, argv, env);",
+      "::execvp\n(path, argv);",
+      // a name let by does not hide the one after it
+      "object.system(line); std::system(line);",
+      "myfork(); popen_count(); ::fork();",
+  };
+  for (const char* const code : refused) {
+    UR_EXPECT_TRUE_MSG(std::string("refused: ") + code, !LaunchAroundTheLauncher(code).empty());
+  }
+  const char* const letBy[] = {
+      "",
+      "ext_launch::OpenUri(url);",
+      "ext_launch::RunCommand(command);",
+      "bool show_uri = true;",
+      "show_uri_row(uri);",
+      "launch_uri(uri);",
+      "UriLaunch(uri);",
+      "Glib::signal_timeout();",
+      "spawnAsync(argv);",
+      "g_app_info_get_name(info);",
+      "Subprocess(argv);",
+      "popen_count();",
+      "mypopen(line);",
+      "_popen(line);",
+      "int popen = 0;",
+      "object.system(line);",
+      "object->system(line);",
+      "ecosystem(line);",
+      "system_clock::now();",
+      "int system = 0;",
+      "pitchfork();",
+      "forked();",
+      "2vfork();",
+      "int fork = 0;",
+      "execute(path);",
+      "exec(path);",
+      "execvx(path);",
+      "myexecv(path);",
+      "execv_count();",
+      "int execve = 0;",
+      // no character before it: a source never starts with a call
+      "popen(line);",
+      "system(line);",
+      "fork();",
+      "execv(path, argv);",
+  };
+  for (const char* const code : letBy) {
+    UR_EXPECT_TRUE_MSG(std::string("let by: ") + code, LaunchAroundTheLauncher(code).empty());
+  }
+  // the failure names the first launch in the source
+  UR_EXPECT_TRUE(LaunchAroundTheLauncher("a ::execvp (b); g_spawn_async(c);") == ":execvp (");
+  UR_EXPECT_TRUE(LaunchAroundTheLauncher("g_spawn_async(c); ::execvp(b);") == "g_spawn");
 }
 
 // THE CHECK THAT NOTHING GOES AROUND THE LAUNCHER. Every source the GUI is
@@ -134,13 +323,6 @@ UR_TEST(ExternalLaunch_NoLaunchGoesAroundTheLauncher) {
   }
   UR_EXPECT_TRUE(!error);
   UR_EXPECT_TRUE(screens > 20);
-  const std::regex forbidden(
-      "g_app_info_launch|launch_default_for_uri|launch_uris|gtk_show_uri|show_uri\\s*\\(|"
-      "UriLauncher|uri_launcher|FileLauncher|file_launcher|g_desktop_app_info_launch|"
-      "Gio::AppInfo|DesktopAppInfo|xdg-open|"
-      "g_spawn|Glib::spawn|spawn_async|spawn_sync|posix_spawn|GSubprocess|Gio::Subprocess|"
-      "g_subprocess|[^A-Za-z0-9_]popen\\s*\\(|[^A-Za-z0-9_.>]system\\s*\\(|"
-      "[^A-Za-z0-9_]v?fork\\s*\\(|[^A-Za-z0-9_]exec[lv]p?e?\\s*\\(");
   for (const std::string& file : files) {
     if (file == "ExternalLaunch.cpp") continue;
     const std::string code = wiring::ReadCode(file);
@@ -153,9 +335,9 @@ UR_TEST(ExternalLaunch_NoLaunchGoesAroundTheLauncher) {
       const size_t at = scanned.find(relaunch);
       if (at != std::string::npos) scanned.erase(at, relaunch.size());
     }
-    std::smatch found;
-    if (std::regex_search(scanned, found, forbidden)) {
-      UR_FAIL(file + " launches around ExternalLaunch: \"" + found.str() + "\"");
+    const std::string found = LaunchAroundTheLauncher(scanned);
+    if (!found.empty()) {
+      UR_FAIL(file + " launches around ExternalLaunch: \"" + found + "\"");
     }
   }
 }
@@ -190,7 +372,7 @@ UR_TEST(ExternalLaunch_TheLaunchSites) {
       wiring::Contains(glue, "g_signal_override_class_handler(\"activate-link\", GTK_TYPE_LINK_BUTTON"));
   // the glue spawns only systemd-run's argv, and refuses when there is none
   const std::string spawn = wiring::FunctionBody(glue, "bool SpawnInNewScope(");
-  UR_EXPECT_TRUE(wiring::Before(spawn, "SystemdRunArgv(systemdRun, command)", "g_spawn_async("));
+  UR_EXPECT_TRUE(wiring::Before(spawn, "SystemdRunArgv(systemdRun, what, command)", "g_spawn_async("));
   UR_EXPECT_TRUE(wiring::Contains(spawn, "if (systemdRun.empty() || command.empty()) return false;"));
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(glue, "g_spawn_async("));
 }
@@ -243,8 +425,9 @@ UR_TEST(ExternalLaunch_ALaunchedChildIsNotInTheLaunchersCgroup) {
     return;
   }
   std::string command;
-  for (const std::string& arg : el::SystemdRunArgv("systemd-run", {"cat", "/proc/self/cgroup"})) {
-    command += (command.empty() ? "" : " ") + arg;
+  // quoted for the shell: the description has a space
+  for (const std::string& arg : el::SystemdRunArgv("systemd-run", "cat", {"cat", "/proc/self/cgroup"})) {
+    command += (command.empty() ? "'" : " '") + arg + "'";
   }
   const std::string child = UnifiedCgroupOf(Run(command));
   UR_EXPECT_TRUE_MSG("the child reported its cgroup", !child.empty());

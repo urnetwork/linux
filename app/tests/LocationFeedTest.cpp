@@ -105,8 +105,8 @@ UR_TEST(LocationFeedWiring_TheHostHoldsTheQueryAndRetries) {
   // queued behind the commands, once: a run queued and not run yet runs the
   // query wanted when it runs; mutex_ is taken on the worker only
   UR_EXPECT_TRUE(FeedBefore(filter, "if (locationsFilterOwed_.exchange(true)) return;",
-                            "RunCommand(ConnectCommandQueue::Kind::Device, [this] {"));
-  UR_EXPECT_TRUE(FeedBefore(filter, "RunCommand(ConnectCommandQueue::Kind::Device, [this] {",
+                            "RunCommand(\n      ConnectCommandQueue::Kind::Device,"));
+  UR_EXPECT_TRUE(FeedBefore(filter, "RunCommand(\n      ConnectCommandQueue::Kind::Device,",
                             "std::scoped_lock lock(mutex_);"));
   UR_EXPECT_TRUE(FeedHas(run, "locationsFilterOwed_.store(false);"));
   // the controller asks when the query moved or the last answer failed

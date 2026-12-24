@@ -5,11 +5,14 @@
 // urnetwork://checkout?errorCode=<code>&errorMessage=<its English text>, and the
 // SDK's urnet::parseCheckoutRedirect passes the code on as sent
 // (CheckoutRedirect::ErrorCode, one of urnet::CheckoutBridgeError*). A code
-// this app knows reads in its own words; any other failure reads in the page's
-// text (the page's invalid_request and checkout_error, whose text says what, a
-// code this app does not know, and the -1 of pages before the codes), and one
-// without a text says something went wrong. The pay page's failure carries no
-// code and reads the same way.
+// this app knows reads in its own words; any other failure says whether money
+// moved (owner 2026-12-22), with the page's text, which says what happened,
+// under it (the page's invalid_request and checkout_error, a code this app does
+// not know, and the -1 of pages before the codes). The checkout page fails only
+// before its form is up: nothing was charged. The pay page keeps its failures
+// to itself today; one that hands a failure back after its form was up leaves
+// the charge unknown, and so does a hand-back that names no failure at all (a
+// link this app could not read).
 //
 // Dependency-free so tests/CheckoutBridgeErrorTest.cpp runs it without WebKit
 // or the SDK.
@@ -19,10 +22,12 @@
 #include <string>
 #include <string_view>
 
+#include "ServerRefusalText.hpp"
+
 namespace urnw {
 
 // The words for a failed hand-back: a store key and its English (the gettext
-// msgid), or, when the key is null, the page's own text.
+// msgid), and the page's own text to show under it ("" for none).
 struct CheckoutFailureText {
   const char* key;
   const char* english;
@@ -30,7 +35,8 @@ struct CheckoutFailureText {
 };
 
 inline CheckoutFailureText CheckoutFailureTextFor(std::string_view code,
-                                                  const std::string& errorMessage) {
+                                                  const std::string& errorMessage,
+                                                  bool payPage) {
   if (code == "checkout_unavailable") {
     return {"checkout_error_unavailable",
             "Checkout isn't available right now. Please try again later.", std::string()};
@@ -40,9 +46,9 @@ inline CheckoutFailureText CheckoutFailureTextFor(std::string_view code,
             "The payment form couldn't load. Check your internet connection, then try again.",
             std::string()};
   }
-  if (!errorMessage.empty()) return {nullptr, nullptr, errorMessage};
-  return {"something_went_wrong_please_try_again_later",
-          "Something went wrong. Please try again later.", std::string()};
+  const bool unknown = payPage || (code.empty() && errorMessage.empty());
+  const RefusalLine& line = unknown ? kPaymentOutcomeUnknownLine : kUpgradeSheetRefusalLine;
+  return {line.key, line.english, errorMessage};
 }
 
 }  // namespace urnw

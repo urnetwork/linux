@@ -21,10 +21,12 @@
 #include "SignUpRetryPolicy.hpp"
 #include "ConnectionRegion.hpp"
 #include "ClientLimitNotice.hpp"
+#include "LogText.hpp"
 #include "SessionLimitNotice.hpp"
 
 namespace region = urnw::region;
 namespace client_limit = urnw::client_limit;
+namespace logtext = urnw::logtext;
 namespace session_limit = urnw::session_limit;
 
 using Task = std::function<void()>;
@@ -132,15 +134,32 @@ inline std::string signInRefusalText(const std::string& message) {
   });
   return text.empty() || code ? std::string() : text;
 }
-// A failed verify's kind (sdk VerifyRefusalKindFor).
+// A failed verify's kind (sdk VerifyRefusalKindForError), faked: a test's
+// error text "V:<kind>" has that kind, as the sdk reads the error it handed
+// out by its type; any other text is failed, and no error the result's kind.
 inline constexpr const char* VerifyRefusalKindCode = "code";
 inline constexpr const char* VerifyRefusalKindFailed = "failed";
-inline std::string verifyRefusalKindFor(const std::string& callError, bool hasResult,
-                                        const std::string& code, const std::string& message) {
-  if (!callError.empty() || !hasResult) return VerifyRefusalKindFailed;
+inline constexpr const char* VerifyRefusalKindTooManyTries = "too_many_tries";
+inline constexpr const char* VerifyRefusalKindUnreachable = "unreachable";
+inline constexpr const char* VerifyRefusalKindBusy = "busy";
+inline std::string verifyRefusalKindForError(const std::optional<std::string>& callError, bool hasResult,
+                                             const std::string& code, const std::string& message) {
+  if (callError) return callError->rfind("V:", 0) == 0 ? callError->substr(2) : VerifyRefusalKindFailed;
+  if (!hasResult) return VerifyRefusalKindFailed;
   if (code == "session_limit_reached") return "session_limit";
   if (!code.empty() || !message.empty()) return VerifyRefusalKindCode;
   return std::string();
+}
+// A failed sign-in call's kind (sdk SignInFailureKindForError), faked: a
+// test's error text "K:<kind>" has that kind, as the sdk reads the error it
+// handed out by its type; any other text is failed.
+inline constexpr const char* SignInFailureKindTooManyTries = "too_many_tries";
+inline constexpr const char* SignInFailureKindUnreachable = "unreachable";
+inline constexpr const char* SignInFailureKindBusy = "busy";
+inline constexpr const char* SignInFailureKindFailed = "failed";
+inline std::string signInFailureKindForError(const std::optional<std::string>& callError) {
+  if (!callError) return std::string();
+  return callError->rfind("K:", 0) == 0 ? callError->substr(2) : SignInFailureKindFailed;
 }
 // A failed sign-in call's words (sdk SignInErrorText): none for a call that
 // failed, else the refusal's words.
@@ -173,6 +192,8 @@ inline urnw::ApiFailure ApiFailureOf(const std::optional<std::string>& err) {
 }
 using urnw::ApiFailure;
 namespace api_error = urnw::api_error;
+namespace sign_in_failure = urnw::sign_in_failure;
+using urnw::SignInFailureKindLine;
 namespace signup = urnw::signup;
 
 struct Api {
@@ -258,12 +279,13 @@ struct AuthResult {
   bool apiFailed = false;
   std::string verifyRefusalKind = {};
   std::string apiErrorKind = {};
+  std::string signInFailureKind = {};
   int64_t retryAfterMillis = 0;
   bool clientStepPending = false;
 };
 struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
-struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
+struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; std::string signInFailureKind; };
 struct WalletSignature { std::string error; };
 AuthResult VerificationRequired(std::optional<std::string>) { return {false,true,""}; }
 
@@ -338,6 +360,9 @@ struct SdkHost {
   // ...and Settings' earnings email controller
   void CloseAccountPreferences() {}
   void DropDaemonProviderStatsLocked() {}
+  // A published sign-in reopens the split screens over its stored rules
+  // (FinishNetworkClientRegistration); the split screens are not under test.
+  void ReopenStoredSplitTunnelLocked() {}
   int SignOutDaemonLocked() { return 0; }
   bool RunCommand(ConnectCommandQueue::Kind, Task work, Task apply={}) {
     workerTasks.push_back([work,apply] { work(); PostToMain([apply] { if (apply) apply(); }); }); return true;
@@ -763,6 +788,17 @@ int main() {
         Check(answer && answer->verifyRefusalKind == urnet::VerifyRefusalKindCode,
               "a refused verify code is the code's kind, which the page words itself");
       }
+      // a code that was not checked: the kind of the very error the callback
+      // was handed (monitor alert 202), not one generic failure
+      for (const char* kind : {urnet::VerifyRefusalKindTooManyTries, urnet::VerifyRefusalKindUnreachable,
+                               urnet::VerifyRefusalKindBusy}) {
+        Fresh(); SdkHost h; std::optional<AuthResult> answer;
+        h.VerifyCode("person@example.com", "123456", [&](AuthResult r) { answer = std::move(r); });
+        h.api_->verify.back()(std::nullopt, "V:" + std::string(kind));
+        Drain();
+        Check(answer && answer->verifyRefusalKind == kind,
+              "a verify call's error is read by the sdk for its kind: " + std::string(kind));
+      }
     }
     for(int stage=0;stage<2;++stage) {
       Fresh(); SdkHost h; bool failed=false;
@@ -824,6 +860,35 @@ int main() {
       Drain();
       Check(routing && routing->route == LoginRoute::Error && routing->apiErrorKind == api_error::kInProgress,
             "discovery carries the kind");
+    }
+    // Support inbox 10236: the api refused a password sign-in with its attempt
+    // limit (a 429) and the screens showed their generic line. A call that
+    // failed carries the sdk's sign-in kind of its error, read in its
+    // callback, on the password step, the email step and a code sign-in, and
+    // its line says too many tries; a text the app made carries none.
+    {
+      Fresh(); SdkHost h; std::optional<AuthResult> answer;
+      h.LoginWithPassword("person@example.com", "synthetic-password", [&](AuthResult r) { answer = std::move(r); });
+      h.api_->password.back()(std::nullopt, std::string("K:too_many_tries"));
+      Drain();
+      Check(answer && !answer->ok && answer->signInFailureKind == sign_in_failure::kTooManyTries,
+            "a password sign-in the attempt limit refused carries too many tries");
+      Check(answer->refusalText.empty() &&
+                std::string(SignInFailureKindLine(answer->signInFailureKind).key) == "account_too_many_tries",
+            "...and is worded too many tries, never the call's text");
+      Fresh(); SdkHost g; std::optional<LoginRouting> routing;
+      g.StartLogin("person@example.com", [&](LoginRouting r) { routing = std::move(r); });
+      g.api_->login.back()(std::nullopt, std::string("K:unreachable"));
+      Drain();
+      Check(routing && routing->route == LoginRoute::Error && routing->signInFailureKind == sign_in_failure::kUnreachable,
+            "discovery carries the sign-in kind");
+      Fresh(); SdkHost c; std::optional<AuthResult> code;
+      c.LoginWithCode("synthetic-code", [&](AuthResult r) { code = std::move(r); });
+      c.api_->code.back()(std::nullopt, std::nullopt);
+      Drain();
+      Check(code && !code->ok && code->signInFailureKind.empty() &&
+                SignInFailureKindLine(code->signInFailureKind).key[0] == '\0',
+            "an answer with no result keeps the screen's line");
     }
     {
       Fresh(); SdkHost h; std::optional<AuthResult> answer;

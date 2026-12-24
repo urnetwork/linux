@@ -48,6 +48,14 @@ inline bool IsGuestNetwork(bool guestModeClaim, bool serverGuest) {
   return guestModeClaim || serverGuest;
 }
 
+// A guest pays first and adds a sign-in after (owner, 2026-12-22), as soon as
+// its server takes a guest's payment (SubscriptionBalanceResult.guest_can_pay):
+// right after the payment, and at every start until one is added
+// (SubscriptionBalanceStore::AsksGuestSignIn, the sdk's rule). An older server
+// never says so and refuses the payment, so there the sign-in comes first, as
+// before.
+constexpr bool GuestSignsInFirst(bool guest, bool guestCanPay) { return guest && !guestCanPay; }
+
 // The server's code for a checkout or payment intent it refused because the
 // network is a legacy guest (server refuseGuestPurchase; the SDK's
 // urnet::PurchaseErrorCodeGuestSignInRequired).
@@ -170,6 +178,19 @@ class GuestConversion {
     cooldown_.Clear();
     sending_ = false;
     Changed();
+  }
+
+  // The sign-in was added before, and its code never entered: opens on the
+  // code of `userAuth`, with a new one sent (the sdk's
+  // getGuestSignInCodeUserAuth names it). "" leaves the first step.
+  void ResumeCode(const std::string& userAuth) {
+    const std::string trimmed = Trim(userAuth);
+    if (step_ != GuestConversionStep::EnterSignIn || trimmed.empty()) return;
+    userAuth_ = trimmed;
+    step_ = GuestConversionStep::EnterCode;
+    error_.clear();
+    Changed();
+    Send();
   }
 
   void SubmitSignIn(const std::string& userAuth, const std::string& password,

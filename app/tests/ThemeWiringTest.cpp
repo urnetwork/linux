@@ -74,6 +74,8 @@ const Sheet kSheets[] = {
     {"KillSwitchNotice.cpp", "constexpr const char* kNoticeCss = R\"CSS(", ")CSS\";"},
     // the sidecar's kit and shell
     {"sidecar/Kit.cpp", "constexpr const char* kKitCss = R\"CSS(", ")CSS\";"},
+    // the pill stack's mode pill, post-quantum readout and toast
+    {"ConnectPillStack.cpp", "constexpr const char* kStackCss = R\"CSS(", ")CSS\";"},
 };
 
 }  // namespace

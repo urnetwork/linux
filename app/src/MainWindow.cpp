@@ -2,6 +2,8 @@
 #include "MainWindow.hpp"
 #include "ExternalLaunch.hpp"
 #include "DataInfo.hpp"
+#include "DurationWords.hpp"
+#include "ProFeaturesText.hpp"
 #include "ProUpgradeReaction.hpp"
 
 #include "SsoBridge.hpp"
@@ -13,15 +15,16 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
-#include <langinfo.h>
 
 #include <glibmm/datetime.h>
 
 #include "AppPrefs.hpp"
+#include "AppSplit.hpp"
 #include "BittensorWalletChooser.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "ReferralRoyalty.hpp"
 #include "BrandIcons.hpp"
+#include "ClientLimitText.hpp"
 #include "CryptoInvoiceHost.hpp"
 #include "CryptoPay.hpp"
 #include "DaemonUnreachableCopy.hpp"
@@ -71,23 +74,6 @@ std::optional<int64_t> UnixSecondsOf(const std::string& rfc3339) {
   return static_cast<int64_t>(when.to_unix());
 }
 
-// Unix seconds as the locale's medium date, with no time ("Dec 29, 2026"):
-// the end a Pro ending notice names (parity P16; plan_alerts::MediumDatePattern
-// over the C library's date order and month names).
-std::string MediumDateTextOf(int64_t unixSeconds) {
-  GDateTime* when = g_date_time_new_from_unix_local(unixSeconds);
-  if (!when) return std::string();
-  const char* order = nl_langinfo(D_FMT);
-  const std::string pattern = plan_alerts::MediumDatePattern(order ? order : "");
-  gchar* text = g_date_time_format(when, pattern.c_str());
-  if (!text) text = g_date_time_format(when, "%x");
-  g_date_time_unref(when);
-  if (!text) return std::string();
-  std::string out(text);
-  g_free(text);
-  return out;
-}
-
 // The wall clock, in seconds: the data and plan alerts' UTC days and ends are
 // on it.
 int64_t WallClockSeconds() { return g_get_real_time() / G_USEC_PER_SEC; }
@@ -114,7 +100,7 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
                                 const std::string& error, const char* screenLine) {
   if (const client_limit::Text* body =
           session_limit::SignInRefusalBody(sessionLimit, clientLimitPrompt)) {
-    return T_(body->key, body->english);
+    return client_limit::BodyText(*body);
   }
   return error.empty() ? Glib::ustring(screenLine) : Glib::ustring(error);
 }
@@ -126,6 +112,12 @@ Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
   const ApiLine line = ApiFailureLine(r.apiErrorKind, ApiLine{"", screenLine},
                                       ApiLine{"", screenLine});
   if (line.key[0] != '\0') screenLine = T_(line.key, line.english);
+  // too many tries (the api's attempt limit or the edge's, a 429) and no
+  // answer, by the sdk's sign-in kind of the call's error, in place of the
+  // screen's own line (support inbox 10236)
+  if (const ApiLine kindLine = SignInFailureKindLine(r.signInFailureKind); kindLine.key[0] != '\0') {
+    screenLine = T_(kindLine.key, kindLine.english);
+  }
   // an api call's failure in the sdk's words; a wallet flow's own failure in
   // the words it carries
   return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,
@@ -452,13 +444,16 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       snapshot.shownPlan = balance_.ShownPlan();
       snapshot.planReadFailed = balance_.PlanReadFailed();
       snapshot.guest = balance_.IsGuest();
+      snapshot.signsInFirst = balance_.SignsInFirst();
+      snapshot.buyPro = balance_.BuyPro();
       snapshot.subscriptionStoreFamily = balance_.SubscriptionStoreFamily();
       // a one-time crypto year: due for renewal, and by when
       snapshot.cryptoTermNotice = balance_.CryptoTermNoticeDue();
       snapshot.cryptoTermRenewBy = LocalDateText(balance_.CryptoTermGraceEnd());
-      // the payment failed notice and the free trial's status, as the sdk's
-      // tracker decides them
+      // the payment failed notice, the other-plan notice and the free trial's
+      // status, as the sdk's tracker decides them
       snapshot.paymentFailed = balance_.PaymentFailed();
+      snapshot.otherPlan = balance_.OtherPlan();
       snapshot.trial = balance_.Trial();
       snapshot.loaded = balance_.HasFetched();
       snapshot.confirming = balance_.IsPolling();
@@ -516,6 +511,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     }
     // low data on a free plan, and a Pro that will not renew (D4)
     ObserveDataPlanAlerts();
+    // a guest that has paid is asked to add a sign-in, after the celebration
+    OfferGuestSignIn();
   });
 
   // Referral celebrations (the king-frog gold moments): the first referral
@@ -649,8 +646,15 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   });
   // Connect drawer feed (charts / block actions / dns / blocker / controls).
   // Same visibility gate: dropped while hidden, resynced on show.
+  // One post waits for each event (EventGate.hpp): the handler re-reads the
+  // feed whole, so a second one behind it would be the same work again.
+  static_assert(static_cast<unsigned>(DrawerEvent::AppSplit) < EventGate::kMaxEvents,
+                "every event has its place in the gate");
   host_.SetDrawerEventHandler([this](DrawerEvent event) {
+    if (!drawerEventGate_.Queue(static_cast<unsigned>(event))) return;
     PostToMain([this, event] {
+      // before any read: a change from here on posts again
+      drawerEventGate_.Take(static_cast<unsigned>(event));
       // The advanced settings changed: the profile is built and set again
       // from them now, whatever the queue holds (the build itself queues
       // behind the commands), and the reads below follow when it settles.
@@ -685,9 +689,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         networkPage_->OnLocationsEvent();
       }
       // the location chooser's pinned peers and its sections, while it is open
-      if (windowVisible_ && (event == DrawerEvent::Peers || event == DrawerEvent::Locations) &&
-          locationsSheet_ && locationsSheet_->is_visible()) {
-        locationsSheet_->Refresh();
+      if (windowVisible_ && locationsSheet_ && locationsSheet_->is_visible()) {
+        if (event == DrawerEvent::Locations) locationsSheet_->Refresh();
+        if (event == DrawerEvent::Peers) locationsSheet_->OnPeersEvent();
       }
       if (event == DrawerEvent::ProviderSelection) {
         // a wheel step (or any other app-side selection) landing back from the
@@ -713,6 +717,14 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
           providerLocationsSheet_->Refresh();
         }
+        // ...and the open Provider Identities sheet, whose rows these are and
+        // whose identicons arrive with this event
+        if (windowVisible_ && settingsPage_) settingsPage_->OnProviderIdentitiesEvent();
+      }
+      // the kill switch, changed from the connect page or the tray, or
+      // installed or lifted by the daemon: Settings shows both halves of it
+      if (windowVisible_ && settingsPage_ && event == DrawerEvent::RouteLocal) {
+        settingsPage_->OnRouteLocalEvent();
       }
       // Settings > Hotspot proxy, while its sheet shows: the proxy's status,
       // its devices from the sheet's controller, and a device arriving or
@@ -727,6 +739,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       if (advancedSheet_ && advancedSheet_->get_visible() &&
           (event == DrawerEvent::AdvancedPanel || event == DrawerEvent::DeviceLifecycle)) {
         advancedSheet_->Refresh();
+      }
+      // Settings > App split rules, while its sheet shows, and the row's note:
+      // the app rules controller's snapshot, and a device coming or going
+      if (settingsPage_ &&
+          (event == DrawerEvent::AppSplit || event == DrawerEvent::DeviceLifecycle)) {
+        settingsPage_->OnAppSplitEvent();
       }
     });
   });
@@ -920,9 +938,11 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
   NoteTap(connect_tap::Pending::Connect);
   if (!host_.StartAndConnect(reason, target,
                              [this](SdkHost::StartOutcome outcome) { ShowStartOutcome(outcome); })) {
-    // a sign-out runs: nothing connects the account that is leaving
+    // a sign-out runs: nothing connects the account that is leaving, and a
+    // hold its balance read had is lifted with it
     g_message("connect: not started, a sign-out is running");
     NoteTap(connect_tap::Pending::None);
+    host_.ReleaseStartGateHold();
   }
 }
 
@@ -1421,6 +1441,16 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();
+    // An administrator stopped urnetworkd (owner decision 2026-12-18): the
+    // connect page says the VPN was turned off outside the app until the user
+    // connects. Another user's redacted status says nothing of it.
+    if (connectPage_) connectPage_->SetSystemStopped(status->system_stopped && !status->redacted);
+    // Whether app rules can take effect on this machine, for the app rules
+    // screen, its Settings row and the launcher adapter (AppSplit.hpp; the
+    // sdk capabilities' availability). A host fact, so it stays as last read
+    // while the daemon does not answer and across sessions.
+    host_.SetAppSplitAvailability(appsplit::FromStatus(*status));
+    if (settingsPage_) settingsPage_->SetAppSplit(appsplit::FromStatus(*status));
     // the held alert says what the traffic is doing, from this reply too
     const balance_notice::Signals after = BalanceSignals();
     if (before.captured != after.captured || before.floorInForce != after.floorInForce) {
@@ -1547,6 +1577,10 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   ApplyConnectReading(DaemonTunnelGoneReading());
   // Explained here: the disconnected poll owes nothing more for this stop.
   stopExplanationOwed_ = false;
+  // An administrator's stop is explained by the system stop notice
+  // (SetSystemStopped above), as on android and apple: the session is not
+  // started again, and connecting is the user's.
+  if (status->system_stopped) return;
   if (connectPage_) connectPage_->SetDaemonNotice(detail);
 }
 
@@ -1576,8 +1610,8 @@ bool MainWindow::ApplyHeldSession(const ctl::StatusReply& status) {
     connectPage_->SetProviderWait(false);
     connectPage_->SetDaemonNotice(T_(
         "conn_traffic_blocked",
-        "No working provider right now — your traffic is blocked, not exposed. Disconnect "
-        "to go back to your normal connection."));
+        "No working provider right now — your traffic is held, not exposed, except apps and "
+        "sites you chose to bypass. Disconnect to go back to your normal connection."));
   }
   const int64_t nowMillis = g_get_monotonic_time() / 1000;
   if (failsafe_notice::ReconnectsHeldSession(status) && !host_.CommandsBusy() &&
@@ -1737,14 +1771,15 @@ MainWindow::~MainWindow() {
   if (cryptoRowViewer_) host_.CryptoInvoice().RemoveVisibleViewer();
   cryptoPaidFollowUp_.disconnect();
   cryptoPaidRetry_.disconnect();
+  guestSignInRetry_.disconnect();
+  ++*guestSignInSession_;  // an answer posted before this opens nothing
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
   instantHoldTimer_.disconnect();
   instantWindowTimer_.disconnect();
   instantSlowTimer_.disconnect();
   slowRefreshTimer_.disconnect();
-  // the out-of-data upsell's waits carry `this` too
-  upsellIssueWait_.disconnect();
+  // Buy data's wait carries `this` too
   buyDataWait_.disconnect();
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
@@ -1812,6 +1847,8 @@ void MainWindow::ScheduleAppFocusSync() {
     ObserveProFeaturesFront();
     // ...and Settings' preferences, when it shows them
     ObserveSettingsFront();
+    // ...and looks at the Top 200 claim and an open conversion again
+    if (focused && earningsPage_) earningsPage_->AppInFront();
     if (const auto away = appFocusAway_.Read(focused, g_get_monotonic_time() / 1000)) {
       OnAppReturned(*away);
     }
@@ -1974,6 +2011,99 @@ void MainWindow::ShowCantReachPrompt() {
   if (!placement.toast) return;
   cantReachToast_.Show(stack_, prompt, T_("connection_region", "Connection region"),
                        [this] { OpenConnectionRegion(); });
+}
+
+// ---- the device clock (DeviceClock.hpp) -----------------------------------------
+
+namespace {
+
+// The language of the catalog the app's strings come from ("de", "pt_BR"):
+// its header's Language field, English with none loaded. The duration is
+// written in it, so the message reads in one language.
+std::string UiLanguage() {
+  return device_clock::LanguageOfCatalogHeader(g_dgettext(GETTEXT_PACKAGE, ""));
+}
+
+// How far off, in full words in the UI language, in at most its two largest
+// units ("8 hours", "1 hour, 12 minutes", "55 years, 11 months";
+// device_clock::MessageDuration, counted on the calendar from this computer's
+// clock now); with no ICU, the catalog's compact duration ("2h 5m"), as the
+// provider rows say one.
+std::string ClockSkewWords(int64_t skewMillis) {
+  const device_clock::Duration duration =
+      device_clock::MessageDuration(skewMillis, g_get_real_time() / 1000);
+  std::string words = duration_words::Format(duration, UiLanguage());
+  if (!words.empty()) return words;
+  const int64_t totalMinutes = device_clock::MagnitudeMinutes(skewMillis);
+  const int64_t hours = totalMinutes / device_clock::kHourMinutes;
+  const int64_t minutes = totalMinutes % device_clock::kHourMinutes;
+  if (hours > 0) {
+    return Format(T_("provider_connected_duration_hours", "{0}h {1}m"), hours, minutes);
+  }
+  return Format(T_("provider_connected_duration_minutes", "{}m"), minutes);
+}
+
+// The message's sentence: ahead or behind, by the skew's sign, with how far.
+std::string DeviceClockSentence(int64_t skewMillis) {
+  const device_clock::Text& sentence = device_clock::SentenceFor(skewMillis);
+  return Format(T_(sentence.key, sentence.english), ClockSkewWords(skewMillis));
+}
+
+}  // namespace
+
+void MainWindow::ApplyDeviceClock(bool turnedWrongOnStall) {
+  device_clock::Observation observation;
+  observation.signedIn = signedIn_;
+  observation.sessionUp = reading_.destinationSelected && reading_.tunnelBound;
+  observation.turnedWrongOnStall = turnedWrongOnStall && signedIn_;
+  observation.stallReason = reading_.stallReason;
+  observation.deviceClockWrong = reading_.deviceClockWrong;
+  observation.skewMillis = reading_.deviceClockSkewMillis;
+  const bool changed = deviceClock_.Observe(observation);
+  if (turnedWrongOnStall && signedIn_) {
+    g_message("device clock: the connect stalled on this computer's clock (%lld ms off)",
+              static_cast<long long>(deviceClock_.notice().skewMillis));
+  }
+  if (changed || !trayClockPushed_) PushDeviceClock();
+}
+
+void MainWindow::PushDeviceClock() {
+  const device_clock::Notice& notice = deviceClock_.notice();
+  ConnectPage::DeviceClockView view;
+  view.prominence = notice.prominence;
+  if (notice.Shows()) {
+    view.message = DeviceClockSentence(notice.skewMillis);
+    view.dualBoot = T_(device_clock::kDualBoot.key, device_clock::kDualBoot.english);
+    view.opensSettings = !DateTimeSettingsCommand().empty();
+  }
+  if (connectPage_) connectPage_->ApplyDeviceClockNotice(view);
+  // the tray's tooltip says it too, the window shown or not
+  const std::string trayText =
+      notice.Shows() ? view.message + "\n" + view.dualBoot : std::string();
+  if (on_tray_clock && (!trayClockPushed_ || trayText != trayClockText_)) {
+    trayClockPushed_ = true;
+    trayClockText_ = trayText;
+    on_tray_clock(trayText);
+  }
+}
+
+const std::vector<std::string>& MainWindow::DateTimeSettingsCommand() {
+  if (!dateTimeSettingsCommand_) {
+    const char* currentDesktop = g_getenv("XDG_CURRENT_DESKTOP");
+    dateTimeSettingsCommand_ = device_clock::SettingsCommand(
+        currentDesktop != nullptr ? currentDesktop : "",
+        [](const std::string& program) { return !Glib::find_program_in_path(program).empty(); });
+  }
+  return *dateTimeSettingsCommand_;
+}
+
+void MainWindow::OpenDateTimeSettings() {
+  const std::vector<std::string>& command = DateTimeSettingsCommand();
+  if (command.empty()) return;
+  // in a scope of its own, never this app's (ExternalLaunch.hpp)
+  if (!ext_launch::RunCommand(command)) {
+    g_warning("device clock: the date and time settings could not be opened");
+  }
 }
 
 // One label, two voices (windows: the muted "Opening your wallet..." progress
@@ -2569,6 +2699,15 @@ void MainWindow::BuildHome() {
     prefs::Set(plan_alerts::kDataLowClosedDayKey, plan_alerts::UtcDay(WallClockSeconds()));
     ObserveDataLow();
   };
+  // the device clock message (DeviceClock.hpp): a tap opens the desktop's date
+  // and time settings, and the prominent form's close steps it down to the
+  // banner while the clock is still wrong
+  connectPage_->on_device_clock_open = [this] { OpenDateTimeSettings(); };
+  connectPage_->on_device_clock_close = [this] {
+    if (deviceClock_.Close()) PushDeviceClock();
+  };
+  // and the page shows what the window already holds
+  PushDeviceClock();
   connectPage_->on_balance_disconnect = [this] { DisconnectFromBalanceNotice(); };
   connectPage_->on_open_data_info = [this] { OpenDataInfo(); };
   connectPage_->on_cancel_balance_recovery = [this] { ClearBalanceRecovery(); };
@@ -2631,16 +2770,25 @@ void MainWindow::BuildHome() {
                                              : kit::Snackbar::Severity::Success);
     }
   };
-  // Same guest fork as Earnings: a guest has no account to hang a plan on.
-  // A guest's button reads "Create an account": the conversion is all it asks
-  // for, so it does not continue to the upgrade.
+  // A guest whose payment the server refuses reads "Create an account" on the
+  // button: the conversion is all it asks for, so it does not continue to the
+  // upgrade.
   accountPage_->on_open_upgrade = [this] {
-    if (balance_.IsGuest()) {
+    if (balance_.SignsInFirst()) {
       OpenGuestConversion();
     } else {
       OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
     }
   };
+  // a guest that can pay still finds the account it can create
+  accountPage_->on_create_account = [this] { OpenGuestConversion(); };
+  accountPage_->before_sign_out = [this](std::function<void()> signOut) {
+    AskBeforeSignOut(std::move(signOut));
+  };
+  // what someone with Pro can buy: a year only a coin pays, or a monthly card
+  // plan's change to yearly (the plans are on_open_upgrade's)
+  accountPage_->on_buy_with_crypto = [this] { OpenCryptoPayment(URNET_PAYWALL_ENTRY_POINT_GET_PRO); };
+  accountPage_->on_change_to_yearly = [this] { OpenPlanChange(); };
   // a Pro network's plan label replays the Pro celebration
   accountPage_->on_plan_label_tap = [this] { LaunchProCelebration(); };
   // the plan value's Try again after a failed balance read: read it now
@@ -2666,7 +2814,11 @@ void MainWindow::BuildHome() {
   // "Payment in progress": the saved crypto invoice, in the upgrade sheet
   accountPage_->on_open_crypto_invoice = [this] { OpenCryptoInvoice(); };
   // the payment failed notice's Pay with crypto: the sheet's crypto payment
-  accountPage_->on_pay_with_crypto = [this] { OpenCryptoPayment(); };
+  accountPage_->on_pay_with_crypto = [this] {
+    OpenCryptoPayment(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);
+  };
+  // the other-plan notice, closed: the sdk keeps it closed
+  accountPage_->on_close_other_plan = [this] { balance_.CloseOtherPlanNotice(); };
   // "Payment in progress" on screen keeps the invoice's status current, as
   // the sheet's invoice does (apple's account row, android's entry)
   accountPage_->on_crypto_invoice_row_shown = [this](bool shown) {
@@ -2726,6 +2878,9 @@ void MainWindow::BuildHome() {
   // app's sign-out follows it however the sdk reports it (OnAccountSignInRequired)
   sessionsPage_->on_own_session_sign_out = [this] {
     ownSessionSignOut_ = host_.SignInNow("own session signed out from Sessions");
+  };
+  sessionsPage_->before_own_sign_out = [this](std::function<void()> signOut) {
+    AskBeforeSignOut(std::move(signOut));
   };
   accountPage_->on_open_sessions = [this] {
     if (shell_) shell_->Navigate("sessions");
@@ -2793,6 +2948,10 @@ void MainWindow::BuildHome() {
   };
   settingsPage_->sheet_open = [this] { return sheetOpen_; };
   settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
+  // Settings > Connections: the hosted proxies row of an account that needs Pro
+  settingsPage_->on_hosted_proxies_upgrade = [this] {
+    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+  };
   shell_->SetPage("settings", *settingsPage_);
   networkPage_->on_open_blocked_locations = [this] {
     if (settingsPage_) settingsPage_->ShowBlockedLocationsSheet();
@@ -3023,11 +3182,16 @@ void MainWindow::OnGetStarted() {
               Format(T_("login_error_auth_allowed", "Please login with one of: {}."),
                      routing.authAllowed));
           break;
-        case LoginRoute::Error:
+        case LoginRoute::Error: {
+          // too many tries (the api's attempt limit, a 429) and no answer by
+          // the sdk's sign-in kind of the call's error, else this step's line
+          const ApiLine kindLine = SignInFailureKindLine(routing.signInFailureKind);
           loginError_.set_text(SignInFailureText(
               routing.sessionLimit, routing.clientLimitPrompt, routing.refusalText,
-              T_("there_was_an_error_logging_in", "There was an error logging in")));
+              kindLine.key[0] != '\0' ? T_(kindLine.key, kindLine.english)
+                                      : T_("there_was_an_error_logging_in", "There was an error logging in")));
           break;
+        }
       }
     });
   });
@@ -3059,7 +3223,7 @@ void MainWindow::OnSignIn() {
   });
 }
 
-void MainWindow::OpenGuestConversion() {
+void MainWindow::OpenGuestConversion(const std::string& codeUserAuth) {
   if (!guestConversionSheet_) {
     guestConversionSheet_ = std::make_unique<GuestConversionSheet>(*this, host_, balance_);
     guestConversionSheet_->on_done = [this] {
@@ -3079,7 +3243,141 @@ void MainWindow::OpenGuestConversion() {
       if (const auto then = std::exchange(signInThen_, {})) then(signInAdded_);
     });
   }
-  guestConversionSheet_->Open();
+  guestConversionSheet_->Open(codeUserAuth);
+}
+
+// ---- a guest that has paid adds a sign-in (owner, 2026-12-22) ------------------
+
+bool MainWindow::WindowIsCovered() {
+  if (sheetOpen_ || proFlightClock_.Active()) return true;
+  GListModel* toplevels = gtk_window_get_toplevels();
+  bool covered = false;
+  for (guint i = 0; !covered && i < g_list_model_get_n_items(toplevels); ++i) {
+    auto* window = static_cast<GtkWindow*>(g_list_model_get_item(toplevels, i));
+    if (!window) continue;
+    covered = window != GTK_WINDOW(gobj()) && gtk_window_get_modal(window) &&
+              gtk_widget_get_visible(GTK_WIDGET(window));
+    g_object_unref(window);
+  }
+  return covered;
+}
+
+void MainWindow::OfferGuestSignIn() {
+  guestSignInRetry_.disconnect();
+  if (guestSignInDialog_ || !balance_.AsksGuestSignIn() || !host_.IsLoggedIn()) return;
+  // out of sight: the read as the window shows again asks
+  if (!windowVisible_) return;
+  if (WindowIsCovered()) {
+    // the payment's own success page included: again in a moment
+    guestSignInRetry_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          OfferGuestSignIn();
+          return false;  // once
+        },
+        1000);
+    return;
+  }
+  ShowGuestSignIn();
+}
+
+void MainWindow::ShowGuestSignIn() {
+  GtkWidget* dialog = adw_message_dialog_new(
+      GTK_WINDOW(gobj()),
+      T_(subscription_state::kGuestSignInTitle.key, subscription_state::kGuestSignInTitle.english),
+      T_(subscription_state::kGuestSignInBody.key, subscription_state::kGuestSignInBody.english));
+  guestSignInDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&guestSignInDialog_));
+  adw_message_dialog_add_responses(
+      ADW_MESSAGE_DIALOG(dialog), "close",
+      T_(subscription_state::kGuestSignInPutOff.key, subscription_state::kGuestSignInPutOff.english),
+      "add",
+      T_(subscription_state::kGuestSignInTitle.key, subscription_state::kGuestSignInTitle.english),
+      nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "add",
+                                             ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "add");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  g_signal_connect(dialog, "response",
+                   G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+                     auto* window = static_cast<MainWindow*>(data);
+                     // asked for this start, whichever way it closed: the next
+                     // start asks again until there is a sign-in
+                     window->balance_.PutOffGuestSignIn();
+                     if (g_strcmp0(response, "add") == 0) window->OpenGuestSignIn();
+                   }),
+                   this);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::AskBeforeSignOut(std::function<void()> signOut) {
+  if (!balance_.AsksBeforeSignOut()) {
+    signOut();
+    return;
+  }
+  if (guestSignOutDialog_) {
+    gtk_window_present(GTK_WINDOW(guestSignOutDialog_));
+    return;
+  }
+  GtkWidget* dialog = adw_message_dialog_new(
+      GTK_WINDOW(gobj()),
+      T_(subscription_state::kGuestSignOutTitle.key, subscription_state::kGuestSignOutTitle.english),
+      T_(subscription_state::kGuestSignOutBody.key, subscription_state::kGuestSignOutBody.english));
+  guestSignOutDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&guestSignOutDialog_));
+  adw_message_dialog_add_responses(
+      ADW_MESSAGE_DIALOG(dialog), "cancel", T_("cancel", "Cancel"), "add",
+      T_(subscription_state::kGuestSignInTitle.key, subscription_state::kGuestSignInTitle.english),
+      "sign-out",
+      T_(subscription_state::kGuestSignOutAnyway.key, subscription_state::kGuestSignOutAnyway.english),
+      nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "add",
+                                             ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "sign-out",
+                                             ADW_RESPONSE_DESTRUCTIVE);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "add");
+  // Escape, or closed any other way: still signed in
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  struct Ctx {
+    MainWindow* window;
+    std::shared_ptr<uint64_t> session;
+    uint64_t seen;
+    std::function<void()> signOut;
+  };
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+        auto* ctx = static_cast<Ctx*>(data);
+        if (*ctx->session != ctx->seen) return;  // signed out since
+        if (g_strcmp0(response, "add") == 0) {
+          ctx->window->OpenGuestSignIn();
+        } else if (g_strcmp0(response, "sign-out") == 0) {
+          ctx->signOut();
+        }
+      }),
+      new Ctx{this, guestSignInSession_, *guestSignInSession_, std::move(signOut)},
+      +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::OpenGuestSignIn() {
+  // still a guest: nothing was added yet
+  if (balance_.IsGuest()) {
+    OpenGuestConversion();
+    return;
+  }
+  // a sign-in was added and its code never entered: the sheet opens on the code
+  auto session = guestSignInSession_;
+  const uint64_t seen = *session;
+  host_.api().getNetworkUser([this, session, seen](std::optional<urnet::GetNetworkUserResult> result,
+                                                   std::optional<std::string> err) {
+    // a read that failed names no address: the sheet asks for one
+    std::optional<urnet::NetworkUser> user;
+    if (!err && result && !result->error) user = result->network_user;
+    PostToMain([this, session, seen, user = std::move(user)] {
+      if (*session != seen) return;  // signed out since
+      OpenGuestConversion(balance_.GuestSignInCodeUserAuth(user));
+    });
+  });
 }
 
 void MainWindow::TellSidecarAccount() {
@@ -3382,6 +3680,14 @@ void MainWindow::OpenEarningsKeyScreen() {
   earningsPage_->OpenBittensorKeyScreen();
 }
 
+void MainWindow::OpenTop200Claim() {
+  // signed out: dropped, nothing is kept for later
+  if (!host_.IsLoggedIn() || !shell_ || !earningsPage_) return;
+  present();
+  shell_->Navigate("earnings");
+  earningsPage_->OpenTop200Screen();
+}
+
 void MainWindow::OpenOnboardingIfPending() {
   if (!prefs::Get<bool>(kOnboardingPendingKey, false)) return;
   Glib::signal_timeout().connect_once([this] {
@@ -3481,6 +3787,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   // switch may have changed it); a prompt from the login screen ends with it
   if (loggedIn) cantReach_.Dismiss();
   if (loggedIn && cantReachBtn_) cantReachBtn_->set_visible(false);
+  // signed out, the device clock message goes with the session it was about
+  if (!loggedIn) ApplyDeviceClock(false);
   if (!loggedIn) RefreshConnectionRegionControl();
   if (!loggedIn) RefreshFinishSigningIn();
   stack_.set_visible_child(loggedIn ? "home" : "login",
@@ -3520,6 +3828,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     if (connectPage_) connectPage_->Resync();
     if (shell_ && shell_->on_navigate) shell_->on_navigate(shell_->CurrentTag());
     OpenOnboardingIfPending();
+    // the network's Top 200 claim runs from here to the sign-out
+    if (earningsPage_) earningsPage_->SignedIn();
   } else {
     // The leaving account's reminders, pending and posted, and its sheets go
     // first, so the readings below record nothing for it (ReengageHost).
@@ -3564,6 +3874,12 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // that started it
     guestUpgrade_.Clear();
     if (guestConversionSheet_) guestConversionSheet_->set_visible(false);
+    // ...and so do a change of its plan and the request to add a sign-in to it
+    if (planChangeSheet_) planChangeSheet_->set_visible(false);
+    guestSignInRetry_.disconnect();
+    ++*guestSignInSession_;
+    if (guestSignInDialog_) gtk_window_destroy(GTK_WINDOW(guestSignInDialog_));
+    if (guestSignOutDialog_) gtk_window_destroy(GTK_WINDOW(guestSignOutDialog_));
     // Earnings forgets the departed network's own row, emoji and public
     // switches, then its reload settles every panel on empty
     if (earningsPage_) earningsPage_->ResetForSignOut();
@@ -3722,6 +4038,12 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // once per turn (reading_ is the reading before this one).
   const bool platformTurnedUnreachable =
       urnet::cantReachOnStall(reading_.stallReason, reading.stallReason);
+  // ... and whether it has just turned to the device clock being wrong, by
+  // the same rule (sdk cant_reach.go DeviceClockWrongOnStall): the clock
+  // message in the prompt's place, and never the connection region picker,
+  // which no region helps (cantReachOnStall stays false for it)
+  const bool clockTurnedWrong =
+      urnet::deviceClockWrongOnStall(reading_.stallReason, reading.stallReason);
   readingApplied_ = true;
   const bool wasConnected = connected_;
   reading_ = reading;
@@ -3785,6 +4107,8 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // signed in, a connect that just found the platform unreachable offers the
   // connection region picker
   if (platformTurnedUnreachable && signedIn_) OnPlatformUnreachable();
+  // the device clock message, from this reading (DeviceClock.hpp)
+  ApplyDeviceClock(clockTurnedWrong);
 }
 
 void MainWindow::NoteTap(connect_tap::Pending pending) {
@@ -3810,8 +4134,18 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
   sidecar_->DeviceChanged();
   // the reads the GTK thread held back while commands were outstanding
   if (connectPage_) connectPage_->OnCommandsSettled();
-  // ...the Hotspot proxy sheet's among them, which skips its read then
-  if (windowVisible_ && settingsPage_) settingsPage_->OnHotspotProxyEvent();
+  if (earningsPage_) earningsPage_->OnCommandsSettled();
+  // ...the Hotspot proxy sheet's among them, which skips its read then. What
+  // opened while the queue was busy drew the main loop's last readings, and no
+  // event is owed for those: each reads again, and draws only a difference.
+  if (windowVisible_ && settingsPage_) {
+    settingsPage_->OnHotspotProxyEvent();
+    settingsPage_->OnProviderIdentitiesEvent();
+  }
+  if (windowVisible_ && networkPage_) networkPage_->OnPeersEvent();
+  if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
+    providerLocationsSheet_->Refresh();
+  }
   if (drawerEventsOwed_) {
     drawerEventsOwed_ = false;
     if (windowVisible_ && connectPage_) connectPage_->OnHostEvent(DrawerEvent::DeviceLifecycle);
@@ -3819,9 +4153,9 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
     if (windowVisible_ && locationsSheet_ && locationsSheet_->is_visible()) {
       locationsSheet_->Refresh();
     }
-    if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
-      providerLocationsSheet_->Refresh();
-    }
+    // a search's answer while a connect runs is told once
+    if (windowVisible_ && networkPage_) networkPage_->OnLocationsEvent();
+    if (windowVisible_ && settingsPage_) settingsPage_->OnRouteLocalEvent();
     // the Advanced editor's read, held back with the rest
     if (advancedSheet_ && advancedSheet_->get_visible()) advancedSheet_->Refresh();
     SyncLocationOverrideTarget();
@@ -4008,7 +4342,7 @@ void MainWindow::ApplyClientLimitNotification(const std::string& trackerAction) 
       const client_limit::Text& body = client_limit::BodyFor(clientLimitReading_.status.prompt);
       auto notification =
           Gio::Notification::create(T_(client_limit::kTitle.key, client_limit::kTitle.english));
-      notification->set_body(T_(body.key, body.english));
+      notification->set_body(client_limit::BodyText(body));
       // shown again for the same connection, or corrected: in place, without
       // alerting again
       if (step == client_limit::NotificationStep::SendQuietly) {
@@ -4089,9 +4423,9 @@ void MainWindow::CloseLowDataDialog() {
 // ---- the out-of-data upsell (DataPlanAlerts.hpp, the monetize spec's D2/D3) ---------
 
 void MainWindow::OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {
-  // No purchase for a legacy guest network (OpenUpgrade): the conversion
+  // A guest whose payment the server refuses (OpenUpgrade): the conversion
   // first, then this route once a sign-in is added
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     DivertGuestToConversion(
         [this, opening, freeRefresh] { OpenOutOfDataUpsell(opening, freeRefresh); });
     return;
@@ -4104,22 +4438,11 @@ void MainWindow::OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {
     return;
   }
   // a free account: Pro first, with the welcome offer (D2). A network that
-  // never had the offer gets it now; the tap waits for the server's answer,
-  // and opens the trial if none comes in time.
-  if (OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
-    upsellAwaitingIssue_ = AwaitingUpsell{opening, freeRefresh};
-    upsellIssueWait_.disconnect();
-    upsellIssueWait_ = Glib::signal_timeout().connect(
-        [this]() -> bool {
-          upsellIssueWait_ = sigc::connection();
-          g_message("upsell: the welcome offer was not issued in time; opening the trial");
-          ResumeUpsellAwaitingIssue();
-          return false;
-        },
-        plan_alerts::kIssueWaitMillis);
-    IssueOutOfDataOffer();
-    return;
-  }
+  // never had the offer is asked for it now, and the plans open at once: buying
+  // never waits for the server's answer (mmm DESIGNSTYLE "Paying is always
+  // easy"), and an offer that lands goes on the plans already showing
+  // (OnOutOfDataOfferIssued).
+  if (OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) IssueOutOfDataOffer();
   FinishOutOfDataUpsell(opening, freeRefresh);
 }
 
@@ -4132,7 +4455,8 @@ void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) 
   if (OutOfDataOfferEligible()) {
     OpenOutOfDataOffer();
   } else {
-    // expired, redeemed, refused, held out, or no answer: the regular trial
+    // expired, redeemed, refused, held out, or not answered yet: the plans
+    // with the regular trial
     OpenOutOfDataTrial(freeRefresh);
   }
 }
@@ -4239,7 +4563,7 @@ void MainWindow::OpenRedeemDataCode() {
 }
 
 void MainWindow::IssueOutOfDataOffer() {
-  if (outOfDataIssue_ == OfferIssue::InFlight) return;  // its answer resumes what waits
+  if (outOfDataIssue_ == OfferIssue::InFlight) return;
   if (outOfDataIssue_ == OfferIssue::Answered || !host_.IsLoggedIn()) {
     OnOutOfDataOfferIssued();
     return;
@@ -4256,7 +4580,7 @@ void MainWindow::IssueOutOfDataOffer() {
           if (epoch != outOfDataIssueEpoch_) return;  // a sign-in or sign-out since
           if (err || !result) {
             // no answer (a held tunnel, no network): asked again at the next
-            // out-of-data surface; this one goes on to the trial
+            // out-of-data surface; the plans show the regular trial
             if (err) g_warning("upsell: the welcome offer issue failed: %s", err->c_str());
             outOfDataIssue_ = OfferIssue::None;
           } else {
@@ -4280,15 +4604,8 @@ void MainWindow::OnOutOfDataOfferIssued() {
     upsellShownAwaitsIssue_ = false;
     SendUpsellEvent(plan_alerts::kEventUpsellShown, false);
   }
-  ResumeUpsellAwaitingIssue();
-}
-
-void MainWindow::ResumeUpsellAwaitingIssue() {
-  upsellIssueWait_.disconnect();
-  if (!upsellAwaitingIssue_) return;
-  const AwaitingUpsell awaiting = *upsellAwaitingIssue_;
-  upsellAwaitingIssue_.reset();
-  FinishOutOfDataUpsell(awaiting.opening, awaiting.freeRefresh);
+  // the plans opened before the answer: the offer's price goes on them
+  if (upgradeSheet_) upgradeSheet_->OnBalanceChanged();
 }
 
 bool MainWindow::OutOfDataOfferEligible() const {
@@ -4314,7 +4631,7 @@ void MainWindow::ObserveOutOfDataAlert(const balance_notice::Signals& signals) {
   }
   // a free network that never had the welcome offer gets it at this moment
   // (D2), and the event says what the alert offers once the server answered
-  if (!balance_.IsGuest() && OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
+  if (!balance_.SignsInFirst() && OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
     upsellShownAwaitsIssue_ = true;
     IssueOutOfDataOffer();
     return;
@@ -4409,7 +4726,7 @@ void MainWindow::ObserveProEnding() {
       proEnd ? std::optional<int64_t>(proEnd->endUnix) : std::nullopt;
   const std::optional<int64_t> promptFrom =
       proEnd ? plan_alerts::ProEndingPromptFrom(*proEnd, term) : std::nullopt;
-  const bool due = plan_alerts::ProEndingDue(balance_.IsPro(), balance_.IsGuest(), end, promptFrom, now);
+  const bool due = plan_alerts::ProEndingDue(balance_.IsPro(), balance_.SignsInFirst(), end, promptFrom, now);
   proEndingRenewBuysAgain_ = !windows || plan_alerts::RenewBuysAgain(*windows);
   // the Connect page's banner, until its close for the rest of the UTC day;
   // the crypto term's own notice is on Account only, so it does not hide it
@@ -4417,7 +4734,7 @@ void MainWindow::ObserveProEnding() {
   const bool shows =
       plan_alerts::BannerShows(due, PrefInt64(plan_alerts::kProEndingClosedDayKey), today);
   if (connectPage_) {
-    connectPage_->ApplyProEndingNotice(shows, shows ? MediumDateTextOf(*end) : std::string());
+    connectPage_->ApplyProEndingNotice(shows, shows ? LocalMediumDate(*end) : std::string());
   }
   // its event: once a UTC day, for the banner in a window on screen (P14)
   if (plan_alerts::BannerEventDue(shows, windowVisible_, today,
@@ -4443,7 +4760,7 @@ void MainWindow::ObserveProEnding() {
   if (plan_alerts::ProEndingNotifies(due, proEnd->posts, alertsOn, static_cast<bool>(app), *end,
                                      PrefInt64(plan_alerts::kProEndingNotifiedEndKey))) {
     auto notification = Gio::Notification::create(
-        Format(T_("pro_ending_title", "Your year of Pro ends {}"), MediumDateTextOf(*end)));
+        Format(T_("pro_ending_title", "Your year of Pro ends {}"), LocalMediumDate(*end)));
     notification->set_body(T_("pro_ending_body", "It doesn't renew on its own. Renew to keep Pro."));
     app->send_notification(kProEndingNoticeId, notification);
     proEndingNoticePosted_ = true;
@@ -4465,12 +4782,10 @@ void MainWindow::WithdrawDataPlanNotifications() {
 void MainWindow::ResetDataPlanAlerts() {
   WithdrawDataPlanNotifications();
   CloseOutOfDataProDialog();
-  // the upsell: a new episode, the offer issue asked again, nothing waiting
+  // the upsell: a new episode, the offer issue asked again
   upsellEpisode_.End();
   outOfDataIssue_ = OfferIssue::None;
   ++outOfDataIssueEpoch_;
-  upsellAwaitingIssue_.reset();
-  upsellIssueWait_.disconnect();
   upsellShownAwaitsIssue_ = false;
   // the banners go with the session; Settings' switch stays as it was set
   // (P13)
@@ -4686,14 +5001,14 @@ void MainWindow::OfferSignInManageDevices(client_limit::Prompt prompt) {
   if (!body) return;
   if (manageDevicesSheet_ && manageDevicesSheet_->IsOpen() && manageDevicesSheet_->ForSignIn()) {
     // a retry of the refused sign-in answered: what it said, above the list
-    manageDevicesSheet_->SetMessage(T_(body->key, body->english));
+    manageDevicesSheet_->SetMessage(client_limit::BodyText(*body));
     return;
   }
   // The network's client limit refused the sign-in: its device list, where a
   // removal frees a slot and runs the sign-in again (SdkHost keeps it). No Get
   // Pro here: a purchase needs a signed-in account, and the server signs the
   // apps in and holds a free plan at connect, where the notice offers it.
-  if (host_.HasRefusedSignIn()) ShowManageDevicesSheet(true, T_(body->key, body->english));
+  if (host_.HasRefusedSignIn()) ShowManageDevicesSheet(true, client_limit::BodyText(*body));
 }
 
 void MainWindow::OnRefusedSignInRetry(const AuthResult& result) {
@@ -4714,14 +5029,6 @@ void MainWindow::OnRefusedSignInRetry(const AuthResult& result) {
 // ---- the Pro features in use (ProFeaturesNotice.hpp) ----------------------------
 
 namespace {
-// The sdk's prompt (ProFeaturesSnapshot.MainPrompt), by its exported values;
-// anything else, or none, is no notice.
-pro_features::Prompt ToProFeaturesPrompt(const std::string& prompt) {
-  if (prompt == urnet::ProFeaturesPromptUpgrade) return pro_features::Prompt::Upgrade;
-  if (prompt == urnet::ProFeaturesPromptStopped) return pro_features::Prompt::Stopped;
-  return pro_features::Prompt::None;
-}
-
 // The network the stored jwt names, "" when it names none or cannot be read.
 std::string SignedInNetworkId(SdkHost& host) {
   const std::optional<urnet::ByJwt> byJwt = host.ParseByJwt();
@@ -4812,11 +5119,17 @@ void MainWindow::RefreshProFeatures(const char* reason) {
 void MainWindow::ApplyProFeatures() {
   pro_features::Prompt prompt = pro_features::Prompt::None;
   std::string mainPrompt;
+  int64_t endTimeMillis = 0;
+  pro_features::HostedProxies hosted;
   if (signedIn_ && proFeaturesVc_) {
     try {
       if (const std::optional<urnet::ProFeaturesSnapshot> snapshot = proFeaturesVc_->getSnapshot()) {
         mainPrompt = snapshot->MainPrompt;
-        prompt = ToProFeaturesPrompt(snapshot->MainPrompt);
+        prompt = pro_features::PromptOf(snapshot->MainPrompt);
+        if (snapshot->Status && snapshot->Status->HostedProxies) {
+          endTimeMillis = snapshot->Status->HostedProxies->EndTime;
+          hosted = pro_features::HostedProxiesOf(*snapshot->Status->HostedProxies);
+        }
       }
     } catch (const std::exception& e) {
       // the page keeps what it shows; the next change reads again
@@ -4832,7 +5145,10 @@ void MainWindow::ApplyProFeatures() {
       g_message("pro features: the Connect page shows the notice (\"%s\")", mainPrompt.c_str());
     }
   }
-  if (connectPage_) connectPage_->ApplyProFeaturesNotice(pro_features::NoticeFor(prompt));
+  if (connectPage_) connectPage_->ApplyProFeaturesNotice(pro_features::NoticeFor(prompt), endTimeMillis);
+  // the Settings row that leads to hosted proxies, and the Get Pro sheets
+  host_.SetHostedProxies(hosted);
+  if (settingsPage_) settingsPage_->SetHostedProxiesEntry(hosted.entry);
 }
 
 void MainWindow::DismissProFeaturesNotice() {
@@ -5055,9 +5371,17 @@ bool MainWindow::ConnectBlockedByBalance(const char* gesture, std::function<void
     pendingConnect_ = std::move(retry);
     balanceCheckPending_ = true;
     NoteTap(connect_tap::Pending::Connect);
+    // CAPTURE STARTS AT CONNECT (owner rule 2026-12-16; connect/CODESTYLE.md):
+    // the user's traffic is held from this press on, while the balance is read
+    // (up to 5 s) and the start runs after it. The service installs the
+    // floor the start installs anyway, before the wait; the start queued on
+    // ADMITTED takes it over, and BLOCKED or an unanswered end releases it.
+    host_.HoldForStartGate();
     return true;
   }
   ShowStartBlocked(std::move(retry));
+  // a press before this one may have waited, and its hold is this press's now
+  host_.ReleaseStartGateHold();
   return true;
 }
 
@@ -5078,12 +5402,19 @@ void MainWindow::OnStartGateAnswered(uint64_t check, const std::string& admissio
   }
   if (admission == urnet::ConnectAdmissionBlocked) {
     ShowStartBlocked(std::move(retry));
+    // Out of balance, nothing starts: the hold the wait had (HoldForStartGate)
+    // is lifted, and the machine is back as it was before the press. Not the
+    // user's Disconnect: the kill switch arms nothing here. After
+    // ShowStartBlocked, so the tap leaves Connecting before the upgrade opens.
+    host_.ReleaseStartGateHold();
     return;
   }
   // ended unanswered: the tap shows the reading again
   if (pendingTap_ == connect_tap::Pending::Connect && !host_.CommandsBusy()) {
     NoteTap(connect_tap::Pending::None);
   }
+  // and nothing starts, so nothing stays held for it
+  host_.ReleaseStartGateHold();
 }
 
 void MainWindow::ShowStartBlocked(std::function<void()> retry) {
@@ -5225,11 +5556,12 @@ void MainWindow::OpenDataInfo() {
 }
 
 void MainWindow::OpenUpgrade(std::string entryPoint, std::string feature) {
-  // No purchase for a legacy guest network: whatever was bought would stay on
-  // a network with no login (every upgrade entry point lands here). The gate
-  // lifts once a sign-in is added (the server's `guest` turns false), and the
-  // conversion then continues here to the upgrade it was opening.
-  if (balance_.IsGuest()) {
+  // A guest pays first and adds a sign-in after (OfferGuestSignIn), once its
+  // server takes the payment. Until then it adds the sign-in first (every
+  // upgrade entry point lands here): the gate lifts once the server's `guest`
+  // turns false, and the conversion then continues here to the upgrade it was
+  // opening.
+  if (balance_.SignsInFirst()) {
     DivertGuestToConversion([this, entryPoint, feature] { OpenUpgrade(entryPoint, feature); });
     return;
   }
@@ -5247,11 +5579,11 @@ void MainWindow::OpenUpgrade(std::string entryPoint, std::string feature) {
 }
 
 void MainWindow::OpenCryptoInvoice() {
-  // No purchase for a legacy guest network, as in OpenUpgrade: with no invoice
+  // A guest whose payment the server refuses, as in OpenUpgrade: with no invoice
   // in progress the sheet opens on the card and coin options
   // (UpgradeSheet::OpenInvoice). The conversion first, then the invoice once
   // a sign-in is added (windows MainWindow::ShowCryptoInvoice parity).
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     DivertGuestToConversion([this] { OpenCryptoInvoice(); });
     return;
   }
@@ -5264,11 +5596,28 @@ void MainWindow::OpenCryptoInvoice() {
   upgradeSheet_->OpenInvoice();
 }
 
-void MainWindow::OpenCryptoPayment() {
-  // no purchase for a legacy guest network, as in OpenUpgrade: the conversion
+void MainWindow::OpenPlanChange() {
+  if (!planChangeSheet_) {
+    planChangeSheet_ = std::make_unique<PlanChangeSheet>(*this, host_);
+    planChangeSheet_->on_closed = [this](plan_change::Leave left) {
+      if (!host_.IsLoggedIn()) return;
+      // yearly now, or a payment that was sent and not answered, or one that
+      // failed: the pane and its notices say which
+      balance_.FetchNow();
+      balance_.RefreshSubscriptionState();
+      // no monthly card plan to change any more: the plans, as Get Pro opens
+      // them
+      if (left == plan_change::Leave::OpenPlans) OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
+    };
+  }
+  planChangeSheet_->Open();
+}
+
+void MainWindow::OpenCryptoPayment(std::string entryPoint) {
+  // a guest whose payment the server refuses, as in OpenUpgrade: the conversion
   // first, then the crypto payment once a sign-in is added
-  if (balance_.IsGuest()) {
-    DivertGuestToConversion([this] { OpenCryptoPayment(); });
+  if (balance_.SignsInFirst()) {
+    DivertGuestToConversion([this, entryPoint] { OpenCryptoPayment(entryPoint); });
     return;
   }
   if (!upgradeSheet_) {
@@ -5276,6 +5625,14 @@ void MainWindow::OpenCryptoPayment() {
     upgradeSheet_->on_guest_sign_in_required = [this] {
       DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
+  }
+  // the paywall impression, once for this opening: the payment failed notice's
+  // Pay with crypto sends payment_failed, as android and apple tag it, and the
+  // Account button's year a get_pro. A payment already going on
+  // opens on its invoice, not the plans: no impression, as Account's Payment
+  // in progress makes none.
+  if (!crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {
+    host_.events().PaywallShown(entryPoint, "", balance_.OfferActive());
   }
   upgradeSheet_->OpenCrypto();
 }
@@ -5352,9 +5709,12 @@ void MainWindow::OpenAdvanced() {
   if (!advancedSheet_) {
     advancedSheet_ = std::make_unique<AdvancedSheet>(*this, host_);
     advancedSheet_->is_pro = [this] { return balance_.IsPro(); };
-    // the exit type is Pro: the paywall as any feature gate opens it
-    advancedSheet_->on_upgrade = [this] {
-      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_UNIQUE_EXIT);
+    // the exit type is Pro: the paywall as any feature gate opens it, about
+    // unique_exit for Unique IP; Residential exits only has no schema feature
+    // (android and windows send the gate without one)
+    advancedSheet_->on_upgrade = [this](bool uniqueExit) {
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE,
+                  uniqueExit ? URNET_PAYWALL_FEATURE_UNIQUE_EXIT : "");
     };
     // Settings' list, over the editor, as the backup chooser opens
     advancedSheet_->on_open_excluded_locations = [this] {
@@ -5455,7 +5815,8 @@ void MainWindow::ApplyStatusStripDetails() {
   std::optional<status_strip::RouteFacts> facts;
   if (daemonStatus_) {
     facts = status_strip::RouteFacts{daemonStatus_->routes_installed, daemonStatus_->dns_applied,
-                                     daemonStatus_->kill_switch == ctl::KillSwitchState::Armed};
+                                     daemonStatus_->kill_switch == ctl::KillSwitchState::Armed,
+                                     daemonStatus_->connecting};
   }
   switch (status_strip::RoutesWordFor(haveSession, facts)) {
     case status_strip::RoutesWord::Unknown:
@@ -5472,6 +5833,11 @@ void MainWindow::ApplyStatusStripDetails() {
       break;
     case status_strip::RoutesWord::On:
       shell_->SetStatusRoutes(T_("on", "On"));
+      break;
+    case status_strip::RoutesWord::Connecting:
+      // the block of a connect in flight, in the words the Connect page uses
+      // for it (owner decision 2026-12-18)
+      shell_->SetStatusRoutes(T_("connecting_status_indicator", "Connecting to providers"));
       break;
   }
   const std::string rpc = status_strip::RpcText(haveSession, host_.RpcHostPort());

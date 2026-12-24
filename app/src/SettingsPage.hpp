@@ -63,7 +63,9 @@
 
 #include <gtkmm.h>
 
+#include "AppSplit.hpp"
 #include "PaneKit.hpp"
+#include "ProFeaturesNotice.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 #include "UpdateChecker.hpp"
@@ -71,9 +73,8 @@
 
 namespace urnw {
 
-// Reused sheets (docs/parity/linux-reuse.md): the split-rules editor and the
-// provider-identities list already exist in this tree and are opened as-is.
-class SplitRulesSheet;
+// Reused sheets (docs/parity/linux-reuse.md): the provider-identities list
+// already exists in this tree and is opened as-is.
 class ProviderIdentitiesSheet;
 // Built for this destination, file-local to SettingsPage.cpp (spec §6.1/§6.2).
 class SettingsDeviceNameSheet;
@@ -86,9 +87,8 @@ class ReleaseNotesSheet;
 // The VLESS editor (VlessSheet.hpp); the login screen's network sheet opens
 // its own instance for the same space.
 class VlessSheet;
-// The apps excluded from the tunnel through urnetwork-exclude
-// (ExcludeAppsSheet.hpp).
-class ExcludeAppsSheet;
+// The app rules (AppSplitSheet.hpp, the sdk's AppSplitViewController).
+class AppSplitSheet;
 // The hotspot proxy the daemon runs for the devices on this computer's
 // hotspot (HotspotProxySheet.hpp).
 class HotspotProxySheet;
@@ -137,6 +137,19 @@ class SettingsPage : public Gtk::Box {
   // The spec's pane-fold table (1400 / 900 dip). A folded pane is hidden
   // together with its rule — never left as a zero-width column.
   void ApplyBreakpoint(int widthDip);
+
+  // Whether app rules can take effect on this machine, as urnetworkd's status
+  // says (AppSplit.hpp; MainWindow's health poll). While it is unavailable the
+  // App split rules row says so under its title; the sheet draws the
+  // controller's availability, which SdkHost takes from the same status.
+  void SetAppSplit(const appsplit::State& state);
+  // What the row that leads to hosted proxies does, as the server reports them
+  // (ProFeaturesNotice.hpp): its note, and whether a click opens the ur.io page
+  // or the window's Get Pro.
+  void SetHostedProxiesEntry(pro_features::Entry entry);
+  // The app rules controller's snapshot changed, or a device came or went:
+  // the row's note and an open sheet are drawn again.
+  void OnAppSplitEvent();
 
   // PUBLIC because the Network destination's detail pane is a SECOND door to
   // the same sheet; the blocked list is a network-API read this page owns.
@@ -223,6 +236,9 @@ class SettingsPage : public Gtk::Box {
   // its shell's to say (sidecar/settings/SettingsRows.hpp). None without it.
   void ShowSidecarRows(std::vector<sidecar::SettingsGroup> groups);
   std::function<void(const sidecar::Route& route)> on_open_sidecar_row;
+  // The hosted proxies row of an account that needs Pro for one: the window's
+  // Get Pro.
+  std::function<void()> on_hosted_proxies_upgrade;
 
  private:
   // ---- construction --------------------------------------------------------
@@ -286,7 +302,9 @@ class SettingsPage : public Gtk::Box {
   Gtk::Window* RootWindow();  // the transient parent, resolved lazily
   void ShowDeviceNameSheet();
   void ShowAppSplitRulesSheet();
-  void ShowExcludeAppsSheet();
+  // The App split rules row's note: not available here (appSplit_), else what
+  // the rules do (the controller's AppMode).
+  void DrawAppSplitNote();
   void ShowHotspotProxySheet();
   void ShowIdentitySheet();
   void ShowLicensesSheet();
@@ -452,12 +470,18 @@ class SettingsPage : public Gtk::Box {
   // SdkHost starts at epoch zero. MainWindow forwards its verified replacements.
   uint64_t blockedLocationsAuthEpoch_ = 0;
   std::unique_ptr<SettingsExcludedExitLocationsSheet> excludedExitSheet_;
-  std::unique_ptr<SplitRulesSheet> splitRulesSheet_;
   std::unique_ptr<ProviderIdentitiesSheet> identitiesSheet_;
   std::unique_ptr<LicensesSheet> licensesSheet_;
   std::unique_ptr<ReleaseNotesSheet> releaseNotesSheet_;
   std::unique_ptr<VlessSheet> vlessSheet_;
-  std::unique_ptr<ExcludeAppsSheet> excludeAppsSheet_;
+  std::unique_ptr<AppSplitSheet> appSplitSheet_;
+  // The App split rules row's note (null where the row is hidden) and the
+  // availability it draws (SetAppSplit).
+  Gtk::Label* appSplitNote_ = nullptr;
+  appsplit::State appSplit_;
+  // The hosted proxies row and what it does (SetHostedProxiesEntry).
+  kit::PaneTwoLineRowButton cloudProxiesRow_;
+  pro_features::Entry hostedProxiesEntry_ = pro_features::Entry::Unchanged;
   std::unique_ptr<HotspotProxySheet> hotspotProxySheet_;
   std::unique_ptr<Gtk::Window> confirmDialog_;  // the uninstall confirmation
 };

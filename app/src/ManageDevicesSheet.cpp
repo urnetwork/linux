@@ -6,8 +6,9 @@
 #include <utility>
 
 #include "DisplayText.hpp"
-#include "Formatters.hpp"  // RelativeTime, the sessions screen's "Last used" words
+#include "Formatters.hpp"  // RelativeTime, the sessions screen's "Last used" words; LocalDateTime
 #include "I18n.hpp"
+#include "ProFeaturesText.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -47,11 +48,17 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
   // the network's Pro features in use, by the sdk's prompt values; a list
   // from a daemon on an older sdk carries none, and says nothing
   if (snapshot.ProFeatures) {
-    if (snapshot.ProFeatures->Prompt == urnet::ProFeaturesPromptUpgrade) {
-      plain.proFeatures = pro_features::Prompt::Upgrade;
-    } else if (snapshot.ProFeatures->Prompt == urnet::ProFeaturesPromptStopped) {
-      plain.proFeatures = pro_features::Prompt::Stopped;
+    plain.proFeatures = pro_features::PromptOf(snapshot.ProFeatures->Prompt);
+    if (snapshot.ProFeatures->HostedProxies) {
+      plain.hostedProxiesEndMillis = snapshot.ProFeatures->HostedProxies->EndTime;
     }
+  }
+  // the same: no warning
+  if (snapshot.SmtpWarning && snapshot.SmtpWarning->Show) {
+    plain.smtpWarningShown = true;
+    plain.smtpWarnMillis = snapshot.SmtpWarning->WarnTime;
+    plain.smtpRepeatBanStartMillis = snapshot.SmtpWarning->RepeatBanStartTime;
+    plain.smtpRepeatBanEndMillis = snapshot.SmtpWarning->RepeatBanEndTime;
   }
   return plain;
 }
@@ -112,6 +119,8 @@ void ManageDevicesSheet::BuildUi() {
   proFeaturesBox_->append(*proFeaturesTitle_);
   proFeaturesBody_ = MakeLine("", "ur-body");
   proFeaturesBox_->append(*proFeaturesBody_);
+  proFeaturesEmbedPlan_ = pro_features::MakeEmbedPlanLink();
+  proFeaturesBox_->append(*proFeaturesEmbedPlan_);
   proFeaturesGetPro_ = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
   proFeaturesGetPro_->set_halign(Gtk::Align::START);
   proFeaturesGetPro_->signal_clicked().connect([this] {
@@ -122,6 +131,19 @@ void ManageDevicesSheet::BuildUi() {
   proFeaturesBox_->append(*proFeaturesGetPro_);
   proFeaturesBox_->set_visible(false);
   root->append(*proFeaturesBox_);
+
+  // A hosted proxy of the network tried to send email over SMTP port 25: the
+  // sdk's warning, with no action (the user stops the app or tool that sent
+  // it). Render's words; hidden while none.
+  smtpWarningBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  smtpWarningTitle_ = MakeLine("", "ur-row-title");
+  smtpWarningBox_->append(*smtpWarningTitle_);
+  smtpWarningBody_ = MakeLine("", "ur-body");
+  smtpWarningBox_->append(*smtpWarningBody_);
+  smtpWarningRepeat_ = MakeLine("", "ur-body");
+  smtpWarningBox_->append(*smtpWarningRepeat_);
+  smtpWarningBox_->set_visible(false);
+  root->append(*smtpWarningBox_);
 
   listBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   listBox_->append(
@@ -257,8 +279,26 @@ void ManageDevicesSheet::Render() {
   const pro_features::Notice proFeatures = pro_features::NoticeFor(snapshot_.proFeatures);
   proFeaturesBox_->set_visible(proFeatures.shows);
   proFeaturesTitle_->set_text(T_(proFeatures.title.key, proFeatures.title.english));
-  proFeaturesBody_->set_text(T_(proFeatures.body.key, proFeatures.body.english));
+  proFeaturesBody_->set_text(pro_features::BodyText(proFeatures, snapshot_.hostedProxiesEndMillis));
+  proFeaturesEmbedPlan_->set_visible(proFeatures.namesEmbedPlan);
   proFeaturesGetPro_->set_visible(pro_features::ListOffersUpgrade(forSignIn_));
+
+  // the SMTP warning, whatever the list's own state says; dates and times in
+  // the user's locale
+  smtpWarningBox_->set_visible(snapshot_.smtpWarningShown);
+  if (snapshot_.smtpWarningShown) {
+    const std::string warn = LocalDateTime(snapshot_.smtpWarnMillis / 1000);
+    const std::string start = LocalDateTime(snapshot_.smtpRepeatBanStartMillis / 1000);
+    const std::string end = LocalDateTime(snapshot_.smtpRepeatBanEndMillis / 1000);
+    smtpWarningTitle_->set_text(
+        T_(manage_devices::kSmtpWarningTitleText.key, manage_devices::kSmtpWarningTitleText.english));
+    smtpWarningBody_->set_text(Format(T_(manage_devices::kSmtpWarningMessageText.key,
+                                         manage_devices::kSmtpWarningMessageText.english),
+                                      warn, start));
+    smtpWarningRepeat_->set_text(Format(T_(manage_devices::kSmtpWarningRepeatText.key,
+                                           manage_devices::kSmtpWarningRepeatText.english),
+                                        start, end));
+  }
 
   const manage_devices::Status status = manage_devices::StatusOf(snapshot_, canManage_);
   if (status.line) {

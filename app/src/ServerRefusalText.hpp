@@ -57,10 +57,25 @@ struct RefusalLine {
   const char* english;
 };
 
-// The upgrade sheet's own line for a checkout that did not start.
+// The upgrade sheet's own lines say whether money moved (owner 2026-12-22).
+// This one is for a checkout that did not start, or failed before there was
+// anything to pay: nothing was charged.
 inline constexpr RefusalLine kUpgradeSheetRefusalLine{
-    "something_went_wrong_please_try_again_later",
-    "Something went wrong. Please try again later."};
+    "payment_failed_not_charged",
+    "Your payment didn't go through, and nothing was charged. Try again, or pay another way."};
+
+// A checkout or invoice start without an answer: nothing was shown to pay, so
+// nothing was charged, and a new start is safe.
+inline constexpr RefusalLine kCheckoutStartUnknownLine{
+    "site_payment_error_outcome_unknown",
+    "We couldn't confirm checkout started. Nothing was charged, so you can try again."};
+
+// The payment was made or sent, and no answer says how it ended: money may
+// have moved, so the line asks to look at the plan before paying again.
+inline constexpr RefusalLine kPaymentOutcomeUnknownLine{
+    "payment_outcome_unknown",
+    "We couldn't tell whether your payment went through. Check your plan in a few minutes before "
+    "you pay again."};
 
 // Manage subscription's own line for a billing portal that did not open.
 inline constexpr RefusalLine kManageSubscriptionRefusalLine{"something_went_wrong",
@@ -141,6 +156,16 @@ inline ServerRefusalText ServerRefusalTextFor(std::string_view code,
                                               const std::string& serverMessage,
                                               const RefusalLine& screenLine) {
   return ServerRefusalTextFor(code, serverMessage, screenLine, screenLine);
+}
+
+// The words for a crypto invoice whose start did not go through, from the
+// controller's errorCode and errorMessage: an answer that could not be read
+// has no code, and its message is the call's text.
+inline ServerRefusalText CryptoStartFailureTextFor(std::string_view code,
+                                                   const std::string& message) {
+  if (code.empty() || code == api_error::kFailed) return {kCheckoutStartUnknownLine, std::string()};
+  return ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine,
+                              kCryptoInvoiceUnconfirmedLine);
 }
 
 // What the screen shows: `translatedLine` (gettext's answer for text.line)

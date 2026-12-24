@@ -1080,7 +1080,7 @@ UR_TEST(ConsentWiring_TheSignatureIsTheExistingConnectors) {
   UR_EXPECT_TRUE(Before(start, "session->setNetworkConsentChallenge(",
                         "args = session->challengeArgs(expectedAddress);"));
   const size_t posted =
-      start.find("if (consent) {\n    PostToMain(std::move(open));\n    return;\n  }");
+      start.find("if (consent || fleetMessage) {\n    PostToMain(std::move(open));\n    return;\n  }");
   const size_t fetched = start.find("api_->authWalletChallenge(");
   UR_EXPECT_TRUE(posted != std::string::npos && fetched != std::string::npos && posted < fetched);
   // the transport opens only while the flow is still the newest

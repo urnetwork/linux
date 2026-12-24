@@ -37,6 +37,7 @@
 #include "Formatters.hpp"
 #include "GuestConversionSheet.hpp"
 #include "I18n.hpp"
+#include "LogText.hpp"
 #include "ManageSubscription.hpp"
 #include "PaneKit.hpp"
 #include "PaymentPastDue.hpp"
@@ -64,6 +65,26 @@ static_assert(std::string_view(subscription_state::NoticeCopyFor(
               urnet::PaymentFailedMessageFirstCharge);
 static_assert(std::string_view(subscription_state::NoticeCopyFor(
                   urnet::PaymentFailedMessageRenewal).key) == urnet::PaymentFailedMessageRenewal);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewalOff) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsApple) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsGoogle) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsCard) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsGamma) != nullptr);
+static_assert(std::string_view(subscription_state::kOtherPlanCancel.key) ==
+              urnet::OtherPlanActionCancel);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewalOff) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewsApple) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewsGoogle) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewsGamma) != nullptr);
+// ...and of every button the sdk sells more Pro with; Get Pro is Upgrade
+static_assert(subscription_state::BuyProLabelCopyFor(urnet::BuyProLabelRenew) != nullptr);
+static_assert(subscription_state::BuyProLabelCopyFor(urnet::BuyProLabelAddYear) != nullptr);
+static_assert(subscription_state::BuyProLabelCopyFor(urnet::BuyProLabelChangeToYearly) != nullptr);
+static_assert(urnet::BuyProLabelGetPro == subscription_state::kBuyProLabelGetPro);
+static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteNewYear) != nullptr);
+static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteDifference) != nullptr);
+static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteNewPlan) != nullptr);
+static_assert(urnet::BuyProKindChangeToYearly == subscription_state::kBuyProKindChangeToYearly);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenYearly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageRenews) != nullptr);
@@ -163,13 +184,18 @@ void ApplyFieldState(Gtk::Label& line, AccountFieldState state,
 // A pane A balance figure: the compact byte count once a snapshot has landed,
 // its state before (AccountPlanRows.hpp), announced as "<key>, <value>".
 void ApplyBalanceFigure(Gtk::Label& value, const Glib::ustring& key, int64_t byteCount,
-                        bool snapshotLoaded, bool canCallApi) {
-  switch (account_plan::FigureFor(snapshotLoaded, canCallApi)) {
+                        account_plan::FigureView figureView) {
+  switch (figureView) {
     case account_plan::FigureView::Figure:
       SetToned(value, kUrBodyText, FormatByteCountCompact(byteCount));
       break;
     case account_plan::FigureView::Loading:
       ApplyFieldState(value, AccountFieldState::Loading);
+      break;
+    case account_plan::FigureView::Failed:
+      // the read failed or ran past its deadline: the plan value's Try again
+      // reads it again (account_plan::OffersBalanceRetry)
+      ApplyFieldState(value, AccountFieldState::Failed);
       break;
     case account_plan::FigureView::NoSession:
       ApplyFieldState(value, AccountFieldState::NoSession);
@@ -418,7 +444,9 @@ std::vector<std::string> ParseAuthMethods(const urnet::NetworkUser& user) {
 std::string FirstMessage(const std::string& serverMessage,
                          const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) g_message("account: a call failed: %s", err->c_str());
+  if (err && !err->empty()) {
+    g_message("account: a call failed: %s", logtext::WithoutAddresses(*err).c_str());
+  }
   return {};
 }
 
@@ -1083,14 +1111,16 @@ class AccountAddAuthSheet : public Gtk::Window {
                    : std::string());
         } else if (addsignin::IsSso(method)) {
           // a refused sso add: the server's own words (sdk SignInRefusalText),
-          // and this sheet's line only when it sent none
-          g_warning("account: add sign-in failed: %s",
-                    result.error.empty() ? "(no error text)" : result.error.c_str());
+          // and this sheet's line only when it sent none. The error itself can be
+          // the provider's text, so it is not logged
+          g_warning("account: add sign-in with a provider failed (%s)",
+                    result.refusalText.empty() ? "no words to show" : "its words are shown");
           providerError_ = sso::RefusalLine(
               result.refusalText, std::string(T_("something_went_wrong", "Something went wrong.")));
         } else {
           g_warning("account: add sign-in failed: %s",
-                    result.error.empty() ? "(no error text)" : result.error.c_str());
+                    result.error.empty() ? "(no error text)"
+                                         : logtext::WithoutAddresses(result.error).c_str());
           providerError_ = result.error.empty()
                                ? std::string(T_("something_went_wrong", "Something went wrong."))
                                : result.error;
@@ -2382,9 +2412,14 @@ class AccountDeleteSheet : public Gtk::Window {
           if (!opened) g_warning("account: the cancel page did not open");
         }
         if (!opened) {
+          // sign in again when the network credential stops the portal (the
+          // server rejected it, or the api no longer holds it): no retry
+          // works until then (owner 2026-12-17); else the portal's line
           SetToned(*pageError_, kUrDanger,
-                   T_("subscription_portal_open_failed",
-                      "Couldn't open the subscription portal. Please try again."));
+                   errorId == urnet::AccountDeletionCancelPageErrorSignInAgain
+                       ? T_(kApiSignInAgain.key, kApiSignInAgain.english)
+                       : T_("subscription_portal_open_failed",
+                            "Couldn't open the subscription portal. Please try again."));
           pageError_->set_visible(true);
         }
       });
@@ -2568,7 +2603,8 @@ void AccountPage::Snack(const Glib::ustring& message, bool error) {
     on_snackbar(message, error);
     return;
   }
-  g_warning("account: snackbar unbound; dropping message: %s", message.c_str());
+  g_warning("account: snackbar unbound; dropping message: %s",
+            logtext::WithoutAddresses(message.raw()).c_str());
 }
 
 void AccountPage::CopyFull(const std::string& value, const Glib::ustring& confirmation) {
@@ -2824,8 +2860,12 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
 
   // 1. the plan value. Gold iff Pro — the ONE entitlement colour.
   // While unknown it shows its state, never "Free" (AccountPlanRows.hpp)
+  const bool canCallApi = CanCallApi();
   const account_plan::PlanView planView =
-      account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, CanCallApi());
+      account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, canCallApi);
+  // the figures' state, from the same snapshot (step 5)
+  const account_plan::FigureView figureView =
+      account_plan::FigureFor(balance_.loaded, balance_.planReadFailed, canCallApi);
   if (balance_.guest) {
     SetToned(*planValue_, kUrBodyText, T_("guest", "Guest"));
   } else {
@@ -2849,7 +2889,10 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   }
   kit::SetAccessibleLabel(*planValue_,
                           Glib::ustring(T_("plan", "Plan")) + ", " + planValue_->get_text());
-  planRetryButton_->set_visible(account_plan::OffersRetry(planView, balance_.guest));
+  // Try again for the plan's failed read, and for the figures' too: a Pro
+  // claim or a guest shows the plan, and only the figures show the failure
+  planRetryButton_->set_visible(
+      account_plan::OffersBalanceRetry(planView, figureView, balance_.guest));
   // the Pro label is a button that replays the celebration: say so with the
   // cursor (free and guest labels stay plain text)
   if (balance_.isPro && !balance_.guest) {
@@ -2899,10 +2942,44 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
     paymentFailedRow_->set_visible(balance_.paymentFailed.has_value());
   }
 
+  // The other-plan notice, exactly while the sdk's tracker reports one: its
+  // words by the sdk's key. It can be closed once we turned the other plan's
+  // renewal off; while that plan still renews its action opens the page where
+  // it is canceled.
+  if (otherPlanRow_) {
+    const std::optional<urnet::OtherPlanNotice>& notice = balance_.otherPlan;
+    const subscription_state::Copy* copy =
+        notice ? subscription_state::OtherPlanCopyFor(notice->MessageKey) : nullptr;
+    if (copy != nullptr) {
+      otherPlanLine_->set_text(T_(copy->key, copy->english));
+      otherPlanClose_->set_visible(notice->RenewalOff);
+      otherPlanCancelButton_->set_visible(!notice->CancelUrl.empty());
+    }
+    otherPlanRow_->set_visible(copy != nullptr);
+  }
+
+  // The quiet button beside the plan of someone with Pro: one more year, or a
+  // monthly card plan's change to yearly, in the sdk's words with its line
+  // under it. Everyone else has Upgrade below.
+  if (buyMoreProRow_) {
+    const std::optional<urnet::BuyProOffer>& buyPro = balance_.buyPro;
+    const bool shows =
+        buyPro && subscription_state::ShowsBuyMorePro(planView == account_plan::PlanView::Pro,
+                                                      balance_.signsInFirst, buyPro->LabelKey);
+    if (shows) {
+      const subscription_state::Copy& label = *subscription_state::BuyProLabelCopyFor(buyPro->LabelKey);
+      buyMoreProButton_->set_label(T_(label.key, label.english));
+      const subscription_state::Copy* note = subscription_state::BuyProNoteCopyFor(buyPro->NoteKey);
+      if (note != nullptr) buyMoreProNote_->set_text(T_(note->key, note->english));
+      buyMoreProNote_->set_visible(note != nullptr);
+    }
+    buyMoreProRow_->set_visible(shows);
+  }
+
   // A one-time crypto year never renews (mmm/ZCASH-CONTRACT.md §6.2): once its paid term
   // has ended and until its grace does, the notice with Renew; before that,
   // "does not renew". Never a system notification.
-  const bool termNotice = balance_.cryptoTermNotice && !balance_.guest;
+  const bool termNotice = balance_.cryptoTermNotice && !balance_.signsInFirst;
   if (cryptoTermRow_) {
     if (termNotice) {
       cryptoTermLine_->set_text(
@@ -2936,30 +3013,33 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   usageBar_->SetData(balance_.usedByteCount, balance_.pendingByteCount,
                      balance_.availableByteCount);
 
-  // 4. the primary action: guests ALWAYS get "Create an account"; a signed-in
-  //    free account gets "Upgrade"; Pro gets nothing to buy.
-  // a plan not known yet gets nothing to buy either (OffersUpgrade)
-  upgradeButton_->set_visible(balance_.guest ||
-                              account_plan::OffersUpgrade(planView, balance_.guest));
-  upgradeButton_->set_label(balance_.guest
+  // 4. the primary action: "Upgrade" for every plan but Pro, one still being
+  //    read or whose read failed too (OffersUpgrade); what Pro can buy is the
+  //    quiet button above. A guest whose payment the server refuses gets
+  //    "Create an account" in its place, and one that can pay beside it.
+  upgradeButton_->set_visible(balance_.signsInFirst ||
+                              account_plan::OffersUpgrade(planView, balance_.signsInFirst));
+  upgradeButton_->set_label(balance_.signsInFirst
                                 ? T_("create_an_account", "Create an account")
                                 : T_("upgrade", "Upgrade"));
+  createAccountButton_->set_visible(balance_.guest && !balance_.signsInFirst);
 
   // 5. the daily figure and the bar's three. AccountBalance::loaded is
   //    HasFetched, and this is where it earns its keep: before any snapshot has
   //    landed there is no balance to report, and printing "0 B" asserts a
   //    figure the server never gave (§0.4 — an async field renders its state,
-  //    never a fabricated value). The plan value above follows the same rule
-  //    (step 1).
-  const bool canCallApi = CanCallApi();
+  //    never a fabricated value). Their state is Loading while the read is on
+  //    its way and Failed once it failed or ran past its deadline, never
+  //    Loading for good (monitor alert 213). The plan value above follows the
+  //    same rule (step 1).
   ApplyBalanceFigure(*dailyValue_, T_("daily_data_balance", "Daily Data Balance"),
-                     balance_.startBalanceByteCount, balance_.loaded, canCallApi);
+                     balance_.startBalanceByteCount, figureView);
   ApplyBalanceFigure(*usedValue_, T_("used_data_key", "Used"), balance_.usedByteCount,
-                     balance_.loaded, canCallApi);
+                     figureView);
   ApplyBalanceFigure(*pendingValue_, T_("pending_data_key", "Pending"),
-                     balance_.pendingByteCount, balance_.loaded, canCallApi);
+                     balance_.pendingByteCount, figureView);
   ApplyBalanceFigure(*availableValue_, T_("available_data_key", "Available"),
-                     balance_.availableByteCount, balance_.loaded, canCallApi);
+                     balance_.availableByteCount, figureView);
 
   // 6. the referral pair, from the referral controller's snapshot the relay
   //    carries: the count and the GiB per day it earns once the read lands,
@@ -3047,6 +3127,26 @@ void AccountPage::BuildPlanPane() {
     content->append(*row.root);
   }
 
+  // what someone with Pro can buy (ApplyBalance, OpenBuyMorePro): one quiet
+  // button right under the plan, and its line
+  {
+    auto row = MakePaddedRow(kStatePadY);
+    buyMoreProButton_ = Gtk::make_managed<Gtk::Button>();
+    buyMoreProButton_->add_css_class("ur-pane-action");
+    buyMoreProButton_->add_css_class("ur-text-action");
+    buyMoreProButton_->set_halign(Gtk::Align::START);
+    buyMoreProButton_->signal_clicked().connect([this] { OpenBuyMorePro(); });
+    row.content->append(*buyMoreProButton_);
+    buyMoreProNote_ = Gtk::make_managed<Gtk::Label>();
+    buyMoreProNote_->add_css_class("ur-caption");
+    buyMoreProNote_->set_xalign(0);
+    buyMoreProNote_->set_wrap(true);
+    row.content->append(*buyMoreProNote_);
+    buyMoreProRow_ = row.root;
+    buyMoreProRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
   // the account the plan is on, the row under the plan value (ApplyPlanAccount;
   // windows parity), hidden until there is a name to show
   {
@@ -3112,6 +3212,42 @@ void AccountPage::BuildPlanPane() {
     row.content->append(*actions);
     paymentFailedRow_ = row.root;
     paymentFailedRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  //     the other plan beside a credited crypto payment (ApplyBalance): the
+  //     other-plan notice in the sdk's words, in the same place and styling. A
+  //     close once we turned its renewal off, else Cancel the other plan
+  //     (OpenOtherPlan). The sdk never reports both notices for one store.
+  {
+    auto row = MakePaddedRow(kProsePadY);
+    auto* heading = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    otherPlanLine_ = Gtk::make_managed<Gtk::Label>();
+    otherPlanLine_->add_css_class("ur-caption");
+    otherPlanLine_->set_xalign(0);
+    otherPlanLine_->set_wrap(true);
+    otherPlanLine_->set_hexpand(true);
+    heading->append(*otherPlanLine_);
+    otherPlanClose_ = Gtk::make_managed<Gtk::Button>();
+    otherPlanClose_->set_icon_name("window-close-symbolic");
+    otherPlanClose_->add_css_class("flat");
+    otherPlanClose_->set_valign(Gtk::Align::START);
+    otherPlanClose_->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*otherPlanClose_, T_("close", "Close"));
+    otherPlanClose_->signal_clicked().connect([this] {
+      if (on_close_other_plan) on_close_other_plan();
+    });
+    heading->append(*otherPlanClose_);
+    row.content->append(*heading);
+    otherPlanCancelButton_ = Gtk::make_managed<Gtk::Button>(
+        T_(subscription_state::kOtherPlanCancel.key, subscription_state::kOtherPlanCancel.english));
+    otherPlanCancelButton_->add_css_class("ur-pane-primary");
+    otherPlanCancelButton_->set_halign(Gtk::Align::START);
+    otherPlanCancelButton_->set_margin_top(8);
+    otherPlanCancelButton_->signal_clicked().connect([this] { OpenOtherPlan(); });
+    row.content->append(*otherPlanCancelButton_);
+    otherPlanRow_ = row.root;
+    otherPlanRow_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -3193,14 +3329,24 @@ void AccountPage::BuildPlanPane() {
   upgradeButton_->add_css_class("ur-pane-primary");
   upgradeButton_->signal_clicked().connect([this] {
     if (on_open_upgrade) {
-      // the window forks it: guests into the create-account (guest upgrade)
-      // flow, everyone else into the UpgradeSheet (linux-reuse §2.14)
+      // the window forks it: a guest whose payment the server refuses into the
+      // create-account (guest upgrade) flow, everyone else into the
+      // UpgradeSheet (linux-reuse §2.14)
       on_open_upgrade();
       return;
     }
     g_warning("account: upgrade route unbound; the button opened nothing");
   });
   content->append(*upgradeButton_);
+  // a guest that can pay still finds the account it can create (ApplyBalance)
+  createAccountButton_ =
+      Gtk::make_managed<Gtk::Button>(T_("create_an_account", "Create an account"));
+  createAccountButton_->add_css_class("ur-pane-secondary");
+  createAccountButton_->set_visible(false);
+  createAccountButton_->signal_clicked().connect([this] {
+    if (on_create_account) on_create_account();
+  });
+  content->append(*createAccountButton_);
 
   // 3b. a crypto payment that is not paid yet: opens its invoice (the window
   //     relays the invoice, ApplyCryptoInvoice)
@@ -3362,7 +3508,9 @@ void AccountPage::OpenCustomerPortal() {
       [this, epoch, seen, flow](
           std::optional<urnet::StripeCreateCustomerPortalResult> result,
           std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, flow, result = std::move(result),
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, flow, callKind, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
           if (!portalFlow_.Settle(flow, "customer portal")) return;
@@ -3385,9 +3533,17 @@ void AccountPage::OpenCustomerPortal() {
                     true);
               return;
             }
-            Snack(message.empty()
-                      ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-                      : Glib::ustring(message),
+            // a call that failed reads by the sdk's kind, never its text (owner
+            // decision 5): sign in again for a portal refused before it was
+            // sent (the network credential it needs was dropped after the
+            // server rejected it), busy for retry_shortly, else the row's line;
+            // an answer without a url reads the row's line
+            const ServerRefusalText failure = ServerRefusalTextFor(
+                err && !callKind.empty() ? std::string_view(callKind)
+                                         : std::string_view(api_error::kFailed),
+                std::string(), kManageSubscriptionRefusalLine);
+            Snack(Glib::ustring(
+                      ServerRefusalDisplay(T_(failure.line.key, failure.line.english), failure)),
                   true);
             return;
           }
@@ -3410,6 +3566,38 @@ void AccountPage::OpenRetryPayment() {
       balance_.paymentFailed ? balance_.paymentFailed->RetryUrl : std::string();
   if (url.empty()) return;
   // observe the launch verdict, as the portal does (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
+    Snack(T_("something_went_wrong", "Something went wrong."), true);
+  }
+}
+
+void AccountPage::OpenBuyMorePro() {
+  // read at the press: the plan can have changed since the button was drawn
+  if (!balance_.buyPro) return;
+  switch (subscription_state::BuyProActionFor(balance_.buyPro->Kind, balance_.buyPro->CryptoOnly)) {
+    case subscription_state::BuyProAction::ChangeToYearly:
+      if (on_change_to_yearly) on_change_to_yearly();
+      return;
+    case subscription_state::BuyProAction::Crypto:
+      if (on_buy_with_crypto) on_buy_with_crypto();
+      return;
+    case subscription_state::BuyProAction::Plans:
+      if (on_open_upgrade) on_open_upgrade();
+      return;
+  }
+}
+
+void AccountPage::OpenOtherPlan() {
+  // read at the press; "" once the plan no longer renews
+  if (!balance_.otherPlan || balance_.otherPlan->CancelUrl.empty()) return;
+  // ur.io's Manage Subscription opens signed in, as Update payment method opens
+  // it: from the app's constant, never the notice's url
+  if (balance_.otherPlan->CancelOnUrIo) {
+    OpenUpdatePayment();
+    return;
+  }
+  // the store's own page (https only), with no sign-in code
+  const std::string url = balance_.otherPlan->CancelUrl;
   if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
   }
@@ -4658,10 +4846,23 @@ void AccountPage::ShowDeleteAccountSheet() {
   });
 }
 
-// Sign out asks nothing, unless the network's one-tap key isn't backed up (3e,
-// 3f): the key stays on this device and comes back with the network's next
-// sign-in, but a device lost before its phrase is saved takes the only copy.
+// Sign out asks nothing, unless something would be lost. First what a guest paid
+// for: nothing signs back in to its network (owner, 2026-12-22).
 void AccountPage::RequestSignOut() {
+  if (!before_sign_out) {
+    SignOutUnlessKeyNeedsBackup();
+    return;
+  }
+  auto alive = alive_;
+  before_sign_out([this, alive] {
+    if (*alive) SignOutUnlessKeyNeedsBackup();
+  });
+}
+
+// Then the network's one-tap key that isn't backed up (3e, 3f): the key stays on
+// this device and comes back with the network's next sign-in, but a device lost
+// before its phrase is saved takes the only copy.
+void AccountPage::SignOutUnlessKeyNeedsBackup() {
   const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
   const std::string networkId = jwt ? jwt->NetworkId.value_or(std::string()) : std::string();
   auto alive = alive_;

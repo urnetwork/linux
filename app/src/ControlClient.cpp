@@ -844,6 +844,28 @@ bool ControlClient::SetKillSwitch(bool enabled, ctl::StatusReply* out, std::stri
   return true;
 }
 
+bool ControlClient::HoldConnect(bool hold, bool killSwitch, ctl::HoldConnectReply* out,
+                                std::string* error) {
+  std::scoped_lock lock(mutex_);
+  ctl::HoldConnectRequest req;
+  req.hold = hold;
+  req.kill_switch = killSwitch;
+  // Re-sent once on a dead socket: a second hold keeps the first, and a second
+  // release finds nothing to release. Never interactive (VerbWantsInteraction),
+  // so the ordinary receive timeout.
+  const auto reply = CallLocked(ctl::Verb::HoldConnect, nlohmann::json(req), error,
+                                /*allowRetry=*/true);
+  if (!reply) return false;
+  if (!ctl::ReplyOk(*reply)) {
+    if (error) *error = ctl::ReplyError(*reply);
+    return false;
+  }
+  if (out) {
+    *out = reply->is_object() ? reply->get<ctl::HoldConnectReply>() : ctl::HoldConnectReply{};
+  }
+  return true;
+}
+
 bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect, bool hold) {
   ctl::StopTunnelRequest request;
   request.disconnect = disconnect;
@@ -939,9 +961,12 @@ bool ControlClient::UploadLogs(const ctl::UploadLogsRequest& request,
   const std::vector<int> guiLogFds = guiLogFiles.Fds();
   // Not re-sent once delivered: a second frame would start a second upload,
   // which the server refuses (one per network per 5 minutes). The caller falls
-  // back to its own path instead.
+  // back to its own path instead. The daemon answers once it admitted the
+  // upload and never raises a dialog for it, so the ordinary bound is the
+  // verb's own: 0 kept whatever the last call set, up to 180 s after a
+  // synchronous start_tunnel (monitor alert 220).
   const auto reply = CallLocked(ctl::Verb::UploadLogs, nlohmann::json(withGuiLogFiles), error,
-                                /*allowRetry=*/false, /*receiveTimeoutSeconds=*/0, &guiLogFds);
+                                /*allowRetry=*/false, kReceiveTimeoutSeconds, &guiLogFds);
   if (!reply) return false;
   if (!ctl::ReplyOk(*reply)) {
     if (error) *error = ctl::ReplyError(*reply);

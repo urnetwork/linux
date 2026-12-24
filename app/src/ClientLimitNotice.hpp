@@ -30,19 +30,28 @@
 namespace urnw {
 namespace client_limit {
 
-// A line the GUI shows: a store key and its English (the gettext msgid).
+// The free plan's limit of devices connected at once, which the free plan's
+// body names: config/all/pro.yml free.concurrent_clients. Nothing hands the app
+// that number, so change the two together.
+inline constexpr int kFreePlanDeviceLimit = 2;
+
+// A line the GUI shows: a store key and its English (the gettext msgid). Every
+// surface renders a body (these, and session_limit's) with ClientLimitText.hpp
+// BodyText.
 struct Text {
   const char* key;
+  // Null for the free plan's body, a plural: TN_ needs its two English forms
+  // as literals where it looks them up, so they are BodyText's.
   const char* english;
 };
 
 inline constexpr Text kTitle{"client_limit_reached", "Device limit reached"};
-// A free plan: UR Pro connects more (Get Pro beside it).
-inline constexpr Text kUpgradeBody{
-    "client_limit_upgrade_message",
-    "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect "
-    "more, or disconnect URnetwork on another device."};
-// A Pro plan, already the highest: only a freed slot lifts it.
+// A free plan: it connects kFreePlanDeviceLimit devices at once, and UR Pro
+// connects more (Get Pro beside it). Owner-approved English, 2026-12-21.
+inline constexpr Text kUpgradeBody{"client_limit_upgrade_message_count", nullptr};
+// A Pro plan, already the highest: only a freed slot lifts it. The sdk never
+// offers a Pro plan the upgrade, so a Pro plan never reads the free plan's
+// count; these words stay as they were.
 inline constexpr Text kRemoveClientBody{
     "client_limit_remove_client_message",
     "Your plan's limit of devices connected at once is reached. Sign out of URnetwork on a device "

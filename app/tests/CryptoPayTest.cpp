@@ -316,20 +316,22 @@ UR_TEST(CryptoPay_ACoinBuysYearlyOrTheOffer) {
 }
 
 // No renewal or trial wording while a coin is selected (§6.1): under the
-// yearly price, the offer's "then $40/year" goes for a coin; "Save N%" and the
-// monthly equivalent stay; Card keeps everything.
+// yearly price, the offer's "then $40/year" goes for a coin; the monthly
+// equivalent stays; Card keeps everything. Without the offer there is no
+// secondary line: the card has no saving badge (owner 2026-12-19).
 UR_TEST(CryptoPay_ACoinShowsNoRenewalLine) {
   using Lines = std::vector<std::string>;
   const std::string then = "then $40/year";
-  const std::string save = "Save 33%";
   const std::string equivalent = "\xE2\x89\x88 $3.34/month \xC2\xB7 billed once a year";
   // the welcome offer: the renewal price under the first-year price
   UR_EXPECT_TRUE(cp::YearlyCardLines(then, true, equivalent, false) == Lines({then, equivalent}));
   UR_EXPECT_TRUE(cp::YearlyCardLines(then, true, equivalent, true) == Lines({equivalent}));
   UR_EXPECT_TRUE(cp::YearlyCardLines(then, true, "", true).empty());
-  // no offer: the saving is not renewal wording
-  UR_EXPECT_TRUE(cp::YearlyCardLines(save, false, equivalent, true) == Lines({save, equivalent}));
-  UR_EXPECT_TRUE(cp::YearlyCardLines(save, false, "", false) == Lines({save}));
+  // no offer: the billed price's equivalent alone, for a card and a coin
+  UR_EXPECT_TRUE(cp::YearlyCardLines("", false, equivalent, false) == Lines({equivalent}));
+  UR_EXPECT_TRUE(cp::YearlyCardLines("", false, equivalent, true) == Lines({equivalent}));
+  // a secondary that does not renew is not renewal wording: a coin keeps it
+  UR_EXPECT_TRUE(cp::YearlyCardLines("x", false, "", true) == Lines({"x"}));
   UR_EXPECT_TRUE(cp::YearlyCardLines("", false, "", true).empty());
 }
 

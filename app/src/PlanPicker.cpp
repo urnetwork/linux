@@ -134,16 +134,6 @@ class GoldPlanCard : public Gtk::Overlay {
     set_child(*content);
     kit::MarkDecorative(*content);  // the card's name reads the lines
 
-    pill_.set_text(T_("best_value", "Best value"));
-    pill_.add_css_class("ur-onb-pill-gold");
-    pill_.set_halign(Gtk::Align::END);
-    pill_.set_valign(Gtk::Align::START);
-    pill_.set_margin_end(12);
-    pill_.set_margin_top(-14);
-    add_overlay(pill_);
-    set_clip_overlay(pill_, false);
-    kit::MarkDecorative(pill_);
-
     click_ = Gtk::GestureClick::create();
     click_->signal_released().connect([this](int, double, double) {
       if (on_select) on_select();
@@ -184,8 +174,8 @@ class GoldPlanCard : public Gtk::Overlay {
     StopTick();
   }
 
-  // `savingRenews`: the line under the price is the offer's renewal price
-  // ("then $40/year"), not "Save N%".
+  // `saving`: the line under the price, the offer's renewal price ("then
+  // $40/year", `savingRenews`) or nothing: the card has no saving badge.
   void SetTexts(const Glib::ustring& price, const Glib::ustring& saving,
                 const Glib::ustring& equivalent, const Glib::ustring& trial, bool savingRenews) {
     price_.set_text(price);
@@ -273,8 +263,8 @@ class GoldPlanCard : public Gtk::Overlay {
     kit::SetAccessibleLabel(*this, PlanCardName({price_.get_text(),
                                                  0 < lines.size() ? lines[0] : std::string(),
                                                  1 < lines.size() ? lines[1] : std::string(),
-                                                 cardTerms_ ? trial_.get_text() : Glib::ustring(),
-                                                 pill_.get_text()}));
+                                                 cardTerms_ ? trial_.get_text()
+                                                            : Glib::ustring()}));
   }
 
   void Draw(const Cairo::RefPtr<Cairo::Context>& cr, double w, double h) {
@@ -352,7 +342,6 @@ class GoldPlanCard : public Gtk::Overlay {
   Gtk::Label saving_;
   Gtk::Label equivalent_;
   Gtk::Label trial_;
-  Gtk::Label pill_;
   Glib::RefPtr<Gtk::GestureClick> click_;
   bool selected_ = true;
   // what the card says for the card method (Layout chooses what shows)

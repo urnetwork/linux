@@ -59,6 +59,11 @@ with tempfile.TemporaryDirectory(prefix='urnetwork-linux-preflight-') as temp:
         # the armed floor's permits for the daemon's own provider traffic, read
         # from the pure ruleset builder
         str(root / 'tests/HoldTrafficRulesetTest.cpp'), str(root / 'src/NftRuleset.cpp'),
+        # held from the press (2026-12-18): every connect floored, the start
+        # gate's hold, a failed start by the kill switch, and their call sites
+        str(root / 'tests/ConnectStartHoldTest.cpp'),
+        # a connect in flight shows as Connecting, never the kill switch armed
+        str(root / 'tests/ConnectingStatusTest.cpp'),
         '-o', str(hold),
     ])
     run('hold-traffic checks', [str(hold)])

@@ -43,6 +43,10 @@ struct ExitSampler::Channel {
   std::atomic<int64_t> connectionGeneration{0};
   std::atomic<bool> providerWindowMinSatisfied{true};
   std::atomic<bool> sampled{false};
+  // the device clock, one copy so the flag and its skew are one sample's;
+  // guarded by mutex
+  bool deviceClockWrong = false;
+  int64_t deviceClockSkewMillis = 0;
 };
 
 namespace {
@@ -136,6 +140,8 @@ ExitSampler::Reading ExitSampler::Read() const {
     std::scoped_lock lock(channel_->mutex);
     reading.balance = channel_->balance;
     reading.clientLimit = channel_->clientLimit;
+    reading.deviceClockWrong = channel_->deviceClockWrong;
+    reading.deviceClockSkewMillis = channel_->deviceClockSkewMillis;
   }
   return reading;
 }
@@ -255,6 +261,10 @@ void ExitSampler::Run(const std::shared_ptr<Channel>& channel) {
       if (window) {
         channel->connectionGeneration.store(window->ConnectionGeneration);
         channel->providerWindowMinSatisfied.store(window->MinSatisfied);
+        // the device clock, for the status and the journal (DeviceClock.hpp)
+        std::scoped_lock lock(channel->mutex);
+        channel->deviceClockWrong = window->DeviceClockWrong;
+        channel->deviceClockSkewMillis = window->DeviceClockWrong ? window->DeviceClockSkewMillis : 0;
       }
       if (contract && window) {
         std::scoped_lock lock(channel->mutex);

@@ -120,7 +120,7 @@ Group header: `Heading(Loc("site_app_connections"))` = "Connections" (28px strip
 
 **Row 2 — Supporting prose #1** (`Supporting`, 12px muted, hairline): `Adv("adv_kill_switch_deliberate", "Pressing Disconnect always restores your internet straight away. The kill switch only applies to drops you did not ask for - a tunnel that stops carrying traffic, a network change, or the URnetwork service stopping.")`
 
-**Row 3 — Supporting prose #2**: `Adv("adv_kill_switch_dns_window", "While it is on and nothing is connecting, nothing leaves this device - name lookups included. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays blocked.")` — the DNS-window honesty disclosure; keep it on Linux if the daemon's connect path opens an equivalent DNS permit.
+**Row 3 — Supporting prose #2**: `Adv("adv_kill_switch_dns_window", "While it is on and nothing is connecting, traffic is held, name lookups included. Only apps and sites you chose to bypass can still connect. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays held.")` — the DNS-window honesty disclosure; keep it on Linux if the daemon's connect path opens an equivalent DNS permit.
 
 **Row 4 — Blocked locations (44px NavRow)**
 - Label `Loc("blocked_locations_2")` = "Blocked locations", no value. Click → `ShowBlockedLocationsSheet()` (§6.2). This method is PUBLIC: the Network destination's detail pane is a second door to the same sheet.
@@ -290,7 +290,7 @@ Adv()/Missing() fallbacks (key does NOT exist yet; key + exact English):
 - adv_advanced_mode_note → "Show raw values, identifiers, the connection inspector and the reliability tuning surface across the app."
 - adv_kill_switch_note → "If the tunnel drops unexpectedly, block this device's traffic instead of letting it out unprotected."
 - adv_kill_switch_deliberate → "Pressing Disconnect always restores your internet straight away. The kill switch only applies to drops you did not ask for - a tunnel that stops carrying traffic, a network change, or the URnetwork service stopping."
-- adv_kill_switch_dns_window → "While it is on and nothing is connecting, nothing leaves this device - name lookups included. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays blocked."
+- adv_kill_switch_dns_window → "While it is on and nothing is connecting, traffic is held, name lookups included. Only apps and sites you chose to bypass can still connect. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays held."
 - svc_service_label → "VPN service"
 - svc_uninstall_note → "Remove the Windows service URnetwork uses to carry traffic." (Linux: reword for systemd)
 - svc_uninstall_confirm → "This stops the URnetwork service and removes it from Windows. The app can't connect until it is set up again. Windows will ask for administrator permission." (Linux: reword)

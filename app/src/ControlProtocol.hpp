@@ -383,6 +383,10 @@ enum class Verb {
   // (GuiExemption.hpp). Additive, like attach_tunnel: an older daemon answers
   // `unknown verb` and the GUI stays in the tunnel, as before.
   ExemptGui,
+  // The app holds the user's traffic while its start gate reads the balance
+  // (HoldConnectRequest). Additive, like exempt_gui: an older daemon answers
+  // `unknown verb` and the app starts as before, with nothing held meanwhile.
+  HoldConnect,
   Unknown,
 };
 
@@ -407,6 +411,7 @@ inline const char* ToString(Verb v) {
     case Verb::UploadLogs: return "upload_logs";
     case Verb::Logout: return "logout";
     case Verb::ExemptGui: return "exempt_gui";
+    case Verb::HoldConnect: return "hold_connect";
     case Verb::Unknown: break;
   }
   return "unknown";
@@ -432,6 +437,7 @@ inline Verb VerbFromString(const std::string& s) {
   if (s == "upload_logs") return Verb::UploadLogs;
   if (s == "logout") return Verb::Logout;
   if (s == "exempt_gui") return Verb::ExemptGui;
+  if (s == "hold_connect") return Verb::HoldConnect;
   return Verb::Unknown;
 }
 
@@ -525,6 +531,13 @@ inline const char* ActionIdForVerb(Verb verb, bool is_log_tail, bool cross_uid) 
     // password could only buy a refusal.
     case Verb::ExemptGui:
       return kActionControlTunnel;
+    // hold_connect costs what Connect costs, since it is the first half of
+    // one: it installs the floor the start would install a moment later.
+    // Beside another uid's session it is that user's take-over, as a start
+    // would be; a session up or starting holds the traffic anyway, so the
+    // daemon changes nothing then (ConnectHoldStepFor).
+    case Verb::HoldConnect:
+      return cross_uid ? kActionTakeOverTunnel : kActionControlTunnel;
     case Verb::Hello:
     case Verb::Status:
     case Verb::ProviderStats:
@@ -579,6 +592,10 @@ inline bool VerbWantsInteraction(Verb verb, bool is_log_tail) {
     // that needs a password answers with a challenge and the GUI stays in the
     // tunnel rather than raising a dialog at launch.
     case Verb::ExemptGui:
+    // A press, but the start_tunnel right behind it is the one that may ask
+    // for a password: a hold that would need one answers with a challenge,
+    // and the app starts with nothing held meanwhile, as before the verb.
+    case Verb::HoldConnect:
     case Verb::Hello:
     case Verb::Status:
     case Verb::ProviderStats:
@@ -1569,6 +1586,37 @@ struct StatusReply {
   // session again or the user disconnects. The app reconnects on it. Additive
   // within v1; absent parses false.
   bool held_for_reconnect = false;
+  // The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+  // daemon/ServiceStop.hpp): an administrator stopped urnetworkd
+  // (`systemctl stop`), which lifted the kill switch's floor, and the kill
+  // switch holds nothing until the user connects in the app. Kept across the
+  // daemon's restarts and the machine's until a start_tunnel or a sign-out.
+  // The app shows the system stop notice for it (urnet::systemStopNoticeVisible)
+  // in the kill switch notice's place. Additive within v1; absent parses false.
+  bool system_stopped = false;
+  // A CONNECT IN FLIGHT (owner decision 2026-12-18: while a connect is in
+  // flight, the status and the tray show the user's kill switch setting, never
+  // "armed", and the block only as Connecting). The floor in force is the
+  // connect's own, not the kill switch's: the bring-up's floored Connecting
+  // (TunnelHost::RunStart, every connect since 2026-12-18), or the app's
+  // connect hold while its start gate reads the balance (hold_connect).
+  // kill_switch still says what is installed (armed, for that floor), so what
+  // reads it for "is the traffic blocked" stays right; the status strip, the
+  // tray and the kill switch line read this first. Additive within v1; absent
+  // parses false, which a daemon that floors no first connect is.
+  bool connecting = false;
+  // THE DEVICE CLOCK (owner 2026-12-18, "Server-clock offset + tell the user";
+  // sdk device_clock.go, DeviceClock.hpp). The live session's device measures
+  // this machine's clock more than 5 minutes off URnetwork's
+  // (WindowStatus.DeviceClockWrong), and by how much, to the minute, positive
+  // when the machine's clock is ahead (DeviceClockSkewMillis); 0 unless wrong.
+  // The status a terminal reads over the control socket, and the journal,
+  // say it as the app's message does; the app itself reads it off its device
+  // rpc. As the exit sampler last read it; false and 0 with no session.
+  // Additive within v1; absent parses false and 0. RedactStatusForForeignUid
+  // drops them like every field it does not list.
+  bool device_clock_wrong = false;
+  int64_t device_clock_skew_millis = 0;
   int64_t up_since_millis = 0;     // unix millis of the up edge, 0 while down
   // A control client currently owns this tunnel. false with tunnel_state=up is
   // a captured machine with no UI attached — the state the tray "Stop the
@@ -1628,6 +1676,20 @@ struct StatusReply {
   // list, so another uid's GUI reports no country rather than this one.
   std::string network_country_code;
 
+  // ---- per-app exclusion's availability (AppSplit.hpp) ----------------------
+  // Whether this machine can let the tunnel owner's urnetwork-exclude slice out
+  // of the tunnel: "available", "unavailable" or "unknown" (nothing checked
+  // yet), and when unavailable why ("cgroup_v2_missing", "nft_missing",
+  // "socket_cgroup_unsupported", "rules_refused"). A host fact, published with
+  // or without a session, so the Exclude apps sheet says the feature does not
+  // work here instead of making launchers that stay in the tunnel. The
+  // spellings are Windows' TunnelStatus app_split and app_split_reason.
+  // Additive within v1; absent parses "", which reads as unknown and draws the
+  // sheet as before. RedactStatusForForeignUid drops them like every field it
+  // does not list: another uid's launchers are not let out anyway.
+  std::string app_split;
+  std::string app_split_reason;
+
   // ---- the log upload (upload_logs) -----------------------------------------
   // The last upload "send feedback with logs" asked the daemon for, as
   // logupload::Flight reads it: its id (the upload_logs reply's upload_id; 0
@@ -1673,6 +1735,10 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["failsafe_armed"] = v.failsafe_armed;
   j["waiting_for_provider"] = v.waiting_for_provider;
   j["held_for_reconnect"] = v.held_for_reconnect;
+  j["system_stopped"] = v.system_stopped;
+  j["connecting"] = v.connecting;
+  j["device_clock_wrong"] = v.device_clock_wrong;
+  j["device_clock_skew_millis"] = v.device_clock_skew_millis;
   j["up_since_millis"] = v.up_since_millis;
   j["owner_connected"] = v.owner_connected;
   j["rpc_pinned"] = v.rpc_pinned;
@@ -1683,6 +1749,8 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["provider_client_count"] = v.provider_client_count;
   j["provider_network_peers_json"] = v.provider_network_peers_json;
   j["network_country_code"] = v.network_country_code;
+  j["app_split"] = v.app_split;
+  j["app_split_reason"] = v.app_split_reason;
   j["log_upload_id"] = v.log_upload_id;
   j["log_upload_state"] = v.log_upload_state;
   j["log_upload_carrier"] = v.log_upload_carrier;
@@ -1713,6 +1781,10 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "failsafe_armed", v.failsafe_armed);  // absent = no countdown
   detail::Get(j, "waiting_for_provider", v.waiting_for_provider);  // absent = not held
   detail::Get(j, "held_for_reconnect", v.held_for_reconnect);      // absent = not held
+  detail::Get(j, "system_stopped", v.system_stopped);              // absent = no system stop
+  detail::Get(j, "connecting", v.connecting);                      // absent = no connect in flight
+  detail::Get(j, "device_clock_wrong", v.device_clock_wrong);      // absent = not measured wrong
+  detail::Get(j, "device_clock_skew_millis", v.device_clock_skew_millis);
   detail::Get(j, "up_since_millis", v.up_since_millis);
   detail::Get(j, "owner_connected", v.owner_connected);
   detail::Get(j, "rpc_pinned", v.rpc_pinned);  // absent = false = fails closed
@@ -1723,6 +1795,8 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "provider_client_count", v.provider_client_count);  // absent = not read
   detail::Get(j, "provider_network_peers_json", v.provider_network_peers_json);  // absent = not read
   detail::Get(j, "network_country_code", v.network_country_code);  // absent = no country
+  detail::Get(j, "app_split", v.app_split);  // absent = unknown
+  detail::Get(j, "app_split_reason", v.app_split_reason);
   detail::Get(j, "log_upload_id", v.log_upload_id);        // absent = no upload
   detail::Get(j, "log_upload_state", v.log_upload_state);
   detail::Get(j, "log_upload_carrier", v.log_upload_carrier);
@@ -1758,6 +1832,19 @@ inline bool IsFailsafeStop(const std::string& stopReason) {
   return stopReason.rfind("failsafe_", 0) == 0;
 }
 
+// Whether the daemon holds something for the user who owns its session: a
+// tunnel from starting to stopping, a provider-only device (it provides on
+// that user's account), or a session that user's app is restarting
+// (held_for_reconnect: the floor holds their traffic for their app's
+// reconnect, in the Error state). While it does, another uid needs the
+// take-over action to touch it (ControlServer::TunnelOwnedByOtherUid); a
+// session that has ended holds nothing.
+inline bool HoldsSessionForOwner(const StatusReply& status) {
+  return status.tunnel_state == TunnelState::Up || status.tunnel_state == TunnelState::Starting ||
+         status.tunnel_state == TunnelState::Stopping || status.provider_running ||
+         status.held_for_reconnect;
+}
+
 // The non-owner, non-root view of a tunnel somebody else on this machine
 // started. Pure, so the exact set of fields that survive is unit-testable and
 // cannot drift silently as StatusReply grows: this is a whitelist, not a
@@ -1776,6 +1863,8 @@ inline StatusReply RedactStatusForForeignUid(const StatusReply& full) {
   out.tunnel_state = full.tunnel_state;
   out.kill_switch = full.kill_switch;
   out.kill_switch_detail = full.kill_switch_detail;
+  // says whose the floor kill_switch reports is, as kill_switch itself is shown
+  out.connecting = full.connecting;
   out.owner_connected = full.owner_connected;
   out.redacted = true;
   return out;
@@ -2056,6 +2145,52 @@ inline void from_json(const nlohmann::json& j, ExemptGuiReply& v) {
   detail::Get(j, "exempt", v.exempt);
   detail::Get(j, "cgroup", v.cgroup);
   detail::Get(j, "verdict", v.verdict);
+}
+
+// hold_connect: THE CONNECT HOLD (owner rule 2026-12-16; connect/CODESTYLE.md
+// "Capture starts at Connect, not at the first working provider"). Before a
+// connection starts, the app's start gate may read a stale balance for up to
+// 5 s (the sdk's ConnectStartGate answers WAITING) while the app shows
+// Connecting. The app asks the daemon to hold the user's traffic first: the
+// floored Connecting ruleset the start installs anyway (TunnelHost::HoldConnect),
+// installed before the wait instead of after it. The start that follows takes
+// the hold over. `hold` false releases it: the gate answered BLOCKED (out of
+// balance), or the app's start never reached the daemon, and the machine goes
+// back exactly to what it was before the press; never a lockdown, since this
+// is not the user's Disconnect. A daemon changes nothing for a hold while a
+// session is up or starting or a floor already holds the traffic, and releases
+// only a hold no start has taken over. `kill_switch` is the switch the start
+// will carry: it decides whether a crash of the daemon keeps the hold's floor
+// and whether the user's SMTP passes it, as for the start. Additive within
+// protocol v1.
+struct HoldConnectRequest {
+  bool hold = true;
+  bool kill_switch = false;
+};
+inline void to_json(nlohmann::json& j, const HoldConnectRequest& v) {
+  j["hold"] = v.hold;
+  j["kill_switch"] = v.kill_switch;
+}
+inline void from_json(const nlohmann::json& j, HoldConnectRequest& v) {
+  detail::Get(j, "hold", v.hold);
+  detail::Get(j, "kill_switch", v.kill_switch);
+}
+
+// The answer. `held`: a connect hold is in force after this request (a hold
+// installed or kept), which a release then lifts. False for a release, and for
+// a hold the daemon did not need or could not make; `detail` says which
+// (ToString(ConnectHoldStep), or the floor's install error).
+struct HoldConnectReply {
+  bool held = false;
+  std::string detail;
+};
+inline void to_json(nlohmann::json& j, const HoldConnectReply& v) {
+  j["held"] = v.held;
+  j["detail"] = v.detail;
+}
+inline void from_json(const nlohmann::json& j, HoldConnectReply& v) {
+  detail::Get(j, "held", v.held);
+  detail::Get(j, "detail", v.detail);
 }
 
 struct LocationOverrideAvailableReply {

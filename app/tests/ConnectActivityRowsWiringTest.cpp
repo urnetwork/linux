@@ -94,7 +94,7 @@ UR_TEST(ConnectActivity_TheRowsAreFedTheirFeeds) {
                           "ipFamilyStatusRow_->SetGrid(stats.gridPoints);"));
   const std::string events = ActivityBody(page, "void ConnectPage::OnHostEvent(");
   UR_EXPECT_TRUE(InSequence(events, {"case DrawerEvent::ExtenderStatus:",
-                                     "extenderPanel_->SetStatus(host_.GetExtenderStatus());",
+                                     "extenderPanel_->SetStatus(host_.ToldExtenderStatus());",
                                      "break;"}));
   UR_EXPECT_TRUE(Mentions(ActivityBody(page, "void ConnectPage::RefreshFeeds("),
                           "extenderPanel_->SetStatus(host_.GetExtenderStatus());"));
