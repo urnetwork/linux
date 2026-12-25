@@ -127,6 +127,7 @@ class HomeScreen : public Screen {
     page_->AddBlock(*mail_);
 
     receiver_ = mail_->AddNote({});
+    starts_ = mail_->AddNote({});
     MakeCreate();
     full_ = Gtk::make_managed<MessageCard>();
     full_->Say(T_("burner_storage_full", "Storage is full. New mail waits with its senders."));
@@ -264,6 +265,10 @@ class HomeScreen : public Screen {
 
   void DrawRecords(const RecordsSnapshot* snapshot) {
     canTurnOn_ = snapshot && snapshot->can_turn_on;
+    // not while it isn't known yet, nor while it is being turned on
+    asksToTurnOn_ = snapshot && !canTurnOn_ &&
+                    snapshot->mail_state == urnet::SidecarNetworkMailOff &&
+                    !(snapshot->task && snapshot->task->state == urnet::SidecarMailTaskRunning);
     const int64_t need = snapshot ? snapshot->need_count : 0;
     if (drawnRecords_.Changes(need)) {
       while (auto* child = recordsHolder_->get_first_child()) recordsHolder_->remove(*child);
@@ -349,10 +354,10 @@ class HomeScreen : public Screen {
     mail_->set_visible(body == urnet::SidecarBurnerHomeMail);
     elsewhere_->set_visible(body == urnet::SidecarBurnerHomeElsewhere);
     const bool off = body == urnet::SidecarBurnerHomeOff;
-    const bool never = off && held_.logins_need_mail;
+    const bool never = off && held_.logins_need_mail && !held_.turned_off;
     never_->set_visible(never);
     off_->set_visible(!mail_->get_visible() && !elsewhere_->get_visible() && !never);
-    const Action turnOn{T_("burner_records_enable", "Turn on mail"),
+    const Action turnOn{Say_(TurnOnMailWords(held_.turned_off)),
                         [this] { Open({place::kRecords}); }};
     if (never) {
       // mail was never on, so there is no place for a login either: it says what it gives
@@ -368,7 +373,7 @@ class HomeScreen : public Screen {
         never_->append(*attention);
       }
     } else if (off) {
-      off_->Say(T_("burner_mail_off", "Mail isn’t on for this network yet"),
+      off_->Say(MailOffText(held_.turned_off, asksToTurnOn_),
                 canTurnOn_ ? std::optional<Action>(turnOn) : std::nullopt);
     } else if (off_->get_visible()) {
       // one this build does not know is not drawn as an empty mailbox
@@ -387,6 +392,8 @@ class HomeScreen : public Screen {
     }
     receiver_->set_visible(receiver.has_value());
     if (receiver) receiver_->set_text(ReceiverText(*receiver));
+    starts_->set_visible(held_.starts_at_millis > 0);
+    starts_->set_text(StartsAtText(held_.starts_at_millis));
     full_->set_visible(held_.storage_full);
   }
 
@@ -717,6 +724,7 @@ class HomeScreen : public Screen {
   int64_t outboxCount_ = 0;
   std::string outboxState_;
   bool canTurnOn_ = false;
+  bool asksToTurnOn_ = false;  // somebody who may
   std::optional<Route> chosen_;
 
   Gtk::Box* recordsHolder_ = nullptr;
@@ -727,6 +735,7 @@ class HomeScreen : public Screen {
   Gtk::Box* elsewhere_ = nullptr;
   Column* mail_ = nullptr;
   Gtk::Label* receiver_ = nullptr;
+  Gtk::Label* starts_ = nullptr;
   Group* create_ = nullptr;
   AddressField* address_ = nullptr;
   Gtk::Button* createButton_ = nullptr;

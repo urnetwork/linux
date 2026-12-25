@@ -151,6 +151,23 @@ UR_TEST(BurnerUnknownIdsNeverReadAsDoneOrAsNothing) {
   UR_EXPECT_TRUE(!LabelWords("new_state"));
 }
 
+UR_TEST(BurnerSaysWhoTurnedMailOffAndWhatTurnsItOnAgain) {
+  UR_EXPECT_TRUE(std::string(MailOffWords(false).key) == "burner_mail_off");
+  UR_EXPECT_TRUE(std::string(TurnOnMailWords(false).key) == "burner_records_enable");
+  // for the whole network, by an Owner or Admin
+  UR_EXPECT_TRUE(std::string(MailOffWords(true).key) == "burner_mail_turned_off");
+  UR_EXPECT_TRUE(std::string(TurnOnMailWords(true).key) == "burner_mail_turn_on_again");
+}
+
+UR_TEST(BurnerNamesTheNetworksOwnDomainsAndHowManyMore) {
+  UR_EXPECT_TRUE(DomainsText({}).empty());
+  UR_EXPECT_TRUE(DomainsText({"shop.example", "team.example"}) ==
+                 AddressText("shop.example") + ", " + AddressText("team.example"));
+  const std::vector<std::string> many(11, "a.example");
+  const std::string text = DomainsText(many);
+  UR_EXPECT_TRUE(text.size() > 4 && text.substr(text.size() - 4) == ", +3");
+}
+
 UR_TEST(BurnerSaysWhatAMessageLeavesOut) {
   UR_EXPECT_TRUE(std::string(LeftOutWords("text").key) == "burner_left_out_text");
   UR_EXPECT_TRUE(std::string(LeftOutWords("end").key) == "burner_left_out_end");
