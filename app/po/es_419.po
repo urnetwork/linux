@@ -3317,7 +3317,7 @@ msgstr "Tus agentes pueden leer este repositorio desde ahora, hasta que lo quite
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.
 msgctxt "approval_note_does_git_run"
 msgid "This repository is on your list, but you didn’t choose it for this scheduled program. Approving allows it for this run. To allow it for every run, change the program’s schedule."
-msgstr "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia el horario del programa."
+msgstr "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia la programación del programa."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.
 msgctxt "approval_note_does_git_session"
@@ -3897,7 +3897,7 @@ msgstr "Un comando en ese dispositivo recibe el contenido de esta ejecución"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.
 msgctxt "approval_word_draft_settings"
 msgid "Only draft settings change. Your schedule stays the same and nothing runs now."
-msgstr "Solo cambia la configuración de borradores. Tu horario se mantiene y no se ejecuta nada ahora."
+msgstr "Solo cambia la configuración de borradores. Tu programación se mantiene y no se ejecuta nada ahora."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a time: 07:00.
 msgctxt "approval_word_every_day"
@@ -25606,37 +25606,37 @@ msgstr "Las acciones fuera de la autorización o posteriores a datos no fiables 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: a run that the schedule started failed, the first after one that didn't. The next one still comes.
 msgctxt "programs_schedule_notice_failed"
 msgid "A scheduled run failed. The schedule goes on."
-msgstr "Falló una ejecución programada. El horario continúa."
+msgstr "Falló una ejecución programada. La programación continúa."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.
 msgctxt "programs_schedule_notice_paused"
 msgid "The schedule is paused. Open the program to see what to do."
-msgstr "El horario está en pausa. Abre el programa para ver qué hacer."
+msgstr "La programación está en pausa. Abre el programa para ver qué hacer."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.
 msgctxt "programs_schedule_paused_approval"
 msgid "Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again."
-msgstr "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo."
+msgstr "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre la programación y confírmala de nuevo."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.
 msgctxt "programs_schedule_paused_balance"
 msgid "Paused: there is no compute balance left. Add to it, then open the schedule and confirm it again."
-msgstr "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo."
+msgstr "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre la programación y confírmala de nuevo."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.
 msgctxt "programs_schedule_paused_budget"
 msgid "Paused: this schedule’s budget is used up. Open the schedule, raise the budget and confirm it again."
-msgstr "En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo."
+msgstr "En pausa: el presupuesto de esta programación se ha agotado. Abre la programación, aumenta el presupuesto y confírmala de nuevo."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.
 msgctxt "programs_schedule_paused_model"
 msgid "Paused: this program’s AI model can’t be used. Check your access, your key or your plan, or choose another model. Then open the schedule and confirm it again."
-msgstr "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo."
+msgstr "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre la programación y confírmala de nuevo."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.
 msgctxt "programs_schedule_paused_program"
 msgid "Paused: this program can’t start as it is. Check its tools and what it asks for, then open the schedule and confirm it again."
-msgstr "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo."
+msgstr "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre la programación y confírmala de nuevo."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because an earlier run of the same program was still working. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_skipped_busy"

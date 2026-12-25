@@ -12800,7 +12800,7 @@ msgstr "Nic nebylo strženo."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.
 msgctxt "compute_pay_offer_changed"
 msgid "The price or the plan changed. Check it, then continue."
-msgstr "Cena nebo plán se změnily. Zkontrolujte je a pokračujte."
+msgstr "Cena nebo tarif se změnily. Zkontrolujte je a pokračujte."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.
 msgctxt "compute_pay_offline"
@@ -12825,7 +12825,7 @@ msgstr "Vybrat jinou částku nebo způsob platby"
 #. The compute plan sheets (T63 in DESIGN-UI.md), while the payment page for a plan is open in the browser: a row that goes back to the list of plans. It first looks whether the payment is in, and pays for nothing.
 msgctxt "compute_pay_other_plan"
 msgid "Choose another plan"
-msgstr "Vybrat jiný plán"
+msgstr "Vybrat jiný tarif"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
 msgctxt "compute_pay_paid_not_accepted"
@@ -12850,22 +12850,22 @@ msgstr "Obchod neodpověděl. Zkuste to znovu."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.
 msgctxt "compute_pay_store_missing"
 msgid "The store doesn’t offer this plan to your account."
-msgstr "Obchod tento plán vašemu účtu nenabízí."
+msgstr "Obchod tento tarif vašemu účtu nenabízí."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.
 msgctxt "compute_pay_store_other_account"
 msgid "Your plan was bought with another store account. Switch to that account in the store to change it."
-msgstr "Váš plán byl koupen z jiného účtu v obchodě. Chcete-li ho změnit, přepněte v obchodě na ten účet."
+msgstr "Váš tarif byl koupen z jiného účtu v obchodě. Chcete-li ho změnit, přepněte v obchodě na ten účet."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.
 msgctxt "compute_pay_store_other_network"
 msgid "This store account already pays for another network’s plan. Switch store accounts, or end that plan first."
-msgstr "Tento účet v obchodě už platí plán jiné sítě. Přepněte účet, nebo nejdřív ukončete tamten plán."
+msgstr "Tento účet v obchodě už platí tarif jiné sítě. Přepněte účet, nebo nejdřív ukončete tamten tarif."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.
 msgctxt "compute_pay_store_two"
 msgid "This store account pays for two plans of this network. End one in the store, then continue."
-msgstr "Tento účet v obchodě platí dva plány této sítě. Jeden v obchodě ukončete a pokračujte."
+msgstr "Tento účet v obchodě platí dva tarify této sítě. Jeden v obchodě ukončete a pokračujte."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.
 msgctxt "compute_pay_unknown"
@@ -12900,7 +12900,7 @@ msgstr "{} měsíčně"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.
 msgctxt "compute_plan_change_there"
 msgid "Your plan is billed somewhere else, so change it there."
-msgstr "Váš plán se účtuje jinde, proto ho změňte tam."
+msgstr "Váš tarif se účtuje jinde, proto ho změňte tam."
 
 #. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.
 msgctxt "compute_plan_includes_pro"
@@ -12915,7 +12915,7 @@ msgstr "Odloženo na uchování"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.
 msgctxt "compute_plan_larger_only"
 msgid "Only a larger plan can start now."
-msgstr "Teď může začít jen větší plán."
+msgstr "Teď může začít jen větší tarif."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.
 msgctxt "compute_plan_month"
@@ -12930,27 +12930,27 @@ msgstr "Cena teď není k dispozici"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.
 msgctxt "compute_plan_not_here"
 msgid "This plan isn’t sold on this device."
-msgstr "Tento plán se na tomto zařízení neprodává."
+msgstr "Tento tarif se na tomto zařízení neprodává."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.
 msgctxt "compute_plan_test_build"
 msgid "This test build can’t sell plans."
-msgstr "Tato testovací verze nemůže plány prodávat."
+msgstr "Tato testovací verze nemůže tarify prodávat."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.
 msgctxt "compute_plan_yours"
 msgid "Your plan"
-msgstr "Váš plán"
+msgstr "Váš tarif"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.
 msgctxt "compute_plan_yours_already"
 msgid "You already have this plan."
-msgstr "Tento plán už máte."
+msgstr "Tento tarif už máte."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
 msgctxt "compute_plans_failed"
 msgid "The plans couldn’t be read."
-msgstr "Plány se nepodařilo načíst."
+msgstr "Tarify se nepodařilo načíst."
 
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
 msgctxt "compute_plans_include"
@@ -12960,7 +12960,7 @@ msgstr "Každý zahrnuje Pro a poštovní enklávu na celý měsíc."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
 msgid "Compute plans"
-msgstr "Výpočetní plány"
+msgstr "Výpočetní tarify"
 
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.
 msgctxt "compute_promo_part"
@@ -13035,7 +13035,7 @@ msgstr "po vrácení {}"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
 msgctxt "compute_request_body"
 msgid "Your network’s Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
-msgstr "O výpočetním výkonu rozhodují vlastníci a správci fakturace vaší sítě. Vidí vaše jméno, k čemu je potřeba, a plán."
+msgstr "O výpočetním výkonu rozhodují vlastníci a správci fakturace vaší sítě. Vidí vaše jméno, k čemu je potřeba, a tarif."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
 msgctxt "compute_request_failed"
@@ -13216,22 +13216,22 @@ msgstr "Rezervováno na uchování úložiště"
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
 msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
-msgstr "Dny plánu {0} do {1} se přičtou k tomuto plánu. Po nákupu ukončete jeho obnovování v App Storu."
+msgstr "Dny tarifu {0} do {1} se přičtou k tomuto tarifu. Po nákupu ukončete jeho obnovování v App Storu."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
 msgid "{0}’s days until {1} are added to this plan."
-msgstr "Dny plánu {0} do {1} se přičtou k tomuto plánu."
+msgstr "Dny tarifu {0} do {1} se přičtou k tomuto tarifu."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
 msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} v Google Play se neobnoví a jeho dny do {1} se přičtou k tomuto plánu."
+msgstr "{0} v Google Play se neobnoví a jeho dny do {1} se přičtou k tomuto tarifu."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
 msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} placený kartou na ur.io se neobnoví a jeho dny do {1} se přičtou k tomuto plánu."
+msgstr "{0} placený kartou na ur.io se neobnoví a jeho dny do {1} se přičtou k tomuto tarifu."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
@@ -13266,7 +13266,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Porovnat plány a využití kreditů"
+msgstr "Porovnat tarify a využití kreditů"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -13331,7 +13331,7 @@ msgstr "{}/h"
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "Zobrazit plány"
+msgstr "Zobrazit tarify"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -13371,7 +13371,7 @@ msgstr "Rezervu využívá jen tato enkláva. Při dřívějším ukončení se 
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "Všechny plány obsahují směrování IP, TLS edge, vlastní domény, poštu a připojená prostředí."
+msgstr "Všechny tarify obsahují směrování IP, TLS edge, vlastní domény, poštu a připojená prostředí."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"
@@ -23925,7 +23925,7 @@ msgstr "Jiná odpověď"
 #. In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.
 msgctxt "plan_own_storage"
 msgid "This network’s settings and files are on your own devices. This plan needs them with URnetwork, and moving them isn’t possible yet."
-msgstr "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Tento plán je potřebuje mít u URnetwork a přesunout je zatím nejde."
+msgstr "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Tento tarif je potřebuje mít u URnetwork a přesunout je zatím nejde."
 
 #. Monthly plan card label: the store-formatted price per month.
 msgctxt "plan_price_per_month"
@@ -25644,7 +25644,7 @@ msgstr "Běží jen tehdy, když je URnetwork otevřený."
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_plan_limit"
 msgid "The run due {} failed: your AI plan had reached its limit."
-msgstr "Spuštění plánované na {} selhalo: váš plán AI dosáhl svého limitu."
+msgstr "Spuštění plánované na {} selhalo: váš tarif AI dosáhl svého limitu."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the AI model or the way to it didn't answer. The next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_provider"
@@ -25709,7 +25709,7 @@ msgstr "Pozastaveno: rozpočet tohoto plánu je vyčerpaný. Otevřete plán, zv
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.
 msgctxt "programs_schedule_paused_model"
 msgid "Paused: this program’s AI model can’t be used. Check your access, your key or your plan, or choose another model. Then open the schedule and confirm it again."
-msgstr "Pozastaveno: model AI tohoto programu nelze použít. Zkontrolujte svůj přístup, klíč nebo plán, nebo vyberte jiný model. Potom otevřete plán a znovu ho potvrďte."
+msgstr "Pozastaveno: model AI tohoto programu nelze použít. Zkontrolujte svůj přístup, klíč nebo tarif, nebo vyberte jiný model. Potom otevřete plán a znovu ho potvrďte."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.
 msgctxt "programs_schedule_paused_program"
@@ -28302,17 +28302,17 @@ msgstr "Pro nastavení Burner a Bot se znovu přihlaste."
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
 msgctxt "set_up_free_plan"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
-msgstr "Ve vašem plánu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud toto zařízení ztratíte nebo aplikaci smažete, přijdete o ně."
+msgstr "Ve vašem tarifu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud toto zařízení ztratíte nebo aplikaci smažete, přijdete o ně."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
 msgctxt "set_up_free_plan_browser"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
-msgstr "Ve vašem plánu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud toto zařízení ztratíte nebo vymažete data tohoto webu, přijdete o ně."
+msgstr "Ve vašem tarifu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud toto zařízení ztratíte nebo vymažete data tohoto webu, přijdete o ně."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
-msgstr "Ve vašem plánu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud tento počítač ztratíte, přijdete o ně."
+msgstr "Ve vašem tarifu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud tento počítač ztratíte, přijdete o ně."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
 msgctxt "set_up_intro"
@@ -31003,7 +31003,7 @@ msgstr "Hostované úložiště"
 #. Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.
 msgctxt "storage_hosted_line"
 msgid "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
-msgstr "Výpočetní plány a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení."
+msgstr "Výpočetní tarify a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení."
 
 #. On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.
 msgctxt "storage_included"

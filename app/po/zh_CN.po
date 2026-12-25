@@ -3465,7 +3465,7 @@ msgstr "程序会在这些时间、在此处所列的限制内自动运行，不
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.
 msgctxt "approval_note_does_scheduled"
 msgid "The program’s schedule asks for your approval here."
-msgstr "程序的计划在此需要你批准。"
+msgstr "程序的日程在此需要你批准。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.
 msgctxt "approval_note_does_send_device"
@@ -3895,7 +3895,7 @@ msgstr "该设备上的命令会获得此次运行的内容"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.
 msgctxt "approval_word_draft_settings"
 msgid "Only draft settings change. Your schedule stays the same and nothing runs now."
-msgstr "只更改草稿设置。计划保持不变，现在不会运行任何任务。"
+msgstr "只更改草稿设置。日程保持不变，现在不会运行任何任务。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a time: 07:00.
 msgctxt "approval_word_every_day"
@@ -4260,7 +4260,7 @@ msgstr "星期六"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.
 msgctxt "approval_word_scheduled"
 msgid "The program’s schedule asks for your approval here"
-msgstr "程序的计划在此需要你批准"
+msgstr "程序的日程在此需要你批准"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: a weakness somebody could abuse.
 msgctxt "approval_word_security"
@@ -5746,7 +5746,7 @@ msgstr "暂无会话"
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over the program it belongs to, a group of agents working toward one goal (Coming soon for now).
 msgctxt "bot_agent_program"
 msgid "Program"
-msgstr "计划"
+msgstr "程序"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. An agent that was retired, ended for good; shown with Show all.
 msgctxt "bot_agent_retired"
@@ -6392,12 +6392,12 @@ msgstr "工作中"
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.
 msgctxt "bot_programs_line"
 msgid "Every program your agents run, with where it came from, its schedule, its progress and its spend."
-msgstr "你的智能体运行的每个计划，以及它的来源、日程、进度和花费。"
+msgstr "你的智能体运行的每个程序，以及它的来源、日程、进度和花费。"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.
 msgctxt "bot_programs_title"
 msgid "Programs"
-msgstr "计划"
+msgstr "程序"
 
 #. The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.
 msgctxt "bot_question_answer_by"
@@ -12437,7 +12437,7 @@ msgstr "充值"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "余额用尽时将停止 {} 个隔离区"
+msgstr[0] "余额用尽时将停止 {} 个飞地"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -12562,7 +12562,7 @@ msgstr "持有者可能读取这台机器为每位成员接收的邮件。"
 #. The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.
 msgctxt "compute_holder_notice"
 msgid "Whoever holds this machine could read everything your devices hold, by an attack no check can detect."
-msgstr "持有这台机器的人可能通过任何检查都无法发现的攻击，读取您设备上的全部内容。"
+msgstr "持有这台机器的人可能通过任何检查都无法发现的攻击，读取你设备上的全部内容。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.
 msgctxt "compute_inference_models"
@@ -13159,7 +13159,7 @@ msgstr "调整"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "隔离区"
+msgstr "飞地"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13199,7 +13199,7 @@ msgstr "此网络的计算账户已关闭。"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "余额已用完：新的模型调用和搜索会被拒绝，运行中的隔离区将逐步停止。"
+msgstr "余额已用完：新的模型调用和搜索会被拒绝，运行中的飞地将逐步停止。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13209,7 +13209,7 @@ msgstr "余额不足。"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "计算已暂停：在充值之前，远程模型会被拒绝，隔离区也会停止。"
+msgstr "计算已暂停：在充值之前，远程模型会被拒绝，飞地也会停止。"
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -13300,7 +13300,7 @@ msgstr "{} GB"
 #. Compute plans, balance and storage (T7 and T63–T68). Includes Pro and your mail enclave all month
 msgctxt "compute_tier_includes"
 msgid "Includes Pro and your mail enclave all month"
-msgstr "包含 Pro 和整月邮件安全区"
+msgstr "包含 Pro 和整月邮件飞地"
 
 #. Compute plans, balance and storage (T7 and T63–T68). cpu-1 · Included in Compute Mini
 msgctxt "compute_tier_indexer"
@@ -13380,7 +13380,7 @@ msgstr "已存储的文件在你删除后或余额用完后，最多可能保留
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
 msgid "Only this enclave can use the reserve. If it stops early, you get the rest back."
-msgstr "预留费用仅供此安全区使用。提前停止时会退回余额。"
+msgstr "预留费用仅供此飞地使用。提前停止时会退回余额。"
 
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
@@ -13405,7 +13405,7 @@ msgstr "Team 共享邮件、搜索以及超出包含量的存储余额，按用�
 #. Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.
 msgctxt "compute_tier_why"
 msgid "Remote models and your mail enclave need compute."
-msgstr "远程模型和邮件安全区需要计算资源。"
+msgstr "远程模型和邮件飞地需要计算资源。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: since the network's first charge.
 msgctxt "compute_window_all"
@@ -19713,7 +19713,7 @@ msgstr "此电脑仍处于登录状态。请在电脑上的 Antigravity 中退�
 #. Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.
 msgctxt "google_plan_enclave_disconnect"
 msgid "This removes the plan’s login from the enclave."
-msgstr "这将移除安全区中该方案的登录信息。"
+msgstr "这将移除飞地中该方案的登录信息。"
 
 #. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.
 msgctxt "google_plan_footer"
@@ -19733,7 +19733,7 @@ msgstr "未找到 Antigravity"
 #. Android account plans and the Google AI connection screen. No eligible computer or enclave is available.
 msgctxt "google_plan_no_machine"
 msgid "No eligible computer or enclave is available."
-msgstr "没有可用的合格电脑或安全区。"
+msgstr "没有可用的合格电脑或飞地。"
 
 #. Android account plans and the Google AI connection screen. Update Antigravity
 msgctxt "google_plan_old"
@@ -19763,7 +19763,7 @@ msgstr "剩余 {0} · {1} 重置"
 #. Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.
 msgctxt "google_plan_restart"
 msgid "Sign in again because your enclave restarted."
-msgstr "安全区已重启，请重新登录。"
+msgstr "飞地已重启，请重新登录。"
 
 #. Android account plans and the Google AI connection screen. Sandbox {status} {status} is the localized On or Off value.
 msgctxt "google_plan_sandbox"
@@ -19778,7 +19778,7 @@ msgstr "设置"
 #. Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.
 msgctxt "google_plan_setup_warning"
 msgid "Runs Google’s install command in your enclave."
-msgstr "在你的安全区中运行 Google 的安装命令。"
+msgstr "在你的飞地中运行 Google 的安装命令。"
 
 #. Android account plans and the Google AI connection screen. Not signed in
 msgctxt "google_plan_signed_out"
@@ -23578,7 +23578,7 @@ msgstr "回答简短问题"
 #. The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.
 msgctxt "picker_explanation"
 msgid "N× compares finished work for the money and time spent with Opus 5.5 working alone. Projections use published results and release prices. Measurements use 8 tasks run 3 times each. Lower prices can drive a high score, while slower runs lower it. Local models keep data on this device and charge no token fee. Their score counts electricity."
-msgstr "N× 将每单位费用和时间完成的工作量与单独运行的 Opus 5.5 比较。估算采用公开结果和本版本价格。实测对 8 项任务各运行 3 次。低价可能提高分数，运行较慢会降低分数。本地模型把数据保留在本设备上，不收取令牌费用，只计算电费。"
+msgstr "N× 将每单位费用和时间完成的工作量与单独运行的 Opus 5.5 比较。估算采用公开结果和本版本价格。实测对 8 项任务各运行 3 次。低价可能提高分数，运行较慢会降低分数。本地模型把数据保留在本设备上，不收取词元费用，只计算电费。"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_files"
@@ -24702,7 +24702,7 @@ msgstr "{}活跃"
 msgctxt "program_status_agents_running"
 msgid "{} agent running"
 msgid_plural "{} agents running"
-msgstr[0] "{} 个代理正在运行"
+msgstr[0] "{} 个智能体正在运行"
 
 #. Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.
 msgctxt "program_status_completed"
@@ -25432,7 +25432,7 @@ msgstr "每次运行都会先在不影响外部的副本中试运行，然后再
 #. Program refinement, T14. About 6 to 8 times as many tokens and three times the wait. Not measured for this model.
 msgctxt "programs_refine_estimate"
 msgid "About 6 to 8 times as many tokens and three times the wait. Not measured for this model."
-msgstr "令牌用量约为 6 到 8 倍，等待时间约为 3 倍。此模型尚未实测。"
+msgstr "词元用量约为 6 到 8 倍，等待时间约为 3 倍。此模型尚未实测。"
 
 #. Program refinement, T14. Turn off refined runs?
 msgctxt "programs_refine_off"
@@ -25508,7 +25508,7 @@ msgstr "要撤销此链接吗？"
 msgctxt "programs_row_agents"
 msgid "{0} of {1} agent running"
 msgid_plural "{0} of {1} agents running"
-msgstr[0] "{1} 个代理中有 {0} 个正在运行"
+msgstr[0] "{1} 个智能体中有 {0} 个正在运行"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, when its schedule starts it next. {time} is a localized date and time.
 msgctxt "programs_row_next_run"
@@ -25618,37 +25618,37 @@ msgstr "超出批准范围或读取不受信任的输入后执行操作时，运
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: a run that the schedule started failed, the first after one that didn't. The next one still comes.
 msgctxt "programs_schedule_notice_failed"
 msgid "A scheduled run failed. The schedule goes on."
-msgstr "一次定时运行失败了。排程会继续。"
+msgstr "一次定时运行失败了。日程会继续。"
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.
 msgctxt "programs_schedule_notice_paused"
 msgid "The schedule is paused. Open the program to see what to do."
-msgstr "排程已暂停。打开程序查看需要做什么。"
+msgstr "日程已暂停。打开程序查看需要做什么。"
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.
 msgctxt "programs_schedule_paused_approval"
 msgid "Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again."
-msgstr "已暂停：你的批准不再适用于此程序，例如因为程序已更改。请打开排程并重新确认。"
+msgstr "已暂停：你的批准不再适用于此程序，例如因为程序已更改。请打开日程并重新确认。"
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.
 msgctxt "programs_schedule_paused_balance"
 msgid "Paused: there is no compute balance left. Add to it, then open the schedule and confirm it again."
-msgstr "已暂停：算力余额已用完。请充值，然后打开排程并重新确认。"
+msgstr "已暂停：算力余额已用完。请充值，然后打开日程并重新确认。"
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.
 msgctxt "programs_schedule_paused_budget"
 msgid "Paused: this schedule’s budget is used up. Open the schedule, raise the budget and confirm it again."
-msgstr "已暂停：此排程的预算已用完。请打开排程，提高预算并重新确认。"
+msgstr "已暂停：此日程的预算已用完。请打开日程，提高预算并重新确认。"
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.
 msgctxt "programs_schedule_paused_model"
 msgid "Paused: this program’s AI model can’t be used. Check your access, your key or your plan, or choose another model. Then open the schedule and confirm it again."
-msgstr "已暂停：无法使用此程序的 AI 模型。请检查你的访问权限、密钥或套餐，或选择其他模型。然后打开排程并重新确认。"
+msgstr "已暂停：无法使用此程序的 AI 模型。请检查你的访问权限、密钥或套餐，或选择其他模型。然后打开日程并重新确认。"
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.
 msgctxt "programs_schedule_paused_program"
 msgid "Paused: this program can’t start as it is. Check its tools and what it asks for, then open the schedule and confirm it again."
-msgstr "已暂停：此程序在当前状态下无法启动。请检查它的工具和所需的输入，然后打开排程并重新确认。"
+msgstr "已暂停：此程序在当前状态下无法启动。请检查它的工具和所需的输入，然后打开日程并重新确认。"
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because an earlier run of the same program was still working. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_skipped_busy"
@@ -28441,7 +28441,7 @@ msgstr "更改前"
 #. Account Settings, native calendar write approval card. Source claimed by the agent
 msgctxt "settings_calendar_claimed_source"
 msgid "Source claimed by the agent"
-msgstr "代理声称的来源"
+msgstr "智能体声称的来源"
 
 #. Account Settings, native calendar write approval card. Description
 msgctxt "settings_calendar_description"
@@ -31682,7 +31682,7 @@ msgstr "无法加载你导入的内容。"
 #. Android personal skill review, intro.
 msgctxt "skills_intro"
 msgid "Ready-made skills for your agents, each set up in its own enclave in one tap"
-msgstr "为智能体准备的即用技能，轻点一下即可在各自独立的安全区中设置。"
+msgstr "为智能体准备的即用技能，轻点一下即可在各自独立的飞地中设置。"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.
 msgctxt "skills_items_off"
@@ -31817,7 +31817,7 @@ msgstr "导入项可访问的内容"
 #. Android personal skill review, remove.
 msgctxt "skills_remove"
 msgid "Remove its enclave and setup snapshot. Your program history, branches and open pull requests stay."
-msgstr "将移除安全区和设置快照。程序历史记录、分支和未关闭的拉取请求仍会保留。"
+msgstr "将移除飞地和设置快照。程序历史记录、分支和未关闭的拉取请求仍会保留。"
 
 #. Android personal skill review, retry.
 msgctxt "skills_retry"
@@ -34148,7 +34148,7 @@ msgstr "客户支持"
 #. The Support tab's settings for the person's AI agents, which may write to support under their own names. The sheet's title, and what a screen reader says for the button that opens it.
 msgctxt "support_agents"
 msgid "Your agents"
-msgstr "您的智能体"
+msgstr "你的智能体"
 
 #. The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents' messages may carry the support bundle (the support_attach_bundle key names it).
 msgctxt "support_agents_logs"
@@ -34226,7 +34226,7 @@ msgstr "无法删除 #{}"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The dialog that asks before an item is deleted: what goes, at support, and what stays, the person's own sealed record of what they sent. The vault is where the person's devices keep it.
 msgctxt "support_delete_text"
 msgid "Support deletes its copy of the messages, files and logs. The record in your vault stays."
-msgstr "客户支持会删除其保存的消息、文件和日志副本。您保险库中的记录会保留。"
+msgstr "客户支持会删除其保存的消息、文件和日志副本。你保险库中的记录会保留。"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The title of the dialog that asks before an item is deleted at support. {entry} is the item's number, such as 100171.
 msgctxt "support_delete_title"
@@ -34387,7 +34387,7 @@ msgstr "阅读全文"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Used where the app has no words for the reason; the app's own message is beneath it.
 msgctxt "support_refused"
 msgid "Your message wasn’t sent"
-msgstr "您的消息未发送"
+msgstr "你的消息未发送"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The message holds characters that cannot be seen, which could hide text from the support team.
 msgctxt "support_refused_hidden"
@@ -34402,17 +34402,17 @@ msgstr "消息过长，请缩短。"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The item the message was to continue is gone from the conversation.
 msgctxt "support_refused_not_found"
 msgid "That item is no longer in your conversation."
-msgstr "该条目已不在您的对话中。"
+msgstr "该条目已不在你的对话中。"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The network's Owners or Admins turned messages to support off.
 msgctxt "support_refused_off"
 msgid "Your network has turned off messages to support."
-msgstr "您的网络已关闭发给客户支持的消息。"
+msgstr "你的网络已关闭发给客户支持的消息。"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Support itself paused messages from the person's network.
 msgctxt "support_refused_paused"
 msgid "Support has paused messages from your network."
-msgstr "客户支持已暂停接收您网络的消息。"
+msgstr "客户支持已暂停接收你网络的消息。"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Too many earlier messages still wait on the device to be sent.
 msgctxt "support_refused_queue"
@@ -34422,7 +34422,7 @@ msgstr "等待发送的消息过多，请在部分消息发出后重试。"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. The person reached the hourly or daily limit on messages.
 msgctxt "support_refused_rate"
 msgid "You’ve sent a lot of messages. Try again later."
-msgstr "您发送的消息过多，请稍后再试。"
+msgstr "你发送的消息过多，请稍后再试。"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A menu entry on an item, and the label above the message field once it is chosen: the next message continues this item. {entry} is the item's number, such as 100171.
 msgctxt "support_reply_on"
@@ -34453,7 +34453,7 @@ msgstr "在 {} 中"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's text. What was found and where is beneath it.
 msgctxt "support_secret_text"
 msgid "Your message looks like it holds a password, key or code. Support can read everything you send."
-msgstr "您的消息似乎包含密码、密钥或验证码。客户支持可以读取您发送的一切内容。"
+msgstr "你的消息似乎包含密码、密钥或验证码。客户支持可以读取你发送的一切内容。"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's title.
 msgctxt "support_secret_title"

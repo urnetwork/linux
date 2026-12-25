@@ -2847,7 +2847,7 @@ msgstr "Windows fragt zweimal: einmal, um den Schlüssel zu erstellen, und einma
 #. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.
 msgctxt "approval_key_added"
 msgid "Approval key added. Now try again."
-msgstr "Schlüssel für Freigaben hinzugefügt. Versuche es jetzt noch einmal."
+msgstr "Freigabeschlüssel hinzugefügt. Versuche es jetzt noch einmal."
 
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was made and registered here, and the network has not recorded it yet.
 msgctxt "approval_key_adding"
@@ -2862,7 +2862,7 @@ msgstr "Der Freigabeschlüssel ist gerade nicht nutzbar. Nichts wurde geändert.
 #. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.
 msgctxt "approval_key_first"
 msgid "Add an approval key first"
-msgstr "Füge zuerst einen Schlüssel für Freigaben hinzu"
+msgstr "Füge zuerst einen Freigabeschlüssel hinzu"
 
 #. Settings > Privacy on Windows, under the approval key, and in the question before it is made. A warning: Windows Hello keeps the key under the PIN of this computer, and can drop it when the PIN is removed or reset; the computer can't make a new one by itself then. PIN is the word Windows uses in Settings. approval_key_only_device follows in the question.
 msgctxt "approval_key_hello_lost"
@@ -2892,7 +2892,7 @@ msgstr "Der Sicherheitsschlüssel ist nach zu vielen Versuchen gesperrt. Entsper
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The network still counts on the key, and the phone no longer has it, as after its passcode was turned off.
 msgctxt "approval_key_lost"
 msgid "The approval key is gone from this device, so it can’t approve. Remove it on another device of yours that has an approval key, then add a new one here."
-msgstr "Der Freigabeschlüssel ist nicht mehr auf diesem Gerät, darum kann es nichts freigeben. Entferne ihn auf einem anderen deiner Geräte mit Freigabeschlüssel und füge hier dann einen neuen hinzu."
+msgstr "Der Freigabeschlüssel ist nicht mehr auf diesem Gerät, darum kann es nichts genehmigen. Entferne ihn auf einem anderen deiner Geräte mit Freigabeschlüssel und füge hier dann einen neuen hinzu."
 
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). The same on Android 8 to 10, which can tie one approval to a fingerprint alone, not to a PIN, pattern or password.
 msgctxt "approval_key_no_fingerprint"
@@ -2922,32 +2922,32 @@ msgstr "Kein Sicherheitsschlüssel mit Fingerabdruckleser hat geantwortet. Steck
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What it is for, before the person adds one.
 msgctxt "approval_key_none"
 msgid "With a key, this device can approve changes itself, after checking your face, finger or passcode."
-msgstr "Mit einem Schlüssel kann dieses Gerät Änderungen selbst freigeben, nachdem es dich per Gesicht, Finger oder Code erkannt hat."
+msgstr "Mit einem Schlüssel kann dieses Gerät Änderungen selbst genehmigen, nachdem es dich per Gesicht, Finger oder Code erkannt hat."
 
 #. Settings > Privacy on the Mac, the approval key: a key in the computer itself that confirms what the person approves, after their finger (Touch ID) or the password of their account on the computer. What it is for, before the person adds one, and in the question before it is added. approval_key_none is the same on a phone.
 msgctxt "approval_key_none_computer"
 msgid "With a key, this computer can approve changes itself, after checking your finger or password."
-msgstr "Mit einem Schlüssel kann dieser Computer Änderungen selbst freigeben, nachdem er dich per Finger oder Passwort erkannt hat."
+msgstr "Mit einem Schlüssel kann dieser Computer Änderungen selbst genehmigen, nachdem er dich per Finger oder Passwort erkannt hat."
 
 #. Settings > Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.
 msgctxt "approval_key_none_hello"
 msgid "With a key, this computer can approve changes itself, after Windows checks your face, finger or PIN."
-msgstr "Mit einem Schlüssel kann dieser Computer Änderungen selbst freigeben, nachdem Windows dich per Gesicht, Finger oder PIN erkannt hat."
+msgstr "Mit einem Schlüssel kann dieser Computer Änderungen selbst genehmigen, nachdem Windows dich per Gesicht, Finger oder PIN erkannt hat."
 
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.
 msgctxt "approval_key_none_lock"
 msgid "With a key, this device can approve changes itself, after checking your fingerprint, face or screen lock."
-msgstr "Mit einem Schlüssel kann dieses Gerät Änderungen selbst freigeben, nachdem es dich per Fingerabdruck, Gesicht oder Displaysperre erkannt hat."
+msgstr "Mit einem Schlüssel kann dieses Gerät Änderungen selbst genehmigen, nachdem es dich per Fingerabdruck, Gesicht oder Displaysperre erkannt hat."
 
 #. Settings > Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.
 msgctxt "approval_key_none_security"
 msgid "With a security key that has a fingerprint reader, this computer can approve changes itself. Plug it in, then add it."
-msgstr "Mit einem Sicherheitsschlüssel mit Fingerabdruckleser kann dieser Computer Änderungen selbst freigeben. Steck ihn ein und füge ihn dann hinzu."
+msgstr "Mit einem Sicherheitsschlüssel mit Fingerabdruckleser kann dieser Computer Änderungen selbst genehmigen. Steck ihn ein und füge ihn dann hinzu."
 
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.
 msgctxt "approval_key_only_device"
 msgid "If this is your only device, you then can’t approve anything for up to a year."
-msgstr "Wenn das dein einziges Gerät ist, kannst du dann bis zu ein Jahr lang nichts freigeben."
+msgstr "Wenn das dein einziges Gerät ist, kannst du dann bis zu ein Jahr lang nichts genehmigen."
 
 #. Settings > Privacy on the iPhone and iPad, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. A warning before the person makes the first key: the phone destroys the key when its passcode is turned off, and can't make a new one by itself. Passcode is the word iOS uses in Settings. Android's text for the same will say screen lock.
 msgctxt "approval_key_passcode"
@@ -2982,7 +2982,7 @@ msgstr "Freigabeschlüssel entfernen"
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What removing one does, in the question before it.
 msgctxt "approval_key_remove_body"
 msgid "That device can no longer approve with it. You can add a new one later."
-msgstr "Das Gerät kann damit nichts mehr freigeben. Du kannst später einen neuen hinzufügen."
+msgstr "Das Gerät kann damit nichts mehr genehmigen. Du kannst später einen neuen hinzufügen."
 
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was removed here, and the network has not recorded that yet.
 msgctxt "approval_key_removing"
@@ -3007,7 +3007,7 @@ msgstr "Leg deinen Finger auf den Sicherheitsschlüssel, wenn er blinkt."
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely. On Windows: this computer has no Windows Hello that can keep one.
 msgctxt "approval_key_unsupported"
 msgid "This device can’t keep an approval key. Approve on another device of yours."
-msgstr "Dieses Gerät kann keinen Freigabeschlüssel aufbewahren. Gib auf einem anderen deiner Geräte frei."
+msgstr "Dieses Gerät kann keinen Freigabeschlüssel aufbewahren. Genehmige auf einem anderen deiner Geräte."
 
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. How long a key signs. {date} is a date.
 msgctxt "approval_key_until"
@@ -3267,7 +3267,7 @@ msgstr "Das neue Gerät bekommt Zugang zu deinem Netzwerk. Stimme nur zu, wenn e
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.
 msgctxt "approval_note_does_attached_task"
 msgid "The whole task goes to a session on that device. It runs on your plan, with that device’s permissions."
-msgstr "Die ganze Aufgabe geht an eine Sitzung auf diesem Gerät. Sie läuft über deinen Tarif und mit den Berechtigungen des Geräts."
+msgstr "Die ganze Aufgabe geht an eine Sitzung auf diesem Gerät. Sie läuft über dein Abo und mit den Berechtigungen des Geräts."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.
 msgctxt "approval_note_does_call_service"
@@ -3447,7 +3447,7 @@ msgstr "Das neue Gerät bekommt drei Tage nach dem Start der Wiederherstellung Z
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.
 msgctxt "approval_note_does_recover_same_code"
 msgid "This device got in with the same recovery code, so denying doesn’t stop this recovery. The new device then also needs an admin’s signature. Another Owner can stop it."
-msgstr "Dieses Gerät hat mit demselben Wiederherstellungscode Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Administrators. Ein anderer Inhaber kann sie stoppen."
+msgstr "Dieses Gerät hat mit demselben Wiederherstellungscode Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Admins. Ein anderer Inhaber kann sie stoppen."
 
 #. Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.
 msgctxt "approval_note_does_recover_signed"
@@ -3592,7 +3592,7 @@ msgstr "Wer diesen Rechner in seinem Besitz hat, könnte durch einen Angriff, de
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.
 msgctxt "approval_note_holder_reads_mail"
 msgid "Its holder could read every member’s mail it receives."
-msgstr "Der Besitzer könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
+msgstr "Der Halter könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.
 msgctxt "approval_note_host_international"
@@ -6482,22 +6482,22 @@ msgstr "Entscheide auf einem anderen deiner Geräte, mit einem Anwesenheitsschl�
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent wants to do something outside this device (send a message, pay, publish) that a person must approve first.
 msgctxt "bot_run_approval_title"
 msgid "Approval needed"
-msgstr "Freigabe erforderlich"
+msgstr "Genehmigung erforderlich"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button on the approval card: lets the agent do what the card describes.
 msgctxt "bot_run_approve"
 msgid "Approve"
-msgstr "Freigeben"
+msgstr "Genehmigen"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person approved it.
 msgctxt "bot_run_approved"
 msgid "Approved"
-msgstr "Freigegeben"
+msgstr "Genehmigt"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: this device's own safety check let it through, not a person.
 msgctxt "bot_run_approved_auto"
 msgid "Approved automatically by this device’s check"
-msgstr "Automatisch freigegeben durch die Prüfung dieses Geräts"
+msgstr "Automatisch genehmigt durch die Prüfung dieses Geräts"
 
 #. The Bot’s run (T1): an empty run.
 msgctxt "bot_run_ask"
@@ -6672,7 +6672,7 @@ msgstr "Bezahlte Modellaufrufe sind gerade für alle angehalten."
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.
 msgctxt "bot_run_failed_plan_limit"
 msgid "Your plan with the model’s company is used up until its limit resets."
-msgstr "Dein Tarif bei der Firma des Modells ist aufgebraucht, bis sein Limit zurückgesetzt wird."
+msgstr "Dein Abo bei der Firma des Modells ist aufgebraucht, bis sein Limit zurückgesetzt wird."
 
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.
 msgctxt "bot_run_failed_unproved"
@@ -8099,7 +8099,7 @@ msgstr "Die Datenschutzstufe dieses Anbieters ist ausgeschaltet. Wähle einen an
 #. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.
 msgctxt "bridge_enclave_waits"
 msgid "Waiting for your approval on another of your devices."
-msgstr "Wartet auf deine Freigabe auf einem anderen deiner Geräte."
+msgstr "Wartet auf deine Genehmigung auf einem anderen deiner Geräte."
 
 #. Account Bridge. View published Bridge entries grouped by endpoint.
 msgctxt "bridge_endpoints"
@@ -8381,7 +8381,7 @@ msgstr "Mitglieder mit verifiziertem Gerät"
 #. Android Bridge BR5. Review and save sign-in to request approval for the new routes.
 msgctxt "bridge_visitor_grant"
 msgid "Review and save sign-in to request approval for the new routes."
-msgstr "Prüfe und speichere die Anmeldung, um die Freigabe der neuen Routen zu beantragen."
+msgstr "Prüfe und speichere die Anmeldung, um die Genehmigung der neuen Routen zu beantragen."
 
 #. Android Bridge BR5. Invited accounts
 msgctxt "bridge_visitor_invited"
@@ -8516,12 +8516,12 @@ msgstr "Alle Posteingänge"
 #. Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.
 msgctxt "burner_approval_creates"
 msgid "Approving creates this address."
-msgstr "Mit der Freigabe wird diese Adresse erstellt."
+msgstr "Mit der Genehmigung wird diese Adresse erstellt."
 
 #. Burner email composer. The exact message is waiting for a personal approval that will send it once. Only shown on devices supporting automatic completion.
 msgctxt "burner_approval_sends"
 msgid "Approving sends this message."
-msgstr "Mit der Freigabe wird diese Nachricht gesendet."
+msgstr "Mit der Genehmigung wird diese Nachricht gesendet."
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button: put the email away but keep it. A verb.
 msgctxt "burner_archive"
@@ -11324,7 +11324,7 @@ msgstr "Lass diese Seite geöffnet, bis sie gesendet ist."
 #. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
 msgctxt "burner_send_when_approved"
 msgid "Send when approved"
-msgstr "Nach Freigabe senden"
+msgstr "Nach Genehmigung senden"
 
 #. Burner, a product name, is the app's private email and password manager. Beside the button that makes an email address (B2 and B9 in DESIGN-UI.md), under the switch Send when approved (burner_send_when_approved): what the same switch does for a new address. With it on, the person's yes on another device makes the address at once.
 msgctxt "burner_send_when_approved_address"
@@ -11555,17 +11555,17 @@ msgstr "Einige E-Mails können auf diesem Gerät nicht gelesen werden."
 #. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Making the address needs a yes on another of the person's devices. Nothing was made yet. Also in the bar at the foot after the person changed an email, where that change needs the yes. And under an email the person wants to send, and beside it in the Outbox, where sending needs the yes: nothing was sent yet.
 msgctxt "burner_waiting"
 msgid "Waiting for approval on another device"
-msgstr "Wartet auf Freigabe auf einem anderen Gerät"
+msgstr "Wartet auf Genehmigung auf einem anderen Gerät"
 
 #. Burner, a product name, is the app's private email and password manager. Making a personal email address (B2 and B9 in DESIGN-UI.md). Under the words Waiting for approval on another device (burner_waiting): the address was not made, and it is made only when the person presses the button again after they approved it there.
 msgctxt "burner_waiting_address_line"
 msgid "The address isn’t created yet. After you approve it there, try again."
-msgstr "Die Adresse ist noch nicht erstellt. Versuch es erneut, sobald du sie dort freigegeben hast."
+msgstr "Die Adresse ist noch nicht erstellt. Versuch es erneut, sobald du sie dort genehmigt hast."
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. Under the words Waiting for approval on another device (burner_waiting): the email has not gone, and it goes only when the person presses the button again after they approved it there.
 msgctxt "burner_waiting_line"
 msgid "Nothing was sent yet. After you approve it there, send it again."
-msgstr "Es wurde noch nichts gesendet. Sende erneut, sobald du es dort freigegeben hast."
+msgstr "Es wurde noch nichts gesendet. Sende erneut, sobald du es dort genehmigt hast."
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The hint in the empty field where the person writes the email's text.
 msgctxt "burner_write"
@@ -11990,7 +11990,7 @@ msgstr "Der Zugriff dieses Geräts wurde in {} entfernt. Melde dich hier an, um 
 #. Cloud setup stopped: the device that joined did not match the machine that was made.
 msgctxt "cloud_error_console"
 msgid "The device that joined isn’t the machine you made, so it wasn’t approved."
-msgstr "Das beigetretene Gerät ist nicht die erstellte Maschine und wurde daher nicht freigegeben."
+msgstr "Das beigetretene Gerät ist nicht die erstellte Maschine und wurde daher nicht genehmigt."
 
 #. Cloud setup stopped: the person denied the new machine.
 msgctxt "cloud_error_denied"
@@ -12005,7 +12005,7 @@ msgstr "Die Maschine ist deinem Netzwerk nicht rechtzeitig beigetreten."
 #. Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.
 msgctxt "cloud_error_evidence"
 msgid "The machine didn’t pass this device’s check of what it runs. It won’t be approved."
-msgstr "Die Maschine hat die Prüfung dieses Geräts nicht bestanden und wird nicht freigegeben."
+msgstr "Die Maschine hat die Prüfung dieses Geräts nicht bestanden und wird nicht genehmigt."
 
 #. The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.
 msgctxt "cloud_error_holds_store"
@@ -12100,7 +12100,7 @@ msgstr "Deine Cloud-Maschinen konnten nicht gelesen werden."
 #. A step of making a cloud machine: the person approves it as a device.
 msgctxt "cloud_make_admit"
 msgid "Your approval"
-msgstr "Deine Freigabe"
+msgstr "Deine Genehmigung"
 
 #. A step of making a cloud machine: URnetwork's published image starts on it.
 msgctxt "cloud_make_boot"
@@ -12390,7 +12390,7 @@ msgstr "Eine unfertige Enklave ist übrig"
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
 msgid "The machine is waiting for your approval."
-msgstr "Die Maschine wartet auf deine Freigabe."
+msgstr "Die Maschine wartet auf deine Genehmigung."
 
 #. Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.
 msgctxt "cloud_waits_console"
@@ -12592,7 +12592,7 @@ msgstr "Laut Anbieter steht der Rechner in der Region {}"
 #. The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.
 msgctxt "compute_holder_indexer"
 msgid "Its holder could read every member’s mail it receives."
-msgstr "Der Besitzer könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
+msgstr "Der Halter könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
 
 #. The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.
 msgctxt "compute_holder_notice"
@@ -12854,7 +12854,7 @@ msgstr "Es wurde nichts abgebucht."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.
 msgctxt "compute_pay_offer_changed"
 msgid "The price or the plan changed. Check it, then continue."
-msgstr "Der Preis oder der Plan hat sich geändert. Prüfe ihn und fahre dann fort."
+msgstr "Der Preis oder der Tarif hat sich geändert. Prüfe ihn und fahre dann fort."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.
 msgctxt "compute_pay_offline"
@@ -12879,7 +12879,7 @@ msgstr "Anderen Betrag oder andere Zahlungsart wählen"
 #. The compute plan sheets (T63 in DESIGN-UI.md), while the payment page for a plan is open in the browser: a row that goes back to the list of plans. It first looks whether the payment is in, and pays for nothing.
 msgctxt "compute_pay_other_plan"
 msgid "Choose another plan"
-msgstr "Anderen Plan wählen"
+msgstr "Anderen Tarif wählen"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
 msgctxt "compute_pay_paid_not_accepted"
@@ -12904,22 +12904,22 @@ msgstr "Der Store hat nicht geantwortet. Versuche es erneut."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.
 msgctxt "compute_pay_store_missing"
 msgid "The store doesn’t offer this plan to your account."
-msgstr "Der Store bietet deinem Konto diesen Plan nicht an."
+msgstr "Der Store bietet deinem Konto diesen Tarif nicht an."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.
 msgctxt "compute_pay_store_other_account"
 msgid "Your plan was bought with another store account. Switch to that account in the store to change it."
-msgstr "Dein Plan wurde mit einem anderen Store-Konto gekauft. Wechsle im Store zu diesem Konto, um ihn zu ändern."
+msgstr "Dein Tarif wurde mit einem anderen Store-Konto gekauft. Wechsle im Store zu diesem Konto, um ihn zu ändern."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.
 msgctxt "compute_pay_store_other_network"
 msgid "This store account already pays for another network’s plan. Switch store accounts, or end that plan first."
-msgstr "Dieses Store-Konto bezahlt bereits den Plan eines anderen Netzwerks. Wechsle das Store-Konto oder beende zuerst jenen Plan."
+msgstr "Dieses Store-Konto bezahlt bereits den Tarif eines anderen Netzwerks. Wechsle das Store-Konto oder beende zuerst jenen Tarif."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.
 msgctxt "compute_pay_store_two"
 msgid "This store account pays for two plans of this network. End one in the store, then continue."
-msgstr "Dieses Store-Konto bezahlt zwei Pläne dieses Netzwerks. Beende einen im Store und fahre dann fort."
+msgstr "Dieses Store-Konto bezahlt zwei Tarife dieses Netzwerks. Beende einen im Store und fahre dann fort."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.
 msgctxt "compute_pay_unknown"
@@ -12954,7 +12954,7 @@ msgstr "{} im Monat"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.
 msgctxt "compute_plan_change_there"
 msgid "Your plan is billed somewhere else, so change it there."
-msgstr "Dein Plan wird woanders abgerechnet. Ändere ihn dort."
+msgstr "Dein Tarif wird woanders abgerechnet. Ändere ihn dort."
 
 #. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.
 msgctxt "compute_plan_includes_pro"
@@ -12969,7 +12969,7 @@ msgstr "Zum Aufbewahren zurückgelegt"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.
 msgctxt "compute_plan_larger_only"
 msgid "Only a larger plan can start now."
-msgstr "Jetzt kann nur ein größerer Plan starten."
+msgstr "Jetzt kann nur ein größerer Tarif starten."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.
 msgctxt "compute_plan_month"
@@ -12984,27 +12984,27 @@ msgstr "Preis derzeit nicht verfügbar"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.
 msgctxt "compute_plan_not_here"
 msgid "This plan isn’t sold on this device."
-msgstr "Dieser Plan wird auf diesem Gerät nicht verkauft."
+msgstr "Dieser Tarif wird auf diesem Gerät nicht verkauft."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.
 msgctxt "compute_plan_test_build"
 msgid "This test build can’t sell plans."
-msgstr "Diese Testversion kann keine Pläne verkaufen."
+msgstr "Diese Testversion kann keine Tarife verkaufen."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.
 msgctxt "compute_plan_yours"
 msgid "Your plan"
-msgstr "Dein Plan"
+msgstr "Dein Tarif"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.
 msgctxt "compute_plan_yours_already"
 msgid "You already have this plan."
-msgstr "Du hast diesen Plan bereits."
+msgstr "Du hast diesen Tarif bereits."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
 msgctxt "compute_plans_failed"
 msgid "The plans couldn’t be read."
-msgstr "Die Pläne konnten nicht gelesen werden."
+msgstr "Die Tarife konnten nicht gelesen werden."
 
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
 msgctxt "compute_plans_include"
@@ -13014,7 +13014,7 @@ msgstr "Jeder enthält Pro und deine E-Mail-Enklave für den ganzen Monat."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
 msgid "Compute plans"
-msgstr "Rechenpläne"
+msgstr "Rechentarife"
 
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.
 msgctxt "compute_promo_part"
@@ -13089,7 +13089,7 @@ msgstr "nach {} Erstattung"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
 msgctxt "compute_request_body"
 msgid "Your network’s Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
-msgstr "Inhaber und Abrechnungsadmins deines Netzwerks entscheiden über Rechenleistung. Sie sehen deinen Namen, wofür sie gebraucht wird und den Plan."
+msgstr "Inhaber und Abrechnungsadmins deines Netzwerks entscheiden über Rechenleistung. Sie sehen deinen Namen, wofür sie gebraucht wird und den Tarif."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
 msgctxt "compute_request_failed"
@@ -13268,22 +13268,22 @@ msgstr "Für die Speicheraufbewahrung reserviert"
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
 msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
-msgstr "Die Tage von {0} bis {1} werden diesem Plan gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store."
+msgstr "Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
 msgid "{0}’s days until {1} are added to this plan."
-msgstr "Die Tage von {0} bis {1} werden diesem Plan gutgeschrieben."
+msgstr "Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
 msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} in Google Play verlängert sich nicht, und seine Tage bis {1} werden diesem Plan gutgeschrieben."
+msgstr "{0} in Google Play verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
 msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
-msgstr "{0}, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis {1} werden diesem Plan gutgeschrieben."
+msgstr "{0}, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
@@ -13318,7 +13318,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Pläne vergleichen und sehen, wofür Rechenpunkte reichen"
+msgstr "Tarife vergleichen und sehen, wofür Rechenpunkte reichen"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -13383,7 +13383,7 @@ msgstr "{}/Std."
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "Pläne ansehen"
+msgstr "Tarife ansehen"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -13423,7 +13423,7 @@ msgstr "Nur diese Enklave nutzt die Reserve. Bei vorzeitigem Stopp erhältst du 
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "Alle Pläne enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen."
+msgstr "Alle Tarife enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"
@@ -23675,7 +23675,7 @@ msgstr "Nicht mehr verfügbar"
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.
 msgctxt "picker_group_plans"
 msgid "On your plans"
-msgstr "In deinen Tarifen"
+msgstr "In deinen Abos"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.
 msgctxt "picker_group_providers"
@@ -23817,7 +23817,7 @@ msgstr "Bleibt auf diesem Gerät"
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.
 msgctxt "picker_why_plans"
 msgid "Paid by a plan you have"
-msgstr "Von einem deiner Tarife bezahlt"
+msgstr "Von einem deiner Abos bezahlt"
 
 #. Android app string: pin app.
 msgctxt "pin_app"
@@ -23947,7 +23947,7 @@ msgstr "Andere Antwort"
 #. In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.
 msgctxt "plan_own_storage"
 msgid "This network’s settings and files are on your own devices. This plan needs them with URnetwork, and moving them isn’t possible yet."
-msgstr "Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Dieser Plan braucht sie bei URnetwork, und verschieben lassen sie sich noch nicht."
+msgstr "Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Dieser Tarif braucht sie bei URnetwork, und verschieben lassen sie sich noch nicht."
 
 #. Monthly plan card label: the store-formatted price per month.
 msgctxt "plan_price_per_month"
@@ -24320,12 +24320,12 @@ msgstr "Post-Quanten-Verschlüsselung ausschalten"
 #. Privacy settings button for registering a device key to confirm approvals.
 msgctxt "private_add_key"
 msgid "Add an approval key"
-msgstr "Schlüssel für Freigaben hinzufügen"
+msgstr "Freigabeschlüssel hinzufügen"
 
 #. Confirmation shown before the platform asks to create an approval key on this device.
 msgctxt "private_add_key_confirm"
 msgid "Add a key on this device to confirm approvals by verifying your identity?"
-msgstr "Einen Schlüssel auf diesem Gerät hinzufügen, um Freigaben nach Prüfung deiner Identität zu bestätigen?"
+msgstr "Einen Schlüssel auf diesem Gerät hinzufügen, um Genehmigungen nach Prüfung deiner Identität zu bestätigen?"
 
 #. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: the connection is not encrypted.
 msgctxt "private_address_http"
@@ -25304,7 +25304,7 @@ msgstr "Zusammenführen und pushen"
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.
 msgctxt "programs_model_on_plan"
 msgid "{} would run on a personal plan"
-msgstr "{} würde über einen persönlichen Tarif laufen"
+msgstr "{} würde über ein persönliches Abo laufen"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.
 msgctxt "programs_model_refused"
@@ -25329,7 +25329,7 @@ msgstr "Ein Monat muss mindestens einen Lauf erlauben"
 #. Android Programs, T13 through T18. This reduces the existing approval.
 msgctxt "programs_narrows"
 msgid "This reduces the existing approval."
-msgstr "Dies schränkt die bestehende Freigabe ein."
+msgstr "Dies schränkt die bestehende Genehmigung ein."
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens the list of ready made programs to start from.
 msgctxt "programs_new_template"
@@ -25399,7 +25399,7 @@ msgstr "Einige Angaben zu deinen Programmen konnten nicht gelesen werden."
 #. Android Programs, T13 through T18. Wait for approval
 msgctxt "programs_pause"
 msgid "Wait for approval"
-msgstr "Auf Freigabe warten"
+msgstr "Auf Genehmigung warten"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: another of the person's devices whose name is not known.
 msgctxt "programs_place_device"
@@ -25534,7 +25534,7 @@ msgstr "Durchläufe optimieren"
 #. Program refinement, T14. A scheduled run waits for your approval.
 msgctxt "programs_refine_scheduled"
 msgid "A scheduled run waits for your approval."
-msgstr "Ein geplanter Lauf wartet auf deine Freigabe."
+msgstr "Ein geplanter Lauf wartet auf deine Genehmigung."
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a git remote: the address of the repository a run may push to.
 msgctxt "programs_remote"
@@ -25656,7 +25656,7 @@ msgstr "Das läuft nur, solange URnetwork geöffnet ist."
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_plan_limit"
 msgid "The run due {} failed: your AI plan had reached its limit."
-msgstr "Der für {} geplante Lauf ist fehlgeschlagen: Dein KI-Tarif hatte sein Limit erreicht."
+msgstr "Der für {} geplante Lauf ist fehlgeschlagen: Dein KI-Abo hatte sein Limit erreicht."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the AI model or the way to it didn't answer. The next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_provider"
@@ -25691,7 +25691,7 @@ msgstr "Dieser Computer kann gerade keine geplanten Programme starten, daher lä
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
-msgstr "Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich."
+msgstr "Aktionen außerhalb der Genehmigung oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: a run that the schedule started failed, the first after one that didn't. The next one still comes.
 msgctxt "programs_schedule_notice_failed"
@@ -25706,7 +25706,7 @@ msgstr "Der Zeitplan ist pausiert. Öffne das Programm, um zu sehen, was zu tun 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.
 msgctxt "programs_schedule_paused_approval"
 msgid "Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again."
-msgstr "Pausiert: Deine Freigabe deckt dieses Programm nicht mehr ab, zum Beispiel weil sich das Programm geändert hat. Öffne den Zeitplan und bestätige ihn erneut."
+msgstr "Pausiert: Deine Genehmigung deckt dieses Programm nicht mehr ab, zum Beispiel weil sich das Programm geändert hat. Öffne den Zeitplan und bestätige ihn erneut."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.
 msgctxt "programs_schedule_paused_balance"
@@ -25721,7 +25721,7 @@ msgstr "Pausiert: Das Budget dieses Zeitplans ist aufgebraucht. Öffne den Zeitp
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.
 msgctxt "programs_schedule_paused_model"
 msgid "Paused: this program’s AI model can’t be used. Check your access, your key or your plan, or choose another model. Then open the schedule and confirm it again."
-msgstr "Pausiert: Das KI-Modell dieses Programms kann nicht verwendet werden. Prüfe deinen Zugang, deinen Schlüssel oder deinen Tarif, oder wähle ein anderes Modell. Öffne dann den Zeitplan und bestätige ihn erneut."
+msgstr "Pausiert: Das KI-Modell dieses Programms kann nicht verwendet werden. Prüfe deinen Zugang, deinen Schlüssel oder dein Abo, oder wähle ein anderes Modell. Öffne dann den Zeitplan und bestätige ihn erneut."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.
 msgctxt "programs_schedule_paused_program"
@@ -28314,17 +28314,17 @@ msgstr "Melde dich erneut an, um Burner und Bot einzurichten."
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
 msgctxt "set_up_free_plan"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
-msgstr "In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die App löschst, sind sie verloren."
+msgstr "In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die App löschst, sind sie verloren."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
 msgctxt "set_up_free_plan_browser"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
-msgstr "In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die Daten dieser Website löschst, sind sie verloren."
+msgstr "In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die Daten dieser Website löschst, sind sie verloren."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
-msgstr "In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du diesen Computer verlierst, sind sie verloren."
+msgstr "In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du diesen Computer verlierst, sind sie verloren."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
 msgctxt "set_up_intro"
@@ -32951,7 +32951,7 @@ msgstr "Gehosteter Speicher"
 #. Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.
 msgctxt "storage_hosted_line"
 msgid "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
-msgstr "Rechenpläne und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können."
+msgstr "Rechentarife und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können."
 
 #. On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.
 msgctxt "storage_included"
@@ -34585,7 +34585,7 @@ msgstr "vom Agenten gesendet"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.
 msgctxt "support_sent_by_agent_approved"
 msgid "sent by agent · approved by you"
-msgstr "vom Agenten gesendet · von dir freigegeben"
+msgstr "vom Agenten gesendet · von dir genehmigt"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The status chip beside an item's number: there is nothing left to do on it, such as an answered question.
 msgctxt "support_status_closed"
@@ -37473,7 +37473,7 @@ msgstr "Dein Verzeichnis fügt keine Personen mehr hinzu und entfernt keine. Jet
 #. The approval of a new device, when another of the person's devices approved it meanwhile.
 msgctxt "team_wait_admitted"
 msgid "This device is already approved."
-msgstr "Dieses Gerät ist schon freigegeben."
+msgstr "Dieses Gerät ist schon genehmigt."
 
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
@@ -37508,7 +37508,7 @@ msgstr "Geräte lassen sich noch nicht ablehnen. Wenn du dieses nicht kennst, la
 #. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
 msgctxt "team_wait_matches"
 msgid "It matches. Approve"
-msgstr "Sie stimmt. Freigeben"
+msgstr "Sie stimmt. Genehmigen"
 
 #. The approval of a new device. The button that leads to a warning. It refuses nothing.
 msgctxt "team_wait_no_match"
@@ -38766,12 +38766,12 @@ msgstr "Das Modell antwortet nicht"
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.
 msgctxt "tuning_pause_plan"
 msgid "Waiting for your plan’s limit"
-msgstr "Wartet auf das Limit deines Tarifs"
+msgstr "Wartet auf das Limit deines Abos"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.
 msgctxt "tuning_pause_plan_until"
 msgid "Waiting for your plan’s limit until {}"
-msgstr "Wartet auf das Limit deines Tarifs bis {}"
+msgstr "Wartet auf das Limit deines Abos bis {}"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.
 msgctxt "tuning_pause_refused"

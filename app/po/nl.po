@@ -2477,7 +2477,7 @@ msgstr "Protocollen"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.
 msgctxt "approval_field_provider"
 msgid "Provider"
-msgstr "Aanbieder"
+msgstr "Provider"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.
 msgctxt "approval_field_query"
@@ -3517,7 +3517,7 @@ msgstr "Wie de link heeft, ziet het programma zoals het nu is, niet wat je later
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.
 msgctxt "approval_note_does_straight"
 msgid "Its traffic goes to the internet straight from its provider, who can see which addresses it reaches."
-msgstr "Het verkeer gaat rechtstreeks van de aanbieder naar internet. Die kan zien welke adressen worden bereikt."
+msgstr "Het verkeer gaat rechtstreeks van de provider naar internet. Die kan zien welke adressen worden bereikt."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.
 msgctxt "approval_note_does_support"
@@ -3737,7 +3737,7 @@ msgstr "Iemand van het supportteam van URnetwork leest dit bericht."
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.
 msgctxt "approval_note_support_readers_triage"
 msgid "A person on URnetwork’s support team, the AI agent and its model’s provider will read this message."
-msgstr "Iemand van het supportteam van URnetwork, de AI-agent en de aanbieder van zijn model lezen dit bericht."
+msgstr "Iemand van het supportteam van URnetwork, de AI-agent en de provider van zijn model lezen dit bericht."
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.
 msgctxt "approval_note_unlock_lasting"
@@ -3972,7 +3972,7 @@ msgstr "Geen"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.
 msgctxt "approval_word_internet_straight"
 msgid "Directly from its provider"
-msgstr "Rechtstreeks van de aanbieder"
+msgstr "Rechtstreeks van de provider"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts. The agent gets the text while it works, and it changes what it does.
 msgctxt "approval_word_into_running"
@@ -6342,7 +6342,7 @@ msgstr "Een ander model"
 #. An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.
 msgctxt "bot_run_another_provider"
 msgid "Another provider"
-msgstr "Een andere aanbieder"
+msgstr "Een andere provider"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.
 msgctxt "bot_run_answer_failed"
@@ -9589,7 +9589,7 @@ msgstr "Die stopt, en de naam en instellingen worden verwijderd. Dit kan niet on
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.
 msgctxt "burner_indexer_disclosure"
 msgid "Read and accept this provider’s disclosure in Settings first."
-msgstr "Lees en accepteer eerst de verklaring van deze aanbieder in Instellingen."
+msgstr "Lees en accepteer eerst de verklaring van deze provider in Instellingen."
 
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.
 msgctxt "burner_indexer_keeper"
@@ -18746,7 +18746,7 @@ msgstr "Een agent wil committen. Kies de naam en het adres die je commits dragen
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.
 msgctxt "git_provider_keys"
 msgid "Provider keys"
-msgstr "Sleutels van aanbieders"
+msgstr "Sleutels van providers"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep git@host:owner/name as it is in every language.
 msgctxt "git_refused_address"
@@ -21928,7 +21928,7 @@ msgstr "Het bedrijf ziet het adres van een uitgang, niet dat van dit apparaat"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.
 msgctxt "models_exits_tee"
 msgid "The provider never sees your address: URnetwork’s broker calls it"
-msgstr "De aanbieder ziet je adres nooit: de broker van URnetwork roept hem aan"
+msgstr "De provider ziet je adres nooit: de broker van URnetwork roept hem aan"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The sheet's title.
 msgctxt "models_exits_title"
@@ -22098,7 +22098,7 @@ msgstr "Alleen op machines in handen van een bij naam genoemd bedrijf"
 #. Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.
 msgctxt "models_residency_line"
 msgid "Restrictions turn off anonymous holders and providers without a TEE. A seller’s own word about where its machines are never counts."
-msgstr "Beperkingen sluiten anonieme houders en aanbieders zonder TEE uit. De eigen opgave van de verkoper over de locatie van zijn machines geldt nooit als bewijs."
+msgstr "Beperkingen sluiten anonieme houders en providers zonder TEE uit. De eigen opgave van de verkoper over de locatie van zijn machines geldt nooit als bewijs."
 
 #. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.
 msgctxt "models_residency_off_holder"
@@ -23195,12 +23195,12 @@ msgstr "Nooit meer dan het budget gerekend"
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.
 msgctxt "overrun_none"
 msgid "No stopped or paused providers."
-msgstr "Geen gestopte of gepauzeerde aanbieders."
+msgstr "Geen gestopte of gepauzeerde providers."
 
 #. Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.
 msgctxt "overrun_notice"
 msgid "{0} for a call · {1} had {2} left."
-msgstr "{0} voor een oproep · {1} had nog {2}."
+msgstr "{0} voor een aanroep · {1} had nog {2}."
 
 #. Android Model providers and the charge summary on Compute balance. {provider} is paused for your network {provider} is a direct model provider name.
 msgctxt "overrun_pause_title"
@@ -23295,7 +23295,7 @@ msgstr "Afgelopen 30 dagen · {0} overschrijdingen · totaal {1} extra"
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.
 msgctxt "overrun_unread"
 msgid "The providers couldn’t be read."
-msgstr "De aanbieders konden niet worden gelezen."
+msgstr "De providers konden niet worden gelezen."
 
 #. The one USDC mention: the Solana subscription payment note.
 msgctxt "paid_in_usdc_on_solana"
@@ -23525,7 +23525,7 @@ msgstr "Phantom"
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.
 msgctxt "picker_alternates"
 msgid "Other providers of this model"
-msgstr "Andere aanbieders van dit model"
+msgstr "Andere providers van dit model"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_build"
@@ -23590,7 +23590,7 @@ msgstr "In je abonnementen"
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.
 msgctxt "picker_group_providers"
 msgid "From providers"
-msgstr "Van aanbieders"
+msgstr "Van providers"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over, and the reason for, models that run in verified secure hardware (a trusted execution environment).
 msgctxt "picker_group_tee"
@@ -33262,7 +33262,7 @@ msgstr "Niet meer betalen voor sites van anderen?"
 #. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
 msgctxt "team_charges_who"
 msgid "An Owner, Admin or Billing admin can change this."
-msgstr "Een eigenaar, beheerder of facturatiebeheerder kan dit wijzigen."
+msgstr "Een eigenaar, beheerder of factuurbeheerder kan dit wijzigen."
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -33667,7 +33667,7 @@ msgstr "Auditor"
 #. Team People (TM1): Team directory role: administrator responsible for the Team's billing.
 msgctxt "team_people_role_billing_admin"
 msgid "Billing admin"
-msgstr "Facturatiebeheerder"
+msgstr "Factuurbeheerder"
 
 #. Team People (TM1): Team directory role: administrator of the Team's IT.
 msgctxt "team_people_role_it_admin"
@@ -36639,7 +36639,7 @@ msgstr "Wacht op de limiet van je abonnement tot {}"
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.
 msgctxt "tuning_pause_refused"
 msgid "The provider refused the model or the key"
-msgstr "De aanbieder weigerde het model of de sleutel"
+msgstr "De provider weigerde het model of de sleutel"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the app or ur was closed while it ran.
 msgctxt "tuning_pause_restarted"
@@ -36674,7 +36674,7 @@ msgstr "Het model draait op {}, dus de aanroepen kosten niets."
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
 msgctxt "tuning_pays_key"
 msgid "Each call is billed to your key by its provider."
-msgstr "De aanbieder brengt elke aanroep in rekening op je sleutel."
+msgstr "De provider brengt elke aanroep in rekening op je sleutel."
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: a plan at an AI provider. {plan} is its name.
 msgctxt "tuning_pays_plan"
@@ -36699,7 +36699,7 @@ msgstr "Alles wat wordt verstuurd"
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on the page that sends a tuning's result: why to send it, and what is never in it. The key is the person's key at an AI provider.
 msgctxt "tuning_send_line"
 msgid "It can become better settings for everyone. Your key, its label and your provider’s address are never in it."
-msgstr "Hieruit kunnen betere instellingen voor iedereen komen. Je sleutel, het label ervan en het adres van je aanbieder zitten er nooit in."
+msgstr "Hieruit kunnen betere instellingen voor iedereen komen. Je sleutel, het label ervan en het adres van je provider zitten er nooit in."
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the label of the field with the message that goes with a tuning's result.
 msgctxt "tuning_send_message"

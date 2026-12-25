@@ -3267,7 +3267,7 @@ msgstr "Den nya enheten får tillgång till ditt nätverk. Godkänn bara om den 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.
 msgctxt "approval_note_does_attached_task"
 msgid "The whole task goes to a session on that device. It runs on your plan, with that device’s permissions."
-msgstr "Hela uppgiften går till en session på den enheten. Den körs på ditt abonnemang, med den enhetens behörigheter."
+msgstr "Hela uppgiften går till en session på den enheten. Den körs på din plan, med den enhetens behörigheter."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.
 msgctxt "approval_note_does_call_service"
@@ -3717,7 +3717,7 @@ msgstr "Den här enheten kunde inte läsa allt som den här begäran gäller."
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.
 msgctxt "approval_note_runs_unwatched"
 msgid "Nobody watches these runs. Your plan’s terms apply, and following them is up to you."
-msgstr "Ingen bevakar de här körningarna. Villkoren för ditt abonnemang gäller, och det är du som ska följa dem."
+msgstr "Ingen bevakar de här körningarna. Villkoren för din plan gäller, och det är du som ska följa dem."
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.
 msgctxt "approval_note_support_files"
@@ -21607,7 +21607,7 @@ msgstr "Dina egna inställningar tillåter ingen av URnetworks modeller."
 #. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.
 msgctxt "model_none_plans"
 msgid "Connect your own plan or provider key"
-msgstr "Anslut ditt eget abonnemang eller din leverantörsnyckel"
+msgstr "Anslut din egen plan eller leverantörsnyckel"
 
 #. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none now. This device couldn't read which models URnetwork offers, so it may have some.
 msgctxt "model_none_unread"
@@ -22152,7 +22152,7 @@ msgstr "Endast TEE är aktiverat"
 #. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.
 msgctxt "models_tee_only_scope"
 msgid "Only models on your devices and in verified hardware read your work through URnetwork. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
-msgstr "Bara modeller på dina enheter och i verifierad maskinvara läser ditt arbete via URnetwork. Dina abonnemang används inte. Dina programmeringsverktyg får inga uppgifter och får bara filer och e-post via ur om de anropar modellerna via ur. Dina agenter ber om lov innan de skriver till supporten."
+msgstr "Bara modeller på dina enheter och i verifierad maskinvara läser ditt arbete via URnetwork. Dina planer används inte. Dina programmeringsverktyg får inga uppgifter och får bara filer och e-post via ur om de anropar modellerna via ur. Dina agenter ber om lov innan de skriver till supporten."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.
 msgctxt "models_title"
@@ -23585,7 +23585,7 @@ msgstr "Erbjuds inte längre"
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.
 msgctxt "picker_group_plans"
 msgid "On your plans"
-msgstr "I dina abonnemang"
+msgstr "I dina planer"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.
 msgctxt "picker_group_providers"
@@ -23727,7 +23727,7 @@ msgstr "Stannar på den här enheten"
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.
 msgctxt "picker_why_plans"
 msgid "Paid by a plan you have"
-msgstr "Betalas av ett abonnemang du har"
+msgstr "Betalas av en plan du har"
 
 #. Android app string: pin app.
 msgctxt "pin_app"
@@ -25214,7 +25214,7 @@ msgstr "Slå ihop och skicka"
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.
 msgctxt "programs_model_on_plan"
 msgid "{} would run on a personal plan"
-msgstr "{} skulle köras på ett personligt abonnemang"
+msgstr "{} skulle köras på en personlig plan"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.
 msgctxt "programs_model_refused"
@@ -25566,7 +25566,7 @@ msgstr "Det här körs bara medan URnetwork är öppet."
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_plan_limit"
 msgid "The run due {} failed: your AI plan had reached its limit."
-msgstr "Körningen som var planerad till {} misslyckades: ditt AI-abonnemang hade nått sin gräns."
+msgstr "Körningen som var planerad till {} misslyckades: din AI-plan hade nått sin gräns."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the AI model or the way to it didn't answer. The next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_provider"
@@ -25631,7 +25631,7 @@ msgstr "Pausat: schemats budget är slut. Öppna schemat, höj budgeten och bekr
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.
 msgctxt "programs_schedule_paused_model"
 msgid "Paused: this program’s AI model can’t be used. Check your access, your key or your plan, or choose another model. Then open the schedule and confirm it again."
-msgstr "Pausat: det går inte att använda programmets AI-modell. Kontrollera din åtkomst, din nyckel eller ditt abonnemang, eller välj en annan modell. Öppna sedan schemat och bekräfta det igen."
+msgstr "Pausat: det går inte att använda programmets AI-modell. Kontrollera din åtkomst, din nyckel eller din plan, eller välj en annan modell. Öppna sedan schemat och bekräfta det igen."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.
 msgctxt "programs_schedule_paused_program"
@@ -28781,7 +28781,7 @@ msgstr "En del av det den här enheten har sparat kan inte läsas. Försöker ig
 #. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
 msgctxt "sidecar_state_team_unpaid"
 msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
-msgstr "Det här teamet är inte betalt än. När det har ett Team-abonnemang kan du konfigurera den här enheten."
+msgstr "Det här teamet är inte betalt än. När det har en Team-plan kan du konfigurera den här enheten."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"
@@ -33722,17 +33722,17 @@ msgstr "Ingen e-postadress"
 #. The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.
 msgctxt "team_plan_becomes_team"
 msgid "The network stays a team for good, even when its plan ends."
-msgstr "Nätverket förblir ett team för gott, även när abonnemanget tar slut."
+msgstr "Nätverket förblir ett team för gott, även när planen tar slut."
 
 #. The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.
 msgctxt "team_plan_buy"
 msgid "Buy the Team plan"
-msgstr "Köp Team-abonnemanget"
+msgstr "Köp Team-planen"
 
 #. The Team plan (A4 in DESIGN-UI.md): nothing could be read.
 msgctxt "team_plan_failed"
 msgid "The Team plan couldn’t be read."
-msgstr "Team-abonnemanget kunde inte läsas."
+msgstr "Team-planen kunde inte läsas."
 
 #. The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.
 msgctxt "team_plan_first_seats"
@@ -33742,7 +33742,7 @@ msgstr "De första {} platserna tillsammans"
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.
 msgctxt "team_plan_from_before"
 msgid "This plan is from before seats were sold. Its price follows the people in the team."
-msgstr "Det här abonnemanget är från innan platser såldes. Priset följer antalet personer i teamet."
+msgstr "Den här planen är från innan platser såldes. Priset följer antalet personer i teamet."
 
 #. The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.
 msgctxt "team_plan_further_seat"
@@ -33762,12 +33762,12 @@ msgstr "Om Team-abonnemanget"
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.
 msgctxt "team_plan_least"
 msgid "No more seats can be removed. The rest are in use or part of the plan."
-msgstr "Fler platser kan inte tas bort. Resten används eller ingår i abonnemanget."
+msgstr "Fler platser kan inte tas bort. Resten används eller ingår i planen."
 
 #. The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.
 msgctxt "team_plan_none"
 msgid "This team has no plan. It has the limits of Community."
-msgstr "Det här teamet har inget abonnemang. Gränserna för Community gäller."
+msgstr "Det här teamet har ingen plan. Gränserna för Community gäller."
 
 #. The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.
 msgctxt "team_plan_on_web"
@@ -33787,7 +33787,7 @@ msgstr "Den senaste betalningen misslyckades. Uppdatera betalningsmetoden för a
 #. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.
 msgctxt "team_plan_pro_beside"
 msgid "Your UR Pro goes on and isn’t credited. End it once the Team plan is on, or you pay for both."
-msgstr "Ditt UR Pro fortsätter och räknas inte av. Avsluta det när Team-abonnemanget är aktivt, annars betalar du för båda."
+msgstr "Ditt UR Pro fortsätter och räknas inte av. Avsluta det när Team-planen är aktiv, annars betalar du för båda."
 
 #. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
 msgctxt "team_plan_pro_ends"
@@ -33822,7 +33822,7 @@ msgstr "När teamets data för månaden är slut stoppas överföringen till nä
 #. The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.
 msgctxt "team_plan_transfer_stops_month"
 msgid "When the team’s data for the month is used up, transfer stops until the next month. With the monthly plan it goes on, at {} a TiB."
-msgstr "När teamets data för månaden är slut stoppas överföringen till nästa månad. Med månadsabonnemanget fortsätter den, för {} per TiB."
+msgstr "När teamets data för månaden är slut stoppas överföringen till nästa månad. Med månadsplanen fortsätter den, för {} per TiB."
 
 #. Team, identity provider (TM8). The button, and the title of its sheet.
 msgctxt "team_provider_connect"
@@ -33942,7 +33942,7 @@ msgstr "Har åtkomsten, inte rättigheterna"
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
 msgctxt "team_right_billing"
 msgid "See and change the plan, seats and payment"
-msgstr "Se och ändra abonnemang, platser och betalning"
+msgstr "Se och ändra plan, platser och betalning"
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Title of the sheet on which a change of the rights is signed.
 msgctxt "team_right_change"
@@ -34296,7 +34296,7 @@ msgstr "Granskare"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_approvers"
 msgid "The team’s plan allows one approval, not two."
-msgstr "Teamets abonnemang tillåter ett godkännande, inte två."
+msgstr "Teamets plan tillåter ett godkännande, inte två."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, and on a group’s page in place of the ways to change it.
 msgctxt "team_rule_bad_directory"
@@ -34316,7 +34316,7 @@ msgstr "Teamet har ingen sådan grupp: {}"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_limit"
 msgid "The team’s plan has no room for more rules or groups."
-msgstr "Teamets abonnemang har inte plats för fler regler eller grupper."
+msgstr "Teamets plan har inte plats för fler regler eller grupper."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_network"
@@ -34371,7 +34371,7 @@ msgstr "En regel kan inte ange det här: {}"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_too_long"
 msgid "The team’s plan doesn’t allow access for this long."
-msgstr "Teamets abonnemang tillåter inte så lång åtkomst."
+msgstr "Teamets plan tillåter inte så lång åtkomst."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours. Only through is team_rules_via.
 msgctxt "team_rule_bad_via"
@@ -35191,7 +35191,7 @@ msgstr "Ta bort platser"
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.
 msgctxt "team_seats_renewal"
 msgid "From {} on, they’re billed with the plan."
-msgstr "Från {} debiteras de med abonnemanget."
+msgstr "Från {} debiteras de med planen."
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.
 msgctxt "team_seats_stay"
@@ -35216,7 +35216,7 @@ msgstr "Minsta antal platser som behövs: {}"
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.
 msgctxt "team_seats_too_many"
 msgid "That’s more seats than a plan can have."
-msgstr "Ett abonnemang kan inte ha så många platser."
+msgstr "En plan kan inte ha så många platser."
 
 #. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
 msgctxt "team_seats_used"
@@ -36629,12 +36629,12 @@ msgstr "Modellen svarar inte"
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.
 msgctxt "tuning_pause_plan"
 msgid "Waiting for your plan’s limit"
-msgstr "Väntar på abonnemangets gräns"
+msgstr "Väntar på planens gräns"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.
 msgctxt "tuning_pause_plan_until"
 msgid "Waiting for your plan’s limit until {}"
-msgstr "Väntar på abonnemangets gräns till {}"
+msgstr "Väntar på planens gräns till {}"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.
 msgctxt "tuning_pause_refused"
@@ -37269,7 +37269,7 @@ msgstr "Konfigurera den här datorn"
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer, and the network already has the most devices its plan holds.
 msgctxt "ur_set_up_limit"
 msgid "This network has as many devices as its plan allows"
-msgstr "Det här nätverket har så många enheter som dess abonnemang tillåter"
+msgstr "Det här nätverket har så många enheter som dess plan tillåter"
 
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer. It is set up, and ur is not ready yet; the screen opens by itself once it is.
 msgctxt "ur_set_up_unready"

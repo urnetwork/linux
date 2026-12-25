@@ -1715,7 +1715,7 @@ msgstr "결제하기"
 #. What an agent asks to do: set when a program runs by itself
 msgctxt "approval_act_program_schedule"
 msgid "Schedule a program"
-msgstr "프로그램 예약"
+msgstr "프로그램 일정 설정"
 
 #. What an agent asks to do: share a program with others
 msgctxt "approval_act_program_share"
@@ -25322,7 +25322,7 @@ msgstr "풀 리퀘스트 업데이트"
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.
 msgctxt "programs_reach_unread"
 msgid "What this schedule may use and spend now couldn’t be read. What you don’t enter again is no longer allowed."
-msgstr "이 예약이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다."
+msgstr "이 일정이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다."
 
 #. Android Programs, T13 through T18. Recipients
 msgctxt "programs_recipients"
@@ -25768,7 +25768,7 @@ msgstr "더 이상 자동으로 시작되지 않습니다. 실행 기록과 파�
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.
 msgctxt "programs_unschedule_title"
 msgid "Remove the schedule of {}?"
-msgstr "{}의 예약을 삭제할까요?"
+msgstr "{}의 일정을 삭제할까요?"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a week.
 msgctxt "programs_weekly"

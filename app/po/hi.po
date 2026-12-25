@@ -29791,7 +29791,7 @@ msgstr "आपके आयात लोड नहीं हो सके।"
 #. Android personal skill review, intro.
 msgctxt "skills_intro"
 msgid "Ready-made skills for your agents, each set up in its own enclave in one tap"
-msgstr "आपके एजेंट के लिए तैयार कौशल। हर कौशल एक टैप में अपने अलग एनक्लेव में सेट होता है।"
+msgstr "आपके एजेंट के लिए तैयार कौशल। हर कौशल एक टैप में अपने अलग एन्क्लेव में सेट होता है।"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.
 msgctxt "skills_items_off"
@@ -29926,7 +29926,7 @@ msgstr "आयात की पहुँच"
 #. Android personal skill review, remove.
 msgctxt "skills_remove"
 msgid "Remove its enclave and setup snapshot. Your program history, branches and open pull requests stay."
-msgstr "इसका एनक्लेव और सेटअप स्नैपशॉट हट जाएगा। प्रोग्राम का इतिहास, ब्रांच और खुले पुल अनुरोध बने रहेंगे।"
+msgstr "इसका एन्क्लेव और सेटअप स्नैपशॉट हट जाएगा। प्रोग्राम का इतिहास, ब्रांच और खुले पुल अनुरोध बने रहेंगे।"
 
 #. Android personal skill review, retry.
 msgctxt "skills_retry"

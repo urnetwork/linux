@@ -3467,7 +3467,7 @@ msgstr "Το πρόγραμμα εκτελείται αυτές τις ώρες 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.
 msgctxt "approval_note_does_scheduled"
 msgid "The program’s schedule asks for your approval here."
-msgstr "Το πρόγραμμα εκτέλεσης ζητά εδώ την έγκρισή σας."
+msgstr "Το χρονοδιάγραμμα του προγράμματος ζητά εδώ την έγκρισή σας."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.
 msgctxt "approval_note_does_send_device"
@@ -12381,8 +12381,8 @@ msgstr "Προσθήκη πίστωσης"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "{} enclave θα σταματούσε αν εξαντληθεί το υπόλοιπο"
-msgstr[1] "{} enclaves θα σταματούσαν αν εξαντληθεί το υπόλοιπο"
+msgstr[0] "{} θύλακας θα σταματούσε αν εξαντληθεί το υπόλοιπο"
+msgstr[1] "{} θύλακες θα σταματούσαν αν εξαντληθεί το υπόλοιπο"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -13024,7 +13024,7 @@ msgstr "Αποστολή αιτήματος"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.
 msgctxt "compute_request_sent"
 msgid "Sent to your network’s Owners and Billing admins."
-msgstr "Στάλθηκε στους Κατόχους και τους Διαχειριστές χρεώσεων του δικτύου σας."
+msgstr "Στάλθηκε στους Ιδιοκτήτες και τους Διαχειριστές χρεώσεων του δικτύου σας."
 
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.
 msgctxt "compute_reserve_failed"
@@ -13106,7 +13106,7 @@ msgstr "Προσαρμογές"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "Enclaves"
+msgstr "Θύλακες"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13146,7 +13146,7 @@ msgstr "Ο λογαριασμός υπολογιστικής ισχύος αυτ
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "Το υπόλοιπο εξαντλήθηκε: νέες κλήσεις μοντέλων και αναζητήσεις απορρίπτονται και τα ενεργά enclaves σταματούν σταδιακά."
+msgstr "Το υπόλοιπο εξαντλήθηκε: νέες κλήσεις μοντέλων και αναζητήσεις απορρίπτονται και οι ενεργοί θύλακες σταματούν σταδιακά."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13156,7 +13156,7 @@ msgstr "Το υπόλοιπο είναι χαμηλό."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "Η υπολογιστική ισχύς έχει ανασταλεί: τα απομακρυσμένα μοντέλα απορρίπτονται και τα enclaves σταματούν μέχρι να προστεθεί πίστωση."
+msgstr "Η υπολογιστική ισχύς έχει ανασταλεί: τα απομακρυσμένα μοντέλα απορρίπτονται και οι θύλακες σταματούν μέχρι να προστεθεί πίστωση."
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -25319,7 +25319,7 @@ msgstr "Άλλη συσκευή"
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: one of the person's enclaves, a protected computer in the cloud that runs agents.
 msgctxt "programs_place_enclave"
 msgid "Enclave"
-msgstr "Enclave"
+msgstr "Θύλακας"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.
 msgctxt "programs_place_this_device"
@@ -25399,7 +25399,7 @@ msgstr "Ενημέρωση αιτήματος έλξης"
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.
 msgctxt "programs_reach_unread"
 msgid "What this schedule may use and spend now couldn’t be read. What you don’t enter again is no longer allowed."
-msgstr "Δεν ήταν δυνατή η ανάγνωση όσων μπορεί να χρησιμοποιεί και να ξοδεύει τώρα αυτός ο προγραμματισμός. Ό,τι δεν καταχωρίσετε ξανά δεν θα επιτρέπεται πλέον."
+msgstr "Δεν ήταν δυνατή η ανάγνωση όσων μπορεί να χρησιμοποιεί και να ξοδεύει τώρα αυτό το χρονοδιάγραμμα. Ό,τι δεν καταχωρίσετε ξανά δεν θα επιτρέπεται πλέον."
 
 #. Android Programs, T13 through T18. Recipients
 msgctxt "programs_recipients"
@@ -25846,7 +25846,7 @@ msgstr "Δεν θα ξεκινά πλέον μόνο του. Οι εκτελέσ
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.
 msgctxt "programs_unschedule_title"
 msgid "Remove the schedule of {}?"
-msgstr "Κατάργηση του προγραμματισμού του {};"
+msgstr "Κατάργηση του χρονοδιαγράμματος του {};"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a week.
 msgctxt "programs_weekly"

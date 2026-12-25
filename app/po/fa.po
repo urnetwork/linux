@@ -12549,7 +12549,7 @@ msgstr "ابتدا برای محفظه نامی بگذارید."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.
 msgctxt "compute_launch_no_room"
 msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
-msgstr "تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظه‌ای اجاره کنید، اما می‌توانید از محفظه‌ای در ابر خودتان استفاده کنید."
+msgstr "تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظهٔ امن اجاره کنید، اما می‌توانید از محفظهٔ امنی در ابر خودتان استفاده کنید."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -13248,7 +13248,7 @@ msgstr "{} گیگابایت"
 #. Compute plans, balance and storage (T7 and T63–T68). Includes Pro and your mail enclave all month
 msgctxt "compute_tier_includes"
 msgid "Includes Pro and your mail enclave all month"
-msgstr "شامل Pro و محیط ایزولهٔ ایمیل برای کل ماه"
+msgstr "شامل Pro و محفظهٔ امن ایمیل برای کل ماه"
 
 #. Compute plans, balance and storage (T7 and T63–T68). cpu-1 · Included in Compute Mini
 msgctxt "compute_tier_indexer"
@@ -13328,7 +13328,7 @@ msgstr "فایل‌های ذخیره‌شده ممکن است تا ۳۰ روز �
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
 msgid "Only this enclave can use the reserve. If it stops early, you get the rest back."
-msgstr "تنها این محیط از رزرو استفاده می‌کند. اگر زودتر متوقف شود باقیمانده برمی‌گردد."
+msgstr "تنها این محفظهٔ امن از مبلغ رزروشده استفاده می‌کند. اگر زودتر متوقف شود، باقیمانده به شما برمی‌گردد."
 
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
@@ -13353,7 +13353,7 @@ msgstr "طرح Team برای ایمیل، جست‌وجو و فضای بیش ا�
 #. Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.
 msgctxt "compute_tier_why"
 msgid "Remote models and your mail enclave need compute."
-msgstr "مدل‌های راه دور و محیط ایمیل به پردازش نیاز دارند."
+msgstr "مدل‌های راه دور و محفظهٔ امن ایمیل شما به پردازش نیاز دارند."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: since the network's first charge.
 msgctxt "compute_window_all"
@@ -19672,7 +19672,7 @@ msgstr "این رایانه وارد می‌ماند. در Antigravity روی ه
 #. Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.
 msgctxt "google_plan_enclave_disconnect"
 msgid "This removes the plan’s login from the enclave."
-msgstr "ورود طرح از محیط امن حذف می‌شود."
+msgstr "ورود طرح از محفظهٔ امن حذف می‌شود."
 
 #. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.
 msgctxt "google_plan_footer"
@@ -19692,7 +19692,7 @@ msgstr "Antigravity پیدا نشد"
 #. Android account plans and the Google AI connection screen. No eligible computer or enclave is available.
 msgctxt "google_plan_no_machine"
 msgid "No eligible computer or enclave is available."
-msgstr "رایانه یا محیط امن واجد شرایط موجود نیست."
+msgstr "رایانه یا محفظهٔ امن واجد شرایطی موجود نیست."
 
 #. Android account plans and the Google AI connection screen. Update Antigravity
 msgctxt "google_plan_old"
@@ -19722,7 +19722,7 @@ msgstr "مانده {0}، بازنشانی {1}"
 #. Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.
 msgctxt "google_plan_restart"
 msgid "Sign in again because your enclave restarted."
-msgstr "پس از راه‌اندازی دوبارهٔ محیط امن وارد شوید."
+msgstr "محفظهٔ امن شما دوباره راه‌اندازی شده است؛ دوباره وارد شوید."
 
 #. Android account plans and the Google AI connection screen. Sandbox {status} {status} is the localized On or Off value.
 msgctxt "google_plan_sandbox"
@@ -19737,7 +19737,7 @@ msgstr "راه‌اندازی"
 #. Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.
 msgctxt "google_plan_setup_warning"
 msgid "Runs Google’s install command in your enclave."
-msgstr "فرمان نصب Google را در محیط امن شما اجرا می‌کند."
+msgstr "فرمان نصب Google را در محفظهٔ امن شما اجرا می‌کند."
 
 #. Android account plans and the Google AI connection screen. Not signed in
 msgctxt "google_plan_signed_out"
@@ -23130,7 +23130,7 @@ msgstr "در سی روز گذشته هیچ فراخوانی از بودجه نگ
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
 msgctxt "overrun_calls_unread"
 msgid "The calls couldn’t be read."
-msgstr "فراخوان‌ها خوانده نشدند."
+msgstr "فراخوانی‌ها خوانده نشدند."
 
 #. Android Model providers and the charge summary on Compute balance. Device ceiling
 msgctxt "overrun_ceiling"
@@ -23170,7 +23170,7 @@ msgstr "ادامهٔ استفاده"
 #. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
 msgctxt "overrun_keep_effect"
 msgid "Your network’s calls can go to {}. If one charges past a budget again, you’re told."
-msgstr "فراخوان‌های شبکهٔ شما می‌توانند به {} بروند. اگر یکی دوباره از بودجه بگذرد، به شما گفته می‌شود."
+msgstr "فراخوانی‌های شبکهٔ شما می‌توانند به {} بروند. اگر یکی دوباره از بودجه بگذرد، به شما گفته می‌شود."
 
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
 msgctxt "overrun_kept"
@@ -29791,7 +29791,7 @@ msgstr "موارد درون‌ریزی‌شدهٔ شما بارگیری نشد."
 #. Android personal skill review, intro.
 msgctxt "skills_intro"
 msgid "Ready-made skills for your agents, each set up in its own enclave in one tap"
-msgstr "مهارت‌های آماده برای عامل‌های شما که هرکدام با یک لمس در محیط امن خود راه‌اندازی می‌شود"
+msgstr "مهارت‌های آماده برای عامل‌های شما که هرکدام با یک لمس در محفظهٔ امن خود راه‌اندازی می‌شود"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.
 msgctxt "skills_items_off"
@@ -29926,7 +29926,7 @@ msgstr "دسترسی‌های مورد درون‌ریزی‌شده"
 #. Android personal skill review, remove.
 msgctxt "skills_remove"
 msgid "Remove its enclave and setup snapshot. Your program history, branches and open pull requests stay."
-msgstr "محیط امن و تصویر تنظیمات حذف می‌شود. سابقه برنامه، شاخه‌ها و درخواست‌های ادغام باز می‌مانند."
+msgstr "محفظهٔ امن و تصویر تنظیمات آن حذف می‌شود. سابقهٔ برنامه، شاخه‌ها و درخواست‌های ادغامِ باز باقی می‌مانند."
 
 #. Android personal skill review, retry.
 msgctxt "skills_retry"
