@@ -53,6 +53,11 @@ std::string AboutMost(const std::string& likely, const std::string& most) {
   return Format(T_("tuning_about_most", "About {0}, at most {1}"), likely, most);
 }
 
+// The other computer that it runs on, "" for this one.
+std::string DeviceOf(const Snapshot& now) {
+  return now.device_key.empty() ? std::string() : TuningDeviceName(now.device_name);
+}
+
 void DrawSetting(Row& row, const urnet::SidecarTuningSetting& setting) {
   row.SetTitle(TuningSettingName(setting.name));
   row.ShowWhole();
@@ -100,6 +105,8 @@ class ModelTuningScreen::StartSheet : public LiveSheet {
     std::string said;
     if (known) {
       FactsCard::Facts facts;
+      const std::string device = DeviceOf(now);
+      if (!device.empty()) facts.emplace_back(T_("bot_agent_runs_on", "Runs on"), device);
       if (start.charged)
         facts.emplace_back(T_("cloud_cost", "Cost"),
                            AboutMost(MoneyText(start.likely_nano_usd, Money::Balance),
@@ -111,7 +118,7 @@ class ModelTuningScreen::StartSheet : public LiveSheet {
       facts.emplace_back(T_("bot_runs", "Runs"),
                          AboutMost(CountText(start.likely_runs), CountText(start.most_runs)));
       facts_.Show(facts);
-      const std::string pays = TuningPaysWords(now.pays, now.plan_name);
+      const std::string pays = TuningPaysWords(now.pays, now.plan_name, device);
       Say(*pays_, pays);
       guess_->set_visible(start.guess);
       Say(*keepOpen_, KeepOpenLine(now.pauses_away));
@@ -340,13 +347,14 @@ class ModelTuningScreen::SendSheet : public LiveSheet {
 
 // ---- the page -----------------------------------------------------------------------------
 
-ModelTuningScreen::ModelTuningScreen(const ScreenContext& context, const std::string& name)
+ModelTuningScreen::ModelTuningScreen(const ScreenContext& context, const std::string& name,
+                                     const std::string& device)
     : ControllerScreen(context, name.empty() ? Glib::ustring(T_("tuning_title", "Tuning"))
                                              : Glib::ustring(name)) {
   EnsureBotCss();
   MakePage();
-  Open([key = route().argument](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-    return sidecar.openModelTuningViewController(api, key);
+  Open([device, key = route().argument](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+    return sidecar.openModelTuningViewControllerOn(api, device, key);
   });
 }
 
@@ -355,6 +363,7 @@ ModelTuningScreen::~ModelTuningScreen() = default;
 
 void ModelTuningScreen::MakePage() {
   fullName_ = column().AddNote({});
+  away_ = column().AddNote({});
   column().AddCard(failed_);
   column().AddBlock(read_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
@@ -370,6 +379,7 @@ void ModelTuningScreen::MakePage() {
   line_ = page_.AddNote({});
   pays_ = page_.AddNote({});
   keepOpen_ = page_.AddNote({});
+  page_.AddCard(terms_);
   page_.AddBlock(limitBox_);
   busy_ = page_.AddNote({});
 
@@ -399,15 +409,21 @@ void ModelTuningScreen::Draw(const Snapshot* snapshot) {
   now_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
   if (snapshot && !snapshot->name.empty()) SetTitle(Shown(snapshot->name));
   Say(*fullName_, snapshot ? Shown(snapshot->full_name) : std::string());
+  Say(*away_, snapshot && snapshot->unreachable ? TuningAwayWords(DeviceOf(*snapshot))
+                                                : std::string());
   // a form over the page says its own, and so does a field
   const bool fails = snapshot && !snapshot->failed_act.empty() && !snapshot->start &&
                      !snapshot->send && !(IsLimitWrong(*snapshot) && snapshot->needs_limit);
   failed_.Show(fails ? TuningFailedWords(*snapshot) : std::string(),
                Action{T_("got_it", "Got it"),
                       [this] { Act([](const Controller& c) { c.clearFailed(); }); }});
-  const ReadView view =
-      ReadViewFor(snapshot, ReadWords{T_("picker_group_gone", "No longer offered"),
-                                      T_("models_unread", "The models couldn’t be read.")});
+  const std::string unread = T_("models_unread", "The models couldn’t be read.");
+  const ReadView view = ReadViewFor(
+      snapshot, ReadWords{T_("picker_group_gone", "No longer offered"),
+                          snapshot && snapshot->read
+                              ? TuningUnreadWords(snapshot->read->error_id, DeviceOf(*snapshot),
+                                                  unread)
+                              : unread});
   read_.Show(view);
   const bool content = snapshot && view.body == ReadBody::Content;
   page_.set_visible(content);
@@ -432,7 +448,7 @@ void ModelTuningScreen::DrawState(const Snapshot& now) {
                    TuningProgressWords(done, running),
                    running ? T_("program_status_working", "Working") : "");
   }
-  Say(*verdict_, paused ? TuningPauseWords(now.pause_id, now.until_millis)
+  Say(*verdict_, paused ? TuningPauseWords(now.pause_id, now.until_millis, DeviceOf(now))
                         : TuningVerdictWords(now.state));
   std::string line;
   if (ready) line = T_("tuning_line", "Finds settings that solve more for less.");
@@ -442,12 +458,14 @@ void ModelTuningScreen::DrawState(const Snapshot& now) {
   if (now.state == urnet::SidecarTuningCannot)
     line = TuningWhyNotWords(now.why_not_id, now.why_not, now.pays);
   Say(*line_, line);
-  Say(*pays_, ready ? TuningPaysWords(now.pays, now.plan_name) : std::string());
+  Say(*pays_, ready ? TuningPaysWords(now.pays, now.plan_name, DeviceOf(now)) : std::string());
   Say(*keepOpen_, KeepOpenLine(running && now.pauses_away));
   Say(*busy_, now.busy_name.empty()
                   ? std::string()
                   : Format(T_("tuning_busy", "{} is being tuned. Only one runs at a time."),
                            InSentence(Shown(now.busy_name))));
+
+  DrawTerms(now);
 
   // it goes on under a higher limit where it reached the one it had
   const bool asks = paused && now.needs_limit && now.can_go_on;
@@ -466,6 +484,19 @@ void ModelTuningScreen::DrawState(const Snapshot& now) {
     limitBox_.append(*MakeNote(LimitLine()));
   }
   limit_->SetWrong(IsLimitWrong(now), TuningLimitWords(charged));
+}
+
+// What has to stand over Continue: on which computer, and what the runs that follow cost.
+void ModelTuningScreen::DrawTerms(const Snapshot& now) {
+  FactsCard::Facts facts;
+  if (const std::string device = DeviceOf(now); !device.empty())
+    facts.emplace_back(T_("bot_agent_runs_on", "Runs on"), device);
+  if (now.state == urnet::SidecarTuningPaused && now.can_go_on && now.progress &&
+      now.progress->charged)
+    facts.emplace_back(T_("tuning_cost_left", "Cost of the remaining runs"),
+                       AboutMost(MoneyText(now.progress->likely_nano_usd, Money::Balance),
+                                 MoneyText(now.progress->most_nano_usd, Money::Balance)));
+  terms_.Show(facts);
 }
 
 // What was measured, on both sides, and always what that covers.
@@ -549,10 +580,12 @@ void ModelTuningScreen::DrawInUse(const Snapshot& now) {
     row.SetBusy(now.act == urnet::SidecarTuningActGoBack);
     row.set_sensitive(now.act.empty());
   });
-  forgetCard_.set_visible(!now.tuning_id.empty() && now.state != urnet::SidecarTuningRunning);
+  // on the computer that ran it, and there alone
+  forgetCard_.set_visible(!now.tuning_id.empty() && now.device_key.empty() &&
+                          now.state != urnet::SidecarTuningRunning);
   forget_->OnPress([this, tuning = now.tuning_id] { AskForget(tuning); });
   forget_->SetBusy(now.act == urnet::SidecarTuningActForget);
-  forget_->set_sensitive(now.act.empty());
+  forget_->set_sensitive(now.can_forget);
 }
 
 FootButton ModelTuningScreen::ButtonOf(TuningAct act, bool first, const Snapshot& now) {

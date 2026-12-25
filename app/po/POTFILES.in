@@ -102,6 +102,7 @@ src/sidecar/Page.cpp
 src/sidecar/Screen.cpp
 src/sidecar/SectionTabs.cpp
 src/sidecar/ShellFrame.cpp
+src/sidecar/SignInPage.hpp
 src/sidecar/WindowedList.cpp
 # the sidecar's Burner
 src/sidecar/burner/BlockedScreen.cpp

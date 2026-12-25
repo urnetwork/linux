@@ -1321,6 +1321,19 @@ std::string SidecarHelperDirectory() {
   return g_file_test(directory.c_str(), G_FILE_TEST_IS_DIR) ? directory : std::string();
 }
 
+urnet::SidecarDaemon OpenDaemon(const urnet::Api& api, const urnet::LocalState& local) {
+  urnet::SidecarDaemonSettings settings;
+  if (const auto defaults = urnet::defaultSidecarDaemonSettings()) settings = *defaults;
+  // Burner, Bot and Storage run in this process: the app starts no `ur` (sidecar
+  // owner decisions 1226 and 1227)
+  settings.in_app = true;
+  if (const std::string helpers = SidecarHelperDirectory(); !helpers.empty()) {
+    settings.helper_directory = helpers;
+  }
+  // no presence signer: on Linux the daemon's own authenticator holds the key
+  return api.openSidecarDaemon(local, {}, settings);
+}
+
 }  // namespace
 
 urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
@@ -1332,16 +1345,19 @@ urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
     api = networkSpace_->getApi();
     local = asyncLocalState_->getLocalState();
   }
-  urnet::SidecarDaemonSettings settings;
-  if (const auto defaults = urnet::defaultSidecarDaemonSettings()) settings = *defaults;
-  // Burner, Bot and Storage run in this process: the app starts no `ur` (sidecar
-  // owner decisions 1226 and 1227)
-  settings.in_app = true;
-  if (const std::string helpers = SidecarHelperDirectory(); !helpers.empty()) {
-    settings.helper_directory = helpers;
+  return OpenDaemon(api, local);
+}
+
+urnet::SidecarDaemon SdkHost::OpenSignedOutSidecarDaemon() {
+  urnet::Api api;
+  urnet::LocalState local;
+  {
+    std::scoped_lock lock(mutex_);
+    if (IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
+    api = networkSpace_->getApi();
+    local = asyncLocalState_->getLocalState();
   }
-  // no presence signer: on Linux the daemon's own authenticator holds the key
-  return api.openSidecarDaemon(local, {}, settings);
+  return OpenDaemon(api, local);
 }
 
 void SdkHost::GiveDeviceToSidecar(const urnet::Sidecar& sidecar) {
