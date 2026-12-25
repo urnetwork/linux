@@ -290,12 +290,16 @@ std::string OutcomeWords(const std::string& outcome) {
   return T_("bot_run_approval_closed", "No longer waiting");
 }
 
-// What a call waits for, or was refused for want of; "" for none that this app knows. A
-// joined session shows its messages alone, so the device is always this one's own run.
-std::string NeedsWords(const urnet::SidecarThreadToolView& tool) {
+// What a call waits for, or was refused for want of; "" for none that this app knows.
+// `device` is the one that runs it, "" for this one.
+std::string NeedsWords(const urnet::SidecarThreadToolView& tool, const std::string& device) {
   const std::string& needs = tool.needs;
   if (needs == urnet::SidecarThreadNeedsApproval)
     return T_("bot_run_needs_approval", "Waits for your approval.");
+  if (needs == urnet::SidecarThreadNeedsPrivateInput && !device.empty())
+    return Format(T_("bot_run_needs_private_input_on",
+                     "Waits until you enter something private on {}."),
+                  InSentence(Shown(device)));
   if (needs == urnet::SidecarThreadNeedsPrivateInput)
     return T_("bot_run_needs_private_input",
               "Waits until you enter "
@@ -408,7 +412,7 @@ class ToolPart : public FoldingPart {
     const bool parked = tool_.state == urnet::SidecarThreadToolParked;
     kit::SetTextOrCollapse(
         *line_,
-        JoinFacts({changed, NeedsWords(tool_),
+        JoinFacts({changed, NeedsWords(tool_, links_.device),
                    parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
                    tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);

@@ -322,6 +322,9 @@ std::string ModelTitle(const urnet::SidecarRunRequest& request) {
   const std::string model = NameOfModel(request.model_name, request.model);
   if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty())
     return Format(T_("bot_run_model_stopped", "{} couldn’t answer"), InSentence(model));
+  // a run on another device doesn't say which
+  if (purpose == urnet::SidecarRunPurposeModelFailure)
+    return T_("bot_run_model_stopped_unnamed", "The AI model couldn’t answer");
   if (purpose == urnet::SidecarRunPurposeModel)
     return T_("bot_run_another_model", "Another model");
   if (purpose == urnet::SidecarRunPurposeProvider)

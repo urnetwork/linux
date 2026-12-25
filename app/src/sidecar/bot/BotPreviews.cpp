@@ -686,20 +686,9 @@ urnet::SidecarComputePlansSnapshot TermsOf() {
   terms.hour_nano_usd = 12 * kCent;
   terms.reserve = true;
   terms.reserve_nano_usd = 86 * kDollar + 40 * kCent;
-  auto& notice = launch.disclosure.emplace();
-  notice.id = "TEE-1";
-  notice.version = 3;
-  notice.asks =
-      "This machine belongs to somebody else. Read what they could do before you start it.";
-  notice.summary =
-      "The chip keeps what runs there from its holder, as far as the chip itself holds.";
-  notice.exposed_lines = urnet::StringList{
-      "What your agents read and write there, if the holder breaks the chip's protection.",
-      "How much the machine is used, and when."};
-  notice.private_lines = urnet::StringList{"Your sign-in and your keys on this device."};
-  plans.button->act = urnet::SidecarComputeActAcknowledge;
-  plans.button->state = urnet::SidecarComputeButtonOff;
-  plans.button->reason = urnet::SidecarComputeReasonDisclosure;
+  terms.tier_id = urnet::SidecarModelTierEnterprise;
+  plans.button->act = urnet::SidecarComputeActStart;
+  plans.button->nano_usd = terms.reserve_nano_usd;
   return plans;
 }
 

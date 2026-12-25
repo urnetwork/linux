@@ -777,10 +777,25 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   const Route records{place::kRecords};
   const Route domain{place::kRecords, "example.com"};
   add("records", records, PreviewRecords,
-      Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none")"));
+      Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none","can_turn_off":true,
+    "own_domains":["example.com","shop.example"])"));
   // off on this computer alone, and nobody else receives
   add("records-off-here", records, PreviewRecords,
       Records(R"(,"here_state":"off","can_turn_on_here":true,"others":"none")"));
+  // just allowed to receive: mail comes in once its key is known everywhere
+  add("records-starts", records, PreviewRecords,
+      Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none","starts_at_millis":)" +
+              Ago(-10)));
+  // turned off for the whole network by an Owner or Admin, for one of them and for a member
+  add("records-turned-off", records, PreviewRecords,
+      With(R"("mail_state":"off","turned_off":true,"can_turn_on":true,"own_domains":["example.com"])"));
+  add("records-turned-off-member", records, PreviewRecords,
+      With(R"("mail_state":"off","turned_off":true)"));
+  add("records-turning-off", records, PreviewRecords,
+      Records(R"(,"here_state":"on","act":"turn_off","task":{"state":"running"})"));
+  add("records-turn-off-failed", records, PreviewRecords,
+      Records(R"(,"here_state":"on","can_turn_off_here":true,"can_turn_off":true,"act":"turn_off",
+    "task":{"state":"unknown"})"));
   // another device began to turn mail on and is gone
   add("records-unfinished", records, PreviewRecords,
       With(R"("mail_state":"off","unfinished":{"id":"b1","device":"dana-laptop","can_start_again":true})"));

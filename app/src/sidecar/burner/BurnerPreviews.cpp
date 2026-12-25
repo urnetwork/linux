@@ -86,6 +86,17 @@ void AddPreviews(Areas& areas) {
     "receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
   AddHome(areas, "home-off", std::string("{\"version\":1,") + kContent + R"(,"body":"off"})", {},
           R"({"version":1,"need_count":0,"can_turn_on":true})");
+  // an Owner or Admin turned it off for the whole network
+  const std::string turnedOff =
+      std::string("{\"version\":1,") + kContent + R"(,"body":"off","turned_off":true})";
+  AddHome(areas, "home-turned-off", turnedOff, {},
+          R"({"version":1,"need_count":0,"mail_state":"off","turned_off":true,"can_turn_on":true})");
+  AddHome(areas, "home-turned-off-member", turnedOff, {},
+          R"({"version":1,"need_count":0,"mail_state":"off","turned_off":true})");
+  // this device was just allowed to receive
+  std::string starts = FullHome();
+  starts.insert(starts.size() - 1, R"(,"starts_at_millis":)" + Ago(-10));
+  AddHome(areas, "home-starts", starts);
   // the logins the person saved stay theirs while mail is off
   const std::string off = std::string("{\"version\":1,") + kContent + R"(,"body":"off")";
   const std::string saved = R"("logins":[
@@ -111,6 +122,9 @@ void AddPreviews(Areas& areas) {
           off + R"(,"query":"zebra","login_count":14,"add_login_key":"logins"})");
   AddHome(areas, "home-off-never", off + R"(,"logins_need_mail":true})", {},
           R"({"version":1,"need_count":0,"can_turn_on":true})");
+  AddHome(areas, "home-rules",
+          off + R"(,"rules":{"state_id":"turn_on","is_admin":true,"can_turn_on":true,"pausing_count":2,"error_id":"failed"}})");
+  AddHome(areas, "home-rules-ask", off + R"(,"rules":{"state_id":"ask_admin"}})");
   AddHome(areas, "home-off-not-read", off + R"(,"logins_error_id":"MAIL_OFFLINE"})");
   AddHome(areas, "home-off-not-consented", off + R"(,"logins_error_id":"MAIL_NOT_CONSENTED"})");
   std::string beside = FullHome();

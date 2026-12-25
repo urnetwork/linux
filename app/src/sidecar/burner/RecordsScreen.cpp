@@ -35,6 +35,8 @@ Words Refusal(const std::string& errorId) {
     return {"burner_records_changed", "This changed since you opened it. Check it again."};
   if (errorId == urnet::SidecarMailErrorRecordsRole)
     return {"burner_records_admin", "An Owner or Admin can fix this"};
+  // turned off while this device was turning it on for itself
+  if (errorId == "MAIL_TURNED_OFF") return MailOffWords(true);
   if (errorId == urnet::SidecarMailErrorBegunElsewhere) {
     return {"burner_records_unfinished_unnamed",
             "Another device started to turn on mail but didn’t finish."};
@@ -391,7 +393,11 @@ class RecordsScreen : public Screen {
         MakeButton(ButtonKind::Primary, {" ", [this] {
                                            if (domain_.empty()) {
                                              if (held_.can_turn_on) {
-                                               AskToTurnOn();
+                                               if (held_.turned_off) {
+                                                 AskToTurnOnAgain();
+                                               } else {
+                                                 AskToTurnOn();
+                                               }
                                              } else {
                                                AskToStartAgain();
                                              }
@@ -438,6 +444,7 @@ class RecordsScreen : public Screen {
       read_->Show(ViewOf(std::nullopt, {}));
       if (domain_.empty())
         mailOn_->SetTitle(T_("burner_records_checking", "Checking your mail records…"));
+      if (turnOff_) turnOff_->set_visible(false);
       ShowFoot(false);
       return;
     }
@@ -450,7 +457,8 @@ class RecordsScreen : public Screen {
     const ReadView view = ViewOf(snapshot->read, words);
     read_->Show(view);
     // what Fix came to is said where it was pressed
-    ShowSaid(*said_, snapshot->fix ? Glib::ustring() : ActText(snapshot->task));
+    const bool below = snapshot->act == urnet::SidecarMailRecordsActTurnOff;
+    ShowSaid(*said_, snapshot->fix || below ? Glib::ustring() : ActText(snapshot->task));
     if (domain_.empty()) {
       DrawList();
     } else {
@@ -499,15 +507,25 @@ class RecordsScreen : public Screen {
     more_ = Gtk::make_managed<MoreRows>(
         [this] { Act([](const RecordsMail& mail) { mail.loadMoreDomains(); }); });
     page_->AddBlock(*more_);
+    // last, under all that it would stop
+    turnOff_ = MakeButton(
+        ButtonKind::Text,
+        {T_("burner_mail_turn_off_network", "Turn off mail for the whole network"),
+         [this] { AskToTurnOff(); }, true});
+    WrapButton(*turnOff_);
+    Flush(*turnOff_);
+    turnOff_->set_visible(false);
+    column().AddBlock(*turnOff_);
+    offSaid_ = column().AddNote({});
+    offSaid_->set_visible(false);
   }
 
   void DrawList() {
     const std::string& state = held_.mail_state;
     tools_->set_visible(state == urnet::SidecarNetworkMailOn);
     mailOn_->SetTitle(state == urnet::SidecarNetworkMailOn ? T_("burner_records_on", "Mail is on")
-                      : state == urnet::SidecarNetworkMailOff     ? T_("burner_mail_off",
-                                                                       "Mail isn’t on for this "
-                                                                       "network yet")
+                      : state == urnet::SidecarNetworkMailOff
+                          ? Say_(MailOffWords(held_.turned_off))
                       : state == urnet::SidecarNetworkMailUnknown ? T_("burner_unavailable",
                                                                        "Mail isn’t available "
                                                                        "right now.")
@@ -515,6 +533,9 @@ class RecordsScreen : public Screen {
                                                                        "Checking your mail "
                                                                        "records…"));
     std::string left;
+    if (held_.turned_off && !held_.can_turn_on && !TurningOn() && !held_.unfinished) {
+      left = T_("burner_mail_turned_off_ask", "An Owner or Admin can turn it on again.");
+    }
     if (held_.unfinished) {
       left = UnfinishedText(*held_.unfinished);
       if (!held_.unfinished->can_start_again && !TurningOn())
@@ -525,6 +546,7 @@ class RecordsScreen : public Screen {
     mailOn_->ShowWhole();
     mailOn_->SetNote(left);
     DrawHere();
+    DrawTurnOff();
     indexer_->SetGo(held_.receiver ? SanitizeExternalDisplayText(held_.receiver->name)
                                    : std::string());
     search_->set_visible(held_.can_search);
@@ -552,7 +574,7 @@ class RecordsScreen : public Screen {
     const bool off = held_.here_state == urnet::SidecarMailHereOff;
     here_->set_visible(on || off);
     if (!on && !off) return;
-    here_->SetNote(on ? std::string() : OffHereText(held_.others));
+    here_->SetNote(on ? StartsAtText(held_.starts_at_millis) : OffHereText(held_.others));
     here_->SetSwitch(on, [this](bool turned) {
       if (turned) {
         Act([](const RecordsMail& mail) { mail.turnOnHere(); });
@@ -572,6 +594,52 @@ class RecordsScreen : public Screen {
              TurnOffHereText(held_.others), T_("turn_off", "Turn off"), true},
             [this, alive = std::weak_ptr<bool>(alive_)] {
               if (!alive.expired()) Act([](const RecordsMail& mail) { mail.turnOffHere(); });
+            });
+  }
+  // Mail for the whole network. What runs meanwhile keeps the button in its place.
+  void DrawTurnOff() {
+    const bool turning = Busy() && held_.act == urnet::SidecarMailRecordsActTurnOff;
+    turnOff_->set_visible(held_.can_turn_off || turning || (Busy() && turnOff_->get_visible()));
+    SetButtonBusy(*turnOff_, turning);
+    turnOff_->set_sensitive(held_.can_turn_off);
+    ShowSaid(*offSaid_, held_.act == urnet::SidecarMailRecordsActTurnOff ? ActText(held_.task)
+                                                                         : Glib::ustring());
+  }
+  // What it does, and what is left to do at the DNS host of the network's own domains.
+  std::string WithDomains(const std::string& does, const char* format) const {
+    if (!held_.own_domains || held_.own_domains->empty()) return does;
+    return does + "\n\n" + Format(format, DomainsText(*held_.own_domains));
+  }
+  void AskToTurnOff() {
+    Confirm(*this,
+            {T_("burner_mail_turn_off_network_ask", "Turn off mail for the whole network?"),
+             WithDomains(T_("burner_mail_turn_off_network_note",
+                            "Mail to all its addresses is refused from then on, and codes sent to "
+                            "them don’t arrive. You may not get into accounts that send codes to "
+                            "these addresses. Your addresses and saved mail stay, and work again "
+                            "when you turn it on."),
+                         T_("burner_mail_turn_off_network_domains",
+                            "Take out the MX records of {} at your DNS host too. Until then, "
+                            "senders keep trying for days before they give up.")),
+             T_("turn_off", "Turn off"), true},
+            [this, alive = std::weak_ptr<bool>(alive_)] {
+              if (!alive.expired()) Act([](const RecordsMail& mail) { mail.turnOffMail(); });
+            });
+  }
+  void AskToTurnOnAgain() {
+    const Glib::ustring again = Say_(TurnOnMailWords(true));
+    Confirm(*this,
+            {again,
+             WithDomains(T_("burner_mail_turn_on_again_note",
+                            "The network’s addresses take mail again. Each device that received it "
+                            "asks once more whether it may. Mail to addresses outside URnetwork "
+                            "waits a day."),
+                         T_("burner_mail_turn_on_again_domains",
+                            "If you took out the MX records of {}, put them back at your DNS "
+                            "host.")),
+             again, false},
+            [this, alive = std::weak_ptr<bool>(alive_)] {
+              if (!alive.expired()) Act([](const RecordsMail& mail) { mail.turnOnMail(); });
             });
   }
   bool TurningOn() const {
@@ -925,7 +993,7 @@ class RecordsScreen : public Screen {
                               : sets || (held_.page && held_.page->can_fix);
     primary_->set_visible(primary);
     primary_->set_label(again  ? T_("burner_records_start_again", "Start again here")
-                        : list ? T_("burner_records_enable", "Turn on mail")
+                        : list ? Say_(TurnOnMailWords(held_.turned_off))
                         : sets ? T_("burner_records_setup", "Set up mail")
                                : T_("burner_records_fix", "Fix"));
     SetButtonBusy(*primary_,
@@ -1003,6 +1071,8 @@ class RecordsScreen : public Screen {
   Row* indexer_ = nullptr;
   Row* tools_ = nullptr;
   Gtk::Label* recordsTitle_ = nullptr;
+  Gtk::Button* turnOff_ = nullptr;
+  Gtk::Label* offSaid_ = nullptr;
   // of one domain
   MessageCard* gone_ = nullptr;
   Column* whole_ = nullptr;
