@@ -97,6 +97,8 @@ urnet::SidecarTuningProgress ProgressOf(int64_t used, int64_t limit) {
   progress.charged = true;
   progress.used = used;
   progress.limit = limit;
+  progress.likely_nano_usd = 10 * kDollar;
+  progress.most_nano_usd = 32 * kDollar;
   return progress;
 }
 
@@ -122,6 +124,7 @@ ModelSnapshot FoundOf() {
   result.careful_is_rough = true;
   result.can_use = true;
   result.can_send = true;
+  sample.can_forget = true;
   sample.result = result;
   return sample;
 }
@@ -155,6 +158,26 @@ void AddTuningPreviews(Areas& areas) {
   };
   list("bot-tuning");
   list("bot-tuning-elsewhere", [](ListSnapshot& sample) { sample.runs_here = false; });
+  const auto elsewhere = [](ListSnapshot& sample) {
+    urnet::SidecarTuningDevice studio, laptop;
+    studio.key = "studio";
+    studio.name = "studio";
+    laptop.key = "laptop";
+    laptop.status = urnet::SidecarHarnessNotAnswering;
+    sample.devices = urnet::SidecarTuningDeviceList{studio, laptop};
+  };
+  list("bot-tuning-devices", elsewhere);
+  list("bot-tuning-device", [&](ListSnapshot& sample) {
+    elsewhere(sample);
+    sample.device_key = sample.device_name = "studio";
+    sample.unreachable = true;
+  });
+  list("bot-tuning-device-old", [&](ListSnapshot& sample) {
+    elsewhere(sample);
+    sample.device_key = sample.device_name = "studio";
+    sample.read = SampleRead<urnet::SidecarReadState>("unavailable");
+    sample.read->error_id = urnet::SidecarTuningOldDevice;
+  });
   list("bot-tuning-search", [](ListSnapshot& sample) {
     sample.query = "large";
     sample.no_match = true;
@@ -176,6 +199,13 @@ void AddTuningPreviews(Areas& areas) {
   limit.go_on_limit_text = "50";
   limit.can_open_start = false;
   model("bot-tuning-limit", limit);
+  auto there = limit;
+  there.device_key = there.device_name = "studio";
+  there.needs_limit = false;
+  there.pause_id = "computer";
+  there.failed_act = urnet::SidecarTuningActGoOn;
+  there.failed_reason = urnet::SidecarTuningUnreachable;
+  model("bot-tuning-model-device", there);
   model("bot-tuning-better", FoundOf());
   auto used = FoundOf();
   urnet::SidecarTuningInUse inUse;
@@ -199,6 +229,10 @@ void AddTuningPreviews(Areas& areas) {
   form.limit_text = "25";
   start.start = form;
   model("bot-tuning-start", start);
+  auto startThere = start;
+  startThere.device_key = startThere.device_name = "studio";
+  startThere.pays = urnet::SidecarTuningPaysComputer;
+  model("bot-tuning-start-device", startThere);
   start.failed_act = urnet::SidecarTuningActBegin;
   start.failed_reason = urnet::SidecarTuningLimitInvalid;
   model("bot-tuning-start-limit", start);

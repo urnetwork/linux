@@ -20,8 +20,10 @@ class ModelTuningScreen final
     : public ControllerScreen<urnet::SidecarModelTuningViewController,
                               urnet::SidecarModelTuningSnapshot> {
  public:
-  // Of the model that the route's argument names, by what the list calls it.
-  explicit ModelTuningScreen(const ScreenContext& context, const std::string& name = {});
+  // Of the model that the route's argument names, by what the list calls it, on the other
+  // computer with the key `device`, or on this one.
+  explicit ModelTuningScreen(const ScreenContext& context, const std::string& name = {},
+                             const std::string& device = {});
   ~ModelTuningScreen() override;
 
  protected:
@@ -35,6 +37,7 @@ class ModelTuningScreen final
 
   void MakePage();
   void DrawState(const Snapshot& now);
+  void DrawTerms(const Snapshot& now);
   void DrawResult(const Snapshot& now);
   void DrawInUse(const Snapshot& now);
   void DrawFoot(const Snapshot* now);
@@ -46,6 +49,7 @@ class ModelTuningScreen final
   std::string limitOf_;  // the suggestion that the field was filled with
 
   Gtk::Label* fullName_ = nullptr;
+  Gtk::Label* away_ = nullptr;
   MessageCard failed_;
   HeadRead read_;
   Column page_;
@@ -56,6 +60,7 @@ class ModelTuningScreen final
   Gtk::Label* pays_ = nullptr;
   Gtk::Label* keepOpen_ = nullptr;
   Gtk::Label* busy_ = nullptr;
+  FactsCard terms_;  // where it runs, and what going on costs
   Gtk::Box limitBox_{Gtk::Orientation::VERTICAL, 4};
   account::LineField* limit_ = nullptr;
   FactsCard facts_;
