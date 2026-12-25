@@ -4,6 +4,7 @@
 // a fake one. Both loops are turned by hand, so no case waits on a thread.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 
 #include <deque>
 #include <filesystem>
@@ -273,9 +274,23 @@ UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {
   UR_EXPECT_TRUE(WordsForBusy("other")->key == std::string("ur_busy_other"));
   UR_EXPECT_FALSE(WordsForActionError("").has_value());
   UR_EXPECT_TRUE(WordsForActionError("pair_limit")->key == std::string("ur_set_up_limit"));
+  UR_EXPECT_TRUE(WordsForActionError("team_unpaid")->key ==
+                 std::string("sidecar_state_team_unpaid"));
+  UR_EXPECT_TRUE(WordsForActionError("team_unpaid", true)->key ==
+                 std::string("sidecar_state_team_unpaid"));
   // a failure this app has no words for is still a failure
   UR_EXPECT_TRUE(WordsForActionError("a_newer_error")->key ==
                  std::string("sidecar_state_unavailable"));
+}
+
+// The Team's page needs what this computer doesn't have yet, and would say the same again.
+UR_TEST(ATeamThatIsNotPaidForLeadsToItsPlan) {
+  const std::string code = urnw::testing::wiring::ReadCode("sidecar/Screen.cpp");
+  const size_t unpaid = code.find("state.actionError == \"team_unpaid\"");
+  UR_EXPECT_TRUE(unpaid != std::string::npos);
+  UR_EXPECT_TRUE(code.find("context_.open({account::kTeamPlan})", unpaid) != std::string::npos);
+  UR_EXPECT_TRUE(urnw::testing::wiring::Contains(
+      urnw::testing::wiring::ReadCode("sidecar/account/TeamPlanScreen.cpp"), "OpenByApi("));
 }
 
 UR_TEST(AHeldControllerDrawsItsFirstSnapshotAndEachNewerOne) {
