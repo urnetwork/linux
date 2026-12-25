@@ -46,6 +46,7 @@ namespace urnet {
 class Api;
 class Sidecar;
 class SidecarDaemon;
+class SidecarSignOutViewController;
 }  // namespace urnet
 
 namespace urnw {
@@ -133,6 +134,8 @@ class Host {
   struct AccountSteps {
     std::function<void(std::function<void(bool added)> then)> addSignIn;
     std::function<void()> read;
+    // the sign-in for the account's pages (AccountSignIn.hpp)
+    std::function<void()> signIn;
   };
   void SetAccountSteps(AccountSteps steps) { accountSteps_ = std::move(steps); }
   void AddSignIn(std::function<void(bool added)> then) {
@@ -142,6 +145,17 @@ class Host {
       then(false);
     }
   }
+  void SignInToAccount() {
+    if (accountSteps_.signIn) accountSteps_.signIn();
+  }
+  // Whether the account's own calls wait for that sign-in: the pages that need them ask
+  // for it in their content's place (Screen::ShowHostState).
+  void SetNeedsAccountSignIn(bool needs) {
+    if (needs == needsAccountSignIn_) return;
+    needsAccountSignIn_ = needs;
+    stateChanged_.emit();
+  }
+  bool needsAccountSignIn() const { return needsAccountSignIn_; }
   void ReadAccount() {
     if (accountSteps_.read) accountSteps_.read();
   }
@@ -163,6 +177,19 @@ class Host {
     std::function<bool()> passwordWindow;
     // the same as a banner, for a page with such acts
     std::function<Gtk::Widget*()> passwordBanner;
+    // The Team in use is being deleted from its page, by this sign-in: called as it is
+    // confirmed. `gone` hears from the sdk's thread, also after the page went: what this
+    // computer keeps of the Team goes, and then this sign-in, never one made since. `failed`
+    // is the page's own.
+    struct TeamDeletion {
+      std::function<void(const std::string& networkId)> gone;
+      std::function<void()> failed;
+    };
+    std::function<TeamDeletion()> deleteTeam;
+    // Whether this computer has the network's key and its words aren't known to be saved,
+    // and the page that saves them.
+    std::function<void(std::function<void(bool atRisk)> then)> keyAtRisk;
+    std::function<void()> backUpKey;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }
@@ -200,6 +227,7 @@ class Host {
   std::optional<uint64_t> signIn_;
   Account account_;
   AccountSteps accountSteps_;
+  bool needsAccountSignIn_ = false;
   sigc::signal<void()> accountChanged_;
   // one read of the shell at a time: what is asked meanwhile is one more
   bool reading_ = false;

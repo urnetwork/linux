@@ -70,7 +70,7 @@ UR_TEST(ApiKeysWiring_TheAccountRowFollowsSessions) {
 UR_TEST(ApiKeysWiring_TheWindowNavigatesLikeSessions) {
   const std::string window = ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(Contains(window, "apiKeysPage_ = Gtk::make_managed<ApiKeysPage>(host_);"));
-  UR_EXPECT_TRUE(Contains(window, "shell_->SetPage(\"api_keys\", *apiKeysPage_);"));
+  UR_EXPECT_TRUE(Contains(window, "shell_->SetPage(\"api_keys\", *gate(*apiKeysPage_));"));
   UR_EXPECT_TRUE(Contains(window, "accountPage_->on_open_api_keys = [this] {\n"
                                   "    if (shell_) shell_->Navigate(\"api_keys\");"));
   UR_EXPECT_TRUE(Contains(window, "apiKeysPage_->on_back = [this] {\n"

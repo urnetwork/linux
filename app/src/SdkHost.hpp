@@ -35,6 +35,7 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "AccountSignIn.hpp"
 #include "ClientEvents.hpp"
 #include "ClientLimitNotice.hpp"
 #include "ConnectCommandQueue.hpp"
@@ -1003,6 +1004,10 @@ class SdkHost {
   // The stored jwt itself, which the sdk's Pro decision reads its claim from
   // (urnet::SubscriptionProTracker); "" when none was read. Never logged.
   std::string StoredByJwt();
+  // The jwt that names who is signed in: the stored one, and this device's
+  // client where the account's sign-in isn't stored (AccountSignIn.hpp). ""
+  // for none. Never logged.
+  std::string StoredClaimsJwt();
   // The low-data warning's two decisions for a balance just loaded, made in
   // this order for the same balance: the warning to show (nullopt for none,
   // and while signed out; urnet::lowDataWarningForBalance over this sign-in's
@@ -1434,7 +1439,9 @@ class SdkHost {
   // Also tells the tray menu's network rows the session they belong to
   // (SetNetworkMenuSessionHandler) before the handler hears it.
   void SetAuthStateHandler(AuthStateHandler h);
-  bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }
+  bool AuthEpochCurrent(uint64_t epoch) const {
+    return account_sign_in::Current(epoch, signInEpoch_.load(), accountSignIn_.load());
+  }
   // The session the window shows now: a launch is in one before any change is reported.
   uint64_t AuthEpoch() const { return signInEpoch_.load(); }
   void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
@@ -1607,6 +1614,16 @@ class SdkHost {
   void SetNetworkMenuChangedHandler(std::function<void()> handler) {
     onNetworkMenuChanged_ = std::move(handler);
   }
+  // ---- the account's sign-in beside this device's (AccountSignIn.hpp) ----
+  // Whether the calls that administer the account have a sign-in. Main loop.
+  bool HasAccountSignIn() const { return !api_ || api_->hasNetworkCredential(); }
+  // From here every sign-in of the screens is for the account's pages: its
+  // answer is kept beside the device's client, which stays as it is, and
+  // AuthResult::ok says so. Main loop.
+  void BeginAccountSignIn() { accountSignIn_.store(++accountSignIns_); }
+  // The screens are the app's own sign-in again. An attempt still out is
+  // dropped. Main loop.
+  void EndAccountSignIn() { accountSignIn_.store(0); }
   // A sign-in the network's client limit refused is kept, so its device list
   // can run its registration again after a removal (RegisterNetworkClient):
   // true while there is one. A sign-in that goes through, another refused
@@ -2318,6 +2335,9 @@ class SdkHost {
   bool NetworkServerChangeAllowed();
   void RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
                              uint64_t authEpoch);
+  // The same for an attempt made for the account's pages.
+  void KeepAccountSignIn(const std::string& byJwt, std::function<void(AuthResult)> done,
+                         uint64_t authEpoch);
   void FinishNetworkClientRegistration(const std::string& byClientJwt,
                                         const std::optional<std::string>& clientId,
                                         std::function<void(AuthResult)> done, uint64_t authEpoch);
@@ -2595,7 +2615,8 @@ class SdkHost {
     std::string byJwt;        // LocalState.getByJwt: the network's sign-in token
     std::string byClientJwt;  // LocalState.getByClientJwt: this device's client token
     std::string instanceId;   // LocalState.getInstanceId
-    std::optional<urnet::ByJwt> claims;  // LocalState.parseByJwt
+    // LocalState.parseByJwt, and the client's where byJwt isn't stored
+    std::optional<urnet::ByJwt> claims;
   };
   // One read of the stored sign-in from `localState`, waiting on its auth lock
   // and the disk: one snapshot of the envelope, its claims parsed from it. A
@@ -2703,6 +2724,9 @@ class SdkHost {
   // Advanced by each sign-out (Logout), so a reading taken before one is
   // never handed on as the next account's.
   std::atomic<uint64_t> signInEpoch_{0};
+  // The open sign-in for the account's pages, 0 for none (BeginAccountSignIn).
+  std::atomic<uint64_t> accountSignIn_{0};
+  uint64_t accountSignIns_ = 0;  // main loop
   // Only fast in-memory auth publication belongs under this lock. Logout
   // takes it on GTK's loop, so SDK calls, storage and callbacks stay outside.
   std::mutex authStateMutex_;

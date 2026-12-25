@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/RunComposer.hpp"
 
+#include <optional>
 #include <utility>
 
 #include "DisplayText.hpp"
@@ -245,6 +246,7 @@ RunFoot::RunFoot(Actions actions)
   offline_.set_text(T_("sidecar_state_offline", "Offline. Reconnecting…"));
   g_object_set(offline_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
   append(offline_);
+  append(cutOff_);
 
   Quiet(noticeWords_);
   noticeWords_.set_visible(true);
@@ -254,6 +256,12 @@ RunFoot::RunFoot(Actions actions)
   notice_.signal_clicked().connect([this] { actions_.dismissNotice(); });
   notice_.set_visible(false);
   append(notice_);
+  auto* models = Gtk::make_managed<Row>(T_("models_title", "Models"));
+  models->SetGo();
+  models->OnPress([this] { actions_.models(); });
+  pick_.Add(*models);
+  pick_.set_visible(false);
+  append(pick_);
 
   Quiet(hold_);
   append(hold_);
@@ -275,6 +283,15 @@ RunFoot::RunFoot(Actions actions)
 }
 
 void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
+  std::optional<Action> goOn;
+  if (snapshot.can_go_on) {
+    const std::string words = T_("bot_session_go_on", "Go on");
+    goOn = Action{words, [this, words] { actions_.goOn(words); }};
+  }
+  cutOff_.Show(snapshot.session && snapshot.session->cut_off
+                   ? T_("bot_session_cut_off", "This stopped when the app closed.")
+                   : Glib::ustring(),
+               goOn);
   ShowNotice(snapshot);
   ShowHold(snapshot);
   ShowCommands(ValuesOf(snapshot.commands));
@@ -319,7 +336,11 @@ void RunFoot::ShowMenu() {
 
 void RunFoot::ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot) {
   notice_.set_visible(snapshot.notice.has_value());
-  const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->text : "";
+  pick_.set_visible(snapshot.notice &&
+                    snapshot.notice->failed_id == urnet::SidecarBotFailedPickModel);
+  const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->failed_id +
+                                               " " + snapshot.notice->text
+                                         : "";
   if (id == noticeId_) return;
   noticeId_ = id;
   if (!snapshot.notice) return;

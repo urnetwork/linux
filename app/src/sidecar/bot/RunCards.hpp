@@ -33,6 +33,9 @@ namespace urnw::sidecar::bot {
 // What the person may answer. An answer names the version that was shown.
 struct CardActions {
   std::function<void(const std::string& key, int64_t version, bool approve)> decide;
+  // whether the system can ask for this computer's password; false brings the dialog that
+  // sets it up in the act's place
+  std::function<bool()> canAskPassword;
 
   std::function<void(const std::string& key, int64_t revision)> sendDelivery;
   std::function<void(const std::string& key, int64_t revision)> refuseDelivery;

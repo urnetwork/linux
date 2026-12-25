@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/compute/CloudMachinesScreen.hpp"
 
+#include <algorithm>
 #include <utility>
 
 #include "DisplayText.hpp"
@@ -41,6 +42,23 @@ std::string NoticeWords(const urnet::SidecarCloudMachinesSnapshot& snapshot,
 bool InSetup(const Machine& machine) {
   return machine.state_id == urnet::SidecarCloudMachineCreating ||
          machine.state_id == urnet::SidecarCloudMachineFailed;
+}
+
+const Machine* MachineOf(const urnet::SidecarCloudMachinesSnapshot& snapshot,
+                         const std::string& key) {
+  if (key.empty()) return nullptr;
+  if (snapshot.machine && snapshot.machine->key == key) return &*snapshot.machine;
+  const auto& machines = ValuesOf(snapshot.machines);
+  const auto found = std::find_if(machines.begin(), machines.end(),
+                                  [&](const Machine& machine) { return machine.key == key; });
+  return found == machines.end() ? nullptr : &*found;
+}
+
+// The machine that has a page now, "" for none: an unfinished enclave has its card in the
+// list alone.
+std::string PageOf(const urnet::SidecarCloudMachinesSnapshot& snapshot) {
+  const Machine* machine = MachineOf(snapshot, snapshot.machine_key);
+  return machine && machine->is_unfinished ? std::string() : snapshot.machine_key;
 }
 
 }  // namespace
@@ -90,9 +108,39 @@ CloudDelete::CloudDelete(Gtk::Widget& over, const Machine& machine, std::functio
   column().append(store_);
 }
 
+CloudRemoved::CloudRemoved(Gtk::Widget& over, const Machine& machine,
+                           std::function<void(bool)> confirmed, std::function<void()> left)
+    : LiveSheet(over,
+                T_("cloud_deleted_in_console", "I’ve already deleted it in the cloud’s console"),
+                std::move(left)) {
+  facts_.Show(CloudFacts(machine, true));
+  column().append(facts_);
+  SetFoot(Action{T_("remove", "Remove"),
+                 [this, confirmed = std::move(confirmed)] {
+                   const bool with = withStore_;
+                   const auto run = confirmed;
+                   close();
+                   run(with);
+                 },
+                 true});
+  if (!machine.holds_store) return;
+  // each time anew, never kept with the page
+  primary()->set_sensitive(false);
+  store_.Show({"too"}, [this](Row& row, size_t) {
+    row.ShowWhole();
+    row.SetTitle(T_("cloud_delete_store_too", "Delete the store too"));
+    row.SetSwitch(false, [this](bool on) {
+      withStore_ = on;
+      primary()->set_sensitive(on);
+    });
+  });
+  column().append(store_);
+}
+
 CloudMachinesScreen::CloudMachinesScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("cloud_machines_title", "Cloud machines"), std::move(link)) {
   const auto refresh = [this] { Act([](const Controller& c) { c.refresh(); }); };
+  column().AddBlock(unfinished_);
   column().AddCard(notice_);
   column().AddBlock(read_);
   read_.OnRetry(refresh);
@@ -101,6 +149,7 @@ CloudMachinesScreen::CloudMachinesScreen(const ScreenContext& context, BotLinkPt
 
   inner().AddCard(openNotice_);
   inner().AddCard(signIn_);
+  inner().AddCard(gone_);
   stoppedBy_ = inner().AddNote({});
   inner().AddBlock(machineRead_);
   machineRead_.OnRetry(refresh);
@@ -120,33 +169,123 @@ void CloudMachinesScreen::Draw(const Snapshot* snapshot) {
     Act([key = route().argument](const Controller& c) { c.open(key); });
   }
   shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+  DrawUnfinished(snapshot);
   DrawList(snapshot);
-  if (snapshot && !snapshot->machine_key.empty()) {
+  const std::string page = snapshot ? PageOf(*snapshot) : std::string();
+  if (!page.empty()) {
     DrawMachine(*snapshot);
-    OpenInner(snapshot->machine_key,
+    OpenInner(page,
               snapshot->machine ? Glib::ustring(CloudKindWords(snapshot->machine->kind_id))
                                 : T_("cloud_machines_title", "Cloud machines"),
               [this] { Act([](const Controller& c) { c.closeMachine(); }); });
   } else {
     picking_.clear();
-    asksDelete_ = false;
     CloseInner();
   }
   DrawPick();
   DrawFoot(snapshot);
   // the menu of the machine that is open, made again only when it changed: it may be open
-  const bool deletes =
-      snapshot && !snapshot->machine_key.empty() && snapshot->machine && !snapshot->needs_sign_in;
+  const bool deletes = !page.empty() && snapshot->machine && !snapshot->needs_sign_in;
   const std::string menu = !deletes ? "" : snapshot->act_id.empty() ? "delete" : "busy";
   if (menu == menu_) return;
   menu_ = menu;
   SetMenu(!deletes ? std::vector<Action>{}
                    : std::vector<Action>{{T_("delete", "Delete"),
-                                          [this] {
-                                            asksDelete_ = true;
+                                          [this, page] {
+                                            deletes_ = page;
                                             DrawPick();
                                           },
                                           true, menu == "delete"}});
+}
+
+// What was made of an enclave before the app closed: what it may cost, and its Delete. It
+// can't be put away. Only the machine that is open has an act or a notice.
+void CloudMachinesScreen::DrawUnfinished(const Snapshot* snapshot) {
+  std::vector<Machine> left;
+  if (snapshot) {
+    for (const Machine& machine : ValuesOf(snapshot->machines)) {
+      if (machine.is_unfinished) left.push_back(machine);
+    }
+  }
+  const bool same = std::equal(
+      left.begin(), left.end(), cards_.begin(), cards_.end(),
+      [](const Machine& machine, const auto& card) { return machine.key == card.first; });
+  if (!same) {
+    for (const auto& card : cards_) unfinished_.remove(*card.second);
+    cards_.clear();
+    for (const Machine& machine : left) {
+      auto* card = Gtk::make_managed<AttentionCard>();
+      unfinished_.append(*card);
+      cards_.emplace_back(machine.key, card);
+    }
+  }
+  unfinished_.set_visible(!cards_.empty());
+
+  std::string said;
+  for (size_t i = 0; i < left.size(); ++i) {
+    const Machine& machine = left[i];
+    const std::string& key = machine.key;
+    const bool open = snapshot->machine_key == key;
+    const std::string cloud = InSentence(CloudName(machine.cloud_id));
+    const std::string& refused = snapshot->notice_error_id;
+    // the read after a refused delete may succeed, and then the notice alone has it
+    const bool shutOut = open && !snapshot->notice_id.empty() &&
+                         (refused == urnet::SidecarCloudErrorSignIn ||
+                          refused == urnet::SidecarCloudErrorAccessRemoved);
+    const bool deleting = open && snapshot->act_id == urnet::SidecarCloudMachineActDelete;
+    const bool signsIn = open && !deleting && (snapshot->needs_sign_in || shutOut);
+    const bool idle = snapshot->act_id.empty();
+
+    std::string words =
+        signsIn
+            ? Format(T_("cloud_unfinished_signin", "Sign in to {} to delete all of it."), cloud)
+            : Format(T_("cloud_unfinished_line",
+                        "It can’t be finished. It may cost money in your {} account until you "
+                        "delete it."),
+                     cloud);
+    const bool paged = open && snapshot->sign_in_page_id != urnet::SidecarSignInPageNone;
+    const std::string note = paged              ? SignInPageText()
+                             : open && !shutOut ? NoticeWords(*snapshot, machine.cloud_id)
+                                                : std::string();
+    if (open) said = words + "\n" + note;
+    // which one it is, where the record has something to tell it by
+    words += "\n" + JoinFacts({CloudKindWords(machine.kind_id), Shown(machine.region_id),
+                               Shown(machine.account_name)});
+    if (!note.empty()) words += "\n" + note;
+
+    std::vector<Action> acts;
+    if (signsIn) {
+      acts.push_back({T_("cloud_sign_in_here", "Sign in here"),
+                      [this, key] { Act([key](const Controller& c) { c.signInHere(key); }); },
+                      false, idle});
+    } else {
+      acts.push_back({T_("delete", "Delete"),
+                      [this, key] {
+                        deletes_ = key;
+                        DrawPick();
+                      },
+                      true, idle});
+    }
+    if (paged) {
+      acts.push_back(OpenSignInPageAgain([this] {
+        Act([](const Controller& c) { c.openSignInPageAgain(); });
+      }));
+    }
+    if (open && snapshot->can_delete_removed) {
+      acts.push_back(
+          {T_("cloud_deleted_in_console", "I’ve already deleted it in the cloud’s console"),
+           [this, key] {
+             removes_ = key;
+             DrawPick();
+           },
+           false, idle});
+    }
+    cards_[i].second->Show(T_("cloud_unfinished_title", "An unfinished enclave is left"), words, {},
+                           std::move(acts));
+  }
+  // what came of the person's own press is said once, and never the list as it opens
+  if (!said.empty() && !said_.empty() && said != said_) Announce(*this, said);
+  said_ = said;
 }
 
 void CloudMachinesScreen::DrawList(const Snapshot* snapshot) {
@@ -160,9 +299,15 @@ void CloudMachinesScreen::DrawList(const Snapshot* snapshot) {
       Action{T_("dismiss", "Dismiss"),
              [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
   read_.Show(view);
-  static const std::vector<Machine> none;
-  const auto& machines =
-      snapshot && view.body == ReadBody::Content ? ValuesOf(snapshot->machines) : none;
+  std::vector<Machine> machines;
+  if (snapshot && view.body == ReadBody::Content) {
+    for (const Machine& machine : ValuesOf(snapshot->machines)) {
+      if (!machine.is_unfinished) machines.push_back(machine);
+    }
+  }
+  // the controller has one machine at a time, and keeps to it while it works on it
+  const bool held =
+      snapshot && !snapshot->act_id.empty() && PageOf(*snapshot) != snapshot->machine_key;
   std::vector<std::string> keys;
   for (const Machine& machine : machines) keys.push_back(machine.key);
   machines_.Show(keys, [&](Row& row, size_t index) {
@@ -175,6 +320,7 @@ void CloudMachinesScreen::DrawList(const Snapshot* snapshot) {
     row.SetNoteLines(-1);
     ShowCloudState(row, machine.state_id);
     row.SetSelected(snapshot->machine_key == machine.key);
+    row.set_sensitive(!held);
     row.OnPress([this, machine] {
       if (InSetup(machine)) {
         context().open(CloudSetupRoute(machine.kind_id == urnet::SidecarCloudKindAgentsEnclave
@@ -211,6 +357,18 @@ void CloudMachinesScreen::DrawMachine(const Snapshot& snapshot) {
     signIn_.Show(signsIn ? T_("cloud_error_sign_in", "This device isn’t signed in to manage it.")
                          : Glib::ustring());
   }
+  gone_.Show(machine && snapshot.can_delete_removed ? std::vector<std::string>{"gone"}
+                                                    : std::vector<std::string>{},
+             [&](Row& row, size_t) {
+               row.ShowWhole();
+               row.SetTitle(T_("cloud_deleted_in_console",
+                               "I’ve already deleted it in the cloud’s console"));
+               row.OnPress([this, key = machine->key] {
+                 removes_ = key;
+                 DrawPick();
+               });
+               row.set_sensitive(snapshot.act_id.empty());
+             });
   const std::string stopped =
       machine && !machine->reason_text.empty()
           ? Format(T_("cloud_stopped_by", "{0} stopped it: {1}"), InSentence(CloudName(cloud)),
@@ -309,10 +467,19 @@ void CloudMachinesScreen::DrawSize(const Snapshot& snapshot) {
 
 void CloudMachinesScreen::DrawPick() {
   const Machine* machine = shown_ && shown_->machine ? &*shown_->machine : nullptr;
-  if (!machine || shown_->needs_sign_in || !shown_->act_id.empty()) {
-    picking_.clear();
-    asksDelete_ = false;
+  if (!machine || shown_->needs_sign_in || !shown_->act_id.empty()) picking_.clear();
+  // the one on a card needn't be open, and one that is gone or at work isn't asked about
+  const bool idle = shown_ && shown_->act_id.empty();
+  const Machine* deletes = idle ? MachineOf(*shown_, deletes_) : nullptr;
+  if (!deletes || (shown_->needs_sign_in && shown_->machine_key == deletes_)) {
+    deletes_.clear();
+    deletes = nullptr;
   }
+  const Machine* removes =
+      idle && shown_->can_delete_removed && shown_->machine_key == removes_
+          ? MachineOf(*shown_, removes_)
+          : nullptr;
+  if (!removes) removes_.clear();
   Keep(
       pick_, !picking_.empty(),
       [&] {
@@ -335,21 +502,40 @@ void CloudMachinesScreen::DrawPick() {
         }
       });
   Keep(
-      deleting_, asksDelete_,
+      deleting_, deletes != nullptr,
       [&] {
         return std::make_unique<CloudDelete>(
-            *this, *machine, [this] { context().open(Route{"ST7"}); },
-            [this, key = machine->key](bool withStore) {
-              Act([key, withStore](const Controller& c) { c.delete_(key, withStore); });
+            *this, *deletes, [this] { context().open(Route{"ST7"}); },
+            [this, key = deletes->key, card = deletes->is_unfinished](bool withStore) {
+              Act([key, withStore, card](const Controller& c) {
+                if (card) {
+                  // opened anew: one that was opened before the list was read isn't known to
+                  // the controller, which would do nothing
+                  c.closeMachine();
+                  c.open(key);
+                }
+                c.delete_(key, withStore);
+              });
             },
-            [this] { asksDelete_ = false; });
+            [this] { deletes_.clear(); });
       },
       [](CloudDelete&) {});
+  Keep(
+      removing_, removes != nullptr,
+      [&] {
+        return std::make_unique<CloudRemoved>(
+            *this, *removes,
+            [this, key = removes->key](bool withStore) {
+              Act([key, withStore](const Controller& c) { c.deleteRemoved(key, withStore); });
+            },
+            [this] { removes_.clear(); });
+      },
+      [](CloudRemoved&) {});
 }
 
 void CloudMachinesScreen::DrawFoot(const Snapshot* snapshot) {
   std::vector<FootButton> buttons;
-  if (snapshot && !snapshot->machine_key.empty()) {
+  if (snapshot && !PageOf(*snapshot).empty()) {
     const std::string& act = snapshot->act_id;
     const std::string state = snapshot->machine ? snapshot->machine->state_id : std::string();
     const auto add = [&](ButtonKind kind, const Glib::ustring& label, const char* own,

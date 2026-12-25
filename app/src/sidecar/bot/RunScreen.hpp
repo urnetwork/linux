@@ -51,6 +51,7 @@ class RunScreen final : public Screen, private BotLink::Run {
     std::optional<urnet::SidecarAgentApprovalsSnapshot> approvals;
     std::optional<urnet::SidecarDeliveriesSnapshot> deliveries;
     std::optional<urnet::SidecarLeftOpenSnapshot> leftOpen;
+    std::optional<urnet::SidecarCloudUnfinishedSnapshot> unfinished;
     std::optional<urnet::SidecarPrivacySnapshot> secrets;
     std::optional<urnet::SidecarAttachedRunsSnapshot> attached;
     // beside the run, where the window has room for it
@@ -101,6 +102,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   void Fit();
   Gtk::Widget* FirstWaiting() const;
   void DrawFoot();
+  void DrawUnfinished();
   void DrawSheets();
   void DrawSheetsLater();
   void FollowDraft();
@@ -145,6 +147,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   std::optional<urnet::SidecarAgentApprovalsSnapshot> approvals_;
   std::optional<urnet::SidecarDeliveriesSnapshot> deliveries_;
   std::optional<urnet::SidecarLeftOpenSnapshot> leftOpen_;
+  int64_t unfinishedCount_ = 0;  // enclaves whose making was cut off
   bool runKnown_ = false;  // the run's controller has answered
   bool threadKnown_ = false;
   int64_t draftVersion_ = 0;
@@ -157,6 +160,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   Gtk::Box body_{Gtk::Orientation::VERTICAL, 0};
   SizeWatch watched_{body_};
   Gtk::Box overPlace_{Gtk::Orientation::VERTICAL, 0};  // where over_ stands but in a low window
+  KeyedGroup unfinished_;  // they may cost money, so it stands here until they are gone
   FirstSuggestion* suggestion_ = nullptr;
   Gtk::Box over_{Gtk::Orientation::VERTICAL, 8};       // under the bar, over the transcript
   Gtk::Widget* overColumn_ = nullptr;

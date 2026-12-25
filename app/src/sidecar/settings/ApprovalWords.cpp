@@ -677,9 +677,29 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_indexer_reads_mail",
               "It will read every member’s incoming mail, and each mailbox that a member gives it "
               "access to.");
+  if (id == "instead_device")
+    return T_("approval_note_instead_device", "Approve it on another of your devices.");
+  if (id == "instead_device_key")
+    return T_("approval_note_instead_device_key",
+              "Approve it on another of your devices, or add an approval key to this computer and "
+              "approve it here.");
   if (id == "instead_git_list")
     return T_("approval_note_instead_git_list",
               "Another device can approve this, or add the repository yourself in Settings.");
+  if (id == "instead_key")
+    return T_("approval_note_instead_key",
+              "Add an approval key to this computer, then approve it here.");
+  if (id == "key_approves")
+    return T_("approval_note_key_approves",
+              "Your approval key on this computer approves this request.");
+  if (id == "key_lasting")
+    return T_("approval_note_key_lasting",
+              "An unlock on this computer approves one act at a time. This request allows more "
+              "than that. Your approval key on this computer approves this request.");
+  if (id == "key_policy")
+    return T_("approval_note_key_policy",
+              "Your network’s rules don’t accept an unlock on this computer for this request. "
+              "Your approval key on this computer approves this request.");
   if (id == "link_host")
     return T_("approval_note_link_host", "The host name in this link isn’t valid.");
   if (id == "link_unknown")
@@ -726,6 +746,19 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_support_readers_triage",
               "A person on URnetwork’s support team, the AI agent and its model’s provider will "
               "read this message.");
+  if (id == "unlock_lasting")
+    return T_("approval_note_unlock_lasting",
+              "An unlock on this computer approves one act at a time. This request allows more than "
+              "that.");
+  if (id == "unlock_policy")
+    return T_("approval_note_unlock_policy",
+              "Your network’s rules don’t accept an unlock on this computer for this request.");
+  if (id == "unlock_policy_unread")
+    return T_("approval_note_unlock_policy_unread",
+              "This computer couldn’t read your network’s rules for this request.");
+  if (id == "unlock_unshown")
+    return T_("approval_note_unlock_unshown",
+              "This computer can’t show all of this request, so it can’t approve it.");
   return {};
 }
 
@@ -916,6 +949,92 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
               "The decision may have been recorded. Check the list before you try again.");
   return text.empty() ? T_("approval_outcome_refused", "The network didn’t record the decision.")
                       : text;
+}
+
+std::string ApprovalKeyWords(const std::string& key) {
+  if (key == "unsupported")
+    return T_("approval_key_no_security",
+              "No security key with a fingerprint reader answered. Plug one in, then try again.");
+  if (key == "locked_out")
+    return T_("approval_key_locked_security",
+              "The security key is locked after too many tries. Unlock it with its PIN, then try "
+              "again.");
+  if (key == "lost")
+    return T_("approval_key_lost",
+              "The approval key is gone from this device, so it can’t approve. Remove it on "
+              "another device of yours that has an approval key, then add a new one here.");
+  if (key == "refused")
+    return T_("approval_key_refused", "Not confirmed. Nothing changed. You can try again.");
+  return T_("approval_key_failed",
+            "The approval key can’t be used right now. Nothing changed. Try again.");
+}
+
+std::string ApprovalUnlockWords(const std::string& unlock) {
+  if (unlock.empty() || unlock == "UNLOCK_DECLINED" || unlock == "UNLOCK_ENDED" ||
+      unlock == "UNLOCK_TIMED_OUT") {
+    return {};
+  }
+  if (unlock == "UNLOCK_OTHER_ASKED")
+    return T_("approval_unlock_other_asked",
+              "Another program on this computer asked for an unlock at the same moment, so nothing "
+              "was approved. Try again.");
+  if (unlock == "UNLOCK_STILL_OPEN")
+    return T_("unlock_still_open",
+              "An earlier unlock prompt is still on the screen. Close it, then try again.");
+  if (unlock == "UNLOCK_TOO_MANY")
+    return T_("unlock_too_many",
+              "Too many unlock prompts in a short time. Wait a few minutes, then try again.");
+  if (unlock == "UNLOCK_CHANGED")
+    return T_("settings_approvals_changed",
+              "The item changed or could not be verified. Review the current list.");
+  if (unlock == "UNLOCK_KEYS_LOST" || unlock == "UNLOCK_KEYS_LOST_OTHER")
+    return T_("approval_unlock_keys_lost",
+              "Nothing can be approved here while a network on this computer has lost its keys. "
+              "Open or start it new first.");
+  if (unlock == "UNLOCK_NO_KEY")
+    return ApprovalKeyWords("unsupported");
+  if (unlock == "UNLOCK_KEY_LOCKED")
+    return ApprovalKeyWords("locked_out");
+  if (unlock == "UNLOCK_NO_DISPLAY")
+    return T_("unlock_no_display",
+              "There is no screen here to ask you to unlock on. Sign in at the computer itself, "
+              "then try again.");
+  if (unlock == "UNLOCK_NO_AGENT")
+    return T_("approval_unlock_no_agent",
+              "Nothing on this desktop can ask for your password. Approve it on another of your "
+              "devices.");
+  if (unlock == "UNLOCK_NOT_SET_UP")
+    return T_("unlock_not_set_up",
+              "Your account on this computer has no password to unlock with. Set one in the "
+              "system’s settings, then try again.");
+  if (unlock == "UNLOCK_NEVER_ASKS")
+    return T_("approval_unlock_never_asks",
+              "This computer is set to allow this without asking you, so nothing was approved. Its "
+              "administrator can change that.");
+  // where our service is not installed, the banner that installs it stands over this
+  if (unlock == "UNLOCK_NOT_INSTALLED" || unlock == "UNLOCK_UNSUPPORTED")
+    return T_("approval_unlock_unsupported",
+              "URnetwork can’t ask for an unlock on this computer. Approve it on another of your "
+              "devices.");
+  return T_("approval_unlock_failed",
+            "The system’s unlock prompt failed, so nothing was approved. Try again.");
+}
+
+std::string ApprovalUnlockCode(const std::string& code) {
+  if (code.empty()) return {};
+  return Format(T_("approval_unlock_code",
+                   "Your system’s prompt will show this code: {}. Unlock only if it matches."),
+                code);
+}
+
+std::string ApprovalAskWords(const std::string& code, bool key) {
+  std::string words = code.empty() ? "" : ApprovalUnlockCode(code);
+  // no window of the system says that the key waits
+  if (key) {
+    words += words.empty() ? "" : "\n";
+    words += T_("approval_key_touch", "Put your finger on the security key when it blinks.");
+  }
+  return words;
 }
 
 }  // namespace urnw::sidecar::settings

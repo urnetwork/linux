@@ -6,6 +6,8 @@
 // that goes to a row and says what is in view (WindowedList.hpp). The storage that isn't in
 // use (storage/LeftStorage.hpp): another person's has no delete, and a delete asks first.
 // The app's Go compiler (storage/GoCompiler.hpp): it goes without a question.
+// Over the composer of a run (bot/RunComposer.hpp): where a message waits for a model, the
+// list of models is a press away, and what was typed stays.
 // The app's own objects draw them; a runner with no display skips it (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
@@ -22,7 +24,9 @@
 #include "sidecar/Kit.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/bot/RunComposer.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
 #include "sidecar/storage/LeftStorage.hpp"
@@ -252,6 +256,33 @@ void EverySentenceIsSaid() {
          "and so does one about a line without a word");
 }
 
+// Closing the prompt says nothing. Everything else that approved nothing says why, each in its own words.
+void AnUnlockSaysWhatCameOfIt() {
+  for (const char* quiet :
+       {urnet::SidecarUnlockDeclined, urnet::SidecarUnlockEnded, urnet::SidecarUnlockTimedOut}) {
+    Expect(settings::ApprovalUnlockWords(quiet).empty(), "a closed prompt says nothing");
+  }
+  std::vector<std::string> said;
+  for (const char* why :
+       {urnet::SidecarUnlockOtherAsked, urnet::SidecarUnlockStillOpen, urnet::SidecarUnlockTooMany,
+        urnet::SidecarUnlockNoDisplay, urnet::SidecarUnlockNoAgent, urnet::SidecarUnlockNotSetUp,
+        urnet::SidecarUnlockNotInstalled, urnet::SidecarUnlockNoKey,
+        urnet::SidecarUnlockKeyLocked, urnet::SidecarUnlockFailed}) {
+    const std::string words = settings::ApprovalUnlockWords(why);
+    Expect(!words.empty() && std::find(said.begin(), said.end(), words) == said.end(),
+           "each reason has words of its own");
+    said.push_back(words);
+  }
+  // beside Approve: the code that the system's prompt has, and the key's turn only while it waits
+  const std::string code = settings::ApprovalAskWords("K7Q2M4", false);
+  const std::string key = settings::ApprovalAskWords("K7Q2M4", true);
+  Expect(code.find("K7Q2M4") != std::string::npos && code.find('\n') == std::string::npos,
+         "the code stands beside Approve");
+  Expect(key.rfind(code + "\n", 0) == 0 && key.size() > code.size() + 1,
+         "and while the key waits, what to do with it");
+  Expect(settings::ApprovalAskWords("", false).empty(), "without a code there is no line");
+}
+
 // ---- a windowed list ----
 
 struct ListRow {
@@ -332,6 +363,16 @@ Gtk::Button* ButtonOf(Gtk::Widget& from, const Glib::ustring& label) {
 }
 Gtk::Button* DeleteOf(Gtk::Widget& from) { return ButtonOf(from, "Delete"); }
 
+// The row to press that says `words`.
+Gtk::ListBoxRow* RowSaying(Gtk::Widget& from, const Glib::ustring& words) {
+  if (auto* row = dynamic_cast<Gtk::ListBoxRow*>(&from))
+    return row->get_mapped() && row->get_activatable() && Says(*row, words) ? row : nullptr;
+  for (Gtk::Widget* child = from.get_first_child(); child; child = child->get_next_sibling()) {
+    if (auto* row = RowSaying(*child, words)) return row;
+  }
+  return nullptr;
+}
+
 // Presses the row's Delete, and answers the question that it opens.
 void PressDelete(Gtk::Widget& from, const Glib::ustring& body, const char* answer) {
   auto* button = DeleteOf(from);
@@ -364,7 +405,10 @@ void StorageThatIsNotInUse() {
   Column column;
   window.set_child(column);
   std::vector<std::string> deleted;
-  storage::LeftStorage left(column, [&](const std::string& key) { deleted.push_back(key); });
+  std::vector<std::string> used;
+  storage::LeftStorage left(
+      column, [&](const std::string& key) { deleted.push_back(key); },
+      [&](const std::string& device) { used.push_back(device); });
   window.present();
   Settle();
   Expect(!Says(column, "On this device"), "where nothing was left nothing is said");
@@ -427,6 +471,54 @@ void StorageThatIsNotInUse() {
       "storage stays here until you open it again or delete it.";
   Expect(!DeleteOf(column) && !Says(column, started),
          "where it can't be deleted, nothing says that it can");
+  Expect(!RowSaying(column, "Storage of the old device"),
+         "without the old device there is nothing to go back to");
+
+  kept.rows->front().old_sidecar_id = "old-device";
+  left.Show(&kept);
+  Settle();
+  auto* line = RowSaying(column, "Storage of the old device");
+  Expect(line != nullptr, "one that this device can go back to is there to press");
+  if (line) line->activate();
+  Settle();
+  Expect(used == std::vector<std::string>{"old-device"}, "and leads to its device");
+}
+
+void AMessageThatWaitsForAModel() {
+  Gtk::Window window;
+  window.set_default_size(700, 500);
+  int opened = 0;
+  bot::RunFoot::Actions actions;
+  actions.models = [&] { ++opened; };
+  bot::RunFoot foot(std::move(actions));
+  window.set_child(foot);
+  window.present();
+  foot.composer().SetText("Fix the test");
+  urnet::SidecarBotRunSnapshot run;
+  run.can_send = true;
+  run.notice.emplace();
+  run.notice->id = urnet::SidecarBotNoticeSendFailed;
+  run.notice->failed_id = urnet::SidecarBotFailedNotReady;
+  foot.Show(run);
+  Settle();
+  Expect(!RowSaying(foot, "Models"), "another reason leads to no models");
+
+  run.notice->failed_id = urnet::SidecarBotFailedPickModel;
+  foot.Show(run);
+  Settle();
+  Expect(Says(foot, JoinFacts({"Your message wasn’t sent", "Pick a model to start."})),
+         "it says that a model has to be picked, in place of the reason before");
+  auto* models = RowSaying(foot, "Models");
+  Expect(models != nullptr, "with the way to the models under it");
+  if (models) models->activate();
+  Settle();
+  Expect(opened == 1, "which opens them");
+  Expect(foot.composer().text() == "Fix the test", "and what was typed is still there");
+
+  run.notice.reset();
+  foot.Show(run);
+  Settle();
+  Expect(!RowSaying(foot, "Models"), "and goes with the notice");
 }
 
 void TheGoCompilerGoesWithoutAQuestion() {
@@ -500,9 +592,11 @@ extern "C" int __wrap_main(int, char**) {
   AFieldSaysWhatIsWrong();
   NothingOfARequestIsLeftOut();
   EverySentenceIsSaid();
+  AnUnlockSaysWhatCameOfIt();
   ADisclosureIsNamed();
   AListGoesToARow();
   StorageThatIsNotInUse();
+  AMessageThatWaitsForAModel();
   TheGoCompilerGoesWithoutAQuestion();
   ActionsKeepToThePage();
   std::printf("\n%d failed\n", failures);

@@ -58,6 +58,8 @@ src/EarningsPage.cpp
 src/ProtocolBoard.cpp
 src/StartupFailure.cpp
 src/AccountPage.cpp
+src/AccountSignIn.hpp
+src/AccountSignInGate.cpp
 src/AdvancedSheet.cpp
 src/ReferralRoyalty.cpp
 src/ReferralCodeBox.cpp
@@ -257,11 +259,19 @@ src/sidecar/account/TeamAccessWords.cpp
 src/sidecar/account/TeamAskScreen.cpp
 src/sidecar/account/TeamAuditScreen.cpp
 src/sidecar/account/TeamCheckPart.cpp
+src/sidecar/account/TeamDelete.cpp
 src/sidecar/account/TeamDomainsScreen.cpp
+src/sidecar/account/TeamGroupScreen.cpp
 src/sidecar/account/TeamJoinScreen.cpp
+src/sidecar/account/TeamOwnRoleParts.cpp
+src/sidecar/account/TeamOwnRoleScreen.cpp
 src/sidecar/account/TeamPeopleScreen.cpp
 src/sidecar/account/TeamPlanScreen.cpp
+src/sidecar/account/TeamRoleChange.cpp
 src/sidecar/account/TeamRolesScreen.cpp
+src/sidecar/account/TeamRuleEditor.cpp
+src/sidecar/account/TeamRuleWords.cpp
+src/sidecar/account/TeamRulesChange.cpp
 src/sidecar/account/TeamRulesScreen.cpp
 src/sidecar/account/TeamScreen.cpp
 src/sidecar/account/TeamSignInScreen.cpp
@@ -276,6 +286,7 @@ src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp
 src/sidecar/storage/StorageWords.hpp
 # the sidecar's Settings
+src/sidecar/settings/ApprovalKey.cpp
 src/sidecar/settings/ApprovalLines.cpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
@@ -283,6 +294,7 @@ src/sidecar/settings/AutoApprovalsScreen.cpp
 src/sidecar/settings/ConnectionsScreen.cpp
 src/sidecar/settings/DisclosureView.cpp
 src/sidecar/settings/DisclosuresScreen.cpp
+src/sidecar/settings/LastingApprovalsScreen.cpp
 src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyScreen.cpp

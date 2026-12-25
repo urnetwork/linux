@@ -1,4 +1,5 @@
 sidecar_sources += files(
+  'ApprovalKey.cpp',
   'ApprovalLines.cpp',
   'ApprovalWords.cpp',
   'ApprovalsScreen.cpp',
@@ -6,6 +7,7 @@ sidecar_sources += files(
   'ConnectionsScreen.cpp',
   'DisclosureView.cpp',
   'DisclosuresScreen.cpp',
+  'LastingApprovalsScreen.cpp',
   'MemoryScreen.cpp',
   'OtherDevicesScreen.cpp',
   'PrivacyScreen.cpp',
@@ -16,5 +18,7 @@ sidecar_sources += files(
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
   '../../../tests/SidecarApprovalWordsTest.cpp',
+  '../../../tests/SidecarLastingApprovalsTest.cpp',
+  '../../../tests/SidecarPrivacyTest.cpp',
   '../../../tests/SidecarPrivateInputTest.cpp',
 )

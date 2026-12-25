@@ -47,7 +47,7 @@ UR_TEST(SessionsWiring_TheAccountRowFollowsTheProfile) {
 UR_TEST(SessionsWiring_TheWindowNavigatesLikeReferrals) {
   const std::string window = ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(Contains(window, "sessionsPage_ = Gtk::make_managed<SessionsPage>(host_);"));
-  UR_EXPECT_TRUE(Contains(window, "shell_->SetPage(\"sessions\", *sessionsPage_);"));
+  UR_EXPECT_TRUE(Contains(window, "shell_->SetPage(\"sessions\", *gate(*sessionsPage_));"));
   UR_EXPECT_TRUE(Contains(window, "accountPage_->on_open_sessions = [this] {\n"
                                   "    if (shell_) shell_->Navigate(\"sessions\");"));
   UR_EXPECT_TRUE(Contains(window, "sessionsPage_->on_back = [this] {\n"

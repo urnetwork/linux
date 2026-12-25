@@ -13,6 +13,7 @@
 #include "sidecar/bot/QuestionParts.hpp"
 #include "sidecar/bot/VerdictView.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -63,6 +64,8 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
               "list.");
   if (outcome == "presence")
     return T_("settings_approvals_presence", "This request needs a device with a presence key.");
+  if (outcome == urnet::SidecarApprovalsOutcomeUnlock)
+    return settings::ApprovalUnlockWords(approval.outcome_unlock_id);
   if (outcome == "not_here")
     return AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more);
   // outcome_text is the core's own line, for a log
@@ -85,8 +88,12 @@ class ApprovalCard : public Card {
     const auto& detail = approval.detail ? *approval.detail : none;
     const bool enabled = approval.deciding_id.empty();
     std::vector<Action> acts;
-    const auto decide = [this, key = approval.key, version = approval.version](bool approve) {
-      return [this, key, version, approve] { actions_.decide(key, version, approve); };
+    const auto decide = [this, key = approval.key, version = approval.version,
+                         unlocks = detail.asks_unlock](bool approve) {
+      return [this, key, version, approve, unlocks] {
+        if (approve && unlocks && !CanAskPassword()) return;
+        actions_.decide(key, version, approve);
+      };
     };
     if (detail.can_deny)
       acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
@@ -102,16 +109,30 @@ class ApprovalCard : public Card {
                                      : ""}),
         // the core's own English, where the parts don't say all of it
         parts ? std::string() : detail.text, std::move(acts), true, DigestOf(parts));
-    const std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
+    std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
+    // the system's prompt, which follows Approve, has the same code
+    if (detail.asks_unlock && (detail.can_approve || !approval.deciding_id.empty())) {
+      const std::string ask = settings::ApprovalAskWords(
+          detail.unlock_code,
+          detail.asks_key && approval.deciding_id == urnet::SidecarDecisionApprove);
+      line += (line.empty() || ask.empty() ? "" : "\n") + ask;
+    }
     if (line_->get_text().raw() != line && !approval.outcome_id.empty()) Announce(*this, line);
     SetWords(*line_, line);
     line_->set_visible(!line.empty());
+    // what the act came back with, once for each such answer
+    const bool refused = approval.outcome_unlock_id == urnet::SidecarUnlockNotInstalled;
+    if (refused && !refused_) CanAskPassword();
+    refused_ = refused;
   }
 
  private:
+  bool CanAskPassword() const { return !actions_.canAskPassword || actions_.canAskPassword(); }
+
   AttentionCard card_;
   ApprovalPartsBox parts_;
   Gtk::Label* line_ = nullptr;
+  bool refused_ = false;
 };
 
 class ElsewhereCard : public Card {

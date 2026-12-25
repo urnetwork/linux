@@ -847,6 +847,15 @@ void AddBotPreviews(Areas& areas) {
   kept("bot-kept", 2, urnet::SidecarLeftOpenKeptWork);
   kept("bot-kept-unread", 0, urnet::SidecarLeftOpenKeptUnread);
   kept("bot-kept-unknown", 0, urnet::SidecarLeftOpenKeptUnknown);
+  // the app closed while the agent was at work, and while an enclave was being made
+  run("bot-cut-off", [] {
+    Sample sample = Running(ShortThread());
+    sample.thread->running = false;
+    sample.run->session->cut_off = sample.run->can_go_on = true;
+    sample.run->can_queue = sample.run->can_stop = false;
+    sample.unfinished.emplace().unfinished_count = 1;
+    return sample;
+  });
   run("bot-long", [] { return Running(LongThread()); });
   run("bot-approval", [] {
     Sample sample = Running(ShortThread());
@@ -1008,6 +1017,20 @@ void AddBotPreviews(Areas& areas) {
     sample.run->draft = "And run the whole suite once more.";
     return sample;
   });
+  run("bot-pick-model", [] {
+    Sample sample;
+    sample.run = RunOf();
+    sample.run->session.reset();
+    sample.run->model.reset();
+    sample.run->can_queue = false;
+    sample.run->can_stop = false;
+    sample.run->notice.emplace();
+    sample.run->notice->id = urnet::SidecarBotNoticeSendFailed;
+    sample.run->notice->failed_id = urnet::SidecarBotFailedPickModel;
+    sample.run->draft = "Fix the test that fails now and then.";
+    sample.run->can_send = true;
+    return sample;
+  });
   run("bot-hold", [] {
     Sample sample = Running(ShortThread());
     sample.run->model->hold_reason = urnet::SidecarBotHoldTierOff;
@@ -1067,6 +1090,11 @@ void AddBotPreviews(Areas& areas) {
 
   sessions("bot-sessions", SessionsOf);
   sessions("bot-sessions-joined", JoinedOf);
+  sessions("bot-sessions-cut-off", [] {
+    urnet::SidecarSessionsSnapshot cut = SessionsOf();
+    cut.rows->front().cut_off = true;
+    return cut;
+  });
   sessions("bot-sessions-switch", SwitchOf);
   // the team's policy: the sessions stand, and none of another device can be joined
   sessions("bot-sessions-denied", [] {
