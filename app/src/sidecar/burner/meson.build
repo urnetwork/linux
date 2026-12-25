@@ -20,6 +20,7 @@ sidecar_sources += files(
   'OutboxScreen.cpp',
   'PeoplePicker.cpp',
   'RecordsScreen.cpp',
+  'RulesScreen.cpp',
   'SearchScreen.cpp',
   'SentBody.cpp',
 )

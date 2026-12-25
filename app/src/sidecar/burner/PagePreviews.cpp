@@ -216,7 +216,7 @@ std::string NewGroup(const std::string& more) {
 // ---- tools ----------------------------------------------------------------------------------
 
 std::string Tools(const std::string& more) {
-  return With(R"("target":"available","address":"sam@lee.ur.xyz","can_clean":true,)" + more);
+  return With(R"("target":"available","address":"sam@lee.ur.xyz","can_clean":true,"can_rule":true,"rules_on_count":1,)" + more);
 }
 const char* const kCalendars = R"("calendar_read":{"state":"content","stale":"none"},"calendars":[
       {"repo_id":"c1","label":"Home","calendar":"sam","host":"calendar.example","writable":true,"default":true},
@@ -233,14 +233,21 @@ std::string SenderCards() {
        "why_id":"not_a_list","choice":"keep","primary":"block"}])";
 }
 
+std::string Rules(const std::string& rule, const std::string& more) {
+  return With(
+      R"("rules":[{"key":"unopened_lists","version":1,"id":"unopened_lists","message_min_count":4,"window_days":60,"day_max_count":10,)" +
+      rule + "}]" + more);
+}
+
 std::string Blocked(const std::string& more) {
   return With(
-      R"("can_change":true,"blocked_count":2,"kept_count":1,"unblocked_count":1,"can_search":true,"max_count":5000,"list":)" +
-      List(4, true) + R"(,"rows":[
+      R"("can_change":true,"blocked_count":2,"kept_count":1,"unblocked_count":1,"rule_count":1,"can_search":true,"max_count":5000,"list":)" +
+      List(5, true) + R"(,"rows":[
       {"key":"list:news.example","version":1,"name":"News Example","kind":"list","state":"unsubscribed","time_millis":)" +
       Ago(300) + R"(,"can_unblock":true,"change_to":"keep"},
       {"key":"list:deals.example","version":1,"name":"Deals","kind":"list","state":"unsubscribe_failed","failure_id":"timeout","unsubscribe_url":"https://deals.example/stop","can_unblock":true},
       {"key":"address:lee@example.com","version":1,"name":"Lee","kind":"person","state":"kept","change_to":"block"},
+      {"key":"list:garden.example","version":1,"name":"Garden","kind":"list","state":"unsubscribed","rule_id":"unopened_lists","can_keep":true},
       {"key":"address:mo@example.com","version":1,"name":"Mo","kind":"person","state":"unblocked"}])" +
       more);
 }
@@ -691,6 +698,26 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       {"key":"i1","version":1,"address":"sam@lee.ur.xyz"},
       {"key":"i2","version":1,"name":"Newsletters","address":"news@lee.ur.xyz"},
       {"key":"i3","version":1,"name":"Family","address":"family@lee.ur.xyz","group_repo_id":"r1"}])"));
+
+  const Route rules{place::kRules};
+  add("rules", rules, PreviewRules, Rules(R"("can_turn_on":true)", {}));
+  add("rules-no-model", rules, PreviewRules,
+      Rules(R"("not_here_id":"model_not_ready","can_get_model":true)", {}));
+  add("rules-on", rules, PreviewRules,
+      Rules(R"("on":true,"can_turn_off":true,"done_count":14,"today_count":2,"last_run_millis":)" +
+                Ago(180),
+            {}));
+  add("rules-preview", rules, PreviewRules,
+      Rules(R"("can_turn_on":true)",
+            R"(,"preview":{"rule_id":"unopened_lists","version":3,"read":{"state":"content","stale":"none"},
+    "leave_count":2,"today_count":2,"checked_count":3,"to_check_count":14,"can_turn_on":true,"list":)" +
+                List(3) + R"(,"rows":[
+      {"key":"l1","version":1,"name":"News Example","address":"news.example","message_count":41,"last_millis":)" +
+                Ago(1500) + R"(,"leave":true},
+      {"key":"l2","version":1,"name":"Deals","address":"deals.example","message_count":12,"last_millis":)" +
+                Ago(4000) + R"(,"leave":true},
+      {"key":"l3","version":1,"address":"garden.example","message_count":1,"last_millis":)" +
+                Ago(9000) + R"(}]})"));
 
   const Route cleanup{place::kCleanup};
   add("cleanup", cleanup, PreviewCleanup,

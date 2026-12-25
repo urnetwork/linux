@@ -1,4 +1,5 @@
-// Blocked senders (B25): what the person decided about each sender, with its way back.
+// Blocked senders (B25): what the person decided about each sender, or their rule did, with
+// its way back.
 // SPDX-License-Identifier: MPL-2.0
 #include <string>
 #include <utility>
@@ -9,6 +10,7 @@
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/LinkSheet.hpp"
+#include "sidecar/burner/RuleWords.hpp"
 #include "sidecar/burner/SenderWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -38,6 +40,7 @@ class DecisionSheet : public Sheet {
     std::function<void(const std::string& url)> page;
     std::function<void()> unblock;
     std::function<void()> change;
+    std::function<void(bool keep)> keep;
   };
 
   DecisionSheet(Gtk::Widget& over, const Decision& decision, bool canChange, const Does& does)
@@ -49,6 +52,8 @@ class DecisionSheet : public Sheet {
     };
     say(JoinFacts({Say_(KindWords(decision.kind)), Say_(StateWords(decision.state)),
                    decision.time_millis > 0 ? WhenText(decision.time_millis) : std::string()}));
+    const std::string byRule = ByRuleWords(decision.rule_id);
+    if (!byRule.empty()) say(byRule);
     if (!decision.failure_id.empty()) say(Say_(FailureWords(decision.failure_id)));
     if (decision.can_unblock && decision.kind == "list")
       say(T_("burner_cleanup_warning",
@@ -62,7 +67,7 @@ class DecisionSheet : public Sheet {
     if (!decision.unsubscribe_url.empty()) {
       link(T_("burner_cleanup_website", "Unsubscribe on the website"), decision.unsubscribe_url);
     }
-    if (!decision.subscribe_url.empty() && decision.can_unblock) {
+    if (!decision.subscribe_url.empty() && (decision.can_unblock || decision.can_subscribe)) {
       link(T_("burner_cleanup_subscribe", "Subscribe again"), decision.subscribe_url);
     }
     const bool works = canChange && !Running(decision.task);
@@ -71,6 +76,16 @@ class DecisionSheet : public Sheet {
           MakeButton(ButtonKind::Secondary, {Say_(ChoiceWords(decision.change_to)), does.change});
       change->set_sensitive(works);
       column().append(*change);
+    }
+    // what the rule left the person can take back from it, and give back to it
+    if (decision.can_keep || decision.kept) {
+      auto* keep = MakeButton(
+          ButtonKind::Secondary,
+          {decision.kept ? T_("burner_rule_let", "Let the rule decide")
+                         : T_("burner_rule_keep", "Keep this list"),
+           [keep = does.keep, kept = decision.kept] { keep(!kept); }});
+      keep->set_sensitive(works);
+      column().append(*keep);
     }
     if (decision.can_unblock) {
       SetFoot({T_("burner_cleanup_unblock", "Unblock"), does.unblock});
@@ -109,8 +124,10 @@ class BlockedScreen : public Screen {
 
   void Connect() {
     mail_ = &Hold<BlockedMail, BlockedSnapshot>(
-        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-          return sidecar.openMailBlockedViewController(api);
+        [filter = route().argument](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          BlockedMail mail = sidecar.openMailBlockedViewController(api);
+          if (mail && !filter.empty()) mail.show(filter);
+          return mail;
         },
         [this](const BlockedSnapshot* snapshot) { Draw(snapshot); });
   }
@@ -140,15 +157,19 @@ class BlockedScreen : public Screen {
     const auto counted = [](const char* words, int64_t count) {
       return std::string(words) + " " + CountText(count);
     };
-    filters_->Show(
-        {{urnet::SidecarMailBlockedFilterAll, T_("burner_all", "All")},
+    std::vector<Option> filters = {
+        {urnet::SidecarMailBlockedFilterAll, T_("burner_all", "All")},
          {urnet::SidecarMailBlockedFilterBlocked,
           counted(T_("blocked", "Blocked"), snapshot->blocked_count)},
          {urnet::SidecarMailBlockedFilterKept,
           counted(T_("burner_cleanup_kept", "Kept"), snapshot->kept_count)},
          {urnet::SidecarMailBlockedFilterUnblocked,
-          counted(T_("burner_cleanup_unblocked", "Unblocked"), snapshot->unblocked_count)}},
-        {snapshot->filter});
+          counted(T_("burner_cleanup_unblocked", "Unblocked"), snapshot->unblocked_count)}};
+    if (snapshot->rule_count > 0 || snapshot->filter == urnet::SidecarMailBlockedFilterRule) {
+      filters.push_back({urnet::SidecarMailBlockedFilterRule,
+                         counted(T_("burner_rule_filter", "By a rule"), snapshot->rule_count)});
+    }
+    filters_->Show(filters, {snapshot->filter});
     ShowRows(*rows_, held_.rows());
     more_->Show(held_.end());
   }
@@ -165,7 +186,10 @@ class BlockedScreen : public Screen {
                       [this, decision](Row& row) {
                         row.SetTitle(TheirText(decision.name));
                         row.SetNote(
-                            JoinFacts({Say_(StateWords(decision.state)),
+                            JoinFacts({decision.kept && !decision.rule_id.empty()
+                                           ? std::string(T_("burner_rule_kept", "You keep this list"))
+                                           : std::string(Say_(StateWords(decision.state))),
+                                       ByRuleWords(decision.rule_id),
                                        decision.failure_id.empty()
                                            ? std::string()
                                            : std::string(Say_(FailureWords(decision.failure_id))),
@@ -191,6 +215,10 @@ class BlockedScreen : public Screen {
     does.change = [this, to = JoinParts({decision.key, decision.change_to})] {
       sheet_.get()->close();
       context().open({place::kChangeSender, to});
+    };
+    does.keep = [this, key = decision.key](bool keep) {
+      sheet_.get()->close();
+      Act([key, keep](const BlockedMail& mail) { mail.keep(key, keep); });
     };
     sheet_.Open({}, *this, decision, canChange_, does);
   }

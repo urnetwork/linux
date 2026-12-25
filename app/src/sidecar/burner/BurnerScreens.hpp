@@ -53,6 +53,7 @@ Screen* MakeNewCategory(const ScreenContext& context);
 Screen* MakeGroup(const ScreenContext& context);
 Screen* MakeNewGroup(const ScreenContext& context);
 Screen* MakeMailTools(const ScreenContext& context);
+Screen* MakeRules(const ScreenContext& context);
 // `link` is what the Bot's screens share: the plans offer the network's own machine there.
 Screen* MakeIndexer(const ScreenContext& context, const std::shared_ptr<bot::BotLink>& link);
 Screen* MakeRecords(const ScreenContext& context);
@@ -86,6 +87,7 @@ Screen* PreviewNewCategory(const ScreenContext& context, const std::string& cate
 Screen* PreviewGroup(const ScreenContext& context, const std::string& group);
 Screen* PreviewNewGroup(const ScreenContext& context, const std::string& group);
 Screen* PreviewMailTools(const ScreenContext& context, const std::string& tools);
+Screen* PreviewRules(const ScreenContext& context, const std::string& rules);
 Screen* PreviewIndexer(const ScreenContext& context, const std::string& indexer);
 Screen* PreviewRecords(const ScreenContext& context, const std::string& records);
 Screen* PreviewCopiedStep(const ScreenContext& context, const std::string& records);
