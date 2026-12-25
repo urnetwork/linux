@@ -370,12 +370,20 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     if (now_) {
       RunHandoffs();
       TellPaid(PurchaseOf(*now_));
+      SetUpPaid(now_->plan_on);
     }
     DrawNow();
     AskChange(now_ ? ChangeOf(*now_) : SeatChange{});
   }
 
  private:
+  // This computer was refused because nobody had paid for the Team. Now that it is paid, the
+  // set-up that the person asked for goes on, once.
+  void SetUpPaid(bool paid) {
+    if (!paid || context().host.state().actionError != "team_unpaid") return;
+    if (!std::exchange(setsUp_, true)) context().host.Pair();
+  }
+
   Gtk::Label* AddParagraph() {
     auto* label = MakeParagraph({});
     column().AddBlock(*label);
@@ -843,6 +851,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> now_;
   bool moves_ = false;  // the storage's move is open over this page
+  bool setsUp_ = false;  // this computer's set-up was asked for again
   // the seats the person set, and those they set it from
   int64_t want_ = 0;
   int64_t setFrom_ = -1;
