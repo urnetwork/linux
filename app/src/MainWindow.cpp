@@ -3667,7 +3667,7 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // bool poked into a copy of the last one. The leaving account's pending
     // tap goes with it (apple 63a7fe53).
     NoteTap(connect_tap::Pending::None);
-    ApplyConnectReading(ConnectReading{});
+    ApplyConnectReading(host_.SignedOutReading());
     // the departed account's client limit hold and its notification go with it,
     // and the next account's first hold alerts again (ClientLimitNoticeTracker
     // reset); so does the plan an upgrade is read against
@@ -3849,6 +3849,13 @@ ConnectReading MainWindow::DaemonTunnelGoneReading() {
 // not a boolean summary of it. Nothing below re-derives anything from the SDK:
 // one health::Render() call answers the label, the strip and the tray together.
 void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
+  // Readings arrive in the order they finished: one that began before the
+  // reading held here is older, and is not drawn (ReadingOrder.hpp). A render
+  // that was asked for with it draws the held one.
+  if (!reading_order::Admit(reading_, reading)) {
+    if (!readingApplied_) ApplyConnectReading(reading_);
+    return;
+  }
   // The feed fires on every grid step during a connect ramp (~10/s). An
   // unchanged reading must not re-emit the tray's NewIcon/LayoutUpdated DBus
   // pair or rebuild the page's panes underneath the user.

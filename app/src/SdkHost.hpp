@@ -49,6 +49,7 @@
 #include "HotspotProxyPresentation.hpp"
 #include "ProFeaturesNotice.hpp"
 #include "ProvideLifecycle.hpp"
+#include "ReadingOrder.hpp"
 #include "RowConnectCoalescer.hpp"
 #include "RpcSession.hpp"
 #include "SessionLimitNotice.hpp"
@@ -335,6 +336,9 @@ struct LiveStats {
 // time, so no field of one reading can describe a different moment than
 // another field of the same reading, and no reading can outlive its producer.
 struct ConnectReading {
+  // When it began, among all readings (ReadingOrder.hpp): one that began before
+  // the reading a surface holds is not drawn, however late it arrives.
+  uint64_t readSequence = 0;
   // The connect controller's OWN status, latched to the last KNOWN value for
   // the life of the session (a freshly reopened controller reports
   // Disconnected until its first window-monitor event). Unknown = no status
@@ -386,7 +390,8 @@ struct ConnectReading {
 
   // Value equality, so a consumer can skip a rebuild when nothing moved. It
   // compares EVERY field on purpose: a partial comparison would be one more
-  // place that can decide two different readings are the same one.
+  // place that can decide two different readings are the same one. Not
+  // readSequence, which says when it was read and not what was read.
   bool operator==(const ConnectReading& o) const {
     return sdk == o.sdk && rawStatus == o.rawStatus &&
            destinationSelected == o.destinationSelected && tunnelBound == o.tunnelBound &&
@@ -1540,6 +1545,13 @@ class SdkHost {
   // are UI-thread callers that already take this lock through the other feed
   // accessors (BlockActions, SelectedLocation, ContractRows).
   ConnectReading CurrentConnectReading();
+  // The reading of no session, a signed-out window's, numbered as of now: a
+  // reading that began before the sign-out is older than it.
+  ConnectReading SignedOutReading() {
+    ConnectReading reading;
+    reading.readSequence = readNumbers_.Next();
+    return reading;
+  }
   // The daemon reported the tunnel gone. Latches until the next start_tunnel;
   // a plain field on a copied reading is self-reverting, because the next SDK
   // push re-derives tunnelBound from getters that cannot see the daemon.
@@ -3527,6 +3539,8 @@ class SdkHost {
   // network-level failure (urnet::isCantReachError, the SDK's one rule).
   void NoteApiError(const std::optional<std::string>& err);
   ConnectReadingHandler onReading_;
+  // Numbers every connect reading as it begins (ReadConnectFacts).
+  reading_order::Numbers readNumbers_;
   // The last KNOWN connect-controller status of the CURRENT session, held as
   // the enum's integer value. A controller reopened on window re-show reports
   // Disconnected until its first window-monitor event
