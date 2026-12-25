@@ -183,6 +183,8 @@ void CloudMachinesScreen::Draw(const Snapshot* snapshot) {
     CloseInner();
   }
   DrawPick();
+  KeepTiers(tiers_, snapshot && snapshot->needs_tiers, *this, context().host,
+            [this] { Act([](const Controller& c) { c.cancelStart(); }); });
   DrawFoot(snapshot);
   // the menu of the machine that is open, made again only when it changed: it may be open
   const bool deletes = !page.empty() && snapshot->machine && !snapshot->needs_sign_in;
