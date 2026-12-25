@@ -935,6 +935,10 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
   // start of the app's own leaves it at the banner (ServiceSetup.hpp).
   if (target.prompt == ctl::Prompt::Press && service_ &&
       !service_->Require(urnet::LinuxServiceNeedConnect)) {
+    // a press that waited on its balance shows connecting by now
+    if (pendingTap_ == connect_tap::Pending::Connect && !host_.CommandsBusy()) {
+      NoteTap(connect_tap::Pending::None);
+    }
     return;
   }
   // what the daemon said about the last session does not describe this one

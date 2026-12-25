@@ -52,6 +52,11 @@ UR_TEST(ServicePrompts_OnlyAPressStartsWithAWindow) {
   // "Get Pro" comes before the service's dialog, and the dialog before the start
   UR_EXPECT_TRUE(Before(start, "ConnectBlockedByBalance(", "service_->Require("));
   UR_EXPECT_TRUE(Before(start, "service_->Require(", "host_.StartAndConnect("));
+  // and a press that showed connecting while its balance was read shows it no more
+  const std::string unfit =
+      start.substr(start.find("!service_->Require("), start.find("ForgetDaemonStatus();") -
+                                                          start.find("!service_->Require("));
+  UR_EXPECT_TRUE(Before(unfit, "NoteTap(connect_tap::Pending::None);", "return;"));
 
   // the rest say it by leaving the argument out
   const std::string header = ReadCode("SdkHost.hpp");
