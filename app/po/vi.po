@@ -10115,10 +10115,10 @@ msgctxt "burner_outcome_failed"
 msgid "Couldn’t send to {}."
 msgstr "Không gửi được đến {}."
 
-#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.
 msgctxt "burner_outcome_queued"
-msgid "Waiting for one of your computers to send it."
-msgstr "Đang chờ một trong các máy tính của bạn gửi."
+msgid "Waiting for another of your devices to send it."
+msgstr "Đang chờ một thiết bị khác của bạn gửi."
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.
 msgctxt "burner_outcome_queued_here"
@@ -35284,6 +35284,11 @@ msgctxt "templates"
 msgid "Templates"
 msgstr "Mẫu"
 
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.
+msgctxt "templates_adds_skill"
+msgid "Adds the skill"
+msgstr "Thêm kỹ năng"
+
 #. Android Programs private checks and evaluation report. Draft: how the agents work.
 msgctxt "templates_agents"
 msgid "Draft: how the agents work"
@@ -35293,6 +35298,11 @@ msgstr "Bản nháp: cách các tác nhân làm việc"
 msgctxt "templates_all_instructions"
 msgid "Read all instructions"
 msgstr "Đọc tất cả hướng dẫn"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of the count of openings, for a rule file such as AGENTS.md, which every run reads.
+msgctxt "templates_always_read"
+msgid "Always read"
+msgstr "Luôn được đọc"
 
 #. Android Programs gallery and install review. Baseline.
 msgctxt "templates_baseline"
@@ -35343,6 +35353,16 @@ msgstr "Đang tạo enclave"
 msgctxt "templates_draft_cost"
 msgid "Extra cost per run"
 msgstr "Chi phí bổ sung mỗi lần chạy"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the title of a draft that changes only a skill's description, the short line a model reads to decide whether to open it.
+msgctxt "templates_draft_description"
+msgid "Draft: its description"
+msgstr "Bản nháp: phần mô tả"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of a draft that was given up before it was measured, because a command written in it doesn't work in this repository.
+msgctxt "templates_draft_dropped"
+msgid "Not measured: a command in the draft fails here."
+msgstr "Chưa đo: một lệnh trong bản nháp bị lỗi ở đây."
 
 #. Android Programs private checks and evaluation report. Choose a frontier model to draft changes to your rules..
 msgctxt "templates_draft_hint"
@@ -35444,6 +35464,11 @@ msgctxt "templates_margin"
 msgid "Planned margin"
 msgstr "Biên dự kiến"
 
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite measure the rule files and skills the repository has. The other choice is templates_teach.
+msgctxt "templates_measure"
+msgid "Measure rules and skills"
+msgstr "Đo quy tắc và kỹ năng"
+
 #. Android Programs private checks and evaluation report. Measured on.
 msgctxt "templates_measured"
 msgid "Measured on"
@@ -35509,6 +35534,32 @@ msgctxt "templates_not_useful"
 msgid "Not useful"
 msgstr "Không hữu ích"
 
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under a skill's score, how many of the measured runs opened the skill's file. Two numbers.
+msgctxt "templates_opened"
+msgid "Opened in {0} of {1} runs"
+msgstr "Được mở trong {0} trên {1} lần chạy"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the verdict on a skill that helps although fewer than half of the runs opened it. The description is the short line a model reads to decide whether to open the skill.
+msgctxt "templates_opened_clearer"
+msgid "A clearer description may help more"
+msgstr "Mô tả rõ hơn có thể giúp ích nhiều hơn"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: how much better or worse the runs that opened the skill did than the same tasks without it, in percentage points with a sign.
+msgctxt "templates_opened_gain"
+msgid "In the runs that opened it: {} points"
+msgstr "Trong các lần chạy đã mở kỹ năng: {} điểm phần trăm"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the line on the runs that opened the skill. The model chose when to open it, so the comparison is not a fair one and has no part in the verdict.
+msgctxt "templates_opened_gain_note"
+msgid "The model chose those runs, so this decides nothing."
+msgstr "Mô hình đã chọn những lần chạy đó, nên con số này không quyết định điều gì."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.
+msgctxt "templates_opened_not_known"
+msgid "{} run left no record"
+msgid_plural "{} runs left no record"
+msgstr[0] "{} lần chạy không để lại bản ghi"
+
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.
 msgctxt "templates_over"
 msgid "Over the limit"
@@ -35554,6 +35605,11 @@ msgctxt "templates_proposal_only"
 msgid "The program was changed since, so this update is a proposal to read. It can’t be installed."
 msgstr "Chương trình đã thay đổi kể từ đó, nên bản cập nhật này là đề xuất để đọc. Không thể cài đặt."
 
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the verdict on a skill that fewer than half of the runs opened. Nothing is said about whether its text is good.
+msgctxt "templates_rarely_opened"
+msgid "Rarely opened: its text wasn't judged"
+msgstr "Hiếm khi được mở: nội dung chưa được đánh giá"
+
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.
 msgctxt "templates_record"
 msgid "{0} of the last {1} fixed and merged, {2} not useful"
@@ -35563,6 +35619,11 @@ msgstr "{0} trên {1} mục gần nhất đã sửa và hợp nhất, {2} không
 msgctxt "templates_removes_rule"
 msgid "Removes the rule"
 msgstr "Loại bỏ quy tắc"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.
+msgctxt "templates_removes_skill"
+msgid "Removes the skill"
+msgstr "Loại bỏ kỹ năng"
 
 #. Android Programs private checks and evaluation report. Draft: what this repository needs.
 msgctxt "templates_repo_draft"
@@ -35589,6 +35650,11 @@ msgctxt "templates_signed"
 msgid "From URnetwork, signed with this release"
 msgstr "Từ URnetwork, được ký cùng bản phát hành này"
 
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.
+msgctxt "templates_skill_wordings"
+msgid "With and without the skill"
+msgstr "Có và không có kỹ năng"
+
 #. Android Programs private checks and evaluation report. Wording spread.
 msgctxt "templates_spread"
 msgid "Wording spread"
@@ -35598,6 +35664,76 @@ msgstr "Độ phân tán cách diễn đạt"
 msgctxt "templates_tasks"
 msgid "Tasks"
 msgstr "Tác vụ"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite write a first skill for a library, command or internal tool that the person names.
+msgctxt "templates_teach"
+msgid "Teach your agents this library"
+msgstr "Dạy thư viện này cho các tác nhân của bạn"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what the person can do about too few tasks. {path} is a folder in the repository.
+msgctxt "templates_teach_add"
+msgid "Add tasks of your own in {}."
+msgstr "Thêm tác vụ của riêng bạn trong {}."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the cost, where it is over the budget of one run. {amount} is that budget, already formatted.
+msgctxt "templates_teach_asks"
+msgid "It asks you once before it spends more than {}."
+msgstr "Bạn sẽ được hỏi một lần trước khi chi hơn {}."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what teaching the library may cost and how many runs that is. {amount} is an amount of money that is already formatted.
+msgctxt "templates_teach_cost"
+msgid "About {0} for {1} runs"
+msgstr "Khoảng {0} cho {1} lần chạy"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught yet. {count} tasks would be left to measure on and {count2} are needed.
+msgctxt "templates_teach_few"
+msgid "Only {0} tasks would be left to measure on, and it needs {1}. Nothing runs and nothing is spent."
+msgstr "Chỉ còn {0} tác vụ để đo, trong khi cần {1}. Không có gì chạy và không tốn chi phí nào."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why a first skill can't be written: there is one for the library already, which the other choice measures.
+msgctxt "templates_teach_has_skill"
+msgid "The repository already has a skill for it. Measure that one."
+msgstr "Kho đã có kỹ năng cho thư viện này. Hãy đo kỹ năng đó."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the label of the field where the person types the name of what is to be taught, such as a package's name.
+msgctxt "templates_teach_library"
+msgid "Library, command or internal tool"
+msgstr "Thư viện, lệnh hoặc công cụ nội bộ"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the choice to teach a library, what will happen. A skill is a file a model opens when it needs it.
+msgctxt "templates_teach_line"
+msgid "Your agents try without help first. Then a model writes one skill from the library's source and the runs that failed, and it is measured on the other tasks."
+msgstr "Trước tiên, các tác nhân của bạn thử mà không có trợ giúp. Sau đó một mô hình viết một kỹ năng từ mã nguồn của thư viện và các lần chạy thất bại, rồi kỹ năng đó được đo trên các tác vụ còn lại."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: a hint where no model was chosen yet. Teaching a library needs one.
+msgctxt "templates_teach_model"
+msgid "Choose the model that writes the skill."
+msgstr "Chọn mô hình viết kỹ năng."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the result where every practice run passed without a skill for the library.
+msgctxt "templates_teach_not_needed"
+msgid "Your agents managed without a skill, so none was written."
+msgstr "Các tác nhân của bạn làm được mà không cần kỹ năng, nên không có kỹ năng nào được viết."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught: nothing in the chosen repository uses it.
+msgctxt "templates_teach_not_used"
+msgid "This repository doesn't use it."
+msgstr "Kho này không dùng thư viện đó."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the last line of the plan, what comes of a skill that helps. Nothing is merged without the person.
+msgctxt "templates_teach_proposal"
+msgid "If it helps, a pull request adds the skill and waits for you."
+msgstr "Nếu có ích, một yêu cầu kéo sẽ thêm kỹ năng và chờ bạn."
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how the tasks are divided. The skill is written from some and measured on the others, never on the same ones. Two numbers.
+msgctxt "templates_teach_split"
+msgid "Written from {0} tasks, measured on {1}"
+msgstr "Viết từ {0} tác vụ, đo trên {1}"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.
+msgctxt "templates_teach_tasks"
+msgid "{0} tasks from merged pull requests that use it, {1} of your own"
+msgstr "{0} tác vụ từ các yêu cầu kéo đã hợp nhất có dùng thư viện này, {1} tác vụ của bạn"
 
 #. Android Programs gallery and install review. Unavailable.
 msgctxt "templates_unavailable"
@@ -35619,6 +35755,11 @@ msgctxt "templates_verdict_points"
 msgid "{0}: {1} points"
 msgstr "{0}: {1} điểm phần trăm"
 
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the skill.
+msgctxt "templates_with_skill"
+msgid "With the skill"
+msgstr "Khi có kỹ năng"
+
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.
 msgctxt "templates_within"
 msgid "Within the limit"
@@ -35628,6 +35769,11 @@ msgstr "Trong giới hạn"
 msgctxt "templates_without_rule"
 msgid "Without the rule"
 msgstr "Khi không có quy tắc"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that didn't have the skill at all.
+msgctxt "templates_without_skill"
+msgid "Without the skill"
+msgstr "Khi không có kỹ năng"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The name of the page, or row, that compares the instructions with the rule and without it.
 msgctxt "templates_wordings"
