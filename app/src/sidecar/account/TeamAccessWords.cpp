@@ -5,6 +5,7 @@
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/TeamOwnRoleParts.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
@@ -276,11 +277,15 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
     facts.emplace_back(T_("team_change_tags", "Tags"), tags);
   if (change.roles) {
     for (const urnet::SidecarTeamAccessRoleChange& role : *change.roles) {
+      std::string lines = Format(T_("team_change_from_to", "Now {0}, then {1}"),
+                                 InSentence(TeamRole(role.before_role_id)),
+                                 InSentence(TeamRole(role.after_role_id)));
+      // who that is: an address alone can name the wrong person
+      for (const std::string& line : {DeviceNames(role.devices), AddressWords(role.address_id)})
+        if (!line.empty()) lines += "\n" + line;
       facts.emplace_back(role.person ? SubjectTitle(*role.person)
                                      : std::string(T_("approval_field_member", "Member")),
-                         Format(T_("team_change_from_to", "Now {0}, then {1}"),
-                                InSentence(TeamRole(role.before_role_id)),
-                                InSentence(TeamRole(role.after_role_id))));
+                         lines);
     }
   }
   // an own role's rights: whom it gives which, and from whom it takes them

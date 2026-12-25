@@ -74,7 +74,8 @@ std::string RightReason(const std::string& id) {
 std::string RightsLines(const urnet::SidecarTeamRightsPerson& person) {
   // who that is: an address alone can name the wrong person
   std::string lines =
-      JoinFacts({person.email.empty() ? ShortId(person.member_id) : std::string(),
+      JoinFacts({person.me ? T_("team_people_you", "You") : "",
+                 person.email.empty() ? ShortId(person.member_id) : std::string(),
                  person.role_id.empty() ? std::string() : std::string(TeamRole(person.role_id)),
                  DeviceNames(person.devices)});
   const auto add = [&lines](const char* form, const std::string& rights) {

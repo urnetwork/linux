@@ -450,7 +450,7 @@ Snapshot SampleRights() {
                           person("kim@northwind.example", true)};
   (*sample.right_holders)[2].reason_id = urnet::SidecarTeamRightNoDevice;
   (*sample.right_holders)[0].me = true;
-  (*sample.right_holders)[2].address_id = "unconfirmed";
+  (*sample.right_holders)[2].address_id = urnet::SidecarTeamAddressUnconfirmed;
   (*sample.right_holders)[3].in_role = false;
   return sample;
 }

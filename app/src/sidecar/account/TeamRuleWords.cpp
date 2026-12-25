@@ -6,6 +6,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/BotParts.hpp"
 
@@ -121,7 +122,7 @@ std::string DraftWords(int64_t edits, int64_t conflicts, const std::string& revi
                            CountText(conflicts));
   // the line above says it of a conflict
   if (!reviewReasonId.empty() && reviewReasonId != urnet::SidecarTeamRulesMarkConflict)
-    words += "\n" + (reviewReasonId == urnet::SidecarTeamRulesReviewRoleName
+    words += "\n" + (reviewReasonId == urnet::SidecarTeamRulesRoleName
                           ? std::string(T_("team_own_role_name_first",
                                            "Give the role a valid name first."))
                           : TeamReason(reviewReasonId));
@@ -163,6 +164,7 @@ std::string ProblemWords(const urnet::SidecarTeamRuleProblem& problem) {
     return T_("team_rule_bad_directory", "Your identity provider keeps this group.");
   if (id == urnet::SidecarTeamRuleProblemRole)
     return T_("team_rule_bad_role", "One of the team’s roles is made of this group.");
+  if (id == urnet::SidecarTeamErrorAddressUnconfirmed) return AddressWords(id);
   return T_("team_rule_bad_other", "The policy doesn’t take this.");
 }
 

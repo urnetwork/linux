@@ -7,6 +7,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleEditor.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
 #include "sidecar/account/TeamRulesChange.hpp"
@@ -52,7 +53,9 @@ class TeamGroupScreen : public ListScreen<Controller, Snapshot, Person> {
       row.SetNote(JoinFacts(
           {MarkWords(person.mark_id), person.me ? T_("team_people_you", "You") : "",
            PersonId(person.email, person.member_id),
-           person.gone ? T_("team_rule_person_gone", "Not in the team anymore") : ""}));
+           person.gone ? T_("team_rule_person_gone", "Not in the team anymore") : "",
+           AddressWords(person.address_id)}));
+      row.SetNoteLines(-1);
       if (!may_) {
         row.SetValue({});
       } else if (person.mark_id.empty()) {
