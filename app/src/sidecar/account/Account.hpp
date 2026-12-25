@@ -33,6 +33,8 @@ inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kDeviceApproval = "device_approval";
 // this device's first set-up, and a recovery code made later
 inline constexpr const char* kSetUp = "set_up";
+// this device's storage from an export and the 12 words, in the set-up's place
+inline constexpr const char* kRestore = "restore_export";
 // this device, until it was let in
 inline constexpr const char* kWaiting = "waiting";
 // this device, once it lost its keys for this network
@@ -46,6 +48,7 @@ std::string BridgeAudience(const std::string& id);
 
 void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
+void AddRestore(Areas& areas);
 void AddWaiting(Areas& areas);
 void AddLostKeys(Areas& areas);
 // its previews: the page stands outside the shell (DeletedNetwork.hpp)

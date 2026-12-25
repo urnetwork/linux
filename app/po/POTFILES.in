@@ -238,6 +238,7 @@ src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
 src/sidecar/account/DeletedNetwork.cpp
 src/sidecar/account/LostKeysScreen.cpp
+src/sidecar/account/RestoreScreen.cpp
 src/sidecar/account/SetUpScreen.cpp
 src/sidecar/account/TeamAccessScreen.cpp
 src/sidecar/account/TeamAccessWords.cpp
