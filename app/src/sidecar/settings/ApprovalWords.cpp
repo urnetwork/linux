@@ -600,6 +600,11 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_does_recover_owner",
               "The new device gets in three days after the recovery started, unless an Owner or "
               "another device of this person stops it.");
+  if (id == "does_recover_same_code")
+    return T_("approval_note_does_recover_same_code",
+              "This device got in with the same recovery code, so denying doesn’t stop this "
+              "recovery. The new device then also needs an admin’s signature. Another Owner can "
+              "stop it.");
   if (id == "does_recover_signed")
     return T_("approval_note_does_recover_signed",
               "The new device gets in once three days have passed and enough admins have "

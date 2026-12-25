@@ -1175,6 +1175,20 @@ void AddBotPreviews(Areas& areas) {
     sample.plans = LaunchOf();
     return sample;
   });
+  // a network whose storage is on its own devices
+  harnesses("bot-create-no-room", [] {
+    HarnessesScreen::Sample sample = HarnessesOf(4);
+    sample.plans = LaunchOf();
+    auto& launch = *sample.plans->launch;
+    launch.provider.clear();
+    launch.reserve_nano_usd = launch.shape_more_nano_usd = launch.seller_count = 0;
+    launch.sellers_reason = urnet::SidecarComputeReasonNoRoom;
+    sample.plans->sellers.reset();
+    sample.plans->shapes = urnet::StringList{launch.shape};
+    sample.plans->button->state = urnet::SidecarComputeButtonOff;
+    sample.plans->button->reason = urnet::SidecarComputeReasonNoRoom;
+    return sample;
+  });
   harnesses("bot-create-terms", [] {
     HarnessesScreen::Sample sample = HarnessesOf(4);
     sample.plans = TermsOf();

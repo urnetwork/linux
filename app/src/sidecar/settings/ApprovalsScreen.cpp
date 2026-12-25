@@ -685,6 +685,9 @@ void AddPreviews(Areas& areas) {
   recovery.detail->claimed_member_mine = true;
   recovery.detail->offers_approve = false;
   add("approval-recovery", recovery);
+  // the same on a device that this code let in earlier, which can't stop it
+  recovery.detail->meanings->at(1) = SampleNote("does_recover_same_code");
+  add("approval-recovery-same-code", recovery);
 
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail("recovery_unseen", "");
