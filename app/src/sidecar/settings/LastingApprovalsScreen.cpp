@@ -64,11 +64,16 @@ std::string GroupTitle(const std::string& id) {
   return {};
 }
 
+// A device's access is to another computer, and the device that has it is named apart.
+bool IsAccess(const Approval& approval) {
+  return approval.group_id == urnet::SidecarStandingGroupDevices &&
+         !approval.target_device_name.empty();
+}
+
 // The computer it is for, "" for none on record.
 std::string ForWhom(const Approval& approval) {
-  const std::string& device = approval.kind_id == urnet::SidecarStandingKindDevice
-                                  ? approval.target_device_name
-                                  : approval.device_name;
+  const std::string& device =
+      IsAccess(approval) ? approval.target_device_name : approval.device_name;
   return device.empty() ? std::string()
                         : Format(T_("approvals_lasting_for", "For {}"), Said(device));
 }
@@ -102,6 +107,9 @@ std::string BlockedWords(const Approval& approval) {
                   Said(approval.ends_on_device_name));
   if (approval.blocked_id == urnet::SidecarStandingBlockedAdmin)
     return T_("approvals_lasting_admin", "An admin of the network can take this back.");
+  // another person of the Team gave it
+  if (approval.blocked_id == "approver")
+    return T_("approvals_lasting_approver", "The person who approved this can take it back.");
   return T_("approvals_lasting_device",
             "Take this back on another of your devices. This one can’t.");
 }
@@ -140,9 +148,10 @@ std::string OutcomeWords(const std::string& id, const Approval* approval) {
 std::vector<std::string> QuestionWords(const Approval& approval) {
   const std::string& kind = approval.kind_id;
   if (kind == urnet::SidecarStandingKindProgramShare)
+    // whatever answers the link
     return {Format(T_("programs_revoke_body",
                       "{} stops serving it. Copies already imported stay."),
-                   Said(approval.name))};
+                   Said(approval.host_name.empty() ? approval.device_name : approval.host_name))};
   if (kind == urnet::SidecarStandingKindProgramSchedule)
     return {T_("programs_unschedule_body",
                "It won’t start by itself any more. Its runs and its files stay.")};
@@ -157,8 +166,9 @@ std::vector<std::string> QuestionWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindNetwork)
     return {T_("approvals_lasting_ask_network",
                "The other network and yours can’t reach each other this way any more.")};
+  // the device that loses it
   const std::string& device =
-      approval.target_device_name.empty() ? approval.device_name : approval.target_device_name;
+      approval.device_name.empty() ? approval.target_device_name : approval.device_name;
   return {Format(T_("approvals_lasting_ask_access",
                     "{} loses this access. To get it again, it has to ask you."),
                  device.empty() ? T_("approval_field_device", "Device") : Said(device))};
@@ -172,6 +182,8 @@ struct Line {
 std::vector<Line> LinesOf(const Approval& approval) {
   std::vector<Line> lines = {{KindTitle(approval), NameLines(approval)}};
   if (const std::string whom = ForWhom(approval); !whom.empty()) lines.push_back({whom, {}});
+  if (IsAccess(approval) && !approval.device_name.empty())
+    lines.push_back({T_("approval_field_device", "Device"), Name(approval.device_name)});
   if (approval.approved_at_millis <= 0) {
     lines.push_back({T_("approvals_lasting_no_record", "You set this up yourself"), {}});
   } else {
@@ -308,8 +320,7 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   void ShowList(const Snapshot& now, bool content) {
-    const bool large = now.size_id == urnet::SidecarSizeLarge;
-    const bool searches = content && (large || !now.query.empty() || !now.filter_id.empty());
+    const bool searches = content && now.size_id == urnet::SidecarSizeLarge;
     search_->set_visible(searches);
     filters_.set_visible(searches);
     std::vector<Option> options;
@@ -625,7 +636,7 @@ void AddPreviews(Areas& areas) {
   }
   for (const char* blocked :
        {urnet::SidecarStandingBlockedElsewhere, urnet::SidecarStandingBlockedAdmin,
-        urnet::SidecarStandingBlockedDevice}) {
+        urnet::SidecarStandingBlockedDevice, "approver"}) {
     Snapshot shut = every;
     shut.selected = EveryKind()[9];
     shut.selected->can_take_back = false;
