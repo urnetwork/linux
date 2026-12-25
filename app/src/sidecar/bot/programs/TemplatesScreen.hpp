@@ -43,6 +43,7 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   void DrawForm();
   void DrawPlan();
   void MakeWhat(const urnet::SidecarTemplatePlan& plan);
+  void MakeTeach(const urnet::SidecarTemplatePlan& plan);
   void MakeWork(const urnet::SidecarTemplatePlan& plan);
   void MakeRuns(const urnet::SidecarTemplatePlan& plan);
   void AddFiles(const std::vector<urnet::SidecarTemplateFile>& files);
@@ -66,7 +67,11 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
 
   Gtk::Label* summary_ = nullptr;
   KeyedGroup needs_;
+  // the eval suite alone: measure what is there, or teach the agents a library
+  Choice* teaches_ = nullptr;
+  Gtk::Label* teachLine_ = nullptr;
   FormField* repository_ = nullptr;
+  FormField* library_ = nullptr;
   KeyedGroup fixed_;
   Gtk::Widget* whenTitle_ = nullptr;
   Choice* every_ = nullptr;
