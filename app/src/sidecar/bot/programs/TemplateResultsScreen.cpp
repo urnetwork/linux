@@ -46,15 +46,14 @@ std::string VerdictWords(const urnet::SidecarTemplateEffect& effect) {
     return T_("templates_costs", "Costs more without a benefit");
   // too few runs opened it to judge its text
   if (effect.verdict == urnet::SidecarTemplateRarelyOpened)
-    return T_("templates_rarely_opened", "Rarely opened: its text wasn’t judged");
+    return T_("templates_rarely_opened", "Rarely opened: its text wasn't judged");
   return Format(T_("templates_verdict_none",
                    "No detectable difference: it may help or hurt by up to {} points"),
                 CountText(effect.up_to_points));
 }
 
 std::string DroppedWords() {
-  return T_("templates_draft_dropped",
-            "A draft was dropped: it copied from the tasks it would be measured on.");
+  return T_("templates_draft_dropped", "Not measured: a command in the draft fails here.");
 }
 
 // The verdict, or why nothing was judged: a library may need no skill, or its draft was
@@ -62,7 +61,8 @@ std::string DroppedWords() {
 std::string ReportWords(const urnet::SidecarTemplateReport& report) {
   if (report.effect) return VerdictWords(*report.effect);
   if (report.teach_state_id == urnet::SidecarTemplateTeachNotNeeded)
-    return T_("templates_teach_not_needed", "Your agents use this library well without a skill.");
+    return T_("templates_teach_not_needed",
+              "Your agents managed without a skill, so none was written.");
   if (report.teach_state_id == urnet::SidecarTemplateTeachDropped) return DroppedWords();
   return {};
 }
@@ -76,7 +76,8 @@ std::string OpenedWords(const std::optional<urnet::SidecarTemplateOpenings>& ope
                            CountText(openings->opened_count), CountText(openings->known_count)));
   }
   if (openings->not_known_count > 0) {
-    facts.push_back(Format(TN_("templates_opened_not_known", "{} not known", "{} not known",
+    facts.push_back(Format(TN_("templates_opened_not_known", "{} run left no record",
+                               "{} runs left no record",
                                static_cast<unsigned long>(openings->not_known_count)),
                            CountText(openings->not_known_count)));
   }
@@ -87,17 +88,17 @@ std::string OpenedWords(const std::optional<urnet::SidecarTemplateOpenings>& ope
 std::string OpenedGainWords(const std::optional<urnet::SidecarTemplateOpenings>& openings) {
   if (!openings || !openings->has_gain) return {};
   return JoinLines(
-      {Format(T_("templates_opened_gain", "Where it was opened: {} points"),
+      {Format(T_("templates_opened_gain", "In the runs that opened it: {} points"),
               SignedText(openings->gain_points)),
        T_("templates_opened_gain_note",
-          "Runs that open it may differ in other ways too, so this isn’t the verdict.")});
+          "The model chose those runs, so this decides nothing.")});
 }
 
 std::string DraftTitle(const std::string& kind) {
   if (kind == urnet::SidecarTemplateDraftAgents)
     return T_("templates_agents", "Draft: how the agents work");
   if (kind == urnet::SidecarTemplateDraftDescription)
-    return T_("templates_draft_description", "Draft: when the agents open it");
+    return T_("templates_draft_description", "Draft: its description");
   return T_("templates_repo_draft", "Draft: what this repository needs");
 }
 
@@ -382,7 +383,7 @@ void TemplateResultsScreen::AddTaught(Group& card, const urnet::SidecarTemplateR
   auto* text = AddRow(
       card, Shown(report.skill),
       JoinLines({Shown(report.library),
-                 Format(T_("templates_teach_split", "Drafted from {0}, measured on {1} others"),
+                 Format(T_("templates_teach_split", "Written from {0} tasks, measured on {1}"),
                         CountText(static_cast<int64_t>(from.size())),
                         CountText(static_cast<int64_t>(on.size())))}));
   text->SetGo();

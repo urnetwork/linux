@@ -56,15 +56,16 @@ std::string BlockedWords(const urnet::SidecarTemplatePlan& plan) {
     return T_("templates_no_model", "No model is allowed for this work.");
   if (plan.blocked == urnet::SidecarTemplateTeachTooFew) {
     return Format(T_("templates_teach_few",
-                     "Only {0} tasks could be measured. {1} are needed to tell whether a skill "
-                     "helps."),
+                     "Only {0} tasks would be left to measure on, and it needs {1}. Nothing runs "
+                     "and nothing is spent."),
                   CountText(plan.teach ? plan.teach->measured_on_count : 0),
                   CountText(plan.teach ? plan.teach->needed_count : 0));
   }
   if (plan.blocked == urnet::SidecarTemplateTeachNotUsed)
-    return T_("templates_teach_not_used", "This repository doesn’t use that library.");
+    return T_("templates_teach_not_used", "This repository doesn't use it.");
   if (plan.blocked == urnet::SidecarTemplateTeachHasSkill)
-    return T_("templates_teach_has_skill", "This repository has a skill for that library already.");
+    return T_("templates_teach_has_skill",
+              "The repository already has a skill for it. Measure that one.");
   return T_("templates_unavailable", "Unavailable");
 }
 
@@ -154,23 +155,24 @@ void TemplatesScreen::MakeForm() {
   form_.AddCard(needs_);
   teaches_ = Gtk::make_managed<Choice>(
       T_("programs_new_template", "New from template"),
-      std::vector<Option>{{kMeasure, T_("templates_measure", "Measure what’s here")},
-                          {kTeach, T_("templates_teach", "Teach your agents a library")}},
+      std::vector<Option>{{kMeasure, T_("templates_measure", "Measure rules and skills")},
+                          {kTeach, T_("templates_teach", "Teach your agents this library")}},
       [this](const std::string& id) {
         Act([on = id == kTeach](const Controller& c) { c.setTeach(on); });
       });
   form_.AddBlock(*teaches_);
   teachLine_ = form_.AddNote(
       T_("templates_teach_line",
-         "A model writes a skill for a library this repository uses, and it is measured before "
-         "you add it."));
+         "Your agents try without help first. Then a model writes one skill from the library's "
+         "source and the runs that failed, and it is measured on the other tasks."));
   repository_ = Gtk::make_managed<FormField>(
       T_("programs_repository", "Repository"), [this](const std::string& path) {
         Act([path](const Controller& c) { c.setRepository(path); });
       });
   form_.AddBlock(*repository_);
   library_ = Gtk::make_managed<FormField>(
-      T_("templates_teach_library", "Library"), [this](const std::string& library) {
+      T_("templates_teach_library", "Library, command or internal tool"),
+      [this](const std::string& library) {
         Act([library](const Controller& c) { c.setLibrary(library); });
       });
   form_.AddBlock(*library_);
@@ -306,7 +308,7 @@ void TemplatesScreen::DrawForm() {
     const bool library = fixed[index] == "library";
     row.ShowWhole();
     row.SetNoteLines(-1);
-    row.SetTitle(library ? T_("templates_teach_library", "Library")
+    row.SetTitle(library ? T_("templates_teach_library", "Library, command or internal tool")
                          : T_("programs_repository", "Repository"));
     row.SetNote(Shown(library ? form.library : form.repository));
   });
@@ -361,7 +363,7 @@ void TemplatesScreen::MakeWhat(const urnet::SidecarTemplatePlan& plan) {
     why->Show(BlockedWords(plan));
     plan_.AddCard(*why);
     if (plan.blocked == urnet::SidecarTemplateTeachTooFew && plan.teach) {
-      plan_.AddNote(Format(T_("templates_teach_add", "Add tasks of your own under {}."),
+      plan_.AddNote(Format(T_("templates_teach_add", "Add tasks of your own in {}."),
                            Shown(plan.teach->own_tasks_path)));
     }
   }
@@ -384,26 +386,31 @@ void TemplatesScreen::MakeWhat(const urnet::SidecarTemplatePlan& plan) {
 void TemplatesScreen::MakeTeach(const urnet::SidecarTemplatePlan& plan) {
   if (!plan.teach) return;
   const auto& teach = *plan.teach;
-  plan_.AddTitle(T_("templates_teach", "Teach your agents a library"));
+  plan_.AddTitle(T_("templates_teach", "Teach your agents this library"));
   auto* card = plan_.AddGroup();
   AddRow(*card, Shown(teach.library),
          JoinLines({Format(T_("templates_teach_tasks",
-                              "{0} tasks from merged pull requests, {1} of your own"),
+                              "{0} tasks from merged pull requests that use it, {1} of your "
+                              "own"),
                            CountText(teach.mined_count), CountText(teach.own_count)),
-                    Format(T_("templates_teach_split", "Drafted from {0}, measured on {1} others"),
+                    Format(T_("templates_teach_split", "Written from {0} tasks, measured on {1}"),
                            CountText(teach.drafted_from_count),
                            CountText(teach.measured_on_count))}));
   if (plan.blocked == urnet::SidecarTemplateTeachTooFew) return;
   AddRow(*card,
-         Format(T_("templates_teach_cost", "{0} for {1} runs"),
+         Format(T_("templates_teach_cost", "About {0} for {1} runs"),
                 MoneyText(teach.cost_nano_usd, Money::Exact), CountText(teach.run_count)),
          teach.asks_over_nano_usd > 0
-             ? Format(T_("templates_teach_asks", "It asks you before it spends more than {}."),
+             ? Format(T_("templates_teach_asks",
+                         "It asks you once before it spends more than {}."),
                       MoneyText(teach.asks_over_nano_usd, Money::Exact))
              : std::string());
   std::vector<std::string> paths;
   for (const auto& path : ValuesOf(teach.skill_paths)) paths.push_back(Shown(path));
-  AddRow(*card, T_("templates_teach_proposal", "It proposes"), JoinLines(paths));
+  AddRow(*card,
+         T_("templates_teach_proposal",
+            "If it helps, a pull request adds the skill and waits for you."),
+         JoinLines(paths));
 }
 
 // The checks, the files and the instructions it writes.
