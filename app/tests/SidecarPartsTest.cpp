@@ -392,7 +392,8 @@ void StorageThatIsNotInUse() {
   Column column;
   window.set_child(column);
   std::vector<std::string> deleted;
-  storage::LeftStorage left(column, [&](const std::string& key) { deleted.push_back(key); });
+  storage::LeftStorage left(column, [&](const std::string& key) { deleted.push_back(key); },
+                            [](const std::string&) {});
   window.present();
   Settle();
   Expect(!Says(column, "On this device"), "where nothing was left nothing is said");
