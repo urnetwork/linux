@@ -2,24 +2,19 @@
 // DeveloperPage.{h,cpp} parity; docs/parity/support-developer.md §2).
 //
 // A card-model page: intro card (session-less actions + the connect hint's
-// three distinguishable absent-states), Measurements, the Exits /
-// Destinations / Probe-suite tables (identity-keyed rebuild: the row SET is
-// rebuilt only when the identity string changes, cell TEXT is written on
-// every poll), and the five reliability-override sections bound field-by-
-// field to urnet::ReliabilitySettings.
+// three distinguishable absent-states), the Exits / Destinations tables
+// (identity-keyed rebuild: the row SET is rebuilt only when the identity
+// string changes, cell TEXT is written on every poll), the session log, and
+// the Measurements.
 //
-// The three shipped-bug invariants (spec §2.11) are load-bearing here:
-//   1. every edit is a read-modify-write of the WHOLE struct from a FRESH
-//      read on the bridge — never from the on-screen snapshot;
-//   2. a nil settings read means "nothing is in force", NEVER "everything is
-//      off" — the sections hide, and NOTHING ever writes a zeroed struct;
-//   3. an echo guard (applying_) keeps the 5s poll from writing every value
-//      back to the device and racing user edits.
+// A readout: it overrides none of the connection's reliability settings and
+// acts on no exit. Such values belong in the sdk with their tests, not on a
+// page where one left changed weakens somebody's connection.
 //
-// All rpcs ride ONE serial FIFO bridge thread (spec §2.14): edits stay
-// ordered, a stale poll cannot be painted over a newer edit snapshot, and the
-// destructor joins so no job can outlive the page. Polling (5000 ms) is gated
-// on advanced && selected && presenting && built, reconciled on every change.
+// All rpcs ride ONE serial FIFO bridge thread (spec §2.14): results are
+// delivered in order, and the destructor joins so no job can outlive the page.
+// Polling (5000 ms) is gated on advanced && selected && presenting && built,
+// reconciled on every change.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -62,21 +57,18 @@ class DeveloperPage : public Gtk::Box {
   void SetAdvancedMode(bool on);
   void SetPresenting(bool presenting);  // window visible AND not minimized
   void SetSelected(bool selected);      // this destination is the selected nav item
-  // wide >= 1000 dip: cap 1800, overrides beside measurements; narrow: cap
-  // 1000, overrides stack below (spec §2.2).
+  // wide >= 1000 dip: cap 1800; narrow: cap 1000 (spec §2.2).
   void ApplyBreakpoint(int widthDip);
 
  private:
-  // one consistent read of the reliability surface (spec §2.13's seven rpcs)
+  // one consistent read of the reliability surface (spec §2.13)
   struct Snapshot {
     bool haveDevice = false;
     bool remoteConnected = false;
-    std::optional<urnet::ReliabilitySettings> settings;  // nullopt = nothing in force
+    bool connected = false;  // the device answers its effective settings
     std::optional<urnet::ReliabilityMetrics> metrics;
     std::vector<urnet::Exit> exits;
     std::vector<urnet::DestinationExit> destinationExits;
-    bool probeSuiteRunning = false;
-    std::vector<urnet::ProbeResult> probeResults;
 
     // ---- the session log (read over the CONTROL socket, not the device) ----
     // Read BEFORE the !hasDevice() fold in ReadSnapshot, deliberately: the log
@@ -95,20 +87,9 @@ class DeveloperPage : public Gtk::Box {
     std::string logCode;                // machine-readable rejection code
   };
 
-  enum class Action {
-    ResetMetrics,
-    ResetSettings,
-    ProbeAllExits,
-    SimulateNetworkChange,
-    Sync,
-    MigrateExit,
-  };
-  enum class Fault { Drop, Stall, Unstall };
-
   // ---- the serial FIFO bridge (spec §2.14) --------------------------------
-  // ONE worker thread carries every rpc this page makes: edits stay ordered
-  // (each is an absolute read-modify-write), results are delivered in
-  // production order, and the destructor stops, CLEARS queued jobs, and
+  // ONE worker thread carries every rpc this page makes: results are delivered
+  // in production order, and the destructor stops, CLEARS queued jobs, and
   // JOINS so no job can be inside SdkHost after teardown.
   class Bridge {
    public:
@@ -134,18 +115,9 @@ class DeveloperPage : public Gtk::Box {
     Gtk::Widget* root = nullptr;
     Gtk::Label* value = nullptr;
   };
-  struct BoolRowUi {
-    size_t specIndex = 0;  // into the file-local bool spec table
-    Gtk::Switch* control = nullptr;
-  };
-  struct NumRowUi {
-    size_t specIndex = 0;  // into the file-local number spec table
-    Gtk::SpinButton* control = nullptr;
-    Gtk::Label* effective = nullptr;
-  };
   struct ExitRowUi {
     std::string clientId;
-    std::vector<Gtk::Label*> cells;  // 6 text cells; col 6 is the action cluster
+    std::vector<Gtk::Label*> cells;
   };
   struct LabelRowUi {
     std::vector<Gtk::Label*> cells;
@@ -158,11 +130,7 @@ class DeveloperPage : public Gtk::Box {
   void BuildMeasurementsCard();
   void BuildExitsCard();
   void BuildDestinationsCard();
-  void BuildProbeSuiteCard();
   void BuildSessionLogCard();
-  void BuildOverrideSections();
-  void AddBoolRow(Gtk::Box* body, size_t specIndex);
-  void AddNumRow(Gtk::Box* body, size_t specIndex);
 
   // polling
   void ReconcilePoll();
@@ -171,11 +139,10 @@ class DeveloperPage : public Gtk::Box {
 
   // apply (UI thread)
   void ApplySnapshot(const Snapshot& snap);
-  void ApplySettings(const Snapshot& snap);
+  void ApplyConnection(const Snapshot& snap);
   void ApplyMetrics(const urnet::ReliabilityMetrics& metrics);
   void ApplyExits(const std::vector<urnet::Exit>& exits);
   void ApplyDestinations(const std::vector<urnet::DestinationExit>& destinations);
-  void ApplyProbeSuite(const Snapshot& snap);
   void SetLastAction(const Glib::ustring& text);
 
   // ---- session log (UI thread) --------------------------------------------
@@ -193,15 +160,9 @@ class DeveloperPage : public Gtk::Box {
   // lines into is not a log.
   std::string ComposeSessionLogText() const;
 
-  // actions (submit to the bridge; outcome reported AFTER the fact)
-  void RunAction(Action action, const Glib::ustring& described,
-                 const std::string& exitClientId = {});
-  void RunFaultAction(Fault fault, const std::string& clientId);
-  void RunShuffleExits();
-  void RunProbeSuite(bool start);
-  void EditSettings(std::function<void(urnet::ReliabilitySettings&)> mutate);
-  void OnBoolToggled(size_t uiIndex);
-  void OnNumChanged(size_t uiIndex);
+  // Zeroes the counters, so a run starts clean, and reads everything back. It
+  // changes nothing about the connection.
+  void ResetMeasurements();
 
   SdkHost& host_;
   UpdateChecker* updates_ = nullptr;  // owned by the window; bound after construction
@@ -213,7 +174,6 @@ class DeveloperPage : public Gtk::Box {
   bool selected_ = false;
   bool presenting_ = false;
   bool wide_ = false;
-  bool applying_ = false;   // echo guard: true while a snapshot writes controls
   std::atomic<bool> pollPending_{false};
   sigc::connection pollTimer_;
 
@@ -223,23 +183,15 @@ class DeveloperPage : public Gtk::Box {
   Gtk::Box column_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box topStack_{Gtk::Orientation::VERTICAL, 16};
   Gtk::Box tablesStack_{Gtk::Orientation::VERTICAL, 16};
-  Gtk::Box columnsRow_{Gtk::Orientation::HORIZONTAL, 0};
   Gtk::Box mainStack_{Gtk::Orientation::VERTICAL, 16};
-  Gtk::Box sideHostWide_{Gtk::Orientation::VERTICAL, 0};
-  Gtk::Box narrowHost_{Gtk::Orientation::VERTICAL, 0};
-  Gtk::Box sideStack_{Gtk::Orientation::VERTICAL, 16};
 
   // intro card
   Gtk::Label* connectHint_ = nullptr;
   Gtk::Label* lastAction_ = nullptr;
   Gtk::Label* updateCheckText_ = nullptr;
-  Gtk::Button* simulateBtn_ = nullptr;
-  Gtk::Button* syncBtn_ = nullptr;
   Gtk::Button* checkUpdatesBtn_ = nullptr;
 
-  // the two INDEPENDENT visibility groups (spec §2.5)
-  std::vector<Gtk::Widget*> deviceCards_;    // visible iff snapshot.haveDevice
-  std::vector<Gtk::Widget*> settingsCards_;  // visible iff settings in force
+  std::vector<Gtk::Widget*> deviceCards_;  // visible iff snapshot.haveDevice (spec §2.5)
 
   // measurements
   std::vector<MetricRowUi> metricRows_;
@@ -253,17 +205,10 @@ class DeveloperPage : public Gtk::Box {
   Gtk::Box* destinationsBody_ = nullptr;
   std::optional<std::string> destinationsIdentity_;
   std::vector<LabelRowUi> destinationRows_;
-  Gtk::Box* probeBody_ = nullptr;
-  std::optional<std::string> probeIdentity_;
-  std::vector<LabelRowUi> probeRows_;
-  Gtk::Label* probeState_ = nullptr;
-  Gtk::Button* probeStartBtn_ = nullptr;
-  Gtk::Button* probeStopBtn_ = nullptr;
 
   // ---- session log ---------------------------------------------------------
-  // NOT in deviceCards_/settingsCards_: this card is visible in EVERY state,
-  // including no-session, because a refused bring-up is exactly when its
-  // content matters.
+  // NOT in deviceCards_: this card is visible in EVERY state, including
+  // no-session, because a refused bring-up is exactly when its content matters.
   Gtk::ScrolledWindow* logScroller_ = nullptr;
   Gtk::Box* logBody_ = nullptr;         // the rows; own overflow, never widens the page
   Gtk::Label* logStatusLine_ = nullptr; // Loading / Empty / Failed / Refused, in words
@@ -284,10 +229,6 @@ class DeveloperPage : public Gtk::Box {
   // AFTER it: the destructor body joins the bridge first, so no fetch can be
   // inside this object when it dies.
   LogTailClient logTail_;
-
-  // override rows
-  std::vector<BoolRowUi> boolRows_;
-  std::vector<NumRowUi> numRows_;
 
   // LAST member: destroyed FIRST, and Shutdown() runs in the dtor body, so no
   // bridge job can touch a half-destroyed page.

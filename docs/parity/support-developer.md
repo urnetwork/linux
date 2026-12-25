@@ -115,6 +115,11 @@ Preview harness parity (`--preview-ui=support`): navigating to support in a prev
 
 # 2. DEVELOPER destination
 
+> Since 2026-12-25 the page is a readout on both platforms. Gone are the override sections
+> (2.10, 2.11), the actions and fault injection (2.12, and the Actions column of 2.7), the probe
+> suite (2.9), Simulate network change and Sync (2.4), and the side column of 2.2. What is
+> written about them below is the port's history.
+
 ## 2.1 Existence, navigation, gating
 - **Advanced Mode only.** The nav item is **inserted into / removed from the footer collection** (never Visibility-toggled): on → insert at footer index 1 (order: Support, Developer, Settings); off → remove; if the user is STANDING on developer when the mode turns off, selection is moved to Connect. Item: tag `developer`, glyph **EBE8** (DevTools) 20epx, label `Dev("dev_developer", "Developer")`. Header shows "Developer" (card-model page keeps the display-face page title, like Support).
 - `--preview-ui=developer` flips Advanced on for the process (not persisted).

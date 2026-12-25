@@ -8303,10 +8303,6 @@ ReliabilitySnapshot SdkHost::ReadReliability(ReliabilityRead scope) {
       std::nullopt);
   snap.metrics = ReadGuarded<std::optional<urnet::ReliabilityMetrics>>(
       "getReliabilityMetrics", [&] { return device_->getReliabilityMetrics(); }, std::nullopt);
-  snap.probeSuiteRunning = ReadGuarded<bool>(
-      "probeSuiteRunning", [&] { return device_->probeSuiteRunning(); }, false);
-  snap.probeResults = ReadGuarded<std::optional<urnet::ProbeResultList>>(
-      "getProbeResults", [&] { return device_->getProbeResults(); }, std::nullopt);
   return snap;
 }
 

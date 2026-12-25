@@ -418,8 +418,8 @@ struct ConnectReading {
 };
 
 // ONE consistent reading of the SDK's smart-routing (reliability) state: the
-// exit window, the destination->exit routing table, the knob set, the counters
-// and the probe suite. Taken under a single SdkHost lock hold so the parts can
+// exit window, the destination->exit routing table, the settings in effect and
+// the counters. Taken under a single SdkHost lock hold so the parts can
 // never describe different sessions — separate reads can straddle a device
 // teardown and then join a destination ip against an exit that belonged to a
 // device which no longer exists.
@@ -427,13 +427,11 @@ struct ConnectReading {
 // EVERY field distinguishes UNKNOWN from a real answer, because on this
 // surface a fabricated zero is the failure mode:
 //   * `settings`/`metrics` nullopt = "nothing was read". It is NOT "every knob
-//     is off / every counter is zero". A default-constructed ReliabilitySettings
-//     written back would disable the whole reliability stack (that bug shipped
-//     once on Windows) — never round-trip a nullopt read as a struct.
-//   * the three list fields nullopt = "never read, or the getter threw"; an
+//     is off / every counter is zero". The app never writes the settings.
+//   * the two list fields nullopt = "never read, or the getter threw"; an
 //     EMPTY list is a real answer ("this device has no exits"). A caller must
 //     render the two differently — "unknown" and "none" are different facts.
-//   * the two bools have no third state to carry: a read that threw reads as
+//   * remoteConnected has no third state to carry: a read that threw reads as
 //     false, which is why the getter failure is also logged (g_warning).
 struct ReliabilitySnapshot {
   bool haveDevice = false;       // a DeviceRemote existed when the read ran
@@ -442,15 +440,13 @@ struct ReliabilitySnapshot {
   std::optional<urnet::ReliabilityMetrics> metrics;
   std::optional<urnet::ExitList> exits;
   std::optional<urnet::DestinationExitList> destinationExits;
-  bool probeSuiteRunning = false;
-  std::optional<urnet::ProbeResultList> probeResults;
 };
 
 // How much of the snapshot to pay for. Each field is one SYNCHRONOUS device
-// rpc, so the scope is the difference between a 3-rpc poll and a 7-rpc one.
+// rpc, so the scope is the difference between a 3-rpc poll and a 5-rpc one.
 enum class ReliabilityRead {
   ExitsOnly,  // remoteConnected + the two exit tables (Home's Advanced inspector)
-  Full,       // + settings/metrics/probe suite (the Developer destination)
+  Full,       // + settings/metrics
 };
 
 // ---- the kill switch -------------------------------------------------------
