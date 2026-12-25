@@ -125,6 +125,41 @@ inline StatusLine StatusLineFor(std::string_view status) {
 // The line offers the Get Pro flow.
 inline bool OffersGetPro(StatusLine line) { return line == StatusLine::ResidentialRequiresPro; }
 
+// ---- New address (sdk AdvancedSettingsViewController) ------------------------
+// The button under Unique IP asks for another exit address. Whether it can be
+// pressed and the one line under it are the sdk's (NewAddressEnabled,
+// NewAddressNote); left here is which of the app's words the line is, and its
+// tone.
+
+// The line under New address; None for a note this app does not know yet.
+enum class NewAddressNote {
+  None,
+  NotConnected,
+  Changing,
+  Changed,
+  RateLimited,
+  NoSupply,
+  Unconfirmed,
+  Failed,
+};
+
+inline NewAddressNote NewAddressNoteFor(std::string_view note) {
+  if (note == "not_connected") return NewAddressNote::NotConnected;
+  if (note == "changing") return NewAddressNote::Changing;
+  if (note == "changed") return NewAddressNote::Changed;
+  if (note == "rate_limited") return NewAddressNote::RateLimited;
+  if (note == "no_supply") return NewAddressNote::NoSupply;
+  if (note == "unconfirmed") return NewAddressNote::Unconfirmed;
+  if (note == "failed") return NewAddressNote::Failed;
+  return NewAddressNote::None;
+}
+
+// The address was asked for and is still the old one: the line is a warning.
+inline bool NewAddressWasRefused(NewAddressNote note) {
+  return note == NewAddressNote::RateLimited || note == NewAddressNote::NoSupply ||
+         note == NewAddressNote::Failed;
+}
+
 // ---- the speed check (sdk AdvancedSettingsViewController) -------------------
 // The sdk draws each row: its indicator (none, the ring at IndicatorProgress,
 // the spinner, a dash), its second line's tone (normal, faint, warning) and

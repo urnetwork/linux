@@ -122,6 +122,30 @@ UR_TEST(AdvancedPresentation_TheStatusLineFollowsTheExitFilter) {
   UR_EXPECT_FALSE(advanced::OffersGetPro(advanced::StatusLine::None));
 }
 
+// The line under New address: a word of the app's for each note of the sdk's,
+// a warning where the address was asked for and is still the old one, and
+// nothing for a note this app does not know.
+UR_TEST(AdvancedPresentation_TheNewAddressNotes) {
+  struct Case {
+    const char* note;
+    advanced::NewAddressNote want;
+    bool refused;
+  };
+  for (const Case& c : {Case{"", advanced::NewAddressNote::None, false},
+                        Case{"not_connected", advanced::NewAddressNote::NotConnected, false},
+                        Case{"changing", advanced::NewAddressNote::Changing, false},
+                        Case{"changed", advanced::NewAddressNote::Changed, false},
+                        Case{"unconfirmed", advanced::NewAddressNote::Unconfirmed, false},
+                        Case{"rate_limited", advanced::NewAddressNote::RateLimited, true},
+                        Case{"no_supply", advanced::NewAddressNote::NoSupply, true},
+                        Case{"failed", advanced::NewAddressNote::Failed, true},
+                        Case{"a_note_from_a_newer_sdk", advanced::NewAddressNote::None, false}}) {
+    const advanced::NewAddressNote got = advanced::NewAddressNoteFor(c.note);
+    UR_EXPECT_TRUE_MSG(c.note, got == c.want);
+    UR_EXPECT_TRUE_MSG(c.note, advanced::NewAddressWasRefused(got) == c.refused);
+  }
+}
+
 // A speed row's words (owner 2026-12-08): what the row shows and reads is the
 // sdk's (AdvancedSettingsViewController: its indicator, tone and judgment),
 // and these only put the app's words to it. Line 2 is both figures, a dash

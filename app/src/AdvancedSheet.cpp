@@ -26,7 +26,8 @@ namespace {
 // the speed check's rows: the metrics line in tabular figures (its tone a
 // role class: dim-label, ur-label-faint or ur-danger-text) and the spinner in
 // the action blue at the progress ring's size (the ring draws its own,
-// ThemePalette.hpp kUrProgressArc).
+// ThemePalette.hpp kUrProgressArc). The line under New address keeps the room
+// of its two lines, so the rows below stay where they are as it changes.
 constexpr const char* kSheetCss = R"CSS(
 .ur-advanced-stepper { border: 1px solid alpha($line, .35); border-radius: 18px; }
 button.ur-advanced-step {
@@ -49,6 +50,8 @@ button.ur-advanced-open {
   background: none; background-image: none; border: none; box-shadow: none;
   padding: 0; min-height: 40px; font-weight: normal;
 }
+.ur-advanced-new-address-note { min-height: 32px; }
+.ur-caption.ur-advanced-warning { color: $amber; }
 .ur-advanced-footer { border-top: 1px solid alpha($line, .10); }
 .ur-speed-metrics { font-size: 13px; font-feature-settings: "tnum"; }
 .ur-speed-progress { color: $blue; min-width: 20px; min-height: 20px; }
@@ -119,6 +122,7 @@ void AdvancedSheet::Refresh() {
   snapshot_ = snapshot;
   form_->set_sensitive(true);
   ApplySettings();
+  ApplyNewAddress();
   ApplyStatus();
   ApplySpeedCheck();
   if (carrierPopover_ && carrierPopover_->get_visible()) ShowCarriers();
@@ -276,6 +280,22 @@ void AdvancedSheet::BuildUi() {
                                  "An exit no other device in your network uses."));
     uniqueIp_->property_active().signal_changed().connect(
         [this] { OnExitTypeToggled(*uniqueIp_, /*residential=*/false); });
+    newAddress_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    newAddressButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("advanced_new_address", "New address"));
+    newAddressButton_->add_css_class("ur-pane-secondary");
+    newAddressButton_->set_margin(0);
+    newAddressButton_->signal_clicked().connect([this] {
+      host_.AdvancedPanelAction(
+          [](const urnet::AdvancedSettingsViewController& vc) { vc.requestNewAddress(); });
+    });
+    newAddress_->append(*newAddressButton_);
+    newAddressNote_ = MakeFooterLine({});
+    newAddressNote_->add_css_class("ur-advanced-new-address-note");
+    newAddressNote_->set_yalign(0);
+    newAddress_->append(*newAddressNote_);
+    newAddress_->set_visible(false);
+    card->append(*newAddress_);
     statusLine_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
     statusText_ = MakeFooterLine({});
     statusText_->set_hexpand(true);
@@ -497,6 +517,50 @@ void AdvancedSheet::ApplyRowReasons() {
   }
   if (!snapshot_.CarrierEnabled && carrierPopover_ && carrierPopover_->get_visible()) {
     carrierPopover_->popdown();
+  }
+}
+
+void AdvancedSheet::ApplyNewAddress() {
+  if (!newAddress_) return;
+  // whether it can be pressed, and why not, are the sdk's
+  newAddress_->set_visible(snapshot_.UniqueIp);
+  newAddressButton_->set_sensitive(snapshot_.NewAddressEnabled);
+  const advanced::NewAddressNote note = advanced::NewAddressNoteFor(snapshot_.NewAddressNote);
+  Glib::ustring text;
+  switch (note) {
+    case advanced::NewAddressNote::None:
+      break;
+    case advanced::NewAddressNote::NotConnected:
+      text = T_("advanced_new_address_not_connected", "Works while you're connected to a location.");
+      break;
+    case advanced::NewAddressNote::Changing:
+      text = T_("advanced_new_address_changing", "Changing address…");
+      break;
+    case advanced::NewAddressNote::Changed:
+      text = T_("advanced_new_address_changed", "Address changed.");
+      break;
+    case advanced::NewAddressNote::RateLimited:
+      text = T_("advanced_new_address_rate_limited",
+                "You can get a new address once a minute and up to 60 times a day. Try again later.");
+      break;
+    case advanced::NewAddressNote::NoSupply:
+      text = T_("advanced_new_address_no_supply",
+                "No other unique IP is available in this location right now. This device keeps its "
+                "current one.");
+      break;
+    case advanced::NewAddressNote::Unconfirmed:
+      text = T_("advanced_new_address_unconfirmed", "We couldn't confirm that the address changed.");
+      break;
+    case advanced::NewAddressNote::Failed:
+      text = T_("advanced_new_address_failed", "Couldn't change the address. Try again in a minute.");
+      break;
+  }
+  newAddressNote_->set_text(text);
+  // one color class at a time: the caption's own is the muted one
+  if (advanced::NewAddressWasRefused(note)) {
+    newAddressNote_->add_css_class("ur-advanced-warning");
+  } else {
+    newAddressNote_->remove_css_class("ur-advanced-warning");
   }
 }
 

@@ -1,7 +1,8 @@
 // The Advanced editor (owner, 2026-12-07; design1207 AdvancedEditor.dc.html),
 // opened from the connect options' Advanced row: Providers (the fewest and
 // the most, with steppers), Exit type (Pro: Residential exits only, Unique
-// IP, and the exit filter's status under them), Speed check (test the
+// IP with its New address button, and the exit filter's status under them),
+// Speed check (test the
 // connected providers, a row for each, remove the slow ones), Mobile carrier,
 // Excluded locations (Settings' list), Fixed IP backup, then Reset to
 // defaults and Done.
@@ -104,6 +105,8 @@ class AdvancedSheet : public Gtk::Window {
   // The snapshot drawn: the settings, the line under Exit type, the speed check.
   void ApplySettings();
   void ApplyStatus();
+  // New address under Unique IP, while that is on: the button and its line.
+  void ApplyNewAddress();
   void ApplySpeedCheck();
   // The carrier and Fixed IP backup rows as the sdk says: whether each picks,
   // and the note under a greyed one saying why.
@@ -130,6 +133,11 @@ class AdvancedSheet : public Gtk::Window {
   Stepper max_;
   Gtk::Switch* residential_ = nullptr;
   Gtk::Switch* uniqueIp_ = nullptr;
+  // New address, under Unique IP while it is on: the button, and one line that
+  // says where the change stands
+  Gtk::Box* newAddress_ = nullptr;
+  Gtk::Button* newAddressButton_ = nullptr;
+  Gtk::Label* newAddressNote_ = nullptr;
   Gtk::Box* statusLine_ = nullptr;
   Gtk::Label* statusText_ = nullptr;
   Gtk::Button* statusGetPro_ = nullptr;

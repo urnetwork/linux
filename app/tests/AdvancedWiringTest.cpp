@@ -135,7 +135,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   // its actions
   for (const char* action : {"vc.stepMinProviders(delta);", "vc.stepMaxProviders(delta);",
                              "vc.setResidentialOnly(on);", "vc.setUniqueIp(on);",
-                             "vc.setCarrier(id, carrierName);", "vc.reloadCarriers();",
+                             "vc.requestNewAddress();", "vc.setCarrier(id, carrierName);", "vc.reloadCarriers();",
                              "vc.setCarriersWanted(true);", "vc.setCarriersWanted(false);",
                              "vc.setFixedIpBackup(location);", "vc.resetToDefaults();",
                              "vc.testConnectedProviders();", "vc.stopTest();", "vc.removeSlowProviders();",
@@ -150,7 +150,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                          {"const urnet::AdvancedSettingsSnapshot snapshot = host_.AdvancedPanel();",
                           "if (!snapshot.Loaded) {", "form_->set_sensitive(false);", "return;",
                           "snapshot_ = snapshot;", "form_->set_sensitive(true);", "ApplySettings();",
-                          "ApplyStatus();", "ApplySpeedCheck();", "ShowCarriers();"}));
+                          "ApplyNewAddress();", "ApplyStatus();", "ApplySpeedCheck();", "ShowCarriers();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"), {"Refresh();", "present();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
                          {"form->set_sensitive(false);", "form_ = form;"}));
@@ -212,6 +212,33 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                          {"locationsSheet_->OpenToPickBackup(", "advancedSheet_->FixedIpBackup()",
                           "advancedSheet_->SetFixedIpBackup(location);"}));
   UR_EXPECT_EQ(2u, wiring::CountOf(window, "advancedSheet_->Refresh();"));
+}
+
+// New address stands under Unique IP, before the exit filter's line. The sheet
+// shows it only while Unique IP is on, and asks the sdk whether it can be
+// pressed and what the line under it says; every line has its own words.
+UR_TEST(AdvancedWiring_NewAddressIsTheControllers) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"uniqueIp_ = MakeSwitchRow(", "T_(\"advanced_new_address\", \"New address\")",
+                          "newAddressButton_->add_css_class(\"ur-pane-secondary\");",
+                          "vc.requestNewAddress();", "newAddress_->append(*newAddressNote_);",
+                          "newAddress_->set_visible(false);", "card->append(*newAddress_);",
+                          "card->append(*statusLine_);"}));
+  const std::string apply = wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyNewAddress() {");
+  UR_EXPECT_TRUE(InOrder(apply, {"newAddress_->set_visible(snapshot_.UniqueIp);",
+                                 "newAddressButton_->set_sensitive(snapshot_.NewAddressEnabled);",
+                                 "advanced::NewAddressNoteFor(snapshot_.NewAddressNote)",
+                                 "newAddressNote_->set_text(text);",
+                                 "if (advanced::NewAddressWasRefused(note)) {"}));
+  for (const char* key : {"advanced_new_address_not_connected", "advanced_new_address_changing",
+                          "advanced_new_address_changed", "advanced_new_address_rate_limited",
+                          "advanced_new_address_no_supply", "advanced_new_address_unconfirmed",
+                          "advanced_new_address_failed"}) {
+    UR_EXPECT_TRUE_MSG(key, wiring::Contains(apply, std::string("T_(\"") + key + "\""));
+  }
+  // the line keeps its room, so the rows below never move as it changes
+  UR_EXPECT_TRUE(wiring::Contains(sheet, ".ur-advanced-new-address-note { min-height: 32px; }"));
 }
 
 // The connect options' Advanced row draws the chips of the Advanced panel's
