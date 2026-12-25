@@ -955,6 +955,10 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
       !service_->Require(urnet::LinuxServiceNeedConnect)) {
     // nothing starts, so the hold its balance read had is lifted
     host_.ReleaseStartGateHold();
+    // and a press that waited on its balance shows connecting by now
+    if (pendingTap_ == connect_tap::Pending::Connect && !host_.CommandsBusy()) {
+      NoteTap(connect_tap::Pending::None);
+    }
     return;
   }
   // what the daemon said about the last session does not describe this one
