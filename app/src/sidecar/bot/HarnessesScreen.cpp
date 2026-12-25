@@ -46,7 +46,8 @@ bool KeyShows(const urnet::SidecarHarnessKey& key) {
 HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("bot_harnesses_title", "Harnesses"), std::move(link)),
       plans_(&PlansFor(link_, context)),
-      rows_(ListWindow::Newest::Top, T_("remote_harnesses_devices", "Your other devices")) {
+      rows_(ListWindow::Newest::Top, T_("remote_harnesses_devices", "Your other devices")),
+      asked_(context.route.argument) {
   auto* here = head_.AddGroup();
   here_ = Gtk::make_managed<Row>(T_("bot_run_this_device", "This device"));
   here_->SetIcon(kComputer);
@@ -99,6 +100,8 @@ HarnessesScreen::~HarnessesScreen() { plansChanged_.disconnect(); }
 
 void HarnessesScreen::Draw(const Snapshot* snapshot) {
   if (snapshot) rows_.Show(*snapshot);
+  // the harness that the page was opened at, once it is listed
+  if (!asked_.empty() && rows_.Find(asked_)) open_ = std::exchange(asked_, {});
   const bool content =
       snapshot && snapshot->read && snapshot->read->state == urnet::SidecarReadContent;
   DrawHere(snapshot);

@@ -1,6 +1,7 @@
 sidecar_sources += files(
   'AccountArea.cpp',
   'AccountParts.cpp',
+  'BridgeNetwork.cpp',
   'BridgeScreen.cpp',
   'BridgeSignInScreen.cpp',
   'ConnectedAppsScreen.cpp',

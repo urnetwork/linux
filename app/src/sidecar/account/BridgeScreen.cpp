@@ -1,6 +1,7 @@
-// Bridge (BR1 to BR4): every device with what it offers, one device's endpoints or
-// everyone's, and one endpoint with what would open it where it is blocked. One
-// controller holds them all, so a device's endpoints stand beside the devices.
+// Bridge (BR1 to BR4): every device with what is on it and New enclave under them, one
+// device's enclave, harnesses and endpoints or everyone's endpoints, and one endpoint with
+// what would open it where it is blocked. One controller holds them all, so a device's
+// page stands beside the devices.
 // SPDX-License-Identifier: MPL-2.0
 #include "ExternalLaunch.hpp"
 #include "Formatters.hpp"
@@ -9,7 +10,12 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/BridgeNetwork.hpp"
 #include "sidecar/account/TeamWords.hpp"
+#include "sidecar/bot/BotLink.hpp"
+#include "sidecar/bot/compute/Plans.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -111,15 +117,28 @@ std::string PortName(const Port& port) {
 
 class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
  public:
-  explicit BridgeScreen(const ScreenContext& context)
+  // `link` is what the Bot's screens share: the form of a new enclave, and the sessions
+  // that a harness opens.
+  explicit BridgeScreen(const ScreenContext& context, bot::BotLinkPtr link = {})
       : ControllerScreen(context, T_("account_bridge", "Bridge")),
+        link_(std::move(link)),
         devices_(ListWindow::Newest::Top, T_("account_bridge", "Bridge")),
         endpoints_(ListWindow::Newest::Top, T_("bridge_endpoints", "Endpoints")),
         use_(*this),
-        change_(*this) {
+        change_(*this),
+        stop_(*this),
+        new_([this](int64_t version) {
+          Act([version](const Controller& c) { c.makeEnclave(version); });
+        }, [this] { CancelEnclave(); }) {
     MakeDevices();
     MakeEndpoints();
     MakeEntry();
+    network_.onStop = [this](const DeviceNetwork::Enclave& enclave) {
+      Act([id = enclave.id, version = enclave.version](const Controller& c) {
+        c.stopEnclave(id, version);
+      });
+    };
+    network_.onHarness = [this](const DeviceNetwork::Harness& harness) { OpenHarness(harness); };
     SetBody(devices_);
     KeepTitleEnd();
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -139,8 +158,10 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     const bool open = snapshot && snapshot->entry;
     DrawEntry(open ? snapshot : nullptr);
     ShowPage(snapshot);
+    ShowNewEnclave(snapshot, view.body == ReadBody::Content);
     ShowUse(snapshot ? snapshot->use : std::nullopt);
     ShowChange(snapshot);
+    ShowStop(snapshot);
   }
 
   void OnInner() override {
@@ -164,6 +185,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     head_.AddCard(everyone_);
     ownOnly_ = head_.AddNote(T_("bridge_own_only", "Only your own devices are listed here."));
     incomplete_ = head_.AddNote(T_("bridge_list_truncated", "Some endpoints aren’t shown"));
+    head_.AddBlock(newSlot_);
+    newSlot_.set_visible(false);
     devices_.SetHead(head_);
     devicesRead_.OnRetry([this] { Refresh(); });
     devices_.onOlder = [this] { Act([](const Controller& c) { c.loadMoreDevices(); }); };
@@ -176,11 +199,19 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetTitle(DeviceName(device));
       // whose it is, unless its name says so
       const bool said = device.whose_id == kThisDevice && device.name.empty();
-      row.SetNote(JoinFacts({said ? "" : OwnerWords(device.whose_id), Outside(device.address)}));
+      const std::string goApps = BridgeGoApps(device);
+      const std::string facts =
+          JoinFacts({said ? "" : OwnerWords(device.whose_id), Outside(device.address),
+                     BridgeHolds(device)});
+      bot::SetTier(row, device.tier_id);
+      row.SetNoteLines(-1);
+      row.SetNote(facts + (facts.empty() || goApps.empty() ? "" : "\n") + goApps);
       const std::string status = StatusWords(device.status_id);
-      row.SetGo(status.empty() ? CountText(device.public_count + device.port_count +
-                                           device.subnet_count + device.lan_device_count)
-                               : status);
+      if (!ShowEnclaveState(row, device)) {
+        row.SetGo(status.empty() ? CountText(device.public_count + device.port_count +
+                                             device.subnet_count + device.lan_device_count)
+                                 : status);
+      }
       row.SetSelected(device.key == shownDevice_ && !openKey().empty());
       row.OnPress(
           [this, key = device.key] { Act([key](const Controller& c) { c.openDevice(key); }); });
@@ -253,6 +284,99 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     ShowDisclosure();
   }
 
+  // ---- New enclave, under the devices ----
+
+  void CancelEnclave() {
+    Act([](const Controller& c) { c.cancelEnclave(); });
+  }
+
+  // Pinned under the list. The page beside it has the foot while one is open, and then it
+  // stands at the list's top.
+  void ShowNewEnclave(const Snapshot* snapshot, bool shown) {
+    const auto* value = snapshot && snapshot->new_enclave ? &*snapshot->new_enclave : nullptr;
+    const bool shows = shown && value && !disclosing_;
+    if (value) new_.Show(*value);
+    const bool foot = shows && openKey().empty();
+    Gtk::Box* place = !shows ? nullptr : foot ? &newFoot_ : &newSlot_;
+    if (place != newPlace_) {
+      if (newPlace_) newPlace_->remove(new_);
+      if (place) place->append(new_);
+      newPlace_ = place;
+      newSlot_.set_visible(place == &newSlot_);
+    }
+    if (foot) {
+      SetFoot(&newFoot_);
+    } else if (newFooted_ && !disclosing_ &&
+               !(snapshot && snapshot->entry && !EntryFoot(*snapshot).empty())) {
+      // the page that opened has no buttons of its own to take its place
+      SetFoot(nullptr);
+    }
+    newFooted_ = foot;
+    bot::KeepTiers(tiers_, value && value->needs_tiers, *this, context().host,
+                   [this] { CancelEnclave(); });
+    if (!value) return;
+    // its form, where one tap isn't enough: once for each time that it is asked for
+    if (value->open_form > formOpened_) {
+      formOpened_ = value->open_form;
+      if (link_) {
+        bot::Plans& plans = bot::PlansFor(link_, context());
+        plans.OpenEnclave(false, EnclaveFormWhy(value->why_form_id));
+      }
+    }
+    // the row that the tap made, once it is there
+    if (value->made_key != madeShown_ &&
+        (value->made_key.empty() || devices_.GoTo(value->made_key))) {
+      madeShown_ = value->made_key;
+    }
+  }
+
+  // What isn't pushed goes with it, so it is asked first.
+  void ShowStop(const Snapshot* snapshot) {
+    const auto* enclave = snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr;
+    if (!enclave || enclave->stop_step_id != urnet::SidecarBridgeStepConfirm) {
+      stop_.Show(std::nullopt);
+      return;
+    }
+    ActSheet::Face face;
+    face.id = 1;
+    face.phase = "confirm " + enclave->id;
+    face.title = T_("bridge_enclave_stop_title", "Stop this enclave?");
+    face.act = Action{T_("bridge_enclave_stop", "Stop"),
+                      [this, id = enclave->id] {
+                        Act([id](const Controller& c) { c.confirmStopEnclave(id); });
+                      },
+                      true};
+    face.left = [this, id = enclave->id] {
+      Act([id](const Controller& c) { c.cancelStopEnclave(id); });
+    };
+    if (stop_.Show(face))
+      stop_.column().append(*MakeParagraph(T_("bridge_enclave_stop_body",
+                                              "Its agents stop, and what they didn’t push is "
+                                              "lost.")));
+  }
+
+  // A harness of the open device, in Bot: its session, its agents or its attached runs.
+  void OpenHarness(const DeviceNetwork::Harness& harness) {
+    if (harness.open_id == urnet::SidecarBridgeOpenRun) {
+      if (openHere_) {
+        if (link_)
+          link_->Ask([agent = harness.agent_id](bot::BotLink::Run& run) { run.ShowAgent(agent); });
+        context().follow(Section::Bot, {});
+        return;
+      }
+      context().follow(Section::Bot,
+                       {Route{"T2"}, bot::RemoteRoute({harness.harness_key, harness.agent_id,
+                                                       harness.run_id, openName_,
+                                                       harness.name})});
+    } else if (harness.open_id == urnet::SidecarBridgeOpenAgents) {
+      context().follow(Section::Bot, {Route{"T2", harness.harness_key}});
+    } else if (harness.open_id == urnet::SidecarBridgeOpenAttached) {
+      context().follow(Section::Bot, {bot::AttachedRunsRoute(harness.attached_run_id)});
+    } else if (harness.open_id == urnet::SidecarBridgeOpenAttachedRuns) {
+      context().follow(Section::Bot, {bot::AttachedRunsRoute()});
+    }
+  }
+
   // ---- the endpoints of a device (BR2), or of everyone (BR3) ----
 
   void MakeEndpoints() {
@@ -262,6 +386,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     endpointsHead_.AddBlock(endpointsRead_);
     endpointsHead_.AddCard(device_);
     updated_ = endpointsHead_.AddNote({});
+    network_.Place(endpointsHead_);
     endpointsHead_.AddBlock(confirm_);
     endpointsHead_.AddCard(local_);
     truncated_ = endpointsHead_.AddNote(T_("bridge_list_truncated", "Some endpoints aren’t shown"));
@@ -298,6 +423,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     const Device* device = open && snapshot->device ? &*snapshot->device : nullptr;
     const std::string shownDevice = device ? device->key : std::string();
     const bool another = shownDevice != shownDevice_;
+    openHere_ = device && device->whose_id == kThisDevice;
+    openName_ = device ? device->name : std::string();
     shownDevice_ = shownDevice;
     using_ =
         snapshot && snapshot->use && snapshot->use->state_id == urnet::SidecarBridgeStepWorking;
@@ -332,6 +459,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
             : std::string();
     updated_->set_text(updated);
     updated_->set_visible(!updated.empty());
+    network_.Show(device ? snapshot : nullptr);
     ShowLocal(open ? snapshot->local : std::nullopt);
     truncated_->set_visible(device && device->truncated);
     none_->set_text(snapshot && (!snapshot->query.empty() || !snapshot->filter_id.empty())
@@ -758,6 +886,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  const bot::BotLinkPtr link_;
   WindowedList<Device> devices_;
   Column head_;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
@@ -785,6 +914,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* truncated_ = nullptr;
   Gtk::Label* none_ = nullptr;
   std::string shownDevice_;  // whose endpoints are open, "" for everyone's
+  bool openHere_ = false;    // it is this computer
+  std::string openName_;
 
   HeadRead entryRead_;
   FactsCard facts_;
@@ -808,6 +939,16 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
 
   ActSheet use_;
   ActSheet change_;
+  ActSheet stop_;
+  DeviceNetwork network_;
+  NewEnclave new_;
+  Gtk::Box newFoot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box newSlot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box* newPlace_ = nullptr;
+  bool newFooted_ = false;
+  int64_t formOpened_ = 0;
+  std::string madeShown_;
+  std::unique_ptr<bot::TiersTask> tiers_;
   int64_t used_ = 0;
   bool using_ = false;
   bool devicesAtStart_ = true;
@@ -839,13 +980,29 @@ Snapshot Sample(const char* live = urnet::SidecarBridgeLiveOn) {
   snapshot.live->state_id = live;
   snapshot.live->disclosure = SampleDisclosure<urnet::SidecarDisclosureText>();
   snapshot.live->can_acknowledge = true;
-  SampleRows(
-      snapshot.devices, snapshot.device_rows,
-      std::vector<Device>{
-          SampleDevice("1", "", "100.64.12.4", kThisDevice, 3),
-          SampleDevice("2", "build-01", "100.64.12.9", "own", 9),
-          SampleDevice("3", "a-colleague-with-a-long-machine-name", "100.64.12.31", "member", 2),
-          SampleDevice("4", "nas", "100.64.12.12", "own", 0, urnet::SidecarBridgeStatusOffline)});
+  std::vector<Device> devices = {
+      SampleDevice("1", "", "100.64.12.4", kThisDevice, 3),
+      SampleDevice("2", "build-01", "100.64.12.9", "own", 9),
+      SampleDevice("3", "a-colleague-with-a-long-machine-name", "100.64.12.31", "member", 2),
+      SampleDevice("4", "nas", "100.64.12.12", "own", 0, urnet::SidecarBridgeStatusOffline),
+      SampleDevice("enclave:e1", "build-box", "100.64.12.40", "own", 0)};
+  devices[0].holds = urnet::SidecarBridgeHoldList{
+      urnet::SidecarBridgeHold{urnet::SidecarBridgeHoldHarness, "Codex"},
+      urnet::SidecarBridgeHold{urnet::SidecarBridgeHoldName, "demo.northwind.example"}};
+  devices[0].holds_more_count = 2;
+  devices[0].go_apps = urnet::StringList{"notes", "camera"};
+  devices[4].holds =
+      urnet::SidecarBridgeHoldList{urnet::SidecarBridgeHold{urnet::SidecarBridgeHoldEnclave, ""}};
+  devices[4].enclave_state_id = urnet::SidecarBridgeEnclaveRunning;
+  devices[4].tier_id = urnet::SidecarModelTierLight;
+  SampleRows(snapshot.devices, snapshot.device_rows, std::move(devices));
+  snapshot.new_enclave.emplace();
+  auto& made = *snapshot.new_enclave;
+  made.one_tap = true;
+  made.machine = "4 vCPU, 8 GB";
+  made.seller_name = "Example Cloud";
+  made.tier_id = urnet::SidecarModelTierLight;
+  made.hour_nano_usd = 120'000'000;
   return snapshot;
 }
 
@@ -926,7 +1083,40 @@ void AddPreviews(Areas& areas) {
   };
   add("bridge", Sample(urnet::SidecarBridgeLiveReview));
   add("bridge-admin", Sample(urnet::SidecarBridgeLiveNetwork));
+  add("bridge-list", Sample());
+  Snapshot waits = Sample();
+  waits.new_enclave->state_id = urnet::SidecarBridgeMakeWaiting;
+  add("bridge-enclave-waits", waits);
   add("bridge-device", SampleEndpoints(false));
+  Snapshot enclave = SampleEndpoints(false);
+  enclave.device = enclave.device_rows->at(4);
+  enclave.local.reset();
+  enclave.enclave.emplace();
+  enclave.enclave->id = "e1";
+  enclave.enclave->state_id = urnet::SidecarBridgeEnclaveRunning;
+  enclave.enclave->machine = "4 vCPU, 8 GB";
+  enclave.enclave->seller_name = "Example Cloud";
+  enclave.enclave->tier_id = urnet::SidecarModelTierLight;
+  enclave.enclave->hour_nano_usd = 120'000'000;
+  enclave.enclave->can_stop = true;
+  enclave.harnesses.emplace();
+  DeviceNetwork::Harness harness;
+  harness.key = "h1";
+  harness.name = "Codex";
+  harness.text = "limiter";
+  harness.status_id = urnet::SidecarHarnessWorking;
+  harness.tier_id = urnet::SidecarModelTierNotPrivate;
+  harness.open_id = urnet::SidecarBridgeOpenAttached;
+  enclave.harnesses->push_back(harness);
+  harness = {};
+  harness.key = "h2";
+  harness.status_id = urnet::SidecarHarnessReady;
+  harness.agent_count = 2;
+  harness.open_id = urnet::SidecarBridgeOpenAgents;
+  enclave.harnesses->push_back(harness);
+  add("bridge-enclave", enclave);
+  enclave.enclave->stop_step_id = urnet::SidecarBridgeStepConfirm;
+  add("bridge-enclave-stop", enclave);
   add("bridge-everyone", SampleEndpoints(true));
   add("bridge-entry", SampleOpen(1));
   add("bridge-entry-public", SampleOpen(0));
@@ -967,7 +1157,9 @@ std::string BridgeAudience(const std::string& id) {
 }
 
 void AddBridge(Areas& areas) {
-  areas.AddScreen(kBridge, MakesScreen<BridgeScreen>());
+  areas.AddScreen(kBridge, [link = areas.bot](const ScreenContext& context) -> Screen* {
+    return Gtk::make_managed<BridgeScreen>(context, link);
+  });
 #ifdef UR_DEVELOPER_SHELL
   AddPreviews(areas);
 #endif

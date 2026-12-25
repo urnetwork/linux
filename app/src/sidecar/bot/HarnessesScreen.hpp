@@ -65,6 +65,7 @@ class HarnessesScreen final
 
   // the harness whose agents are open, "" for none
   std::string open_;
+  std::string asked_;  // the harness that the page was opened at
   std::unique_ptr<LiveSheet> agentsSheet_;
   KeyedGroup* agents_ = nullptr;
 
