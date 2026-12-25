@@ -31,3 +31,15 @@ UR_TEST(SidecarConnections_ADisclosureIsReadBeforeItsSheet) {
   UR_EXPECT_TRUE(wiring::Contains(
       page, "if (std::exchange(isReading_, false) && signIn_) signIn_->present();"));
 }
+
+// A preference that can't be saved, one that is too long among them, stays open with the
+// person's words. It closes once the list has what was saved.
+UR_TEST(SidecarMemory_WordsThatAreRefusedStayInTheField) {
+  const std::string page = wiring::ReadCode("sidecar/settings/MemoryScreen.cpp");
+  const size_t save = page.find("saved_ = Trimmed(typed);");
+  const size_t erase = page.find("c.erase(key, version);");
+  UR_EXPECT_TRUE(save != std::string::npos && erase != std::string::npos && save < erase);
+  UR_EXPECT_FALSE(wiring::Contains(page.substr(save, erase - save), "CloseEntry()"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "(saved_ && (entry->version != drawn_ || entry->text == *saved_))"));
+}
