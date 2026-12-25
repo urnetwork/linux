@@ -9891,6 +9891,11 @@ msgctxt "burner_mail_pauses_locked"
 msgid "Mail pauses while the app is locked."
 msgstr "ऐप लॉक रहने तक मेल रुका रहता है।"
 
+#. The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.
+msgctxt "burner_mail_starts_at"
+msgid "Mail comes in from {}. Until then, senders try again."
+msgstr "मेल {} से आएगा। तब तक भेजने वाले फिर कोशिश करते हैं।"
+
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
 msgid "Mail tools"
@@ -9925,6 +9930,51 @@ msgstr "इसके बाद कोई डिवाइस आपका मे�
 msgctxt "burner_mail_turn_off_here_other_receives"
 msgid "Another device in your network still receives it."
 msgstr "आपके नेटवर्क के दूसरे डिवाइस पर मेल अब भी आता है।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button for an Owner or Admin: mail off for everybody in the network, unlike 'Turn off mail on this device?'.
+msgctxt "burner_mail_turn_off_network"
+msgid "Turn off mail for the whole network"
+msgstr "पूरे नेटवर्क के लिए मेल बंद करें"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before an Owner or Admin turns mail off for everybody in the network. The button says Turn off.
+msgctxt "burner_mail_turn_off_network_ask"
+msgid "Turn off mail for the whole network?"
+msgstr "पूरे नेटवर्क के लिए मेल बंद करें?"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail off for the whole network does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records. Senders are other people's mail servers.
+msgctxt "burner_mail_turn_off_network_domains"
+msgid "Take out the MX records of {} at your DNS host too. Until then, senders keep trying for days before they give up."
+msgstr "{} के MX रिकॉर्ड भी अपने DNS प्रदाता के यहाँ से हटाएँ। तब तक भेजने वाले हार मानने से पहले कई दिन कोशिश करते रहते हैं।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.
+msgctxt "burner_mail_turn_off_network_note"
+msgid "Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. You may not get into accounts that send codes to these addresses. Your addresses and saved mail stay, and work again when you turn it on."
+msgstr "उसके बाद इसके सभी पतों पर आने वाला मेल अस्वीकार हो जाता है, और उन पर भेजे गए कोड नहीं पहुँचते। हो सकता है कि आप उन खातों में न जा पाएँ जो इन पतों पर कोड भेजते हैं। आपके पते और सहेजा हुआ मेल बने रहते हैं, और मेल चालू करने पर फिर काम करते हैं।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.
+msgctxt "burner_mail_turn_on_again"
+msgid "Turn on mail again"
+msgstr "मेल फिर से चालू करें"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail on again does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records.
+msgctxt "burner_mail_turn_on_again_domains"
+msgid "If you took out the MX records of {}, put them back at your DNS host."
+msgstr "अगर आपने {} के MX रिकॉर्ड हटाए थे, तो उन्हें अपने DNS प्रदाता के यहाँ वापस जोड़ें।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.
+msgctxt "burner_mail_turn_on_again_note"
+msgid "The network’s addresses take mail again. Each device that received it asks once more whether it may. Mail to addresses outside URnetwork waits a day."
+msgstr "नेटवर्क के पते फिर से मेल लेते हैं। जो डिवाइस इसे पाते थे, वे एक बार फिर अनुमति माँगते हैं। URnetwork के बाहर के पतों पर मेल एक दिन रुकता है।"
+
+#. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.
+msgctxt "burner_mail_turned_off"
+msgid "An Owner or Admin turned off mail for this network."
+msgstr "मालिक या एडमिन ने इस नेटवर्क के लिए मेल बंद कर दिया है।"
+
+#. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.
+msgctxt "burner_mail_turned_off_ask"
+msgid "An Owner or Admin can turn it on again."
+msgstr "मालिक या एडमिन इसे फिर से चालू कर सकते हैं।"
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: the email is spam. The person's filter learns from it.
 msgctxt "burner_mark_spam"
@@ -10929,12 +10979,47 @@ msgctxt "burner_rules"
 msgid "Rules"
 msgstr "नियम"
 
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.
+msgctxt "burner_rules_ask_admin"
+msgid "Nobody in this network can have an address yet. Ask an Owner or Admin of this network to turn addresses on."
+msgstr "इस नेटवर्क में अभी किसी का पता नहीं हो सकता। इस नेटवर्क के मालिक या एडमिन से पते चालू करने को कहें।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.
+msgctxt "burner_rules_failed"
+msgid "Couldn’t turn on addresses. Try again."
+msgstr "पते चालू नहीं हो सके। फिर से कोशिश करें।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.
+msgctxt "burner_rules_older_devices"
+msgid "Devices with an older version of URnetwork stop syncing until they’re updated."
+msgstr "URnetwork के पुराने वर्शन वाले डिवाइस अपडेट होने तक सिंक नहीं होंगे।"
+
 #. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.
 msgctxt "burner_rules_on"
 msgid "{} on"
 msgid_plural "{} on"
 msgstr[0] "{} चालू"
 msgstr[1] "{} चालू"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.
+msgctxt "burner_rules_policy"
+msgid "Your network’s policy gives you no address. An Owner or Admin can change that."
+msgstr "आपके नेटवर्क की नीति आपको कोई पता नहीं देती। मालिक या एडमिन इसे बदल सकते हैं।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.
+msgctxt "burner_rules_turn_on"
+msgid "Nobody in this network can have an address yet. Turn addresses on once, for everyone."
+msgstr "इस नेटवर्क में अभी किसी का पता नहीं हो सकता। सभी के लिए पते एक बार चालू करें।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.
+msgctxt "burner_rules_turn_on_button"
+msgid "Turn on addresses"
+msgstr "पते चालू करें"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.
+msgctxt "burner_rules_wait"
+msgid "Nobody in this network can have an address yet, because URnetwork’s servers aren’t ready for it. Try again later."
+msgstr "इस नेटवर्क में अभी किसी का पता नहीं हो सकता, क्योंकि URnetwork के सर्वर इसके लिए तैयार नहीं हैं। बाद में फिर कोशिश करें।"
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
@@ -13259,6 +13344,11 @@ msgstr "पिछले 30 दिन"
 msgctxt "compute_window_week"
 msgid "Last 7 days"
 msgstr "पिछले 7 दिन"
+
+#. On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.
+msgctxt "confirm_private_input"
+msgid "What you typed is used as you chose. Your agent doesn’t see it."
+msgstr "आपने जो टाइप किया है, उसका उपयोग आपके चुने अनुसार होगा। आपका एजेंट उसे नहीं देखता।"
 
 #. On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.
 msgctxt "confirm_save_access_rule"
@@ -35743,6 +35833,11 @@ msgstr "यह ट्यूनिंग हटाएँ"
 msgctxt "tuning_delete_line"
 msgid "Its runs and its result are deleted from this device. Settings in use stay."
 msgstr "इसके रन और नतीजा इस डिवाइस से हटा दिए जाते हैं। इस्तेमाल हो रही सेटिंग बनी रहती है।"
+
+#. The Tuning sheet that starts one (DESIGN-THIRD-PASS.md, 55.6): the label of how long the whole tuning is likely to take, as in About 2 hr. A length of time, not a time of day.
+msgctxt "tuning_duration"
+msgid "Time"
+msgstr "अवधि"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title where no tuning can run: in a browser, or beside an old ur. ur is the command line program and isn't translated.
 msgctxt "tuning_elsewhere"
