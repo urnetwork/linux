@@ -775,7 +775,6 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PotfilesTest.cpp',
     'tests/TransportStatusPresentationTest.cpp',
     'tests/DaemonUnreachableCopyTest.cpp',
-    'tests/ServiceWordsTest.cpp',
     'tests/ServiceSetupWiringTest.cpp',
     'tests/CheckoutEnvelopeTest.cpp',
     'tests/SsoBridgeTest.cpp',
@@ -1293,6 +1292,17 @@ sidecar_notice_target_tests = executable('sidecar-notice-target-tests',
   cpp_args : exhaustive_switch_args,
   install : false)
 test('sidecar-notice-target', sidecar_notice_target_tests, protocol : 'exitcode')
+
+# The words of the service's banner and dialog, by the ids of the sdk's snapshot; the
+# sdk's header keeps it out of the unit binary.
+service_words_tests = executable('service-words-tests',
+  sources : ['tests/main.cpp', 'tests/ServiceWordsTest.cpp'],
+  include_directories : [include_directories('src', 'tests'), sdk_inc],
+  dependencies : [sdk_lib],
+  cpp_args : sdk_warn_args + exhaustive_switch_args,
+  build_rpath : sdk_root,
+  install : false)
+test('service-words', service_words_tests, protocol : 'exitcode')
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.

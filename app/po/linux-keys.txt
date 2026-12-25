@@ -1505,6 +1505,7 @@ browse_locations
 build_right
 burner_add_copies
 burner_add_inbox
+burner_address_bounces
 burner_address_label
 burner_address_receives_until
 burner_all
@@ -1640,6 +1641,21 @@ burner_done_spam
 burner_done_trash
 burner_edit_inbox
 burner_edit_message
+burner_end_account
+burner_end_burn
+burner_end_burn_failed
+burner_end_burned
+burner_end_confirm
+burner_end_confirm_kept
+burner_end_delete
+burner_end_delete_failed
+burner_end_deleted
+burner_end_kept
+burner_end_open
+burner_end_unsubscribe
+burner_end_unsubscribe_no_answer
+burner_end_unsubscribe_offline
+burner_end_unsubscribe_refused
 burner_file_failed
 burner_file_name_says
 burner_file_other_kind
@@ -1758,7 +1774,11 @@ burner_load_images
 burner_load_images_failed
 burner_load_images_note
 burner_load_images_off
+burner_login_back_burned
+burner_login_done
+burner_login_done_title
 burner_login_mail_from
+burner_login_trash_ends
 burner_logins
 burner_logins_failed
 burner_logins_not_consented
@@ -4057,6 +4077,7 @@ private_kept
 private_local
 private_more_waiting
 private_network
+private_no_matches
 private_none
 private_outside
 private_prompt
@@ -5812,6 +5833,7 @@ team_sign_done
 team_sign_missing
 team_sign_on_approvals
 team_sign_owed
+team_sign_owner_needed
 team_sign_pending
 team_sign_superseded
 team_sign_waits
