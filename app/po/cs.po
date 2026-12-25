@@ -30970,6 +30970,11 @@ msgctxt "storage_hosted_line"
 msgid "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
 msgstr "Výpočetní plány a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení."
 
+#. On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.
+msgctxt "storage_included"
+msgid "{0} of {1} included"
+msgstr "{0} z {1} v tarifu"
+
 #. Account > Storage: the row for the device that keeps one storage for all the person's devices, a feature name
 msgctxt "storage_indexer"
 msgid "Store indexer"
@@ -31090,6 +31095,91 @@ msgctxt "storage_merge_settings"
 msgid "Device names, tags and access rules are reviewed first. Only what’s approved is added."
 msgstr "Názvy zařízení, štítky a přístupová pravidla nejdřív projdou kontrolou. Přidá se jen to, co se schválí."
 
+#. Beside the running progress, for about a minute.
+msgctxt "storage_move_account"
+msgid "Moving your settings and your list of devices"
+msgstr "Přesouvají se vaše nastavení a seznam zařízení"
+
+#. Button under storage_move_ask_body; beside it not_now.
+msgctxt "storage_move_ask_action"
+msgid "Move this device’s storage"
+msgstr "Přesunout úložiště tohoto zařízení"
+
+#. Under storage_move_ask_title. {size} is what the device holds.
+msgctxt "storage_move_ask_body"
+msgid "What’s on this device ({}) then joins what’s already there, encrypted so that only your devices can read it. Your network’s settings count. This device’s own rules, tags and groups don’t come over; you can still read them in a file."
+msgstr "To, co je na tomto zařízení ({}), se pak připojí k tomu, co už tam je, zašifrované tak, že to mohou číst jen vaše zařízení. Platí nastavení vaší sítě. Vlastní pravidla, štítky a skupiny tohoto zařízení se nepřenesou; dál si je můžete přečíst v souboru."
+
+#. Title of the page on the person's second device, after their first device's storage has moved.
+msgctxt "storage_move_ask_title"
+msgid "Move this device’s storage to URnetwork too?"
+msgstr "Přesunout k URnetwork i úložiště tohoto zařízení?"
+
+#. In place of the offer: a move of the storage still stands.
+msgctxt "storage_move_blocked_busy"
+msgid "Another move isn’t finished yet. Finish it first."
+msgstr "Jiný přesun ještě není hotový. Nejdřív ho dokončete."
+
+#. In place of the offer: another device holds the storage. “Team” is the plan.
+msgctxt "storage_move_blocked_device"
+msgid "Only {} can move it. Open URnetwork there and choose Team again."
+msgstr "Přesunout ho může jen zařízení {}. Otevřete tam URnetwork a znovu zvolte Team."
+
+#. As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.
+msgctxt "storage_move_blocked_device_pro"
+msgid "Only {0} can move it. Open URnetwork there and choose “{1}” under Storage."
+msgstr "Přesunout ho může jen zařízení {0}. Otevřete tam URnetwork a v části Úložiště zvolte „{1}“."
+
+#. In place of the offer: that device signed in and waits to be let into the network.
+msgctxt "storage_move_blocked_let_in"
+msgid "Let {} into your network first, or remove it."
+msgstr "Nejdřív pusťte zařízení {} do své sítě, nebo ho odeberte."
+
+#. In place of the offer. “Owner” is the role.
+msgctxt "storage_move_blocked_owner"
+msgid "Only an Owner of this network can move its storage."
+msgstr "Úložiště této sítě může přesunout jen její vlastník."
+
+#. In place of the offer: URnetwork's servers refused the storage.
+msgctxt "storage_move_blocked_refused"
+msgid "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
+msgstr "URnetwork toto úložiště nemůže převzít. Nic se neztratilo a zůstává tam, kde je."
+
+#. In place of the offer: that device manages a part of the storage and this one doesn't.
+msgctxt "storage_move_blocked_repo_admin"
+msgid "{} has to allow this device to move some of your files first."
+msgstr "Zařízení {} musí nejdřív tomuto zařízení povolit přesun některých vašich souborů."
+
+#. In place of the offer: this device's disk is too full.
+msgctxt "storage_move_blocked_room"
+msgid "Free up {} on this device first. The move needs the space for a short time."
+msgstr "Nejdřív na tomto zařízení uvolněte {}. Přesun to místo potřebuje jen na krátkou dobu."
+
+#. In place of the offer: that device runs a version that can't follow the move.
+msgctxt "storage_move_blocked_update"
+msgid "Update URnetwork on {} first."
+msgstr "Nejdřív aktualizujte URnetwork na zařízení {}."
+
+#. In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.
+msgctxt "storage_move_device_progress"
+msgid "{0} of {1}"
+msgstr "{0} z {1}"
+
+#. In another device's row, before its part began.
+msgctxt "storage_move_device_waits"
+msgid "Starts once you agree there"
+msgstr "Začne, až tam dáte souhlas"
+
+#. In a device's row, before the payment.
+msgctxt "storage_move_device_waits_payment"
+msgid "Starts once you’ve paid"
+msgstr "Začne, až zaplatíte"
+
+#. Header above one row for each device of the person that brings its storage in.
+msgctxt "storage_move_devices_title"
+msgid "Your devices"
+msgstr "Vaše zařízení"
+
 #. Moving storage, done: {size} is how much moved, {place} is where it is now
 msgctxt "storage_move_done"
 msgid "Moved {0} to {1}"
@@ -31099,6 +31189,11 @@ msgstr "Přesunuto {0} na {1}"
 msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "Přesun dělá {}. Můžete to zavřít."
+
+#. On another device: a phone does the moving.
+msgctxt "storage_move_done_by_phone"
+msgid "{} does the moving. Keep URnetwork open there."
+msgstr "Přesun dělá {}. Nechte tam URnetwork otevřené."
 
 #. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
 msgctxt "storage_move_done_here"
@@ -31130,6 +31225,16 @@ msgctxt "storage_move_from_to"
 msgid "{0} to {1}"
 msgstr "Z {0} na {1}"
 
+#. Small line under the lines about another device. {when} is a time, such as 5 minutes ago.
+msgctxt "storage_move_heard"
+msgid "Last heard from it: {}"
+msgstr "Naposledy se ozvalo: {}"
+
+#. At the end of the second device's part.
+msgctxt "storage_move_kept"
+msgid "Some of it couldn’t be read or compared and stays on this device ({})."
+msgstr "Část se nepodařilo přečíst nebo porovnat a zůstává na tomto zařízení ({})."
+
 #. Moving storage, before the person agrees
 msgctxt "storage_move_kept_until"
 msgid "Everything stays where it is until it’s checked where it goes."
@@ -31139,6 +31244,36 @@ msgstr "Vše zůstane na místě, dokud se neověří v cíli."
 msgctxt "storage_move_listed_first"
 msgid "What moves is listed first. If something needs a look, you’re asked before anything moves."
 msgstr "Nejdřív se vypíše, co se přesune. Pokud bude něco potřeba posoudit, zeptáme se před přesunem."
+
+#. Under storage_move_lost_title. {when} is a date and a time.
+msgctxt "storage_move_lost_body"
+msgid "The move stopped halfway, and {0} hasn’t answered since {1}. Only continue if it’s lost or won’t be used again. It will be removed from your network."
+msgstr "Přesun se zastavil v půlce a zařízení {0} neodpovídá od {1}. Pokračujte, jen pokud je ztracené nebo už se nebude používat. Bude odebráno z vaší sítě."
+
+#. In that question.
+msgctxt "storage_move_lost_changes"
+msgid "Changes made after {} could be missing too: people or devices you added or removed, and settings. Your other devices bring back what they have seen, so keep them on until this is done. Afterwards, check your list of devices and people."
+msgstr "Mohou chybět i změny provedené po {}: lidé nebo zařízení, které jste přidali nebo odebrali, a nastavení. Vaše ostatní zařízení vrátí to, co viděla, proto je nechte zapnutá, dokud to nebude hotové. Potom zkontrolujte svůj seznam zařízení a lidí."
+
+#. The question's red button, and the button that opens it.
+msgctxt "storage_move_lost_go_on"
+msgid "Continue without it"
+msgstr "Pokračovat bez něj"
+
+#. In that question, in the danger color.
+msgctxt "storage_move_lost_gone"
+msgid "What was only on {} is gone: mail, sessions and files that no other device of yours has."
+msgstr "Co bylo jen na zařízení {}, je pryč: pošta, relace a soubory, které žádné jiné vaše zařízení nemá."
+
+#. Title of the question where the device that does the moving hasn't answered for a day.
+msgctxt "storage_move_lost_title"
+msgid "Continue without {}?"
+msgstr "Pokračovat bez zařízení {}?"
+
+#. The question's other button.
+msgctxt "storage_move_lost_wait"
+msgid "Keep waiting"
+msgstr "Čekat dál"
 
 #. Moving storage: the destination has less room than what moves
 msgctxt "storage_move_no_room"
@@ -31165,15 +31300,170 @@ msgctxt "storage_move_now"
 msgid "Moving {}"
 msgstr "Přesouvá se {}"
 
+#. Button of the offer. It starts the move, and the payment comes after.
+msgctxt "storage_move_offer_action"
+msgid "Move and continue"
+msgstr "Přesunout a pokračovat"
+
+#. Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.
+msgctxt "storage_move_offer_cost"
+msgid "What’s above that is paid from your credit: about {} a month."
+msgstr "Co je nad to, se platí z vašeho kreditu: asi {} měsíčně."
+
+#. Line of the offer: what moves after the purchase of the Team.
+msgctxt "storage_move_offer_files"
+msgid "Your mail, sessions and files follow after you’ve paid. You can use everything meanwhile."
+msgstr "Vaše pošta, relace a soubory se přesunou, až zaplatíte. Mezitím můžete vše používat."
+
+#. As storage_move_offer_files, for Pro, where nothing is paid.
+msgctxt "storage_move_offer_files_pro"
+msgid "Your mail, sessions and files follow right after. You can use everything meanwhile."
+msgstr "Vaše pošta, relace a soubory se přesunou hned potom. Mezitím můžete vše používat."
+
+#. As storage_move_offer_files, with how long it should take, such as 20 minutes.
+msgctxt "storage_move_offer_files_time"
+msgid "Your mail, sessions and files follow after you’ve paid. It takes about {}, and you can use everything meanwhile."
+msgstr "Vaše pošta, relace a soubory se přesunou, až zaplatíte. Potrvá to asi {} a mezitím můžete vše používat."
+
+#. As storage_move_offer_files_pro, with how long it should take.
+msgctxt "storage_move_offer_files_time_pro"
+msgid "Your mail, sessions and files follow right after. It takes about {}, and you can use everything meanwhile."
+msgstr "Vaše pošta, relace a soubory se přesunou hned potom. Potrvá to asi {} a mezitím můžete vše používat."
+
+#. Line of the offer, one for each other device of the person that holds a storage of its own.
+msgctxt "storage_move_offer_follows"
+msgid "What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that."
+msgstr "To, co je na zařízení {0}, se přesune, až tam otevřete URnetwork a dáte souhlas. Do té doby tam vše funguje jako dřív. Co bylo na zařízení {0} smazáno za posledních 7 dní, potom už nepůjde obnovit."
+
+#. First line of the offer. {size} is what they hold, such as 1.2 GB.
+msgctxt "storage_move_offer_here"
+msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({})."
+msgstr "Nastavení, pošta, relace a soubory v Team se ukládají u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na tomto zařízení ({})."
+
+#. As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.
+msgctxt "storage_move_offer_here_pro"
+msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({1})."
+msgstr "Pro zahrnuje {0} u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na tomto zařízení ({1})."
+
+#. Line of the offer: what the plan includes, such as 10 GB.
+msgctxt "storage_move_offer_included"
+msgid "{} of storage with URnetwork is included in your plan."
+msgstr "Váš tarif zahrnuje {} úložiště u URnetwork."
+
+#. Line of the offer on a computer whose background service does the moving.
+msgctxt "storage_move_offer_keep_on"
+msgid "Keep this device on and online until it’s done."
+msgstr "Nechte toto zařízení zapnuté a online, dokud to nebude hotové."
+
+#. Line of the offer where the app itself does the moving.
+msgctxt "storage_move_offer_keep_open"
+msgid "Keep URnetwork open on this device until it’s done. If it closes, it goes on when you open it again."
+msgstr "Nechte URnetwork na tomto zařízení otevřené, dokud to nebude hotové. Pokud se zavře, přesun bude pokračovat, až ho znovu otevřete."
+
+#. Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.
+msgctxt "storage_move_offer_let_in"
+msgid "{} gets full access: it can then read all your mail, sessions and files. To take that back, you remove the device."
+msgstr "Zařízení {} dostane plný přístup: bude moci číst všechnu vaši poštu, relace a soubory. Chcete-li to vzít zpět, zařízení odeberete."
+
+#. Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.
+msgctxt "storage_move_offer_no_charge"
+msgid "Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
+msgstr "Do URnetwork nic neodejde, dokud nezvolíte „{}“, a nic neplatíte, dokud vaše nastavení nedorazí. Pokud tam skončíte, zůstanou u URnetwork a vaše pošta, relace a soubory zůstanou na tomto zařízení."
+
+#. Line of the offer: the storage can't be moved home.
+msgctxt "storage_move_offer_no_way_back"
+msgid "The apps can’t move it back to your own devices yet."
+msgstr "Aplikace ho zatím neumějí přesunout zpět na vaše vlastní zařízení."
+
+#. As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.
+msgctxt "storage_move_offer_nothing_yet"
+msgid "Nothing goes to URnetwork until you choose “{}”."
+msgstr "Do URnetwork nic neodejde, dokud nezvolíte „{}“."
+
+#. Small line under storage_move_offer_let_in. {when} is a date.
+msgctxt "storage_move_offer_paired"
+msgid "Paired on {}"
+msgstr "Spárováno {}"
+
+#. Line of the offer: what happens to the storage after the plan.
+msgctxt "storage_move_offer_plan_end"
+msgid "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
+msgstr "Až váš tarif skončí, uložená data půjdou dál číst, ale nová pošta a nové soubory budou potřebovat kredit."
+
+#. Line of the offer, where the network's rules want a second admin.
+msgctxt "storage_move_offer_second"
+msgid "Another admin has to approve it too."
+msgstr "Musí to schválit i další správce."
+
+#. Line of the offer: what moves at once.
+msgctxt "storage_move_offer_settings"
+msgid "Your settings and your list of devices move now. It usually takes about a minute. URnetwork can read the list, but not your settings’ names or texts."
+msgstr "Vaše nastavení a seznam zařízení se přesunou teď. Obvykle to trvá asi minutu. URnetwork může číst seznam, ale ne názvy ani texty vašich nastavení."
+
+#. As storage_move_offer_here, where another device holds the storage.
+msgctxt "storage_move_offer_there"
+msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {} now."
+msgstr "Nastavení, pošta, relace a soubory v Team se ukládají u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na zařízení {}."
+
+#. As storage_move_offer_here_pro, where another device holds the storage.
+msgctxt "storage_move_offer_there_pro"
+msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {1} now."
+msgstr "Pro zahrnuje {0} u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na zařízení {1}."
+
+#. Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.
+msgctxt "storage_move_offer_title"
+msgid "Your storage moves to URnetwork first"
+msgstr "Vaše úložiště se nejdřív přesune k URnetwork"
+
+#. Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.
+msgctxt "storage_move_offer_title_pro"
+msgid "Move your storage to URnetwork"
+msgstr "Přesuňte své úložiště k URnetwork"
+
+#. On another device: the phone that does the moving is away.
+msgctxt "storage_move_open_there"
+msgid "Open URnetwork on {} and keep it open until your storage has moved."
+msgstr "Otevřete URnetwork na zařízení {} a nechte ho otevřené, dokud se vaše úložiště nepřesune."
+
 #. Moving storage: pauses it, to go on later
 msgctxt "storage_move_pause"
 msgid "Pause"
+msgstr "Pozastavit"
+
+#. Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.
+msgctxt "storage_move_pause_session"
+msgid "Pause it"
 msgstr "Pozastavit"
 
 #. Moving storage, done: agents and servers that only the old storage let in
 msgctxt "storage_move_readmit"
 msgid "Agents and servers that only the old storage let in need to be admitted again."
 msgstr "Agenty a servery, které pouštělo jen staré úložiště, je třeba znovu povolit."
+
+#. On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.
+msgctxt "storage_move_reconnect"
+msgid "Connect these again afterwards: {}"
+msgstr "Potom znovu připojte: {}"
+
+#. Under storage_move_removed_title.
+msgctxt "storage_move_removed_body"
+msgid "You removed {} on this device, but it’s still in your network’s list. Should it leave your network too?"
+msgstr "Na tomto zařízení jste {} odebrali, ale v seznamu vaší sítě stále je. Má opustit i vaši síť?"
+
+#. The question's other button.
+msgctxt "storage_move_removed_keep"
+msgid "Keep it in the network"
+msgstr "Nechat v síti"
+
+#. Button of that question: the device leaves the network.
+msgctxt "storage_move_removed_remove"
+msgid "Remove it"
+msgstr "Odebrat"
+
+#. Title of a question on the second device: the person removed {device} here once, but the network's list still has it.
+msgctxt "storage_move_removed_title"
+msgid "{} is still in your network"
+msgstr "Zařízení {} je stále ve vaší síti"
 
 #. Moving storage: the label before how much room the destination has
 msgctxt "storage_move_room"
@@ -31190,10 +31480,40 @@ msgctxt "storage_move_size"
 msgid "Size"
 msgstr "Velikost"
 
+#. Under the line that says that the move stopped.
+msgctxt "storage_move_still_works"
+msgid "What hasn’t moved yet stays on this device and works as before."
+msgstr "Co se ještě nepřesunulo, zůstává na tomto zařízení a funguje jako dřív."
+
+#. As storage_move_still_works, for another device.
+msgctxt "storage_move_still_works_there"
+msgid "What hasn’t moved yet stays on {} and works as before."
+msgstr "Co se ještě nepřesunulo, zůstává na zařízení {} a funguje jako dřív."
+
 #. Moving storage: it stopped and can go on
 msgctxt "storage_move_stopped"
 msgid "The move stopped. Nothing is lost."
 msgstr "Přesun se zastavil. Nic se neztratilo."
+
+#. On another device: the move failed.
+msgctxt "storage_move_stopped_there"
+msgid "The move stopped on {}. Open URnetwork there to go on."
+msgstr "Přesun se zastavil na zařízení {}. Pokud chcete pokračovat, otevřete tam URnetwork."
+
+#. Button where the person can't help the move themselves. It opens a message to Support that they read and send.
+msgctxt "storage_move_support"
+msgid "Contact Support"
+msgstr "Kontaktovat podporu"
+
+#. The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.
+msgctxt "storage_move_support_text"
+msgid "The move of my storage to URnetwork stopped on {0}. Reason: {1}"
+msgstr "Přesun mého úložiště k URnetwork se zastavil na zařízení {0}. Důvod: {1}"
+
+#. On the second device, near the end of its part.
+msgctxt "storage_move_switch"
+msgid "This device is changing over, which takes about a minute. You can read everything. What you write now is saved here and sent afterwards."
+msgstr "Toto zařízení právě přechází, což trvá asi minutu. Můžete vše číst. Co teď napíšete, se uloží tady a odešle se potom."
 
 #. The page that moves storage from one device or plan to another: its title
 msgctxt "storage_move_title"
@@ -31204,6 +31524,96 @@ msgstr "Přesun úložiště"
 msgctxt "storage_move_to_here"
 msgid "{} to this device"
 msgstr "Z {} na toto zařízení"
+
+#. Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.
+msgctxt "storage_move_to_urnetwork"
+msgid "Move to URnetwork"
+msgstr "Přesunout k URnetwork"
+
+#. On the second device, near the end of its part: what it had is put together with what is there already.
+msgctxt "storage_move_together"
+msgid "Bringing your sessions, agents and mail together"
+msgstr "Spojují se vaše relace, agenti a pošta"
+
+#. On the second device, while its part runs. {names} is a list.
+msgctxt "storage_move_trash"
+msgid "These are still in the trash on this device and can’t be restored once it has changed over: {}. Restore now what you want to keep."
+msgstr "Toto je na tomto zařízení ještě v koši a po přechodu to nepůjde obnovit: {}. Obnovte teď to, co si chcete nechat."
+
+#. After the first part of the move, before the payment.
+msgctxt "storage_move_unpaid"
+msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before."
+msgstr "Vaše nastavení a seznam zařízení jsou teď u URnetwork. Vaše pošta, relace a soubory zůstanou na tomto zařízení, dokud za Team nezaplatíte. Vše funguje jako dřív."
+
+#. Button under storage_move_unpaid. It opens the purchase of the Team.
+msgctxt "storage_move_unpaid_action"
+msgid "Continue to payment"
+msgstr "Pokračovat k platbě"
+
+#. As storage_move_unpaid, seen on another device.
+msgctxt "storage_move_unpaid_there"
+msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on {} until you’ve paid for the Team. Everything works as before."
+msgstr "Vaše nastavení a seznam zařízení jsou teď u URnetwork. Vaše pošta, relace a soubory zůstanou na zařízení {}, dokud za Team nezaplatíte. Vše funguje jako dřív."
+
+#. Button under storage_move_wait_unmetered: the move goes on over mobile data.
+msgctxt "storage_move_use_mobile_data"
+msgid "Use mobile data"
+msgstr "Použít mobilní data"
+
+#. What a running move waits for.
+msgctxt "storage_move_wait_approval"
+msgid "Waiting for another admin to approve it."
+msgstr "Čeká se na schválení dalším správcem."
+
+#. What a running move waits for.
+msgctxt "storage_move_wait_connection"
+msgid "You’re offline. The move goes on when you’re connected again."
+msgstr "Jste offline. Přesun bude pokračovat, až budete znovu připojeni."
+
+#. What a running move waits for. {amount} is money, such as $1.20.
+msgctxt "storage_move_wait_credit"
+msgid "Your credit doesn’t cover the storage yet. Add {}, and the move goes on."
+msgstr "Váš kredit zatím na úložiště nestačí. Přidejte {} a přesun bude pokračovat."
+
+#. On the person's second device, before its part begins.
+msgctxt "storage_move_wait_first"
+msgid "What’s on this device follows once your first device’s storage has moved."
+msgstr "To, co je na tomto zařízení, se přesune, až bude přesunuto úložiště vašeho prvního zařízení."
+
+#. What a running move waits for: the plan ended meanwhile.
+msgctxt "storage_move_wait_payment"
+msgid "Your plan isn’t paid. What hasn’t moved yet stays where it is and goes on working. The move goes on once you’ve paid."
+msgstr "Váš tarif není zaplacený. Co se ještě nepřesunulo, zůstává na místě a funguje dál. Přesun bude pokračovat, až zaplatíte."
+
+#. What a running move waits for: the device's disk is full.
+msgctxt "storage_move_wait_room"
+msgid "This device is almost full. Free up some space, and the move goes on."
+msgstr "Toto zařízení je skoro plné. Uvolněte trochu místa a přesun bude pokračovat."
+
+#. As storage_move_wait_room, for another device.
+msgctxt "storage_move_wait_room_there"
+msgid "{} is almost full. Free up some space there, and the move goes on."
+msgstr "Zařízení {} je skoro plné. Uvolněte tam trochu místa a přesun bude pokračovat."
+
+#. What a running move waits for: URnetwork's servers.
+msgctxt "storage_move_wait_server"
+msgid "URnetwork doesn’t answer right now. It tries again by itself."
+msgstr "URnetwork teď neodpovídá. Další pokus proběhne sám."
+
+#. On the second device. A session is a piece of work with an AI agent; {name} is its title.
+msgctxt "storage_move_wait_session"
+msgid "This device changes over once this session is paused or finished: {}"
+msgstr "Toto zařízení přejde, až bude tato relace pozastavená nebo dokončená: {}"
+
+#. As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.
+msgctxt "storage_move_wait_session_more"
+msgid "This device changes over once these sessions are paused or finished: {0} and {1} more"
+msgstr "Toto zařízení přejde, až budou tyto relace pozastavené nebo dokončené: {0} a ještě {1}"
+
+#. What a running move waits for on a phone or a tablet.
+msgctxt "storage_move_wait_unmetered"
+msgid "Waiting for Wi-Fi, so that your mobile data isn’t used. Still to send: {}."
+msgstr "Čeká se na Wi-Fi, aby se nepoužívala vaše mobilní data. Zbývá odeslat: {}."
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"

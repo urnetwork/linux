@@ -30871,6 +30871,11 @@ msgctxt "storage_hosted_line"
 msgid "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
 msgstr "Les forfaits de calcul et Team conservent une copie hébergée de votre stockage, chiffrée pour que seuls vos appareils puissent la lire."
 
+#. On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.
+msgctxt "storage_included"
+msgid "{0} of {1} included"
+msgstr "{0} sur {1} compris"
+
 #. Account > Storage: the row for the device that keeps one storage for all the person's devices, a feature name
 msgctxt "storage_indexer"
 msgid "Store indexer"
@@ -30991,6 +30996,91 @@ msgctxt "storage_merge_settings"
 msgid "Device names, tags and access rules are reviewed first. Only what’s approved is added."
 msgstr "Les noms d’appareils, étiquettes et règles d’accès sont d’abord examinés. Seul ce qui est approuvé est ajouté."
 
+#. Beside the running progress, for about a minute.
+msgctxt "storage_move_account"
+msgid "Moving your settings and your list of devices"
+msgstr "Déplacement de vos réglages et de la liste de vos appareils"
+
+#. Button under storage_move_ask_body; beside it not_now.
+msgctxt "storage_move_ask_action"
+msgid "Move this device’s storage"
+msgstr "Déplacer le stockage de cet appareil"
+
+#. Under storage_move_ask_title. {size} is what the device holds.
+msgctxt "storage_move_ask_body"
+msgid "What’s on this device ({}) then joins what’s already there, encrypted so that only your devices can read it. Your network’s settings count. This device’s own rules, tags and groups don’t come over; you can still read them in a file."
+msgstr "Ce qui est sur cet appareil ({}) rejoint alors ce qui s’y trouve déjà, chiffré pour que seuls vos appareils puissent le lire. Les réglages de votre réseau s’appliquent. Les règles, tags et groupes propres à cet appareil ne sont pas repris ; vous pouvez toujours les lire dans un fichier."
+
+#. Title of the page on the person's second device, after their first device's storage has moved.
+msgctxt "storage_move_ask_title"
+msgid "Move this device’s storage to URnetwork too?"
+msgstr "Déplacer aussi le stockage de cet appareil chez URnetwork ?"
+
+#. In place of the offer: a move of the storage still stands.
+msgctxt "storage_move_blocked_busy"
+msgid "Another move isn’t finished yet. Finish it first."
+msgstr "Un autre déplacement n’est pas encore terminé. Terminez-le d’abord."
+
+#. In place of the offer: another device holds the storage. “Team” is the plan.
+msgctxt "storage_move_blocked_device"
+msgid "Only {} can move it. Open URnetwork there and choose Team again."
+msgstr "Seul l’appareil {} peut le déplacer. Ouvrez-y URnetwork et choisissez à nouveau Team."
+
+#. As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.
+msgctxt "storage_move_blocked_device_pro"
+msgid "Only {0} can move it. Open URnetwork there and choose “{1}” under Storage."
+msgstr "Seul l’appareil {0} peut le déplacer. Ouvrez-y URnetwork et choisissez « {1} » sous Stockage."
+
+#. In place of the offer: that device signed in and waits to be let into the network.
+msgctxt "storage_move_blocked_let_in"
+msgid "Let {} into your network first, or remove it."
+msgstr "Laissez d’abord entrer {} dans votre réseau, ou retirez cet appareil."
+
+#. In place of the offer. “Owner” is the role.
+msgctxt "storage_move_blocked_owner"
+msgid "Only an Owner of this network can move its storage."
+msgstr "Seul un propriétaire de ce réseau peut déplacer son stockage."
+
+#. In place of the offer: URnetwork's servers refused the storage.
+msgctxt "storage_move_blocked_refused"
+msgid "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
+msgstr "URnetwork ne peut pas reprendre ce stockage. Rien n’est perdu, et il reste où il est."
+
+#. In place of the offer: that device manages a part of the storage and this one doesn't.
+msgctxt "storage_move_blocked_repo_admin"
+msgid "{} has to allow this device to move some of your files first."
+msgstr "{} doit d’abord autoriser cet appareil à déplacer certains de vos fichiers."
+
+#. In place of the offer: this device's disk is too full.
+msgctxt "storage_move_blocked_room"
+msgid "Free up {} on this device first. The move needs the space for a short time."
+msgstr "Libérez d’abord {} sur cet appareil. Le déplacement a besoin de cet espace pendant un court moment."
+
+#. In place of the offer: that device runs a version that can't follow the move.
+msgctxt "storage_move_blocked_update"
+msgid "Update URnetwork on {} first."
+msgstr "Mettez d’abord à jour URnetwork sur {}."
+
+#. In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.
+msgctxt "storage_move_device_progress"
+msgid "{0} of {1}"
+msgstr "{0} sur {1}"
+
+#. In another device's row, before its part began.
+msgctxt "storage_move_device_waits"
+msgid "Starts once you agree there"
+msgstr "Commence dès que vous donnez votre accord là-bas"
+
+#. In a device's row, before the payment.
+msgctxt "storage_move_device_waits_payment"
+msgid "Starts once you’ve paid"
+msgstr "Commence une fois que vous avez payé"
+
+#. Header above one row for each device of the person that brings its storage in.
+msgctxt "storage_move_devices_title"
+msgid "Your devices"
+msgstr "Vos appareils"
+
 #. Moving storage, done: {size} is how much moved, {place} is where it is now
 msgctxt "storage_move_done"
 msgid "Moved {0} to {1}"
@@ -31000,6 +31090,11 @@ msgstr "{0} déplacés vers {1}"
 msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "{} s’occupe du déplacement. Vous pouvez fermer cette page."
+
+#. On another device: a phone does the moving.
+msgctxt "storage_move_done_by_phone"
+msgid "{} does the moving. Keep URnetwork open there."
+msgstr "{} s’occupe du déplacement. Gardez-y URnetwork ouvert."
 
 #. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
 msgctxt "storage_move_done_here"
@@ -31031,6 +31126,16 @@ msgctxt "storage_move_from_to"
 msgid "{0} to {1}"
 msgstr "De {0} vers {1}"
 
+#. Small line under the lines about another device. {when} is a time, such as 5 minutes ago.
+msgctxt "storage_move_heard"
+msgid "Last heard from it: {}"
+msgstr "Dernier signe de vie : {}"
+
+#. At the end of the second device's part.
+msgctxt "storage_move_kept"
+msgid "Some of it couldn’t be read or compared and stays on this device ({})."
+msgstr "Une partie n’a pas pu être lue ou comparée et reste sur cet appareil ({})."
+
 #. Moving storage, before the person agrees
 msgctxt "storage_move_kept_until"
 msgid "Everything stays where it is until it’s checked where it goes."
@@ -31040,6 +31145,36 @@ msgstr "Tout reste en place jusqu’à sa vérification à destination."
 msgctxt "storage_move_listed_first"
 msgid "What moves is listed first. If something needs a look, you’re asked before anything moves."
 msgstr "Ce qui se déplace est d’abord listé. Si un élément est à vérifier, on vous demande avant tout déplacement."
+
+#. Under storage_move_lost_title. {when} is a date and a time.
+msgctxt "storage_move_lost_body"
+msgid "The move stopped halfway, and {0} hasn’t answered since {1}. Only continue if it’s lost or won’t be used again. It will be removed from your network."
+msgstr "Le déplacement s’est arrêté en cours de route, et {0} n’a pas répondu depuis {1}. Ne continuez que si cet appareil est perdu ou ne servira plus. Il sera retiré de votre réseau."
+
+#. In that question.
+msgctxt "storage_move_lost_changes"
+msgid "Changes made after {} could be missing too: people or devices you added or removed, and settings. Your other devices bring back what they have seen, so keep them on until this is done. Afterwards, check your list of devices and people."
+msgstr "Les modifications faites après {} peuvent aussi manquer : personnes ou appareils ajoutés ou retirés, et réglages. Vos autres appareils rapportent ce qu’ils ont vu, alors laissez-les allumés jusqu’à la fin. Vérifiez ensuite la liste de vos appareils et des personnes."
+
+#. The question's red button, and the button that opens it.
+msgctxt "storage_move_lost_go_on"
+msgid "Continue without it"
+msgstr "Continuer sans lui"
+
+#. In that question, in the danger color.
+msgctxt "storage_move_lost_gone"
+msgid "What was only on {} is gone: mail, sessions and files that no other device of yours has."
+msgstr "Ce qui n’était que sur {} est perdu : les e-mails, sessions et fichiers qu’aucun autre de vos appareils ne possède."
+
+#. Title of the question where the device that does the moving hasn't answered for a day.
+msgctxt "storage_move_lost_title"
+msgid "Continue without {}?"
+msgstr "Continuer sans {} ?"
+
+#. The question's other button.
+msgctxt "storage_move_lost_wait"
+msgid "Keep waiting"
+msgstr "Attendre encore"
 
 #. Moving storage: the destination has less room than what moves
 msgctxt "storage_move_no_room"
@@ -31066,15 +31201,170 @@ msgctxt "storage_move_now"
 msgid "Moving {}"
 msgstr "Déplacement de {}"
 
+#. Button of the offer. It starts the move, and the payment comes after.
+msgctxt "storage_move_offer_action"
+msgid "Move and continue"
+msgstr "Déplacer et continuer"
+
+#. Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.
+msgctxt "storage_move_offer_cost"
+msgid "What’s above that is paid from your credit: about {} a month."
+msgstr "Ce qui dépasse est payé avec votre crédit : environ {} par mois."
+
+#. Line of the offer: what moves after the purchase of the Team.
+msgctxt "storage_move_offer_files"
+msgid "Your mail, sessions and files follow after you’ve paid. You can use everything meanwhile."
+msgstr "Vos e-mails, sessions et fichiers suivent après le paiement. Vous pouvez tout utiliser pendant ce temps."
+
+#. As storage_move_offer_files, for Pro, where nothing is paid.
+msgctxt "storage_move_offer_files_pro"
+msgid "Your mail, sessions and files follow right after. You can use everything meanwhile."
+msgstr "Vos e-mails, sessions et fichiers suivent juste après. Vous pouvez tout utiliser pendant ce temps."
+
+#. As storage_move_offer_files, with how long it should take, such as 20 minutes.
+msgctxt "storage_move_offer_files_time"
+msgid "Your mail, sessions and files follow after you’ve paid. It takes about {}, and you can use everything meanwhile."
+msgstr "Vos e-mails, sessions et fichiers suivent après le paiement. Cela prend environ {}, et vous pouvez tout utiliser pendant ce temps."
+
+#. As storage_move_offer_files_pro, with how long it should take.
+msgctxt "storage_move_offer_files_time_pro"
+msgid "Your mail, sessions and files follow right after. It takes about {}, and you can use everything meanwhile."
+msgstr "Vos e-mails, sessions et fichiers suivent juste après. Cela prend environ {}, et vous pouvez tout utiliser pendant ce temps."
+
+#. Line of the offer, one for each other device of the person that holds a storage of its own.
+msgctxt "storage_move_offer_follows"
+msgid "What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that."
+msgstr "Ce qui est sur {0} suit dès que vous y ouvrez URnetwork et donnez votre accord. Jusque-là, tout y fonctionne comme avant. Ce qui a été supprimé sur {0} au cours des 7 derniers jours ne pourra plus être restauré ensuite."
+
+#. First line of the offer. {size} is what they hold, such as 1.2 GB.
+msgctxt "storage_move_offer_here"
+msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({})."
+msgstr "Les réglages, e-mails, sessions et fichiers d’une Team sont conservés chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur cet appareil ({})."
+
+#. As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.
+msgctxt "storage_move_offer_here_pro"
+msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({1})."
+msgstr "Pro comprend {0} chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur cet appareil ({1})."
+
+#. Line of the offer: what the plan includes, such as 10 GB.
+msgctxt "storage_move_offer_included"
+msgid "{} of storage with URnetwork is included in your plan."
+msgstr "{} de stockage chez URnetwork sont compris dans votre forfait."
+
+#. Line of the offer on a computer whose background service does the moving.
+msgctxt "storage_move_offer_keep_on"
+msgid "Keep this device on and online until it’s done."
+msgstr "Gardez cet appareil allumé et en ligne jusqu’à la fin."
+
+#. Line of the offer where the app itself does the moving.
+msgctxt "storage_move_offer_keep_open"
+msgid "Keep URnetwork open on this device until it’s done. If it closes, it goes on when you open it again."
+msgstr "Gardez URnetwork ouvert sur cet appareil jusqu’à la fin. S’il se ferme, le déplacement reprend quand vous le rouvrez."
+
+#. Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.
+msgctxt "storage_move_offer_let_in"
+msgid "{} gets full access: it can then read all your mail, sessions and files. To take that back, you remove the device."
+msgstr "{} obtient un accès complet : cet appareil pourra lire tous vos e-mails, sessions et fichiers. Pour revenir en arrière, il faut le retirer."
+
+#. Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.
+msgctxt "storage_move_offer_no_charge"
+msgid "Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
+msgstr "Rien n’est envoyé à URnetwork tant que vous n’avez pas choisi « {} », et vous ne payez rien avant l’arrivée de vos réglages. Si vous vous arrêtez là, ils restent chez URnetwork, et vos e-mails, sessions et fichiers restent sur cet appareil."
+
+#. Line of the offer: the storage can't be moved home.
+msgctxt "storage_move_offer_no_way_back"
+msgid "The apps can’t move it back to your own devices yet."
+msgstr "Les apps ne peuvent pas encore le ramener sur vos propres appareils."
+
+#. As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.
+msgctxt "storage_move_offer_nothing_yet"
+msgid "Nothing goes to URnetwork until you choose “{}”."
+msgstr "Rien n’est envoyé à URnetwork tant que vous n’avez pas choisi « {} »."
+
+#. Small line under storage_move_offer_let_in. {when} is a date.
+msgctxt "storage_move_offer_paired"
+msgid "Paired on {}"
+msgstr "Associé le {}"
+
+#. Line of the offer: what happens to the storage after the plan.
+msgctxt "storage_move_offer_plan_end"
+msgid "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
+msgstr "Quand votre forfait prend fin, ce que vous avez stocké reste lisible, mais les nouveaux e-mails et fichiers nécessitent du crédit."
+
+#. Line of the offer, where the network's rules want a second admin.
+msgctxt "storage_move_offer_second"
+msgid "Another admin has to approve it too."
+msgstr "Un autre administrateur doit aussi l’approuver."
+
+#. Line of the offer: what moves at once.
+msgctxt "storage_move_offer_settings"
+msgid "Your settings and your list of devices move now. It usually takes about a minute. URnetwork can read the list, but not your settings’ names or texts."
+msgstr "Vos réglages et la liste de vos appareils sont déplacés maintenant. Cela prend en général environ une minute. URnetwork peut lire la liste, mais pas les noms ni les textes de vos réglages."
+
+#. As storage_move_offer_here, where another device holds the storage.
+msgctxt "storage_move_offer_there"
+msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {} now."
+msgstr "Les réglages, e-mails, sessions et fichiers d’une Team sont conservés chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur {}."
+
+#. As storage_move_offer_here_pro, where another device holds the storage.
+msgctxt "storage_move_offer_there_pro"
+msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {1} now."
+msgstr "Pro comprend {0} chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur {1}."
+
+#. Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.
+msgctxt "storage_move_offer_title"
+msgid "Your storage moves to URnetwork first"
+msgstr "Votre stockage passe d’abord chez URnetwork"
+
+#. Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.
+msgctxt "storage_move_offer_title_pro"
+msgid "Move your storage to URnetwork"
+msgstr "Déplacer votre stockage chez URnetwork"
+
+#. On another device: the phone that does the moving is away.
+msgctxt "storage_move_open_there"
+msgid "Open URnetwork on {} and keep it open until your storage has moved."
+msgstr "Ouvrez URnetwork sur {} et gardez-le ouvert jusqu’à ce que votre stockage soit déplacé."
+
 #. Moving storage: pauses it, to go on later
 msgctxt "storage_move_pause"
 msgid "Pause"
 msgstr "Suspendre"
 
+#. Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.
+msgctxt "storage_move_pause_session"
+msgid "Pause it"
+msgstr "Mettre en pause"
+
 #. Moving storage, done: agents and servers that only the old storage let in
 msgctxt "storage_move_readmit"
 msgid "Agents and servers that only the old storage let in need to be admitted again."
 msgstr "Les agents et serveurs que seul l’ancien stockage admettait doivent être admis à nouveau."
+
+#. On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.
+msgctxt "storage_move_reconnect"
+msgid "Connect these again afterwards: {}"
+msgstr "Reconnectez ceux-ci ensuite : {}"
+
+#. Under storage_move_removed_title.
+msgctxt "storage_move_removed_body"
+msgid "You removed {} on this device, but it’s still in your network’s list. Should it leave your network too?"
+msgstr "Vous avez retiré {} sur cet appareil, mais il figure toujours dans la liste de votre réseau. Doit-il aussi quitter votre réseau ?"
+
+#. The question's other button.
+msgctxt "storage_move_removed_keep"
+msgid "Keep it in the network"
+msgstr "Garder dans le réseau"
+
+#. Button of that question: the device leaves the network.
+msgctxt "storage_move_removed_remove"
+msgid "Remove it"
+msgstr "Retirer"
+
+#. Title of a question on the second device: the person removed {device} here once, but the network's list still has it.
+msgctxt "storage_move_removed_title"
+msgid "{} is still in your network"
+msgstr "{} est toujours dans votre réseau"
 
 #. Moving storage: the label before how much room the destination has
 msgctxt "storage_move_room"
@@ -31091,10 +31381,40 @@ msgctxt "storage_move_size"
 msgid "Size"
 msgstr "Taille"
 
+#. Under the line that says that the move stopped.
+msgctxt "storage_move_still_works"
+msgid "What hasn’t moved yet stays on this device and works as before."
+msgstr "Ce qui n’a pas encore été déplacé reste sur cet appareil et fonctionne comme avant."
+
+#. As storage_move_still_works, for another device.
+msgctxt "storage_move_still_works_there"
+msgid "What hasn’t moved yet stays on {} and works as before."
+msgstr "Ce qui n’a pas encore été déplacé reste sur {} et fonctionne comme avant."
+
 #. Moving storage: it stopped and can go on
 msgctxt "storage_move_stopped"
 msgid "The move stopped. Nothing is lost."
 msgstr "Le déplacement s’est arrêté. Rien n’est perdu."
+
+#. On another device: the move failed.
+msgctxt "storage_move_stopped_there"
+msgid "The move stopped on {}. Open URnetwork there to go on."
+msgstr "Le déplacement s’est arrêté sur {}. Ouvrez-y URnetwork pour continuer."
+
+#. Button where the person can't help the move themselves. It opens a message to Support that they read and send.
+msgctxt "storage_move_support"
+msgid "Contact Support"
+msgstr "Contacter le support"
+
+#. The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.
+msgctxt "storage_move_support_text"
+msgid "The move of my storage to URnetwork stopped on {0}. Reason: {1}"
+msgstr "Le déplacement de mon stockage chez URnetwork s’est arrêté sur {0}. Raison : {1}"
+
+#. On the second device, near the end of its part.
+msgctxt "storage_move_switch"
+msgid "This device is changing over, which takes about a minute. You can read everything. What you write now is saved here and sent afterwards."
+msgstr "Cet appareil bascule, ce qui prend environ une minute. Vous pouvez tout lire. Ce que vous écrivez maintenant est enregistré ici et envoyé ensuite."
 
 #. The page that moves storage from one device or plan to another: its title
 msgctxt "storage_move_title"
@@ -31105,6 +31425,96 @@ msgstr "Déplacer le stockage"
 msgctxt "storage_move_to_here"
 msgid "{} to this device"
 msgstr "De {} vers cet appareil"
+
+#. Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.
+msgctxt "storage_move_to_urnetwork"
+msgid "Move to URnetwork"
+msgstr "Déplacer chez URnetwork"
+
+#. On the second device, near the end of its part: what it had is put together with what is there already.
+msgctxt "storage_move_together"
+msgid "Bringing your sessions, agents and mail together"
+msgstr "Regroupement de vos sessions, agents et e-mails"
+
+#. On the second device, while its part runs. {names} is a list.
+msgctxt "storage_move_trash"
+msgid "These are still in the trash on this device and can’t be restored once it has changed over: {}. Restore now what you want to keep."
+msgstr "Ces éléments sont encore dans la corbeille de cet appareil et ne pourront plus être restaurés une fois qu’il aura basculé : {}. Restaurez maintenant ce que vous voulez garder."
+
+#. After the first part of the move, before the payment.
+msgctxt "storage_move_unpaid"
+msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before."
+msgstr "Vos réglages et la liste de vos appareils sont maintenant chez URnetwork. Vos e-mails, sessions et fichiers restent sur cet appareil jusqu’à ce que vous ayez payé la Team. Tout fonctionne comme avant."
+
+#. Button under storage_move_unpaid. It opens the purchase of the Team.
+msgctxt "storage_move_unpaid_action"
+msgid "Continue to payment"
+msgstr "Passer au paiement"
+
+#. As storage_move_unpaid, seen on another device.
+msgctxt "storage_move_unpaid_there"
+msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on {} until you’ve paid for the Team. Everything works as before."
+msgstr "Vos réglages et la liste de vos appareils sont maintenant chez URnetwork. Vos e-mails, sessions et fichiers restent sur {} jusqu’à ce que vous ayez payé la Team. Tout fonctionne comme avant."
+
+#. Button under storage_move_wait_unmetered: the move goes on over mobile data.
+msgctxt "storage_move_use_mobile_data"
+msgid "Use mobile data"
+msgstr "Utiliser les données mobiles"
+
+#. What a running move waits for.
+msgctxt "storage_move_wait_approval"
+msgid "Waiting for another admin to approve it."
+msgstr "En attente de l’approbation d’un autre administrateur."
+
+#. What a running move waits for.
+msgctxt "storage_move_wait_connection"
+msgid "You’re offline. The move goes on when you’re connected again."
+msgstr "Vous êtes hors ligne. Le déplacement reprend quand vous êtes de nouveau en ligne."
+
+#. What a running move waits for. {amount} is money, such as $1.20.
+msgctxt "storage_move_wait_credit"
+msgid "Your credit doesn’t cover the storage yet. Add {}, and the move goes on."
+msgstr "Votre crédit ne couvre pas encore le stockage. Ajoutez {}, et le déplacement reprend."
+
+#. On the person's second device, before its part begins.
+msgctxt "storage_move_wait_first"
+msgid "What’s on this device follows once your first device’s storage has moved."
+msgstr "Ce qui est sur cet appareil suit une fois que le stockage de votre premier appareil a été déplacé."
+
+#. What a running move waits for: the plan ended meanwhile.
+msgctxt "storage_move_wait_payment"
+msgid "Your plan isn’t paid. What hasn’t moved yet stays where it is and goes on working. The move goes on once you’ve paid."
+msgstr "Votre forfait n’est pas payé. Ce qui n’a pas encore été déplacé reste où il est et continue de fonctionner. Le déplacement reprend une fois que vous avez payé."
+
+#. What a running move waits for: the device's disk is full.
+msgctxt "storage_move_wait_room"
+msgid "This device is almost full. Free up some space, and the move goes on."
+msgstr "Cet appareil est presque plein. Libérez un peu d’espace, et le déplacement reprend."
+
+#. As storage_move_wait_room, for another device.
+msgctxt "storage_move_wait_room_there"
+msgid "{} is almost full. Free up some space there, and the move goes on."
+msgstr "{} est presque plein. Libérez-y un peu d’espace, et le déplacement reprend."
+
+#. What a running move waits for: URnetwork's servers.
+msgctxt "storage_move_wait_server"
+msgid "URnetwork doesn’t answer right now. It tries again by itself."
+msgstr "URnetwork ne répond pas pour le moment. Une nouvelle tentative se fait automatiquement."
+
+#. On the second device. A session is a piece of work with an AI agent; {name} is its title.
+msgctxt "storage_move_wait_session"
+msgid "This device changes over once this session is paused or finished: {}"
+msgstr "Cet appareil bascule dès que cette session est en pause ou terminée : {}"
+
+#. As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.
+msgctxt "storage_move_wait_session_more"
+msgid "This device changes over once these sessions are paused or finished: {0} and {1} more"
+msgstr "Cet appareil bascule dès que ces sessions sont en pause ou terminées : {0} et {1} de plus"
+
+#. What a running move waits for on a phone or a tablet.
+msgctxt "storage_move_wait_unmetered"
+msgid "Waiting for Wi-Fi, so that your mobile data isn’t used. Still to send: {}."
+msgstr "En attente du Wi-Fi, pour ne pas utiliser vos données mobiles. Reste à envoyer : {}."
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"

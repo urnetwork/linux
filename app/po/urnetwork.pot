@@ -33875,6 +33875,21 @@ msgctxt "storage_move_account"
 msgid "Moving your settings and your list of devices"
 msgstr ""
 
+#. Button under storage_move_ask_body; beside it not_now.
+msgctxt "storage_move_ask_action"
+msgid "Move this device’s storage"
+msgstr ""
+
+#. Under storage_move_ask_title. {size} is what the device holds.
+msgctxt "storage_move_ask_body"
+msgid "What’s on this device ({}) then joins what’s already there, encrypted so that only your devices can read it. Your network’s settings count. This device’s own rules, tags and groups don’t come over; you can still read them in a file."
+msgstr ""
+
+#. Title of the page on the person's second device, after their first device's storage has moved.
+msgctxt "storage_move_ask_title"
+msgid "Move this device’s storage to URnetwork too?"
+msgstr ""
+
 #. In place of the offer: a move of the storage still stands.
 msgctxt "storage_move_blocked_busy"
 msgid "Another move isn’t finished yet. Finish it first."
@@ -33927,7 +33942,7 @@ msgstr ""
 
 #. In another device's row, before its part began.
 msgctxt "storage_move_device_waits"
-msgid "Starts when URnetwork is open there"
+msgid "Starts once you agree there"
 msgstr ""
 
 #. In a device's row, before the payment.
@@ -34092,7 +34107,7 @@ msgstr ""
 
 #. Line of the offer, one for each other device of the person that holds a storage of its own.
 msgctxt "storage_move_offer_follows"
-msgid "What’s on {0} follows as soon as URnetwork is open there. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that."
+msgid "What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that."
 msgstr ""
 
 #. First line of the offer. {size} is what they hold, such as 1.2 GB.
