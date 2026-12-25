@@ -213,6 +213,14 @@ urnet::SidecarComputePlansSnapshot RequestOf() {
   return sample;
 }
 
+// The network's settings and files are at home, so no plan can start.
+urnet::SidecarComputePlansSnapshot OwnStorageOf() {
+  auto sample = PlansOf(urnet::SidecarComputeSheetPlans);
+  sample.button->state = urnet::SidecarComputeButtonOff;
+  sample.button->reason = urnet::SidecarComputeReasonOwnStorage;
+  return sample;
+}
+
 // A sheet of the plans over the balance.
 void AddSheet(Areas& areas, const char* name,
               std::function<urnet::SidecarComputePlansSnapshot()> sample) {
@@ -270,6 +278,7 @@ void AddComputePreviews(Areas& areas) {
   AddSheet(areas, "compute-unsettled", UnsettledOf);
   AddSheet(areas, "compute-paid", PaidOf);
   AddSheet(areas, "compute-request", RequestOf);
+  AddSheet(areas, "compute-own-storage", OwnStorageOf);
 }
 
 }  // namespace urnw::sidecar::bot
