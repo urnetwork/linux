@@ -333,7 +333,8 @@ void TemplateResultsScreen::DrawReport() {
     if (index == 0) {
       wording = skill ? T_("templates_without_skill", "Without the skill")
                       : T_("templates_without_rule", "Without the rule");
-    } else if (skill && wording.empty()) {
+    } else if (skill && index == 1) {
+      // its text is a whole file
       wording = T_("templates_with_skill", "With the skill");
     }
     const std::string opened = index == 1 && report.always_read
