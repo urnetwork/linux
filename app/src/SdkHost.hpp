@@ -824,12 +824,19 @@ class SdkHost {
   void SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done);
 
   // ---- the single sign-on stack (SsoStack.hpp) ------------------------------
-  // What the sign-in screen and the add sheet show: the sdk's
-  // DefaultSignInMethods this build runs (urnet::signInStack with no api list
-  // over sso::BuildSignInMethods). Nothing reads the api's list (GET
-  // /auth/sign-in-methods): opening a sign-in screen pings no api (owner
-  // 2026-12-07: "we can't ping the api when the app opens").
+  // What the add sheet shows: the sdk's DefaultSignInMethods this build runs
+  // (urnet::signInStack with no api list over sso::BuildSignInMethods). Nothing
+  // is asked: an app that is signed in reads no list of the api's (owner
+  // 2026-12-07: "we can't ping the api when the app opens"), and the server
+  // refuses a service that is off.
   static std::vector<std::string> DefaultSignInStack();
+
+  // The sign-in screen's buttons over the network space in use, for the
+  // providers this build runs (sso::BuildSignInMethods). Opening it asks the
+  // server nothing: its start does, and only the screen's showing starts it
+  // (SignInMethodsFeed). None before Initialize, or when the sdk made none.
+  // Never waits on mutex_.
+  std::optional<urnet::SignInMethodsViewController> OpenSignInMethods();
 
   // The same bridge as a plain SIGNER (no sign-in): fetch a wallet challenge for
   // `walletAddress` (empty = whichever wallet the bridge picks), open the bridge
@@ -2870,6 +2877,11 @@ class SdkHost {
   void RenewStartGateLocked();
   std::mutex startGateMutex_;
   std::shared_ptr<urnet::ConnectStartGate> startGate_;  // guarded by startGateMutex_
+  // OpenSignInMethods(): a handle of its own on the current space, taken by
+  // RenewSignInSpaceLocked, which requires mutex_ (it reads networkSpace_)
+  void RenewSignInSpaceLocked();
+  std::mutex signInSpaceMutex_;
+  std::shared_ptr<urnet::NetworkSpace> signInSpace_;  // guarded by signInSpaceMutex_
   // After api_, so it closes its controller before the Api goes (~SdkHost).
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_;
   // The storage root Initialize was given, and the host of the network space

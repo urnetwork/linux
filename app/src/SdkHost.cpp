@@ -947,6 +947,8 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // and the space's start gate, which every connect entry point asks
     // (StartGate)
     RenewStartGateLocked();
+    // ...and the space the sign-in buttons open on
+    RenewSignInSpaceLocked();
     // RESTORE THE API'S AUTHORIZATION FROM THE PERSISTED SESSION.
     //
     // Otherwise api_->setByJwt is called by a fresh sign-in
@@ -1020,6 +1022,20 @@ void SdkHost::RenewStartGateLocked() {
   }
   std::scoped_lock lock(startGateMutex_);
   startGate_ = std::move(gate);
+}
+
+void SdkHost::RenewSignInSpaceLocked() {
+  std::shared_ptr<urnet::NetworkSpace> space;
+  if (spaceManager_ && networkSpace_) {
+    try {
+      space = std::make_shared<urnet::NetworkSpace>(
+          spaceManager_->getNetworkSpace(networkSpace_->getKey()));
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: the sign-in buttons have no network space: %s", e.what());
+    }
+  }
+  std::scoped_lock lock(signInSpaceMutex_);
+  signInSpace_ = std::move(space);
 }
 
 // ---- the tray menu's network rows (NetworkMenuPresentation.hpp) -------------
@@ -2119,6 +2135,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             RenewReengageLocked();
             // and its start gate (StartGate)
             RenewStartGateLocked();
+            RenewSignInSpaceLocked();
             loggedIn = !stored.byClientJwt.empty();
             std::scoped_lock authLock(authStateMutex_);
             authEpoch = signInEpoch_.fetch_add(1) + 1;
@@ -3340,9 +3357,7 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
 
 std::vector<std::string> SdkHost::DefaultSignInStack() {
   try {
-    // no api list: the sdk's DefaultSignInMethods, as this build runs them.
-    // Never a read of the api's list (GET /auth/sign-in-methods): opening a
-    // sign-in screen pings nothing (owner 2026-12-07).
+    // no api list: the sdk's DefaultSignInMethods, as this build runs them
     if (const std::optional<urnet::StringList> stack =
             urnet::signInStack(std::nullopt, sso::BuildSignInMethods())) {
       return *stack;
@@ -3350,9 +3365,23 @@ std::vector<std::string> SdkHost::DefaultSignInStack() {
   } catch (const std::exception& e) {
     g_warning("sdkhost: the default sign-in stack threw: %s", e.what());
   }
-  // should the call answer nothing, every provider this build runs: the next
-  // release counts on Microsoft and X being there (owner 2026-12-07)
+  // should the call answer nothing, every provider this build runs
   return sso::BuildSignInMethods();
+}
+
+std::optional<urnet::SignInMethodsViewController> SdkHost::OpenSignInMethods() {
+  std::shared_ptr<urnet::NetworkSpace> space;
+  {
+    std::scoped_lock lock(signInSpaceMutex_);
+    space = signInSpace_;
+  }
+  if (!space || !*space) return std::nullopt;
+  try {
+    return space->openSignInMethodsViewController(sso::BuildSignInMethods());
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the sign-in buttons did not open: %s", e.what());
+    return std::nullopt;
+  }
 }
 
 // ---- add a sign-in method (AddSignInFlow.hpp) -------------------------------

@@ -254,6 +254,8 @@ executable('urnetwork-gui',
     'src/BrandIcons.cpp',
     # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
     'src/SsoButtons.cpp',
+    # ...and what the server says of it, while the sign-in screen shows
+    'src/SignInMethodsFeed.cpp',
     'src/SeedphraseSheet.cpp',
     'src/NetworkServerSheet.cpp',
     'src/ConnectCanvas.cpp',

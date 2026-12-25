@@ -103,6 +103,8 @@ button.ur-btn.ur-btn-secondary.ur-sso-btn {
   min-height: 48px; padding: 8px 16px; border: none; border-radius: 12px;
 }
 button.ur-btn.ur-sso-btn label { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; }
+/* a service the server switched off: it looks disabled, and a press says why */
+.ur-sso-off { opacity: 0.38; }
 
 /* ---- login tiles (LOGIN_STACK_SPEC) ----------------------------------------
    The less common ways in, four per row with each row filled: a SECONDARY

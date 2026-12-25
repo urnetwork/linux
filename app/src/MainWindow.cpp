@@ -374,6 +374,7 @@ MainWindow::MainWindow(SdkHost& host)
     if (windowVisible_) drawerEventsOwed_ = true;
     balance_.SetWindowVisible(windowVisible_);
     UpdateCarouselRunning();
+    UpdateSignInMethods();
     if (connectPage_) connectPage_->SetPresentationActive(windowVisible_);
     if (earningsPage_) earningsPage_->SetPresentationActive(windowVisible_);
     // the Sessions controller's foreground (its visibility is the page's map)
@@ -418,6 +419,7 @@ MainWindow::MainWindow(SdkHost& host)
   // to finish whenever it shows
   stack_.property_visible_child_name().signal_changed().connect([this] {
     UpdateCarouselRunning();
+    UpdateSignInMethods();
     if (stack_.get_visible_child_name() == "login") RefreshFinishSigningIn();
   });
 
@@ -1145,11 +1147,12 @@ void MainWindow::BuildLogin() {
   finishSignInNotice_->set_visible(false);
   pillGroup->append(*finishSignInNotice_);
   pillGroup->append(*finishSignInBtn_);
-  // the single sign-on stack: the sdk's with no api list (no read when the
-  // screen opens, owner 2026-12-07)
+  // the single sign-on stack: every button until the step shows, then the
+  // sdk's rows (UpdateSignInMethods)
   ssoStack_ = Gtk::make_managed<SsoButtonStack>(12);
   ssoStack_->on_press = [this](sso::Provider provider) { OnSso(sso::ProviderId(provider)); };
-  ssoStack_->Apply(SdkHost::DefaultSignInStack());
+  ssoStack_->on_off_press = [this](sso::Provider provider) { SetLoginError(SsoOffLine(provider)); };
+  ssoStack_->Apply(sso::BuildRows());
   pillGroup->append(*ssoStack_);
   auto* instant =
       MakeUrButton(T_("create_instant_account", "Create Instant Account"), false);
@@ -1281,9 +1284,10 @@ void MainWindow::BuildLogin() {
       loginError_.set_text("");
       loginUserAuth_.clear();
       RefreshConnectionRegionControl();  // the new space's own region
-      // the single sign-on stack is the sdk's, whatever the api: no read
-      if (ssoStack_) ssoStack_->Apply(SdkHost::DefaultSignInStack());
+      // the new space's own sign-in buttons
+      signInMethods_.Close();
       stack_.set_visible_child("login");
+      UpdateSignInMethods();
     };
     networkServerSheet_->present();
   });
@@ -1805,6 +1809,14 @@ void MainWindow::OnFinishSigningIn() {
 void MainWindow::UpdateCarouselRunning() {
   if (!carousel_) return;
   carousel_->SetActive(windowVisible_ && stack_.get_visible_child_name() == "login");
+}
+
+void MainWindow::UpdateSignInMethods() {
+  if (!windowVisible_ || host_.IsLoggedIn()) {
+    signInMethods_.Close();
+  } else if (stack_.get_visible_child_name() == "login") {
+    signInMethods_.Show();
+  }
 }
 
 // The signed-out Hero Bloom (motion-overhaul spec §2.1): the hero springs

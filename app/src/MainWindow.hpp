@@ -54,6 +54,7 @@
 #include "SdkHost.hpp"
 #include "SeedphraseSheet.hpp"
 #include "SessionsPage.hpp"
+#include "SignInMethodsFeed.hpp"
 #include "SlowInternet.hpp"
 #include "SsoButtons.hpp"
 #include "ProCelebration.hpp"
@@ -244,6 +245,9 @@ class MainWindow : public Gtk::ApplicationWindow {
  private:
   // run the carousel only on the initial login step while the window shows
   void UpdateCarouselRunning();
+  // The single sign-on buttons follow the server from the login step's showing
+  // until the window hides or Home shows; a step in between keeps them.
+  void UpdateSignInMethods();
   // App focus for the purchase-confirmation poll: true while ANY of the
   // process's toplevels is active (the upgrade and redeem sheets are their
   // own transient windows). Hooks every toplevel's notify::is-active as it
@@ -445,6 +449,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   motion::MotionBin* secondaryBin_ = nullptr;  // the icon tiles (four per row)
   // the single sign-on stack, the first of the full-width pills (SsoButtons.hpp)
   SsoButtonStack* ssoStack_ = nullptr;
+  // ...and what it shows, while the login step shows
+  SignInMethodsFeed signInMethods_{
+      host_, [this](const std::vector<sso::Row>& rows) { ssoStack_->Apply(rows); }};
   std::vector<Gtk::Widget*> loginAffordances_;  // everything SetLoginBusy toggles
   // armed while a browser sign-in waits on its deep link
   signin::BrowserFlowGate browserSignIn_;
