@@ -6,6 +6,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -109,6 +110,7 @@ std::string PlanErrorWords(const std::string& error, const std::string& other) {
     return T_("compute_launch_changed",
               "The seller’s terms changed. "
               "Check them, then continue.");
+  if (error == urnet::SidecarComputeErrorTierOff) return TierOffWords(true);
   return other;
 }
 
@@ -148,8 +150,6 @@ std::string PlanReasonWords(const std::string& reason) {
     return T_("compute_launch_no_sellers",
               "No seller offers this machine "
               "right now.");
-  if (reason == urnet::SidecarComputeReasonDisclosure)
-    return T_("compute_launch_read_first", "Read the text above first.");
   // loading shows on the button, and a purchase or a sent request says its own
   return {};
 }

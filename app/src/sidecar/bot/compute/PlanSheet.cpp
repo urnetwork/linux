@@ -107,7 +107,6 @@ std::string ButtonWords(const urnet::SidecarComputePlansSnapshot& snapshot) {
   if (act == urnet::SidecarComputeActPage)
     return T_("compute_pay_open_page", "Open the payment page");
   if (act == urnet::SidecarComputeActRetry) return T_("retry", "Retry");
-  if (act == urnet::SidecarComputeActAcknowledge) return T_("bot_run_understand", "I understand");
   const bool plan = act == urnet::SidecarComputeActPlan;
   const std::string words = plan && snapshot.sheet == urnet::SidecarComputeSheetUpgrade
                                 ? T_("upgrade_now", "Upgrade now")

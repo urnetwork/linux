@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/SignInPage.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -128,6 +129,7 @@ std::string CloudErrorWords(const std::string& error, const std::string& cloud) 
               "won’t be approved.");
   if (error == urnet::SidecarCloudErrorDenied)
     return T_("cloud_error_denied", "You denied this machine.");
+  if (error == urnet::SidecarCloudErrorTierOff) return TierOffWords(true);
   if (error == urnet::SidecarCloudErrorReplaced) return SignInReplacedText();
   if (error == urnet::SidecarCloudErrorNoBrowser)
     return T_("cloud_error_no_browser",
