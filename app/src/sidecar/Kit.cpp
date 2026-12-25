@@ -850,7 +850,8 @@ void Row::SetSwitch(bool on, std::function<void(bool on)> onToggled) {
       const bool turned = !switch_->get_active();
       switch_->set_active(turned);
       SetChecked(turned);
-      if (onToggled_) onToggled_(turned);
+      // its own copy: what it does may set this switch again
+      if (const auto toggled = onToggled_) toggled(turned);
     });
   }
   switch_->set_active(on);

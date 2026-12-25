@@ -381,6 +381,25 @@ void AQuestionGoesWithItsPage(Gtk::Window& over) {
   Expect(done == 1, "and nothing more is done");
 }
 
+// A switch that turns only once something was read is set back by its own act, which then
+// goes on with what it holds.
+void ASwitchMaySetItselfAgain() {
+  Row row("Rule");
+  std::string asked;
+  std::function<void()> draw = [&] {
+    row.SetSwitch(false, [&draw, &asked, id = std::string(200, 'r')](bool on) {
+      draw();
+      if (on) asked = id;
+    });
+  };
+  draw();
+  row.Press();
+  Expect(asked == std::string(200, 'r'), "a switch that sets itself again goes on with its act");
+  asked.clear();
+  row.Press();
+  Expect(asked == std::string(200, 'r'), "and is off, to be turned on again");
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -404,6 +423,7 @@ extern "C" int __wrap_main(int, char**) {
   AFixWaitsForTheRecordsOfItsStep(over);
   AResetWaitsForEachModel(over);
   AQuestionGoesWithItsPage(over);
+  ASwitchMaySetItselfAgain();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }
