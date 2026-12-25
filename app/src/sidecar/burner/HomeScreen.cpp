@@ -103,6 +103,31 @@ class NewInboxSheet : public Sheet {
   bool made_ = false;
 };
 
+// Why nobody in the network can have an address (sdk, sidecar_mail_rules_older.go).
+Glib::ustring MailRulesText(const std::string& state) {
+  if (state == urnet::SidecarMailRulesTurnOn) {
+    return T_("burner_rules_turn_on",
+              "Nobody in this network can have an address yet. Turn addresses on once, for "
+              "everyone.");
+  }
+  if (state == urnet::SidecarMailRulesAskAdmin) {
+    return T_("burner_rules_ask_admin",
+              "Nobody in this network can have an address yet. Ask an Owner or Admin of this "
+              "network to turn addresses on.");
+  }
+  if (state == urnet::SidecarMailRulesWait) {
+    return T_("burner_rules_wait",
+              "Nobody in this network can have an address yet, because URnetwork’s servers "
+              "aren’t ready for it. Try again later.");
+  }
+  if (state == urnet::SidecarMailRulesPolicy) {
+    return T_("burner_rules_policy",
+              "Your network’s policy gives you no address. An Owner or Admin can change that.");
+  }
+  // one this build does not know
+  return T_("burner_unavailable", "Mail isn’t available right now.");
+}
+
 class HomeScreen : public Screen {
  public:
   HomeScreen(const ScreenContext& context, const MakesSuggestion& suggests)
@@ -123,6 +148,7 @@ class HomeScreen : public Screen {
     page_->AddBlock(*never_);
     elsewhere_ = Gtk::make_managed<Gtk::Box>();
     page_->AddBlock(*elsewhere_);
+    MakeRules();
     mail_ = MakeInner();
     page_->AddBlock(*mail_);
 
@@ -237,6 +263,7 @@ class HomeScreen : public Screen {
     words.unavailable = T_("burner_unavailable", "Mail isn’t available right now.");
     read_->Show(ViewOf(snapshot->read, words));
     DrawBody();
+    DrawRules();
     DrawCreate();
     DrawTop();
     // having no form for an address can also mean that it isn't known yet whose the
@@ -263,7 +290,9 @@ class HomeScreen : public Screen {
   }
 
   void DrawRecords(const RecordsSnapshot* snapshot) {
-    canTurnOn_ = snapshot && snapshot->can_turn_on;
+    // also in the place of a device that began it and is gone
+    canTurnOn_ = snapshot && (snapshot->can_turn_on ||
+                              (snapshot->unfinished && snapshot->unfinished->can_start_again));
     const int64_t need = snapshot ? snapshot->need_count : 0;
     if (drawnRecords_.Changes(need)) {
       while (auto* child = recordsHolder_->get_first_child()) recordsHolder_->remove(*child);
@@ -303,6 +332,48 @@ class HomeScreen : public Screen {
     list.rows = Gtk::make_managed<KeyedRows>();
     page.AddCard(*list.rows);
     return list;
+  }
+
+  // In the place of Create your address, and of turning mail on: why nobody in this
+  // network has an address yet, and who changes that. It stands over the mail, or where
+  // the line that mail is off would.
+  void MakeRules() {
+    rules_ = page_->AddGroup();
+    auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+    rulesWords_ = MakeNote({});
+    rulesDevices_ = MakeNote(
+        T_("burner_rules_older_devices",
+           "Devices with an older version of URnetwork stop syncing until they’re updated."));
+    rulesFailed_ = MakeNote({});
+    for (auto* line : {rulesWords_, rulesDevices_, rulesFailed_}) {
+      line->set_margin(0);
+      box->append(*line);
+    }
+    rulesButton_ = MakeButton(ButtonKind::Primary,
+                              {T_("burner_rules_turn_on_button", "Turn on addresses"), [this] {
+                                 Act([](const Home& home) { home.turnOnMailRules(); });
+                               }});
+    box->append(*rulesButton_);
+    rules_->AddBlock(*box);
+  }
+
+  void DrawRules() {
+    rules_->set_visible(held_.rules.has_value());
+    if (!held_.rules) return;
+    const urnet::SidecarMailRules& rules = *held_.rules;
+    const bool turnsOn = rules.state_id == urnet::SidecarMailRulesTurnOn;
+    rulesWords_->set_text(MailRulesText(rules.state_id));
+    rulesDevices_->set_visible(turnsOn && (rules.pausing_count > 0 || rules.pausing_more));
+    rulesFailed_->set_visible(turnsOn && !rules.error_id.empty());
+    if (rulesFailed_->get_visible()) {
+      rulesFailed_->set_text(
+          rules.error_id == urnet::SidecarMailRulesErrorOffline
+              ? T_("compute_pay_offline", "You’re offline. Connect, then try again.")
+              : T_("burner_rules_failed", "Couldn’t turn on addresses. Try again."));
+    }
+    rulesButton_->set_visible(turnsOn);
+    rulesButton_->set_sensitive(rules.can_turn_on);
+    SetButtonBusy(*rulesButton_, rules.turning_on);
   }
 
   void MakeCreate() {
@@ -349,9 +420,10 @@ class HomeScreen : public Screen {
     mail_->set_visible(body == urnet::SidecarBurnerHomeMail);
     elsewhere_->set_visible(body == urnet::SidecarBurnerHomeElsewhere);
     const bool off = body == urnet::SidecarBurnerHomeOff;
-    const bool never = off && held_.logins_need_mail;
+    const bool never = off && held_.logins_need_mail && !held_.rules;
     never_->set_visible(never);
-    off_->set_visible(!mail_->get_visible() && !elsewhere_->get_visible() && !never);
+    off_->set_visible(!mail_->get_visible() && !elsewhere_->get_visible() && !never &&
+                      !(off && held_.rules));
     const Action turnOn{T_("burner_records_enable", "Turn on mail"),
                         [this] { Open({place::kRecords}); }};
     if (never) {
@@ -367,7 +439,7 @@ class HomeScreen : public Screen {
         attention->set_hexpand(true);
         never_->append(*attention);
       }
-    } else if (off) {
+    } else if (off && off_->get_visible()) {
       off_->Say(T_("burner_mail_off", "Mail isn’t on for this network yet"),
                 canTurnOn_ ? std::optional<Action>(turnOn) : std::nullopt);
     } else if (off_->get_visible()) {
@@ -406,7 +478,7 @@ class HomeScreen : public Screen {
   void DrawTop() {
     std::vector<KeyedRows::Item> rows;
     // before the first address there is nothing to search
-    if (!held_.create) {
+    if (!held_.create && (!held_.rules || held_.inbox_count > 0)) {
       const Route route{place::kSearch};
       rows.push_back({"search", Chosen(route) ? "1" : "0", [this, route](Row& row) {
                         row.SetTitle(T_("burner_search_hint", "Search mail and categories"));
@@ -725,6 +797,11 @@ class HomeScreen : public Screen {
   MessageCard* off_ = nullptr;
   Gtk::Box* never_ = nullptr;
   Gtk::Box* elsewhere_ = nullptr;
+  Group* rules_ = nullptr;
+  Gtk::Label* rulesWords_ = nullptr;
+  Gtk::Label* rulesDevices_ = nullptr;
+  Gtk::Label* rulesFailed_ = nullptr;
+  Gtk::Button* rulesButton_ = nullptr;
   Column* mail_ = nullptr;
   Gtk::Label* receiver_ = nullptr;
   Group* create_ = nullptr;
