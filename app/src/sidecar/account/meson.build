@@ -6,6 +6,7 @@ sidecar_sources += files(
   'ConnectedAppsScreen.cpp',
   'DeletedNetwork.cpp',
   'LostKeysScreen.cpp',
+  'RestoreScreen.cpp',
   'SetUpScreen.cpp',
   'SignOutAsk.cpp',
   'TakeBackScreen.cpp',
@@ -30,6 +31,7 @@ sidecar_sources += files(
 sidecar_test_sources += files(
   '../../../tests/SidecarDeletedNetworkTest.cpp',
   '../../../tests/SidecarLostKeysTest.cpp',
+  '../../../tests/SidecarRestoreTest.cpp',
   '../../../tests/SidecarTeamAskTest.cpp',
   '../../../tests/SidecarTeamRulesTest.cpp',
 )

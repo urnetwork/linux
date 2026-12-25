@@ -12,6 +12,7 @@
 #include "sidecar/Screen.hpp"
 
 namespace urnw::sidecar::bot {
+struct BotLink;
 class FirstSuggestion;
 }
 
@@ -52,7 +53,8 @@ Screen* MakeNewCategory(const ScreenContext& context);
 Screen* MakeGroup(const ScreenContext& context);
 Screen* MakeNewGroup(const ScreenContext& context);
 Screen* MakeMailTools(const ScreenContext& context);
-Screen* MakeIndexer(const ScreenContext& context);
+// `link` is what the Bot's screens share: the plans offer the network's own machine there.
+Screen* MakeIndexer(const ScreenContext& context, const std::shared_ptr<bot::BotLink>& link);
 Screen* MakeRecords(const ScreenContext& context);
 Screen* MakeSearchScreen(const ScreenContext& context);
 Screen* MakeCleanup(const ScreenContext& context);

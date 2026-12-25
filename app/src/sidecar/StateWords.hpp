@@ -71,6 +71,10 @@ inline constexpr Row kRows[] = {
      {"waiting_code_removed",
       "This device was removed from your network. Sign in on it again, then enter your 12 "
       "words."}},
+    {"waiting", "restore",
+     {"storage_restore_under_way", "A restore from an export is under way."}},
+    {"waiting", "restore_words",
+     {"storage_restore_needs_you", "The restore from an export is waiting for you."}},
     {"waiting", "", {"waiting_for_approval", "Waiting for approval"}},
     {"unavailable", "not_preview",
      {"sidecar_state_not_preview", "Not available for this network yet"}},
@@ -157,16 +161,22 @@ inline bool IsUrLost(std::string_view daemonState, std::string_view reason, std:
 // Where an attached sidecar stands: as it says itself, but on a computer that isn't in the
 // person's network yet. Then Burner, Bot and Storage have nothing to show, though it may be
 // online: nobody started the network (`networkStart`, the daemon's), or this computer
-// `waits` to be let in, and `waitsFor` says who can do that.
+// `waits` to be let in, and `waitsFor` says who can do that, or that a restore from an
+// export brings the network back.
 struct Standing {
   std::string state;
   std::string reason;
 };
+inline bool IsRestore(std::string_view reason) {
+  return reason == "restore" || reason == "restore_words";
+}
 inline Standing StandingOf(std::string state, std::string reason, std::string_view networkStart,
                            bool waits, const std::string& waitsFor) {
   // what stands in the way of the sidecar itself comes first
   if (state != "online" && state != "offline" && state != "starting")
     return {std::move(state), std::move(reason)};
+  // in the set-up's place, so also while there is no network
+  if (waits && IsRestore(waitsFor)) return {"waiting", waitsFor};
   if (networkStart == "absent") return {"set_up", ""};
   if (networkStart == "asked" || networkStart == "return") return {"set_up", "asked"};
   if (waits) return {"waiting", waitsFor};

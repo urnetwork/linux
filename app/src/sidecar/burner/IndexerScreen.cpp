@@ -8,6 +8,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/bot/compute/Plans.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "urnetwork_sdk.hpp"
@@ -233,8 +234,10 @@ class ReviewSheet : public Sheet {
 
 class IndexerScreen : public Screen {
  public:
-  explicit IndexerScreen(const ScreenContext& context)
-      : Screen(context, T_("burner_indexer", "Indexer")) {
+  // `link` for the plans, whose sheet offers a machine; a preview has none
+  explicit IndexerScreen(const ScreenContext& context, const bot::BotLinkPtr& link = nullptr)
+      : Screen(context, T_("burner_indexer", "Indexer")),
+        plans_(link ? &bot::PlansFor(link, context) : nullptr) {
     EnsureBurnerCss();
     page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
@@ -247,7 +250,10 @@ class IndexerScreen : public Screen {
     page_->AddCard(*unknown_);
     MakeSetup();
     MakeStanding();
+    // whether the network's plan has a machine already
+    if (plans_) plansRead_ = plans_->signal_changed().connect([this] { DrawWays(); });
   }
+  ~IndexerScreen() override { plansRead_.disconnect(); }
 
   void Connect() {
     indexer_ = &Hold<Indexer, IndexerSnapshot>(
@@ -312,6 +318,16 @@ class IndexerScreen : public Screen {
         Format(T_("burner_provider_elsewhere", "Mail is on {}."), InSentence(held_.receiver)));
     ask_->set_visible(held_.ask == urnet::SidecarBurnerAskAdmin);
     waysRead_->Show(ViewOf(held_.options_read, {}));
+    DrawWays();
+    if (!store_.get()) return;
+    if (held_.store) {
+      store_.get()->Show(*held_.store);
+    } else {
+      store_.Drop();
+    }
+  }
+
+  void DrawWays() {
     std::vector<KeyedRows::Item> rows;
     if (held_.options) {
       for (const auto& option : *held_.options) {
@@ -319,12 +335,15 @@ class IndexerScreen : public Screen {
       }
     }
     ways_->Show(rows);
-    if (!store_.get()) return;
-    if (held_.store) {
-      store_.get()->Show(*held_.store);
-    } else {
-      store_.Drop();
-    }
+  }
+
+  // Compute Mini has the indexer's machine in it: only a network that is known to be on it
+  // is told so.
+  std::string Included() const {
+    const auto* plans = plans_ ? plans_->snapshot() : nullptr;
+    return plans && plans->current_plan == "mini"
+               ? T_("compute_tier_indexer", "cpu-1 · Included in Compute Mini")
+               : "";
   }
 
   // a way this app does not know is not offered
@@ -336,7 +355,8 @@ class IndexerScreen : public Screen {
 
   KeyedRows::Item WayOf(const std::string& way) {
     const std::string computer = held_.store ? TheirText(held_.store->name) : "";
-    return {way, computer, [this, way, computer](Row& row) {
+    const std::string included = Included();
+    return {way, computer + "\n" + included, [this, way, computer, included](Row& row) {
               row.SetGo();
               if (way == urnet::SidecarMailIndexerComputer) {
                 row.SetTitle(T_("burner_provider_store", "Set up a store indexer"));
@@ -353,7 +373,12 @@ class IndexerScreen : public Screen {
                 });
               } else if (way == urnet::SidecarMailIndexerSellers) {
                 row.SetTitle(T_("compute_service_enclaves", "Enclaves"));
-                row.OnPress([this] { context().follow(Section::Bot, {Route{"T67", "indexer"}}); });
+                row.SetNote(included);
+                row.OnPress([this] {
+                  if (!plans_) return;
+                  plans_->Use(context());
+                  plans_->OpenEnclave(true);
+                });
               } else if (way == urnet::SidecarMailIndexerPair) {
                 row.SetTitle(T_("burner_provider_pair", "Pair with the receiver"));
                 row.OnPress([this] { OpenPairing(context()); });
@@ -640,6 +665,8 @@ class IndexerScreen : public Screen {
   }
 
   ControllerHolder<Indexer, IndexerSnapshot>* indexer_ = nullptr;
+  bot::Plans* const plans_;
+  sigc::connection plansRead_;
   IndexerSnapshot held_;
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
@@ -664,8 +691,8 @@ class IndexerScreen : public Screen {
 
 }  // namespace
 
-Screen* MakeIndexer(const ScreenContext& context) {
-  auto* screen = Gtk::make_managed<IndexerScreen>(context);
+Screen* MakeIndexer(const ScreenContext& context, const std::shared_ptr<bot::BotLink>& link) {
+  auto* screen = Gtk::make_managed<IndexerScreen>(context, link);
   screen->Connect();
   return screen;
 }

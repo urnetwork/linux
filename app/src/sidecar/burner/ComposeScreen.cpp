@@ -648,12 +648,48 @@ class ComposeScreen : public Screen {
       acts->append(*button);
     }
     sendFoot_.append(*acts);
+    cancelError_ = Line({{}, Tone::Danger});
+    doneFoot_.append(*cancelError_);
+    auto* after = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    after->set_homogeneous(true);
+    cancel_ = MakeButton(ButtonKind::Secondary,
+                         {T_("burner_cancel_send", "Cancel sending"),
+                          [this] { Act([](const Compose& compose) { compose.cancelSend(); }); }});
+    const Action sendAgain{T_("burner_send_again", "Send again"), [this] {
+                             Act([](const Compose& compose) { compose.sendAgain(); });
+                           }};
+    again_ = MakeButton(ButtonKind::Secondary, sendAgain);
+    againToo_ = MakeButton(ButtonKind::Text, sendAgain);
     auto* done = MakeButton(ButtonKind::Primary, {T_("done", "Done"), [back = context().back] {
                                                     const auto leave = back;
                                                     leave();
                                                   }});
-    done->set_hexpand(true);
-    doneFoot_.append(*done);
+    for (Gtk::Button* button : {cancel_, again_, done}) {
+      button->set_hexpand(true);
+      after->append(*button);
+    }
+    doneFoot_.append(*after);
+    // under the two, for which alone a narrow window has room
+    doneFoot_.append(*againToo_);
+  }
+
+  // Done, and beside it what the person can still do: take back what waits for a computer,
+  // or write again to whoever never confirmed it.
+  void DrawDone(const urnet::SidecarMailSent& sent) {
+    std::string error;
+    if (sent.cancel_error_id == "MAIL_NOT_WAITING")
+      // a computer had it first
+      error = T_("burner_cancel_send_late", "It isn’t waiting any more, so it can’t be canceled.");
+    else if (!sent.cancel_error_id.empty())
+      error = T_("burner_group_write_unknown", "Couldn’t confirm the change.");
+    if (!error.empty() && cancelError_->get_text().raw() != error) Announce(*cancelError_, error);
+    cancelError_->set_text(error);
+    cancelError_->set_visible(!error.empty());
+    const bool waits = sent.can_cancel || sent.cancelling;
+    cancel_->set_visible(waits);
+    SetButtonBusy(*cancel_, sent.cancelling);
+    again_->set_visible(sent.can_send_again && !waits);
+    againToo_->set_visible(sent.can_send_again && waits);
   }
 
   // What stands in the message's way, what the last try came to, and Send.
@@ -680,6 +716,14 @@ class ComposeScreen : public Screen {
           {{T_("burner_waiting", "Waiting for approval on another device"), Tone::Caution},
            T_("burner_waiting_line",
               "Nothing was sent yet. After you approve it there, send it again.")});
+    } else if (snapshot.again) {
+      // that this try sent nothing is sure here
+      if (snapshot.refused && snapshot.error_id == kMailBusy)
+        told.push_back({{SendRefusalText(snapshot.error_id), Tone::Caution}, {}});
+      else if (snapshot.refused)
+        told.push_back({{T_("burner_not_sent", "Not sent"), Tone::Danger},
+                        SendRefusalText(snapshot.error_id)});
+      told.push_back({{T_("burner_send_again_twice", "It could arrive twice."), Tone::Caution}, {}});
     } else if (snapshot.maybe_sent) {
       told.push_back({{T_("burner_maybe_sent",
                           "This may have been sent already. Look in Sent before you send it "
@@ -774,6 +818,7 @@ class ComposeScreen : public Screen {
     if (snapshot.sent) {
       read_->Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
       DrawSent(*snapshot.sent);
+      DrawDone(*snapshot.sent);
       return;
     }
     if (snapshot.state == urnet::SidecarMailComposeStateGone) {
@@ -887,7 +932,11 @@ class ComposeScreen : public Screen {
   Column* sent_ = nullptr;
   ReadBox* read_ = nullptr;
   Gtk::Box sendFoot_{Gtk::Orientation::VERTICAL, 12};
-  Gtk::Box doneFoot_{Gtk::Orientation::HORIZONTAL, 0};
+  Gtk::Box doneFoot_{Gtk::Orientation::VERTICAL, 12};
+  Gtk::Label* cancelError_ = nullptr;
+  Gtk::Button* cancel_ = nullptr;
+  Gtk::Button* again_ = nullptr;
+  Gtk::Button* againToo_ = nullptr;
   Gtk::Box* lines_ = nullptr;
   Gtk::ScrolledWindow* linesScroller_ = nullptr;
   Gtk::Button* send_ = nullptr;

@@ -1,5 +1,7 @@
 // The first set-up of Burner, Bot and Storage on this device, with the 12 words of its
-// recovery code. The same page makes a code later.
+// recovery code. The same page makes a code later. A person who has nothing left but an
+// export of their storage takes that instead, on a page of its own, and once that began it
+// stands in the set-up's place, which would write into the same store.
 //
 // Whether the person is there is the core's to ask, by the computer's own unlock: the page
 // asks nothing itself, and says it when that failed.
@@ -29,6 +31,8 @@ using Controller = urnet::SidecarSetUpViewController;
 using Snapshot = urnet::SidecarSetUpSnapshot;
 using KeptController = urnet::SidecarKeptStorageViewController;
 using KeptSnapshot = urnet::SidecarKeptStorageSnapshot;
+using RestoreController = urnet::SidecarStorageRestoreViewController;
+using RestoreSnapshot = urnet::SidecarStorageRestoreSnapshot;
 
 // The 12 words, a secret: overwritten when the last who holds them lets go.
 struct CodeWords {
@@ -80,6 +84,13 @@ std::string EndText(const Snapshot& now) {
 
 std::string OldStays() {
   return T_("recovery_code_old_stays", "Your old code stays active.");
+}
+
+// A restore that has begun: whether it needs the person now, or goes on without them.
+std::string RestoreText(const RestoreSnapshot& restore) {
+  if (restore.act_id.empty() && restore.state_id != urnet::SidecarStorageRestoreWaiting)
+    return T_("storage_restore_needs_you", "The restore from an export is waiting for you.");
+  return T_("storage_restore_under_way", "A restore from an export is under way.");
 }
 
 // The words in their order: English in every language, so from the left. They can't be
@@ -136,6 +147,12 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     error_->remove_css_class("ur-sc-body");
     error_->add_css_class("ur-sc-error");
     offline_ = column().AddNote(T_("sidecar_state_offline", "Offline. Reconnecting…"));
+    column().AddCard(restoreRow_);
+    Hold<RestoreController, RestoreSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openStorageRestoreViewController(api);
+        },
+        [this](const RestoreSnapshot* restore) { ShowRestore(restore); });
     // what an earlier sign-in, the old device or another person left here
     left_.emplace(
         column(),
@@ -160,6 +177,16 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
 
   void ShowKept(const KeptSnapshot* kept) {
     keptNow_ = kept ? std::optional(*kept) : std::nullopt;
+    DrawNow();
+  }
+
+  // An export can take the set-up's place while nothing is stored here. Null for none.
+  void ShowRestore(const RestoreSnapshot* restore) {
+    const bool offered = restore && restore->offered;
+    const std::string begun = restore && restore->begun ? RestoreText(*restore) : std::string();
+    if (offered == restoreOffered_ && begun == restoreBegun_) return;
+    restoreOffered_ = offered;
+    restoreBegun_ = begun;
     DrawNow();
   }
 
@@ -233,7 +260,9 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     const Snapshot now = now_ ? *now_ : Snapshot{};
     SetTitle(now.code_only ? T_("recovery_code", "Recovery code")
                            : T_("set_up_title", "Set up Burner and Bot"));
-    const std::string line = Line(now);
+    const bool intro = At(urnet::SidecarSetUpIntro);
+    const bool restores = intro && !restoreBegun_.empty();
+    const std::string line = restores ? restoreBegun_ : Line(now);
     // read out as the page goes on, and not as it opens
     if (!said_.empty() && !line.empty() && said_ != line) Announce(*this, line);
     said_ = line;
@@ -245,7 +274,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     }
     read_.Show(view);
     Set(*line_, line);
-    Set(*more_, More(now));
+    Set(*more_, restores ? std::string() : More(now));
     Set(*old_, Old(now));
     const bool other = At(urnet::SidecarSetUpOtherFirst);
     Set(*starter_, other && !now.starter_name.empty()
@@ -261,6 +290,13 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     if (!error.empty() && error_->get_text().raw() != error) Announce(*this, error);
     Set(*error_, error);
     offline_->set_visible(now.offline);
+    restoreRow_.Show(intro && restoreOffered_ && !restores ? std::vector<std::string>{kRestore}
+                                                           : std::vector<std::string>{},
+                     [this](Row& row, size_t) {
+                       row.SetTitle(T_("storage_restore", "Restore from an export"));
+                       row.SetGo({});
+                       row.OnPress([this] { this->context().open({kRestore}); });
+                     });
     left_->Show(At(urnet::SidecarSetUpIntro) && keptNow_ ? &*keptNow_ : nullptr);
     DrawActs(now);
   }
@@ -312,7 +348,11 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     std::string request;
     std::vector<FootButton> foot;
     std::function<void()> asksFirst;
-    if (At(urnet::SidecarSetUpIntro)) {
+    if (At(urnet::SidecarSetUpIntro) && !restoreBegun_.empty()) {
+      foot.push_back({ButtonKind::Primary, {T_("continue_txt", "Continue"), [this] {
+                                              this->context().open({kRestore});
+                                            }}});
+    } else if (At(urnet::SidecarSetUpIntro)) {
       // On the free plan the press sets up at once, so what is lost with this device has to
       // have been in view. Elsewhere it leads to the words.
       if (now.own_store) request = "own store";
@@ -408,6 +448,8 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
   int wordsShown_ = 0;
   CodeWordsPtr sample_;  // a preview's
   std::string said_;
+  bool restoreOffered_ = false;
+  std::string restoreBegun_;  // what a restore that has begun says, "" for none
 
   HeadRead read_;
   Gtk::Label* line_ = nullptr;
@@ -418,6 +460,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
   WordList list_;
   Gtk::Label* error_ = nullptr;
   Gtk::Label* offline_ = nullptr;
+  KeyedGroup restoreRow_;
   std::optional<storage::LeftStorage> left_;
   const SecretSight sight_{*this, [this](bool seen) { OnSeen(seen); }};
   const NetworkWatch network_{
@@ -444,8 +487,9 @@ Snapshot SampleEnd(const char* code, bool canCreate) {
 }
 
 void AddSamples(Areas& areas) {
-  const auto add = [&areas](const char* name, const Snapshot& sample, bool left = false) {
-    areas.AddPreview(name, {Section::Account, {}, [sample, left](const ScreenContext& context) {
+  const auto add = [&areas](const char* name, const Snapshot& sample, bool left = false,
+                            const RestoreSnapshot& restore = {}) {
+    areas.AddPreview(name, {Section::Account, {}, [=](const ScreenContext& context) {
                               auto* screen = Gtk::make_managed<SetUpScreen>(context);
                               // nobody's code: the words of a sentence
                               screen->ShowSampleWords({"these", "are", "only", "sample", "words",
@@ -456,6 +500,7 @@ void AddSamples(Areas& areas) {
                                 const KeptSnapshot kept = storage::SampleLeftStorage();
                                 screen->ShowKept(&kept);
                               }
+                              screen->ShowRestore(&restore);
                               return screen;
                             }});
   };
@@ -463,6 +508,14 @@ void AddSamples(Areas& areas) {
   Snapshot own = Sample(urnet::SidecarSetUpIntro);
   own.own_store = true;
   add("set-up-left", own, true);
+  RestoreSnapshot restore;
+  restore.state_id = urnet::SidecarStorageRestoreReady;
+  restore.offered = true;
+  add("set-up-own", own, false, restore);
+  restore.offered = false;
+  restore.begun = true;
+  restore.state_id = urnet::SidecarStorageRestoreAdmitted;
+  add("set-up-restore", own, false, restore);
   own.error_id = urnet::SidecarSetUpErrorPresence;
   add("set-up-free", own);
   Snapshot noUnlock = Sample(urnet::SidecarSetUpWords);

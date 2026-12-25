@@ -137,6 +137,11 @@ UR_TEST(BurnerDaysMarkOnlyTheRowsThatChanged) {
 UR_TEST(BurnerUnknownIdsNeverReadAsDoneOrAsNothing) {
   // it may have gone out: never "Not sent", which would have it sent twice
   UR_EXPECT_TRUE(std::string(OutboxState("new_state").words.key) == "burner_state_maybe_sent");
+  // it may have arrived, so nothing calls it a failure
+  UR_EXPECT_TRUE(OutboxState("unconfirmed").say == Say::Caution);
+  UR_EXPECT_TRUE(std::string(OutboxState("cancelled").words.key) == "burner_state_cancelled");
+  UR_EXPECT_TRUE(std::string(AddressResult("refused", "MAIL_NOT_ALLOWED").words.key) ==
+                 "burner_create_not_allowed");
   UR_EXPECT_TRUE(std::string(IndexerWords("new_state").key) == "burner_indexer_unknown");
   UR_EXPECT_TRUE(std::string(AddressResult("new_state", "").words.key) ==
                  "burner_create_unreadable");
@@ -165,6 +170,21 @@ UR_TEST(BurnerImagesFromTheWebAreOfferedWithWhatTheirSenderLearns) {
     UR_EXPECT_TRUE(WebPictureWords(state).words.key == nullptr);
     UR_EXPECT_TRUE(WebPictureWords(state).act.key == nullptr);
   }
+}
+
+// A message past its 30 days in Trash: why it is still there, and which device can help.
+UR_TEST(TrashSaysWhyItKeepsAMessageLonger) {
+  const auto key = [](const char* state, bool elsewhere, bool named) {
+    const Words words = TrashWords(state, elsewhere, named);
+    return std::string(words.key ? words.key : "");
+  };
+  UR_EXPECT_TRUE(key("", true, true).empty());
+  UR_EXPECT_TRUE(key("clock", false, false) == "burner_trash_clock");
+  UR_EXPECT_TRUE(key("clock", true, false) == "burner_trash_clock_other");
+  UR_EXPECT_TRUE(key("offline", true, true) == "burner_trash_offline_device");
+  UR_EXPECT_TRUE(key("busy", false, false) == "burner_trash_busy");
+  // a reason that this app does not know is never silence
+  UR_EXPECT_TRUE(key("something_new", false, false) == "burner_trash_failed");
 }
 
 UR_TEST(BurnerNamesTwoKindsOfAFileOnlyWhereBothHaveOne) {

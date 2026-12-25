@@ -223,6 +223,9 @@ class SettingsPage : public Gtk::Box {
   // sidecar's shell has Support's place for the conversation (ShowSurveyRow).
   std::function<void()> on_open_survey;
   void ShowSurveyRow(bool shown);
+  // Whether the app itself receives this computer's mail and runs Bot here: what quitting
+  // it ends then stands under the switch that starts it with the computer.
+  void ShowStartupLine(bool runsHere);
   // The sidecar's rows, in their titled groups after Connections: which there are is
   // its shell's to say (sidecar/settings/SettingsRows.hpp). None without it.
   void ShowSidecarRows(std::vector<sidecar::SettingsGroup> groups);
@@ -379,6 +382,8 @@ class SettingsPage : public Gtk::Box {
   // the template.
   Gtk::Switch* launchAtStartup_ = nullptr;
   Gtk::Widget* launchAtStartupRow_ = nullptr;
+  Gtk::Widget* startupLineRow_ = nullptr;
+  bool runsHere_ = false;
   bool applyingLaunchAtStartup_ = false;  // echo guard
   void ApplyLaunchAtStartup();
   void OnLaunchAtStartupToggled();

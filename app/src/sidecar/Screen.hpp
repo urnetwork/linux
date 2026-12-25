@@ -182,9 +182,9 @@ class Screen : public Gtk::Box {
   void ShowsWithoutSidecar();
   // All it shows is the network's: on a computer that isn't in the network yet, why and
   // the way in take the content's place. Over any other page they stand as a card.
-  void ShowsNetwork() { SetOutside(Outside::InPlace); }
+  void ShowsNetwork() { SetOutside(OutsideForm::InPlace); }
   // The page is such a way in itself, so nothing of it stands over the page.
-  void LeadsIntoNetwork() { SetOutside(Outside::Unsaid); }
+  void LeadsIntoNetwork() { SetOutside(OutsideForm::Unsaid); }
 
   // ---- its data ----
   // `open` gets the sidecar and the signed-in member's Api. `draw` gets each
@@ -330,9 +330,9 @@ class Screen : public Gtk::Box {
   bool canGoBack_ = false;
   bool needsSidecar_ = true;
   // where it says that this computer isn't in the network yet
-  enum class Outside { Card, InPlace, Unsaid };
-  void SetOutside(Outside outside);
-  Outside outside_ = Outside::Card;
+  enum class OutsideForm { Card, InPlace, Unsaid };
+  void SetOutside(OutsideForm outside);
+  OutsideForm outside_ = OutsideForm::Card;
   std::vector<std::unique_ptr<HeldBase>> held_;
   InSight inSight_{*this, [this](bool shown) {
                      for (const auto& held : held_) held->SetShown(shown);
