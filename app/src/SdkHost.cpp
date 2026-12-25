@@ -35,6 +35,7 @@
 #include "DnsMirror.hpp"
 #include "DnsSettingsEqual.hpp"
 #include "ExitLocationEdit.hpp"
+#include "I18n.hpp"
 #include "LocationSelection.hpp"
 #include "NetworkSpaceConfig.hpp"
 #include "PeerLocation.hpp"
