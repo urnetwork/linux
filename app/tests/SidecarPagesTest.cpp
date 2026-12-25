@@ -346,7 +346,10 @@ void MailGoesOffHereOnlyWithAYes(Shell& shell) {
     Shown records(shell, "burner.records", 900);
     auto* here = SwitchIn(*records.page);
     Expect(here && here->get_active() && here->is_sensitive(), "mail is on for this computer");
-    if (here) here->set_active(false);
+    // the row is the control, and its switch only shows
+    Gtk::Widget* row = here;
+    while (row && !dynamic_cast<Row*>(row)) row = row->get_parent();
+    if (row) dynamic_cast<Row*>(row)->Press();
     Settle();
     auto* asked = here ? SwitchIn(*records.page) : nullptr;
     Expect(asked && asked->get_active(), "turning it off asks first, and it stays on until then");
