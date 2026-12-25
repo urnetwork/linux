@@ -12771,6 +12771,16 @@ msgctxt "confirm_save_disclosure_text"
 msgid "This accepts the text you read, for every later run."
 msgstr "Hiermee accepteer je de tekst die je hebt gelezen voor elke volgende run."
 
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.
+msgctxt "confirm_save_go_app_budget"
+msgid "The app may spend up to this much every day, from your balance."
+msgstr "De app mag elke dag tot dit bedrag uitgeven, van je saldo."
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs publish a web address (T74, T75). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the app may serve that address, to the people and for the time chosen above.
+msgctxt "confirm_save_go_app_publish"
+msgid "The app may open this address to the people you chose, until the time is up."
+msgstr "De app mag dit adres openen voor de mensen die je hebt gekozen, tot de tijd om is."
+
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents > Instructions (T34). It says what the passkey confirms: the person changed the text that all of their AI agents follow. It counts for every AI agent of this person, not for one.
 msgctxt "confirm_save_instructions"
 msgid "All of your agents will follow these instructions."
@@ -27947,6 +27957,11 @@ msgctxt "sidecar_thread_link_stopped_credit"
 msgid "{} is stopped until credit is added."
 msgstr "{} is gestopt tot er tegoed bijkomt."
 
+#. One line at the top of every page of the Sidecar (Bot, Burner, Storage and the others) when the network uses a feature this version of the app doesn't know, so nothing there is up to date any more. The VPN still works. Owner decision 1264. Beside it stands a button that updates the app, or on ur.io reloads the page.
+msgctxt "sidecar_update_required"
+msgid "This network needs a newer version of URnetwork"
+msgstr "Dit netwerk heeft een nieuwere versie van URnetwork nodig"
+
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "sign_in"
 msgid "Sign in"
@@ -32268,6 +32283,11 @@ msgctxt "team_own_roles_turn_on_devices"
 msgid "These devices pause until they’re updated"
 msgstr "Deze apparaten pauzeren tot ze zijn bijgewerkt"
 
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In “Turn on the team’s own roles?” (team_own_roles_turn_on), right under the list of devices headed team_own_roles_turn_on_devices: what it means that they pause.
+msgctxt "team_own_roles_turn_on_removals"
+msgid "Until then, these devices don’t learn who was removed from the team."
+msgstr "Tot dan weten deze apparaten niet wie uit het team is verwijderd."
+
 #. Team People (TM1): the Team overview's People navigation row, the destination heading, and the named directory-loading slot.
 msgctxt "team_people"
 msgid "People"
@@ -33362,6 +33382,16 @@ msgctxt "team_rules_discard_title"
 msgid "Discard your changes?"
 msgstr "Je wijzigingen verwerpen?"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may approve what others ask for. It goes with team_rules_effect_ask, “Ask for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.
+msgctxt "team_rules_effect_approve"
+msgid "Approve requests for {0}: {1}"
+msgstr "Verzoeken om {0} goedkeuren: {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: what they ask for needs nobody else’s yes. It goes with team_rules_effect_approve, “Approve requests for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.
+msgctxt "team_rules_effect_approve_own"
+msgid "Approve their own requests for {0}: {1}"
+msgstr "Eigen verzoeken om {0} goedkeuren: {1}"
+
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: what they may ask for.
 msgctxt "team_rules_effect_ask"
 msgid "Ask for {0}: {1}"
@@ -33391,6 +33421,11 @@ msgstr "{0}: {1}"
 msgctxt "team_rules_effect_route"
 msgid "Reach other networks through {}"
 msgstr "Andere netwerken bereiken via {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may let in devices that carry this tag. {what} is the tag’s name, such as db.
+msgctxt "team_rules_effect_tag"
+msgid "Let devices in with the tag {}"
+msgstr "Apparaten met de tag {} toelaten"
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the two lists.
 msgctxt "team_rules_effects_more"
