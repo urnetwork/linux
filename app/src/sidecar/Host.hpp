@@ -46,6 +46,7 @@ namespace urnet {
 class Api;
 class Sidecar;
 class SidecarDaemon;
+class SidecarSignOutViewController;
 }  // namespace urnet
 
 namespace urnw {
