@@ -245,7 +245,7 @@ std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change) {
                 CountText(change.signed_count), CountText(change.needed_count));
 }
 
-std::string OwnerSigns() { return T_("team_role_owner_signs", "An Owner has to sign this too."); }
+std::string OwnerSigns() { return T_("team_sign_owner_needed", "An Owner has to sign it too."); }
 
 std::string ChangeLine(const urnet::SidecarTeamAccessChange& change) {
   std::string whom;

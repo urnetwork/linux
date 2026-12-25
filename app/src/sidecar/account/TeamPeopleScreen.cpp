@@ -49,6 +49,11 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
                      }}),
         removal_(*this) {
     head().AddBlock(owed_);
+    oneOwner_ = head().AddNote(
+        T_("team_one_owner_advice",
+           "This team has only one Owner. If they lose their devices and have no recovery key, nobody "
+           "can name a new Owner. Make a second person an Owner too."));
+    oneOwner_->set_visible(false);
     search_ =
         MakeSearch(T_("team_people_search", "Search people"), [this](const std::string& query) {
           Act([query](const Controller& c) { c.setQuery(query); });
@@ -83,6 +88,7 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
     ShowRows(snapshot, words);
     search_->set_visible(snapshot && snapshot->show_search);
     ShowOwed(snapshot);
+    oneOwner_->set_visible(snapshot && snapshot->one_owner);
     if (snapshot && snapshot->person && snapshot->person->row) {
       ShowPerson(*snapshot->person->row, snapshot->person->role_reason_id,
                  snapshot->person->remove_reason_id);
@@ -246,6 +252,7 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
 
   Gtk::Box owed_{Gtk::Orientation::VERTICAL, 12};
   std::string shownOwed_ = "?";
+  Gtk::Label* oneOwner_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
   KeyedGroup person_;
   KeyedGroup changeRole_;
@@ -340,6 +347,9 @@ void AddPreviews(Areas& areas) {
   Snapshot owed = Sample();
   owed.owed_member_ids = {owed.rows->at(3).key};
   add("team-people-owed", owed);
+  Snapshot oneOwner = Sample();
+  oneOwner.one_owner = true;
+  add("team-people-one-owner", oneOwner);
   add("team-person", SampleOpen(2, ""));
   add("team-person-off", SampleOpen(3, urnet::SidecarTeamNotOffline));
   add("team-role-choose", SampleRoleChange(urnet::SidecarTeamStepEdit));
