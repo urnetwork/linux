@@ -3444,6 +3444,11 @@ msgctxt "approval_note_does_recover_owner"
 msgid "The new device gets in three days after the recovery started, unless an Owner or another device of this person stops it."
 msgstr "Η νέα συσκευή αποκτά πρόσβαση τρεις ημέρες μετά την έναρξη της ανάκτησης, εκτός αν τη σταματήσει ένας ιδιοκτήτης ή άλλη συσκευή αυτού του ατόμου."
 
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.
+msgctxt "approval_note_does_recover_same_code"
+msgid "This device got in with the same recovery code, so denying doesn’t stop this recovery. The new device then also needs an admin’s signature. Another Owner can stop it."
+msgstr "Αυτή η συσκευή απέκτησε πρόσβαση με τον ίδιο κωδικό ανάκτησης, οπότε η απόρριψη δεν σταματά αυτή την ανάκτηση. Η νέα συσκευή θα χρειάζεται τότε και την υπογραφή ενός διαχειριστή. Άλλος ιδιοκτήτης μπορεί να τη σταματήσει."
+
 #. Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.
 msgctxt "approval_note_does_recover_signed"
 msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or an admin stops it."
@@ -12541,10 +12546,10 @@ msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "Δώστε πρώτα όνομα στον θύλακα."
 
-#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.
 msgctxt "compute_launch_no_room"
-msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
-msgstr "Ένα δίκτυο με δωρεάν πλάνο δεν μπορεί να νοικιάσει από εμάς υπολογιστή στο cloud, γιατί οι εγκρίσεις του μένουν στις δικές σας συσκευές. Μπορείτε να ρυθμίσετε έναν στον δικό σας λογαριασμό Google Cloud ή AWS."
+msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
+msgstr "Οι ρυθμίσεις και τα αρχεία αυτού του δικτύου βρίσκονται στις δικές σας συσκευές. Γι’ αυτό δεν μπορείτε να νοικιάσετε θύλακα εδώ, αλλά μπορείτε να χρησιμοποιήσετε έναν στο δικό σας cloud."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
