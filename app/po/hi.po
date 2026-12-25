@@ -6917,6 +6917,11 @@ msgctxt "extension_waiting_for_provider_held"
 msgid "Pages won't load in this browser until a provider answers or you disconnect."
 msgstr "जब तक कोई प्रदाता जवाब न दे या आप डिस्कनेक्ट न करें, इस ब्राउज़र में पेज लोड नहीं होंगे।"
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.
+msgctxt "extension_waiting_pick_location"
+msgid "You can also pick another location or \"Best available provider\" in the list."
+msgstr "आप सूची में कोई दूसरा स्थान या \"सर्वश्रेष्ठ उपलब्ध प्रदाता\" भी चुन सकते हैं।"
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."

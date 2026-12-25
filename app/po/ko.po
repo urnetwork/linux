@@ -6908,6 +6908,11 @@ msgctxt "extension_waiting_for_provider_held"
 msgid "Pages won't load in this browser until a provider answers or you disconnect."
 msgstr "제공업체가 응답하거나 연결을 해제할 때까지 이 브라우저에서 페이지가 로드되지 않습니다."
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.
+msgctxt "extension_waiting_pick_location"
+msgid "You can also pick another location or \"Best available provider\" in the list."
+msgstr "목록에서 다른 위치나 \"최상의 사용 가능한 제공자\"를 선택할 수도 있습니다."
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."

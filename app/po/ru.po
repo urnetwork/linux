@@ -7011,6 +7011,11 @@ msgctxt "extension_waiting_for_provider_held"
 msgid "Pages won't load in this browser until a provider answers or you disconnect."
 msgstr "Страницы в этом браузере не будут загружаться, пока не ответит провайдер или пока вы не отключитесь."
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.
+msgctxt "extension_waiting_pick_location"
+msgid "You can also pick another location or \"Best available provider\" in the list."
+msgstr "Вы также можете выбрать в списке другую локацию или «Лучший доступный провайдер»."
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
@@ -12582,6 +12587,11 @@ msgctxt "site_app_top200_bad_signature"
 msgid "Paste the whole binding payload: JSON with binding and client_signature."
 msgstr "Вставьте данные привязки целиком: JSON с полями binding и client_signature."
 
+#. App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or
+msgctxt "site_app_top200_bad_start_epoch"
+msgid "The first epoch has to be {}."
+msgstr "Первой должна быть эпоха {}."
+
 #. App top200: binding not complete
 msgctxt "site_app_top200_binding_incomplete"
 msgid "Calldata appears once the device signature and the hotkey signature both verify."
@@ -12657,10 +12667,10 @@ msgctxt "site_app_top200_limit_devices"
 msgid "Bind at most 7 devices, unless the others are already measured. At most 7 devices per fleet draw ahead of the rest to be measured by the validator. A bound device that isn't measured earns no head score and has left the pool, so it earns nothing."
 msgstr "Привязывайте не больше 7 устройств, если только остальные уже не измеряются. В каждом парке приоритет на измерение валидатором получают не больше 7 устройств. Привязанное устройство, которое не измеряется, не получает балла ведущего майнера и уже вышло из пула, поэтому ничего не зарабатывает."
 
-#. App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission before epoch 8 and 5% from epoch 8, when capture the flag splits the providers' tenth pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)
+#. App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)
 msgctxt "site_app_top200_limit_pay"
-msgid "A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until epoch 8, and 5% from epoch 8."
-msgstr "Место приносит выплаты, только пока валидатор SN25 управляет своими весами, и пропорционально вашему баллу, а не месту в рейтинге. Все выбранные парки делят один канал: 3 % эмиссии майнеров до эпохи 8 и 5 % начиная с эпохи 8."
+msgid "A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until capture the flag starts, and 5% from then on."
+msgstr "Место приносит выплаты, только пока валидатор SN25 управляет своими весами, и пропорционально вашему баллу, а не месту в рейтинге. Все выбранные парки делят один канал: 3 % эмиссии майнеров до запуска «Захвата флага» и 5 % с этого момента."
 
 #. App top200 limits: a fleet that already published may have to publish again; old-format (Sha256) commitments are not mirrored and a mirror past 100,800 blocks can't bind
 msgctxt "site_app_top200_limit_republish"
@@ -12736,6 +12746,21 @@ msgstr "Открыть в приложении"
 msgctxt "site_app_top200_signatures_added"
 msgid "{count} devices added"
 msgstr "Добавлено устройств: {count}"
+
+#. App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot
+msgctxt "site_app_top200_starts_epoch"
+msgid "Your spot starts with epoch {0}, around {1}."
+msgstr "Ваше место начнёт действовать примерно {1}, с эпохи {0}."
+
+#. App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number
+msgctxt "site_app_top200_starts_epoch_undated"
+msgid "Your spot starts with epoch {}."
+msgstr "Ваше место начнёт действовать с эпохи {}."
+
+#. App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot
+msgctxt "site_app_top200_starts_next"
+msgid "Your spot starts with the next epoch."
+msgstr "Ваше место начнёт действовать со следующей эпохи."
 
 #. App top200: step 2
 msgctxt "site_app_top200_step_bind"
