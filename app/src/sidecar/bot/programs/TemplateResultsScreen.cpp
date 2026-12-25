@@ -8,6 +8,7 @@
 #include "sidecar/bot/FeedParts.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
 #include "sidecar/bot/programs/ReviewPanel.hpp"
+#include "sidecar/bot/programs/TemplateScores.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -329,14 +330,8 @@ void TemplateResultsScreen::DrawReport() {
     // the rule's own words are a sentence or more: the figure is the title, and they
     // stand whole under it
     const size_t index = at++;
-    std::string wording = Shown(score.text);
-    if (index == 0) {
-      wording = skill ? T_("templates_without_skill", "Without the skill")
-                      : T_("templates_without_rule", "Without the rule");
-    } else if (skill && index == 1) {
-      // its text is a whole file
-      wording = T_("templates_with_skill", "With the skill");
-    }
+    const Words words = ScoreWords(skill, index);
+    const std::string wording = words.key ? T_(words.key, words.english) : Shown(score.text);
     const std::string opened = index == 1 && report.always_read
                                    ? std::string(T_("templates_always_read", "Always read"))
                                    : OpenedWords(score.openings);

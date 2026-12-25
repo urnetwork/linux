@@ -1,5 +1,6 @@
 // The rows that a page of the Bot's programs holds of one of the sdk's lists
-// (sidecar/bot/programs/HeldRows.hpp), and the steps of its file and link (ArchiveStep.hpp).
+// (sidecar/bot/programs/HeldRows.hpp), the steps of its file and link (ArchiveStep.hpp), and
+// what stands by a report's scores (TemplateScores.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #include <cstdint>
 #include <optional>
@@ -10,6 +11,7 @@
 #include "WiringSource.hpp"
 #include "sidecar/bot/programs/ArchiveStep.hpp"
 #include "sidecar/bot/programs/HeldRows.hpp"
+#include "sidecar/bot/programs/TemplateScores.hpp"
 
 using namespace urnw::sidecar;
 using namespace urnw::sidecar::bot;
@@ -159,4 +161,24 @@ UR_TEST(TheSharePageAsksWhomItsLinkIsForTwice) {
   UR_EXPECT_TRUE(wiring::Before(page, "!MayLeave(shares_, AudienceOf(*shown_))) return;",
                                 "c.share(version)"));
   UR_EXPECT_TRUE(wiring::CountOf(page, "c.share(") == 1);
+}
+
+// A skill's text is its whole file, so no score of its report is named by it.
+UR_TEST(EachScoreOfASkillIsNamedByItsPlace) {
+  const char* const keys[] = {"templates_without_skill", "templates_with_skill",
+                              "templates_skill_reworded", "templates_skill_reworded"};
+  for (size_t at = 0; at < 4; ++at) {
+    const Words words = ScoreWords(/*skill=*/true, at);
+    UR_EXPECT_TRUE(words.key && std::string(words.key) == keys[at]);
+    UR_EXPECT_TRUE(words.english && *words.english);
+  }
+  // a rule is a sentence or two, and says itself what was measured
+  UR_EXPECT_TRUE(ScoreWords(false, 0).key == std::string("templates_without_rule"));
+  for (size_t at = 1; at < 4; ++at) UR_EXPECT_TRUE(!ScoreWords(false, at).key);
+
+  // the page asks that rule first, and shows a text only where it has no words
+  const std::string page = wiring::ReadCode("sidecar/bot/programs/TemplateResultsScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "words.key ? T_(words.key, words.english) : Shown(score.text)"));
+  UR_EXPECT_TRUE(wiring::CountOf(page, "score.text") == 1);
 }

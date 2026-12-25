@@ -344,7 +344,7 @@ urnet::SidecarTemplateResultsSnapshot TemplateSkillReportOf() {
   report.skill = "ratelimit";
   report.always_read = false;
   report.effect->verdict = urnet::SidecarTemplateRarelyOpened;
-  auto& with = report.scores->at(1);
+  urnet::SidecarTemplateScore with = report.scores->at(1);
   with.text =
       "---\nname: ratelimit\ndescription: Notes on the limiter.\n---\n\nOpen one window for each "
       "client, and close it in a defer.";
@@ -354,6 +354,10 @@ urnet::SidecarTemplateResultsSnapshot TemplateSkillReportOf() {
   openings.not_known_count = 1;
   openings.rare = openings.has_gain = true;
   openings.gain_points = 14;
+  // and the same skill in other words, whose texts are whole files too
+  report.scores = urnet::SidecarTemplateScoreList{report.scores->front(), with, with, with};
+  report.scores->at(2).pass = 0.66;
+  report.scores->at(3).pass = 0.7;
   auto& draft = report.drafts->front();
   draft.kind_id = urnet::SidecarTemplateDraftDescription;
   draft.effect->verdict = urnet::SidecarTemplateHelps;
@@ -378,6 +382,8 @@ urnet::SidecarTemplateResultsSnapshot TemplateTaughtOf() {
   report.effect->clearer_description = true;
   report.library = "go.example/ratelimit";
   report.teach_state_id = urnet::SidecarTemplateTeachMeasured;
+  // no other wording of it is measured
+  report.scores->resize(2);
   report.scores->at(1).openings->opened_count = 14;
   report.drafts.reset();
   report.dropped_draft_count = 0;
