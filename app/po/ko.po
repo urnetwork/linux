@@ -34699,6 +34699,11 @@ msgctxt "team_rules_kept"
 msgid "The policy also has parts that aren’t shown here. They stay as they are: {}"
 msgstr "정책에는 여기에 표시되지 않는 부분도 있습니다. 그대로 유지됩니다: {}"
 
+#. Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.
+msgctxt "team_rules_left_bridge"
+msgid "The team’s Bridge addresses"
+msgstr "팀의 Bridge 주소"
+
 #. Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.
 msgctxt "team_rules_left_other"
 msgid "Other settings"
@@ -34798,6 +34803,16 @@ msgstr "꺼져 있으면 자신의 다른 기기나 클라우드 컴퓨터에서
 msgctxt "team_rules_own_sessions_some"
 msgid "The rules let only some people do this."
 msgstr "규칙은 일부 사람에게만 이를 허용합니다."
+
+#. Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.
+msgctxt "team_rules_pending"
+msgid "Someone else changed these settings. They aren’t in force yet. Saving puts them in force too."
+msgstr "다른 사람이 변경한 설정이며 아직 적용되지 않았습니다. 저장하면 이 설정도 적용됩니다."
+
+#. Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.
+msgctxt "team_rules_pending_title"
+msgid "Saved with this"
+msgstr "함께 저장되는 항목"
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people whom the policy didn’t name before, with role and number of devices, so that a wrong address is noticed.
 msgctxt "team_rules_people"
@@ -35684,6 +35699,11 @@ msgstr "측정한 실행 수"
 msgctxt "templates_signed"
 msgid "From URnetwork, signed with this release"
 msgstr "URnetwork 제공, 이 릴리스와 함께 서명됨"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.
+msgctxt "templates_skill_reworded"
+msgid "With the skill, reworded"
+msgstr "스킬 있음(다른 표현)"
 
 #. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.
 msgctxt "templates_skill_wordings"
@@ -37651,6 +37671,11 @@ msgstr "지금은 복구 코드로 이 기기를 승인할 수 없습니다."
 msgctxt "waiting_code_removed"
 msgid "This device was removed from your network. Sign in on it again, then enter your 12 words."
 msgstr "이 기기가 네트워크에서 제거되었습니다. 이 기기에서 다시 로그인한 다음 12개 단어를 입력하세요."
+
+#. The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.
+msgctxt "waiting_code_signature"
+msgid "An admin or another Owner has to sign before this device gets in. Ask one of them."
+msgstr "이 기기가 접근 권한을 얻으려면 관리자나 다른 소유자가 서명해야 합니다. 그중 한 명에게 요청하세요."
 
 #. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.
 msgctxt "waiting_code_stopped"

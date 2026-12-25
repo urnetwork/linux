@@ -34808,6 +34808,11 @@ msgctxt "team_rules_kept"
 msgid "The policy also has parts that aren’t shown here. They stay as they are: {}"
 msgstr "Η πολιτική έχει και μέρη που δεν φαίνονται εδώ. Μένουν όπως είναι: {}"
 
+#. Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.
+msgctxt "team_rules_left_bridge"
+msgid "The team’s Bridge addresses"
+msgstr "Οι διευθύνσεις Bridge της ομάδας"
+
 #. Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.
 msgctxt "team_rules_left_other"
 msgid "Other settings"
@@ -34907,6 +34912,16 @@ msgstr "Όταν είναι ανενεργό, κανείς δεν μπορεί �
 msgctxt "team_rules_own_sessions_some"
 msgid "The rules let only some people do this."
 msgstr "Οι κανόνες το επιτρέπουν μόνο σε ορισμένα άτομα."
+
+#. Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.
+msgctxt "team_rules_pending"
+msgid "Someone else changed these settings. They aren’t in force yet. Saving puts them in force too."
+msgstr "Κάποιος άλλος άλλαξε αυτές τις ρυθμίσεις. Δεν ισχύουν ακόμη. Με την αποθήκευση τίθενται κι αυτές σε ισχύ."
+
+#. Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.
+msgctxt "team_rules_pending_title"
+msgid "Saved with this"
+msgstr "Αποθηκεύονται μαζί"
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people whom the policy didn’t name before, with role and number of devices, so that a wrong address is noticed.
 msgctxt "team_rules_people"
@@ -35794,6 +35809,11 @@ msgstr "Εκτελέσεις που μετρήθηκαν"
 msgctxt "templates_signed"
 msgid "From URnetwork, signed with this release"
 msgstr "Από την URnetwork, με υπογραφή μαζί με αυτή την έκδοση"
+
+#. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.
+msgctxt "templates_skill_reworded"
+msgid "With the skill, reworded"
+msgstr "Με τη δεξιότητα, με άλλη διατύπωση"
 
 #. The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.
 msgctxt "templates_skill_wordings"
@@ -37763,6 +37783,11 @@ msgstr "Ο κωδικός ανάκτησης δεν μπορεί να εγκρί
 msgctxt "waiting_code_removed"
 msgid "This device was removed from your network. Sign in on it again, then enter your 12 words."
 msgstr "Αυτή η συσκευή αφαιρέθηκε από το δίκτυό σας. Συνδεθείτε ξανά σε αυτή και μετά εισαγάγετε τις 12 λέξεις σας."
+
+#. The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.
+msgctxt "waiting_code_signature"
+msgid "An admin or another Owner has to sign before this device gets in. Ask one of them."
+msgstr "Πριν αποκτήσει πρόσβαση αυτή η συσκευή, πρέπει να υπογράψει ένας διαχειριστής ή άλλος ιδιοκτήτης. Ζητήστε το από έναν από αυτούς."
 
 #. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.
 msgctxt "waiting_code_stopped"
