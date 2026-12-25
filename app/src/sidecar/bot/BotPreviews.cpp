@@ -1055,7 +1055,7 @@ void AddBotPreviews(Areas& areas) {
   sessions("bot-sessions-joined", JoinedOf);
   sessions("bot-sessions-cut-off", [] {
     urnet::SidecarSessionsSnapshot cut = SessionsOf();
-    cut.sessions->front().cut_off = true;
+    cut.rows->front().cut_off = true;
     return cut;
   });
   sessions("bot-sessions-switch", SwitchOf);
