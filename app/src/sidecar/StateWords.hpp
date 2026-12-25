@@ -124,6 +124,8 @@ inline constexpr Row kInAppRows[] = {
     {"unavailable", "no_sidecar", {"sidecar_state_open_failed", "Couldn’t start on this device"}},
     {"unavailable", "refused", {"sidecar_state_unavailable", "Not available right now"}},
     {"unavailable", "failed", {"sidecar_state_unavailable", "Not available right now"}},
+    {"unavailable", "other_sign_in",
+     {"sidecar_state_other_sign_in", "This device is set up for another person in your network"}},
 };
 
 }  // namespace state_words
