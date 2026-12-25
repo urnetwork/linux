@@ -48,6 +48,11 @@ std::string EnteredText(const Snapshot& now) {
   if (code == urnet::SidecarWaitingCodeAdmin)
     return T_("waiting_code_admin",
               "Your code was accepted. An admin must approve this device too.");
+  // it can follow a time that was said, and once somebody signed there is one again
+  if (code == urnet::SidecarWaitingCodeSignature)
+    return T_("waiting_code_signature",
+              "An admin or another Owner has to sign before this device gets in. Ask one of "
+              "them.");
   if (code == urnet::SidecarWaitingCodeAgain)
     return T_("waiting_code_again", "Enter your recovery code once more to finish.");
   if (code == urnet::SidecarWaitingCodeStopped)
@@ -415,6 +420,10 @@ void AddSamples(Areas& areas) {
   counts.code_at_millis = 1'766'000'000'000;
   counts.code_until_millis = 1'766'400'000'000;
   add("waiting-code-counts", counts);
+  Snapshot signature = Sample(urnet::SidecarWaitingByAdmin);
+  signature.can_enter_code = false;
+  signature.code_id = urnet::SidecarWaitingCodeSignature;
+  add("waiting-code-signature", signature);
   Snapshot expired = Sample(urnet::SidecarWaitingByDevice);
   expired.code_id = urnet::SidecarWaitingCodeExpired;
   expired.can_look_again = true;
