@@ -20901,7 +20901,7 @@ msgctxt "models_holder"
 msgid "anonymous holder"
 msgstr "匿名持有者"
 
-#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device, or what the device can do couldn't be read. Models of the network and of providers still work. Never name a date or promise it for later.
+#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device. Models of the network and of providers still work. Never name a date or promise it for later.
 msgctxt "models_local_none"
 msgid "AI models can’t run on this device."
 msgstr "AI 模型無法在此裝置上執行。"
@@ -20915,6 +20915,11 @@ msgstr "應用程式中執行 AI 模型的部分遺失。請重新安裝應用�
 msgctxt "models_local_none_system"
 msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
 msgstr "AI 模型無法在此執行，因為此電腦的系統無法將它們與您的檔案隔開。"
+
+#. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
+msgctxt "models_local_none_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "無法確認 AI 模型能否在此裝置上執行。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.
 msgctxt "models_not_allowed"
@@ -28832,7 +28837,7 @@ msgstr "對話"
 
 #. Android personal skill review, terms.
 msgctxt "skills_terms"
-msgid "Review the changed licence"
+msgid "Review the changed license"
 msgstr "檢視變更後的授權條款"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
@@ -29681,8 +29686,8 @@ msgstr "你的資料保存在你在 Google Cloud 項目 {} 中的機密虛擬機
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
-msgid "Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it."
-msgstr "你的資料保存在你的索引器安全飛地上，位於 {} 的磁碟中。它是密封的：{} 只能看到大小和時間，看不到內容。"
+msgid "Your data lives on your indexer enclave, on its disk at {0}. It’s sealed: {0} sees its sizes and timing, never what’s in it."
+msgstr "你的資料保存在你的索引器安全飛地上，位於 {0} 的磁碟中。它是密封的：{0} 只能看到大小和時間，看不到內容。"
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
@@ -33811,6 +33816,11 @@ msgctxt "tuning_careful_rough"
 msgid "A small difference doesn’t show in so few runs."
 msgstr "執行次數這麼少，看不出細微分別。"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9), beside a paused tuning, over Continue: the name of the value that says what the runs still to come cost, such as "About $3.30, at most $9" (tuning_about_most).
+msgctxt "tuning_cost_left"
+msgid "Cost of the remaining runs"
+msgstr "剩餘執行的費用"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
 msgctxt "tuning_covers"
 msgid "Measured on file work without commands."
@@ -33886,6 +33896,11 @@ msgctxt "tuning_failed_limit_runs"
 msgid "Enter a whole number, above the runs already used."
 msgstr "請輸入高於已用執行次數的整數。"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: that computer didn't answer an action (Start, Continue, Stop, Use these settings), so nobody knows yet whether it was done. {device} is its name.
+msgctxt "tuning_failed_unreachable"
+msgid "{} isn’t answering. It may have been done anyway. Look at it again before you try once more."
+msgstr "{} 沒有回應。操作可能仍已執行。請先重新查看，再重試。"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
 msgctxt "tuning_go_back"
 msgid "Go back to the release’s settings"
@@ -33951,6 +33966,11 @@ msgctxt "tuning_no_better"
 msgid "No better than the release’s settings"
 msgstr "沒有比版本內置設定更好的"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: it runs a version that is too old to be asked for its tunings from here. {device} is its name.
+msgctxt "tuning_old_device"
+msgid "Update URnetwork on {} to tune models there."
+msgstr "請更新 {} 上的 URnetwork，以便在其上調校模型。"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
 msgctxt "tuning_pause_away"
 msgid "Paused while you were away"
@@ -33965,6 +33985,11 @@ msgstr "你的算力餘額已用完"
 msgctxt "tuning_pause_computer"
 msgid "This device is full or locked"
 msgstr "此裝置已滿或已鎖定"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: why a tuning is paused: that computer's storage is full, or its keychain is locked. {device} is its name.
+msgctxt "tuning_pause_device"
+msgid "{} is full or locked"
+msgstr "{} 已滿或已鎖定"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
 msgctxt "tuning_pause_key_limit"
@@ -34025,6 +34050,11 @@ msgstr "每次呼叫都從你的算力餘額扣費。"
 msgctxt "tuning_pays_computer"
 msgid "The model runs on this device, so its calls cost nothing."
 msgstr "模型在此裝置上執行，因此呼叫不用錢。"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.
+msgctxt "tuning_pays_device"
+msgid "The model runs on {}, so its calls cost nothing."
+msgstr "模型在 {} 上執行，因此呼叫不用錢。"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
 msgctxt "tuning_pays_key"
@@ -34126,10 +34156,10 @@ msgctxt "tuning_stale"
 msgid "Your settings don’t fit this version, so the release’s are used."
 msgstr "你的設定不適合此版本，因此使用版本內置的設定。"
 
-#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the changes of the device that changed them last don't count now: it was removed or is parked. {model} is the model's name.
 msgctxt "tuning_stale_device"
-msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
-msgstr "你對 {} 的設定最後是在你已移除的裝置上更改的，因此使用版本內置的設定。"
+msgid "Your settings for {} were last changed on a device that can no longer change them, so the release’s are used."
+msgstr "你對 {} 的設定最後是在一部已無法再更改這些設定的裝置上更改的，因此使用版本內置的設定。"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
 msgctxt "tuning_stale_other"

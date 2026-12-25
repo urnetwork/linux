@@ -20991,7 +20991,7 @@ msgctxt "models_holder"
 msgid "anonymous holder"
 msgstr "匿名持有者"
 
-#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device, or what the device can do couldn't be read. Models of the network and of providers still work. Never name a date or promise it for later.
+#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device. Models of the network and of providers still work. Never name a date or promise it for later.
 msgctxt "models_local_none"
 msgid "AI models can’t run on this device."
 msgstr "AI 模型无法在此设备上运行。"
@@ -21005,6 +21005,11 @@ msgstr "应用中运行 AI 模型的部分缺失。请重新安装应用。"
 msgctxt "models_local_none_system"
 msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
 msgstr "AI 模型无法在此运行，因为此电脑的系统无法将它们与您的文件隔开。"
+
+#. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
+msgctxt "models_local_none_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "无法确认 AI 模型能否在此设备上运行。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.
 msgctxt "models_not_allowed"
@@ -30813,7 +30818,7 @@ msgstr "对话"
 
 #. Android personal skill review, terms.
 msgctxt "skills_terms"
-msgid "Review the changed licence"
+msgid "Review the changed license"
 msgstr "查看变更后的许可协议"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
@@ -31702,8 +31707,8 @@ msgstr "你的数据保存在你在 Google Cloud 项目 {} 中的机密虚拟机
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
-msgid "Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it."
-msgstr "你的数据保存在你的索引器安全飞地上，位于 {} 的磁盘中。它是密封的：{} 只能看到大小和时间，看不到内容。"
+msgid "Your data lives on your indexer enclave, on its disk at {0}. It’s sealed: {0} sees its sizes and timing, never what’s in it."
+msgstr "你的数据保存在你的索引器安全飞地上，位于 {0} 的磁盘中。它是密封的：{0} 只能看到大小和时间，看不到内容。"
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
@@ -32340,6 +32345,11 @@ msgctxt "storage_restore_give_up_body"
 msgid "This removes the {} it has written to this device. Your export stays as it is, and you can choose it again."
 msgstr "这会删除它已写入此设备的 {}。你的导出保持不变，可以再次选择它。"
 
+#. ur.io/app, on the free plan, "Restore from an export": under the question storage_restore_give_up_title. {size} is a size, such as 2.1 GB. The button that says yes is "Remove".
+msgctxt "storage_restore_give_up_browser"
+msgid "This removes the {} it has written to this browser. Your export stays as it is, and you can choose it again."
+msgstr "这会删除它已写入此浏览器的 {}。你的导出保持不变，可以再次选择它。"
+
 #. The page "Restore from an export", for a person whose only device is this one: the question after the button storage_restore_give_up
 msgctxt "storage_restore_give_up_title"
 msgid "Give up this restore?"
@@ -32400,6 +32410,11 @@ msgctxt "storage_restore_meanwhile"
 msgid "Until then the VPN and your account work as always. Burner, Bot and Storage open once you’ve entered your 12 words again."
 msgstr "在此之前，VPN 和你的账户照常可用。再次输入你的 12 个词后，Burner、Bot 和存储才会打开。"
 
+#. ur.io/app, on the free plan, "Restore from an export", during the three days of waiting: what works already and what does not. Burner and Bot are product names, "Storage" is the page.
+msgctxt "storage_restore_meanwhile_browser"
+msgid "Until then your account works as always. Burner, Bot and Storage open once you’ve entered your 12 words again."
+msgstr "在此之前，你的账户照常可用。再次输入你的 12 个词后，Burner、Bot 和存储才会打开。"
+
 #. ur.io/app, on the free plan, "Restore from an export": the export's network has other members, so nobody ends at a closed door
 msgctxt "storage_restore_members"
 msgid "This export has other members. Ask one of them to open the app and let this browser in."
@@ -32455,6 +32470,11 @@ msgctxt "storage_restore_other_export"
 msgid "A restore of another export, or with other words, stopped on this device. Go on with that one, or give it up first."
 msgstr "此设备上有一次使用其他导出或其他词的恢复中断了。请先继续那次恢复，或放弃它。"
 
+#. ur.io/app, on the free plan, "Restore from an export": why the export or the words that the person gave were not taken. An earlier restore stopped halfway and is still in this browser.
+msgctxt "storage_restore_other_export_browser"
+msgid "A restore of another export, or with other words, stopped in this browser. Go on with that one, or give it up first."
+msgstr "此浏览器中有一次使用其他导出或其他词的恢复中断了。请先继续那次恢复，或放弃它。"
+
 #. ur.io/app, on the free plan, "Restore from an export": a button that picks the files a browser saved the export as
 msgctxt "storage_restore_parts"
 msgid "Choose the saved parts"
@@ -32469,6 +32489,11 @@ msgstr "没有成功。请重试。"
 msgctxt "storage_restore_room"
 msgid "It needs {0}. This device has {1} free."
 msgstr "需要 {0}。此设备可用空间为 {1}。"
+
+#. ur.io/app, on the free plan, "Restore from an export": under "Your browser has no room for this export". {need} and {free} are sizes, such as 2.1 GB. "It" is the export.
+msgctxt "storage_restore_room_browser"
+msgid "It needs {0}. This browser has {1} free."
+msgstr "需要 {0}。此浏览器可用空间为 {1}。"
 
 #. ur.io/app and the apps, on the free plan, "Restore from an export": while the export is written into this browser
 msgctxt "storage_restore_running"
@@ -35922,6 +35947,11 @@ msgctxt "tuning_careful_rough"
 msgid "A small difference doesn’t show in so few runs."
 msgstr "运行次数这么少，看不出细微差别。"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9), beside a paused tuning, over Continue: the name of the value that says what the runs still to come cost, such as "About $3.30, at most $9" (tuning_about_most).
+msgctxt "tuning_cost_left"
+msgid "Cost of the remaining runs"
+msgstr "剩余运行的费用"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
 msgctxt "tuning_covers"
 msgid "Measured on file work without commands."
@@ -35997,6 +36027,11 @@ msgctxt "tuning_failed_limit_runs"
 msgid "Enter a whole number, above the runs already used."
 msgstr "请输入高于已用运行次数的整数。"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: that computer didn't answer an action (Start, Continue, Stop, Use these settings), so nobody knows yet whether it was done. {device} is its name.
+msgctxt "tuning_failed_unreachable"
+msgid "{} isn’t answering. It may have been done anyway. Look at it again before you try once more."
+msgstr "{} 无响应。操作可能仍已执行。请先重新查看，再重试。"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
 msgctxt "tuning_go_back"
 msgid "Go back to the release’s settings"
@@ -36062,6 +36097,11 @@ msgctxt "tuning_no_better"
 msgid "No better than the release’s settings"
 msgstr "没有比版本自带设置更好的"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: it runs a version that is too old to be asked for its tunings from here. {device} is its name.
+msgctxt "tuning_old_device"
+msgid "Update URnetwork on {} to tune models there."
+msgstr "请更新 {} 上的 URnetwork，以便在其上调优模型。"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
 msgctxt "tuning_pause_away"
 msgid "Paused while you were away"
@@ -36076,6 +36116,11 @@ msgstr "你的算力余额已用完"
 msgctxt "tuning_pause_computer"
 msgid "This device is full or locked"
 msgstr "此设备已满或已锁定"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: why a tuning is paused: that computer's storage is full, or its keychain is locked. {device} is its name.
+msgctxt "tuning_pause_device"
+msgid "{} is full or locked"
+msgstr "{} 已满或已锁定"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
 msgctxt "tuning_pause_key_limit"
@@ -36136,6 +36181,11 @@ msgstr "每次调用都从你的算力余额中扣费。"
 msgctxt "tuning_pays_computer"
 msgid "The model runs on this device, so its calls cost nothing."
 msgstr "模型在此设备上运行，因此调用不花钱。"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.
+msgctxt "tuning_pays_device"
+msgid "The model runs on {}, so its calls cost nothing."
+msgstr "模型在 {} 上运行，因此调用不花钱。"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
 msgctxt "tuning_pays_key"
@@ -36237,10 +36287,10 @@ msgctxt "tuning_stale"
 msgid "Your settings don’t fit this version, so the release’s are used."
 msgstr "你的设置不适合此版本，因此使用版本自带的设置。"
 
-#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the changes of the device that changed them last don't count now: it was removed or is parked. {model} is the model's name.
 msgctxt "tuning_stale_device"
-msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
-msgstr "你对 {} 的设置最后是在你已移除的设备上更改的，因此使用版本自带的设置。"
+msgid "Your settings for {} were last changed on a device that can no longer change them, so the release’s are used."
+msgstr "你对 {} 的设置最后是在一台已无法再更改这些设置的设备上更改的，因此使用版本自带的设置。"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
 msgctxt "tuning_stale_other"
