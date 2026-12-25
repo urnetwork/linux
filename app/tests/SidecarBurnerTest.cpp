@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/burner/BurnerRules.hpp"
 
@@ -23,6 +24,7 @@
 
 using namespace urnw::sidecar;
 using namespace urnw::sidecar::burner;
+namespace wiring = urnw::testing::wiring;
 
 namespace {
 
@@ -405,4 +407,16 @@ UR_TEST(BurnerMailSaysItsTimeItsWeekdayOrItsDate) {
     unsetenv("TZ");
   }
   tzset();
+}
+
+// A chip's press ends before its address is taken away, and by then the page may be closed.
+UR_TEST(BurnerAddressIsTakenAwayOnlyWhileItsPageIsThere) {
+  const std::string compose = wiring::ReadCode("sidecar/burner/ComposeScreen.cpp");
+  const size_t from = compose.find("field->onRemove = [");
+  const size_t to = compose.find("compose.removeRecipient(", from);
+  UR_EXPECT_TRUE(from != std::string::npos && to != std::string::npos);
+  if (from == std::string::npos || to == std::string::npos) return;
+  const std::string remove = compose.substr(from, to - from);
+  UR_EXPECT_TRUE(wiring::Contains(remove, "std::weak_ptr<bool>(alive_)"));
+  UR_EXPECT_TRUE(wiring::Contains(remove, "if (alive.expired()) return;"));
 }
