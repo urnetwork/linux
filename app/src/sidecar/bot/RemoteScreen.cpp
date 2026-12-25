@@ -80,6 +80,7 @@ RemoteScreen::RemoteScreen(const ScreenContext& context, BotLinkPtr link)
   body_.append(*InColumn(*over));
 
   auto links = std::make_shared<ThreadLinks>();
+  links->device = session_.name;
   links->link = [](const std::string& url) {
     // a page of the web alone, in the person's own browser
     if (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0) ext_launch::OpenUri(url);
