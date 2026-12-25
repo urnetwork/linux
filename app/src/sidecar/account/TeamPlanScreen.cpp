@@ -648,7 +648,8 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                        Act([offer](const Controller& c) { c.proceed(offer); });
                      },
                      false, button.state == urnet::SidecarComputeButtonReady};
-      proceed.approves = Buys(button);
+      // further seats come without a note, so there is nothing to read first
+      proceed.approves = Buys(button) && !ValuesOf(now.notes).empty();
       foot.push_back({ButtonKind::Primary, proceed,
                       button.state == urnet::SidecarComputeButtonBusy ||
                           button.reason == urnet::SidecarComputeReasonLoading});

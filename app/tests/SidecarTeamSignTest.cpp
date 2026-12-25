@@ -100,3 +100,11 @@ UR_TEST(SidecarTeamSign_SaysWhereAnOwnerHasToSign) {
   const std::string rules = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(rules, "else if (0 < missing)"));
 }
+
+// Further seats of a Team whose first ones a store sold are bought without a note, and a button
+// that waits for the end of nothing would never do anything.
+UR_TEST(SidecarTeamPlan_WaitsOnlyForTheNotesThatThereAre) {
+  const std::string plan = wiring::ReadCode("sidecar/account/TeamPlanScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      plan, "proceed.approves = Buys(button) && !ValuesOf(now.notes).empty();"));
+}
