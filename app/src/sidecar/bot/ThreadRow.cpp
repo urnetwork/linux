@@ -155,7 +155,9 @@ class AnswerPart : public RowPart {
         if (links_.openFile) links_.openFile(path);
       };
       if (file.card) {
-        files_.AddBlock(*Gtk::make_managed<FileCard>(*file.card, open));
+        FileCard::Acts acts;
+        acts.open = open;
+        files_.AddBlock(*Gtk::make_managed<FileCard>(*file.card, false, true, acts));
         continue;
       }
       auto* row = Gtk::make_managed<Row>(Shown(file.path));

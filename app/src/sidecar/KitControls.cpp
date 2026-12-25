@@ -443,6 +443,13 @@ FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
   SetOpen(true, false);
 }
 
+void FoldSection::SetTitle(const Glib::ustring& title) {
+  name_ = title;
+  title_.set_text(title);
+  count_.set_text({});
+  shipped::SetAccessibleLabel(header_, name_);
+}
+
 void FoldSection::SetCount(int64_t count) {
   count_.set_text(CountText(count));
   shipped::SetAccessibleLabel(header_, name_ + ", " + count_.get_text());

@@ -137,6 +137,8 @@ Gtk::Widget* MakeCountStrip(const std::vector<std::pair<int64_t, Tone>>& counts)
 class FoldSection : public Gtk::Box {
  public:
   FoldSection(const Glib::ustring& title, Gtk::Widget& rows);
+  // A sentence with the count in it, in the place of the name and its count.
+  void SetTitle(const Glib::ustring& title);
   void SetCount(int64_t count);
   // From OpenGroups and GroupsFold: whether the rows show, and whether the name
   // opens and closes them.

@@ -15,6 +15,7 @@
 #include "sidecar/bot/DiffLines.hpp"
 #include "sidecar/bot/files/FileCard.hpp"
 #include "sidecar/bot/goapps/GoSource.hpp"
+#include "sidecar/burner/BurnerRules.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -45,7 +46,7 @@ std::string ProblemWords(const urnet::FileEditorView& view) {
 // What stands between the person and this file, or where it is: the first that is true.
 std::string StandsWords(const urnet::FileEditorView& view) {
   const auto& file = *view.file;
-  const std::string changed = FileChangedWords(file.writer, file.changed_at_millis);
+  const std::string changed = FileChangedWords(file);
   if (!view.waiter.empty())
     return JoinFacts(
         {T_("bot_file_wants", "An agent wants to change this file"), Shown(view.waiter)});
@@ -92,7 +93,14 @@ FileScreen::FileScreen(const ScreenContext& context)
 
   // T46: the few that it may be, each with why, or all their names by the place they are in
   search_ = MakeSearch(T_("bot_sessions_search_action", "Search"),
-                       [this](const std::string& text) { typedWords_ = text; });
+                       [this](const std::string& text) {
+                         typedWords_ = text;
+                         if (settingWords_) return;
+                         typed_ = true;
+                         if (text.find_first_not_of(' ') == std::string::npos) return;
+                         // names stand at each letter; the rest once the typing rests
+                         Act([text](const Controller& c) { c.type(text); });
+                       });
   search_->signal_activate().connect([this] {
     if (!view_.can_search || typedWords_.find_first_not_of(' ') == std::string::npos) return;
     Act([words = typedWords_, names = view_.names_only](const Controller& c) {
@@ -105,6 +113,8 @@ FileScreen::FileScreen(const ScreenContext& context)
   none_ = column().AddNote({});
   column().AddBlock(files_);
   column().AddCard(more_);
+  deletedFold_.SetOpen(false, true);
+  column().AddBlock(deletedFold_);
 
   // T45: who changed it and when, both texts line by line, then what to do with the two
   column().AddCard(changedFile_);
@@ -236,7 +246,7 @@ void FileScreen::SetPart(int part) {
   // each page shows its own as it draws them
   for (Gtk::Widget* each :
        std::initializer_list<Gtk::Widget*>{&failed_, search_, &coverage_, &looking_, none_, &files_,
-                                           &more_, &changedFile_, sides_, &changes_, &choices_}) {
+                                           &more_, &deletedFold_, &changedFile_, sides_, &changes_, &choices_}) {
     each->set_visible(false);
   }
   ShowBody(part == kEditor ? &editor_ : nullptr);
@@ -262,9 +272,17 @@ void FileScreen::DrawFiles(const urnet::FileEditorView& view) {
     return;
   }
   const std::string looked = view.path.empty() ? view.words : view.path;
-  if (typedWords_.empty() && !looked.empty()) {
-    typedWords_ = looked;
+  // what the page was opened for stands in the field, until the person types there
+  if (!typed_ && typedWords_.empty() && !looked.empty()) {
+    settingWords_ = true;
     search_->set_text(looked);
+    settingWords_ = false;
+  }
+  // what the person opened of one answer is closed in the next
+  if (searched_ != looked) {
+    searched_ = looked;
+    linesShown_.clear();
+    deletedFold_.SetOpen(false, true);
   }
   failed_.Show(
       view.failed.empty() ? Glib::ustring()
@@ -281,10 +299,12 @@ void FileScreen::DrawFiles(const urnet::FileEditorView& view) {
     row.SetTitle(Shown(coverage[index]));
   });
   ReadView read;
-  read.body = view.cards || !view.busy ? ReadBody::Content : ReadBody::Loading;
+  const bool any = !ValuesOf(view.cards).empty();
+  read.body = any || (!view.busy && !view.reading) ? ReadBody::Content : ReadBody::Loading;
   looking_.Show(read);
   const std::string none =
-      view.cards && view.cards->empty()
+      // while it still looks nothing is told as missing, nor over what a deleted mail names
+      view.cards && !any && !view.busy && !view.reading && view.deleted_count == 0
           ? Format(T_("search_none_found", "Nothing matches “{}”."), InSentence(Shown(looked)))
           : std::string();
   SetWords(*none_, none);
@@ -300,21 +320,19 @@ void FileScreen::DrawFiles(const urnet::FileEditorView& view) {
         row.OnPress([this] { Act([](const Controller& c) { c.search("", true); }); });
         row.set_sensitive(view.can_search && !view.busy);
       });
+  ShowDeleted(view);
+}
+
+// All that a list of cards is drawn from.
+static std::string DigestOf(const urnet::FileEditorCardList& cards) {
+  return nlohmann::json(cards).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
 // Made again only when another list came: the keyboard's focus is in it.
 void FileScreen::ShowCards(const urnet::FileEditorView& view) {
   const auto& cards = ValuesOf(view.cards);
-  std::string list = view.names_only ? "names" : "cards";
-  for (const auto& card : cards) {
-    for (const std::string& part :
-         {card.key, card.path, card.location, card.preview, card.why, card.read_only, card.writer,
-          std::to_string(card.changed_at_millis)}) {
-      list += "\t" + part;
-    }
-    for (const std::string& draft : ValuesOf(card.draft_ids)) list += "\t" + draft;
-    list += "\n";
-  }
+  const std::string list =
+      (view.names_only ? "names" : view.reading ? "reading" : "cards") + DigestOf(cards);
   if (list == filesShown_) return;
   filesShown_ = list;
   while (auto* child = files_.get_first_child()) files_.remove(*child);
@@ -322,22 +340,7 @@ void FileScreen::ShowCards(const urnet::FileEditorView& view) {
     Act([key, draft](const Controller& c) { c.choose(key, draft); });
   };
   if (!view.names_only) {
-    for (const auto& card : cards) {
-      const auto& drafts = ValuesOf(card.draft_ids);
-      auto* group = Gtk::make_managed<Group>();
-      // each draft of one file is a place of its own to go on from
-      const std::string only = drafts.size() == 1 ? drafts.front() : std::string();
-      group->AddBlock(
-          *Gtk::make_managed<FileCard>(card, [open, key = card.key, only] { open(key, only); }));
-      for (size_t i = 0; drafts.size() > 1 && i < drafts.size(); ++i) {
-        auto* row = Gtk::make_managed<Row>(Format(T_("bot_file_draft_number", "Your draft {}"),
-                                                  CountText(static_cast<int64_t>(i) + 1)));
-        row->SetGo();
-        row->OnPress([open, key = card.key, draft = drafts[i]] { open(key, draft); });
-        group->Add(*row);
-      }
-      files_.append(*group);
-    }
+    AddCards(files_, cards, view.reading);
     return;
   }
   // by place, in the order that they came
@@ -359,6 +362,56 @@ void FileScreen::ShowCards(const urnet::FileEditorView& view) {
     row->OnPress([open, key = card.key] { open(key, ""); });
     at->second->Add(*row);
   }
+}
+
+// `reads`: the contents are still looked in, so a card without its first lines gets them.
+void FileScreen::AddCards(Gtk::Box& into, const urnet::FileEditorCardList& cards, bool reads) {
+  const auto open = [this](const std::string& key, const std::string& draft) {
+    Act([key, draft](const Controller& c) { c.choose(key, draft); });
+  };
+  for (const auto& card : cards) {
+    const auto& drafts = ValuesOf(card.draft_ids);
+    auto* group = Gtk::make_managed<Group>();
+    // each draft of one file is a place of its own to go on from
+    const std::string only = drafts.size() == 1 ? drafts.front() : std::string();
+    FileCard::Acts acts;
+    acts.open = [open, key = card.key, only] { open(key, only); };
+    acts.openMail = [this](const std::string& id) {
+      context().follow(Section::Burner, {Route{burner::place::kMessage, id}});
+    };
+    acts.onShown = [this, key = card.key](bool shown) {
+      if (shown) {
+        linesShown_.insert(key);
+      } else {
+        linesShown_.erase(key);
+      }
+    };
+    group->AddBlock(
+        *Gtk::make_managed<FileCard>(card, reads, linesShown_.count(card.key) != 0, acts));
+    for (size_t i = 0; drafts.size() > 1 && i < drafts.size(); ++i) {
+      auto* row = Gtk::make_managed<Row>(Format(T_("bot_file_draft_number", "Your draft {}"),
+                                                CountText(static_cast<int64_t>(i) + 1)));
+      row->SetGo();
+      row->OnPress([open, key = card.key, draft = drafts[i]] { open(key, draft); });
+      group->Add(*row);
+    }
+    into.append(*group);
+  }
+}
+
+// What only deleted mail names stands last and folded, and says how much it is.
+void FileScreen::ShowDeleted(const urnet::FileEditorView& view) {
+  deletedFold_.set_visible(view.deleted_count > 0);
+  deleted_.set_sensitive(!view.busy);
+  const auto& cards = ValuesOf(view.deleted_cards);
+  const std::string list = std::to_string(view.deleted_count) + DigestOf(cards);
+  if (list == deletedShown_) return;
+  deletedShown_ = list;
+  deletedFold_.SetTitle(Format(TN_("bot_file_deleted_mail", "{} more from deleted mail",
+                                   "{} more from deleted mail", view.deleted_count),
+                               CountText(view.deleted_count)));
+  while (auto* child = deleted_.get_first_child()) deleted_.remove(*child);
+  AddCards(deleted_, cards, false);
 }
 
 void FileScreen::DrawEditor(const urnet::FileEditorView& view) {
@@ -433,7 +486,7 @@ void FileScreen::DrawConflict(const urnet::FileEditorView& view) {
   changedFile_.Show({"file"}, [&](Row& row, size_t) {
     row.ShowWhole();
     row.SetTitle(Shown(NameOf(view.file->path)));
-    row.SetNote(FileChangedWords(conflict.writer, conflict.changed_at_millis));
+    row.SetNote(FileChangedWords(conflict));
     row.SetNoteLines(-1);
   });
   std::string all = "changes\n";
