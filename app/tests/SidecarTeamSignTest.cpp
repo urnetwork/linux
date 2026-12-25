@@ -97,6 +97,13 @@ UR_TEST(SidecarTeamSign_AnOlderProgramNeedsANewerVersionAndIsNotStillToCome) {
                                   "urnet::SidecarViewUpdateRequired) return NewerVersion();"));
 }
 
+UR_TEST(SidecarTeamSign_NoAdminIsToldToStopAnOwnersRecovery) {
+  const std::string words = wiring::ReadCode("sidecar/account/TeamAccessWords.cpp");
+  const size_t owner = words.find("if (change.recovery_wait && change.recovery_owner)");
+  UR_EXPECT_TRUE(owner != std::string::npos &&
+                 owner < words.find("else if (change.recovery_wait)", owner));
+}
+
 UR_TEST(SidecarTeamSign_SaysWhereAnOwnerHasToSign) {
   for (const char* sheet : {"TeamRoleChange.cpp", "TeamOwnRoleParts.cpp", "TeamPeopleScreen.cpp"}) {
     const std::string page = wiring::ReadCode(std::string("sidecar/account/") + sheet);
