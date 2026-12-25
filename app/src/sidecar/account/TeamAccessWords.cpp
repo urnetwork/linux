@@ -222,8 +222,9 @@ std::string DeviceOutWords(const std::string& reasonId) {
 
 std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change) {
   const std::string& id = change.change_id;
-  if (id == urnet::SidecarTeamChangeRoles || id == urnet::SidecarTeamChangeRoleRights)
-    return T_("team_change_roles", "Change roles");
+  if (id == urnet::SidecarTeamChangeRoles) return T_("team_change_roles", "Change roles");
+  if (id == urnet::SidecarTeamChangeRoleRights)
+    return T_("team_change_role_rights", "Rights of a role");
   if (id == urnet::SidecarTeamChangeMemberAdmit)
     return T_("team_change_member_admit", "Let a person in");
   if (id == urnet::SidecarTeamChangeMemberRemove)
