@@ -14,6 +14,7 @@
 
 #include "DrawnFrames.hpp"
 #include "SdkHost.hpp"
+#include "sidecar/Areas.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/Notices.hpp"
@@ -97,6 +98,7 @@ struct Shell {
     account::AddTeamPlan(areas);
     account::AddSignOutPreviews(areas);
     bot::AddBotPreviews(areas);
+    AddBurner(areas);
   }
   urnw::SdkHost sdk;
   Host host{sdk};
@@ -327,6 +329,69 @@ void ASecondTrySaysThatItMayCostAgain(Shell& shell) {
   Expect(!Says(*limit.page, "The first try may have been charged"), "and no other question does");
 }
 
+// ---- mail on this computer ---------------------------------------------------------------
+
+Gtk::Switch* SwitchIn(Gtk::Widget& from) {
+  Gtk::Switch* found = nullptr;
+  Walk(from, [&](Gtk::Widget& at) {
+    auto* it = dynamic_cast<Gtk::Switch*>(&at);
+    if (it && it->get_mapped()) found = it;
+    return found != nullptr;
+  });
+  return found;
+}
+
+void MailGoesOffHereOnlyWithAYes(Shell& shell) {
+  {
+    Shown records(shell, "burner.records", 900);
+    auto* here = SwitchIn(*records.page);
+    Expect(here && here->get_active() && here->is_sensitive(), "mail is on for this computer");
+    if (here) here->set_active(false);
+    Settle();
+    auto* asked = here ? SwitchIn(*records.page) : nullptr;
+    Expect(asked && asked->get_active(), "turning it off asks first, and it stays on until then");
+    Expect(AnyWindowSays("Turn off mail on this device?") &&
+               AnyWindowSays("Nobody receives your mail then."),
+           "the question says that nobody receives the mail then");
+  }
+  Shown off(shell, "burner.records-off-here", 900);
+  auto* here = SwitchIn(*off.page);
+  Expect(here && !here->get_active() && here->is_sensitive(), "and it can be turned on again");
+  Expect(Says(*off.page, "Nobody receives your mail now."), "with what it means that it is off");
+}
+
+void AnUnfinishedTurnOnIsStartedAgainHere(Shell& shell) {
+  {
+    Shown left(shell, "burner.records-unfinished", 900);
+    Expect(Says(*left.page, "dana-laptop") && Says(*left.page, "didn’t finish"),
+           "the device that didn't finish is named");
+    Expect(!SwitchIn(*left.page), "mail that is on nowhere has no switch for this computer");
+    auto* again = ButtonOf(*left.page, "Start again here");
+    Expect(again && again->is_sensitive(), "it can be started again here");
+    if (again) g_signal_emit_by_name(again->gobj(), "clicked");
+    Settle();
+    Expect(AnyWindowSays("No mail was kept there"), "and that asks first");
+  }
+  Shown member(shell, "burner.records-unfinished-member", 900);
+  Expect(Says(*member.page, "Turn on mail again on that device"), "one who can't is told who can");
+  Expect(!ButtonOf(*member.page, "Start again here") && !ButtonOf(*member.page, "Turn on mail"),
+         "and has no button for it");
+}
+
+// ---- what came of a schedule -------------------------------------------------------------
+
+void AScheduleSaysWhatPausedIt(Shell& shell) {
+  {
+    Shown paused(shell, "bot-program-paused", 1600);
+    Expect(Says(*paused.page, "this schedule’s budget is used up"), "what paused it stands there");
+    Expect(!Says(*paused.page, "Schedule paused"), "and the plain word doesn't stand beside it");
+  }
+  Shown failed(shell, "bot-program-failed", 1600);
+  Expect(Says(*failed.page, "failed: the AI model couldn’t be reached.") &&
+             Says(*failed.page, "Next run"),
+         "a time that failed is said, with the next one");
+}
+
 // ---- a sign-out --------------------------------------------------------------------------
 
 // The sheet that asks, over any window.
@@ -438,7 +503,9 @@ extern "C" int __wrap_main(int, char**) {
         ACodeIsAskedForWhereOnlyItHelps, GoingBackSaysWhatStaysAndAsksOnlyForWhatOpens,
         AStorageKeptHereCanBeUsedAgain, ATeamIsBoughtOnceWhatItMeansWasInView,
         SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView,
-        ASecondTrySaysThatItMayCostAgain, NobodyIsSignedOutWhileNothingAnswers,
+        ASecondTrySaysThatItMayCostAgain, MailGoesOffHereOnlyWithAYes,
+        AnUnfinishedTurnOnIsStartedAgainHere, AScheduleSaysWhatPausedIt,
+        NobodyIsSignedOutWhileNothingAnswers,
         AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft,
         NothingIsLeftOnlyWhereThatIsKnown, ATeamHasNoRowThatLeadsNowhere})
     each(shell);
