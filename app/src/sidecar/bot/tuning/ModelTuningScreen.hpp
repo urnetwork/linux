@@ -43,6 +43,7 @@ class ModelTuningScreen final
   void DrawFoot(const Snapshot* now);
   FootButton ButtonOf(TuningAct act, bool first, const Snapshot& now);
   void DrawSheets();
+  void ReadNotice();
   void AskForget(const std::string& tuning);
 
   std::optional<Snapshot> now_;
@@ -77,6 +78,7 @@ class ModelTuningScreen final
 
   std::unique_ptr<StartSheet> startSheet_;
   std::unique_ptr<SendSheet> sendSheet_;
+  bool isReading_ = false;  // the sheet stepped aside for the notice
 };
 
 }  // namespace urnw::sidecar::bot

@@ -92,6 +92,18 @@ UR_TEST(SidecarBotTuning_StartsAndSendsOnlyWhatWasRead) {
   UR_EXPECT_TRUE(wiring::Contains(page, "[limit = limit_->text()]"));
 }
 
+// The sheet of what is sent is modal: it stands aside for support's notice, and is back with
+// its own page.
+UR_TEST(SidecarBotTuning_TheNoticeIsReadBeforeTheSheet) {
+  const std::string page = wiring::ReadCode(kModel);
+  UR_EXPECT_TRUE(Times(page, "follow(Section::Support, {})") == 1);
+  const std::string reads = wiring::FunctionBody(page, "void ModelTuningScreen::ReadNotice()");
+  UR_EXPECT_TRUE(
+      wiring::Before(reads, "sendSheet_->Finish();", "context().follow(Section::Support, {});"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "if (std::exchange(isReading_, false) && sendSheet_) sendSheet_->present();"));
+}
+
 // An amount is rounded in Go, once: only what the controller says is written.
 UR_TEST(SidecarBotTuning_WorksOutNoAmount) {
   for (const char* file : {kModel, kWords}) {

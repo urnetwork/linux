@@ -223,8 +223,7 @@ class ModelTuningScreen::SendSheet : public LiveSheet {
     tuning_ = send.tuning_id;
     notice_.Show(
         send.asks_notice ? T_("tuning_send_notice", "Read support’s notice first.") : "",
-        Action{T_("support_read_more", "Read more"),
-               [this] { screen_.context().follow(Section::Support, {}); }});
+        Action{T_("support_read_more", "Read more"), [this] { screen_.ReadNotice(); }});
     ShowRefusal(now, send);
 
     const ReadView view =
@@ -353,6 +352,10 @@ ModelTuningScreen::ModelTuningScreen(const ScreenContext& context, const std::st
                                              : Glib::ustring(name)) {
   EnsureBotCss();
   MakePage();
+  // back from the notice, where what is to be sent still waits
+  signal_map().connect([this] {
+    if (std::exchange(isReading_, false) && sendSheet_) sendSheet_->present();
+  });
   Open([device, key = route().argument](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openModelTuningViewControllerOn(api, device, key);
   });
@@ -653,6 +656,13 @@ void ModelTuningScreen::AskForget(const std::string& tuning) {
             if (alive.expired()) return;
             Act([tuning](const Controller& c) { c.forget(tuning); });
           });
+}
+
+// Support's page takes this one's place, and the sheet would stand over it.
+void ModelTuningScreen::ReadNotice() {
+  isReading_ = true;
+  sendSheet_->Finish();
+  context().follow(Section::Support, {});
 }
 
 void ModelTuningScreen::DrawSheets() {
