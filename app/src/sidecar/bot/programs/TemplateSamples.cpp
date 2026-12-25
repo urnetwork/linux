@@ -392,7 +392,7 @@ urnet::SidecarTemplateResultsSnapshot TemplateTaughtOf() {
 urnet::SidecarTemplateResultsSnapshot TemplateNotNeededOf() {
   urnet::SidecarTemplateResultsSnapshot shown = TemplateTaughtOf();
   auto& report = *shown.report;
-  report.path.clear();
+  report.sha256.clear();
   report.effect.reset();
   report.teach_state_id = urnet::SidecarTemplateTeachNotNeeded;
   report.scores->resize(1);

@@ -309,8 +309,8 @@ void TemplateResultsScreen::DrawReport() {
   // a rule file is in every prompt; a skill is opened by some of the runs
   const bool skill = !report.skill.empty();
   auto* verdict = report_.AddGroup();
-  AddRow(*verdict, ReportWords(report),
-         Shown(report.path.empty() ? report.library : report.path));
+  // where nothing was measured no file was written, though the path it would have had is there
+  AddRow(*verdict, ReportWords(report), Shown(report.effect ? report.path : report.library));
   if (report.effect && report.effect->clearer_description)
     AddRow(*verdict, T_("templates_opened_clearer", "A clearer description may help more"));
   if (report.removal) {
