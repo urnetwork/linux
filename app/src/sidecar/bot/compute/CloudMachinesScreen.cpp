@@ -6,6 +6,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/SignInPage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -200,8 +201,14 @@ void CloudMachinesScreen::DrawMachine(const Snapshot& snapshot) {
   openNotice_.Show(NoticeWords(snapshot, cloud),
                    Action{T_("dismiss", "Dismiss"),
                           [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
-  signIn_.Show(signsIn ? T_("cloud_error_sign_in", "This device isn’t signed in to manage it.")
-                       : Glib::ustring());
+  if (snapshot.sign_in_page_id != urnet::SidecarSignInPageNone) {
+    signIn_.Show(SignInPageText(), OpenSignInPageAgain([this] {
+                   Act([](const Controller& c) { c.openSignInPageAgain(); });
+                 }));
+  } else {
+    signIn_.Show(signsIn ? T_("cloud_error_sign_in", "This device isn’t signed in to manage it.")
+                         : Glib::ustring());
+  }
   const std::string stopped =
       machine && !machine->reason_text.empty()
           ? Format(T_("cloud_stopped_by", "{0} stopped it: {1}"), InSentence(CloudName(cloud)),

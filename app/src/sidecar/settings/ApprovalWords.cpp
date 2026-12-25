@@ -86,7 +86,12 @@ std::string UnnamedApprovalAct(const std::string& kind, const std::string& actio
   return SanitizeExternalDisplayText(action);
 }
 
-std::string ApprovalFieldLabel(const std::string& label) {
+std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
+  if (!calendar) {
+    if (label == "account") return T_("approval_field_account", "Account");
+    if (label == "audience") return T_("approval_field_audience", "Who can open it");
+    if (label == "description") return T_("approval_field_description", "Description");
+  }
   if (label == "name") return T_("name_label", "Name");
   if (label == "link") return T_("settings_calendar_link", "Calendar link");
   if (label == "host") return T_("bot_agent_host", "Host");

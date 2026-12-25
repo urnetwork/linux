@@ -7,6 +7,7 @@
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "sidecar/SignInPage.hpp"
 #include "sidecar/bot/compute/ModelWords.hpp"
 
 namespace urnw::sidecar::bot {
@@ -85,6 +86,7 @@ std::string ErrorWords(const std::string& error, const std::string& name,
               "This was changed on another "
               "device. Here is what it is "
               "now.");
+  if (error == urnet::SidecarPersonalPlanErrorReplaced) return SignInReplacedText();
   if (error == urnet::SidecarPersonalPlanErrorExpired)
     return T_("plans_error_expired",
               "The sign-in expired. Connect "
@@ -223,6 +225,13 @@ PlanStepSheet::PlanStepSheet(Gtk::Widget& over, const Step& step, Act act,
   if (step.kind == urnet::SidecarPersonalPlanStepBrowser) {
     Say(Format(T_("plans_signing_in_browser", "Finish signing in on the {} page."),
                InSentence(Shown(step.company))));
+    if (step.sign_in_page_id != urnet::SidecarSignInPageNone) {
+      auto* again = MakeButton(ButtonKind::Text, OpenSignInPageAgain([this] {
+                                 act_([](const Controller& c) { c.openPageAgain(); });
+                               }));
+      again->set_halign(Gtk::Align::START);
+      column().append(*again);
+    }
     column().append(*MakeSkeletonRows(1));
     ShowFoot({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}}});
   } else if (step.kind == urnet::SidecarPersonalPlanStepCode) {

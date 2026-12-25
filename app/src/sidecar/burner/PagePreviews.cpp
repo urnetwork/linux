@@ -711,7 +711,16 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
 
   const Route records{place::kRecords};
   const Route domain{place::kRecords, "example.com"};
-  add("records", records, PreviewRecords, Records({}));
+  add("records", records, PreviewRecords,
+      Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none")"));
+  // off on this computer alone, and nobody else receives
+  add("records-off-here", records, PreviewRecords,
+      Records(R"(,"here_state":"off","can_turn_on_here":true,"others":"none")"));
+  // another device began to turn mail on and is gone
+  add("records-unfinished", records, PreviewRecords,
+      With(R"("mail_state":"off","unfinished":{"id":"b1","device":"dana-laptop","can_start_again":true})"));
+  add("records-unfinished-member", records, PreviewRecords,
+      With(R"("mail_state":"off","unfinished":{"id":"b1"})"));
   add("records-off", records, PreviewRecords, With(R"("mail_state":"off","can_turn_on":true)"));
   add("domain", domain, PreviewRecords,
       DomainPage(

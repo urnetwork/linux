@@ -57,8 +57,8 @@ std::vector<Value> ValuesOfField(const urnet::SidecarApprovalField& field) {
 
 bool HasLines(const std::string& text) { return text.find('\n') != std::string::npos; }
 
-std::string LabelOf(const std::string& id, const std::string& name) {
-  const std::string words = ApprovalFieldLabel(id);
+std::string LabelOf(const std::string& id, const std::string& name, bool calendar = false) {
+  const std::string words = ApprovalFieldLabel(id, calendar);
   if (!words.empty()) return words;
   if (!name.empty()) return name;
   return id.empty() ? T_("approval_field_details", "Details") : id;
@@ -100,11 +100,11 @@ Gtk::Widget* MakeUnder(const ApprovalLine& line) {
 
 }  // namespace
 
-std::vector<ApprovalLine> ApprovalLinesOf(const ApprovalFields& fields) {
+std::vector<ApprovalLine> ApprovalLinesOf(const ApprovalFields& fields, bool calendar) {
   std::vector<ApprovalLine> lines;
   for (const auto& field : ValuesOf(fields)) {
     ApprovalLine line;
-    line.label = LabelOf(field.label_id, field.name);
+    line.label = LabelOf(field.label_id, field.name, calendar);
     if (field.entry_number > 0) line.label += " (" + CountText(field.entry_number) + ")";
     if (field.outside)
       line.label = JoinFacts({line.label, T_("bot_run_untrusted_text", "Untrusted text")});

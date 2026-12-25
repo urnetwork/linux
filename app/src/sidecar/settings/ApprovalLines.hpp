@@ -33,7 +33,9 @@ struct ApprovalLine {
   // what an agent or somebody else wrote
   bool under = false;
 };
-std::vector<ApprovalLine> ApprovalLinesOf(const ApprovalFields& fields);
+// `calendar`: of an event, or of a change of a calendar, whose account, audience and
+// description are not what another request means by them.
+std::vector<ApprovalLine> ApprovalLinesOf(const ApprovalFields& fields, bool calendar = false);
 
 // A sentence, and under it what it is about, as the request has it.
 struct ApprovalSentence {

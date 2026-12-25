@@ -9,6 +9,7 @@
 #include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/SignInPage.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -78,6 +79,7 @@ std::string Notice(const Snapshot& snapshot) {
               "You have the most services you can connect. Disconnect one first.");
   if (error == urnet::SidecarConnectionErrorChanged)
     return T_("connections_changed", "This connection changed. Review it again.");
+  if (error == urnet::SidecarConnectionErrorReplaced) return SignInReplacedText();
   if (error == urnet::SidecarConnectionErrorNoBrowser)
     return T_("connections_no_browser",
               "This app can’t open a service’s sign-in. Connect it from another device.");
@@ -247,10 +249,21 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
 
   bool Idle() const { return shown_->act_id.empty(); }
 
+  // Why it doesn't work, or that its sign-in waits in the browser.
+  void ShowState(const std::string& words) {
+    if (shown_->sign_in_page_id == urnet::SidecarSignInPageNone) {
+      state_.Show(words);
+    } else {
+      state_.Show(SignInPageText(), OpenSignInPageAgain([this] {
+                    Act([](const Controller& c) { c.openSignInPageAgain(); });
+                  }));
+    }
+  }
+
   void ShowConnection(const Connection& connection) {
     const std::string key = connection.key;
     const bool idle = Idle();
-    state_.Show(StateDetail(connection.state_id));
+    ShowState(StateDetail(connection.state_id));
     summary_->set_visible(false);
     FactsCard::Facts facts = {{T_("connections_service", "Service"), ServiceName(connection)}};
     if (!connection.account_name.empty()) {
@@ -306,7 +319,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
   // What an agent may do with it is the person's choice, none at first.
   void ShowConnect(const Service& service) {
     const bool connecting = shown_->act_id == urnet::SidecarConnectionActConnect;
-    state_.Show({});
+    ShowState({});
     facts_.Show({});
     summary_->set_text(service.summary);
     summary_->set_visible(!service.summary.empty());
@@ -510,6 +523,9 @@ void AddConnections(Areas& areas) {
   Snapshot unavailable;
   unavailable.read = SampleRead<urnet::SidecarReadState>("unavailable");
   add("connections-unavailable", unavailable, "");
+  connect.act_id = urnet::SidecarConnectionActConnect;
+  connect.sign_in_page_id = urnet::SidecarSignInPageOpened;
+  add("connect-service-browser", connect, "");
 #endif
 }
 

@@ -79,6 +79,10 @@ std::vector<std::string> About(const Snapshot& storage) {
   const auto& where = *storage.where;
   const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
   std::vector<std::string> lines;
+  if (storage.joined_after_start_over)
+    lines.push_back(Format(T_("storage_start_joined",
+                              "Your network’s storage is on {}. This device uses it from now on."),
+                           InSentence(where.holder_name)));
   if (where.id == urnet::SidecarStorageWhereHosted) {
     lines.push_back(InAppDirection(T_("storage_hosted_line",
                                       "Compute plans and Team keep a hosted copy of your storage, "
@@ -252,6 +256,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     AttentionParts parts;
     if (storage.keys_missing) {
       parts.title = T_("sidecar_state_keystore_lost", "This device lost its keys for this network");
+      parts.text = T_("storage_keys_missing_computer",
+                      "This computer’s storage came back from its backup, but its keys didn’t. Your "
+                      "recovery brings them back; without it, this storage can’t be read.");
     } else if (!storage.full_holder_name.empty()) {
       parts.title = Format(T_("storage_full_on_holder", "Storage full on {}"),
                            InSentence(storage.full_holder_name));

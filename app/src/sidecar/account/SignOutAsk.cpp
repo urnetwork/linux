@@ -112,6 +112,11 @@ std::string DeviceStays() {
             "everything here.");
 }
 
+// Where the storage stays behind for now, the next sign-in here has it.
+std::string FoundAgain() {
+  return T_("sign_out_found_again", "Signing in to this network here again finds everything.");
+}
+
 // It didn't go through, or can't now.
 void SayFailed(Face& face, const std::string& error, const Acts& acts) {
   const Action leave{T_("sign_out_leave", "Sign out and leave it here"), acts.leave};
@@ -123,7 +128,7 @@ void SayFailed(Face& face, const std::string& error, const Acts& acts) {
                  "sign out while you’re online.")});
   } else if (error == urnet::SidecarSignOutLocked) {
     face.Say({T_("sign_out_unlock_first", "Unlock Burner and Bot first, then sign out."),
-              DeviceStays()});
+              DeviceStays(), FoundAgain()});
   } else if (error == urnet::SidecarSignOutNotHere) {
     // the person's own ur runs the services: this computer stays in its network with it
     face.Say({Format(T_("sign_out_own_ur",
@@ -133,7 +138,7 @@ void SayFailed(Face& face, const std::string& error, const Acts& acts) {
                         "run {}."),
                      InSentence("ur logout"))});
   } else if (error == urnet::SidecarSignOutNotOpen || error == urnet::SidecarSignOutStartOver) {
-    face.Say({DeviceStays()});
+    face.Say({DeviceStays(), FoundAgain()});
   } else {
     // the services don't answer, so nobody can say what stays, or the sign-out failed
     face.Say({error == urnet::SidecarSignOutNoAnswer
@@ -191,7 +196,8 @@ Face FaceOf(const Snapshot& now, const Acts& acts) {
   } else if (step == urnet::SidecarSignOutStepMoving) {
     face.Say({T_("sign_out_storage_moving",
                  "Your storage is being moved. This device can leave your network once that’s "
-                 "finished. You can still sign out and leave everything here.")});
+                 "finished. You can still sign out and leave everything here."),
+              FoundAgain()});
     face.act = leave;
   } else if (step == urnet::SidecarSignOutStepUnreadable) {
     face.Say({T_("sign_out_storage_unreadable",
