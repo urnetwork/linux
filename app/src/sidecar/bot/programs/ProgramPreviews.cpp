@@ -181,6 +181,9 @@ void AddProgramPreviews(Areas& areas) {
   });
   templates("bot-template-installed", TemplatesRoute(), TemplateReceiptOf);
   templates("bot-template-drafts", TemplateDraftsRoute("limiter"), TemplateDraftsOf);
+  templates("bot-template-teach", TemplatesRoute(), TemplateTeachOf);
+  templates("bot-template-teach-plan", TemplatesRoute(), TemplateTeachPlanOf);
+  templates("bot-template-teach-few", TemplatesRoute(), TemplateTeachFewOf);
 
   const auto results = [&add](const char* name, bool reports,
                               std::function<urnet::SidecarTemplateResultsSnapshot()> make) {
@@ -194,6 +197,9 @@ void AddProgramPreviews(Areas& areas) {
   };
   results("bot-template-checks", false, TemplateChecksOf);
   results("bot-template-report", true, TemplateReportOf);
+  results("bot-template-report-skill", true, TemplateSkillReportOf);
+  results("bot-template-report-taught", true, TemplateTaughtOf);
+  results("bot-template-report-not-needed", true, TemplateNotNeededOf);
 
   const auto skills = [&add](const char* name, std::function<void(SkillsScreen& screen)> show) {
     add(name, [show = std::move(show)](ScreenContext context) -> Screen* {

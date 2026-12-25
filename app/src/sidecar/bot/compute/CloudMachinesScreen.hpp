@@ -12,6 +12,7 @@
 
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/compute/CloudWords.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -92,6 +93,8 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
   std::unique_ptr<CloudDelete> deleting_;
   std::string removes_;
   std::unique_ptr<CloudRemoved> removing_;
+  // over the start of an enclave, until the page of the privacy tiers is accepted
+  std::unique_ptr<TiersTask> tiers_;
   std::string menu_;
 };
 

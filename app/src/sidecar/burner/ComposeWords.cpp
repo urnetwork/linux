@@ -38,7 +38,6 @@ Said SendLineText(const urnet::SidecarMailSendLine& line) {
                    domain, SizeText(line.cap), SizeText(line.size)),
             Tone::Caution};
   }
-  // sending it takes more data than its own size
   if (line.kind == urnet::SidecarMailSendLineUpload) {
     return {Format(T_("burner_check_upload",
                       "Sending to {0} uploads about {1}, because its server doesn’t take mail in "

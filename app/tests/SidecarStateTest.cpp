@@ -273,6 +273,8 @@ UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {
   UR_EXPECT_TRUE(WordsForBusy("other")->key == std::string("ur_busy_other"));
   UR_EXPECT_FALSE(WordsForActionError("").has_value());
   UR_EXPECT_TRUE(WordsForActionError("pair_limit")->key == std::string("ur_set_up_limit"));
+  UR_EXPECT_TRUE(WordsForActionError("team_unpaid")->key ==
+                 std::string("sidecar_state_team_unpaid"));
   // a failure this app has no words for is still a failure
   UR_EXPECT_TRUE(WordsForActionError("a_newer_error")->key ==
                  std::string("sidecar_state_unavailable"));

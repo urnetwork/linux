@@ -81,7 +81,7 @@ urnet::SidecarTemplatesSnapshot TemplatesOf() {
                  "Keeps the tests under a time you set, and splits the slow ones."),
       TemplateOf("updates", "Dependency updates", "1.0",
                  "Opens one pull request for each update that passes your tests.")};
-  shown.templates->at(1).can_draft = true;
+  shown.templates->at(1).can_draft = shown.templates->at(1).can_teach = true;
   return shown;
 }
 
@@ -177,6 +177,61 @@ urnet::SidecarTemplatesSnapshot TemplateDraftsOf() {
   return shown;
 }
 
+urnet::SidecarTemplatesSnapshot TemplateTeachOf() {
+  urnet::SidecarTemplatesSnapshot shown = TemplatesOf();
+  auto& form = shown.form.emplace();
+  form.template_ = shown.templates->at(1);
+  form.change = urnet::SidecarTemplateInstall;
+  form.repository = "/work/limiter";
+  form.when = NightlyOf();
+  form.teach = true;
+  form.library = "go.example/ratelimit";
+  form.needs_draft_model = true;
+  shown.review = ReviewAt(urnet::SidecarReviewStageForm);
+  shown.review->can_review = false;
+  return shown;
+}
+
+urnet::SidecarTemplatesSnapshot TemplateTeachPlanOf() {
+  urnet::SidecarTemplatesSnapshot shown = TemplatePlanOf();
+  shown.form = TemplateTeachOf().form;
+  shown.form->draft_model = "claude-opus-5";
+  shown.form->needs_draft_model = false;
+  shown.form->whole = true;
+  auto& plan = *shown.plan;
+  plan.template_ = shown.form->template_;
+  plan.unsupported.reset();
+  plan.draft_model = "claude-opus-5";
+  auto& teach = plan.teach.emplace();
+  teach.library = shown.form->library;
+  teach.skill_paths = urnet::StringList{".claude/skills/ratelimit/SKILL.md",
+                                        ".agents/skills/ratelimit/SKILL.md"};
+  teach.mined_count = 21;
+  teach.own_count = 3;
+  // a quarter of them, and three runs of each: once for those, twice for the others
+  teach.drafted_from_count = 6;
+  teach.measured_on_count = 18;
+  teach.needed_count = 10;
+  teach.run_count = 126;
+  teach.cost_nano_usd = 6 * kDollar + 40 * kCent;
+  teach.asks_over_nano_usd = plan.run_budget_nano_usd;
+  teach.own_tasks_path = ".ur/evals/tasks/";
+  return shown;
+}
+
+urnet::SidecarTemplatesSnapshot TemplateTeachFewOf() {
+  urnet::SidecarTemplatesSnapshot shown = TemplateTeachPlanOf();
+  shown.plan->blocked = urnet::SidecarTemplateTeachTooFew;
+  auto& teach = *shown.plan->teach;
+  teach.mined_count = 5;
+  teach.own_count = 0;
+  teach.drafted_from_count = 1;
+  teach.measured_on_count = 4;
+  teach.run_count = teach.cost_nano_usd = teach.asks_over_nano_usd = 0;
+  shown.review->can_act = false;
+  return shown;
+}
+
 urnet::SidecarTemplateResultsSnapshot TemplateChecksOf() {
   urnet::SidecarTemplateResultsSnapshot shown;
   shown.version = 1;
@@ -234,6 +289,7 @@ urnet::SidecarTemplateResultsSnapshot TemplateReportOf() {
   shown.read = SampleRead<urnet::SidecarReadState>("content");
   auto& report = shown.report.emplace();
   report.path = "AGENTS.md";
+  report.always_read = true;
   report.sha256 = kDigest;
   auto& effect = report.effect.emplace();
   effect.verdict = urnet::SidecarTemplateHelps;
@@ -264,6 +320,7 @@ urnet::SidecarTemplateResultsSnapshot TemplateReportOf() {
   report.run_count = 3;
   report.total_run_count = 27;
   urnet::SidecarTemplateDraft draft;
+  draft.kind_id = urnet::SidecarTemplateDraftRepository;
   draft.model = "claude-opus-5";
   draft.effect = effect;
   draft.effect->verdict = urnet::SidecarTemplateNoDifference;
@@ -277,6 +334,70 @@ urnet::SidecarTemplateResultsSnapshot TemplateReportOf() {
   draft.drafted_from = urnet::StringList{"Fix a race", "Add a flag"};
   draft.measured_on = urnet::StringList{"Split a slow test"};
   report.drafts = urnet::SidecarTemplateDraftList{draft};
+  return shown;
+}
+
+urnet::SidecarTemplateResultsSnapshot TemplateSkillReportOf() {
+  urnet::SidecarTemplateResultsSnapshot shown = TemplateReportOf();
+  auto& report = *shown.report;
+  report.path = ".claude/skills/ratelimit/SKILL.md";
+  report.skill = "ratelimit";
+  report.always_read = false;
+  report.effect->verdict = urnet::SidecarTemplateRarelyOpened;
+  auto& with = report.scores->at(1);
+  with.text =
+      "---\nname: ratelimit\ndescription: Notes on the limiter.\n---\n\nOpen one window for each "
+      "client, and close it in a defer.";
+  auto& openings = with.openings.emplace();
+  openings.opened_count = 5;
+  openings.known_count = 35;
+  openings.not_known_count = 1;
+  openings.rare = openings.has_gain = true;
+  openings.gain_points = 14;
+  auto& draft = report.drafts->front();
+  draft.kind_id = urnet::SidecarTemplateDraftDescription;
+  draft.effect->verdict = urnet::SidecarTemplateHelps;
+  draft.effect->clearer_description = false;
+  draft.before = with;
+  draft.after->openings = with.openings;
+  draft.after->openings->opened_count = 31;
+  draft.after->openings->known_count = 36;
+  draft.after->openings->not_known_count = 0;
+  draft.lines = urnet::SidecarDiffLineList{
+      {urnet::SidecarDiffRemoved, "description: Notes on the limiter.", 1},
+      {urnet::SidecarDiffAdded,
+       "description: Use when a change touches a request limit or its window.", 1}};
+  report.dropped_draft_count = 1;
+  return shown;
+}
+
+urnet::SidecarTemplateResultsSnapshot TemplateTaughtOf() {
+  urnet::SidecarTemplateResultsSnapshot shown = TemplateSkillReportOf();
+  auto& report = *shown.report;
+  report.effect->verdict = urnet::SidecarTemplateHelps;
+  report.effect->clearer_description = true;
+  report.library = "go.example/ratelimit";
+  report.teach_state_id = urnet::SidecarTemplateTeachMeasured;
+  report.scores->at(1).openings->opened_count = 14;
+  report.drafts.reset();
+  report.dropped_draft_count = 0;
+  report.drafted_from = urnet::StringList{"Limit a route", "Raise a window"};
+  report.skill_lines = urnet::SidecarDiffLineList{
+      {urnet::SidecarDiffAdded, "# ratelimit", 1},
+      {urnet::SidecarDiffAdded, "Open one window for each client, and close it in a defer.", 1}};
+  report.addition = urnet::SidecarTemplatePull{"#51", "passing"};
+  return shown;
+}
+
+urnet::SidecarTemplateResultsSnapshot TemplateNotNeededOf() {
+  urnet::SidecarTemplateResultsSnapshot shown = TemplateTaughtOf();
+  auto& report = *shown.report;
+  report.sha256.clear();
+  report.effect.reset();
+  report.teach_state_id = urnet::SidecarTemplateTeachNotNeeded;
+  report.scores->resize(1);
+  report.skill_lines.reset();
+  report.addition.reset();
   return shown;
 }
 

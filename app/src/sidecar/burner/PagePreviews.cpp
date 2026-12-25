@@ -501,6 +501,10 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       Form(
           std::string(kBadTo) + kFields +
           R"(,"bad_count":1,"lines":[{"domain":"example.com","kind":"slow","delay_minute_count":20}])"));
+  add("compose-upload", compose, PreviewCompose,
+      Form(
+          std::string(kTo) + kFields +
+          R"(,"can_send":true,"lines":[{"domain":"example.com","kind":"upload","size":{"tenths":120,"unit":"megabyte"}}])"));
   add("compose-empty", compose, PreviewCompose, Form({}));
   add("compose-sending", compose, PreviewCompose,
       Form(std::string(kTo) + kFields + R"(,"locked":true,"sending":true,"can_send":true)"));

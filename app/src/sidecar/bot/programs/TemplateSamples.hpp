@@ -20,9 +20,18 @@ urnet::SidecarTemplatesSnapshot TemplateFileOf();
 urnet::SidecarTemplatesSnapshot TemplateReceiptOf();
 // The drafts of a program that one made.
 urnet::SidecarTemplatesSnapshot TemplateDraftsOf();
+// The eval suite that teaches a library: its choices, all it will do, and too few tasks.
+urnet::SidecarTemplatesSnapshot TemplateTeachOf();
+urnet::SidecarTemplatesSnapshot TemplateTeachPlanOf();
+urnet::SidecarTemplatesSnapshot TemplateTeachFewOf();
 
 urnet::SidecarTemplateResultsSnapshot TemplateChecksOf();
 urnet::SidecarTemplateResultsSnapshot TemplateReportOf();
+// Of a skill that few runs opened; of one that was written for a library; and of a library
+// that needs none.
+urnet::SidecarTemplateResultsSnapshot TemplateSkillReportOf();
+urnet::SidecarTemplateResultsSnapshot TemplateTaughtOf();
+urnet::SidecarTemplateResultsSnapshot TemplateNotNeededOf();
 
 }  // namespace urnw::sidecar::bot
 

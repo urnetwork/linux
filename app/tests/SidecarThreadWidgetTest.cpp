@@ -1243,35 +1243,27 @@ void WhatASendNeedsStandsWhole() {
     Settle();
     Expect(StandsWhole(sheet, permission), "what a session may do stands whole");
   }
-  const std::string line =
-      "The whole task, and each file that the session reads for it, go to the company behind the "
-      "program, which keeps them as its own terms say";
-  send.step = "disclosure";
+  // who can read it is the privacy tiers' page over this one: here is only what didn't go
+  const std::string task =
+      "Read the notes of every release since the limiter was written, and list each one that "
+      "changed what a window counts";
+  send.step = "failed";
   send.session = session;
+  send.sessions.reset();
+  send.task = task;
   bot::AttachedSendSheet sheet(page.window(), send, nothing);
   sheet.Show(send);
   sheet.present();
   Settle();
-  Gtk::Button* understand = ButtonNamed(sheet, "I understand");
-  Expect(understand && !understand->get_sensitive(),
-         "a disclosure isn't accepted before it is there");
-  send.disclosure.emplace();
-  send.disclosure->summary = "The task goes to a session of another program.";
-  send.disclosure->exposed = urnet::StringList{line};
-  send.disclosure->private_ = urnet::StringList{line + ", twice"};
+  Expect(StandsWhole(sheet, task), "a task that wasn't taken stands whole");
+  Expect(!ButtonNamed(sheet, "I understand"), "no text is accepted here any more");
+  Gtk::Button* again = ButtonNamed(sheet, "Try again");
+  Expect(again && again->get_mapped() && !again->get_sensitive(),
+         "it goes again only where the session can take it");
+  send.can_resend = true;
   sheet.Show(send);
   Settle();
-  Expect(StandsWhole(sheet, line) && StandsWhole(sheet, line + ", twice"),
-         "each line of a disclosure stands whole");
-  Gtk::Button* more = ButtonNamed(sheet, "More below");
-  if (more && more->get_mapped()) {
-    Expect(understand && !understand->get_sensitive(), "it isn't accepted before its end was seen");
-    g_signal_emit_by_name(more->gobj(), "clicked");
-    Settle();
-  }
-  Expect(understand && understand->get_sensitive() && sheet.get_default_widget() != understand &&
-             sheet.get_focus() != understand,
-         "I understand is on then, and Enter does not press it");
+  Expect(again && again->get_sensitive(), "and then the same button is on");
 }
 
 // The deadline's clock (T33) in a language with digits of its own: it shows those, and reads

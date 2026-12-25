@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/compute/ComputeArea.hpp"
 
+#include <memory>
+
 #include "sidecar/Area.hpp"
 #include "sidecar/bot/compute/AgentSettingsScreen.hpp"
 #include "sidecar/bot/compute/AmplifiersScreen.hpp"
@@ -11,6 +13,7 @@
 #include "sidecar/bot/compute/PersonalPlansScreen.hpp"
 #include "sidecar/bot/compute/PickerScreen.hpp"
 #include "sidecar/bot/compute/ProviderKeyScreen.hpp"
+#include "sidecar/bot/compute/ProviderNotices.hpp"
 #include "sidecar/bot/compute/ProvidersScreen.hpp"
 
 namespace urnw::sidecar::bot {
@@ -41,6 +44,9 @@ void AddCompute(Areas& areas, const BotLinkPtr& link) {
   Add<ProviderKeyScreen>(areas, link, {"A8"});
   Add<CloudSetupScreen>(areas, link, {"CL1"});
   Add<CloudMachinesScreen>(areas, link, {"CL10"});
+  areas.AddFollower([](Host& host, Notices& notices) -> std::shared_ptr<void> {
+    return std::make_shared<ProviderNotices>(host, notices);
+  });
 }
 
 }  // namespace urnw::sidecar::bot

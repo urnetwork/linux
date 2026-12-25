@@ -3419,6 +3419,26 @@ msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "Después se podrá gastar hasta el nuevo presupuesto."
 
+#. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
+msgctxt "approval_note_does_recover_ask"
+msgid "Somebody used this person’s recovery code. Ask them in another way whether it was them."
+msgstr "Alguien usó el código de recuperación de esta persona. Pregúntale por otra vía si fue ella."
+
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.
+msgctxt "approval_note_does_recover_cosign"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or another device of this person stops it."
+msgstr "El dispositivo nuevo tendrá acceso cuando pasen tres días y hayan firmado suficientes administradores, a menos que lo detenga un propietario u otro dispositivo de esta persona."
+
+#. Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.
+msgctxt "approval_note_does_recover_from"
+msgid "The device can get in from {}."
+msgstr "El dispositivo podrá tener acceso a partir de: {}."
+
+#. Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.
+msgctxt "approval_note_does_recover_mine"
+msgid "Somebody used your recovery code. If it wasn’t you, it has to be stopped before the device gets in."
+msgstr "Alguien usó tu código de recuperación. Si no fuiste tú, hay que detener la recuperación antes de que el dispositivo tenga acceso."
+
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
 msgctxt "approval_note_does_recover_owner"
 msgid "The new device gets in three days after the recovery started, unless an Owner or another device of this person stops it."
@@ -12520,6 +12540,11 @@ msgstr "Nombre del enclave"
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "Primero ponle nombre al enclave."
+
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "Una red con el plan gratuito no puede rentar con nosotros una computadora en la nube, porque sus aprobaciones se quedan en tus propios dispositivos. Puedes configurar una en tu propia cuenta de Google Cloud o AWS."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -25566,7 +25591,7 @@ msgstr "La última ejecución se detuvo al cerrarse la app."
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. Under the schedule, on a computer whose app or helper should start it but can't now. The schedule names this computer, so nothing would run until something changes.
 msgctxt "programs_schedule_not_starting"
 msgid "This computer can’t start scheduled programs right now, so this won’t run. Choose another device, or restart URnetwork here."
-msgstr "Este equipo no puede iniciar programas programados en este momento, así que esto no se ejecutará. Elige otro dispositivo o reinicia URnetwork aquí."
+msgstr "Esta computadora no puede iniciar programas programados en este momento, así que esto no se ejecutará. Elige otro dispositivo o reinicia URnetwork aquí."
 
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
@@ -28169,7 +28194,7 @@ msgstr "La extensión de URnetwork de tu navegador, u otra aplicación de URnetw
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
 msgctxt "set_up_error_no_unlock"
 msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
-msgstr "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+msgstr "Esta computadora no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
 msgctxt "set_up_error_presence"
@@ -28747,6 +28772,11 @@ msgstr "Iniciando…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "No se puede leer parte de lo que guardó este dispositivo. Reintentando…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "Este equipo aún no está pagado. Cuando tenga un plan Team, podrás configurar este dispositivo."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"
@@ -32647,7 +32677,7 @@ msgstr "Otro dispositivo ya aprobó este, así que ya no puedes volver."
 #. The answer of the page "Go back to the old device" while the new device has set up cloud computers or servers: their keys would be deleted with it.
 msgctxt "take_back_machines"
 msgid "This device has cloud computers or servers. Remove them first, then try again."
-msgstr "Este dispositivo tiene ordenadores en la nube o servidores. Quítalos primero y vuelve a intentarlo."
+msgstr "Este dispositivo tiene computadoras en la nube o servidores. Quítalos primero y vuelve a intentarlo."
 
 #. On the page "Go back to the old device", under what is deleted: what the person gets for it. "Here" is on this phone or computer.
 msgctxt "take_back_opens"

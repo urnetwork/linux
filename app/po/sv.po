@@ -1682,7 +1682,7 @@ msgstr "Pusha till en Git-server"
 #. What an agent asks to do: use a repository on a git host outside URnetwork
 msgctxt "approval_act_git_repository_use"
 msgid "Use a git repository"
-msgstr "Använda ett Git-förråd"
+msgstr "Använda ett Git-kodförråd"
 
 #. What an agent asks to do: invite a person to the network
 msgctxt "approval_act_invite"
@@ -2227,7 +2227,7 @@ msgstr "Vad det innehåller"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the person’s own repository the import would work on, None, or It asks later.
 msgctxt "approval_field_import_repository"
 msgid "Repository it works on"
-msgstr "Arkiv den arbetar med"
+msgstr "Kodförråd den arbetar med"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a web address, such as https://github.com/example/skills.git.
 msgctxt "approval_field_import_source"
@@ -2337,7 +2337,7 @@ msgstr "Får mejla vem som helst på"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of git repositories, such as github.com/example/app.
 msgctxt "approval_field_may_use_git"
 msgid "May use git repositories"
-msgstr "Får använda git-arkiv"
+msgstr "Får använda Git-kodförråd"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of calendars the agents may add to and change, or None.
 msgctxt "approval_field_may_write_calendars"
@@ -2562,7 +2562,7 @@ msgstr "Kodförråd"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.
 msgctxt "approval_field_repository_id"
 msgid "Repository ID"
-msgstr "Repo-id"
+msgstr "Kodförrådets id"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.
 msgctxt "approval_field_restored"
@@ -3327,7 +3327,7 @@ msgstr "Kodförrådet finns på din lista, men sessionen har läst text utifrån
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.
 msgctxt "approval_note_does_git_use"
 msgid "An agent asks to use the git repository named here."
-msgstr "En agent ber om att få använda Git-förrådet som anges här."
+msgstr "En agent ber om att få använda Git-kodförrådet som anges här."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.
 msgctxt "approval_note_does_host_runs"
@@ -3418,6 +3418,26 @@ msgstr "Den här sessionen har redan bett om exakt samma push."
 msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "Därefter kan det nya budgetbeloppet användas fullt ut."
+
+#. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
+msgctxt "approval_note_does_recover_ask"
+msgid "Somebody used this person’s recovery code. Ask them in another way whether it was them."
+msgstr "Någon har använt den här personens återställningskod. Fråga personen på ett annat sätt om det var hen."
+
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.
+msgctxt "approval_note_does_recover_cosign"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or another device of this person stops it."
+msgstr "Den nya enheten får tillgång när tre dagar har gått och tillräckligt många administratörer har signerat, om inte en ägare eller en annan av personens enheter stoppar det."
+
+#. Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.
+msgctxt "approval_note_does_recover_from"
+msgid "The device can get in from {}."
+msgstr "Enheten kan få tillgång tidigast: {}."
+
+#. Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.
+msgctxt "approval_note_does_recover_mine"
+msgid "Somebody used your recovery code. If it wasn’t you, it has to be stopped before the device gets in."
+msgstr "Någon har använt din återställningskod. Om det inte var du måste återställningen stoppas innan enheten får tillgång."
 
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
 msgctxt "approval_note_does_recover_owner"
@@ -3817,7 +3837,7 @@ msgstr "Efter det pågående arbetet"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Applies to: the approval stands for later work too.
 msgctxt "approval_word_all_work"
 msgid "All work in this repository from now on, until you revoke it"
-msgstr "Allt arbete i det här arkivet från och med nu, tills du återkallar det"
+msgstr "Allt arbete i det här kodförrådet från och med nu, tills du återkallar det"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it.
 msgctxt "approval_word_any_account"
@@ -4277,12 +4297,12 @@ msgstr "i en TEE med leverantörens egen kod i: du litar på leverantören"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: the template’s files are added by a pull request.
 msgctxt "approval_word_template_install"
 msgid "Installs the template in the repository"
-msgstr "Installerar mallen i arkivet"
+msgstr "Installerar mallen i kodförrådet"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: a newer version of the template replaces the one in the repository, by a pull request.
 msgctxt "approval_word_template_update"
 msgid "Updates the template in the repository"
-msgstr "Uppdaterar mallen i arkivet"
+msgstr "Uppdaterar mallen i kodförrådet"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
 msgctxt "approval_word_text_file"
@@ -12520,6 +12540,11 @@ msgstr "Enklavens namn"
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "Ge enklaven ett namn först."
+
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "Ett nätverk med gratisplanen kan inte hyra en molndator av oss, eftersom dess godkännanden stannar på dina egna enheter. Du kan ställa in en i ditt eget Google Cloud- eller AWS-konto."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -24821,7 +24846,7 @@ msgstr "Vem som kan öppna den"
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.
 msgctxt "programs_bad_branch"
 msgid "Name one repository, and branches without patterns."
-msgstr "Ange ett kodarkiv och grenar utan mönster."
+msgstr "Ange ett kodförråd och grenar utan mönster."
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.
 msgctxt "programs_bad_name"
@@ -28747,6 +28772,11 @@ msgstr "Startar…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "En del av det den här enheten har sparat kan inte läsas. Försöker igen…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "Det här teamet är inte betalt än. När det har ett Team-abonnemang kan du konfigurera den här enheten."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"
@@ -35616,7 +35646,7 @@ msgstr "9 av 10 körningar tar upp till {}"
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.
 msgctxt "templates_no_checks"
 msgid "None of its checks fits this repository."
-msgstr "Ingen av kontrollerna passar det här kodarkivet."
+msgstr "Ingen av kontrollerna passar det här kodförrådet."
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.
 msgctxt "templates_no_checks_yet"

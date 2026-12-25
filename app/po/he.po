@@ -1846,7 +1846,7 @@ msgstr "מאפשר"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.
 msgctxt "approval_field_also_read"
 msgid "This session has also read"
-msgstr "ההפעלה הזאת קראה גם את"
+msgstr "הסשן הזה קרא גם את"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.
 msgctxt "approval_field_amount_kept"
@@ -2641,7 +2641,7 @@ msgstr "שירות"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.
 msgctxt "approval_field_session"
 msgid "Session"
-msgstr "הפעלה"
+msgstr "סשן"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.
 msgctxt "approval_field_setting"
@@ -3061,12 +3061,12 @@ msgstr "יש עוד למטה"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
 msgctxt "approval_note_act_done"
 msgid "{0} already did exactly this action ({1}), before the session went on here. If you approve, it happens again."
-msgstr "המכשיר {0} כבר ביצע בדיוק את הפעולה הזאת ({1}), לפני שההפעלה המשיכה כאן. אישור יגרום לכך שהיא תתבצע שוב."
+msgstr "המכשיר {0} כבר ביצע בדיוק את הפעולה הזאת ({1}), לפני שהסשן המשיך כאן. אישור יגרום לכך שהיא תתבצע שוב."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.
 msgctxt "approval_note_act_done_similar"
 msgid "{0} already did an action of this kind ({1}), before the session went on here. This may be the same one. If you approve, it can happen twice."
-msgstr "המכשיר {0} כבר ביצע פעולה מהסוג הזה ({1}), לפני שההפעלה המשיכה כאן. ייתכן שזו אותה פעולה. אישור עלול לגרום לכך שהיא תתבצע פעמיים."
+msgstr "המכשיר {0} כבר ביצע פעולה מהסוג הזה ({1}), לפני שהסשן המשיך כאן. ייתכן שזו אותה פעולה. אישור עלול לגרום לכך שהיא תתבצע פעמיים."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The person went on with a Bot session here while the device that had it could not be reached, so nobody knows what its agent did since. {device} is that device’s name. The button bot_run_stop_asking_away can stand beside it.
 msgctxt "approval_note_act_offline"
@@ -3236,7 +3236,7 @@ msgstr "ייתכן שיש בזה סיסמה, מפתח או סוד אחר."
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A terminal in which commands can be typed for as long as it is open.
 msgctxt "approval_note_check_session"
 msgid "It opens a session that takes commands until it is closed."
-msgstr "זה פותח הפעלה שמקבלת פקודות עד שסוגרים אותה."
+msgstr "זה פותח סשן שמקבל פקודות עד שסוגרים אותו."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Support = URnetwork’s own.
 msgctxt "approval_note_check_support_private"
@@ -3271,7 +3271,7 @@ msgstr "המכשיר החדש מקבל גישה לרשת שלך. יש לאשר �
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.
 msgctxt "approval_note_does_attached_task"
 msgid "The whole task goes to a session on that device. It runs on your plan, with that device’s permissions."
-msgstr "המשימה כולה נשלחת להפעלה במכשיר ההוא. היא רצה על חשבון התוכנית שלך ועם ההרשאות של המכשיר ההוא."
+msgstr "המשימה כולה נשלחת לסשן במכשיר ההוא. היא רצה על חשבון התוכנית שלך ועם ההרשאות של המכשיר ההוא."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.
 msgctxt "approval_note_does_call_service"
@@ -3326,7 +3326,7 @@ msgstr "המאגר הזה ברשימה שלך, אבל הוא לא נבחר לת�
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.
 msgctxt "approval_note_does_git_session"
 msgid "This repository is on your list, but the session has read text from outside, which can mislead an agent. Approving allows it for this session."
-msgstr "המאגר הזה ברשימה שלך, אבל ההפעלה קראה טקסט מבחוץ, שעלול להטעות סוכן. האישור מתיר אותו להפעלה הזאת."
+msgstr "המאגר הזה ברשימה שלך, אבל הסשן קרא טקסט מבחוץ, שעלול להטעות סוכן. האישור מתיר אותו לסשן הזה."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.
 msgctxt "approval_note_does_git_use"
@@ -3416,12 +3416,32 @@ msgstr "אישור שולח את הדחיפה הזאת לשרת ה-Git, פעם �
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.
 msgctxt "approval_note_does_push_again"
 msgid "This session has asked for this same push before."
-msgstr "ההפעלה הזאת כבר ביקשה בדיוק את הדחיפה הזאת."
+msgstr "הסשן הזה כבר ביקש בדיוק את הדחיפה הזאת."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.
 msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "אחרי זה אפשר להוציא עד גובה התקציב החדש."
+
+#. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
+msgctxt "approval_note_does_recover_ask"
+msgid "Somebody used this person’s recovery code. Ask them in another way whether it was them."
+msgstr "מישהו השתמש בקוד השחזור של האדם הזה. כדאי לשאול אותו בדרך אחרת אם זה היה הוא."
+
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.
+msgctxt "approval_note_does_recover_cosign"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or another device of this person stops it."
+msgstr "המכשיר החדש יקבל גישה אחרי שיעברו שלושה ימים ומספיק מנהלים יחתמו, אלא אם בעלים או מכשיר אחר של אותו אדם יעצור זאת."
+
+#. Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.
+msgctxt "approval_note_does_recover_from"
+msgid "The device can get in from {}."
+msgstr "המכשיר יוכל לקבל גישה החל מ: {}."
+
+#. Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.
+msgctxt "approval_note_does_recover_mine"
+msgid "Somebody used your recovery code. If it wasn’t you, it has to be stopped before the device gets in."
+msgstr "מישהו השתמש בקוד השחזור שלך. אם זה לא נעשה על ידך, צריך לעצור את השחזור לפני שהמכשיר יקבל גישה."
 
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
 msgctxt "approval_note_does_recover_owner"
@@ -3581,12 +3601,12 @@ msgstr "בשם המארח הזה יש אותיות מיוחדות. הוא מוצ
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_offline"
 msgid "It runs in its own enclave, with no internet."
-msgstr "הוא רץ במתחם מבודד משלו, ללא אינטרנט."
+msgstr "הוא רץ במובלעת משלו, ללא אינטרנט."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_online"
 msgid "It runs in its own enclave and uses your network’s internet, like your other enclaves."
-msgstr "הוא רץ במתחם מבודד משלו ומשתמש באינטרנט של הרשת שלך, כמו המתחמים האחרים שלך."
+msgstr "הוא רץ במובלעת משלו ומשתמש באינטרנט של הרשת שלך, כמו המובלעות האחרות שלך."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
 msgctxt "approval_note_import_reads_all"
@@ -4181,7 +4201,7 @@ msgstr "הסוכן קרא תוכן חיצוני"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.
 msgctxt "approval_word_reads_unseen"
 msgid "URnetwork can’t see what this session reads"
-msgstr "URnetwork לא רואה מה ההפעלה הזו קוראת"
+msgstr "URnetwork לא רואה מה הסשן הזה קורא"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
 msgctxt "approval_word_record_unread"
@@ -4231,7 +4251,7 @@ msgstr "אותה משפחה כמו מודל העבודה. אין כאן אישו
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.
 msgctxt "approval_word_same_program"
 msgid "Another session of the same app read content from outside"
-msgstr "הפעלה אחרת של אותה אפליקציה קראה תוכן חיצוני"
+msgstr "סשן אחר של אותה אפליקציה קרא תוכן חיצוני"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
 msgctxt "approval_word_saturday"
@@ -4251,7 +4271,7 @@ msgstr "אבטחה"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.
 msgctxt "approval_word_session_folder"
 msgid "The session’s own folder"
-msgstr "התיקייה של ההפעלה"
+msgstr "התיקייה של הסשן"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.
 msgctxt "approval_word_settings_changed"
@@ -4603,7 +4623,7 @@ msgstr "לא ניתן לעצור מכאן"
 #. The runs in harnesses open on the person’s other sessions (T19 to T22 in DESIGN-UI.md).
 msgctxt "attached_none"
 msgid "Nothing has been sent to an open session yet."
-msgstr "עדיין לא נשלח דבר להפעלה פתוחה."
+msgstr "עדיין לא נשלח דבר לסשן פתוח."
 
 #. A task sent from Bot to an attached session on a device. Position.
 msgctxt "attached_position"
@@ -6467,7 +6487,7 @@ msgstr "על מה לשמור בפוקוס (אופציונלי)"
 #. The Bot’s run (T1).
 msgctxt "bot_run_compact_kept"
 msgid "The full session is kept."
-msgstr "ההפעלה המלאה נשמרת."
+msgstr "הסשן המלא נשמר."
 
 #. The Bot’s run (T1).
 msgctxt "bot_run_compact_nothing"
@@ -6562,7 +6582,7 @@ msgstr "המודל נעצר או שלא ניתן היה להגיע אליו. י�
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.
 msgctxt "bot_run_failed_long"
 msgid "The session is too long for this model. Compact it or choose another model."
-msgstr "ההפעלה ארוכה מדי למודל הזה. יש לדחוס אותה או לבחור מודל אחר."
+msgstr "הסשן ארוך מדי למודל הזה. יש לדחוס אותו או לבחור מודל אחר."
 
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model isn’t there for this agent, or the person’s plan can’t use it.
 msgctxt "bot_run_failed_model"
@@ -6852,7 +6872,7 @@ msgstr "עצירה"
 #. The card of a request in a run, where its warning is approval_note_act_offline: a second, quiet choice beside Deny and Approve. From then on, the agent’s actions in this Bot session are no longer held for the person because of what the offline device may have done. It doesn’t answer the request on the card. Only the person can choose it.
 msgctxt "bot_run_stop_asking_away"
 msgid "Stop asking in this session"
-msgstr "לא לשאול יותר בהפעלה הזאת"
+msgstr "לא לשאול יותר בסשן הזה"
 
 #. The card of a request in a run: the sentence beside the button bot_run_stop_asking_away, which says what pressing it can mean. The warning approval_note_act_offline stands above it and says that the device {device} may have done this already. After the button is pressed, the agent’s actions run without that question, so one that the device has done is done once more.
 msgctxt "bot_run_stop_asking_twice"
@@ -6947,12 +6967,12 @@ msgstr "העבודה נעצרה כשהאפליקציה נסגרה."
 #. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.
 msgctxt "bot_session_files_elsewhere"
 msgid "The files of this session are on {}. Open them there."
-msgstr "הקבצים של ההפעלה הזאת נמצאים במכשיר {}. אפשר לפתוח אותם שם."
+msgstr "הקבצים של הסשן הזה נמצאים במכשיר {}. אפשר לפתוח אותם שם."
 
 #. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.
 msgctxt "bot_session_files_elsewhere_unnamed"
 msgid "The files of this session are on the other device. Open them there."
-msgstr "הקבצים של ההפעלה הזאת נמצאים במכשיר השני. אפשר לפתוח אותם שם."
+msgstr "הקבצים של הסשן הזה נמצאים במכשיר השני. אפשר לפתוח אותם שם."
 
 #. Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.
 msgctxt "bot_session_go_on"
@@ -7087,7 +7107,7 @@ msgstr "העברת המכשיר הזה אליו"
 #. Sessions, and going on with one here (T9, T10).
 msgctxt "bot_sessions_switch_context"
 msgid "Part of this session can’t be carried over, so it can’t go on here."
-msgstr "אי אפשר להעביר חלק מההפעלה הזאת, ולכן היא לא יכולה להמשיך כאן."
+msgstr "אי אפשר להעביר חלק מהסשן הזה, ולכן הוא לא יכול להמשיך כאן."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Part of the session's history was erased, withheld or dropped, so this device continues without it.
 msgctxt "bot_sessions_switch_cut"
@@ -7107,7 +7127,7 @@ msgstr "מקור"
 #. Sessions, and going on with one here (T9, T10).
 msgctxt "bot_sessions_switch_held"
 msgid "Another device is using this session now."
-msgstr "מכשיר אחר משתמש בהפעלה הזאת כרגע."
+msgstr "מכשיר אחר משתמש בסשן הזה כרגע."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. What carries over: the session holds data under limited use (data a provider lets agents use only in limited ways), so it keeps that mark.
 msgctxt "bot_sessions_switch_limited"
@@ -7142,12 +7162,12 @@ msgstr "הוא השתמש ב-{}, שהמכשיר הזה לא יכול להריץ.
 #. Sessions, and going on with one here (T9, T10).
 msgctxt "bot_sessions_switch_not_found"
 msgid "This session isn’t on this device."
-msgstr "ההפעלה הזאת לא נמצאת במכשיר הזה."
+msgstr "הסשן הזה לא נמצא במכשיר הזה."
 
 #. Sessions, and going on with one here (T9, T10).
 msgctxt "bot_sessions_switch_not_held"
 msgid "The end of this session isn’t on this device, so it can’t go on here."
-msgstr "סוף ההפעלה הזאת לא נמצא במכשיר הזה, ולכן היא לא יכולה להמשיך כאן."
+msgstr "סוף הסשן הזה לא נמצא במכשיר הזה, ולכן הוא לא יכול להמשיך כאן."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. What carries over: the session holds private data, so it keeps the private mark.
 msgctxt "bot_sessions_switch_private"
@@ -7832,12 +7852,12 @@ msgstr "{0} מתוך {1}"
 #. The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. {device} is that device’s name, as the person gave it.
 msgctxt "bot_work_on_device"
 msgid "Any plan for this session is on {}."
-msgstr "אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר {}."
+msgstr "אם יש תוכנית לסשן הזה, היא נמצאת במכשיר {}."
 
 #. The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. Shown where that device’s name is not known.
 msgctxt "bot_work_on_other_device"
 msgid "Any plan for this session is on another device."
-msgstr "אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר אחר."
+msgstr "אם יש תוכנית לסשן הזה, היא נמצאת במכשיר אחר."
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. What tapping the bar or a plan card does, read aloud: it opens the plan screen.
 msgctxt "bot_work_open_plan"
@@ -12593,6 +12613,11 @@ msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "קודם יש לתת שם למובלעת."
 
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "רשת בתוכנית החינמית לא יכולה לשכור מאיתנו מחשב ענן, כי האישורים שלה נשארים במכשירים שלך. אפשר להגדיר מחשב כזה בחשבון Google Cloud או AWS שלך."
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
 msgid "No seller offers this machine right now."
@@ -12961,7 +12986,7 @@ msgstr "לא ניתן היה לקרוא את התוכניות."
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
 msgctxt "compute_plans_include"
 msgid "Each includes Pro and your mail enclave all month."
-msgstr "כל אחת כוללת Pro וסביבת דואר מבודדת לכל החודש."
+msgstr "כל אחת כוללת Pro ומובלעת דואר לכל החודש."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
@@ -14806,17 +14831,17 @@ msgstr "כדאי לשמור קודם את מה שרוצים להשאיר. עות
 #. The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.
 msgctxt "delete_account_storage_either"
 msgid "If your personal network has mail, saved logins, bot sessions or files, you lose them for good: what URnetwork stores and what is on this device is deleted, and the app can’t open what is on your other devices any more."
-msgstr "אם יש ברשת האישית שלך דואר, פרטי כניסה שמורים, שיחות בוט או קבצים, הם יאבדו לתמיד: מה ש־URnetwork מאחסנת ומה שנמצא במכשיר הזה יימחק, ואת מה שנמצא במכשירים האחרים שלך האפליקציה כבר לא תוכל לפתוח."
+msgstr "אם יש ברשת האישית שלך דואר, פרטי כניסה שמורים, סשנים של Bot או קבצים, הם יאבדו לתמיד: מה ש־URnetwork מאחסנת ומה שנמצא במכשיר הזה יימחק, ואת מה שנמצא במכשירים האחרים שלך האפליקציה כבר לא תוכל לפתוח."
 
 #. The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.
 msgctxt "delete_account_storage_hosted"
 msgid "Your mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
-msgstr "הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים שלך ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם."
+msgstr "הדואר, פרטי הכניסה השמורים, הסשנים של Bot והקבצים שלך ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם."
 
 #. The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.
 msgctxt "delete_account_storage_own_devices"
 msgid "Your mail, saved logins, bot sessions and files are on your own devices, and URnetwork has no copy. Deleting the account erases them on this device for good. Your other devices keep theirs until you erase them there, but the app can’t open them any more."
-msgstr "הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים שלך נמצאים במכשירים שלך, ול־URnetwork אין עותק. מחיקת החשבון מוחקת אותם מהמכשיר הזה לתמיד. במכשירים האחרים שלך הם יישארו עד שיימחקו שם, אבל האפליקציה כבר לא תוכל לפתוח אותם."
+msgstr "הדואר, פרטי הכניסה השמורים, הסשנים של Bot והקבצים שלך נמצאים במכשירים שלך, ול־URnetwork אין עותק. מחיקת החשבון מוחקת אותם מהמכשיר הזה לתמיד. במכשירים האחרים שלך הם יישארו עד שיימחקו שם, אבל האפליקציה כבר לא תוכל לפתוח אותם."
 
 #. Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.
 msgctxt "delete_account_subscription_app_store"
@@ -14906,25 +14931,25 @@ msgstr "הצוות שלך נמחק"
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text where the bot sessions here couldn't be checked at all. It never says that nothing is unsaved.
 msgctxt "deleted_network_unchecked"
 msgid "The sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
-msgstr "לא ניתן היה לבדוק אם יש בהפעלות שכאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr "לא ניתן היה לבדוק אם יש בסשנים שכאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
 
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.
 msgctxt "deleted_network_unread"
 msgid "{} session here couldn’t be checked for unsaved work. If it has any, it goes too."
 msgid_plural "{} sessions here couldn’t be checked for unsaved work. If they have any, it goes too."
-msgstr[0] "לא ניתן היה לבדוק אם יש בהפעלה אחת כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
-msgstr[1] "לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
-msgstr[2] "לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
-msgstr[3] "לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr[0] "לא ניתן היה לבדוק אם יש בסשן אחד כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr[1] "לא ניתן היה לבדוק אם יש ב־{} סשנים כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr[2] "לא ניתן היה לבדוק אם יש ב־{} סשנים כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
+msgstr[3] "לא ניתן היה לבדוק אם יש ב־{} סשנים כאן עבודה שלא נשמרה. אם יש, גם היא תימחק."
 
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.
 msgctxt "deleted_network_unsaved"
 msgid "{} session here has work that isn’t saved anywhere else. It goes too."
 msgid_plural "{} sessions here have work that isn’t saved anywhere else. It goes too."
-msgstr[0] "בהפעלה אחת כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
-msgstr[1] "ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
-msgstr[2] "ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
-msgstr[3] "ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+msgstr[0] "בסשן אחד כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+msgstr[1] "ב־{} סשנים כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+msgstr[2] "ב־{} סשנים כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
+msgstr[3] "ב־{} סשנים כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק."
 
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something which only the next start of URnetwork on this computer can take. Under it: Not now.
 msgctxt "deleted_network_waits"
@@ -22894,17 +22919,17 @@ msgstr "אם המכשיר הזה יאבד, לא יהיה אפשר עוד להש�
 #. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a phone or tablet.
 msgctxt "only_device_store"
 msgid "If you lose this device or delete the app, its mail and sessions are lost."
-msgstr "אם המכשיר הזה יאבד או שהאפליקציה תימחק, הדואר וההפעלות שבו יאבדו."
+msgstr "אם המכשיר הזה יאבד או שהאפליקציה תימחק, הדואר והסשנים שבו יאבדו."
 
 #. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. In a web browser.
 msgctxt "only_device_store_browser"
 msgid "If you lose this device or clear this site’s data, its mail and sessions are lost."
-msgstr "אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הדואר וההפעלות שבו יאבדו."
+msgstr "אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הדואר והסשנים שבו יאבדו."
 
 #. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.
 msgctxt "only_device_store_computer"
 msgid "If you lose this computer, its mail and sessions are lost."
-msgstr "אם המחשב הזה יאבד, הדואר וההפעלות שבו יאבדו."
+msgstr "אם המחשב הזה יאבד, הדואר והסשנים שבו יאבדו."
 
 #. Call to action
 msgctxt "open_nested_link"
@@ -24142,7 +24167,7 @@ msgstr "ההתחברות הזו עדיין קיימת אצל {}. יש לנתק �
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
 msgctxt "plans_error_stopped"
 msgid "This enclave is stopped."
-msgstr "הסביבה המוגנת הזו עצורה."
+msgstr "המובלעת הזו עצורה."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
@@ -25037,7 +25062,7 @@ msgstr "דפי אינטרנט"
 #. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Sessions that the person kept private, so they are not in the file.
 msgctxt "programs_count_private"
 msgid "Private sessions left out"
-msgstr "הפעלות פרטיות שהושמטו"
+msgstr "סשנים פרטיים שהושמטו"
 
 #. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. How many times the agents read a file.
 msgctxt "programs_count_reads"
@@ -25817,7 +25842,7 @@ msgstr "מוגש על ידי"
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.
 msgctxt "programs_share_accounts_history"
 msgid "Anyone with a URnetwork account could then read its past sessions and their files."
-msgstr "כל מי שיש לו חשבון URnetwork יוכל אז לקרוא את ההפעלות הקודמות שלה ואת הקבצים שלהן."
+msgstr "כל מי שיש לו חשבון URnetwork יוכל אז לקרוא את הסשנים הקודמים שלה ואת הקבצים שלהם."
 
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.
 msgctxt "programs_share_accounts_notice"
@@ -27082,7 +27107,7 @@ msgstr "יצירת קוד חדש"
 #. The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.
 msgctxt "recovery_code_free_plan"
 msgid "These 12 words open the mail and sessions on this device if it loses its keys. They can’t bring them back if you lose the device."
-msgstr "12 המילים האלה פותחות את הדואר וההפעלות במכשיר הזה אם הוא מאבד את המפתחות שלו. הן לא יכולות להחזיר אותם אם המכשיר עצמו אבד."
+msgstr "12 המילים האלה פותחות את הדואר והסשנים במכשיר הזה אם הוא מאבד את המפתחות שלו. הן לא יכולות להחזיר אותם אם המכשיר עצמו אבד."
 
 #. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A question, when the person goes back while the 12 words of a new code are shown and the code isn't in force. The buttons under it are "Stay" and "Leave".
 msgctxt "recovery_code_leave"
@@ -28360,22 +28385,22 @@ msgstr "יש להתחבר שוב כדי להגדיר את Burner ואת Bot."
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
 msgctxt "set_up_free_plan"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
-msgstr "בתוכנית שלך, לכל מכשיר יש דואר והפעלות משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שהאפליקציה תימחק, הם יאבדו."
+msgstr "בתוכנית שלך, לכל מכשיר יש דואר וסשנים משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שהאפליקציה תימחק, הם יאבדו."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
 msgctxt "set_up_free_plan_browser"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
-msgstr "בתוכנית שלך, לכל מכשיר יש דואר והפעלות משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הם יאבדו."
+msgstr "בתוכנית שלך, לכל מכשיר יש דואר וסשנים משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הם יאבדו."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
-msgstr "בתוכנית שלך, לכל מכשיר יש דואר והפעלות משלו. הם לא משותפים בין מכשירים. אם המחשב הזה יאבד, הם יאבדו."
+msgstr "בתוכנית שלך, לכל מכשיר יש דואר וסשנים משלו. הם לא משותפים בין מכשירים. אם המחשב הזה יאבד, הם יאבדו."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
 msgctxt "set_up_intro"
 msgid "This device creates the keys to your mail, passwords and bot sessions. URnetwork can’t read them or restore them."
-msgstr "המכשיר הזה יוצר את המפתחות לדואר, לסיסמאות ולהפעלות Bot שלך. URnetwork לא יכולה לקרוא אותם או לשחזר אותם."
+msgstr "המכשיר הזה יוצר את המפתחות לדואר, לסיסמאות ולסשנים של Bot שלך. URnetwork לא יכולה לקרוא אותם או לשחזר אותם."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.
 msgctxt "set_up_later"
@@ -28925,6 +28950,11 @@ msgstr "מתחיל…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "חלק ממה שהמכשיר הזה שמר אינו ניתן לקריאה. מנסה שוב…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "הצוות הזה עדיין לא שולם. אחרי שיהיה לו מסלול Team, אפשר יהיה להגדיר את המכשיר הזה."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"
@@ -31937,7 +31967,7 @@ msgstr "למקרה שנשאר לך רק המכשיר הזה. יש לבחור י�
 #. The page "Restore from an export", for a person whose only device is this one: the three days are over and this device is approved. The field for the 12 words of the recovery code is under it
 msgctxt "storage_restore_admitted_app"
 msgid "This device is let in. Enter your 12 words to open your mail and sessions."
-msgstr "המכשיר הזה אושר. יש להזין את 12 המילים שלך כדי לפתוח את הדואר וההפעלות."
+msgstr "המכשיר הזה אושר. יש להזין את 12 המילים שלך כדי לפתוח את הדואר והסשנים."
 
 #. ur.io/app and the apps, on the free plan, "Restore from an export": while the picked export is read whole, before anything is shown of it
 msgctxt "storage_restore_checking"
@@ -33501,7 +33531,7 @@ msgstr "מחיקת הצוות תסיר מהמכשיר את מפתח Bittensor ש
 #. The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.
 msgctxt "team_delete_storage"
 msgid "The Team’s mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
-msgstr "הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים של הצוות ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם."
+msgstr "הדואר, פרטי הכניסה השמורים, הסשנים של Bot והקבצים של הצוות ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם."
 
 #. Team, domains (TM9). The button, and the title of its sheet.
 msgctxt "team_domain_add"
@@ -35464,7 +35494,7 @@ msgstr "הרשת הזו היא עכשיו צוות. יש להתחבר שוב כ�
 #. The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.
 msgctxt "team_storage_first"
 msgid "A team keeps its settings, mail, sessions and files with URnetwork. Yours are on your own devices now. Your settings move first, and you pay nothing before they have arrived."
-msgstr "ההגדרות, הדואר, השיחות והקבצים של צוות נמצאים אצל URnetwork. שלך נמצאים עכשיו במכשירים שלך. ההגדרות שלך עוברות קודם, ולא משלמים כלום לפני שהן הגיעו."
+msgstr "ההגדרות, הדואר, הסשנים והקבצים של צוות נמצאים אצל URnetwork. שלך נמצאים עכשיו במכשירים שלך. ההגדרות שלך עוברות קודם, ולא משלמים כלום לפני שהן הגיעו."
 
 #. Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB
 msgctxt "team_storage_included"
@@ -35579,7 +35609,7 @@ msgstr "המכשיר החדש מציג את המספר הזה?"
 #. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
 msgctxt "team_wait_reads_all"
 msgid "Whoever has that device can then read your mail, passwords and bot sessions."
-msgstr "מי שמחזיק במכשיר הזה יוכל לקרוא את הדואר, הסיסמאות ושיחות הבוט שלך."
+msgstr "מי שמחזיק במכשיר הזה יוכל לקרוא את הדואר, הסיסמאות והסשנים של Bot שלך."
 
 #. The approval of the person's own new device, in a team. What it can read once it is approved.
 msgctxt "team_wait_reads_mail"

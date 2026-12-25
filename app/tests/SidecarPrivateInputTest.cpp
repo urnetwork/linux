@@ -15,11 +15,11 @@ namespace wiring = urnw::testing::wiring;
 namespace {
 
 struct Asked {
-  int64_t Version = 1;
-  std::string RequestId = "one";
-  int64_t RequestVersion = 1;
-  std::string Answer = "here";
-  std::string EndedReason;
+  int64_t version = 1;
+  std::string request_id = "one";
+  int64_t request_version = 1;
+  std::string answer = "here";
+  std::string ended_reason;
 };
 
 }  // namespace
@@ -29,12 +29,12 @@ UR_TEST(SidecarPrivateInputKeepsItsRequest) {
   Asked asked;
   const PrivateShown first = PrivateShownOf(&asked, false);
   UR_EXPECT_TRUE(first.kind == PrivateShown::Kind::Request);
-  asked.Version = 2;
+  asked.version = 2;
   UR_EXPECT_TRUE(PrivateShownOf(&asked, false) == first);
-  asked.RequestVersion = 2;
+  asked.request_version = 2;
   UR_EXPECT_TRUE(PrivateShownOf(&asked, false) != first);
   asked = {};
-  asked.RequestId = "two";
+  asked.request_id = "two";
   UR_EXPECT_TRUE(PrivateShownOf(&asked, false) != first);
 }
 
@@ -46,13 +46,13 @@ UR_TEST(SidecarPrivateInputGoesWithTheLock) {
 
 UR_TEST(SidecarPrivateInputSaysWhyItEnded) {
   Asked asked;
-  asked.Answer.clear();
+  asked.answer.clear();
   UR_EXPECT_TRUE(PrivateShownOf(&asked, false).kind == PrivateShown::Kind::Nothing);
-  asked.EndedReason = "expired";
+  asked.ended_reason = "expired";
   const PrivateShown ended = PrivateShownOf(&asked, false);
   UR_EXPECT_TRUE(ended.kind == PrivateShown::Kind::Ended && ended.why == "expired");
   // the next request comes before the end of the last
-  asked.Answer = "unavailable";
+  asked.answer = "unavailable";
   UR_EXPECT_TRUE(PrivateShownOf(&asked, false).kind == PrivateShown::Kind::Request);
 }
 

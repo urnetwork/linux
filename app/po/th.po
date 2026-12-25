@@ -3417,6 +3417,26 @@ msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "หลังจากนี้จะใช้จ่ายได้ถึงงบประมาณใหม่"
 
+#. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
+msgctxt "approval_note_does_recover_ask"
+msgid "Somebody used this person’s recovery code. Ask them in another way whether it was them."
+msgstr "มีคนใช้รหัสกู้คืนของบุคคลนี้ โปรดถามเจ้าตัวด้วยวิธีอื่นว่าเป็นเขาเองหรือไม่"
+
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.
+msgctxt "approval_note_does_recover_cosign"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or another device of this person stops it."
+msgstr "อุปกรณ์ใหม่จะเข้าถึงได้เมื่อครบสามวันและมีผู้ดูแลระบบลงนามเพียงพอ เว้นแต่เจ้าของหรืออุปกรณ์อื่นของบุคคลนี้จะหยุดไว้"
+
+#. Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.
+msgctxt "approval_note_does_recover_from"
+msgid "The device can get in from {}."
+msgstr "อุปกรณ์จะเข้าถึงได้ตั้งแต่ {}"
+
+#. Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.
+msgctxt "approval_note_does_recover_mine"
+msgid "Somebody used your recovery code. If it wasn’t you, it has to be stopped before the device gets in."
+msgstr "มีคนใช้รหัสกู้คืนของคุณ หากไม่ใช่คุณ ต้องหยุดการกู้คืนก่อนที่อุปกรณ์จะเข้าถึงได้"
+
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
 msgctxt "approval_note_does_recover_owner"
 msgid "The new device gets in three days after the recovery started, unless an Owner or another device of this person stops it."
@@ -11781,7 +11801,7 @@ msgstr "AWS เรียกเก็บเงินจากคุณโดย�
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.
 msgctxt "cloud_aws_enclave_regions"
 msgid "Its enclaves run in US East (Ohio) and Europe (Ireland) only."
-msgstr "enclave ของ AWS ทำงานได้เฉพาะใน US East (Ohio) และ Europe (Ireland)"
+msgstr "เอนเคลฟของ AWS ทำงานได้เฉพาะใน US East (Ohio) และ Europe (Ireland)"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).
 msgctxt "cloud_aws_sign_in_console"
@@ -11911,7 +11931,7 @@ msgstr "คีย์ที่เริ่ม หยุด ปรับขนา�
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
 msgid "An agents’ enclave for you"
-msgstr "enclave สำหรับเอเจนต์ของคุณ"
+msgstr "เอนเคลฟสำหรับเอเจนต์ของคุณ"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).
 msgctxt "cloud_kind_indexer"
@@ -11921,7 +11941,7 @@ msgstr "ตัวทำดัชนี"
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_indexer_enclave"
 msgid "The network’s indexer enclave"
-msgstr "enclave ตัวทำดัชนีของเครือข่าย"
+msgstr "เอนเคลฟตัวทำดัชนีของเครือข่าย"
 
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
 msgctxt "cloud_label_sev_google"
@@ -11991,7 +12011,7 @@ msgstr "คุณออกจากหน้านี้ได้ การต�
 #. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_making_keep_open"
 msgid "Keep the app open until the enclave is ready. If the app closes, the enclave can’t be finished."
-msgstr "เปิดแอปค้างไว้จนกว่า enclave จะพร้อม หากแอปปิด จะทำ enclave ต่อให้เสร็จไม่ได้"
+msgstr "เปิดแอปค้างไว้จนกว่าเอนเคลฟจะพร้อม หากแอปปิด จะทำเอนเคลฟต่อให้เสร็จไม่ได้"
 
 #. After a cloud machine, or what a failed setup had made, is deleted.
 msgctxt "cloud_notice_deleted"
@@ -12131,7 +12151,7 @@ msgstr "ในคลาวด์ของคุณเอง"
 #. Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
-msgstr "ตัวทำดัชนีหรือ enclave ในบัญชี Google Cloud หรือ AWS ของคุณ เรียกเก็บเงินที่นั่น"
+msgstr "ตัวทำดัชนีหรือเอนเคลฟในบัญชี Google Cloud หรือ AWS ของคุณ เรียกเก็บเงินที่นั่น"
 
 #. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
 msgctxt "cloud_setup_in_app"
@@ -12236,7 +12256,7 @@ msgstr "ลงชื่อเข้าใช้ {} เพื่อลบทั�
 #. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_title"
 msgid "An unfinished enclave is left"
-msgstr "มี enclave ที่ยังไม่เสร็จค้างอยู่"
+msgstr "มีเอนเคลฟที่ยังไม่เสร็จค้างอยู่"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -12402,7 +12422,7 @@ msgstr "เหรียญนี้ชำระได้สูงสุด {} �
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
 msgid "For enclaves"
-msgstr "สำหรับ Enclave"
+msgstr "สำหรับเอนเคลฟ"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
 msgctxt "compute_for_models"
@@ -12468,7 +12488,7 @@ msgstr "เงื่อนไขของผู้ขายเปลี่ยน
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
 msgid "That didn’t go through. Check your enclaves, then try again."
-msgstr "ไม่สำเร็จ โปรดตรวจสอบ enclave ของคุณแล้วลองอีกครั้ง"
+msgstr "ไม่สำเร็จ โปรดตรวจสอบเอนเคลฟของคุณแล้วลองอีกครั้ง"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
 msgctxt "compute_launch_machine"
@@ -12478,12 +12498,17 @@ msgstr "เครื่อง"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.
 msgctxt "compute_launch_name"
 msgid "Enclave name"
-msgstr "ชื่อ enclave"
+msgstr "ชื่อเอนเคลฟ"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
-msgstr "ตั้งชื่อ enclave ก่อน"
+msgstr "ตั้งชื่อเอนเคลฟก่อน"
+
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "เครือข่ายที่ใช้แพลนฟรีเช่าคอมพิวเตอร์คลาวด์จากเราไม่ได้ เพราะการอนุมัติของเครือข่ายอยู่ในอุปกรณ์ของคุณเอง คุณตั้งค่าเครื่องในบัญชี Google Cloud หรือ AWS ของคุณเองได้"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -21787,7 +21812,7 @@ msgstr "อุปกรณ์นี้"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.
 msgctxt "models_exits_enclave"
 msgid "{}, your enclave"
-msgstr "{} enclave ของคุณ"
+msgstr "{} เอนเคลฟของคุณ"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: an exit of the person's network by its name {name} (a computer they or their Team run as an exit, such as "office").
 msgctxt "models_exits_exit"
@@ -21827,7 +21852,7 @@ msgstr "บริษัทจะเห็นที่อยู่ของอุ
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.
 msgctxt "models_exits_sees_enclave"
 msgid "The company sees your enclave’s address"
-msgstr "บริษัทจะเห็นที่อยู่ของ enclave ของคุณ"
+msgstr "บริษัทจะเห็นที่อยู่ของเอนเคลฟของคุณ"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.
 msgctxt "models_exits_sees_exit"
@@ -26743,7 +26768,7 @@ msgstr "ถ้าออก จะกลับมาทำต่อให้เ�
 #. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_title"
 msgid "Quit now? An enclave is being made"
-msgstr "ออกตอนนี้ไหม กำลังสร้าง enclave อยู่"
+msgstr "ออกตอนนี้ไหม กำลังสร้างเอนเคลฟอยู่"
 
 #. Button of quit_enclave_title: the app stays open and nothing changes.
 msgctxt "quit_keep_open"
@@ -28658,6 +28683,11 @@ msgstr "กำลังเริ่ม…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "อ่านข้อมูลบางส่วนที่อุปกรณ์นี้บันทึกไว้ไม่ได้ กำลังลองอีกครั้ง…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "ทีมนี้ยังไม่ได้ชำระเงิน เมื่อมีแพ็กเกจ Team แล้ว คุณจะตั้งค่าอุปกรณ์นี้ได้"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"

@@ -2205,12 +2205,12 @@ msgstr "File yang tidak dapat dibaca pemindaian mana pun"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.
 msgctxt "approval_field_host_runs"
 msgid "Changed files that the git host runs"
-msgstr "Berkas yang diubah dan dijalankan server Git"
+msgstr "File yang diubah dan dijalankan server Git"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.
 msgctxt "approval_field_host_runs_more"
 msgid "More such files"
-msgstr "Berkas lain seperti itu"
+msgstr "File lain seperti itu"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a number of minutes: the enclave stops by itself after so long without work.
 msgctxt "approval_field_idle_stop"
@@ -2305,7 +2305,7 @@ msgstr "Akhir log"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.
 msgctxt "approval_field_mail_domain"
 msgid "Mail to"
-msgstr "Surel ke"
+msgstr "Email ke"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of connected services with the kinds of call allowed (GET, POST), or None.
 msgctxt "approval_field_may_call"
@@ -2705,7 +2705,7 @@ msgstr "Di antaranya, ditandai"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.
 msgctxt "approval_field_takes_mails"
 msgid "Emails in it"
-msgstr "Surel di dalamnya"
+msgstr "Email di dalamnya"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps hold text that somebody else wrote.
 msgctxt "approval_field_takes_outside"
@@ -3115,7 +3115,7 @@ msgstr "Cathedral: URnetwork dan Cathedral dapat menjalankan perintah di dalamny
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.
 msgctxt "approval_note_cathedral_reads_mail"
 msgid "Cathedral and anyone with URnetwork’s account key can read this mail, including password reset messages."
-msgstr "Cathedral dan siapa pun yang memiliki kunci akun URnetwork dapat membaca surel ini, termasuk pesan pengaturan ulang kata sandi."
+msgstr "Cathedral dan siapa pun yang memiliki kunci akun URnetwork dapat membaca email ini, termasuk pesan pengaturan ulang kata sandi."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. By a rule, by the person’s settings or by their network’s.
 msgctxt "approval_note_check_always"
@@ -3330,7 +3330,7 @@ msgstr "Sebuah agen meminta memakai repositori Git yang disebutkan di sini."
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.
 msgctxt "approval_note_does_host_runs"
 msgid "It changes files that tell the git host what to run."
-msgstr "Push ini mengubah berkas yang memberi tahu server Git apa yang harus dijalankan."
+msgstr "Push ini mengubah file yang memberi tahu server Git apa yang harus dijalankan."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.
 msgctxt "approval_note_does_import"
@@ -3416,6 +3416,26 @@ msgstr "Sesi ini sudah pernah meminta push yang persis sama."
 msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "Setelah ini, pengeluaran bisa mencapai anggaran baru."
+
+#. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
+msgctxt "approval_note_does_recover_ask"
+msgid "Somebody used this person’s recovery code. Ask them in another way whether it was them."
+msgstr "Seseorang menggunakan kode pemulihan orang ini. Tanyakan kepadanya lewat cara lain apakah itu memang dia."
+
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.
+msgctxt "approval_note_does_recover_cosign"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or another device of this person stops it."
+msgstr "Perangkat baru mendapat akses setelah tiga hari berlalu dan cukup banyak admin menandatangani, kecuali dihentikan oleh seorang Pemilik atau perangkat lain milik orang ini."
+
+#. Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.
+msgctxt "approval_note_does_recover_from"
+msgid "The device can get in from {}."
+msgstr "Perangkat bisa mendapat akses mulai {}."
+
+#. Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.
+msgctxt "approval_note_does_recover_mine"
+msgid "Somebody used your recovery code. If it wasn’t you, it has to be stopped before the device gets in."
+msgstr "Seseorang menggunakan kode pemulihan Anda. Jika itu bukan Anda, pemulihan harus dihentikan sebelum perangkat mendapat akses."
 
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
 msgctxt "approval_note_does_recover_owner"
@@ -3565,7 +3585,7 @@ msgstr "Pemegang mesin ini bisa membaca semua data di perangkat Anda melalui ser
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.
 msgctxt "approval_note_holder_reads_mail"
 msgid "Its holder could read every member’s mail it receives."
-msgstr "Pemegangnya bisa membaca surel yang diterima mesin untuk setiap anggota."
+msgstr "Pemegangnya bisa membaca email yang diterima mesin untuk setiap anggota."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.
 msgctxt "approval_note_host_international"
@@ -3585,17 +3605,17 @@ msgstr "Ini berjalan di enklavenya sendiri dan memakai internet jaringan Anda, s
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
 msgctxt "approval_note_import_reads_all"
 msgid "It can read your files, mail, calendar and history. It asks before it writes or sends."
-msgstr "Ini dapat membaca file, surel, kalender, dan riwayat Anda. Ini bertanya sebelum menulis atau mengirim."
+msgstr "Ini dapat membaca file, email, kalender, dan riwayat Anda. Ini bertanya sebelum menulis atau mengirim."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.
 msgctxt "approval_note_import_reads_repos"
 msgid "It can read your repos and history. It asks before it reads your mail, calendar, services or private files, and before it writes or sends."
-msgstr "Ini dapat membaca repositori dan riwayat Anda. Ini bertanya sebelum membaca surel, kalender, layanan, atau file pribadi Anda, dan sebelum menulis atau mengirim."
+msgstr "Ini dapat membaca repositori dan riwayat Anda. Ini bertanya sebelum membaca email, kalender, layanan, atau file pribadi Anda, dan sebelum menulis atau mengirim."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.
 msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
-msgstr "Ini akan membaca surel masuk setiap anggota, dan setiap kotak surat yang aksesnya diberikan anggota."
+msgstr "Ini akan membaca email masuk setiap anggota, dan setiap kotak surat yang aksesnya diberikan anggota."
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.
 msgctxt "approval_note_instead_device"
@@ -9538,7 +9558,7 @@ msgstr "Pengindeks berhenti, lalu nama dan setelannya dihapus. Ini tidak dapat d
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.
 msgctxt "burner_indexer_disclosure"
 msgid "Read and accept this provider’s disclosure in Settings first."
-msgstr "Baca dan setujui dulu pengungkapan penyedia ini di Setelan."
+msgstr "Baca dan setujui dulu pengungkapan penyedia ini di Pengaturan."
 
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.
 msgctxt "burner_indexer_keeper"
@@ -12116,7 +12136,7 @@ msgstr "VM rahasia. Memorinya terenkripsi, dan perangkat Anda memeriksa bukti ch
 #. Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.
 msgctxt "cloud_sees_vm"
 msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
-msgstr "VM standar. Seperti server sewaan mana pun, {} dapat membaca memorinya, tempat kunci untuk surel dan pencarian Anda berada. Disknya hanya berisi data tersegel."
+msgstr "VM standar. Seperti server sewaan mana pun, {} dapat membaca memorinya, tempat kunci untuk email dan pencarian Anda berada. Disknya hanya berisi data tersegel."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
 msgctxt "cloud_setup_empty"
@@ -12484,6 +12504,11 @@ msgstr "Nama enclave"
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "Beri nama enclave dulu."
+
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "Jaringan dengan paket gratis tidak dapat menyewa komputer cloud dari kami, karena persetujuannya tetap di perangkat Anda sendiri. Anda dapat menyiapkannya di akun Google Cloud atau AWS Anda sendiri."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -13255,7 +13280,7 @@ msgstr "Dicadangkan hingga {0} · {1}"
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.
 msgctxt "compute_tier_retention"
 msgid "Stored files can stay for up to 30 days after you delete them or your balance runs out. That cost is set aside now, and comes back as you store less."
-msgstr "Berkas tersimpan dapat bertahan hingga 30 hari setelah Anda menghapusnya atau saldo Anda habis. Biayanya disisihkan sekarang, dan kembali saat Anda menyimpan lebih sedikit."
+msgstr "File tersimpan dapat bertahan hingga 30 hari setelah Anda menghapusnya atau saldo Anda habis. Biayanya disisihkan sekarang, dan kembali saat Anda menyimpan lebih sedikit."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
@@ -24385,7 +24410,7 @@ msgstr "Disamarkan"
 #. A redaction also affects a file name. The repository URL is safe to show. Omit the file name.
 msgctxt "private_repository"
 msgid "Also in a file’s name in {}. The name will stay the same."
-msgstr "Juga ada dalam nama berkas di {}. Nama berkas tidak akan berubah."
+msgstr "Juga ada dalam nama file di {}. Nama file tidak akan berubah."
 
 #. An older detector requires a scan of already held entries.
 msgctxt "private_rescan"
@@ -24808,7 +24833,7 @@ msgstr "Pesan"
 #. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Files that stay out, such as pictures: the safety check can’t look into them and nobody chose them.
 msgctxt "programs_count_omitted"
 msgid "Files left out"
-msgstr "Berkas yang tidak disertakan"
+msgstr "File yang tidak disertakan"
 
 #. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Web pages the agents read.
 msgctxt "programs_count_pages"
@@ -24823,7 +24848,7 @@ msgstr "Sesi pribadi yang tidak disertakan"
 #. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. How many times the agents read a file.
 msgctxt "programs_count_reads"
 msgid "File reads"
-msgstr "Pembacaan berkas"
+msgstr "Pembacaan file"
 
 #. The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Searches the agents made on the web.
 msgctxt "programs_count_searches"
@@ -25583,12 +25608,12 @@ msgstr "Disajikan oleh"
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.
 msgctxt "programs_share_accounts_history"
 msgid "Anyone with a URnetwork account could then read its past sessions and their files."
-msgstr "Siapa saja dengan akun URnetwork kemudian dapat membaca sesi-sesi sebelumnya beserta berkasnya."
+msgstr "Siapa saja dengan akun URnetwork kemudian dapat membaca sesi-sesi sebelumnya beserta filenya."
 
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.
 msgctxt "programs_share_accounts_notice"
 msgid "They read each agent’s full instructions. The file is shared as written: names, addresses, folder names and notes in it are not removed."
-msgstr "Mereka dapat membaca petunjuk lengkap setiap agen. Berkas dibagikan sebagaimana ditulis: nama, alamat, nama folder, dan catatan di dalamnya tidak dihapus."
+msgstr "Mereka dapat membaca petunjuk lengkap setiap agen. File dibagikan sebagaimana ditulis: nama, alamat, nama folder, dan catatan di dalamnya tidak dihapus."
 
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.
 msgctxt "programs_share_closed"
@@ -28446,7 +28471,7 @@ msgstr "macOS tidak membuka URnetwork saat Anda masuk. Izinkan di Item Masuk."
 #. Settings on Windows, in the General section, and on a Mac, in the System section, the line under the switch "Launch URnetwork on system startup", shown while the app has its Burner and Bot tabs. The app itself receives the mail and runs Bot on this computer: with the window closed it goes on in the notification area, and after Quit it does neither until it is started again. The switch starts it hidden when the person signs in to Windows. "Bot" is the name of a tab and stays as it is.
 msgctxt "settings_startup_sidecar_line"
 msgid "Mail arrives and Bot works on this computer only while URnetwork is running."
-msgstr "Di komputer ini, surel masuk dan Bot bekerja hanya selama URnetwork berjalan."
+msgstr "Di komputer ini, email masuk dan Bot bekerja hanya selama URnetwork berjalan."
 
 #. A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.
 msgctxt "settings_trial_reminder"
@@ -28658,6 +28683,11 @@ msgstr "Memulai…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "Sebagian data yang disimpan perangkat ini tidak dapat dibaca. Mencoba lagi…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "Tim ini belum dibayar. Setelah memiliki paket Team, Anda bisa menyiapkan perangkat ini."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"
@@ -30615,12 +30645,12 @@ msgstr "Batas {}"
 #. Account > Storage, storage cap of the device that holds the storage: the chosen cap is below what is used
 msgctxt "storage_cap_refuses"
 msgid "That’s less than is used now. New files, mail and history aren’t saved until there’s room. Nothing is deleted."
-msgstr "Itu kurang dari yang dipakai sekarang. Berkas, surel, dan riwayat baru tidak disimpan sampai ada ruang. Tidak ada yang dihapus."
+msgstr "Itu kurang dari yang dipakai sekarang. File, email, dan riwayat baru tidak disimpan sampai ada ruang. Tidak ada yang dihapus."
 
 #. Account > Storage, storage cap of the device that holds the storage: what the cap does
 msgctxt "storage_cap_store_note"
 msgid "At the cap, new files, mail and history aren’t saved until there’s room. Reading and deleting still work."
-msgstr "Saat mencapai batas, berkas, surel, dan riwayat baru tidak disimpan sampai ada ruang. Membaca dan menghapus tetap bisa."
+msgstr "Saat mencapai batas, file, email, dan riwayat baru tidak disimpan sampai ada ruang. Membaca dan menghapus tetap bisa."
 
 #. Moving storage, a clash: the same repo has changed on both sides
 msgctxt "storage_clash_changed"
@@ -30755,7 +30785,7 @@ msgstr "Buka URnetwork di perangkat yang Anda siapkan pertama kali. Perangkat it
 #. Account > Storage, under "Storage full on nas": what still works
 msgctxt "storage_full_body"
 msgid "New files, mail and history aren’t saved there until there’s room. Reading and deleting still work, and incoming mail waits with its senders."
-msgstr "Berkas, surel, dan riwayat baru tidak disimpan di sana sampai ada ruang. Membaca dan menghapus tetap bisa, dan surel masuk menunggu di pengirimnya."
+msgstr "File, email, dan riwayat baru tidak disimpan di sana sampai ada ruang. Membaca dan menghapus tetap bisa, dan email masuk menunggu di pengirimnya."
 
 #. Storage's notice (ST2 in DESIGN-UI.md): the device {holder} that holds the network's data has reached its storage cap, so new files, mail and history are not saved until there is room.
 msgctxt "storage_full_on_holder"
@@ -30820,7 +30850,7 @@ msgstr "Direktori tim"
 #. Moving storage: a repo of the person's files
 msgctxt "storage_kind_files"
 msgid "Files"
-msgstr "Berkas"
+msgstr "File"
 
 #. Moving storage: a repo that holds the services the network's devices share
 msgctxt "storage_kind_listeners"
@@ -30830,7 +30860,7 @@ msgstr "Layanan"
 #. Moving storage: a repo that holds a mailbox
 msgctxt "storage_kind_mail"
 msgid "Mail"
-msgstr "Surel"
+msgstr "Email"
 
 #. Moving storage: a repo that holds the history of what the network's devices and agents did
 msgctxt "storage_kind_record"
@@ -31065,7 +31095,7 @@ msgstr "Lanjutkan tanpa perangkat itu"
 #. In that question, in the danger color.
 msgctxt "storage_move_lost_gone"
 msgid "What was only on {} is gone: mail, sessions and files that no other device of yours has."
-msgstr "Yang hanya ada di {} akan hilang: surel, sesi, dan file yang tidak dimiliki perangkat Anda yang lain."
+msgstr "Yang hanya ada di {} akan hilang: email, sesi, dan file yang tidak dimiliki perangkat Anda yang lain."
 
 #. Title of the question where the device that does the moving hasn't answered for a day.
 msgctxt "storage_move_lost_title"
@@ -31115,22 +31145,22 @@ msgstr "Selebihnya dibayar dari kredit Anda: sekitar {} per bulan."
 #. Line of the offer: what moves after the purchase of the Team.
 msgctxt "storage_move_offer_files"
 msgid "Your mail, sessions and files follow after you’ve paid. You can use everything meanwhile."
-msgstr "Surel, sesi, dan file Anda menyusul setelah Anda membayar. Sementara itu Anda bisa memakai semuanya."
+msgstr "Email, sesi, dan file Anda menyusul setelah Anda membayar. Sementara itu Anda bisa memakai semuanya."
 
 #. As storage_move_offer_files, for Pro, where nothing is paid.
 msgctxt "storage_move_offer_files_pro"
 msgid "Your mail, sessions and files follow right after. You can use everything meanwhile."
-msgstr "Surel, sesi, dan file Anda menyusul segera sesudahnya. Sementara itu Anda bisa memakai semuanya."
+msgstr "Email, sesi, dan file Anda menyusul segera sesudahnya. Sementara itu Anda bisa memakai semuanya."
 
 #. As storage_move_offer_files, with how long it should take, such as 20 minutes.
 msgctxt "storage_move_offer_files_time"
 msgid "Your mail, sessions and files follow after you’ve paid. It takes about {}, and you can use everything meanwhile."
-msgstr "Surel, sesi, dan file Anda menyusul setelah Anda membayar. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya."
+msgstr "Email, sesi, dan file Anda menyusul setelah Anda membayar. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya."
 
 #. As storage_move_offer_files_pro, with how long it should take.
 msgctxt "storage_move_offer_files_time_pro"
 msgid "Your mail, sessions and files follow right after. It takes about {}, and you can use everything meanwhile."
-msgstr "Surel, sesi, dan file Anda menyusul segera sesudahnya. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya."
+msgstr "Email, sesi, dan file Anda menyusul segera sesudahnya. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya."
 
 #. Line of the offer, one for each other device of the person that holds a storage of its own.
 msgctxt "storage_move_offer_follows"
@@ -31140,12 +31170,12 @@ msgstr "Yang ada di {0} menyusul setelah Anda membuka URnetwork di sana dan meny
 #. First line of the offer. {size} is what they hold, such as 1.2 GB.
 msgctxt "storage_move_offer_here"
 msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({})."
-msgstr "Pengaturan, surel, sesi, dan file sebuah Team disimpan di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({})."
+msgstr "Pengaturan, email, sesi, dan file sebuah Team disimpan di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({})."
 
 #. As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.
 msgctxt "storage_move_offer_here_pro"
 msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({1})."
-msgstr "Pro mencakup {0} di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({1})."
+msgstr "Pro mencakup {0} di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({1})."
 
 #. Line of the offer: what the plan includes, such as 10 GB.
 msgctxt "storage_move_offer_included"
@@ -31165,12 +31195,12 @@ msgstr "Biarkan URnetwork terbuka di perangkat ini sampai selesai. Jika tertutup
 #. Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.
 msgctxt "storage_move_offer_let_in"
 msgid "{} gets full access: it can then read all your mail, sessions and files. To take that back, you remove the device."
-msgstr "{} mendapat akses penuh: perangkat itu bisa membaca semua surel, sesi, dan file Anda. Untuk membatalkannya, Anda harus menghapus perangkat itu."
+msgstr "{} mendapat akses penuh: perangkat itu bisa membaca semua email, sesi, dan file Anda. Untuk membatalkannya, Anda harus menghapus perangkat itu."
 
 #. Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.
 msgctxt "storage_move_offer_no_charge"
 msgid "Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
-msgstr "Tidak ada yang dikirim ke URnetwork sampai Anda memilih “{}”, dan Anda tidak membayar apa pun sebelum pengaturan Anda sampai. Jika Anda berhenti di sana, pengaturan tetap di URnetwork, sedangkan surel, sesi, dan file Anda tetap di perangkat ini."
+msgstr "Tidak ada yang dikirim ke URnetwork sampai Anda memilih “{}”, dan Anda tidak membayar apa pun sebelum pengaturan Anda sampai. Jika Anda berhenti di sana, pengaturan tetap di URnetwork, sedangkan email, sesi, dan file Anda tetap di perangkat ini."
 
 #. Line of the offer: the storage can't be moved home.
 msgctxt "storage_move_offer_no_way_back"
@@ -31190,7 +31220,7 @@ msgstr "Dipasangkan pada {}"
 #. Line of the offer: what happens to the storage after the plan.
 msgctxt "storage_move_offer_plan_end"
 msgid "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
-msgstr "Saat paket Anda berakhir, yang sudah Anda simpan tetap bisa dibaca, tetapi surel dan file baru memerlukan kredit."
+msgstr "Saat paket Anda berakhir, yang sudah Anda simpan tetap bisa dibaca, tetapi email dan file baru memerlukan kredit."
 
 #. Line of the offer, where the network's rules want a second admin.
 msgctxt "storage_move_offer_second"
@@ -31205,12 +31235,12 @@ msgstr "Pengaturan dan daftar perangkat Anda dipindahkan sekarang. Biasanya perl
 #. As storage_move_offer_here, where another device holds the storage.
 msgctxt "storage_move_offer_there"
 msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {} now."
-msgstr "Pengaturan, surel, sesi, dan file sebuah Team disimpan di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {}."
+msgstr "Pengaturan, email, sesi, dan file sebuah Team disimpan di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {}."
 
 #. As storage_move_offer_here_pro, where another device holds the storage.
 msgctxt "storage_move_offer_there_pro"
 msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {1} now."
-msgstr "Pro mencakup {0} di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {1}."
+msgstr "Pro mencakup {0} di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {1}."
 
 #. Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.
 msgctxt "storage_move_offer_title"
@@ -31335,7 +31365,7 @@ msgstr "Pindahkan ke URnetwork"
 #. On the second device, near the end of its part: what it had is put together with what is there already.
 msgctxt "storage_move_together"
 msgid "Bringing your sessions, agents and mail together"
-msgstr "Menggabungkan sesi, agen, dan surel Anda"
+msgstr "Menggabungkan sesi, agen, dan email Anda"
 
 #. On the second device, while its part runs. {names} is a list.
 msgctxt "storage_move_trash"
@@ -31345,7 +31375,7 @@ msgstr "Ini masih ada di sampah perangkat ini dan tidak bisa dipulihkan setelah 
 #. After the first part of the move, before the payment.
 msgctxt "storage_move_unpaid"
 msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before."
-msgstr "Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Surel, sesi, dan file Anda tetap di perangkat ini sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya."
+msgstr "Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Email, sesi, dan file Anda tetap di perangkat ini sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya."
 
 #. Button under storage_move_unpaid. It opens the purchase of the Team.
 msgctxt "storage_move_unpaid_action"
@@ -31355,7 +31385,7 @@ msgstr "Lanjut ke pembayaran"
 #. As storage_move_unpaid, seen on another device.
 msgctxt "storage_move_unpaid_there"
 msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on {} until you’ve paid for the Team. Everything works as before."
-msgstr "Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Surel, sesi, dan file Anda tetap di {} sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya."
+msgstr "Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Email, sesi, dan file Anda tetap di {} sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya."
 
 #. Button under storage_move_wait_unmetered: the move goes on over mobile data.
 msgctxt "storage_move_use_mobile_data"
@@ -31520,7 +31550,7 @@ msgstr "Perangkat yang dipasangkan dapat saling mengakses layanan dan agen serta
 #. Paired devices: under the name of the device that receives the network's mail
 msgctxt "storage_pair_mail"
 msgid "Receives your mail"
-msgstr "Menerima surel Anda"
+msgstr "Menerima email Anda"
 
 #. Account › Storage › Paired devices (ST18). Numbers match
 msgctxt "storage_pair_match"
@@ -31575,7 +31605,7 @@ msgstr "Lepas pasangan"
 #. Paired devices: what follows from unpairing, before the person confirms
 msgctxt "storage_pair_unpair_body"
 msgid "After that, neither device reaches the other’s services, agents or mail. Each keeps its own storage."
-msgstr "Setelah itu, kedua perangkat tidak bisa mengakses layanan, agen, atau surel satu sama lain. Masing-masing menyimpan penyimpanannya."
+msgstr "Setelah itu, kedua perangkat tidak bisa mengakses layanan, agen, atau email satu sama lain. Masing-masing menyimpan penyimpanannya."
 
 #. Paired devices: asks before unpairing {device}
 msgctxt "storage_pair_unpair_title"

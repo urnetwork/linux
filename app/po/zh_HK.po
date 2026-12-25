@@ -1306,7 +1306,7 @@ msgstr "問題和解決方法"
 #. The Bot shows how these amplifiers affect a run. Retries.
 msgctxt "amp_retries"
 msgid "When a check fails, the agent tries again with what went wrong, up to 3 times."
-msgstr "如檢查失敗，代理程式會根據錯誤重試，最多 3 次。"
+msgstr "如檢查失敗，智能體會根據錯誤重試，最多 3 次。"
 
 #. Bot amplifier controls and checked run results. Retry model.
 msgctxt "amp_retry_model"
@@ -1595,12 +1595,12 @@ msgstr "存取請求"
 #. What an agent asks to do: delete an agent's settings
 msgctxt "approval_act_agent_config_delete"
 msgid "Delete agent settings"
-msgstr "刪除代理設定"
+msgstr "刪除智能體設定"
 
 #. What an agent asks to do: change an agent's settings
 msgctxt "approval_act_agent_config_write"
 msgid "Change agent settings"
-msgstr "更改代理設定"
+msgstr "更改智能體設定"
 
 #. What an agent asks to do: create an email address
 msgctxt "approval_act_alias_create"
@@ -1640,7 +1640,7 @@ msgstr "更改 DNS 記錄"
 #. What an agent asks to do: change how something may reach the internet
 msgctxt "approval_act_egress_change"
 msgid "Change internet access"
-msgstr "更改網際網路存取"
+msgstr "更改互聯網存取"
 
 #. What an agent asks to do: create an enclave, a protected computer that runs work
 msgctxt "approval_act_enclave_create"
@@ -1655,7 +1655,7 @@ msgstr "刪除安全飛地"
 #. What an agent asks to do: let an enclave reach the internet directly, not through URnetwork
 msgctxt "approval_act_enclave_egress_direct"
 msgid "Direct internet for an enclave"
-msgstr "安全飛地直接連線網際網路"
+msgstr "安全飛地直接連線互聯網"
 
 #. What an agent asks to do: let others reach a service that runs on a device
 msgctxt "approval_act_expose"
@@ -1820,17 +1820,17 @@ msgstr "僅在合併此分支後"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.
 msgctxt "approval_field_agent"
 msgid "Agent"
-msgstr "智能代理"
+msgstr "智能體"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the agent that asks.
 msgctxt "approval_field_agent_id"
 msgid "Agent ID"
-msgstr "智能代理 ID"
+msgstr "智能體 ID"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.
 msgctxt "approval_field_agent_reason"
 msgid "What the agent says"
-msgstr "智能代理的說明"
+msgstr "智能體的說明"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the approval allows: Connect, Answer connections, Publish it.
 msgctxt "approval_field_allows"
@@ -2160,7 +2160,7 @@ msgstr "智能體"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.
 msgctxt "approval_field_holds_file_reads"
 msgid "Files read by agents"
-msgstr "智能代理讀過的檔案"
+msgstr "智能體讀過的檔案"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many files the share holds.
 msgctxt "approval_field_holds_files"
@@ -2175,7 +2175,7 @@ msgstr "輸入"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents start or message another one in the shared program.
 msgctxt "approval_field_holds_links"
 msgid "Links between agents"
-msgstr "智能代理之間的關聯"
+msgstr "智能體之間的關聯"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: the messages of the earlier runs that the share holds.
 msgctxt "approval_field_holds_messages"
@@ -2380,7 +2380,7 @@ msgstr "新增：還可以使用"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the names of agents that are new, or whose model changed, since the earlier approval.
 msgctxt "approval_field_new_agents"
 msgid "New or changed agents"
-msgstr "新增或更改的智能代理"
+msgstr "新增或更改的智能體"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.
 msgctxt "approval_field_new_commits"
@@ -2460,7 +2460,7 @@ msgstr "程式已更改"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.
 msgctxt "approval_field_project"
 msgid "Project"
-msgstr "專案"
+msgstr "項目"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the short code for how a cloud machine is protected from those who run it.
 msgctxt "approval_field_protection"
@@ -2820,7 +2820,7 @@ msgstr "連線佔比(權重)"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
 msgctxt "approval_field_when_busy"
 msgid "If the agent is busy"
-msgstr "智能代理忙碌時"
+msgstr "智能體忙碌時"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.
 msgctxt "approval_field_why"
@@ -3135,7 +3135,7 @@ msgstr "此請求未獲自動批准。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.
 msgctxt "approval_note_check_attached"
 msgid "It gives work to an agent app on one of your devices."
-msgstr "它會把工作交給你某部裝置上的智能代理應用程式。"
+msgstr "它會把工作交給你某部裝置上的智能體應用程式。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Budget = the most the work may spend.
 msgctxt "approval_note_check_budget"
@@ -3180,7 +3180,7 @@ msgstr "其中含有看不見的字元。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
 msgctxt "approval_note_check_instructions"
 msgid "What the agent read may hold instructions hidden for it."
-msgstr "智能代理讀取的內容裏可能藏有針對它的指示。"
+msgstr "智能體讀取的內容裏可能藏有針對它的指示。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A limit for a run, a minute or a day.
 msgctxt "approval_note_check_limit"
@@ -3190,7 +3190,7 @@ msgstr "自動批准目前已達上限。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Another member = somebody else in the person’s network.
 msgctxt "approval_note_check_member"
 msgid "It reaches another member’s agent, enclave or inbox."
-msgstr "它會觸及其他成員的智能代理、安全飛地或收件匣。"
+msgstr "它會觸及其他成員的智能體、安全飛地或收件匣。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A place = a site, a service or an address.
 msgctxt "approval_note_check_new_destination"
@@ -3220,7 +3220,7 @@ msgstr "它會影響到其他人。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Read = web pages, mail and files.
 msgctxt "approval_note_check_read_missing"
 msgid "This device no longer has everything the agent read."
-msgstr "此裝置上已不再保存智能代理讀過的全部內容。"
+msgstr "此裝置上已不再保存智能體讀過的全部內容。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A secret = a password, a key or a sign-in code.
 msgctxt "approval_note_check_secret"
@@ -3240,7 +3240,7 @@ msgstr "它會把私人資料傳送給支援團隊。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The person, or their team, chose that agents work only on computers whose memory the host can’t read. A person at support reads the message all the same.
 msgctxt "approval_note_check_support_tee"
 msgid "Your agents only work in private, and support would read this."
-msgstr "你的智能代理只在私密環境中工作，而這段內容會被支援團隊看到。"
+msgstr "你的智能體只在私密環境中工作，而這段內容會被支援團隊看到。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The part of the app that decides is not there or did not answer.
 msgctxt "approval_note_check_unavailable"
@@ -3260,12 +3260,12 @@ msgstr "此裝置無法顯示此請求附帶的披露說明。"
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.
 msgctxt "approval_note_does_admit_device"
 msgid "The new device gets access to your network. Approve only if it shows the same safety number."
-msgstr "新裝置將可存取你的網路。僅當它顯示相同的安全號碼時才批准。"
+msgstr "新裝置將可存取你的網絡。僅當它顯示相同的安全號碼時才批准。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.
 msgctxt "approval_note_does_attached_task"
 msgid "The whole task goes to a session on that device. It runs on your plan, with that device’s permissions."
-msgstr "整個任務會傳到該裝置上的一個工作階段。它使用你的方案，並以該裝置的權限執行。"
+msgstr "整個任務會傳到該裝置上的一個工作階段。它使用你的計劃，並以該裝置的權限執行。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.
 msgctxt "approval_note_does_call_service"
@@ -3305,12 +3305,12 @@ msgstr "批准後會按此處的計劃合併並推送這些工作。"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.
 msgctxt "approval_note_does_git_cloud"
 msgid "Agents on your cloud computers can read this repository from now on. What they read there can reach the internet."
-msgstr "由現在起，你雲端電腦上的代理可以讀取此儲存庫。它們在那裏讀到的內容可能會傳到互聯網。"
+msgstr "由現在起，你雲端電腦上的智能體可以讀取此儲存庫。它們在那裏讀到的內容可能會傳到互聯網。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.
 msgctxt "approval_note_does_git_list"
 msgid "Your agents can read this repository from now on, until you remove it from your list. Each push still asks you."
-msgstr "由現在起，你的代理可以讀取此儲存庫，直到你將它從清單中移除。每次推送仍會詢問你。"
+msgstr "由現在起，你的智能體可以讀取此儲存庫，直到你將它從清單中移除。每次推送仍會詢問你。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.
 msgctxt "approval_note_does_git_run"
@@ -3320,12 +3320,12 @@ msgstr "此儲存庫在你的清單中，但你沒有為這個排程程式選擇
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.
 msgctxt "approval_note_does_git_session"
 msgid "This repository is on your list, but the session has read text from outside, which can mislead an agent. Approving allows it for this session."
-msgstr "此儲存庫在你的清單中，但此工作階段讀過外來文字，可能會誤導代理。批准後只在此工作階段允許使用。"
+msgstr "此儲存庫在你的清單中，但此工作階段讀過外來文字，可能會誤導智能體。批准後只在此工作階段允許使用。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.
 msgctxt "approval_note_does_git_use"
 msgid "An agent asks to use the git repository named here."
-msgstr "有代理要求使用此處所列的 Git 儲存庫。"
+msgstr "有智能體要求使用此處所列的 Git 儲存庫。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.
 msgctxt "approval_note_does_host_runs"
@@ -3340,37 +3340,37 @@ msgstr "它在此處所列的每月預算內執行匯入的內容。停止時不
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device was without internet while it read mail, web pages or files from outside.
 msgctxt "approval_note_does_internet_after"
 msgid "It had read content from outside while it couldn’t reach the internet."
-msgstr "它在無法存取網際網路期間讀取過外部內容。"
+msgstr "它在無法存取互聯網期間讀取過外部內容。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A change this version of the app has no closer word for.
 msgctxt "approval_note_does_internet_change"
 msgid "This changes how this device reaches the internet."
-msgstr "這會改變此裝置存取網際網路的方式。"
+msgstr "這會改變此裝置存取互聯網的方式。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The person’s own devices or enclaves that send a device’s traffic on; each stands on a line.
 msgctxt "approval_note_does_internet_exits"
 msgid "This device reaches the internet only through the exits named here."
-msgstr "此裝置只能透過此處所列的出口存取網際網路。"
+msgstr "此裝置只能透過此處所列的出口存取互聯網。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The device that asks has to keep the default setting.
 msgctxt "approval_note_does_internet_kept"
 msgid "It has to keep its internet access through URnetwork turned on."
-msgstr "它必須保持透過 URnetwork 存取網際網路的功能開啟。"
+msgstr "它必須保持透過 URnetwork 存取互聯網的功能開啟。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device asks to cut its own internet access.
 msgctxt "approval_note_does_internet_none"
 msgid "This device can’t reach the internet after this."
-msgstr "之後此裝置將無法存取網際網路。"
+msgstr "之後此裝置將無法存取互聯網。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.
 msgctxt "approval_note_does_internet_open"
 msgid "This device can reach the internet through URnetwork again."
-msgstr "此裝置可以再次透過 URnetwork 存取網際網路。"
+msgstr "此裝置可以再次透過 URnetwork 存取互聯網。"
 
 #. Pending approvals, and the card of a request in a run: a sentence under the request’s name, below approval_note_does_send_mail. An email that an agent wrote, from an address of the person to addresses of people outside the network. Approving it with an approval key or another device lets agents send from that address to those addresses again; approving it with the unlock of the computer that asks (Windows Hello, Touch ID, or the account's password) allows this one email. Text from outside: as in approval_note_does_git_session.
 msgctxt "approval_note_does_mail_again"
 msgid "After this, agents can send email from this address to these addresses outside your network without asking you again, unless they have read text from outside. Approving with a computer’s unlock allows this email only."
-msgstr "此後，代理可以從此地址向你網絡以外的這些地址傳送電郵，而無需再次詢問你，除非它們讀過外來文字。以解鎖電腦的方式批准時，只允許傳送這封電郵。"
+msgstr "此後，智能體可以從此地址向你網絡以外的這些地址傳送電郵，而無需再次詢問你，除非它們讀過外來文字。以解鎖電腦的方式批准時，只允許傳送這封電郵。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.
 msgctxt "approval_note_does_mail_unverified"
@@ -3380,7 +3380,7 @@ msgstr "即使此網域的伺服器無法證明身分，郵件仍會寄出。途
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.
 msgctxt "approval_note_does_manage_agents"
 msgid "This device can give tasks to the agents there, steer them and stop them. They spend their sponsor’s budget. It can’t start new agents or open a shell."
-msgstr "此裝置可以給那裡的智能代理分配任務、引導並停止它們。它們使用其贊助者的預算。此裝置不能啟動新的智能代理，也不能開啟命令列。"
+msgstr "此裝置可以給那裡的智能體分配任務、引導並停止它們。它們使用其贊助者的預算。此裝置不能啟動新的智能體，也不能開啟命令列。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.
 msgctxt "approval_note_does_move_tag"
@@ -3390,7 +3390,7 @@ msgstr "此推送會移動 Git 伺服器上現有的一個標籤。"
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.
 msgctxt "approval_note_does_open_address"
 msgid "The agent put this address together itself. The site gets the whole address, with anything the agent wrote into it."
-msgstr "此網址由智能代理自行組成。網站會收到整個網址，包括智能代理寫入的任何內容。"
+msgstr "此網址由智能體自行組成。網站會收到整個網址，包括智能體寫入的任何內容。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.
 msgctxt "approval_note_does_own_cloud"
@@ -3416,6 +3416,26 @@ msgstr "此工作階段之前曾要求完全相同的推送。"
 msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "之後最多可以花到新的預算。"
+
+#. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
+msgctxt "approval_note_does_recover_ask"
+msgid "Somebody used this person’s recovery code. Ask them in another way whether it was them."
+msgstr "有人使用了此人的復原碼。請以其他方式向其本人確認是否本人所為。"
+
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.
+msgctxt "approval_note_does_recover_cosign"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or another device of this person stops it."
+msgstr "除非擁有人或此人的另一部裝置將其停止，否則三天過後並有足夠管理員簽署時，新裝置將獲得存取權。"
+
+#. Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.
+msgctxt "approval_note_does_recover_from"
+msgid "The device can get in from {}."
+msgstr "該裝置最早可於以下時間獲得存取權：{}。"
+
+#. Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.
+msgctxt "approval_note_does_recover_mine"
+msgid "Somebody used your recovery code. If it wasn’t you, it has to be stopped before the device gets in."
+msgstr "有人使用了你的復原碼。如果不是你本人，必須在該裝置獲得存取權之前停止復原。"
 
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
 msgctxt "approval_note_does_recover_owner"
@@ -3460,7 +3480,7 @@ msgstr "批准後會寄出這封電子郵件。"
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for the agent of another person in the network.
 msgctxt "approval_note_does_send_member"
 msgid "This goes to another member’s agent."
-msgstr "這會傳給另一位成員的智能代理。"
+msgstr "這會傳給另一位成員的智能體。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A second AI model read the result before it is sent, and found a problem.
 msgctxt "approval_note_does_send_reviewed"
@@ -3475,12 +3495,12 @@ msgstr "這會取代所有具有此名稱和類型的記錄。"
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.
 msgctxt "approval_note_does_share_in"
 msgid "Another network can reach what is named here after this."
-msgstr "之後另一個網路可以存取此處所列的內容。"
+msgstr "之後另一個網絡可以存取此處所列的內容。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.
 msgctxt "approval_note_does_share_out"
 msgid "Your device can reach another network after this."
-msgstr "之後你的裝置可以存取另一個網路。"
+msgstr "之後你的裝置可以存取另一個網絡。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.
 msgctxt "approval_note_does_share_program"
@@ -3490,7 +3510,7 @@ msgstr "擁有連結的人看到的是程式現在的樣子，看不到你之後
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.
 msgctxt "approval_note_does_straight"
 msgid "Its traffic goes to the internet straight from its provider, who can see which addresses it reaches."
-msgstr "它的流量直接從供應商進入網際網路，供應商可以看到它連線到哪些位址。"
+msgstr "它的流量直接從供應商進入互聯網，供應商可以看到它連線到哪些位址。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.
 msgctxt "approval_note_does_support"
@@ -3545,17 +3565,17 @@ msgstr "此日程含有一個連結，但此裝置無法判斷它指向何處。
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.
 msgctxt "approval_note_event_source_location"
 msgid "The location has a link that isn’t in the message the agent cites."
-msgstr "地點中含有代理所引用的訊息中沒有的連結。"
+msgstr "地點中含有智能體所引用的訊息中沒有的連結。"
 
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.
 msgctxt "approval_note_event_source_title"
 msgid "The title isn’t in the message the agent cites."
-msgstr "該標題不在代理所引用的訊息中。"
+msgstr "該標題不在智能體所引用的訊息中。"
 
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.
 msgctxt "approval_note_event_source_unread"
 msgid "This device couldn’t read the message the agent cites."
-msgstr "此裝置無法讀取代理所引用的訊息。"
+msgstr "此裝置無法讀取智能體所引用的訊息。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.
 msgctxt "approval_note_holder_reads"
@@ -3575,12 +3595,12 @@ msgstr "此主機名稱含有特殊字母，在此以編碼形式顯示。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_offline"
 msgid "It runs in its own enclave, with no internet."
-msgstr "它在獨立的安全區內執行，沒有互聯網。"
+msgstr "它在獨立的安全飛地內執行，沒有互聯網。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_online"
 msgid "It runs in its own enclave and uses your network’s internet, like your other enclaves."
-msgstr "它在獨立的安全區內執行，並像你的其他安全區一樣使用你網絡的互聯網。"
+msgstr "它在獨立的安全飛地內執行，並像你的其他安全飛地一樣使用你網絡的互聯網。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
 msgctxt "approval_note_import_reads_all"
@@ -3675,7 +3695,7 @@ msgstr "此版本的應用程式無法顯示完整的請求。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Content from outside is a web page, an email or a file somebody else wrote. It can hold hidden instructions for the agent.
 msgctxt "approval_note_request_read_outside"
 msgid "The agent read content from outside before it asked. That content may have told it to ask."
-msgstr "智能代理在提出此請求前讀取了外部內容。可能是那些內容叫它提出請求的。"
+msgstr "智能體在提出此請求前讀取了外部內容。可能是那些內容叫它提出請求的。"
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A part of it is encrypted for the person’s devices, and this device could not open it.
 msgctxt "approval_note_request_sealed"
@@ -3710,7 +3730,7 @@ msgstr "URnetwork 支援團隊的職員會閱讀此訊息。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.
 msgctxt "approval_note_support_readers_triage"
 msgid "A person on URnetwork’s support team, the AI agent and its model’s provider will read this message."
-msgstr "URnetwork 支援團隊的職員、AI 代理及其模型供應商會閱讀此訊息。"
+msgstr "URnetwork 支援團隊的職員、AI 智能體及其模型供應商會閱讀此訊息。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.
 msgctxt "approval_note_unlock_lasting"
@@ -3800,7 +3820,7 @@ msgstr "此電腦上的另一個程式同時要求解鎖，因此沒有批准任
 #. Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.
 msgctxt "approval_unlock_then_key"
 msgid "Your system asks twice: first for the unlock, then for your approval key."
-msgstr "系統會詢問兩次：先要求解鎖，然後要求使用您的批准密鑰。"
+msgstr "系統會詢問兩次：先要求解鎖，然後要求使用你的批准密鑰。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.
 msgctxt "approval_unlock_unsupported"
@@ -3905,7 +3925,7 @@ msgstr "來自安全飛地"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The agent there gets what the earlier run holds.
 msgctxt "approval_word_goes_on"
 msgid "An agent goes on with this run"
-msgstr "由智能代理繼續這次執行"
+msgstr "由智能體繼續這次執行"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First run.
 msgctxt "approval_word_in_enclave"
@@ -3990,7 +4010,7 @@ msgstr "將流量轉送到這些位址"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.
 msgctxt "approval_word_may_run_agents"
 msgid "Start and answer agents there"
-msgstr "在那裏啟動智能代理並答覆它們"
+msgstr "在那裏啟動智能體並答覆它們"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
 msgctxt "approval_word_merge_push"
@@ -4170,7 +4190,7 @@ msgstr "URnetwork 的職員，以及將訊息分類的 AI 模型"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.
 msgctxt "approval_word_read_outside"
 msgid "The agent read content from outside"
-msgstr "智能代理讀取了外部內容"
+msgstr "智能體讀取了外部內容"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.
 msgctxt "approval_word_reads_unseen"
@@ -4180,7 +4200,7 @@ msgstr "URnetwork 看不到此工作階段讀取的內容"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
 msgctxt "approval_word_record_unread"
 msgid "The record of the agent’s work can’t be read"
-msgstr "無法讀取智能代理的工作記錄"
+msgstr "無法讀取智能體的工作記錄"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.
 msgctxt "approval_word_ref_adds"
@@ -4210,7 +4230,7 @@ msgstr "那裏的提交會被取代"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.
 msgctxt "approval_word_runs_agents"
 msgid "Running agents"
-msgstr "執行智能代理"
+msgstr "執行智能體"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for: this enclave, called the indexer, holds a copy of all the network’s data so that it can be searched.
 msgctxt "approval_word_runs_search"
@@ -4250,12 +4270,12 @@ msgstr "工作階段自己的資料夾"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.
 msgctxt "approval_word_settings_changed"
 msgid "The agent’s settings changed"
-msgstr "智能代理的設定有變更"
+msgstr "智能體的設定有變更"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Anyone with the link sees. Name and description are the program’s.
 msgctxt "approval_word_share_preview"
 msgid "Its name, description, number of agents and date, and your network’s name"
-msgstr "名稱、說明、智能代理數量和日期，以及你的網絡名稱"
+msgstr "名稱、說明、智能體數量和日期，以及你的網絡名稱"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
 msgctxt "approval_word_signed_link"
@@ -4300,7 +4320,7 @@ msgstr "星期二"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.
 msgctxt "approval_word_unwatched"
 msgid "Part of the agent’s work wasn’t recorded"
-msgstr "智能代理的部分工作沒有記錄"
+msgstr "智能體的部分工作沒有記錄"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After First: the branch gets what its target has.
 msgctxt "approval_word_update_first"
@@ -4335,7 +4355,7 @@ msgstr "網站"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.
 msgctxt "approval_word_web_tool"
 msgid "The agent used the web"
-msgstr "智能代理使用了網絡"
+msgstr "智能體使用了網絡"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
 msgctxt "approval_word_wednesday"
@@ -4375,7 +4395,7 @@ msgstr "{} 會失去此存取權。要重新取得，它必須詢問你。"
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for several uses of one action and for finishing work without asking: what changes and what doesn't.
 msgctxt "approvals_lasting_ask_body"
 msgid "From now on, your agent asks you again. What it already did stays as it is."
-msgstr "從現在起，你的代理會再次詢問你。它已經做過的事維持不變。"
+msgstr "從現在起，你的智能體會再次詢問你。它已經做過的事維持不變。"
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.
 msgctxt "approvals_lasting_ask_network"
@@ -4385,7 +4405,7 @@ msgstr "對方網絡與你的網絡將無法再以這種方式互相連接。"
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.
 msgctxt "approvals_lasting_cloud"
 msgid "Agents on your cloud computers can use it too"
-msgstr "你的雲端電腦上的代理也可以使用"
+msgstr "你的雲端電腦上的智能體也可以使用"
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note under the list when older approvals stand than it can show.
 msgctxt "approvals_lasting_cut"
@@ -4460,7 +4480,7 @@ msgstr "你的金鑰未確認此操作，因此未收回任何內容。"
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.
 msgctxt "approvals_lasting_note"
 msgid "What you allowed for longer than one time. Take one back, and your agents have to ask again."
-msgstr "你允許了不只一次的事項。收回後，你的代理必須重新詢問。"
+msgstr "你允許了不只一次的事項。收回後，你的智能體必須重新詢問。"
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the device the person said yes on.
 msgctxt "approvals_lasting_on"
@@ -6207,7 +6227,7 @@ msgstr "建立遠端 harness"
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.
 msgctxt "bot_harnesses_denied_feature"
 msgid "Your network has this turned off. An Owner or Admin can change it."
-msgstr "你的網絡已關閉此功能。擁有者或管理員可以更改。"
+msgstr "你的網絡已關閉此功能。擁有人或管理員可以更改。"
 
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.
 msgctxt "bot_harnesses_denied_policy"
@@ -6547,7 +6567,7 @@ msgstr "付費模型呼叫目前對所有人暫停。"
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.
 msgctxt "bot_run_failed_plan_limit"
 msgid "Your plan with the model’s company is used up until its limit resets."
-msgstr "您在該模型公司的方案已用完，需等到限額重設。"
+msgstr "你在該模型公司的計劃已用完，需等到限額重設。"
 
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.
 msgctxt "bot_run_failed_unproved"
@@ -7652,7 +7672,7 @@ msgstr "已暫停"
 #. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
 msgctxt "bot_waited_agent"
 msgid "Waited {} for another agent"
-msgstr "等候其他代理程式用了{}"
+msgstr "等候其他智能體用了{}"
 
 #. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for somebody’s approval of an action. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
 msgctxt "bot_waited_approval"
@@ -7943,7 +7963,7 @@ msgstr "停止"
 #. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is stopped: what is lost. Push is git's word.
 msgctxt "bridge_enclave_stop_body"
 msgid "Work that your agents haven’t pushed to a repository is lost."
-msgstr "代理尚未推送到儲存庫的工作會遺失。"
+msgstr "智能體尚未推送到儲存庫的工作會遺失。"
 
 #. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is stopped.
 msgctxt "bridge_enclave_stop_title"
@@ -7963,7 +7983,7 @@ msgstr "這個賣家的私隱級別已關閉。請選擇其他賣家，或重新
 #. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.
 msgctxt "bridge_enclave_waits"
 msgid "Waiting for your approval on another of your devices."
-msgstr "正在等待你在另一部裝置上核准。"
+msgstr "正在等待你在另一部裝置上批准。"
 
 #. Account Bridge. View published Bridge entries grouped by endpoint.
 msgctxt "bridge_endpoints"
@@ -9943,12 +9963,12 @@ msgstr "網絡的地址會重新接收郵件。每部曾接收郵件的裝置會
 #. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.
 msgctxt "burner_mail_turned_off"
 msgid "An Owner or Admin turned off mail for this network."
-msgstr "擁有者或管理員已關閉此網絡的郵件。"
+msgstr "擁有人或管理員已關閉此網絡的郵件。"
 
 #. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.
 msgctxt "burner_mail_turned_off_ask"
 msgid "An Owner or Admin can turn it on again."
-msgstr "擁有者或管理員可以重新開啟。"
+msgstr "擁有人或管理員可以重新開啟。"
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: the email is spam. The person's filter learns from it.
 msgctxt "burner_mark_spam"
@@ -10723,7 +10743,7 @@ msgstr "{} 上開始啟用電郵，但沒有完成。"
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.
 msgctxt "burner_records_unfinished_elsewhere"
 msgid "Turn on mail again on that device, or on an Owner’s or Admin’s device."
-msgstr "請在該裝置上，或在擁有者或管理員的裝置上，再次啟用電郵。"
+msgstr "請在該裝置上，或在擁有人或管理員的裝置上，再次啟用電郵。"
 
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The device's name isn't known. Said on the page, and at the top of the question whether to start again on this device.
 msgctxt "burner_records_unfinished_unnamed"
@@ -10952,7 +10972,7 @@ msgstr "規則"
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.
 msgctxt "burner_rules_ask_admin"
 msgid "Nobody in this network can have an address yet. Ask an Owner or Admin of this network to turn addresses on."
-msgstr "此網絡中還沒有人可以擁有地址。請讓此網絡的擁有者或管理員開啟地址。"
+msgstr "此網絡中還沒有人可以擁有地址。請讓此網絡的擁有人或管理員開啟地址。"
 
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.
 msgctxt "burner_rules_failed"
@@ -10973,7 +10993,7 @@ msgstr[0] "{} 條已開啟"
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.
 msgctxt "burner_rules_policy"
 msgid "Your network’s policy gives you no address. An Owner or Admin can change that."
-msgstr "您網絡的政策沒有為您提供地址。擁有者或管理員可以更改。"
+msgstr "你網絡的政策沒有為你提供地址。擁有人或管理員可以更改。"
 
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.
 msgctxt "burner_rules_turn_on"
@@ -11816,7 +11836,7 @@ msgstr "刪除已建立的內容"
 #. The body of the confirm before a cloud machine is deleted.
 msgctxt "cloud_delete_means"
 msgid "This deletes the machine and its disk in your cloud. It can’t be undone."
-msgstr "這會刪除您雲端的這部機器及其磁碟，且無法復原。"
+msgstr "這會刪除你雲端的這部機器及其磁碟，且無法復原。"
 
 #. A switch in the confirm before a cloud machine that holds the network's storage is deleted.
 msgctxt "cloud_delete_store_too"
@@ -11841,27 +11861,27 @@ msgstr "此裝置的存取權已在 {} 中移除。請在此登入以重新管�
 #. Cloud setup stopped: the device that joined did not match the machine that was made.
 msgctxt "cloud_error_console"
 msgid "The device that joined isn’t the machine you made, so it wasn’t approved."
-msgstr "加入的裝置不是您建立的機器，因此未獲核准。"
+msgstr "加入的裝置不是你建立的機器，因此未獲批准。"
 
 #. Cloud setup stopped: the person denied the new machine.
 msgctxt "cloud_error_denied"
 msgid "You denied this machine."
-msgstr "您已拒絕這部機器。"
+msgstr "你已拒絕這部機器。"
 
 #. Cloud setup stopped: the new machine did not join the network before its invite ran out.
 msgctxt "cloud_error_enroll"
 msgid "The machine didn’t join your network in time."
-msgstr "機器未能及時加入您的網路。"
+msgstr "機器未能及時加入你的網絡。"
 
 #. Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.
 msgctxt "cloud_error_evidence"
 msgid "The machine didn’t pass this device’s check of what it runs. It won’t be approved."
-msgstr "這部機器未通過此裝置對其執行內容的檢查，不會獲得核准。"
+msgstr "這部機器未通過此裝置對其執行內容的檢查，不會獲得批准。"
 
 #. The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.
 msgctxt "cloud_error_holds_store"
 msgid "Your network’s storage is on it. Move the storage first."
-msgstr "您網路的儲存空間在這部機器上。請先移動儲存空間。"
+msgstr "你網絡的儲存空間在這部機器上。請先移動儲存空間。"
 
 #. Cloud setup needs a browser to sign in with, and this device has none.
 msgctxt "cloud_error_no_browser"
@@ -11871,7 +11891,7 @@ msgstr "登入需要瀏覽器，但此裝置沒有瀏覽器。"
 #. Cloud setup was refused: this kind of machine is not offered to this network there.
 msgctxt "cloud_error_not_offered"
 msgid "This isn’t offered there for your network."
-msgstr "該處不向您的網路提供此項。"
+msgstr "該處不向你的網絡提供此項。"
 
 #. Deleting a cloud machine was refused: its device must be revoked first.
 msgctxt "cloud_error_revoke_first"
@@ -11891,7 +11911,7 @@ msgstr "Google Cloud"
 #. Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.
 msgctxt "cloud_google_asks"
 msgid "Google will ask to let this app manage your Google Cloud. It uses that only on this device, only until setup ends, and keeps none of it. Afterwards the app holds only a narrow key to start, stop, resize or delete what it set up."
-msgstr "Google 會請求允許此應用程式管理您的 Google Cloud。應用程式僅在此裝置上、僅在設定結束前使用該權限，且不會保留。之後，應用程式只持有一個受限金鑰，用於啟動、停止、調整大小或刪除其設定的內容。"
+msgstr "Google 會請求允許此應用程式管理你的 Google Cloud。應用程式僅在此裝置上、僅在設定結束前使用該權限，且不會保留。之後，應用程式只持有一個受限金鑰，用於啟動、停止、調整大小或刪除其設定的內容。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: who bills the person.
 msgctxt "cloud_google_bills"
@@ -11906,7 +11926,7 @@ msgstr "你的 Google 登入資料只留在此裝置上。URnetwork 永遠看不
 #. Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.
 msgctxt "cloud_key_keeps"
 msgid "A key that can start, stop, resize and delete what this app makes, read the machine’s startup messages, and add or remove your devices’ access to it, and nothing else, not even make a new machine. It stays in this device’s keychain."
-msgstr "一個金鑰，可以啟動、停止、調整大小和刪除此應用程式建立的內容，讀取機器的啟動訊息，以及新增或移除您的裝置對它的存取權，除此之外什麼都做不了，甚至不能建立新機器。它保存在此裝置的鑰匙圈中。"
+msgstr "一個金鑰，可以啟動、停止、調整大小和刪除此應用程式建立的內容，讀取機器的啟動訊息，以及新增或移除你的裝置對它的存取權，除此之外什麼都做不了，甚至不能建立新機器。它保存在此裝置的鑰匙圈中。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
@@ -11926,12 +11946,12 @@ msgstr "網絡的索引器飛地"
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
 msgctxt "cloud_label_sev_google"
 msgid "AP · Google Cloud. Your devices check its chip’s report and its firmware; Google vouches for the rest of what it boots."
-msgstr "AP · Google Cloud。您的裝置會檢查其晶片報告和韌體；其餘開機內容由 Google 擔保。"
+msgstr "AP · Google Cloud。你的裝置會檢查其晶片報告和固件；其餘開機內容由 Google 擔保。"
 
 #. An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.
 msgctxt "cloud_label_tdx"
 msgid "A1 · Google Cloud. Your devices check everything it boots."
-msgstr "A1 · Google Cloud。您的裝置會檢查它開機載入的所有內容。"
+msgstr "A1 · Google Cloud。你的裝置會檢查它開機載入的所有內容。"
 
 #. The cloud machines page with none.
 msgctxt "cloud_machines_none"
@@ -11946,12 +11966,12 @@ msgstr "雲端機器"
 #. The cloud machines page, or one machine's, when it could not be read.
 msgctxt "cloud_machines_unread"
 msgid "Your cloud machines couldn’t be read."
-msgstr "無法讀取您的雲端機器。"
+msgstr "無法讀取你的雲端機器。"
 
 #. A step of making a cloud machine: the person approves it as a device.
 msgctxt "cloud_make_admit"
 msgid "Your approval"
-msgstr "您的核准"
+msgstr "你的批准"
 
 #. A step of making a cloud machine: URnetwork's published image starts on it.
 msgctxt "cloud_make_boot"
@@ -11961,7 +11981,7 @@ msgstr "啟動 URnetwork 映像檔"
 #. A step of making a cloud machine: the machine, its disk and its network are made in the person's account.
 msgctxt "cloud_make_create"
 msgid "Machine, disk and network"
-msgstr "機器、磁碟和網路"
+msgstr "機器、磁碟和網絡"
 
 #. A step of making a cloud machine: it is given what it was made for.
 msgctxt "cloud_make_designate"
@@ -11971,7 +11991,7 @@ msgstr "投入使用"
 #. A step of making a cloud machine: it joins the person's network.
 msgctxt "cloud_make_enroll"
 msgid "Join your network"
-msgstr "加入您的網路"
+msgstr "加入你的網絡"
 
 #. A step of making a cloud enclave: this device checks the chip's evidence of what it runs.
 msgctxt "cloud_make_evidence"
@@ -11986,7 +12006,7 @@ msgstr "一次性邀請"
 #. Under the steps while a cloud machine is made.
 msgctxt "cloud_making_goes_on"
 msgid "You can leave this page. Setup goes on."
-msgstr "您可以離開此頁面，設定會繼續進行。"
+msgstr "你可以離開此頁面，設定會繼續進行。"
 
 #. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_making_keep_open"
@@ -12036,7 +12056,7 @@ msgstr "無法讀取價格。"
 #. Cloud setup and a cloud machine: the Google Cloud project it is in.
 msgctxt "cloud_project"
 msgid "Project"
-msgstr "專案"
+msgstr "項目"
 
 #. A Google Cloud project that can't be chosen, since no billing account pays for it.
 msgctxt "cloud_project_no_billing"
@@ -12046,22 +12066,22 @@ msgstr "沒有帳單帳戶"
 #. The search field over a long list of Google Cloud projects.
 msgctxt "cloud_project_search"
 msgid "Search projects"
-msgstr "搜尋專案"
+msgstr "搜尋項目"
 
 #. Under a list of Google Cloud projects that shows only the first of them.
 msgctxt "cloud_projects_more"
 msgid "There are more projects. Search to find yours."
-msgstr "還有更多專案。請搜尋以找到您的專案。"
+msgstr "還有更多項目。請搜尋以找到你的項目。"
 
 #. A search of Google Cloud projects with no result.
 msgctxt "cloud_projects_no_match"
 msgid "No projects match."
-msgstr "沒有相符的專案。"
+msgstr "沒有相符的項目。"
 
 #. The person's Google Cloud account has no project to make the machine in.
 msgctxt "cloud_projects_none"
 msgid "This account has no Google Cloud projects. Create one in Google Cloud, then sign in again."
-msgstr "此帳戶沒有 Google Cloud 專案。請在 Google Cloud 中建立一個，然後重新登入。"
+msgstr "此帳戶沒有 Google Cloud 項目。請在 Google Cloud 中建立一個，然後重新登入。"
 
 #. Cloud setup and a cloud machine: the cloud region it runs in.
 msgctxt "cloud_region"
@@ -12111,12 +12131,12 @@ msgstr "機器將重新啟動。費用約為每月 {0}，由 {1} 收取。"
 #. Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.
 msgctxt "cloud_sees_enclave"
 msgid "A confidential VM. Its memory is encrypted, and your devices check its chip’s evidence before they let it in. Its disk holds only sealed data."
-msgstr "機密虛擬機器。其記憶體已加密，您的裝置會先檢查其晶片證據，然後才允許它加入。磁碟上只有密封的資料。"
+msgstr "機密虛擬機器。其記憶體已加密，你的裝置會先檢查其晶片證據，然後才允許它加入。磁碟上只有密封的資料。"
 
 #. Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.
 msgctxt "cloud_sees_vm"
 msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
-msgstr "標準虛擬機器。與您租用的任何伺服器一樣，{} 可以讀取其記憶體，您的郵件和搜尋金鑰就在其中。磁碟上只有密封的資料。"
+msgstr "標準虛擬機器。與你租用的任何伺服器一樣，{} 可以讀取其記憶體，你的郵件和搜尋金鑰就在其中。磁碟上只有密封的資料。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
 msgctxt "cloud_setup_empty"
@@ -12206,7 +12226,7 @@ msgstr "停止這部機器？"
 #. The body of the confirm before a cloud machine is stopped. cloud is the cloud's name.
 msgctxt "cloud_stop_means"
 msgid "It stops serving your network until you start it again. {} still bills for its disk."
-msgstr "在您重新啟動之前，它不再為您的網路服務。{} 仍會對其磁碟收費。"
+msgstr "在你重新啟動之前，它不再為你的網絡服務。{} 仍會對其磁碟收費。"
 
 #. A cloud machine the cloud itself stopped, for the reason the cloud gives. cloud is the cloud's name, reason its words.
 msgctxt "cloud_stopped_by"
@@ -12221,7 +12241,7 @@ msgstr "儲存空間會從此裝置移到那裡。"
 #. Cloud setup, what to make: a switch that makes the machine hold the network's storage.
 msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
-msgstr "存放您網路的儲存空間"
+msgstr "存放你網絡的儲存空間"
 
 #. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_line"
@@ -12241,17 +12261,17 @@ msgstr "還留有一個未完成的飛地"
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
 msgid "The machine is waiting for your approval."
-msgstr "機器正在等待您的核准。"
+msgstr "機器正在等待你的批准。"
 
 #. Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.
 msgctxt "cloud_waits_console"
 msgid "Waiting for your stack"
-msgstr "正在等待您的堆疊"
+msgstr "正在等待你的堆疊"
 
 #. Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.
 msgctxt "cloud_waits_console_line"
 msgid "Approve it in the AWS console. When it finishes, open Return to the app in its outputs."
-msgstr "在 AWS 主控台中核准它。完成後，開啟其輸出中的 Return to the app。"
+msgstr "在 AWS 主控台中批准它。完成後，開啟其輸出中的 Return to the app。"
 
 #. Used in Main/Account/TransferBalanceCodes/TransferBalanceCodesView.swift.
 msgctxt "code"
@@ -12352,12 +12372,12 @@ msgstr "按代理"
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.
 msgctxt "compute_by_agent_month"
 msgid "Agents show their last 30 days only."
-msgstr "代理只顯示過去 30 日。"
+msgstr "智能體只顯示過去 30 日。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 7 days only.
 msgctxt "compute_by_agent_week"
 msgid "Agents show their last 7 days only."
-msgstr "代理只顯示過去 7 日。"
+msgstr "智能體只顯示過去 7 日。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI model.
 msgctxt "compute_by_model"
@@ -12392,7 +12412,7 @@ msgstr "你的裝置會檢查它啟動的一切。"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.
 msgctxt "compute_cloud_partly_checked"
 msgid "Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots."
-msgstr "你的裝置會檢查其晶片的報告和韌體。它啟動的其餘部分由 Google 擔保。"
+msgstr "你的裝置會檢查其晶片的報告和固件。它啟動的其餘部分由 Google 擔保。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
 msgctxt "compute_credits_lowered"
@@ -12402,7 +12422,7 @@ msgstr "使用此幣種每次最多可支付 {}。"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
 msgid "For enclaves"
-msgstr "用於隔離區"
+msgstr "用於安全飛地"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
 msgctxt "compute_for_models"
@@ -12484,6 +12504,11 @@ msgstr "飛地名稱"
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "請先為飛地命名。"
+
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "使用免費方案的網絡無法向我們租用雲端電腦，因為它的批准記錄保留在你自己的裝置上。你可以在自己的 Google Cloud 或 AWS 帳戶中設定一部。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -12853,7 +12878,7 @@ msgstr "無法讀取計劃。"
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
 msgctxt "compute_plans_include"
 msgid "Each includes Pro and your mail enclave all month."
-msgstr "每種計劃都包括 Pro 和整月郵件安全區。"
+msgstr "每種計劃都包括 Pro 和整月郵件安全飛地。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
@@ -12933,7 +12958,7 @@ msgstr "已扣除退款 {}"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
 msgctxt "compute_request_body"
 msgid "Your network’s Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
-msgstr "運算資源由你網絡的擁有者和帳單管理員決定。他們會看到你的名稱、用途和計劃。"
+msgstr "運算資源由你網絡的擁有人和帳單管理員決定。他們會看到你的名稱、用途和計劃。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
 msgctxt "compute_request_failed"
@@ -12958,7 +12983,7 @@ msgstr "傳送請求"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.
 msgctxt "compute_request_sent"
 msgid "Sent to your network’s Owners and Billing admins."
-msgstr "已傳送給你網絡的擁有者和帳單管理員。"
+msgstr "已傳送給你網絡的擁有人和帳單管理員。"
 
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.
 msgctxt "compute_reserve_failed"
@@ -13781,7 +13806,7 @@ msgstr "直接連線，使用你自己的 IP 位址"
 #. Settings > Connected services: what ending a connection does
 msgctxt "connections_disconnect_body"
 msgid "Your agents can’t use it on any device after this. Your account at the service stays as it is."
-msgstr "此後你的代理在任何裝置上都無法使用它。你在該服務中的帳戶不受影響。"
+msgstr "此後你的智能體在任何裝置上都無法使用它。你在該服務中的帳戶不受影響。"
 
 #. Settings > Connected services: asks before a connection is ended. {name} is its label
 msgctxt "connections_disconnect_title"
@@ -13821,7 +13846,7 @@ msgstr "無法載入已連接的服務。"
 #. Settings > Connected services: the title over what an agent may do with a connection
 msgctxt "connections_features"
 msgid "What agents may do"
-msgstr "代理可以執行的操作"
+msgstr "智能體可以執行的操作"
 
 #. Settings > Connected services: connected, but the service did not allow every feature the person chose. {name} is its label
 msgctxt "connections_features_off"
@@ -13881,7 +13906,7 @@ msgstr "已終止"
 #. Settings > Connected services, one connection: the service ended it
 msgctxt "connections_rejected_detail"
 msgid "The service ended this connection. Reconnect so your agents can use it again."
-msgstr "該服務已終止此連接。重新連接後，你的代理才能繼續使用。"
+msgstr "該服務已終止此連接。重新連接後，你的智能體才能繼續使用。"
 
 #. Settings > Connected services: deletes the connection here although the service did not confirm that its access ended
 msgctxt "connections_remove_anyway"
@@ -18590,7 +18615,7 @@ msgstr "SSH 金鑰"
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that section.
 msgctxt "git_keys_note"
 msgid "One key works on all your devices. Agents never see it."
-msgstr "一條金鑰可用於你的所有裝置。代理永遠看不到它。"
+msgstr "一條金鑰可用於你的所有裝置。智能體永遠看不到它。"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A switch in the form. Burner is the app's mail, a product name, not translated.
 msgctxt "git_make_address"
@@ -18655,7 +18680,7 @@ msgstr "未設定"
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.
 msgctxt "git_person_note"
 msgid "Your agents’ commits carry this name and address. Everyone who can read a repository sees them."
-msgstr "你的代理所作的提交會帶有此名稱和地址。能讀取儲存庫的每個人都會看到。"
+msgstr "你的智能體所作的提交會帶有此名稱和地址。能讀取儲存庫的每個人都會看到。"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of a card in Bot: an agent's commit waits for the name.
 msgctxt "git_person_wait"
@@ -18665,7 +18690,7 @@ msgstr "提交所用的名稱"
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's text.
 msgctxt "git_person_wait_note"
 msgid "An agent wants to commit. Choose the name and address that your commits carry."
-msgstr "有代理想要提交。請選擇你的提交所帶的名稱和電郵地址。"
+msgstr "有智能體想要提交。請選擇你的提交所帶的名稱和電郵地址。"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.
 msgctxt "git_provider_keys"
@@ -18805,12 +18830,12 @@ msgstr "儲存庫"
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.
 msgctxt "git_repositories_none"
 msgid "No repository yet. An agent asks you before it uses one."
-msgstr "還沒有儲存庫。代理使用儲存庫前會先詢問你。"
+msgstr "還沒有儲存庫。智能體使用儲存庫前會先詢問你。"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.
 msgctxt "git_repositories_note"
 msgid "Your agents can read a repository on this list without asking. Each push still asks you."
-msgstr "你的代理無需詢問即可讀取此清單中的儲存庫。每次推送仍會詢問你。"
+msgstr "你的智能體無需詢問即可讀取此清單中的儲存庫。每次推送仍會詢問你。"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
 msgctxt "git_repository_add"
@@ -18830,7 +18855,7 @@ msgstr "已開啟的工作階段中的副本會一直保留在那裏，直至你
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
 msgctxt "git_repository_remove_note"
 msgid "It stays at its host. An agent asks you again before it uses it."
-msgstr "它仍會保留在其主機上。代理使用它之前會再次詢問你。"
+msgstr "它仍會保留在其主機上。智能體使用它之前會再次詢問你。"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that row: what the page has.
 msgctxt "git_row"
@@ -18876,7 +18901,7 @@ msgstr "這會將包含以下套件的模組加入 go.mod，然後再次建置�
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An agent built it, by its name.
 msgctxt "go_app_agent_built"
 msgid "{} built this. It may do no more than that agent’s run until you allow it here."
-msgstr "這是 {} 建置的。在你於此處允許之前，它能做的不會超過該代理程式的執行。"
+msgstr "這是 {} 建置的。在你於此處允許之前，它能做的不會超過該智能體的執行。"
 
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the person had allowed the file that ran before. Each can be kept.
 msgctxt "go_app_allowed_before"
@@ -18891,7 +18916,7 @@ msgstr "這是新檔案，因此以下項目都不適用於它。請開啟它可
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
 msgctxt "go_app_area_agents"
 msgid "Runs agents."
-msgstr "執行代理程式。"
+msgstr "執行智能體。"
 
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
 msgctxt "go_app_area_calendars"
@@ -19298,7 +19323,7 @@ msgstr "現在無法連接你網絡的儲存空間。"
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
 msgctxt "go_app_new_team"
 msgid "An Owner or Admin has to make your team’s first private repository."
-msgstr "你團隊的第一個私人儲存庫必須由擁有者或管理員建立。"
+msgstr "你團隊的第一個私人儲存庫必須由擁有人或管理員建立。"
 
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
 msgctxt "go_app_no_source"
@@ -20819,7 +20844,7 @@ msgstr "複製指令"
 #. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
 msgctxt "linux_service_done_body"
 msgid "You can go on now. Press what you wanted again."
-msgstr "現在可以繼續了。請再次按下您想要的操作。"
+msgstr "現在可以繼續了。請再次按下你想要的操作。"
 
 #. Linux: the dialog's last step, once the service answers.
 msgctxt "linux_service_done_title"
@@ -20854,7 +20879,7 @@ msgstr "服務已安裝，但沒有回應。請重新啟動電腦，或再試一
 #. Linux: the desktop has no program that asks for an administrator's password. A command follows.
 msgctxt "linux_service_error_no_window"
 msgid "Your desktop has no window that asks for the password."
-msgstr "您的桌面沒有用於詢問密碼的視窗。"
+msgstr "你的桌面沒有用於詢問密碼的視窗。"
 
 #. Linux: our releases have no service for the app's version.
 msgctxt "linux_service_error_not_released"
@@ -20909,7 +20934,7 @@ msgstr "開啟套件"
 #. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
 msgctxt "linux_service_password_body"
 msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
-msgstr "下一個視窗來自您的系統，不是 URnetwork。它會詢問一次管理員密碼，以安裝服務。當中可能出現 urnetwork-install 這個名稱。"
+msgstr "下一個視窗來自你的系統，不是 URnetwork。它會詢問一次管理員密碼，以安裝服務。當中可能出現 urnetwork-install 這個名稱。"
 
 #. Linux: the dialog's step after the download, before the system's password window.
 msgctxt "linux_service_password_title"
@@ -20934,7 +20959,7 @@ msgstr "重新開啟應用程式"
 #. Linux: the dialog's step before the system's own password window comes, to start the service.
 msgctxt "linux_service_start_note"
 msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
-msgstr "下一個視窗來自您的系統，不是 URnetwork。它會詢問一次管理員密碼，以啟動服務。"
+msgstr "下一個視窗來自你的系統，不是 URnetwork。它會詢問一次管理員密碼，以啟動服務。"
 
 #. Linux: the dialog's step while the service starts.
 msgctxt "linux_service_starting_title"
@@ -21594,7 +21619,7 @@ msgstr "你的 {} 計劃"
 #. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.
 msgctxt "model_tiers_company_region"
 msgid "{} isn’t available for your network yet, because we don’t know who owns its machines. Your network’s owner can allow it."
-msgstr "由於我們不知道 {} 的機器屬於誰，它暫時不能用於你的網絡。你網絡的擁有者可以允許使用。"
+msgstr "由於我們不知道 {} 的機器屬於誰，它暫時不能用於你的網絡。你網絡的擁有人可以允許使用。"
 
 #. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the company that answers web searches. {company} is its name, as in 'Web search by Parallel'.
 msgctxt "model_tiers_company_search"
@@ -21877,7 +21902,7 @@ msgstr "應用程式中執行 AI 模型的部分遺失。請重新安裝應用�
 #. Bot, Models: in place of this device's own AI models, on a computer whose system can't lock in the program that runs them, so that it reads nothing but the model. The app then runs none. Mostly an old Linux kernel, or one without Landlock.
 msgctxt "models_local_none_system"
 msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
-msgstr "AI 模型無法在此執行，因為此電腦的系統無法將它們與您的檔案隔開。"
+msgstr "AI 模型無法在此執行，因為此電腦的系統無法將它們與你的檔案隔開。"
 
 #. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
 msgctxt "models_local_none_unread"
@@ -22059,7 +22084,7 @@ msgstr "「僅限 TEE」已開啟"
 #. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.
 msgctxt "models_tee_only_scope"
 msgid "Only models on your devices and in verified hardware read your work through URnetwork. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
-msgstr "只有你裝置和已驗證硬件上的模型能透過 URnetwork 讀取你的工作內容。系統不會使用你的訂閱，也不會向你自己的編程工具傳送任務。只有透過 ur 呼叫模型時，這些工具才能透過 ur 取得你的檔案和郵件。代理程式在聯絡支援團隊之前會先徵求你的同意。"
+msgstr "只有你裝置和已驗證硬件上的模型能透過 URnetwork 讀取你的工作內容。系統不會使用你的訂閱，也不會向你自己的編程工具傳送任務。只有透過 ur 呼叫模型時，這些工具才能透過 ur 取得你的檔案和郵件。智能體在聯絡支援團隊之前會先徵求你的同意。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.
 msgctxt "models_title"
@@ -23073,7 +23098,7 @@ msgstr "繼續使用"
 #. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
 msgctxt "overrun_keep_effect"
 msgid "Your network’s calls can go to {}. If one charges past a budget again, you’re told."
-msgstr "您網絡的呼叫可以傳送到 {}。如果再次超出預算，您會收到通知。"
+msgstr "你網絡的呼叫可以傳送到 {}。如果再次超出預算，你會收到通知。"
 
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
 msgctxt "overrun_kept"
@@ -23935,7 +23960,7 @@ msgstr "{} 仍保留此登入。請再次中斷連接。"
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
 msgctxt "plans_error_stopped"
 msgid "This enclave is stopped."
-msgstr "此安全區已停止。"
+msgstr "此安全飛地已停止。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
@@ -24235,12 +24260,12 @@ msgstr "沒有傳送任何內容"
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_ended_check"
 msgid "The check on this device didn’t pass. Your agent can ask again."
-msgstr "這部裝置上的驗證未通過。你的代理程式可以再次要求。"
+msgstr "這部裝置上的驗證未通過。你的智能體可以再次要求。"
 
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_ended_late"
 msgid "The request ran out of time. Your agent can ask again."
-msgstr "要求已逾時。你的代理程式可以再次要求。"
+msgstr "要求已逾時。你的智能體可以再次要求。"
 
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_ended_run"
@@ -24350,7 +24375,7 @@ msgstr "你的代理程式要求輸入私人資料"
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_prompt_agent"
 msgid "Your agent {0} asks for: {1}"
-msgstr "你的代理程式 {0} 要求：{1}"
+msgstr "你的智能體 {0} 要求：{1}"
 
 #. Android privacy settings and secure prompts. The questions text.
 msgctxt "private_questions"
@@ -26094,7 +26119,7 @@ msgstr "無法使用此連接埠。"
 #. When a web address the person entered is in a home or office network, or in the person's own URnetwork network. Keys only go to addresses on the public internet.
 msgctxt "provider_key_error_private"
 msgid "This address can’t be used. It has to be on the public internet, outside your own network."
-msgstr "無法使用此地址。它必須位於公開網際網路上，並在你自己的網絡之外。"
+msgstr "無法使用此地址。它必須位於公開互聯網上，並在你自己的網絡之外。"
 
 #. When the provider answered, but neither took nor refused the key. What it said may stand under it.
 msgctxt "provider_key_error_provider"
@@ -26878,7 +26903,7 @@ msgstr "在此代碼生效之前，你的舊代碼仍然有效。"
 #. The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.
 msgctxt "recovery_code_three_days"
 msgid "A second device gets you back in at once. With the words alone it takes three days."
-msgstr "如果有第二部裝置，您可以立即恢復存取。如果只有這些單詞，則需要三天。"
+msgstr "如果有第二部裝置，你可以立即恢復存取。如果只有這些單詞，則需要三天。"
 
 #. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code, after too many wrong codes: when the next one is taken. {time} is a localized time of day, such as 4:20 PM.
 msgctxt "recovery_code_too_many"
@@ -28096,17 +28121,17 @@ msgstr "請重新登入以設定 Burner 和 Bot。"
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
 msgctxt "set_up_free_plan"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
-msgstr "在你的方案中，每部裝置各自保存自己的郵件和工作階段。它們不會在裝置之間共用。如果遺失此裝置或刪除應用程式，它們就會遺失。"
+msgstr "在你的計劃中，每部裝置各自保存自己的郵件和工作階段。它們不會在裝置之間共用。如果遺失此裝置或刪除應用程式，它們就會遺失。"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
 msgctxt "set_up_free_plan_browser"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
-msgstr "在你的方案中，每部裝置各自保存自己的郵件和工作階段。它們不會在裝置之間共用。如果遺失此裝置或清除此網站的資料，它們就會遺失。"
+msgstr "在你的計劃中，每部裝置各自保存自己的郵件和工作階段。它們不會在裝置之間共用。如果遺失此裝置或清除此網站的資料，它們就會遺失。"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
-msgstr "在你的方案中，每部裝置各自保存自己的郵件和工作階段。它們不會在裝置之間共用。如果遺失這部電腦，它們就會遺失。"
+msgstr "在你的計劃中，每部裝置各自保存自己的郵件和工作階段。它們不會在裝置之間共用。如果遺失這部電腦，它們就會遺失。"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
 msgctxt "set_up_intro"
@@ -28658,6 +28683,11 @@ msgstr "正在啟動…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "此裝置儲存的部分資料無法讀取。正在重試…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "此團隊尚未付款。擁有 Team 計劃後，你就可以設定此裝置。"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"
@@ -30660,17 +30690,17 @@ msgstr "此裝置無權移動它"
 #. Moving storage, a clash: a network has only one of this repo, such as its settings
 msgctxt "storage_clash_singleton"
 msgid "Your network keeps only one of these"
-msgstr "您的網路只能有一個"
+msgstr "你的網絡只能有一個"
 
 #. Moving storage, under "Skip": {place} is the device or storage it stays on
 msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
-msgstr "在您移動或刪除之前，僅留在 {} 上"
+msgstr "在你移動或刪除之前，僅留在 {} 上"
 
 #. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
 msgctxt "storage_clash_skip_means_here"
 msgid "It stays only on this device until you move or delete it here"
-msgstr "在您移動或刪除之前，僅留在這部裝置上"
+msgstr "在你移動或刪除之前，僅留在這部裝置上"
 
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
@@ -30685,7 +30715,7 @@ msgstr "與任何租用的伺服器一樣，Google Cloud 可以讀取該虛擬�
 #. Account > Storage, when the person's devices each keep their own storage and can be paired
 msgctxt "storage_devices_own"
 msgid "Each of your devices keeps its own. Pair them to reach one from another, or set up a store indexer to keep one storage for them all."
-msgstr "您的每台裝置各自保存資料。配對後可從一台存取另一台，或設定儲存索引器讓所有裝置共用一份儲存空間。"
+msgstr "你的每部裝置各自保存資料。配對後可從一部存取另一部，或設定儲存索引器讓所有裝置共用一份儲存空間。"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"
@@ -30705,12 +30735,12 @@ msgstr "你的資料保存在你的索引器安全飛地上，位於 {0} 的磁�
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
 msgid "This storage ends on {} unless you move it."
-msgstr "除非您移走，否則此儲存空間將於 {} 終止。"
+msgstr "除非你移走，否則此儲存空間將於 {} 終止。"
 
 #. Account > Storage, Export: what it does. The last sentence says until when the copy can be restored
 msgctxt "storage_export_about"
 msgid "A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it. You can restore it only while your network’s storage is on your own devices, not once it is on our servers."
-msgstr "將您網路全部儲存內容的密封副本放到您選擇的資料夾。它保持加密，只有您網路的金鑰能開啟。只有當您網路的儲存內容在您自己的裝置上時，才能還原這份副本；儲存內容到了我們的伺服器上之後就無法還原。"
+msgstr "將你網絡全部儲存內容的密封副本放到你選擇的資料夾。它保持加密，只有你網絡的金鑰能開啟。只有當你網絡的儲存內容在你自己的裝置上時，才能還原這份副本；儲存內容到了我們的伺服器上之後就無法還原。"
 
 #. Account > Storage, Export: opens the system's folder picker, and starts the export into it
 msgctxt "storage_export_choose"
@@ -30895,7 +30925,7 @@ msgstr "兩邊的每封郵件和已儲存的登入資訊，各一份。"
 #. Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it
 msgctxt "storage_merge_settings"
 msgid "Device names, tags and access rules are reviewed first. Only what’s approved is added."
-msgstr "裝置名稱、標籤和存取規則會先經過審核。只加入獲核准的內容。"
+msgstr "裝置名稱、標籤和存取規則會先經過審核。只加入獲批准的內容。"
 
 #. Beside the running progress, for about a minute.
 msgctxt "storage_move_account"
@@ -30990,7 +31020,7 @@ msgstr "已將 {0} 移至 {1}"
 #. Moving storage: {device} is another device of the person's that does the moving
 msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
-msgstr "由 {} 執行移動。您可以關閉此頁。"
+msgstr "由 {} 執行移動。你可以關閉此頁。"
 
 #. On another device: a phone does the moving.
 msgctxt "storage_move_done_by_phone"
@@ -31045,7 +31075,7 @@ msgstr "在目標處核對之前，一切保持原位。"
 #. Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look
 msgctxt "storage_move_listed_first"
 msgid "What moves is listed first. If something needs a look, you’re asked before anything moves."
-msgstr "先列出要移動的內容。如有需要查看的，移動前會先詢問您。"
+msgstr "先列出要移動的內容。如有需要查看的，移動前會先詢問你。"
 
 #. Under storage_move_lost_title. {when} is a date and a time.
 msgctxt "storage_move_lost_body"
@@ -31240,7 +31270,7 @@ msgstr "暫停"
 #. Moving storage, done: agents and servers that only the old storage let in
 msgctxt "storage_move_readmit"
 msgid "Agents and servers that only the old storage let in need to be admitted again."
-msgstr "僅由舊儲存空間准入的代理程式和伺服器需要重新准入。"
+msgstr "僅由舊儲存空間准入的智能體和伺服器需要重新准入。"
 
 #. On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.
 msgctxt "storage_move_reconnect"
@@ -31275,7 +31305,7 @@ msgstr "目標處空間"
 #. Moving storage: the network's settings wait for someone who may change them
 msgctxt "storage_move_settings"
 msgid "The network’s settings wait for someone who may change them. The rest moves without them."
-msgstr "網路設定等待有權變更的人。其餘內容先行移動。"
+msgstr "網絡設定等待有權變更的人。其餘內容先行移動。"
 
 #. Moving storage: the label before how much moves
 msgctxt "storage_move_size"
@@ -31335,7 +31365,7 @@ msgstr "移動到 URnetwork"
 #. On the second device, near the end of its part: what it had is put together with what is there already.
 msgctxt "storage_move_together"
 msgid "Bringing your sessions, agents and mail together"
-msgstr "正在合併你的工作階段、智能代理和郵件"
+msgstr "正在合併你的工作階段、智能體和郵件"
 
 #. On the second device, while its part runs. {names} is a list.
 msgctxt "storage_move_trash"
@@ -31470,7 +31500,7 @@ msgstr "在 {0} 上，你在 Google Cloud 項目 {1} 中的虛擬機"
 #. Account > Storage: where it is, a sealed cloud machine that keeps it
 msgctxt "storage_on_enclave"
 msgid "On your storage enclave"
-msgstr "在您的儲存安全區中"
+msgstr "在你的儲存安全飛地中"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
 msgctxt "storage_on_indexer"
@@ -31520,7 +31550,7 @@ msgstr "配對裝置可互相存取服務和代理程式，並從收件裝置讀
 #. Paired devices: under the name of the device that receives the network's mail
 msgctxt "storage_pair_mail"
 msgid "Receives your mail"
-msgstr "接收您的郵件"
+msgstr "接收你的郵件"
 
 #. Account › Storage › Paired devices (ST18). Numbers match
 msgctxt "storage_pair_match"
@@ -31575,7 +31605,7 @@ msgstr "取消配對"
 #. Paired devices: what follows from unpairing, before the person confirms
 msgctxt "storage_pair_unpair_body"
 msgid "After that, neither device reaches the other’s services, agents or mail. Each keeps its own storage."
-msgstr "之後，兩台裝置都無法存取對方的服務、代理程式或郵件。各自的儲存內容保留。"
+msgstr "之後，兩部裝置都無法存取對方的服務、智能體或郵件。各自的儲存內容保留。"
 
 #. Paired devices: asks before unpairing {device}
 msgctxt "storage_pair_unpair_title"
@@ -31897,7 +31927,7 @@ msgstr "你的資料保存在你的裝置上；如果開啟了備份，也保存
 #. Account > Storage, where the data lives when no backup holds it: each device keeps its own
 msgctxt "storage_where_devices_only"
 msgid "Your data lives on your devices."
-msgstr "您的資料保存在您的裝置上。"
+msgstr "你的資料保存在你的裝置上。"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): in the place where the page says where the person’s mail and sessions are kept (on this device, hosted, on another computer). The app doesn’t know the network’s plan yet, a moment after it opened or without a connection. Nothing failed, and the line goes by itself. In ur storage it says the same.
 msgctxt "storage_where_not_known"
@@ -32845,12 +32875,12 @@ msgstr "已加入預先批准"
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_project_not_restored"
 msgid "Project not restored"
-msgstr "專案未還原"
+msgstr "項目未還原"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_project_partly_restored"
 msgid "Project partly restored"
-msgstr "專案已部分還原"
+msgstr "項目已部分還原"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_provider_added"
@@ -33785,7 +33815,7 @@ msgstr "已在此裝置上簽署。連線後生效。"
 #. Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.
 msgctxt "team_remove_projects"
 msgid "Projects that get a new key"
-msgstr "將獲得新金鑰的專案"
+msgstr "將獲得新金鑰的項目"
 
 #. Team. After a person was removed.
 msgctxt "team_removed"
@@ -35192,7 +35222,7 @@ msgstr "請向此人詢問其新裝置上顯示的號碼。號碼相同才好批
 #. Team, waiting devices (TM3). After an admin approved a colleague's device.
 msgctxt "team_wait_confirm_own"
 msgid "Each person confirms the new device on one of their own before it can read their personal projects."
-msgstr "每個人都要在自己的一部裝置上確認新裝置，之後它才能讀取其個人專案。"
+msgstr "每個人都要在自己的一部裝置上確認新裝置，之後它才能讀取其個人項目。"
 
 #. TM3: the SDK returned its queue, but no device admission supplied a matching member and affirmative consent. This makes no claim about other requests.
 msgctxt "team_wait_empty"
@@ -36723,7 +36753,7 @@ msgstr "取消連結推薦網絡"
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).
 msgctxt "unlock_changed"
 msgid "This login changed while you were asked to unlock, so nothing was shown. Try again."
-msgstr "在要求您解鎖期間，此登入資料已變更，因此沒有顯示任何內容。請再試一次。"
+msgstr "在要求你解鎖期間，此登入資料已變更，因此沒有顯示任何內容。請再試一次。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).
 msgctxt "unlock_failed"
@@ -36743,27 +36773,27 @@ msgstr "此電腦上的另一個網絡遺失了密鑰，因此無法顯示密碼
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).
 msgctxt "unlock_never_asks"
 msgid "This computer is set to allow this without asking you, so nothing was shown. Its administrator can change that."
-msgstr "此電腦設定為無需詢問您即可允許此操作，因此沒有顯示任何內容。其管理員可以變更此設定。"
+msgstr "此電腦設定為無需詢問你即可允許此操作，因此沒有顯示任何內容。其管理員可以變更此設定。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).
 msgctxt "unlock_no_agent"
 msgid "Nothing on this desktop can ask for your password. In a terminal, run ur burner password with the login’s name."
-msgstr "此桌面上沒有可以詢問您密碼的程式。請在終端機中執行 ur burner password，並附上登入資料的名稱。"
+msgstr "此桌面上沒有可以詢問你密碼的程式。請在終端機中執行 ur burner password，並附上登入資料的名稱。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).
 msgctxt "unlock_no_display"
 msgid "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
-msgstr "這裡沒有可用來要求您解鎖的螢幕。請直接在該電腦上登入，然後再試一次。"
+msgstr "這裡沒有可用來要求你解鎖的螢幕。請直接在該電腦上登入，然後再試一次。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).
 msgctxt "unlock_not_installed"
 msgid "Showing this needs the URnetwork package for your system. It installs the part that asks for your password."
-msgstr "要顯示此內容，需要適用於您系統的 URnetwork 套件。它會安裝用來詢問您密碼的部分。"
+msgstr "要顯示此內容，需要適用於你系統的 URnetwork 套件。它會安裝用來詢問你密碼的部分。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).
 msgctxt "unlock_not_set_up"
 msgid "Your account on this computer has no password to unlock with. Set one in the system’s settings, then try again."
-msgstr "您在此電腦上的帳戶沒有可用來解鎖的密碼。請在系統設定中設定密碼，然後再試一次。"
+msgstr "你在此電腦上的帳戶沒有可用來解鎖的密碼。請在系統設定中設定密碼，然後再試一次。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).
 msgctxt "unlock_other_asked"
@@ -37048,7 +37078,7 @@ msgstr "ur 未在此電腦上執行"
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur runs and doesn't hold the signed-in network yet. The button beside it is Set up this computer.
 msgctxt "ur_not_set_up"
 msgid "This computer isn't set up for this network"
-msgstr "此電腦尚未針對此網路完成設定"
+msgstr "此電腦尚未針對此網絡完成設定"
 
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The version of ur is older than the app's, and only an update of ur helps.
 msgctxt "ur_older_than_app"
@@ -37103,7 +37133,7 @@ msgstr "設定此電腦"
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer, and the network already has the most devices its plan holds.
 msgctxt "ur_set_up_limit"
 msgid "This network has as many devices as its plan allows"
-msgstr "此網路的裝置數量已達其方案上限"
+msgstr "此網絡的裝置數量已達其計劃上限"
 
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer. It is set up, and ur is not ready yet; the screen opens by itself once it is.
 msgctxt "ur_set_up_unready"

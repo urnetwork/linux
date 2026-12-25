@@ -183,6 +183,7 @@ src/sidecar/bot/compute/ProviderKeyScreen.cpp
 src/sidecar/bot/compute/ProviderKeySheet.cpp
 src/sidecar/bot/compute/ProviderKeyWords.cpp
 src/sidecar/bot/compute/ProviderKeysPart.cpp
+src/sidecar/bot/compute/ProviderNotices.cpp
 src/sidecar/bot/compute/ProviderParts.cpp
 src/sidecar/bot/compute/ProvidersScreen.cpp
 src/sidecar/bot/compute/TierParts.cpp

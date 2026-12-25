@@ -948,7 +948,7 @@ msgstr "実行セッションが使用中の場合"
 #. Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.
 msgctxt "agent_prefs_busy_help"
 msgid "Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device."
-msgstr "自動では別のフォルダの独立した作業や読み取り専用の作業だけ新しいセッションで開始し、他は待機させます。追加は端末ごとに最大 2 セッションです。"
+msgstr "自動では別のフォルダの独立した作業や読み取り専用の作業だけ新しいセッションで開始し、他は待機させます。追加はデバイスごとに最大 2 セッションです。"
 
 #. Used and allowed UTF-8 bytes for personal instructions. Both counts are bytes, independent of the number of characters.
 msgctxt "agent_prefs_byte_count"
@@ -3416,6 +3416,26 @@ msgstr "このセッションは、まったく同じプッシュを以前にも
 msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "承認後は、新しい予算まで使えるようになります。"
+
+#. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
+msgctxt "approval_note_does_recover_ask"
+msgid "Somebody used this person’s recovery code. Ask them in another way whether it was them."
+msgstr "だれかがこの人の復元コードを使いました。本人が使ったのかどうか、別の方法で本人に確認してください。"
+
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.
+msgctxt "approval_note_does_recover_cosign"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or another device of this person stops it."
+msgstr "オーナーまたはこの人の別のデバイスが止めないかぎり、3日が過ぎ、必要な数の管理者が署名すると、新しいデバイスがアクセスできるようになります。"
+
+#. Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.
+msgctxt "approval_note_does_recover_from"
+msgid "The device can get in from {}."
+msgstr "デバイスがアクセスできるようになるのは、早くて {} です。"
+
+#. Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.
+msgctxt "approval_note_does_recover_mine"
+msgid "Somebody used your recovery code. If it wasn’t you, it has to be stopped before the device gets in."
+msgstr "だれかがあなたの復元コードを使いました。心当たりがない場合は、デバイスがアクセスできるようになる前に復元を止める必要があります。"
 
 #. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
 msgctxt "approval_note_does_recover_owner"
@@ -6207,7 +6227,7 @@ msgstr "リモートハーネスを作成"
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.
 msgctxt "bot_harnesses_denied_feature"
 msgid "Your network has this turned off. An Owner or Admin can change it."
-msgstr "あなたのネットワークではオフになっています。所有者または管理者が変更できます。"
+msgstr "あなたのネットワークではオフになっています。オーナーまたは管理者が変更できます。"
 
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.
 msgctxt "bot_harnesses_denied_policy"
@@ -10723,7 +10743,7 @@ msgstr "{} でメールの有効化が始まりましたが、完了していま
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.
 msgctxt "burner_records_unfinished_elsewhere"
 msgid "Turn on mail again on that device, or on an Owner’s or Admin’s device."
-msgstr "そのデバイス、または所有者か管理者のデバイスで、もう一度メールを有効にしてください。"
+msgstr "そのデバイス、またはオーナーか管理者のデバイスで、もう一度メールを有効にしてください。"
 
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The device's name isn't known. Said on the page, and at the top of the question whether to start again on this device.
 msgctxt "burner_records_unfinished_unnamed"
@@ -12484,6 +12504,11 @@ msgstr "エンクレーブ名"
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "先にエンクレーブに名前を付けてください。"
+
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "無料プランのネットワークは、承認がご自身のデバイスに残るため、URnetwork からクラウドコンピューターを借りることはできません。ご自身の Google Cloud または AWS アカウントには設定できます。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -19298,7 +19323,7 @@ msgstr "今はネットワークのストレージに接続できません。"
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
 msgctxt "go_app_new_team"
 msgid "An Owner or Admin has to make your team’s first private repository."
-msgstr "チームの最初の非公開リポジトリは、所有者または管理者が作る必要があります。"
+msgstr "チームの最初の非公開リポジトリは、オーナーまたは管理者が作る必要があります。"
 
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
 msgctxt "go_app_no_source"
@@ -23458,7 +23483,7 @@ msgstr "短い質問に答える"
 #. The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.
 msgctxt "picker_explanation"
 msgid "N× compares finished work for the money and time spent with Opus 5.5 working alone. Projections use published results and release prices. Measurements use 8 tasks run 3 times each. Lower prices can drive a high score, while slower runs lower it. Local models keep data on this device and charge no token fee. Their score counts electricity."
-msgstr "N× は費用と時間あたりの完了作業量を Opus 5.5 単独と比較します。予測には公開結果とこのリリースの価格を使います。実測では 8 件のタスクを各 3 回実行します。価格が低いとスコアが上がることがあり、遅いと下がります。ローカルモデルはデータを端末内に保持し、トークン料金はありません。電気代のみを計算します。"
+msgstr "N× は費用と時間あたりの完了作業量を Opus 5.5 単独と比較します。予測には公開結果とこのリリースの価格を使います。実測では 8 件のタスクを各 3 回実行します。価格が低いとスコアが上がることがあり、遅いと下がります。ローカルモデルはデータをデバイス内に保持し、トークン料金はありません。電気代のみを計算します。"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_files"
@@ -25082,12 +25107,12 @@ msgstr "含まれないもの"
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
-msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。エージェントを見たりインポートしたりできるのは、サインインしたあなたのネットワークのメンバーだけです。確認済み端末がリンクを提供している間に限ります。"
+msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。エージェントを見たりインポートしたりできるのは、サインインしたあなたのネットワークのメンバーだけです。確認済みデバイスがリンクを提供している間に限ります。"
 
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning_accounts"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Anyone who signs in with a URnetwork account, in any network, can see its agents and import it, while a verified device serves the link."
-msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。どのネットワークの人でも、URnetwork アカウントでサインインすれば、エージェントを見たりインポートしたりできます。確認済み端末がリンクを提供している間に限ります。"
+msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。どのネットワークの人でも、URnetwork アカウントでサインインすれば、エージェントを見たりインポートしたりできます。確認済みデバイスがリンクを提供している間に限ります。"
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -25593,7 +25618,7 @@ msgstr "その人たちは、各エージェントの指示をすべて読めま
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.
 msgctxt "programs_share_closed"
 msgid "Nobody can open it now: your network has turned sharing off, or this device hasn’t read its setting yet"
-msgstr "今は誰も開けません。あなたのネットワークが共有をオフにしているか、この端末がまだ設定を読み取っていません"
+msgstr "今は誰も開けません。あなたのネットワークが共有をオフにしているか、このデバイスがまだ設定を読み取っていません"
 
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.
 msgctxt "programs_share_held"
@@ -28658,6 +28683,11 @@ msgstr "起動中…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "このデバイスに保存されたデータの一部を読み取れません。再試行しています…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "このチームはまだ支払われていません。Team プランを購入すると、このデバイスを設定できます。"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"
