@@ -102,6 +102,7 @@ class PlanSheet : public LiveSheet {
   Gtk::Label* includes_ = nullptr;
   KeyedGroup plans_;
   KeyedGroup elsewhere_;
+  Gtk::Label* beyond_ = nullptr;
   Gtk::Label* prorated_ = nullptr;
   FactsCard comparison_;
   Gtk::Label* shared_ = nullptr;

@@ -27,6 +27,12 @@ std::string ProRenewalWords(const urnet::SidecarComputeProRenewal& renewal);
 std::string PlanPriceWords(const urnet::SidecarComputePlanRow& plan);
 // "100 compute credits each month"
 std::string PlanCreditsWords(int64_t credits);
+// The storage with URnetwork that a plan includes without credit, empty for none: the
+// service may say none, or nothing.
+std::string PlanStorageWords(const urnet::SidecarComputePlanRow& plan);
+std::string SeatStorageWords(int64_t byteCount);
+// Said once below them: what more than that costs.
+std::string StorageBeyondWords();
 
 // What is said of a payment: first whether it took money, then why it stands there.
 struct PlanSays {

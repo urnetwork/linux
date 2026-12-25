@@ -117,11 +117,15 @@ urnet::SidecarComputePlansSnapshot PlansOf(const std::string& sheet) {
   };
   auto small = plan("Compute Pro", "compute_pro", 20, 15);
   auto large = plan("Compute Max", "compute_max", 100, 90);
+  small.storage_byte_count = large.storage_byte_count = 10'000'000'000;
   large.chosen = true;
   sample.chosen_plan = large.plan;
   sample.choices = urnet::SidecarComputePlanRowList{small, large};
-  sample.plans = urnet::SidecarComputePlanRowList{plan("Pro", "pro", 10, 0), small, large,
-                                                  plan("Team", "team", 50, 0)};
+  constexpr int64_t kGigabyte = 1'000'000'000;
+  auto pro = plan("Pro", "network_pro", 10, 0);
+  auto team = plan("Team", "team", 50, 0);
+  pro.storage_byte_count = team.storage_byte_count = 10 * kGigabyte;
+  sample.plans = urnet::SidecarComputePlanRowList{pro, small, large, team};
   sample.enclave_month_nano_usd = 6 * kDollar;
   sample.storage_gb_month_nano_usd = 3 * kCent;
   sample.search_nano_usd = kCent / 2;

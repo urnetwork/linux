@@ -47,5 +47,6 @@ sidecar_test_sources += files(
   '../../../tests/SidecarTeamOwnRoleTest.cpp',
   '../../../tests/SidecarTeamRuleEditTest.cpp',
   '../../../tests/SidecarTeamRulesTest.cpp',
+  '../../../tests/SidecarPlanStorageTest.cpp',
   '../../../tests/SidecarTeamSignTest.cpp',
 )

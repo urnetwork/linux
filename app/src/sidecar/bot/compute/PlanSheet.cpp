@@ -325,6 +325,7 @@ void PlanSheet::MakeBody() {
   includes_ = body_.AddNote(
       T_("compute_plans_include", "Each includes Pro and your mail enclave all month."));
   body_.AddCard(plans_);
+  beyond_ = body_.AddNote(StorageBeyondWords());
   prorated_ = body_.AddNote({});
   body_.AddCard(elsewhere_);
 
@@ -441,6 +442,17 @@ void PlanSheet::Show(const Snapshot& snapshot) {
     Say(*why_, "");
   }
   includes_->set_visible(content && sheet == urnet::SidecarComputeSheetPlans);
+  // of the plans above it, and of Pro and Team in the comparison
+  const auto& sold = ValuesOf(snapshot.plans);
+  beyond_->set_visible(content &&
+                       (sheet == urnet::SidecarComputeSheetPlans ||
+                        sheet == urnet::SidecarComputeSheetUpgrade) &&
+                       std::any_of(sold.begin(), sold.end(), [&](const PlanRow& plan) {
+                         return !PlanStorageWords(plan).empty() &&
+                                (sheet == urnet::SidecarComputeSheetPlans ||
+                                 plan.plan == snapshot.current_plan ||
+                                 plan.plan == snapshot.chosen_plan);
+                       }));
   DrawCredits(snapshot, content && sheet == urnet::SidecarComputeSheetCredits);
   DrawComparison(snapshot, content && sheet == urnet::SidecarComputeSheetPlans);
 
@@ -551,7 +563,8 @@ void PlanSheet::DrawChoice(const Snapshot& snapshot, bool shows) {
         const PlanRow& plan = choices[index];
         ShowAll(row);
         row.SetTitle(Shown(plan.name));
-        row.SetNote(JoinFacts({PlanPriceWords(plan), PlanCreditsWords(plan.compute_credits)}));
+        row.SetNote(JoinFacts({PlanPriceWords(plan), PlanCreditsWords(plan.compute_credits),
+                               PlanStorageWords(plan)}));
         if (plan.current) {
           row.SetValue(T_("compute_plan_yours", "Your plan"));
           row.OnPress({});
@@ -581,11 +594,16 @@ void PlanSheet::DrawComparison(const Snapshot& snapshot, bool shows) {
           "Self-service cloud or credits for mail · Local models and storage islands · Pay per web "
           "search")},
       {names, T_("compute_tier_includes", "Includes Pro and your mail enclave all month")}};
+  const PlanRow* pro = PlanOf(snapshot, "network_pro");
+  if (pro && !PlanStorageWords(*pro).empty())
+    facts.emplace_back(Shown(pro->name), PlanStorageWords(*pro));
   if (const PlanRow* team = PlanOf(snapshot, "team")) {
-    facts.emplace_back(Shown(team->name), T_("compute_tier_team",
-                                             "Team shares a balance for mail, search and "
-                                             "storage beyond what’s included, and pays by "
-                                             "usage."));
+    const std::string storage = PlanStorageWords(*team);
+    facts.emplace_back(Shown(team->name),
+                       std::string(T_("compute_tier_team",
+                                      "Team shares a balance for mail, search and storage beyond "
+                                      "what’s included, and pays by usage.")) +
+                           (storage.empty() ? "" : "\n" + storage));
   }
   // a price that is known
   const auto price = [&](const char* name, int64_t nanoUsd, const std::string& words) {
@@ -632,6 +650,7 @@ void PlanSheet::DrawUpgrade(const Snapshot& snapshot, bool shows) {
                 row.SetTitle(Shown(plan.name));
                 row.SetNote(JoinFacts({plan.current ? T_("compute_plan_yours", "Your plan") : "",
                                        plan.compute ? PlanCreditsWords(plan.compute_credits) : "",
+                                       PlanStorageWords(plan),
                                        priced ? std::string() : PlanPriceWords(plan)}));
                 row.SetValue(priced ? PlanPriceWords(plan) : std::string());
                 row.OnPress({});
