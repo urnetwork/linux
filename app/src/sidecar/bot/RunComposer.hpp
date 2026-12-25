@@ -124,6 +124,7 @@ class RunFoot : public Gtk::Box {
   Group commands_;
   std::vector<std::string> commandIds_;
   Gtk::Label tooLong_;
+  Gtk::Label charged_;  // what Stop doesn’t save
   Composer composer_;
 };
 

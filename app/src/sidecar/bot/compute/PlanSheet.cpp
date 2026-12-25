@@ -583,8 +583,9 @@ void PlanSheet::DrawComparison(const Snapshot& snapshot, bool shows) {
       {names, T_("compute_tier_includes", "Includes Pro and your mail enclave all month")}};
   if (const PlanRow* team = PlanOf(snapshot, "team")) {
     facts.emplace_back(Shown(team->name), T_("compute_tier_team",
-                                             "Team shares a balance for mail, storage and "
-                                             "search and pays by usage."));
+                                             "Team shares a balance for mail, search and "
+                                             "storage beyond what’s included, and pays by "
+                                             "usage."));
   }
   // a price that is known
   const auto price = [&](const char* name, int64_t nanoUsd, const std::string& words) {

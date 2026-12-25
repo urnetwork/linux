@@ -19,6 +19,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/StayAwake.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "urnetwork_sdk.hpp"
@@ -161,7 +162,6 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
 
   ~RestoreScreen() override {
     online_.disconnect();
-    KeepAwake(false);
     ClearWords();
   }
 
@@ -182,7 +182,7 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
     if (now_ && !now_->act_id.empty()) unread_ = false;
     DrawNow();
     drawn_ = true;
-    KeepAwake(now_ && now_->can_cancel);
+    awake_.Set(*this, now_ && now_->can_cancel, WorkText());
     LeaveOnceIn();
   }
 
@@ -225,21 +225,6 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
     if (Doing(urnet::SidecarStorageRestoreActGiveUp))
       return T_("storage_restore_giving_up", "Removing what was restored");
     return {};
-  }
-
-  // The computer doesn't go to sleep under a long read or write, where the desktop lets an
-  // app ask for that.
-  void KeepAwake(bool keep) {
-    GApplication* app = g_application_get_default();
-    if (keep == keepsAwake_ || !GTK_IS_APPLICATION(app)) return;
-    keepsAwake_ = keep;
-    if (keep) {
-      auto* window = dynamic_cast<Gtk::Window*>(get_root());
-      awake_ = gtk_application_inhibit(GTK_APPLICATION(app), window ? window->gobj() : nullptr,
-                                       GTK_APPLICATION_INHIBIT_SUSPEND, WorkText().c_str());
-    } else if (awake_ != 0) {
-      gtk_application_uninhibit(GTK_APPLICATION(app), std::exchange(awake_, 0));
-    }
   }
 
   std::string Line() const {
@@ -527,8 +512,7 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
   bool asks_ = false;        // the field for the words shows
   bool wordsWrong_ = false;  // what was typed is no recovery code
   bool clearing_ = false;
-  bool keepsAwake_ = false;
-  guint awake_ = 0;      // the desktop's name for that, 0 where it refused
+  StayAwake awake_;
   bool unread_ = false;  // the folder that was chosen last has no path
   bool saysNoneLeft_ = false;
   int64_t saidOf_ = 0;  // the export that saysNoneLeft_ is about, by when it was made

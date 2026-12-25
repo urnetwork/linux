@@ -279,6 +279,11 @@ RunFoot::RunFoot(Actions actions)
   Quiet(tooLong_, "ur-sc-warned");
   tooLong_.set_text(T_("bot_run_too_long", "This message is too long to send."));
   append(tooLong_);
+  Quiet(charged_);
+  charged_.set_text(T_("bot_run_stop_charged",
+                       "If you stop an answer, the model may still finish it, and you pay for all "
+                       "it writes."));
+  append(charged_);
   append(composer_);
 }
 
@@ -307,6 +312,7 @@ void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
   canQueue_ = snapshot.can_queue;
   canSend_ = snapshot.can_send;
   canStop_ = snapshot.can_stop;
+  charged_.set_visible(canStop_ && snapshot.model && snapshot.model->stop_charged);
   // asked for, Stop is on its way until the run itself ends, or it is known that it failed
   if (!canStop_ || run_ != stopping_ ||
       (snapshot.notice && snapshot.notice->id == urnet::SidecarBotNoticeStopFailed)) {
@@ -336,7 +342,8 @@ void RunFoot::ShowMenu() {
 
 void RunFoot::ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot) {
   notice_.set_visible(snapshot.notice.has_value());
-  pick_.set_visible(snapshot.notice &&
+  // a person without a model has the ways to one in the transcript’s place
+  pick_.set_visible(snapshot.notice && !snapshot.no_model &&
                     snapshot.notice->failed_id == urnet::SidecarBotFailedPickModel);
   const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->failed_id +
                                                " " + snapshot.notice->text
@@ -353,7 +360,8 @@ void RunFoot::ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot) {
 }
 
 void RunFoot::ShowHold(const urnet::SidecarBotRunSnapshot& snapshot) {
-  const std::string words = snapshot.model ? HoldWords(snapshot.model->hold_reason) : "";
+  const std::string words =
+      snapshot.model && !snapshot.no_model ? HoldWords(snapshot.model->hold_reason) : "";
   localModel_ = words.empty() ? "" : snapshot.model->local_model;
   if (!words.empty() && hold_.get_text().raw() != words) Announce(*this, words);
   SetWords(hold_, words);

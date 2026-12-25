@@ -13,6 +13,7 @@ sidecar_sources += files(
   'ModelRows.cpp',
   'ModelSettingsScreen.cpp',
   'ModelWords.cpp',
+  'NoModel.cpp',
   'OwnPlanPreviews.cpp',
   'PersonalPlansScreen.cpp',
   'PickerScreen.cpp',

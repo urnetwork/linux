@@ -151,6 +151,18 @@ PickerScreen::PickerScreen(const ScreenContext& context, BotLinkPtr link)
   rows_.onOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); };
   SetBody(rows_);
 
+  NoModelView::Acts ways;
+  ways.download = [this](Row& row, const urnet::SidecarNoModelWay& way) {
+    DrawDownload(row, way);
+  };
+  ways.plans = [this] { OpenFix(urnet::SidecarModelFixPlans); };
+  // where a session runs is the person's own choice, and not a program's or a caller's
+  if (use_ == urnet::SidecarModelUsePersonal)
+    ways.computers = [this] { this->context().open({"T2"}); };
+  noModel_ = Gtk::make_managed<NoModelView>(std::move(ways));
+  column().AddCard(noModelFailed_);
+  column().AddBlock(*noModel_);
+
   Open([target](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openModelPickerViewController(api, target.use, target.task, target.program,
                                                  target.version, target.pick);
@@ -279,6 +291,7 @@ void PickerScreen::Draw(const Snapshot* snapshot) {
                                                                                "read.")}));
     CloseInner();
     DrawSheets();
+    DrawNoModel(nullptr);
     return;
   }
   const std::string taskBefore = page_ ? page_->task : "";
@@ -292,12 +305,38 @@ void PickerScreen::Draw(const Snapshot* snapshot) {
   DrawTail(*page_);
   DrawInner();
   DrawSheets();
+  DrawNoModel(&*page_);
   // the run on T1 learns what the next session is for
   if (use_ == urnet::SidecarModelUsePersonal && !page_->task.empty() && page_->task != taskBefore &&
       link_->run) {
     link_->run->SetTask(page_->task);
   }
   Finish(*page_);
+}
+
+// Why there is no model to choose, and what gives one, with no empty list beside it.
+void PickerScreen::DrawNoModel(const Snapshot* snapshot) {
+  const bool none = snapshot && snapshot->no_model;
+  noModelFailed_.Show(
+      none ? ModelErrorWords(snapshot->error_act, snapshot->error_id) : std::string(),
+      Action{T_("got_it", "Got it"), [this] { Act([](const Controller& c) { c.clearError(); }); }});
+  noModel_->Show(none ? snapshot->no_model : std::nullopt);
+  ShowBody(none ? nullptr : &rows_);
+}
+
+void PickerScreen::DrawDownload(Row& row, const urnet::SidecarNoModelWay& way) {
+  // under way, or it failed: the row of its file says which
+  const ModelRow* model = rows_.Find(way.model);
+  const std::string state = model && model->on_device ? model->on_device->state : std::string();
+  if (state == urnet::SidecarModelFileDownloading || state == urnet::SidecarModelFileRemoving ||
+      state == urnet::SidecarModelFileFailed) {
+    DrawModelFile(row, *model, acts_);
+    return;
+  }
+  row.SetBusy(false);
+  row.SetAction({way.started ? T_("models_pull_resume", "Resume download")
+                             : T_("models_pull", "Download"),
+                 [this, key = way.model] { acts_.download(key); }});
 }
 
 void PickerScreen::DrawHead(const Snapshot& snapshot) {

@@ -56,6 +56,7 @@ std::string RefusedWords(const std::string& errorId) {
       errorId == urnet::SidecarTeamRulesNoPolicy)
     return OwnSessionsReason(errorId);
   if (errorId == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
+  if (errorId == urnet::SidecarViewUpdateRequired) return NewerVersion();
   return T_("storage_act_refused", "That change didn’t go through.");
 }
 

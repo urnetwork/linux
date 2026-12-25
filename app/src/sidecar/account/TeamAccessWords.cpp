@@ -346,6 +346,11 @@ std::string ChangeReason(const urnet::SidecarTeamAccessChange& change) {
               "them could then be removed, so this can’t be signed.");
   if (change.reason_id == urnet::SidecarTeamChangeOnApprovals)
     return T_("team_sign_on_approvals", "Approve or deny this device in Approvals.");
+  if (change.reason_id == urnet::SidecarTeamChangeNoDevice)
+    return T_("team_right_no_device", "None of their devices is in the team’s network yet.");
+  // the change's notes say it already
+  if (change.reason_id == urnet::SidecarTeamChangeOwnerFirst)
+    return change.needs_owner ? std::string() : OwnerSigns();
   return TeamReason(change.reason_id);
 }
 

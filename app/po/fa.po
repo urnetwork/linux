@@ -3419,6 +3419,16 @@ msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "پس از این می‌توان تا سقف بودجهٔ جدید خرج کرد."
 
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
+msgctxt "approval_note_does_recover_owner"
+msgid "The new device gets in three days after the recovery started, unless an Owner or another device of this person stops it."
+msgstr "دستگاه جدید سه روز پس از آغاز بازیابی دسترسی پیدا می‌کند، مگر اینکه یک مالک یا دستگاه دیگری از همین شخص جلوی آن را بگیرد."
+
+#. Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.
+msgctxt "approval_note_does_recover_signed"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or an admin stops it."
+msgstr "دستگاه جدید وقتی دسترسی پیدا می‌کند که سه روز گذشته باشد و مدیران کافی امضا کرده باشند، مگر اینکه یک مالک یا مدیر جلوی آن را بگیرد."
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).
 msgctxt "approval_note_does_replace_commits"
 msgid "This push replaces commits that the git host has now."
@@ -6829,6 +6839,11 @@ msgctxt "bot_run_stop_asking_twice"
 msgid "If {} has done it already, it may happen twice."
 msgstr "اگر {} آن را قبلاً انجام داده باشد، ممکن است دو بار انجام شود."
 
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line beside the Stop button while a private model that URnetwork sells writes its answer. After Stop, the model's provider may still finish the answer, and the person pays URnetwork for all of its text, also for what they never saw.
+msgctxt "bot_run_stop_charged"
+msgid "If you stop an answer, the model may still finish it, and you pay for all it writes."
+msgstr "اگر پاسخی را متوقف کنید، ممکن است مدل باز هم آن را تمام کند و شما هزینهٔ همهٔ آنچه می‌نویسد را می‌پردازید."
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.
 msgctxt "bot_run_stopped"
 msgid "Stopped"
@@ -7896,6 +7911,81 @@ msgctxt "bridge_elsewhere"
 msgid "These addresses open on a device that runs URnetwork."
 msgstr "این نشانی‌ها روی دستگاهی باز می‌شوند که URnetwork را اجرا می‌کند."
 
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Beside a device's address, and as the title over its facts: this device is an enclave.
+msgctxt "bridge_enclave"
+msgid "Enclave"
+msgstr "محفظه امن"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person's balance would be used up within a day. The line at the top of the form.
+msgctxt "bridge_enclave_balance"
+msgid "With another enclave, your balance wouldn’t last a day. Add credit, or choose a smaller machine."
+msgstr "با یک محفظه دیگر، موجودی شما یک روز هم دوام نمی‌آورد. اعتبار اضافه کنید یا ماشین کوچک‌تری انتخاب کنید."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.
+msgctxt "bridge_enclave_disclosure"
+msgid "What the seller says about your data changed. Read it before you create the enclave."
+msgstr "آنچه فروشنده درباره داده‌های شما می‌گوید تغییر کرده است. پیش از ساختن محفظه آن را بخوانید."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it could not be started.
+msgctxt "bridge_enclave_failed"
+msgid "Failed"
+msgstr "ناموفق بود"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave, beside the price per hour: what a tap on it puts aside from the balance at once, for the enclave's month. {amount} is money, such as "$42.00".
+msgctxt "bridge_enclave_month"
+msgid "{} is set aside for the month"
+msgstr "{} برای یک ماه کنار گذاشته می‌شود"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the seller doesn't offer the machine of the last enclave now. The line at the top of the form.
+msgctxt "bridge_enclave_no_machine"
+msgid "The seller doesn’t have this machine now. Choose another one."
+msgstr "فروشنده اکنون این ماشین را ندارد. ماشین دیگری انتخاب کنید."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the machine costs more than the last time. The line at the top of the form.
+msgctxt "bridge_enclave_price"
+msgid "The price went up. Check it before you create the enclave."
+msgstr "قیمت بالا رفته است. پیش از ساختن محفظه آن را ببینید."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it runs.
+msgctxt "bridge_enclave_running"
+msgid "Running"
+msgstr "در حال اجرا"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The label of the company that runs an enclave, in its facts.
+msgctxt "bridge_enclave_seller"
+msgid "Seller"
+msgstr "فروشنده"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button on a running enclave that stops it, after a question.
+msgctxt "bridge_enclave_stop"
+msgid "Stop"
+msgstr "توقف"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is stopped: what is lost. Push is git's word.
+msgctxt "bridge_enclave_stop_body"
+msgid "Work that your agents haven’t pushed to a repository is lost."
+msgstr "کاری که عامل‌های شما به مخزن نفرستاده‌اند از دست می‌رود."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is stopped.
+msgctxt "bridge_enclave_stop_title"
+msgid "Stop this enclave?"
+msgstr "این محفظه متوقف شود؟"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it was stopped.
+msgctxt "bridge_enclave_stopped"
+msgid "Stopped"
+msgstr "متوقف‌شده"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.
+msgctxt "bridge_enclave_tier"
+msgid "This seller’s privacy tier is off. Choose another seller, or turn the tier on again."
+msgstr "سطح حریم خصوصی این فروشنده خاموش است. فروشنده دیگری انتخاب کنید یا آن سطح را دوباره روشن کنید."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.
+msgctxt "bridge_enclave_waits"
+msgid "Waiting for your approval on another of your devices."
+msgstr "منتظر تأیید شما در یکی دیگر از دستگاه‌هایتان است."
+
 #. Account Bridge. View published Bridge entries grouped by endpoint.
 msgctxt "bridge_endpoints"
 msgid "Endpoints"
@@ -7920,6 +8010,23 @@ msgstr "آنچه نوشتید را بررسی کنید."
 msgctxt "bridge_forward"
 msgid "Forward"
 msgstr "هدایت درگاه"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A line under a device: the apps written in Go that run there now. Go is the programming language, keep the name. {apps} are their names with commas, and at the end bridge_holds_more where some are left out.
+msgctxt "bridge_go_apps"
+msgid "Go apps: {}"
+msgstr "برنامه‌های Go: {}"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.
+msgctxt "bridge_harness"
+msgid "Harness"
+msgstr "محیط اجرا"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.
+msgctxt "bridge_holds_more"
+msgid "{} more"
+msgid_plural "{} more"
+msgstr[0] "{} مورد دیگر"
+msgstr[1] "{} مورد دیگر"
 
 #. Account Bridge endpoint and device controls. This replaces the port label and DNS-SD type. Leave both empty to clear the label and restore the default type.
 msgctxt "bridge_label_scope"
@@ -7955,6 +8062,11 @@ msgstr "دستگاه یکی از اعضا"
 msgctxt "bridge_named_socket"
 msgid "Named socket"
 msgstr "سوکت نام‌دار"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button under the list of devices, which makes one with one tap, on the machine and at the price that stand under it.
+msgctxt "bridge_new_enclave"
+msgid "New enclave"
+msgstr "محفظه امن جدید"
 
 #. Android Account Bridge BR1, the network has an empty device list.
 msgctxt "bridge_no_devices"
@@ -8639,6 +8751,11 @@ msgstr "این نشانی قبلاً گرفته شده است."
 msgctxt "burner_check_too_large"
 msgid "{0} accepts messages only up to {1} from your devices, and this one is {2}. Send {0} a smaller message; your other recipients aren’t affected."
 msgstr "{0} از دستگاه‌های شما فقط پیام‌های تا {1} را می‌پذیرد و این یکی {2} است. برای {0} پیام کوچک‌تری بفرستید؛ این بر گیرندگان دیگر اثری ندارد."
+
+#. Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line above the Send button about one receiving mail server that can't take an email in several pieces: this device then uploads much more than the email's own size, which matters on a mobile plan. {domain} is the part of the address after the @, such as example.com; {size} is an amount of data such as 12 MB.
+msgctxt "burner_check_upload"
+msgid "Sending to {0} uploads about {1}, because its server doesn’t take mail in pieces."
+msgstr "ارسال به {0} حدود {1} بارگذاری می‌کند، چون سرور آن نامه را تکه‌تکه نمی‌پذیرد."
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.
 msgctxt "burner_choose_from"
@@ -9774,6 +9891,11 @@ msgctxt "burner_mail_pauses_locked"
 msgid "Mail pauses while the app is locked."
 msgstr "تا وقتی برنامه قفل است، دریافت ایمیل متوقف می‌شود."
 
+#. The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.
+msgctxt "burner_mail_starts_at"
+msgid "Mail comes in from {}. Until then, senders try again."
+msgstr "ایمیل از {} می‌رسد. تا آن زمان فرستندگان دوباره تلاش می‌کنند."
+
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
 msgid "Mail tools"
@@ -9808,6 +9930,51 @@ msgstr "پس از آن کسی ایمیل‌های شما را دریافت نم�
 msgctxt "burner_mail_turn_off_here_other_receives"
 msgid "Another device in your network still receives it."
 msgstr "دستگاه دیگری در شبکه شما همچنان ایمیل را دریافت می‌کند."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button for an Owner or Admin: mail off for everybody in the network, unlike 'Turn off mail on this device?'.
+msgctxt "burner_mail_turn_off_network"
+msgid "Turn off mail for the whole network"
+msgstr "خاموش کردن ایمیل برای کل شبکه"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before an Owner or Admin turns mail off for everybody in the network. The button says Turn off.
+msgctxt "burner_mail_turn_off_network_ask"
+msgid "Turn off mail for the whole network?"
+msgstr "ایمیل برای کل شبکه خاموش شود؟"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail off for the whole network does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records. Senders are other people's mail servers.
+msgctxt "burner_mail_turn_off_network_domains"
+msgid "Take out the MX records of {} at your DNS host too. Until then, senders keep trying for days before they give up."
+msgstr "رکوردهای MX مربوط به {} را هم در میزبان DNS حذف کنید. تا آن زمان فرستندگان روزها تلاش می‌کنند و بعد منصرف می‌شوند."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.
+msgctxt "burner_mail_turn_off_network_note"
+msgid "Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. You may not get into accounts that send codes to these addresses. Your addresses and saved mail stay, and work again when you turn it on."
+msgstr "از آن پس ایمیل به همهٔ نشانی‌های آن رد می‌شود و کدهایی که به آن‌ها فرستاده می‌شود نمی‌رسد. شاید نتوانید وارد حساب‌هایی شوید که به این نشانی‌ها کد می‌فرستند. نشانی‌ها و ایمیل‌های ذخیره‌شدهٔ شما می‌مانند و با روشن کردن ایمیل دوباره کار می‌کنند."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.
+msgctxt "burner_mail_turn_on_again"
+msgid "Turn on mail again"
+msgstr "روشن کردن دوبارهٔ ایمیل"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail on again does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records.
+msgctxt "burner_mail_turn_on_again_domains"
+msgid "If you took out the MX records of {}, put them back at your DNS host."
+msgstr "اگر رکوردهای MX مربوط به {} را حذف کرده‌اید، آن‌ها را در میزبان DNS برگردانید."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.
+msgctxt "burner_mail_turn_on_again_note"
+msgid "The network’s addresses take mail again. Each device that received it asks once more whether it may. Mail to addresses outside URnetwork waits a day."
+msgstr "نشانی‌های شبکه دوباره ایمیل می‌پذیرند. هر دستگاهی که آن را دریافت می‌کرد یک بار دیگر اجازه می‌خواهد. ایمیل به نشانی‌های بیرون از URnetwork یک روز منتظر می‌ماند."
+
+#. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.
+msgctxt "burner_mail_turned_off"
+msgid "An Owner or Admin turned off mail for this network."
+msgstr "مالک یا مدیر، ایمیل را برای این شبکه خاموش کرده است."
+
+#. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.
+msgctxt "burner_mail_turned_off_ask"
+msgid "An Owner or Admin can turn it on again."
+msgstr "مالک یا مدیر می‌تواند دوباره آن را روشن کند."
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: the email is spam. The person's filter learns from it.
 msgctxt "burner_mark_spam"
@@ -9983,6 +10150,11 @@ msgstr "در انتظار اینکه یکی از رایانه‌های شما آ
 msgctxt "burner_outcome_queued_here"
 msgid "Sending…"
 msgstr "در حال ارسال…"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now, and uploads about this much to do it. {size} is an amount of data such as 12 MB.
+msgctxt "burner_outcome_queued_here_size"
+msgid "Sending… About {} to upload."
+msgstr "در حال ارسال… حدود {} بارگذاری می‌شود."
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This network has no computer that can send mail to other people's addresses: only a computer that runs ur, the product's command line program, typed as written, sends it. The email waits and is not lost.
 msgctxt "burner_outcome_queued_needs_computer"
@@ -10807,12 +10979,47 @@ msgctxt "burner_rules"
 msgid "Rules"
 msgstr "قوانین"
 
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.
+msgctxt "burner_rules_ask_admin"
+msgid "Nobody in this network can have an address yet. Ask an Owner or Admin of this network to turn addresses on."
+msgstr "هنوز هیچ‌کس در این شبکه نمی‌تواند نشانی داشته باشد. از مالک یا مدیر این شبکه بخواهید نشانی‌ها را روشن کند."
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.
+msgctxt "burner_rules_failed"
+msgid "Couldn’t turn on addresses. Try again."
+msgstr "نشانی‌ها روشن نشدند. دوباره امتحان کنید."
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.
+msgctxt "burner_rules_older_devices"
+msgid "Devices with an older version of URnetwork stop syncing until they’re updated."
+msgstr "دستگاه‌هایی که نسخهٔ قدیمی‌تر URnetwork دارند تا زمان به‌روزرسانی همگام نمی‌شوند."
+
 #. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.
 msgctxt "burner_rules_on"
 msgid "{} on"
 msgid_plural "{} on"
 msgstr[0] "{} روشن"
 msgstr[1] "{} روشن"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.
+msgctxt "burner_rules_policy"
+msgid "Your network’s policy gives you no address. An Owner or Admin can change that."
+msgstr "سیاست شبکهٔ شما نشانی‌ای به شما نمی‌دهد. مالک یا مدیر می‌تواند آن را تغییر دهد."
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.
+msgctxt "burner_rules_turn_on"
+msgid "Nobody in this network can have an address yet. Turn addresses on once, for everyone."
+msgstr "هنوز هیچ‌کس در این شبکه نمی‌تواند نشانی داشته باشد. نشانی‌ها را یک بار برای همه روشن کنید."
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.
+msgctxt "burner_rules_turn_on_button"
+msgid "Turn on addresses"
+msgstr "روشن کردن نشانی‌ها"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.
+msgctxt "burner_rules_wait"
+msgid "Nobody in this network can have an address yet, because URnetwork’s servers aren’t ready for it. Try again later."
+msgstr "هنوز هیچ‌کس در این شبکه نمی‌تواند نشانی داشته باشد، چون سرورهای URnetwork برای آن آماده نیستند. بعداً دوباره امتحان کنید."
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
@@ -13108,10 +13315,10 @@ msgctxt "compute_tier_switch"
 msgid "Switching writes {0} tokens for {1}. Reading the current cache costs {2}. Cached so far · {3}"
 msgstr "با تغییر مدل، نوشتن {0} توکن {1} هزینه دارد. خواندن حافظهٔ نهان فعلی {2} هزینه دارد. ذخیره‌شده تا کنون، {3}"
 
-#. Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.
+#. Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.
 msgctxt "compute_tier_team"
-msgid "Team shares a balance for mail, storage and search and pays by usage."
-msgstr "طرح Team برای ایمیل، فضا و جست‌وجو موجودی مشترک دارد و به میزان مصرف می‌پردازد."
+msgid "Team shares a balance for mail, search and storage beyond what’s included, and pays by usage."
+msgstr "طرح Team برای ایمیل، جست‌وجو و فضای بیش از مقدار شامل‌شده موجودی مشترک دارد و به میزان مصرف می‌پردازد."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.
 msgctxt "compute_tier_why"
@@ -13138,10 +13345,20 @@ msgctxt "compute_window_week"
 msgid "Last 7 days"
 msgstr "هفت روز گذشته"
 
+#. On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.
+msgctxt "confirm_private_input"
+msgid "What you typed is used as you chose. Your agent doesn’t see it."
+msgstr "آنچه نوشتید همان‌طور که انتخاب کردید استفاده می‌شود. عامل شما آن را نمی‌بیند."
+
 #. On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.
 msgctxt "confirm_save_access_rule"
 msgid "This adds an access rule to your network."
 msgstr "با این کار، یک قانون دسترسی به شبکهٔ خود اضافه می‌کنید."
+
+#. On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.
+msgctxt "confirm_save_access_rules"
+msgid "This changes your team’s access rules."
+msgstr "با این کار، قوانین دسترسی تیم خود را تغییر می‌دهید."
 
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.
 msgctxt "confirm_save_deadline"
@@ -13212,6 +13429,21 @@ msgstr "همهٔ اجراهای بعدی این برنامه از این نسخ�
 msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "این تغییر می‌دهد چه کسی نتیجه‌های عامل‌های شما را پیش از ارسال بررسی می‌کند."
+
+#. On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.
+msgctxt "confirm_save_team_change"
+msgid "This signs the change to your team that’s shown above."
+msgstr "با این کار، تغییر تیم خود را که در بالا آمده امضا می‌کنید."
+
+#. On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.
+msgctxt "confirm_save_team_delete"
+msgid "This deletes the Team for everyone in it."
+msgstr "با این کار، تیم برای همهٔ اعضای آن حذف می‌شود."
+
+#. On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.
+msgctxt "confirm_save_team_roles"
+msgid "This turns on the team’s own roles for good."
+msgstr "با این کار، نقش‌های خود تیم را برای همیشه روشن می‌کنید."
 
 #. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
 msgctxt "confirm_with_passkey"
@@ -21322,6 +21554,46 @@ msgctxt "mock_location_waiting_for_provider"
 msgid "Waiting for a provider location"
 msgstr "در انتظار مکان ارائه‌دهنده"
 
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that lets them run the work on another computer that they have in their network.
+msgctxt "model_none_computer"
+msgid "Use another of your computers"
+msgstr "استفاده از رایانهٔ دیگر خودتان"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that downloads the model that fits this device. The model's name and the download's size stand beside it. It then runs on this device and costs nothing.
+msgctxt "model_none_download"
+msgid "Download a model to this device"
+msgstr "دانلود یک مدل در این دستگاه"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.
+msgctxt "model_none_network_rules"
+msgid "Your network’s rules don’t allow any of URnetwork’s models."
+msgstr "قوانین شبکهٔ شما هیچ‌یک از مدل‌های URnetwork را مجاز نمی‌دانند."
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.
+msgctxt "model_none_own_settings"
+msgid "Your own settings don’t allow any of URnetwork’s models."
+msgstr "تنظیمات خودتان هیچ‌یک از مدل‌های URnetwork را مجاز نمی‌دانند."
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.
+msgctxt "model_none_plans"
+msgid "Connect your own plan or provider key"
+msgstr "اتصال اشتراک یا کلید ارائه‌دهندهٔ خودتان"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none now. This device couldn't read which models URnetwork offers, so it may have some.
+msgctxt "model_none_unread"
+msgid "URnetwork’s models can’t be read right now. Try again later."
+msgstr "اکنون نمی‌توان مدل‌های URnetwork را خواند. بعداً دوباره امتحان کنید."
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: stands over the buttons that give them one, such as a download or their own plan.
+msgctxt "model_none_ways"
+msgid "What you can use now:"
+msgstr "آنچه اکنون می‌توانید استفاده کنید:"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. URnetwork, a company's name, offers no models of its own to anybody yet. The ways to get a model stand under it.
+msgctxt "model_none_yet"
+msgid "URnetwork has no models of its own to offer yet."
+msgstr "URnetwork هنوز مدلی از خودش ارائه نمی‌دهد."
+
 #. A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.
 msgctxt "model_tier_enterprise"
 msgid "Enterprise privacy"
@@ -21377,10 +21649,10 @@ msgctxt "model_tiers_company_plan"
 msgid "Your {} plan"
 msgstr "طرح {} شما"
 
-#. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.
+#. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.
 msgctxt "model_tiers_company_region"
-msgid "{} is off in the EEA and the UK, because we don’t know who owns its machines. Your network’s owner can allow it."
-msgstr "{} در منطقهٔ اقتصادی اروپا و بریتانیا خاموش است، چون نمی‌دانیم دستگاه‌هایش مال چه کسی است. مالک شبکهٔ شما می‌تواند آن را مجاز کند."
+msgid "{} isn’t available for your network yet, because we don’t know who owns its machines. Your network’s owner can allow it."
+msgstr "{} هنوز برای شبکهٔ شما در دسترس نیست، چون نمی‌دانیم دستگاه‌هایش مال چه کسی است. مالک شبکهٔ شما می‌تواند آن را مجاز کند."
 
 #. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the company that answers web searches. {company} is its name, as in 'Web search by Parallel'.
 msgctxt "model_tiers_company_search"
@@ -23591,6 +23863,26 @@ msgstr "{} مورد هم‌زمان در حال اجرا"
 msgctxt "plan_steer"
 msgid "Steer"
 msgstr "هدایت"
+
+#. Below the storage a plan includes (plan_storage_included, plan_storage_pro, plan_storage_seat, team_storage_included): only what is stored above that costs credits
+msgctxt "plan_storage_beyond"
+msgid "What’s above that is paid from compute credits."
+msgstr "هزینهٔ بیش از آن از اعتبار پردازش پرداخت می‌شود."
+
+#. A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB
+msgctxt "plan_storage_included"
+msgid "{} of storage with URnetwork"
+msgstr "{} فضای ذخیره‌سازی نزد URnetwork"
+
+#. A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers
+msgctxt "plan_storage_pro"
+msgid "{} of storage with URnetwork, once you move yours there. On your own devices it’s free and has no limit."
+msgstr "{} فضای ذخیره‌سازی نزد URnetwork، پس از آن‌که فضای خود را به آن‌جا منتقل کنید. روی دستگاه‌های خودتان رایگان و بدون محدودیت است."
+
+#. A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB
+msgctxt "plan_storage_seat"
+msgid "{} of storage with URnetwork for each seat, shared by the team"
+msgstr "{} فضای ذخیره‌سازی نزد URnetwork برای هر جایگاه، مشترک میان همهٔ تیم"
 
 #. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
 msgctxt "plan_terms_first_year_price"
@@ -30514,10 +30806,10 @@ msgctxt "storage_ends_on"
 msgid "This storage ends on {} unless you move it."
 msgstr "این ذخیره در {} پایان می‌یابد مگر آن را منتقل کنید."
 
-#. Account > Storage, Export: what it does
+#. Account > Storage, Export: what it does. The last sentence says until when the copy can be restored
 msgctxt "storage_export_about"
-msgid "A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it."
-msgstr "یک رونوشت مهرشده از همهٔ ذخیرهٔ شبکه‌تان در پوشه‌ای که برمی‌گزینید. رمزنگاری‌شده می‌ماند و فقط کلیدهای شبکهٔ شما بازش می‌کنند."
+msgid "A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it. You can restore it only while your network’s storage is on your own devices, not once it is on our servers."
+msgstr "یک رونوشت مهرشده از همهٔ ذخیرهٔ شبکه‌تان در پوشه‌ای که برمی‌گزینید. رمزنگاری‌شده می‌ماند و فقط کلیدهای شبکهٔ شما بازش می‌کنند. فقط تا زمانی می‌توانید آن را بازیابی کنید که ذخیرهٔ شبکه‌تان روی دستگاه‌های خودتان است، نه پس از آنکه روی سرورهای ما باشد."
 
 #. Account > Storage, Export: opens the system's folder picker, and starts the export into it
 msgctxt "storage_export_choose"
@@ -32447,6 +32739,11 @@ msgctxt "team_change_recovery_wait"
 msgid "It was signed with a recovery key, so it takes effect three days later at the earliest, however many admins sign. An admin can stop it until then."
 msgstr "با کلید بازیابی امضا شده است، پس هر چند مدیر هم که امضا کنند، زودتر از سه روز پس از آن اجرا نمی‌شود. تا آن زمان یک مدیر می‌تواند جلوی آن را بگیرد."
 
+#. A change that waits in a team (TM7): an Owner’s recovery, which lets one new device of that same person in. In place of the note that an admin can stop it: here only an Owner or another device of that person can. this person = the Owner whose recovery code it is.
+msgctxt "team_change_recovery_wait_owner"
+msgid "It was signed with an Owner’s recovery code, so it takes effect three days later without another signature. Only an Owner or another device of this person can stop it until then."
+msgstr "با کد بازیابی یک مالک امضا شده است، پس سه روز بعد بدون امضای دیگری اجرا می‌شود. تا آن زمان فقط یک مالک یا دستگاه دیگری از همین شخص می‌تواند جلوی آن را بگیرد."
+
 #. A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.
 msgctxt "team_change_role"
 msgid "Role"
@@ -32761,6 +33058,41 @@ msgstr "کلاینت‌های OAuth"
 msgctxt "team_one_owner_advice"
 msgid "This team has only one Owner. If they lose their devices and have no recovery key, nobody can name a new Owner. Make a second person an Owner too."
 msgstr "این تیم فقط یک مالک دارد. اگر دستگاه‌هایش را از دست بدهد و کلید بازیابی نداشته باشد، هیچ‌کس نمی‌تواند مالک جدیدی تعیین کند. یک نفر دیگر را هم مالک کنید."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.
+msgctxt "team_own_keys"
+msgid "Members’ own provider keys"
+msgstr "کلیدهای ارائه‌دهندهٔ خود اعضا"
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.
+msgctxt "team_own_keys_about"
+msgid "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
+msgstr "اعضا می‌توانند عامل‌ها را با کلیدی از حساب خودشان نزد یک ارائه‌دهنده اجرا کنند. در این صورت ارائه‌دهنده از خود آن‌ها هزینه می‌گیرد، نه از تیم."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.
+msgctxt "team_own_keys_elsewhere"
+msgid "An admin can change this on another device."
+msgstr "یک مدیر می‌تواند این را در دستگاه دیگری تغییر دهد."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.
+msgctxt "team_own_keys_off_effect"
+msgid "An agent that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
+msgstr "عاملی که با کلید یک عضو اجرا می‌شود، پیش از درخواست بعدی‌اش به مدل متوقف می‌شود. کلیدها نزد اعضا می‌مانند و وقتی این را روشن کنید دوباره می‌توانند از آن‌ها استفاده کنند."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.
+msgctxt "team_own_keys_off_title"
+msgid "Stop members from using their own keys?"
+msgstr "جلوی استفادهٔ اعضا از کلیدهای خودشان گرفته شود؟"
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.
+msgctxt "team_own_keys_some"
+msgid "Your team’s rules allow keys of some providers only."
+msgstr "قوانین تیم شما فقط کلیدهای برخی ارائه‌دهندگان را مجاز می‌داند."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.
+msgctxt "team_own_keys_who"
+msgid "An Owner, Admin or Network admin can change this."
+msgstr "یک مالک، مدیر یا مدیر شبکه می‌تواند این را تغییر دهد."
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A size to choose for the role’s range of IP addresses.
 msgctxt "team_own_role_addresses"
@@ -34406,6 +34738,11 @@ msgctxt "team_seats_stay"
 msgid "Removed seats stay until {}. Nothing is refunded."
 msgstr "جایگاه‌های حذف‌شده تا {} می‌مانند. پولی برگردانده نمی‌شود."
 
+#. A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB
+msgctxt "team_seats_storage_less"
+msgid "From {0} on, {1} of storage is included. If more is stored, the rest is paid from compute credits. Without credits, new mail and files aren’t accepted."
+msgstr "از {0}، {1} فضای ذخیره‌سازی شامل طرح است. اگر بیشتر ذخیره شده باشد، هزینهٔ بقیه از اعتبار پردازش پرداخت می‌شود. بدون اعتبار، ایمیل و فایل جدید پذیرفته نمی‌شود."
+
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
 msgctxt "team_seats_title"
 msgid "Seats"
@@ -34500,6 +34837,11 @@ msgstr "این شبکه اکنون یک تیم است. برای دیدن افر�
 msgctxt "team_storage_first"
 msgid "A team keeps its settings, mail, sessions and files with URnetwork. Yours are on your own devices now. Your settings move first, and you pay nothing before they have arrived."
 msgstr "تنظیمات، ایمیل‌ها، نشست‌ها و فایل‌های یک تیم نزد URnetwork است. مال شما اکنون روی دستگاه‌های خودتان است. اول تنظیماتتان منتقل می‌شود و پیش از رسیدن آن‌ها چیزی نمی‌پردازید."
+
+#. Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB
+msgctxt "team_storage_included"
+msgid "Storage included: {}"
+msgstr "فضای ذخیره‌سازی شامل‌شده: {}"
 
 #. Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.
 msgctxt "team_switch_effect"
@@ -35491,6 +35833,11 @@ msgstr "حذف این تنظیم دقیق"
 msgctxt "tuning_delete_line"
 msgid "Its runs and its result are deleted from this device. Settings in use stay."
 msgstr "اجراها و نتیجه‌اش از این دستگاه حذف می‌شود. تنظیمات در حال استفاده می‌ماند."
+
+#. The Tuning sheet that starts one (DESIGN-THIRD-PASS.md, 55.6): the label of how long the whole tuning is likely to take, as in About 2 hr. A length of time, not a time of day.
+msgctxt "tuning_duration"
+msgid "Time"
+msgstr "مدت"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title where no tuning can run: in a browser, or beside an old ur. ur is the command line program and isn't translated.
 msgctxt "tuning_elsewhere"

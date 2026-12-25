@@ -31,6 +31,7 @@
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
+#include "sidecar/bot/compute/NoModel.hpp"
 #include "sidecar/bot/files/FileCard.hpp"
 #include "sidecar/bot/files/FileField.hpp"
 #include "urnetwork_sdk.hpp"
@@ -1027,6 +1028,49 @@ void AFileShowsItsFirstLinesBeforeItOpens() {
   }
 }
 
+// A person without a model reads why, and has only the ways that lead somewhere here, in
+// the sdk's order (T1, T4).
+void AWayToAModelStandsWhereItLeadsSomewhere() {
+  std::string opened;
+  bot::NoModelView::Acts acts;
+  acts.models = [&opened] { opened = "models"; };
+  acts.plans = [&opened] { opened = "plans"; };
+  bot::NoModelView view(std::move(acts));
+  NarrowPage page(view);
+  Expect(!view.get_visible(), "a person who has a model reads nothing of it");
+  urnet::SidecarNoModel state;
+  state.why_id = urnet::SidecarNoModelNetworkRules;
+  view.Show(state);
+  Settle();
+  Expect(StandsWhole(view, "Your network’s rules") && !StandsWhole(view, "What you can use now:"),
+         "without a way to one there is only why");
+  urnet::SidecarNoModelWayList ways;
+  for (const char* id : {urnet::SidecarNoModelWayComputer, urnet::SidecarNoModelWayPlans,
+                         urnet::SidecarNoModelWayDownload}) {
+    urnet::SidecarNoModelWay way;
+    way.way_id = id;
+    if (way.way_id == urnet::SidecarNoModelWayDownload) way.model_name = "Qwen3 4B";
+    ways.push_back(way);
+  }
+  state.ways = ways;
+  view.Show(state);
+  Settle();
+  std::vector<Row*> rows;
+  Find(static_cast<Gtk::Widget&>(view), rows);
+  Expect(rows.size() == 2 && StandsWhole(view, "What you can use now:") &&
+             StandsWhole(view, "Qwen3 4B"),
+         "a way without a page here isn't offered");
+  if (rows.size() != 2) return;
+  g_signal_emit_by_name(rows.front()->gobj(), "activate");
+  Frames(5);
+  Expect(opened == "plans", "the sdk's order stands, and each opens its page: " + opened);
+  g_signal_emit_by_name(rows.back()->gobj(), "activate");
+  Frames(5);
+  Expect(opened == "models", "the download is in the list of models: " + opened);
+  view.Show(std::nullopt);
+  Expect(!view.get_visible(), "and all of it goes with the first model");
+}
+
 // The groups of a number to compare have no letter to say where it begins.
 void ANumberToCompareReadsFromTheLeft() {
   Gtk::Widget::set_default_direction(Gtk::TextDirection::RTL);
@@ -1663,6 +1707,7 @@ extern "C" int __wrap_main(int, char**) {
   ARowShowsAnExactTextWhole();
   AMailThatWasReadStandsByWhoWroteIt();
   AFileShowsItsFirstLinesBeforeItOpens();
+  AWayToAModelStandsWhereItLeadsSomewhere();
   ANumberToCompareReadsFromTheLeft();
   AYesOrNoHasNoFirst();
   AChoiceScrollsWithWhatIsAsked();

@@ -3,7 +3,9 @@
 // Team adds (A4). The network switcher (A3) is a page over it.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <functional>
 #include <map>
+#include <string>
 #include <utility>
 
 #include "ExternalLaunch.hpp"
@@ -24,6 +26,7 @@ using Snapshot = urnet::SidecarTeamSnapshot;
 using TeamRow = urnet::SidecarTeamRow;
 using Network = urnet::SidecarTeamNetworkRow;
 using Charges = urnet::SidecarTeamCharges;
+using OwnKeys = urnet::SidecarTeamOwnKeys;
 
 constexpr const char* kServicesUrl = "https://ur.io/services";
 
@@ -75,6 +78,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   explicit TeamScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("account_team", "Team")),
         charges_(*this),
+        ownKeys_(*this),
         deletion_(*this, {[this](int64_t id, const std::string& name) {
                             Act([id, name](const Controller& c) { c.setDeletionName(id, name); });
                           },
@@ -176,6 +180,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
             now.add_reason_id.empty()}});
     ShowFoot(foot, TeamReason(now.add_reason_id));
     AskCharges(now.charges ? now.charges->change : std::nullopt);
+    AskOwnKeys(now.own_keys ? now.own_keys->change : std::nullopt);
     ShowDeletion(snapshot ? snapshot->deletion : std::nullopt);
   }
 
@@ -275,7 +280,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   // Whether the row does something here. One that the sdk names and this app has no page for
   // is left out, instead of an arrow that leads nowhere.
   bool Leads(const std::string& id) const {
-    if (id == urnet::SidecarTeamRowCharges) return true;
+    if (id == urnet::SidecarTeamRowCharges || id == urnet::SidecarTeamRowOwnKeys) return true;
     if (id == urnet::SidecarTeamRowDevices) {
       return static_cast<bool>(this->context().host.window().showDevices);
     }
@@ -285,6 +290,10 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   void DrawRow(Row& row, const TeamRow& state, const Snapshot& now) {
     if (state.id == urnet::SidecarTeamRowCharges) {
       if (now.charges) DrawCharges(row, *now.charges);
+      return;
+    }
+    if (state.id == urnet::SidecarTeamRowOwnKeys) {
+      if (now.own_keys) DrawOwnKeys(row, *now.own_keys);
       return;
     }
     row.SetTitle(RowTitle(state.id));
@@ -325,14 +334,70 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     row.ShowWhole();
     row.SetNoteLines(-1);
     row.SetNote(now.empty() ? about : about + "\n" + now);
-    row.SetBusy(charges.reason_id == urnet::SidecarTeamNotBusy);
-    if (charges.reason_id.empty()) {
-      row.SetSwitch(charges.allowed,
-                    [this](bool on) { Act([on](const Controller& c) { c.openCharges(on); }); });
-    } else if (charges.reason_id == urnet::SidecarTeamNotUnread) {
+    DrawAllowed(row, charges.allowed, charges.reason_id,
+                [this](bool on) { Act([on](const Controller& c) { c.openCharges(on); }); });
+  }
+
+  // The end of a row that allows something: the switch, or what holds where it can't be changed.
+  static void DrawAllowed(Row& row, bool allowed, const std::string& reasonId,
+                          std::function<void(bool)> change) {
+    row.SetBusy(reasonId == urnet::SidecarTeamNotBusy);
+    if (reasonId.empty()) {
+      row.SetSwitch(allowed, std::move(change));
+    } else if (reasonId == urnet::SidecarTeamNotUnread) {
       row.SetValue({});  // neither on nor off
-    } else if (charges.reason_id != urnet::SidecarTeamNotBusy) {
-      row.SetValue(charges.allowed ? T_("on", "On") : T_("off", "Off"));
+    } else if (reasonId != urnet::SidecarTeamNotBusy) {
+      row.SetValue(allowed ? T_("on", "On") : T_("off", "Off"));
+    }
+  }
+
+  // Whether members may run agents on provider keys of their own. It's in the rules that every
+  // device checks, so it is changed on a device that signs them: elsewhere the row only shows it.
+  void DrawOwnKeys(Row& row, const OwnKeys& keys) {
+    const auto& change = keys.change;
+    std::string note =
+        T_("team_own_keys_about",
+           "Members can run agents on a key from their own account at a provider. The provider "
+           "then bills them, not the team.");
+    if (keys.some && keys.reason_id != urnet::SidecarTeamNotUnread)
+      note += "\n" + std::string(T_("team_own_keys_some",
+                                    "Your team’s rules allow keys of some providers only."));
+    std::string now;
+    if (change && !change->error_id.empty()) {
+      now = RefusalText(change->error_id, {});
+    } else if (keys.reason_id == urnet::SidecarTeamNotRole) {
+      now = T_("team_own_keys_who", "An Owner, Admin or Network admin can change this.");
+    } else if (keys.reason_id == urnet::SidecarTeamNotHere) {
+      now = T_("team_own_keys_elsewhere", "An admin can change this on another device.");
+    } else if (keys.reason_id != urnet::SidecarTeamNotBusy) {
+      now = TeamReason(keys.reason_id);
+    }
+    row.SetTitle(T_("team_own_keys", "Members’ own provider keys"));
+    row.ShowWhole();
+    row.SetNoteLines(-1);
+    row.SetNote(now.empty() ? note : note + "\n" + now);
+    DrawAllowed(row, keys.allowed, keys.reason_id,
+                [this](bool on) { Act([on](const Controller& c) { c.openOwnKeys(on); }); });
+  }
+
+  // Only turning it off asks: agents that run on such a key stop.
+  void AskOwnKeys(const std::optional<urnet::SidecarTeamOwnKeysChange>& change) {
+    if (!change || change->state_id != urnet::SidecarTeamStepConfirm) {
+      ownKeys_.Show(std::nullopt);
+      return;
+    }
+    ActSheet::Face face;
+    const int64_t id = face.id = change->id;
+    face.title = T_("team_own_keys_off_title", "Stop members from using their own keys?");
+    face.act =
+        Action{T_("turn_off", "Turn off"),
+               [this, id] { Act([id](const Controller& c) { c.confirmOwnKeys(id); }); }, true};
+    face.left = [this, id] { Act([id](const Controller& c) { c.closeOwnKeys(id); }); };
+    if (ownKeys_.Show(face)) {
+      ownKeys_.column().append(*MakeParagraph(
+          T_("team_own_keys_off_effect",
+             "An agent that runs on a member’s own key stops before its next request to a model. "
+             "Members keep their keys, and can use them again once you turn this on.")));
     }
   }
 
@@ -438,6 +503,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup more_;
   KeyedGroup delete_;
   ActSheet charges_;
+  ActSheet ownKeys_;
   TeamDeleteSheet deletion_;
   bool keyAtRisk_ = false;
   int64_t deleting_ = 0;  // the deletion that was confirmed
@@ -581,13 +647,18 @@ Snapshot SampleTeam(const char* role) {
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider),
          SampleRow(urnet::SidecarTeamRowCustomDomain, 1), SampleRow(urnet::SidecarTeamRowAuditLog),
-         SampleRow(urnet::SidecarTeamRowBilling), SampleRow(urnet::SidecarTeamRowCharges)});
+         SampleRow(urnet::SidecarTeamRowBilling), SampleRow(urnet::SidecarTeamRowCharges),
+         SampleRow(urnet::SidecarTeamRowOwnKeys)});
   } else {
-    add(urnet::SidecarTeamSectionSettings, {SampleRow(urnet::SidecarTeamRowCharges)});
+    add(urnet::SidecarTeamSectionSettings, {SampleRow(urnet::SidecarTeamRowCharges),
+                                            SampleRow(urnet::SidecarTeamRowOwnKeys)});
   }
   snapshot.charges = Charges{};
   snapshot.charges->allowed = true;
   snapshot.charges->reason_id = owner ? "" : urnet::SidecarTeamNotRole;
+  snapshot.own_keys = OwnKeys{};
+  snapshot.own_keys->allowed = true;
+  snapshot.own_keys->reason_id = snapshot.charges->reason_id;
   return snapshot;
 }
 
@@ -620,6 +691,15 @@ void AddPreviews(Areas& areas) {
   asks.charges->change->id = 1;
   asks.charges->change->state_id = urnet::SidecarTeamStepConfirm;
   add("team-charges", asks);
+  Snapshot keys = SampleTeam(urnet::SidecarTeamRoleOwner);
+  keys.own_keys->some = true;
+  keys.own_keys->change = urnet::SidecarTeamOwnKeysChange{};
+  keys.own_keys->change->id = 1;
+  keys.own_keys->change->state_id = urnet::SidecarTeamStepConfirm;
+  add("team-own-keys-off", keys);
+  keys.own_keys->change.reset();
+  keys.own_keys->reason_id = urnet::SidecarTeamNotHere;
+  add("team-own-keys-elsewhere", keys);
   Snapshot off = SampleTeam(urnet::SidecarTeamRoleOwner);
   off.attention.reset();
   off.add_reason_id = urnet::SidecarTeamNotOffline;

@@ -49,7 +49,7 @@ std::string NotTurnedOn(const urnet::SidecarTeamRolesTurnOn& question) {
   if (question.error_id == urnet::SidecarTeamRolesOnNotYet)
     return T_("sidecar_state_unavailable", "Not available right now");
   if (question.error_id == urnet::SidecarTeamAccessUpgrade)
-    return T_("sidecar_update_required", "This network needs a newer version of URnetwork");
+    return NewerVersion();
   return SignatureError(question.error_id, question.presence_id);
 }
 

@@ -294,6 +294,22 @@ urnet::SidecarModelProvidersSnapshot ProvidersOf(bool open) {
   return sample;
 }
 
+urnet::SidecarNoModel NoModelOf() {
+  urnet::SidecarNoModel none;
+  none.why_id = urnet::SidecarNoModelNoneYet;
+  urnet::SidecarNoModelWay download;
+  download.way_id = urnet::SidecarNoModelWayDownload;
+  download.model = "local:qwen3-4b";
+  download.model_name = "Qwen3 4B";
+  download.byte_count = 2'620'000'000;
+  urnet::SidecarNoModelWay plans;
+  plans.way_id = urnet::SidecarNoModelWayPlans;
+  urnet::SidecarNoModelWay computer;
+  computer.way_id = urnet::SidecarNoModelWayComputer;
+  none.ways = urnet::SidecarNoModelWayList{download, plans, computer};
+  return none;
+}
+
 void AddModelPreviews(Areas& areas) {
   using Picker = urnet::SidecarModelPickerSnapshot;
   using Settings = urnet::SidecarModelSettingsSnapshot;
@@ -304,6 +320,22 @@ void AddModelPreviews(Areas& areas) {
   AddPage<PickerScreen, Picker>(areas, "compute-models-no-engine", Section::Bot, [] {
     Picker sample = PickerOf();
     sample.local_none_id = urnet::SidecarModelLocalNoneEngineMissing;
+    return sample;
+  });
+  AddPage<PickerScreen, Picker>(areas, "compute-models-none", Section::Bot, [] {
+    Picker sample;
+    sample.version = 1;
+    sample.use = urnet::SidecarModelUsePersonal;
+    sample.read = ReadOf();
+    sample.no_model = NoModelOf();
+    return sample;
+  });
+  AddPage<PickerScreen, Picker>(areas, "compute-models-none-rules", Section::Bot, [] {
+    Picker sample;
+    sample.version = 1;
+    sample.use = urnet::SidecarModelUsePersonal;
+    sample.read = ReadOf();
+    sample.no_model.emplace().why_id = urnet::SidecarNoModelNetworkRules;
     return sample;
   });
   AddPage<PickerScreen, Picker>(areas, "compute-models-unavailable", Section::Bot, [] {
