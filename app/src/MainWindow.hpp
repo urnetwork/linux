@@ -23,6 +23,7 @@
 #include "AuthViews.hpp"
 #include "BrowserSignInGate.hpp"
 #include "ConnectPage.hpp"
+#include "CrashReportPrompt.hpp"
 #include "DataInfoSheet.hpp"
 #include "DataPlanAlerts.hpp"
 #include "DeviceClock.hpp"
@@ -381,6 +382,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // offer (ReengageHost), fed from the connect reading, the sign-ins and the
   // window's showing.
   ReengageHost reengage_;
+  // The question after a crash, from the window's first showing on.
+  CrashReportPrompt crashReportPrompt_;
   Gtk::Stack stack_;
 
   // The Pro celebration (ProCelebration.hpp): the overlay above the whole

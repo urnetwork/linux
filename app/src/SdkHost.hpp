@@ -1033,6 +1033,17 @@ class SdkHost {
   urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
   void SetCreateNetworkNameListener(std::function<void()> changed);
 
+  // ---- crash reports ---------------------------------------------------------
+  // The crashes a former run left are taken at the start (Initialize), and the
+  // sdk's CrashReportViewController decides whether to ask to send them. The
+  // window starts it once its first screen shows; it goes on over the network
+  // space in use. `changed` runs on the main loop after each change, and the
+  // window reads CrashReportPromptShows then. The answer is given once: false
+  // forgets the reports, unsent. Main loop.
+  void StartCrashReports(std::function<void()> changed);
+  bool CrashReportPromptShows();
+  void AnswerCrashReportPrompt(bool send);
+
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
   // On the main loop both answer the stored sign-in a read off it last
@@ -2920,6 +2931,28 @@ class SdkHost {
   // The sign-up name check over the api in use now (api_), with the form's
   // listener; it closes the last one. Caller holds mutex_.
   void OpenNetworkNameVcLocked();
+  // the crashes kept on this device; set once, by Initialize
+  std::optional<urnet::CrashReportStore> crashReports_;
+  // the window's handler (StartCrashReports), copied out under its own lock by
+  // the sdk thread that calls it. Declared before the Sub below, so the Sub is
+  // destroyed first.
+  std::mutex crashReportsChangedMutex_;
+  std::function<void()> crashReportsChanged_;
+  // guards crashReportVc_ and crashReportSub_: the window reads and answers on
+  // the main loop, which should not wait on mutex_. Taken after mutex_, never
+  // before.
+  std::mutex crashReportVcMutex_;
+  std::optional<urnet::CrashReportViewController> crashReportVc_;
+  std::optional<urnet::Sub> crashReportSub_;
+  // Takes the crashes a former run left in the log directory. It throws
+  // nothing: the app starts without them.
+  void TakeCrashReports(const std::string& storageDir, const std::string& logDir);
+  // Tells the window to read again. Any thread.
+  void CrashReportsChanged();
+  // The controller over the api in use now (api_), once the window started it;
+  // it closes the last one. Caller holds mutex_.
+  void OpenCrashReportVcLocked();
+  void CloseCrashReportVc();
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // post quantum identity feed: own identity key hash + verified provider identities

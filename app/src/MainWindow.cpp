@@ -214,7 +214,8 @@ Glib::ustring DaemonAuthRefusalCopy(DaemonAuthOutcome outcome, const std::string
 
 }  // namespace
 
-MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*this, host) {
+MainWindow::MainWindow(SdkHost& host)
+    : host_(host), balance_(host), reengage_(*this, host), crashReportPrompt_(*this, host) {
   set_title("URnetwork");
   // A link that could not be opened after its launch began (the portal found
   // no handler and there is no systemd-run, or systemd-run could not make its
@@ -276,8 +277,15 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   reengage_.on_turn_on_auto_connect = [this] {
     if (settingsPage_) settingsPage_->TurnOnAutoConnect();
   };
-  reengage_.sheet_showing = [this] {
+  const auto sheetShowing = [this] {
     return sheetOpen_ || (onboarding_ && onboarding_->get_visible());
+  };
+  // one question at a time, whichever comes first
+  reengage_.sheet_showing = [this, sheetShowing] {
+    return sheetShowing() || crashReportPrompt_.IsOpen();
+  };
+  crashReportPrompt_.sheet_showing = [this, sheetShowing] {
+    return sheetShowing() || reengage_.SheetOpen();
   };
   // The product-updates prompt opens over Connect only, and its Open Settings
   // opens Settings at the product-updates row for a visit whose tick records
@@ -381,6 +389,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // the welcome back (once per run), then the product-updates prompt
     // (ReengageHost)
     reengage_.SetPresenting(windowVisible_);
+    // the first showing asks whether to send what a crash left
+    crashReportPrompt_.SetPresenting(windowVisible_);
     if (windowVisible_) {
       // The reading is RE-READ, never replayed, but not here: the queued
       // SetPresentationActive(true) above hands on the reading its own
@@ -5155,7 +5165,10 @@ void MainWindow::OpenFromReengageReminder(const Glib::VariantBase& target) {
   present();
 }
 
-void MainWindow::NoteAppEnding() { reengage_.Ending(); }
+void MainWindow::NoteAppEnding() {
+  reengage_.Ending();
+  crashReportPrompt_.Ending();
+}
 
 namespace {
 // The clock the balance store stamps its fetches with. It runs through a

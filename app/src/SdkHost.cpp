@@ -892,6 +892,8 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     g_message("sdkhost: a sign-out is still owed to the daemon from an earlier run; it is "
               "delivered before anything starts");
   }
+  // before the sdk's log opens there: it clears old files away, crash files too
+  TakeCrashReports(storageDir, logDir);
   try {
     urnet::setLogDir(logDir);
     urnet::setMemoryLimit(kMemoryLimit);
@@ -2111,6 +2113,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // 401ing while the app still looked signed in.
             if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
             OpenNetworkNameVcLocked();
+            // a crash report goes to the network space in use
+            OpenCrashReportVcLocked();
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
             // and its start gate (StartGate)
@@ -2690,6 +2694,114 @@ void SdkHost::OpenNetworkNameVcLocked() {
   }
   networkNameVc_ = std::move(vc);
   networkNameSub_ = std::move(sub);
+}
+
+void SdkHost::TakeCrashReports(const std::string& storageDir, const std::string& logDir) {
+  try {
+    urnet::CrashReportFacts facts;
+    facts.AppVersion = kAppVersion;
+    // such as "ubuntu 24.04": the ids are plain words, where the pretty name
+    // can hold a slash, which the sdk takes for no version
+    for (const char* key : {G_OS_INFO_KEY_ID, G_OS_INFO_KEY_VERSION_ID}) {
+      if (char* value = g_get_os_info(key)) {
+        if (!facts.OsVersion.empty()) facts.OsVersion += ' ';
+        facts.OsVersion += value;
+        g_free(value);
+      }
+    }
+    crashReports_ =
+        urnet::newCrashReportStore(storageDir + "/crash-reports", urnet::EventPlatformLinux);
+    if (const auto count = crashReports_->takeCrashFiles(logDir, facts); 0 < count) {
+      g_message("sdkhost: %lld crash reports of a former run are kept",
+                static_cast<long long>(count));
+    }
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash files were not taken: %s", e.what());
+  }
+}
+
+void SdkHost::CrashReportsChanged() {
+  std::function<void()> changed;
+  {
+    std::scoped_lock lock(crashReportsChangedMutex_);
+    changed = crashReportsChanged_;
+  }
+  if (changed) PostToMain(std::move(changed));
+}
+
+void SdkHost::OpenCrashReportVcLocked() {
+  {
+    std::scoped_lock lock(crashReportsChangedMutex_);
+    if (!crashReportsChanged_) return;  // no screen shows yet
+  }
+  // the one before first: two of them would send a report twice
+  CloseCrashReportVc();
+  if (!crashReports_ || !api_) return;
+  try {
+    auto vc = api_->openCrashReportViewController(*crashReports_);
+    auto sub = vc.addCrashReportListener(
+        [this](std::optional<urnet::CrashReportSnapshot>) { CrashReportsChanged(); });
+    vc.start();
+    std::scoped_lock vcLock(crashReportVcMutex_);
+    crashReportVc_ = std::move(vc);
+    crashReportSub_ = std::move(sub);
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash reports did not open: %s", e.what());
+  }
+  // a question of the one before goes, or stays with this one's word
+  CrashReportsChanged();
+}
+
+void SdkHost::CloseCrashReportVc() {
+  std::scoped_lock vcLock(crashReportVcMutex_);
+  crashReportSub_.reset();
+  if (!crashReportVc_) return;
+  try {
+    crashReportVc_->close();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash reports did not close: %s", e.what());
+  }
+  crashReportVc_.reset();
+}
+
+void SdkHost::StartCrashReports(std::function<void()> changed) {
+  {
+    std::scoped_lock lock(crashReportsChangedMutex_);
+    if (crashReportsChanged_) return;
+    crashReportsChanged_ = std::move(changed);
+  }
+  // the controller is made under mutex_, which a command may hold: on the
+  // commands' worker, never here
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    OpenCrashReportVcLocked();
+  });
+}
+
+bool SdkHost::CrashReportPromptShows() {
+  std::scoped_lock vcLock(crashReportVcMutex_);
+  if (!crashReportVc_) return false;
+  try {
+    const auto snapshot = crashReportVc_->getSnapshot();
+    return snapshot && snapshot->ShowPrompt;
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash reports could not be read: %s", e.what());
+    return false;
+  }
+}
+
+void SdkHost::AnswerCrashReportPrompt(bool send) {
+  std::scoped_lock vcLock(crashReportVcMutex_);
+  if (!crashReportVc_) return;
+  try {
+    if (send) {
+      crashReportVc_->send();
+    } else {
+      crashReportVc_->dontSend();
+    }
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the answer to the crash reports was refused: %s", e.what());
+  }
 }
 
 void SdkHost::SetCreateNetworkName(const std::string& networkName) {
@@ -9759,6 +9871,8 @@ void SdkHost::Shutdown() {
   TeardownDeviceLocked();
   // nothing draws the split screens after a quit
   CloseSplitTunnelLocked();
+  // a report not sent yet is sent after the next start
+  CloseCrashReportVc();
   // The daemon's DeviceLocal (and its pinned listener with it) is gone, so the
   // remembered session can no longer be attached to by anything.
   ForgetRpcSession();
