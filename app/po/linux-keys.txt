@@ -4567,6 +4567,8 @@ quit_anyway
 quit_enclave_line
 quit_enclave_title
 quit_keep_open
+quit_mail_line
+quit_mail_title
 ranked_networks_count
 reads_per_second
 receive
@@ -5550,6 +5552,7 @@ team_own_roles
 team_own_roles_turn_on
 team_own_roles_turn_on_about
 team_own_roles_turn_on_devices
+team_own_roles_turn_on_more
 team_own_roles_turn_on_removals
 team_people
 team_people_empty
