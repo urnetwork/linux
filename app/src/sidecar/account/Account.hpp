@@ -37,6 +37,8 @@ inline constexpr const char* kSetUp = "set_up";
 inline constexpr const char* kWaiting = "waiting";
 // this device, once it lost its keys for this network
 inline constexpr const char* kLostKeys = "lost_keys";
+// the way back to a device that this one was before, by its id
+inline constexpr const char* kTakeBack = "take_back";
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in, by its port and name: "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
@@ -48,6 +50,7 @@ void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddWaiting(Areas& areas);
 void AddLostKeys(Areas& areas);
+void AddTakeBack(Areas& areas);
 // its previews: the page stands outside the shell (DeletedNetwork.hpp)
 void AddDeletedNetwork(Areas& areas);
 void AddTeam(Areas& areas);

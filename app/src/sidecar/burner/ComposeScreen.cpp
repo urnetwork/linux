@@ -276,6 +276,13 @@ class ComposeScreen : public Screen {
                       Tone::Caution});
     fromLink_->set_margin_bottom(12);
     fields->AddBlock(*fromLink_);
+    // before it is written, not after
+    needsComputer_ = Line({T_("burner_compose_needs_computer",
+                              "Sending to other people’s addresses needs a computer running ur, "
+                              "with mail turned on."),
+                           Tone::Neutral});
+    needsComputer_->set_margin_bottom(12);
+    fields->AddBlock(*needsComputer_);
     auto* card = fields->AddGroup();
     from_ = Gtk::make_managed<Row>(T_("burner_from", "From"));
     card->Add(*from_);
@@ -408,6 +415,7 @@ class ComposeScreen : public Screen {
     DrawFrom(snapshot);
     files_->set_visible(snapshot.leaves_files);
     fromLink_->set_visible(snapshot.from_link);
+    needsComputer_->set_visible(snapshot.needs_computer);
     keptHere_ = snapshot.kept;
     keepsLine_->set_text(Say_(KeepsWords(snapshot.kept)));
     DrawAttached(snapshot);
@@ -867,6 +875,7 @@ class ComposeScreen : public Screen {
   Numbered bodyText_;
   Gtk::Label* hint_ = nullptr;
   Gtk::Label* files_ = nullptr;
+  Gtk::Widget* needsComputer_ = nullptr;
   Gtk::Label* fromLink_ = nullptr;
   Gtk::Button* attach_ = nullptr;
   Gtk::Label* attachElsewhere_ = nullptr;

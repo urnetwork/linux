@@ -86,7 +86,12 @@ std::string UnnamedApprovalAct(const std::string& kind, const std::string& actio
   return SanitizeExternalDisplayText(action);
 }
 
-std::string ApprovalFieldLabel(const std::string& label) {
+std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
+  if (!calendar) {
+    if (label == "account") return T_("approval_field_account", "Account");
+    if (label == "audience") return T_("approval_field_audience", "Who can open it");
+    if (label == "description") return T_("approval_field_description", "Description");
+  }
   if (label == "name") return T_("name_label", "Name");
   if (label == "link") return T_("settings_calendar_link", "Calendar link");
   if (label == "host") return T_("bot_agent_host", "Host");
@@ -235,7 +240,7 @@ std::string ApprovalFieldLabel(const std::string& label) {
   if (label == "enclave_for") return T_("approval_field_enclave_for", "Used for");
   if (label == "exits") return T_("approval_field_exits", "Exits");
   if (label == "featured") return T_("approval_field_featured", "From URnetwork’s list");
-  if (label == "file_size") return T_("approval_field_file_size", "File size (bytes)");
+  if (label == "file_size") return T_("approval_field_file_size", "File size");
   if (label == "file_type") return T_("approval_field_file_type", "File type");
   if (label == "first_run") return T_("approval_field_first_run", "First run");
   if (label == "goal") return T_("approval_field_goal", "Goal");
@@ -271,7 +276,7 @@ std::string ApprovalFieldLabel(const std::string& label) {
   if (label == "local_port") return T_("approval_field_local_port", "Port on this device");
   if (label == "log_events") return T_("approval_field_log_events", "Events in the app’s log");
   if (label == "log_from") return T_("approval_field_log_from", "Log starts");
-  if (label == "log_size") return T_("approval_field_log_size", "Log size (bytes)");
+  if (label == "log_size") return T_("approval_field_log_size", "Log size");
   if (label == "log_to") return T_("approval_field_log_to", "Log ends");
   if (label == "may_call") return T_("approval_field_may_call", "May use services");
   if (label == "may_fetch") return T_("approval_field_may_fetch", "May read pages from");

@@ -186,6 +186,11 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     });
   }
 
+  // On the worker, after Open.
+  urnet::SidecarSignOutViewController OpenSignOut() const {
+    return daemon_ ? daemon_.openSignOutViewController() : urnet::SidecarSignOutViewController();
+  }
+
  private:
   // For the sdk's listeners, on any of its threads: one read for the changes that
   // come before it.
@@ -236,8 +241,11 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
       return;
     }
     // attached, how the sidecar itself stands is what there is to say
-    reading.state = sidecar_->getState();
-    reading.reason = sidecar_->getStateReason();
+    Standing standing =
+        StandingOf(sidecar_->getState(), sidecar_->getStateReason(), snapshot->network_start,
+                   snapshot->waiting, snapshot->waiting_by);
+    reading.state = std::move(standing.state);
+    reading.reason = std::move(standing.reason);
   }
 
   // The shell reads its badges and its bar from the same one.
@@ -327,6 +335,12 @@ std::function<std::optional<Host::Member>()> Host::member() const {
     const auto& member = claims->MemberId ? claims->MemberId : claims->UserId;
     if (!member) return std::nullopt;
     return Member{*claims->NetworkId, *member};
+  };
+}
+
+std::function<urnet::SidecarSignOutViewController()> Host::SignOutOpener() const {
+  return [daemon = daemon_] {
+    return daemon ? daemon->OpenSignOut() : urnet::SidecarSignOutViewController();
   };
 }
 

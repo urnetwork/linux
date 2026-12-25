@@ -63,6 +63,7 @@
 #include "sidecar/Host.hpp"
 #include "sidecar/ShellFrame.hpp"
 #include "sidecar/account/DeletedNetwork.hpp"
+#include "sidecar/account/SignOutAsk.hpp"
 
 namespace urnw {
 
@@ -378,8 +379,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   void RefreshFinishSigningIn();
   void OnFinishSigningIn();
   // Signs in to another of the person's networks in place of this one.
-  void SwitchNetwork(const std::string& byJwt,
+  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed,
                      std::function<std::vector<sidecar::Route>()> arrive);
+  bool AskToSignOut(sidecar::account::SignOutStart start);
   // `arrive`, where the sign-in went through, says which page of Account opens first.
   void FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask,
                     std::function<std::vector<sidecar::Route>()> arrive = {});
@@ -495,6 +497,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   std::vector<sidecar::Route> arrival_;  // opens once the shell is there
   // what the system service needs: its banner and dialog
   std::unique_ptr<ServiceSetup> service_;
+  std::unique_ptr<sidecar::account::SignOutAsk> signOut_;  // made by the first question
   std::unique_ptr<sidecar::ShellFrame> sections_;
   // The in-app updater (UpdateChecker.hpp): built after the pages, bound to
   // Settings (the notice + the auto-check toggle) and Developer (the manual

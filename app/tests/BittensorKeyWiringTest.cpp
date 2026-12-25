@@ -274,15 +274,18 @@ UR_TEST(BittensorKeyWiring_SignOutAndDeleteAccountWarn) {
   UR_EXPECT_TRUE(Contains(account, "row.root->signal_clicked().connect([this] { RequestSignOut(); });"));
   const std::string signOut = FunctionBody(account, "void AccountPage::RequestSignOut()");
   UR_EXPECT_TRUE(Contains(signOut, "BittensorKeyNeedsBackup(networkId,"));
-  UR_EXPECT_TRUE(Contains(signOut, "if (!needsBackup) {\n      host_.Logout();"));
+  UR_EXPECT_TRUE(Contains(signOut, "if (!needsBackup) {\n      SignOut();"));
   UR_EXPECT_TRUE(Contains(signOut, "ShowKeySignOutWarning();"));
   const std::string warning = FunctionBody(account, "void AccountPage::ShowKeySignOutWarning()");
   for (const char* drawn : {"T_(\"bittensor_key_sign_out_title_2\"", "T_(\"bittensor_key_sign_out_message_2\"",
                             "T_(\"bittensor_key_back_up_first\"", "T_(\"sign_out\", \"Sign out\")",
-                            "ADW_RESPONSE_DESTRUCTIVE", "ctx->self->host_.Logout();",
+                            "ADW_RESPONSE_DESTRUCTIVE", "ctx->self->SignOut();",
                             "ctx->self->on_back_up_bittensor_key();"}) {
     UR_EXPECT_TRUE_MSG(drawn, Contains(warning, drawn));
   }
+  // either way the window asks what this computer would lose, where it has something to
+  UR_EXPECT_TRUE(Contains(FunctionBody(account, "void AccountPage::SignOut()"),
+                          "if (!on_sign_out || !on_sign_out()) host_.Logout();"));
   const std::string deletion = FunctionBody(account, "void AccountPage::ShowDeleteAccountSheet()");
   UR_EXPECT_TRUE(Before(deletion, "BittensorKeyForgetNetwork(deleteSheet_->DeletedNetworkId(), nullptr);",
                         "host_.LogoutIfStill(signIn);"));

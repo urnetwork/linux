@@ -129,6 +129,15 @@ UR_TEST(EachSidecarStateHasItsLine) {
            {"offline", "", "sidecar_state_offline"},
            {"offline", "subprotocol_store_failed", "sidecar_state_store_failed"},
            {"online", "", "sidecar_state_online"},
+           {"set_up", "", "set_up_title"},
+           {"set_up", "asked", "sidecar_state_setting_up"},
+           {"waiting", "device", "waiting_line_device"},
+           {"waiting", "admin", "waiting_line_admin"},
+           {"waiting", "code", "waiting_code_now"},
+           {"waiting", "nobody", "waiting_nobody"},
+           {"waiting", "removed", "waiting_code_removed"},
+           {"waiting", "", "waiting_for_approval"},
+           {"waiting", "a_newer_one", "waiting_for_approval"},
            {"revoked", "signed", "sidecar_state_revoked"},
            {"unavailable", "not_preview", "sidecar_state_not_preview"},
            {"unavailable", "enroll_refused", "sidecar_state_enroll_refused"},
@@ -223,6 +232,30 @@ UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
   UR_EXPECT_TRUE(IsUrLost("reconnecting", "start_failed", ""));
   // attached, the sidecar's own state is what there is to say
   UR_EXPECT_FALSE(IsUrLost("ready", "", ""));
+}
+
+// Online, and not in the person's network: Burner, Bot and Storage would show nothing, and
+// not say why.
+UR_TEST(AComputerOutsideTheNetworkSaysSo) {
+  const auto at = [](const char* state, const char* start, bool waits, const char* by) {
+    const Standing standing = StandingOf(state, "", start, waits, by);
+    return standing.state + "/" + standing.reason;
+  };
+  UR_EXPECT_TRUE(at("online", "started", false, "") == "online/");
+  // not read yet, as offline: nothing is claimed
+  UR_EXPECT_TRUE(at("offline", "", false, "") == "offline/");
+  UR_EXPECT_TRUE(at("online", "absent", false, "") == "set_up/");
+  UR_EXPECT_TRUE(at("online", "asked", false, "") == "set_up/asked");
+  UR_EXPECT_TRUE(at("online", "return", false, "") == "set_up/asked");
+  UR_EXPECT_TRUE(at("online", "started", true, "admin") == "waiting/admin");
+  UR_EXPECT_TRUE(at("offline", "started", true, "") == "waiting/");
+  // with no network there is nobody who could let it in
+  UR_EXPECT_TRUE(at("online", "absent", true, "device") == "set_up/");
+  // what stands in the way of the sidecar itself comes first
+  UR_EXPECT_TRUE(at("locked", "absent", true, "device") == "locked/");
+  UR_EXPECT_TRUE(at("revoked", "started", true, "removed") == "revoked/");
+  UR_EXPECT_TRUE(IsOutsideNetwork("set_up") && IsOutsideNetwork("waiting"));
+  UR_EXPECT_FALSE(IsOutsideNetwork("online") || IsOutsideNetwork("unavailable"));
 }
 
 UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {

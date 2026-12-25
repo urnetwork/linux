@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/SignInPage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -307,10 +308,16 @@ void CloudSetupScreen::DrawProjects(const Snapshot& snapshot, bool shows) {
                 });
   asks_->set_visible(shows && !projects && !signedIn);
   keeps_->set_visible(shows && !projects && !signedIn);
-  browser_.Show(shows && !projects && !snapshot.can_sign_in ? T_("cloud_error_no_browser",
-                                                                 "Signing in needs a browser, "
-                                                                 "and this device has none.")
-                                                            : Glib::ustring());
+  if (shows && snapshot.sign_in_page_id != urnet::SidecarSignInPageNone) {
+    browser_.Show(SignInPageText(), OpenSignInPageAgain([this] {
+                    Act([](const Controller& c) { c.openSignInPageAgain(); });
+                  }));
+  } else {
+    browser_.Show(shows && !projects && !snapshot.can_sign_in
+                      ? T_("cloud_error_no_browser",
+                           "Signing in needs a browser, and this device has none.")
+                      : Glib::ustring());
+  }
 
   const auto& list = ValuesOf(snapshot.projects);
   const bool idle = snapshot.act_id.empty();

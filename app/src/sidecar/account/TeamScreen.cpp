@@ -390,9 +390,18 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     const auto& change = snapshot ? snapshot->switching : std::nullopt;
+    // the person stayed, and may choose again
+    if (!change) went_ = false;
     if (change && !change->by_jwt.empty() && !went_) {
       went_ = true;
-      if (const auto& go = context().host.window().switchNetwork) go(change->by_jwt, {});
+      if (const auto& go = context().host.window().switchNetwork) {
+        go(
+            change->by_jwt,
+            [this, alive = alive()] {
+              if (!alive.expired()) Act([](const Controller& c) { c.stayHere(); });
+            },
+            {});
+      }
     }
     ReadView view = UnavailableView({});
     if (snapshot) {

@@ -16,6 +16,12 @@ inline bool IsLostKeysOver(std::string_view step, std::string_view read) {
   return step == "opened" || step == "started" || read == "empty";
 }
 
+// The same of the way back to the old device. Where the last try found that there is none
+// any more, the page stays and says why.
+inline bool IsTakeBackOver(std::string_view step, std::string_view read, std::string_view error) {
+  return step == "returned" || (read == "empty" && error.empty());
+}
+
 // Not where nobody could let the new device in.
 inline bool OffersStartNew(std::string_view admitter) { return admitter != "nobody"; }
 

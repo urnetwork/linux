@@ -504,6 +504,11 @@ void Screen::ShowsWithoutSidecar() {
   ShowHostState();
 }
 
+void Screen::SetOutside(Outside outside) {
+  outside_ = outside;
+  ShowHostState();
+}
+
 void Screen::ShowHostState() {
   ShowPanes();
   const ShellState& state = context_.host.state();
@@ -512,19 +517,27 @@ void Screen::ShowHostState() {
   const bool attached = context_.host.attached().sidecar != nullptr;
   // Over content only what stands in the way of all of it. A controller says for
   // its own read when it is old or offline, and nothing is said twice.
+  const bool outside = attached && IsOutsideNetwork(state.state);
+  const bool inPlace = outside && needsSidecar_ && outside_ == Outside::InPlace;
   const bool said =
-      state.state == "online" || state.state == "offline" || state.state == "starting";
+      state.state == "online" || state.state == "offline" || state.state == "starting" ||
+      inPlace || (outside && outside_ == Outside::Unsaid);
   std::optional<Action> action;
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
   } else if (state.reason == "keystore_lost") {
     // what opens them, or starting new
     action = Action{T_("continue_txt", "Continue"), [this] { context_.open({account::kLostKeys}); }};
+  } else if (state.state == "set_up" && state.reason.empty()) {
+    action = Action{T_("set_up_action", "Set up"), [this] { context_.open({account::kSetUp}); }};
+  } else if (state.state == "waiting" && state.reason != "removed") {
+    // the number to compare, or the recovery code
+    action = Action{T_("continue_txt", "Continue"), [this] { context_.open({account::kWaiting}); }};
   }
   // and beside its list the list says it for both
   const bool over = needsSidecar_ && attached && !said && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
-  if (!needsSidecar_ || attached) {
+  if (!needsSidecar_ || (attached && !inPlace)) {
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
   } else if (const auto busy = WordsForBusy(state.busy, state.inApp)) {
     page_.ShowMessage(T_(busy->key, busy->english), std::nullopt);

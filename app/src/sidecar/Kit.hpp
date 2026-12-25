@@ -67,7 +67,8 @@ enum class ButtonKind {
 
 Gtk::Button* MakeButton(ButtonKind kind, const Action& action);
 
-// Busy keeps the button's size and words and takes no second press.
+// Busy keeps the button's size and words and takes no second press. Not busy, it can be
+// pressed: whether it may be is set after this.
 void SetButtonBusy(Gtk::Button& button, bool busy);
 
 // Lets a button's words take more than one line: for buttons that share a width.

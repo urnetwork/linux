@@ -101,10 +101,17 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
   // The way into the Team, which signs this app out of the person's own network.
   void ShowOpen(const Snapshot& snapshot) {
     const auto& opening = snapshot.opening;
+    // the person stayed, and may open it again
+    if (!opening) went_ = false;
     if (opening && !opening->by_jwt.empty() && !went_) {
       went_ = true;
       if (const auto& go = context().host.window().switchNetwork)
-        go(opening->by_jwt, Arrival(snapshot.waiting_for_seat));
+        go(
+            opening->by_jwt,
+            [this, alive = alive()] {
+              if (!alive.expired()) Act([](const Controller& c) { c.stayHere(); });
+            },
+            Arrival(snapshot.waiting_for_seat));
     }
     const std::string refused =
         opening ? RefusalText(opening->error_id, opening->error_message) : std::string();

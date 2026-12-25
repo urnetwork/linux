@@ -4716,7 +4716,7 @@ void AccountPage::ShowDeleteAccountSheet() {
   });
 }
 
-// Sign out asks nothing, unless the network's one-tap key isn't backed up (3e,
+// Sign out asks nothing of its own, unless the network's one-tap key isn't backed up (3e,
 // 3f): the key stays on this device and comes back with the network's next
 // sign-in, but a device lost before its phrase is saved takes the only copy.
 void AccountPage::RequestSignOut() {
@@ -4726,11 +4726,15 @@ void AccountPage::RequestSignOut() {
   BittensorKeyNeedsBackup(networkId, [this, alive](bool needsBackup) {
     if (!*alive) return;
     if (!needsBackup) {
-      host_.Logout();
+      SignOut();
       return;
     }
     ShowKeySignOutWarning();
   });
+}
+
+void AccountPage::SignOut() {
+  if (!on_sign_out || !on_sign_out()) host_.Logout();
 }
 
 // The action sheet of 3f: Back up first (the Key screen), Sign out, Cancel.
@@ -4765,7 +4769,7 @@ void AccountPage::ShowKeySignOutWarning() {
         auto* ctx = static_cast<Ctx*>(data);
         if (!*ctx->alive) return;
         if (g_strcmp0(response, "sign-out") == 0) {
-          ctx->self->host_.Logout();
+          ctx->self->SignOut();
         } else if (g_strcmp0(response, "back-up") == 0 && ctx->self->on_back_up_bittensor_key) {
           ctx->self->on_back_up_bittensor_key();
         }

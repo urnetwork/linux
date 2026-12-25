@@ -256,6 +256,8 @@ class AccountPage : public Gtk::Box {
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen
   std::function<void()> on_back_up_bittensor_key;
+  // The person signs out: true where the window asks them first and signs out itself.
+  std::function<bool()> on_sign_out;
   // The account's deletion went out, and it failed or was never answered: true where the
   // server has said meanwhile that the network is gone.
   std::function<void()> on_deletion_sent;
@@ -344,6 +346,7 @@ class AccountPage : public Gtk::Box {
   void ShowDeleteAccountSheet();
   // Sign out, with the warning while the network's one-tap key isn't backed up
   void RequestSignOut();
+  void SignOut();
   void ShowKeySignOutWarning();
   void ShowExtenderShareSheet();
   void ShowExtenderImportSheet();

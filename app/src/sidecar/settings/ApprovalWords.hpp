@@ -15,7 +15,7 @@ std::string ApprovalTitle(const std::string& kind, const std::string& action);
 // The name of an act without words, "" for one that has them.
 std::string UnnamedApprovalAct(const std::string& kind, const std::string& action);
 // What a line of an item is called. "" for one this build has no words for.
-std::string ApprovalFieldLabel(const std::string& label);
+std::string ApprovalFieldLabel(const std::string& label, bool calendar = false);
 // A field's value as a person reads it: a yes or no, a time, or its own words.
 std::string ApprovalFieldText(const std::string& label, const std::string& text);
 // What a sentence of the page says, about the line of that name where it is about one, or
