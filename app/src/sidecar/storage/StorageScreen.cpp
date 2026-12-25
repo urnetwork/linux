@@ -172,7 +172,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     exportAbout_ =
         inner().AddNote(T_("storage_export_about",
                            "A sealed copy of all your network’s storage in a folder you choose. It "
-                           "stays encrypted, so only your network’s keys open it."));
+                           "stays encrypted, so only your network’s keys open it. You can restore it "
+                           "only while your network’s storage is on your own devices, not once it is "
+                           "on our servers."));
     exportWaits_ = inner().AddNote({});
     exportProgress_.set_margin_top(8);
     exportProgress_.set_margin_bottom(4);
