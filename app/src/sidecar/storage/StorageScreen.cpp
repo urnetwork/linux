@@ -99,8 +99,8 @@ std::vector<std::string> About(const Snapshot& storage) {
                  "stores stays sealed.")));
   } else if (where.id == urnet::SidecarStorageWhereProviderEnclave) {
     lines.push_back(Format(T_("storage_enclave_provider",
-                              "Your data lives on your indexer enclave, on its disk at {}. It’s "
-                              "sealed: {} sees its sizes and timing, never what’s in it."),
+                              "Your data lives on your indexer enclave, on its disk at {0}. It’s "
+                              "sealed: {0} sees its sizes and timing, never what’s in it."),
                            InSentence(where.provider_name)));
   } else if (where.id == urnet::SidecarStorageWhereCloudEnclave) {
     lines.push_back(
