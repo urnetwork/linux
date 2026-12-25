@@ -7,6 +7,8 @@
 using namespace urnw;
 
 namespace {
+namespace wiring = urnw::testing::wiring;
+
 constexpr const char* kPage = "sidecar/settings/LastingApprovalsScreen.cpp";
 }  // namespace
 

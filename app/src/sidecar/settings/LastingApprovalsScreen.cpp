@@ -79,6 +79,13 @@ std::string EndWords(const Approval& approval) {
              : Format(T_("bot_thr_until", "Until {}"), DayText(approval.expires_at_millis));
 }
 
+// How many times it can still be used, "" for one that isn't counted.
+std::string UsesWords(const Approval& approval) {
+  if (approval.kind_id != urnet::SidecarStandingKindTemplate || approval.use_count <= 0) return {};
+  return Format(T_("approvals_lasting_uses", "Uses left: {0} of {1}"),
+                CountText(approval.use_left_count), CountText(approval.use_count));
+}
+
 // Its name whole, and the host of a shared link under it.
 std::string NameLines(const Approval& approval) {
   std::string lines = Name(approval.name);
@@ -181,11 +188,7 @@ std::vector<Line> LinesOf(const Approval& approval) {
   }
   if (!approval.agent_name.empty())
     lines.push_back({T_("approval_field_agent", "Agent"), Name(approval.agent_name)});
-  std::string uses;
-  if (approval.kind_id == urnet::SidecarStandingKindTemplate && 0 < approval.use_count)
-    uses = Format(T_("approvals_lasting_uses", "Uses left: {0} of {1}"),
-                  CountText(approval.use_left_count), CountText(approval.use_count));
-  lines.push_back({EndWords(approval), uses});
+  lines.push_back({EndWords(approval), UsesWords(approval)});
   if (approval.cloud_computers)
     lines.push_back(
         {T_("approvals_lasting_cloud", "Agents on your cloud computers can use it too"), {}});
@@ -235,8 +238,8 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(ended_);
     moreEnded_ = AddMore([](const Controller& c) { c.loadMoreEnded(); });
 
-    inner().AddCard(tainted_);
     inner().AddCard(lines_);
+    inner().AddCard(tainted_);
     outcome_ = inner().AddNote({});
     blocked_ = inner().AddNote({});
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -262,7 +265,7 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
     ShowNotice(now);
     ShowList(now, content);
     // also where nothing stands any more
-    ShowEnded(now, content || view.body == ReadBody::Empty);
+    ShowEnded(now, content || (now.read && now.read->state == urnet::SidecarReadEmpty));
     ShowSelected(now);
     ShowQuestion(now);
   }
@@ -354,8 +357,9 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetNoteLines(-1);
       const std::string name = NameLines(approval);
       row.SetNote(name + (name.empty() ? "" : "\n") +
-                  JoinFacts({ForWhom(approval), EndWords(approval)}));
+                  JoinFacts({ForWhom(approval), UsesWords(approval), EndWords(approval)}));
       row.SetGo();
+      row.SetBusy(approval.is_taking_back);
       row.SetSelected(approval.key == openKey());
       row.OnPress(
           [this, key = approval.key] { Act([key](const Controller& c) { c.select(key); }); });
@@ -617,7 +621,7 @@ void AddPreviews(Areas& areas) {
     Snapshot failed = every;
     failed.selected = EveryKind()[4];
     failed.selected->outcome_id = outcome;
-    add(std::string("lasting-") + outcome, failed);
+    add(std::string("lasting-told-") + outcome, failed);
   }
   for (const char* blocked :
        {urnet::SidecarStandingBlockedElsewhere, urnet::SidecarStandingBlockedAdmin,
