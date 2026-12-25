@@ -10,6 +10,9 @@ void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
   account::AddSetUp(areas);
   account::AddWaiting(areas);
+  account::AddLostKeys(areas);
+  account::AddTakeBack(areas);
+  account::AddDeletedNetwork(areas);
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
   account::AddTeamWaiting(areas);
@@ -18,6 +21,9 @@ void AddAccount(Areas& areas) {
   account::AddTeamDomains(areas);
   account::AddTeamAudit(areas);
   account::AddTeamJoin(areas);
+  account::AddTeamAsk(areas);
+  account::AddTeamRoles(areas);
+  account::AddTeamRules(areas);
   account::AddTeamPlan(areas);
   account::AddBridge(areas);
   account::AddBridgeSignIn(areas);

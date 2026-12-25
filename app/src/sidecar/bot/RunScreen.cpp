@@ -288,6 +288,7 @@ void RunScreen::MakeParts() {
     noticeKey_ = key;
     DrawSheets();
   };
+  act.openKey = [this](const std::string& key) { context().open(ProviderKeyRoute(key)); };
   act.setAlwaysWait = [this](const std::string& plan, bool wait) {
     ActRequests([=](const auto& c) { c.setAlwaysWait(plan, wait); });
   };
@@ -306,6 +307,9 @@ void RunScreen::MakeParts() {
   };
   cards_ = Gtk::make_managed<RunCards>(act);
   waiting_.append(*cards_);
+  stopAsking_ = Gtk::make_managed<StopAskingRow>(
+      [this] { ActThread([](const auto& c) { c.stopAskingAway(); }); });
+  waiting_.append(*stopAsking_);
   secrets_ = std::make_unique<RunSecrets>(*this, context());
   waiting_.append(*secrets_);
   secrets_->property_visible().signal_changed().connect([this] { Place(); });
@@ -825,6 +829,7 @@ void RunScreen::DrawCards() {
                            CountText(cards_->count() + asks_->count())));
   }
   cards_->set_visible(cards_->count() > 0);
+  stopAsking_->Show(thread_ && cards_->count() > 0 ? thread_->stop_asking_id : "");
   asks_->set_visible(asks_->count() > 0);
   Place();
 }
@@ -888,7 +893,7 @@ void RunScreen::Fit() {
     // the secrets' own head, and the other sessions
     more = more || part != stack;
   }
-  more = more || cards > 1;
+  more = more || cards > 1 || stopAsking_->get_visible();
   // the column counts by the text's size, as the kit's pages do
   const int column =
       std::min(width, ScaledDip(kReadableWidth, TextScale())) - 2 * kColumnEdge;

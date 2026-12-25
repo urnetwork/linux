@@ -202,6 +202,21 @@ inline Route ModelsRoute(const std::string& task = {}) { return {"T4", task}; }
 inline Route ModelSettingsRoute() { return {"T49"}; }
 inline Route ProvidersRoute(const std::string& provider = {}) { return {"T60", provider}; }
 inline Route PersonalPlansRoute(const std::string& plan = {}) { return {"A6", plan}; }
+// Which settings of a model solve more for less (B9): every model, or one of them.
+inline Route TuningRoute(const std::string& model = {}) { return {"B9", model}; }
+// One of the person's own provider keys; without one the list of them, under the plans.
+inline Route ProviderKeyRoute(const std::string& key) {
+  return key.empty() ? PersonalPlansRoute() : Route{"A8", key};
+}
+// The keys' section there, where Git and sign-ins leads for them.
+constexpr const char* kKeysSection = "keys";
+inline Route ProviderKeysRoute() { return PersonalPlansRoute(kKeysSection); }
+// Git and the other sign-ins (T78), at the name on the person's commits (T79) where it is
+// what is asked for.
+constexpr const char* kGitPerson = "person";
+inline Route GitRoute(bool person = false) { return {"T78", person ? kGitPerson : ""}; }
+// The folders of sessions whose work isn't saved, which this device keeps (T85).
+inline Route KeptRoute() { return {"T85"}; }
 // The picker for a version of a program: "program/<id>/<version>/<task>/<pick>", where the
 // pick is the model it has now, whose name may have a slash.
 struct ProgramModel {

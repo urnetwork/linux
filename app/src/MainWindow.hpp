@@ -62,6 +62,8 @@
 #include "UrMotion.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/ShellFrame.hpp"
+#include "sidecar/account/DeletedNetwork.hpp"
+#include "sidecar/account/SignOutAsk.hpp"
 
 namespace urnw {
 
@@ -309,6 +311,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // its cause allows, the tunnel left as it is.
   void OnAccountSignInRequired(const auth_logout::Report& report);
   void ApplyAuthState(bool loggedIn);
+  // The deleted network's page in the sign-in page's place, or that page again.
+  void ShowDeletedNetwork();
   // ONE READING IN, EVERY WINDOW SURFACE OUT. There is no SetConnected(bool)
   // any more: a bool is what let this window's copy of "connected" age
   // independently of the page's, and of the stats copy beside it.
@@ -375,17 +379,28 @@ class MainWindow : public Gtk::ApplicationWindow {
   void RefreshFinishSigningIn();
   void OnFinishSigningIn();
   // Signs in to another of the person's networks in place of this one.
-  void SwitchNetwork(const std::string& byJwt);
-  void FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask);
+  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed,
+                     std::function<std::vector<sidecar::Route>()> arrive);
+  bool AskToSignOut(sidecar::account::SignOutStart start);
+  // `arrive`, where the sign-in went through, says which page of Account opens first.
+  void FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask,
+                    std::function<std::vector<sidecar::Route>()> arrive = {});
+  void OpenArrival();
   Gtk::PasswordEntry password_;           // lives on the password step
   Gtk::Button* signInBtn_ = nullptr;      // disabled while a sign-in is in flight
   bool signingIn_ = false;
   Gtk::Label passwordUserAuth_;           // the discovered auth the password belongs to
   Gtk::Label passwordError_;
   Gtk::Label loginError_;
-  // "This session was signed out from another device.", owed to the sign-in
-  // page by the sign-out OnAuthLogout made, until ApplyAuthState shows it
+  // Why the sign-in page shows, or what stayed here of a network deleted here,
+  // owed to it by the sign-out that brings it, until ApplyAuthState shows it
   auth_logout::SignInNotice signInNotice_;
+  // The account is being deleted here, from the request until what this computer
+  // keeps of it is erased. The deletion ends the session too, so a sign-out the
+  // server asks for waits in heldSignOut_ and runs only where the deletion failed.
+  bool deletingHere_ = false;
+  std::optional<auth_logout::Report> heldSignOut_;
+  AccountFlow eraseFlow_;
   // The sign-in in which this app confirmed signing its own session out from
   // Sessions (SdkHost::SignInNow as it was sent); signIn 0 until then. A later
   // sign-in is another, so it never carries over (OnAccountSignInRequired).
@@ -474,8 +489,15 @@ class MainWindow : public Gtk::ApplicationWindow {
   ApiKeysPage* apiKeysPage_ = nullptr;      // reached from Account's API keys row
   // The sidecar, and the shell its gate opens; null while it is closed.
   std::unique_ptr<sidecar::Host> sidecar_;
+  // While nobody is signed in: the page of an account or Team that was deleted and still
+  // has its data here (S19). It stands in the sign-in page's place while it has something
+  // to say, and names the network by the sign-in that the server ended.
+  std::unique_ptr<sidecar::account::DeletedNetworkPane> deletedNetwork_;
+  std::string deletedNetworkName_;
+  std::vector<sidecar::Route> arrival_;  // opens once the shell is there
   // what the system service needs: its banner and dialog
   std::unique_ptr<ServiceSetup> service_;
+  std::unique_ptr<sidecar::account::SignOutAsk> signOut_;  // made by the first question
   std::unique_ptr<sidecar::ShellFrame> sections_;
   // The in-app updater (UpdateChecker.hpp): built after the pages, bound to
   // Settings (the notice + the auto-check toggle) and Developer (the manual

@@ -29,16 +29,19 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <sigc++/sigc++.h>
 
 #include "OrderedWorker.hpp"
 #include "sidecar/ControllerHolder.hpp"
+#include "sidecar/Navigation.hpp"
 #include "sidecar/ShellState.hpp"
 
 namespace urnet {
 class Api;
 class Sidecar;
+class SidecarDaemon;
 }  // namespace urnet
 
 namespace urnw {
@@ -71,6 +74,11 @@ class Host {
   // Each answers in the state.
   void Restart();
   void Pair();
+  // Erases what this computer keeps of a network whose deletion the person confirmed here,
+  // before they are signed out. `then` hears once, on the main loop, the refusal's code: ""
+  // where nothing is left, and see EraseRules.hpp.
+  void EraseDeletedNetwork(const std::string& networkId,
+                           std::function<void(const std::string& code)> then);
   // The app's own tunnel may have another device, which forwards for the sidecar.
   void DeviceChanged();
   // Whether the window shows. The shell's icons are followed only while it does.
@@ -87,6 +95,10 @@ class Host {
   // The Api in use, or none: for a controller that opens before there is a sidecar,
   // on loops().worker.
   std::function<urnet::Api()> api() const;
+  // `ur daemon` itself, for a controller that opens while no sidecar is attached, as with
+  // lost keys: `use` gets it, and is not called where there is none. On loops().worker.
+  using UseDaemon = std::function<void(const urnet::SidecarDaemon&)>;
+  std::function<void(const UseDaemon& use)> daemon() const;
   // Who is signed in, for a controller that has to be told (its SetMember): the network,
   // and the member of it, or its own user. On loops().worker, as api().
   struct Member {
@@ -94,6 +106,9 @@ class Host {
     std::string memberId;
   };
   std::function<std::optional<Member>()> member() const;
+  // The question before this computer is signed out (account/SignOutAsk.hpp): also where
+  // the daemon has no sidecar. A false handle where nobody is there to ask.
+  std::function<urnet::SidecarSignOutViewController()> SignOutOpener() const;
   // What the app itself knows of the person's account and a payment depends on
   // (MainWindow tells it).
   struct Account {
@@ -131,9 +146,14 @@ class Host {
 
   // What the app's window does for a screen: it shows the list of the network's devices,
   // and signs this app in to another of the person's networks, in place of the one now.
+  // The person is asked first about what this computer would lose, and may have `stayed`.
+  // Where the sign-in went through, `arrive` says which page of Account opens there. It
+  // runs after the screen that gave it is gone.
   struct Window {
     std::function<void()> showDevices;
-    std::function<void(const std::string& byJwt)> switchNetwork;
+    std::function<void(const std::string& byJwt, std::function<void()> stayed,
+                       std::function<std::vector<Route>()> arrive)>
+        switchNetwork;
     // Whether an act that asks for this computer's password can go on. False brings the
     // dialog that sets it up in its place (ServiceSetup.hpp).
     std::function<bool()> passwordWindow;

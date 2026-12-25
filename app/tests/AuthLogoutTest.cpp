@@ -283,3 +283,21 @@ UR_TEST(AuthLogout_AnAccountSignInNoticeNamesAnotherDeviceOnlyForTheTrustedCause
     UR_EXPECT_TRUE_MSG(entry, buffer.str().find(entry) != std::string::npos);
   }
 }
+
+// The sign-in page says once why it shows: another device's sign-out, a deleted account or
+// team, or what a deletion made here left on this computer.
+UR_TEST(AuthLogout_TheNoticeSaysWhichSignOutItWas) {
+  a::SignInNotice notice;
+  const auto key = [&notice]() -> std::string {
+    const auto text = notice.Take();
+    return text ? text->key : "";
+  };
+  notice.Arm(a::kSessionRevoked);
+  UR_EXPECT_TRUE(key() == "sessions_signed_out_remotely");
+  notice.Arm(a::kNetworkDeleted);
+  UR_EXPECT_TRUE(key() == "deleted_network_either");
+  UR_EXPECT_TRUE(key() == "");
+  notice.ArmEraseFailed();
+  UR_EXPECT_TRUE(key() == "deleted_network_failed");
+  UR_EXPECT_TRUE(key() == "");
+}

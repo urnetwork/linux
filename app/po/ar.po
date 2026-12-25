@@ -3752,10 +3752,10 @@ msgctxt "approval_unlock_other_asked"
 msgid "Another program on this computer asked for an unlock at the same moment, so nothing was approved. Try again."
 msgstr "طلب برنامج آخر على هذا الكمبيوتر فتح القفل في اللحظة نفسها، لذلك لم تتم الموافقة على شيء. حاول مرة أخرى."
 
-#. Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where what an agent on this computer asks for lasts (a shared link, a schedule, a repository), or the network's rules take no unlock for it. The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected, and so that nobody thinks the unlock alone approved it. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
+#. Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.
 msgctxt "approval_unlock_then_key"
-msgid "After the unlock, your system asks for your approval key. The key approves this request, not the unlock."
-msgstr "بعد فتح القفل، يطلب النظام مفتاح الموافقة الخاص بك. المفتاح هو ما يوافق على هذا الطلب، لا فتح القفل."
+msgid "Your system asks twice: first for the unlock, then for your approval key."
+msgstr "يطلب النظام أمرين: أولاً فتح القفل، ثم مفتاح الموافقة الخاص بك."
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.
 msgctxt "approval_unlock_unsupported"
@@ -21256,7 +21256,7 @@ msgctxt "models_holder"
 msgid "anonymous holder"
 msgstr "حائز مجهول"
 
-#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device, or what the device can do couldn't be read. Models of the network and of providers still work. Never name a date or promise it for later.
+#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device. Models of the network and of providers still work. Never name a date or promise it for later.
 msgctxt "models_local_none"
 msgid "AI models can’t run on this device."
 msgstr "لا يمكن تشغيل نماذج الذكاء الاصطناعي على هذا الجهاز."
@@ -21270,6 +21270,11 @@ msgstr "الجزء الذي يشغّل نماذج الذكاء الاصطناع�
 msgctxt "models_local_none_system"
 msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
 msgstr "لا يمكن تشغيل نماذج الذكاء الاصطناعي هنا، لأن نظام هذا الكمبيوتر لا يستطيع عزلها عن ملفاتك."
+
+#. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
+msgctxt "models_local_none_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "تعذّر التحقق مما إذا كان يمكن تشغيل نماذج الذكاء الاصطناعي على هذا الجهاز."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.
 msgctxt "models_not_allowed"
@@ -31253,7 +31258,7 @@ msgstr "محادثة"
 
 #. Android personal skill review, terms.
 msgctxt "skills_terms"
-msgid "Review the changed licence"
+msgid "Review the changed license"
 msgstr "راجع الترخيص المعدّل"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
@@ -32162,8 +32167,8 @@ msgstr "بياناتك موجودة على جهازك الافتراضي الس�
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
-msgid "Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it."
-msgstr "بياناتك موجودة على جيب المُفهرِس لديك، على قرصه لدى {}. إنها مختومة: يرى {} أحجامها وتوقيتها، ولا يرى محتواها أبدًا."
+msgid "Your data lives on your indexer enclave, on its disk at {0}. It’s sealed: {0} sees its sizes and timing, never what’s in it."
+msgstr "بياناتك موجودة على جيب المُفهرِس لديك، على قرصه لدى {0}. إنها مختومة: يرى {0} أحجامها وتوقيتها، ولا يرى محتواها أبدًا."
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
@@ -32320,6 +32325,11 @@ msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "سر محفوظ"
 
+#. Account > Storage on ur.io/app: a note under the storage that somebody left in this browser when they signed out (storage_left_row), where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
+msgctxt "storage_left_browser"
+msgid "Only the person who left it in this browser can open or delete it, after signing in here."
+msgstr "لا يستطيع فتحها أو حذفها إلا من تركها في هذا المتصفح، بعد تسجيل الدخول هنا."
+
 #. After "Only the person who left it here can open or delete it": the other way to free the space on an Android phone, in its Settings. "Yours included" means the data of whoever reads this.
 msgctxt "storage_left_clear_data"
 msgid "You can also free the space by clearing this app’s data in the phone’s settings. That deletes everything the app keeps on this phone, yours included."
@@ -32334,6 +32344,11 @@ msgstr "تعود إلى تسجيل دخول سابق، وقد تكون لشخص 
 msgctxt "storage_left_delete_title"
 msgid "Delete this storage for good?"
 msgstr "هل تريد حذف مساحة التخزين هذه نهائيًا؟"
+
+#. Account > Storage on ur.io/app: under the storage that other people left in this browser (storage_left_row), when some of it could not be read, so that the list may not be whole
+msgctxt "storage_left_partial"
+msgid "There may be more that couldn’t be read."
+msgstr "قد يكون هناك المزيد مما تعذّرت قراءته."
 
 #. A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.
 msgctxt "storage_left_person"
@@ -32705,7 +32720,7 @@ msgctxt "storage_repo_stays"
 msgid "Stays there"
 msgstr "يبقى هناك"
 
-#. ur.io/app, on the free plan, "Restore from an export": the row that opens it, and its page's title
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the row that opens it, and its page's title
 msgctxt "storage_restore"
 msgid "Restore from an export"
 msgstr "الاستعادة من نسخة مصدّرة"
@@ -32715,32 +32730,47 @@ msgctxt "storage_restore_about"
 msgid "For when this browser is all you have left. Choose an export of your storage and enter your 12 words."
 msgstr "لمن لم يبقَ لديه سوى هذا المتصفح. اختر نسخة مصدّرة من تخزينك وأدخل كلماتك الـ 12."
 
+#. The page "Restore from an export", for a person whose only device is this one: what it is for, above the button that opens the system's folder picker
+msgctxt "storage_restore_about_app"
+msgid "For when this device is all you have left. Choose an export of your storage and enter your 12 words."
+msgstr "لمن لم يبقَ لديه سوى هذا الجهاز. اختر نسخة مصدّرة من تخزينك وأدخل كلماتك الـ 12."
+
 #. ur.io/app, on the free plan, "Restore from an export": after the wait
 msgctxt "storage_restore_admitted"
 msgid "This browser is let in. Enter your 12 words to open your mail and sessions."
 msgstr "قُبل هذا المتصفح. أدخل كلماتك الـ 12 لفتح بريدك وجلساتك."
 
-#. ur.io/app, on the free plan, "Restore from an export": while the picked export is read whole, before anything is shown of it
+#. The page "Restore from an export", for a person whose only device is this one: the three days are over and this device is approved. The field for the 12 words of the recovery code is under it
+msgctxt "storage_restore_admitted_app"
+msgid "This device is let in. Enter your 12 words to open your mail and sessions."
+msgstr "قُبل هذا الجهاز. أدخل كلماتك الـ 12 لفتح بريدك وجلساتك."
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": while the picked export is read whole, before anything is shown of it
 msgctxt "storage_restore_checking"
 msgid "Checking the export"
 msgstr "يجري فحص النسخة المصدّرة"
 
-#. ur.io/app, on the free plan, "Restore from an export": before it starts, and while it waits: from when the person can read and write again, and the days in which the page has to be opened once
+#. ur.io/app, on the free plan, "Restore from an export": before it starts, and while it waits: the days in which the page has to be opened and the words entered again, and that reading and writing begin only then
 msgctxt "storage_restore_dates"
-msgid "You can read and write again from {0}. Open Burner between {0} and {1} and enter your 12 words again. Keep them at hand."
-msgstr "يمكنك القراءة والكتابة من جديد ابتداءً من {0}. افتح Burner بين {0} و{1} وأدخل كلماتك الـ 12 مرة أخرى. أبقها في متناول يدك."
+msgid "Open Burner between {0} and {1} and enter your 12 words again. After that you can read and write again. Keep the words at hand."
+msgstr "افتح Burner بين {0} و{1} وأدخل كلماتك الـ 12 مرة أخرى. بعد ذلك يمكنك القراءة والكتابة من جديد. أبقِ الكلمات في متناول يدك."
 
-#. ur.io/app, on the free plan, "Restore from an export": one device the export knows, by the day it was let in: its name can't be read yet
+#. The page "Restore from an export", for a person whose only device is this one: before it starts, and while it waits for three days. {from} is a date with its time, {until} the last day, a date alone. Reading and writing work only once the words were entered again
+msgctxt "storage_restore_dates_app"
+msgid "Open the app between {0} and {1} and enter your 12 words again. After that you can read and write. Keep the words at hand."
+msgstr "افتح التطبيق بين {0} و{1} وأدخل كلماتك الـ 12 مرة أخرى. بعد ذلك يمكنك القراءة والكتابة. أبقِ الكلمات في متناول يدك."
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": one device the export knows, by the day it was let in: its name can't be read yet
 msgctxt "storage_restore_device"
 msgid "Let in on {}"
 msgstr "قُبل في {}"
 
-#. ur.io/app, on the free plan, "Restore from an export": the title over the devices the export knows. They have no names here
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the title over the devices the export knows. They have no names here
 msgctxt "storage_restore_devices"
 msgid "Devices in this export"
 msgstr "الأجهزة في هذه النسخة"
 
-#. ur.io/app, on the free plan, "Restore from an export": the button that asks for the 12 words
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the button that asks for the 12 words
 msgctxt "storage_restore_enter"
 msgid "Enter your 12 words"
 msgstr "أدخل كلماتك الـ 12"
@@ -32750,107 +32780,222 @@ msgctxt "storage_restore_files"
 msgid "This isn’t a whole export of your network. Choose its folder, or all of its saved parts."
 msgstr "هذه ليست نسخة كاملة من شبكتك. اختر مجلدها، أو جميع أجزائها المحفوظة."
 
-#. ur.io/app, on the free plan, "Restore from an export": a button that picks the folder of the export
+#. The page "Restore from an export", for a person whose only device is this one: the picked folder has no export of this network, or one with files missing or changed
+msgctxt "storage_restore_files_app"
+msgid "This isn’t a whole export of your network. Choose the folder it’s in, with all its files."
+msgstr "هذه ليست نسخة كاملة من شبكتك. اختر المجلد الذي توجد فيه مع جميع ملفاتها."
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": a button that picks the folder of the export
 msgctxt "storage_restore_folder"
 msgid "Choose the export’s folder"
 msgstr "اختر مجلد النسخة المصدّرة"
+
+#. The page "Restore from an export", for a person whose only device is this one: the system doesn't let the app read the picked folder
+msgctxt "storage_restore_folder_unread"
+msgid "The app can’t read this folder. Copy the export to this device and choose it there."
+msgstr "لا يستطيع التطبيق قراءة هذا المجلد. انسخ النسخة المصدّرة إلى هذا الجهاز واخترها منه."
+
+#. The page "Restore from an export", for a person whose only device is this one: a button. It removes what a stopped restore wrote on this device
+msgctxt "storage_restore_give_up"
+msgid "Give up this restore"
+msgstr "التخلي عن هذه الاستعادة"
+
+#. The page "Restore from an export", for a person whose only device is this one: under the question storage_restore_give_up_title. {size} is a size, such as 2.1 GB. The button that says yes is 'Remove'
+msgctxt "storage_restore_give_up_body"
+msgid "This removes the {} it has written to this device. Your export stays as it is, and you can choose it again."
+msgstr "يزيل هذا ما كتبته على هذا الجهاز، وحجمه {}. تبقى نسختك المصدّرة كما هي، ويمكنك اختيارها مرة أخرى."
+
+#. ur.io/app, on the free plan, "Restore from an export": under the question storage_restore_give_up_title. {size} is a size, such as 2.1 GB. The button that says yes is "Remove".
+msgctxt "storage_restore_give_up_browser"
+msgid "This removes the {} it has written to this browser. Your export stays as it is, and you can choose it again."
+msgstr "يزيل هذا ما كتبته في هذا المتصفح، وحجمه {}. تبقى نسختك المصدّرة كما هي، ويمكنك اختيارها مرة أخرى."
+
+#. The page "Restore from an export", for a person whose only device is this one: the question after the button storage_restore_give_up
+msgctxt "storage_restore_give_up_title"
+msgid "Give up this restore?"
+msgstr "هل تتخلى عن هذه الاستعادة؟"
+
+#. The page "Restore from an export", for a person whose only device is this one: while what a stopped restore wrote is being removed
+msgctxt "storage_restore_giving_up"
+msgid "Removing what was restored"
+msgstr "تجري إزالة ما استُعيد"
 
 #. ur.io/app, on the free plan, "Restore from an export": this browser's storage has something in it already, or another tab holds it
 msgctxt "storage_restore_in_use"
 msgid "This browser already holds storage, or ur.io is open in another tab. Nothing was changed."
 msgstr "في هذا المتصفح تخزين بالفعل، أو أن ur.io مفتوح في علامة تبويب أخرى. لم يتغيّر شيء."
 
+#. The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line
+msgctxt "storage_restore_in_use_app"
+msgid "This device already holds storage, or another program has it open. Nothing was changed."
+msgstr "في هذا الجهاز تخزين بالفعل، أو أن برنامجًا آخر يفتحه. لم يتغيّر شيء."
+
 #. ur.io/app, on the free plan, "Restore from an export": the export is of storage that a store indexer held
 msgctxt "storage_restore_indexer"
 msgid "This export is from a store indexer. It can’t be restored into a browser."
 msgstr "هذه النسخة من مفهرس تخزين، ولا يمكن استعادتها في متصفح."
+
+#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
+msgctxt "storage_restore_indexer_app"
+msgid "This export is from a store indexer. It can’t be restored onto this device."
+msgstr "هذه النسخة من مفهرس تخزين، ولا يمكن استعادتها على هذا الجهاز."
 
 #. ur.io/app, on the free plan, "Restore from an export": this browser itself is among the devices of the export
 msgctxt "storage_restore_known"
 msgid "This browser is already in this export, so it can’t be restored here."
 msgstr "هذا المتصفح مذكور في هذه النسخة أصلًا، لذلك لا يمكن استعادتها هنا."
 
-#. ur.io/app, on the free plan, "Restore from an export": the page was not opened in the days it had to be. Under it the button "Enter your 12 words"
+#. The page "Restore from an export", for a person whose only device is this one: refused, because this very device is one of those the export lists
+msgctxt "storage_restore_known_app"
+msgid "This device is already in this export, so it can’t be restored here."
+msgstr "هذا الجهاز مذكور في هذه النسخة أصلًا، لذلك لا يمكن استعادتها هنا."
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the page was not opened in the days it had to be. Under it the button "Enter your 12 words"
 msgctxt "storage_restore_lapsed"
 msgid "This request ran out. Enter your 12 words to ask again. The three days start over."
 msgstr "انتهت صلاحية هذا الطلب. أدخل كلماتك الـ 12 لتقديم الطلب من جديد. وتبدأ الأيام الثلاثة من البداية."
 
-#. ur.io/app, on the free plan, "Restore from an export": of the checked export. The page can't say that nothing came after it
+#. ur.io/app and the apps, on the free plan, "Restore from an export": of the checked export. The page can't say that nothing came after it
 msgctxt "storage_restore_made"
 msgid "This export was made on {}. Everything newer will be gone."
 msgstr "أُنشئت هذه النسخة في {}. سيضيع كل ما هو أحدث منها."
 
-#. ur.io/app, on the free plan, "Restore from an export": below the dates
+#. ur.io/app and the apps, on the free plan, "Restore from an export": below the dates
 msgctxt "storage_restore_mail"
 msgid "Mail that arrives until then may be lost. Some senders keep trying for up to five days, others give up within a day."
 msgstr "قد يضيع البريد الذي يصل قبل ذلك. يواصل بعض المرسلين المحاولة حتى خمسة أيام، ويتوقف آخرون خلال يوم."
+
+#. The page "Restore from an export", for a person whose only device is this one: before it starts, and while it waits for three days: what works and what doesn't. Burner, Bot and Storage are names of parts of the app
+msgctxt "storage_restore_meanwhile"
+msgid "Until then the VPN and your account work as always. Burner, Bot and Storage open once you’ve entered your 12 words again."
+msgstr "حتى ذلك الحين يعمل VPN وحسابك كالمعتاد. ويُفتح Burner وBot والتخزين بعد أن تُدخل كلماتك الـ 12 مرة أخرى."
+
+#. ur.io/app, on the free plan, "Restore from an export", during the three days of waiting: what works already and what does not. Burner and Bot are product names, "Storage" is the page.
+msgctxt "storage_restore_meanwhile_browser"
+msgid "Until then your account works as always. Burner, Bot and Storage open once you’ve entered your 12 words again."
+msgstr "حتى ذلك الحين يعمل حسابك كالمعتاد. ويُفتح Burner وBot والتخزين بعد أن تُدخل كلماتك الـ 12 مرة أخرى."
 
 #. ur.io/app, on the free plan, "Restore from an export": the export's network has other members, so nobody ends at a closed door
 msgctxt "storage_restore_members"
 msgid "This export has other members. Ask one of them to open the app and let this browser in."
 msgstr "في هذه النسخة أعضاء آخرون. اطلب من أحدهم فتح التطبيق وقبول هذا المتصفح."
 
+#. The page "Restore from an export", for a person whose only device is this one: refused, because other people are in the network. One of them approves this device in their app
+msgctxt "storage_restore_members_app"
+msgid "This export has other members. Ask one of them to open the app and let this device in."
+msgstr "في هذه النسخة أعضاء آخرون. اطلب من أحدهم فتح التطبيق وقبول هذا الجهاز."
+
+#. On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'
+msgctxt "storage_restore_needs_you"
+msgid "The restore from an export is waiting for you."
+msgstr "الاستعادة من نسخة مصدّرة في انتظارك."
+
 #. ur.io/app, on the free plan, "Restore from an export": the browser's room for the site is spent
 msgctxt "storage_restore_no_room"
 msgid "Your browser has no room for this export. Free up some space on this computer and try again."
 msgstr "لا مساحة في متصفحك لهذه النسخة. وفّر بعض المساحة على هذا الحاسوب وحاول مرة أخرى."
 
-#. ur.io/app, on the free plan, "Restore from an export": the export was made before the person had 12 words
+#. The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full
+msgctxt "storage_restore_no_room_app"
+msgid "This device has no room for this export. Free up some space and try again."
+msgstr "لا مساحة على هذا الجهاز لهذه النسخة. وفّر بعض المساحة وحاول مرة أخرى."
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the export was made before the person had 12 words
 msgctxt "storage_restore_no_words"
 msgid "This export was made before you had 12 words, so they can’t open it. Only a device that is in it can."
 msgstr "أُنشئت هذه النسخة قبل أن تكون لديك 12 كلمة، لذلك لا تفتحها. لا يفتحها إلا جهاز مذكور فيها."
 
-#. ur.io/app, on the free plan, "Restore from an export": a box the person ticks before it goes on
+#. ur.io/app and the apps, on the free plan, "Restore from an export": a box the person ticks before it goes on
 msgctxt "storage_restore_none_left"
 msgid "I have no other device left. These lose their access."
 msgstr "لم يبقَ لدي أي جهاز آخر. ستفقد هذه الأجهزة وصولها."
+
+#. The page "Restore from an export", for a person whose only device is this one: while it checks or restores. It stops when the app is closed, and the person then picks the same export again
+msgctxt "storage_restore_open_app"
+msgid "Keep the app open until it’s done. If it closes, choose the same export and it goes on."
+msgstr "أبقِ التطبيق مفتوحًا حتى تنتهي العملية. إن أُغلق، فاختر النسخة نفسها لتتابع."
 
 #. ur.io/app, on the free plan, "Restore from an export": under the box, for a person who still has a device
 msgctxt "storage_restore_other_device"
 msgid "If you still have one, open the app there and let this browser in instead. That doesn’t take three days."
 msgstr "إن كان لديك جهاز آخر، فافتح التطبيق عليه واقبل هذا المتصفح بدلًا من ذلك. لا يستغرق ذلك ثلاثة أيام."
 
+#. The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device
+msgctxt "storage_restore_other_device_app"
+msgid "If you still have another device, open the app there and let this one in instead. That doesn’t take three days."
+msgstr "إن كان لا يزال لديك جهاز آخر، فافتح التطبيق عليه واقبل هذا الجهاز بدلًا من ذلك. لا يستغرق ذلك ثلاثة أيام."
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up
+msgctxt "storage_restore_other_export"
+msgid "A restore of another export, or with other words, stopped on this device. Go on with that one, or give it up first."
+msgstr "توقفت على هذا الجهاز استعادة لنسخة أخرى أو بكلمات أخرى. تابعها أو تخلَّ عنها أولًا."
+
+#. ur.io/app, on the free plan, "Restore from an export": why the export or the words that the person gave were not taken. An earlier restore stopped halfway and is still in this browser.
+msgctxt "storage_restore_other_export_browser"
+msgid "A restore of another export, or with other words, stopped in this browser. Go on with that one, or give it up first."
+msgstr "توقفت في هذا المتصفح استعادة لنسخة أخرى أو بكلمات أخرى. تابعها أو تخلَّ عنها أولًا."
+
 #. ur.io/app, on the free plan, "Restore from an export": a button that picks the files a browser saved the export as
 msgctxt "storage_restore_parts"
 msgid "Choose the saved parts"
 msgstr "اختر الأجزاء المحفوظة"
 
-#. ur.io/app, on the free plan, "Restore from an export": the check or the restore ended for a reason the page doesn't know. The same buttons are under it
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the check or the restore ended for a reason the page doesn't know. The same buttons are under it
 msgctxt "storage_restore_retry"
 msgid "That didn’t work. Try again."
 msgstr "لم ينجح ذلك. حاول مرة أخرى."
 
-#. ur.io/app, on the free plan, "Restore from an export": while the export is written into this browser
+#. The page "Restore from an export", for a person whose only device is this one: under the size of the export. {need} and {free} are sizes, such as 2.1 GB
+msgctxt "storage_restore_room"
+msgid "It needs {0}. This device has {1} free."
+msgstr "تحتاج إلى {0}. المساحة الخالية على هذا الجهاز {1}."
+
+#. ur.io/app, on the free plan, "Restore from an export": under "Your browser has no room for this export". {need} and {free} are sizes, such as 2.1 GB. "It" is the export.
+msgctxt "storage_restore_room_browser"
+msgid "It needs {0}. This browser has {1} free."
+msgstr "تحتاج إلى {0}. المساحة الخالية لهذا المتصفح {1}."
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": while the export is written into this browser
 msgctxt "storage_restore_running"
 msgid "Restoring your storage"
 msgstr "تجري استعادة تخزينك"
 
-#. ur.io/app, on the free plan, "Restore from an export": the page was closed on the way
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the page was closed on the way
 msgctxt "storage_restore_stopped"
 msgid "The restore stopped. Choose the same export and it goes on."
 msgstr "توقفت الاستعادة. اختر النسخة نفسها لتتابع."
 
-#. ur.io/app, on the free plan, "Restore from an export": the storage is back, but the words could not be handed in, so no wait runs yet
+#. The page "Restore from an export", for a person whose only device is this one: a restore stopped on the way. It says which export goes on with it
+msgctxt "storage_restore_stopped_made"
+msgid "It was from the export made on {}."
+msgstr "كانت من النسخة المُنشأة في {}."
+
+#. On the pages of Burner, Bot and Storage, in place of what they show: this device is restoring its storage, or waits after it. There is nothing to do
+msgctxt "storage_restore_under_way"
+msgid "A restore from an export is under way."
+msgstr "تجري استعادة من نسخة مصدّرة."
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the storage is back, but the words could not be handed in, so no wait runs yet
 msgctxt "storage_restore_unfiled"
 msgid "Your storage is back. Enter your 12 words once more to start the three days."
 msgstr "عاد تخزينك. أدخل كلماتك الـ 12 مرة أخرى لتبدأ الأيام الثلاثة."
 
-#. ur.io/app, on the free plan, "Restore from an export": the title while it waits
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the title while it waits
 msgctxt "storage_restore_waiting"
 msgid "Your storage is restored and waiting"
 msgstr "استُعيد تخزينك وهو في الانتظار"
 
-#. ur.io/app, on the free plan, "Restore from an export": the export doesn't know the words
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the export doesn't know the words
 msgctxt "storage_restore_words_other"
 msgid "These words don’t belong to this export. They are another person’s, or you got them after this export was made. Try an export made after you got these words."
 msgstr "هذه الكلمات لا تخص هذه النسخة. إما أنها لشخص آخر، أو أنك حصلت عليها بعد إنشائها. جرّب نسخة أُنشئت بعد حصولك على هذه الكلمات."
 
-#. ur.io/app, on the free plan, "Restore from an export": the words were replaced by newer ones before the export was made
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the words were replaced by newer ones before the export was made
 msgctxt "storage_restore_words_replaced"
 msgid "You replaced these words before this export was made. Enter your newer 12 words."
 msgstr "استبدلت هذه الكلمات قبل إنشاء هذه النسخة. أدخل كلماتك الـ 12 الأحدث."
 
-#. ur.io/app, on the free plan, "Restore from an export": the entry is no 12 words of a recovery code. Which one is wrong is never said
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the entry is no 12 words of a recovery code. Which one is wrong is never said
 msgctxt "storage_restore_words_wrong"
 msgid "These aren’t 12 valid words. Check them and try again."
 msgstr "هذه ليست 12 كلمة صحيحة. تحقق منها وحاول مرة أخرى."
@@ -36317,6 +36462,11 @@ msgctxt "tuning_careful_rough"
 msgid "A small difference doesn’t show in so few runs."
 msgstr "لا يظهر الفرق الصغير في هذا العدد القليل من عمليات التشغيل."
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9), beside a paused tuning, over Continue: the name of the value that says what the runs still to come cost, such as "About $3.30, at most $9" (tuning_about_most).
+msgctxt "tuning_cost_left"
+msgid "Cost of the remaining runs"
+msgstr "تكلفة عمليات التشغيل المتبقية"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
 msgctxt "tuning_covers"
 msgid "Measured on file work without commands."
@@ -36392,6 +36542,11 @@ msgctxt "tuning_failed_limit_runs"
 msgid "Enter a whole number, above the runs already used."
 msgstr "أدخل عددًا صحيحًا أعلى من عمليات التشغيل المستخدمة بالفعل."
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: that computer didn't answer an action (Start, Continue, Stop, Use these settings), so nobody knows yet whether it was done. {device} is its name.
+msgctxt "tuning_failed_unreachable"
+msgid "{} isn’t answering. It may have been done anyway. Look at it again before you try once more."
+msgstr "{} لا يستجيب. ربما نُفّذ الإجراء رغم ذلك، فراجعه مرة أخرى قبل إعادة المحاولة."
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
 msgctxt "tuning_go_back"
 msgid "Go back to the release’s settings"
@@ -36457,6 +36612,11 @@ msgctxt "tuning_no_better"
 msgid "No better than the release’s settings"
 msgstr "لا شيء أفضل من إعدادات الإصدار"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: it runs a version that is too old to be asked for its tunings from here. {device} is its name.
+msgctxt "tuning_old_device"
+msgid "Update URnetwork on {} to tune models there."
+msgstr "حدّث URnetwork على {} لضبط النماذج عليه."
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
 msgctxt "tuning_pause_away"
 msgid "Paused while you were away"
@@ -36471,6 +36631,11 @@ msgstr "نفد رصيد الحوسبة لديك"
 msgctxt "tuning_pause_computer"
 msgid "This device is full or locked"
 msgstr "هذا الجهاز ممتلئ أو مقفل"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: why a tuning is paused: that computer's storage is full, or its keychain is locked. {device} is its name.
+msgctxt "tuning_pause_device"
+msgid "{} is full or locked"
+msgstr "الجهاز {} ممتلئ أو مقفل"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
 msgctxt "tuning_pause_key_limit"
@@ -36531,6 +36696,11 @@ msgstr "يُخصم كل استدعاء من رصيد الحوسبة لديك."
 msgctxt "tuning_pays_computer"
 msgid "The model runs on this device, so its calls cost nothing."
 msgstr "يعمل النموذج على هذا الجهاز، لذلك لا تكلّف استدعاءاته شيئًا."
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.
+msgctxt "tuning_pays_device"
+msgid "The model runs on {}, so its calls cost nothing."
+msgstr "يعمل النموذج على {}، لذلك لا تكلّف استدعاءاته شيئًا."
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
 msgctxt "tuning_pays_key"
@@ -36632,10 +36802,10 @@ msgctxt "tuning_stale"
 msgid "Your settings don’t fit this version, so the release’s are used."
 msgstr "إعداداتك لا تناسب هذا الإصدار، لذلك تُستخدم إعدادات الإصدار."
 
-#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the changes of the device that changed them last don't count now: it was removed or is parked. {model} is the model's name.
 msgctxt "tuning_stale_device"
-msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
-msgstr "آخر تغيير لإعداداتك الخاصة بـ {} كان على جهاز أزلته، لذلك تُستخدم إعدادات الإصدار."
+msgid "Your settings for {} were last changed on a device that can no longer change them, so the release’s are used."
+msgstr "آخر تغيير لإعداداتك الخاصة بـ {} كان على جهاز لم يعد بإمكانه تغييرها، لذلك تُستخدم إعدادات الإصدار."
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
 msgctxt "tuning_stale_other"

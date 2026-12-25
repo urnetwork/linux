@@ -251,6 +251,7 @@ FeedScreen::FeedScreen(const ScreenContext& context, BotLinkPtr link)
       writeTo_(context.route.argument),
       rows_(ListWindow::Newest::Top, T_("bot_agents_title", "Agents")),
       waits_(*this, context, link_, true) {
+  ShowsNetwork();
   MakeHead();
   rows_.failed = T_("something_went_wrong", "Something went wrong.");
   rows_.MakeCards([this](Row& row, const RowT& value) { DrawRow(row, value); });

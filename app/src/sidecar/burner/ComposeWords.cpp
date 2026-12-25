@@ -52,6 +52,14 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
     return {T_("burner_outcome_queued", "Waiting for one of your computers to send it."),
             Tone::Caution};
   }
+  if (outcome == urnet::SidecarMailOutcomeQueuedNeedsComputer)
+    return {T_("burner_outcome_queued_needs_computer",
+               "Not sent yet. Sending it needs a computer running ur, with mail turned on."),
+            Tone::Caution};
+  if (outcome == urnet::SidecarMailOutcomeQueuedUnknown)
+    return {T_("burner_outcome_queued_unknown", "Not sent yet."), Tone::Caution};
+  if (outcome == urnet::SidecarMailOutcomeCancelled)
+    return {T_("burner_outcome_cancelled", "Canceled. It wasn’t sent."), Tone::Neutral};
   if (outcome == urnet::SidecarMailOutcomeDeferred) {
     return {domain.retry_at_millis == 0
                 ? std::string(T_("burner_state_on_way", "On its way"))

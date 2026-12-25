@@ -180,6 +180,11 @@ class Screen : public Gtk::Box {
   void PasswordRefused(bool refused);
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
+  // All it shows is the network's: on a computer that isn't in the network yet, why and
+  // the way in take the content's place. Over any other page they stand as a card.
+  void ShowsNetwork() { SetOutside(Outside::InPlace); }
+  // The page is such a way in itself, so nothing of it stands over the page.
+  void LeadsIntoNetwork() { SetOutside(Outside::Unsaid); }
 
   // ---- its data ----
   // `open` gets the sidecar and the signed-in member's Api. `draw` gets each
@@ -214,6 +219,21 @@ class Screen : public Gtk::Box {
     });
     return holder;
   }
+  // The same on `ur daemon` itself, for what is there only while no sidecar is attached.
+  template <typename Controller, typename Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldByDaemon(
+      std::function<Controller(const urnet::SidecarDaemon&)> open,
+      std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    ControllerHolder<Controller, Snapshot>& holder = Hold<Controller, Snapshot>(
+        {}, std::move(draw), std::move(beforeStart));
+    holder.Open([with = context_.host.daemon(), open = std::move(open)] {
+      Controller made;
+      with([&](const urnet::SidecarDaemon& daemon) { made = open(daemon); });
+      return made;
+    });
+    return holder;
+  }
 
  private:
   struct HeldBase {
@@ -232,7 +252,7 @@ class Screen : public Gtk::Box {
             draw(snapshot.get());
           }, std::move(beforeStart)) {}
     void Attach(const Attached& attached) override {
-      if (!open) return;  // HoldByApi's
+      if (!open) return;  // HoldByApi's and HoldByDaemon's
       if (attached.sidecar) {
         holder.Open([attached, open = open] { return open(*attached.sidecar, *attached.api); });
       } else {
@@ -309,6 +329,10 @@ class Screen : public Gtk::Box {
   GtkWidget* openedFrom_ = nullptr;  // what had the focus then, held weakly
   bool canGoBack_ = false;
   bool needsSidecar_ = true;
+  // where it says that this computer isn't in the network yet
+  enum class Outside { Card, InPlace, Unsaid };
+  void SetOutside(Outside outside);
+  Outside outside_ = Outside::Card;
   std::vector<std::unique_ptr<HeldBase>> held_;
   InSight inSight_{*this, [this](bool shown) {
                      for (const auto& held : held_) held->SetShown(shown);

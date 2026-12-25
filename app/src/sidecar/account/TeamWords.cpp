@@ -86,4 +86,14 @@ std::string DayAndTime(int64_t atMillis) {
   return atMillis <= 0 ? std::string() : InOwnDigits(LocalDateTime(atMillis / 1000));
 }
 
+std::string NumberLines(const std::vector<std::string>& groups) {
+  constexpr size_t kPerLine = 4;
+  std::string lines;
+  for (size_t i = 0; i < groups.size(); ++i) {
+    if (i) lines += i % kPerLine ? " " : "\n";
+    lines += groups[i];
+  }
+  return lines;
+}
+
 }  // namespace urnw::sidecar::account

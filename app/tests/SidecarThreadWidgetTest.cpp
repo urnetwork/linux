@@ -96,20 +96,20 @@ void Frames(int frames) {
 }
 
 // Until everything stands still: nothing scrolled, measured or drawn for some frames.
+// Counted in frames: a page of 5000 rows needs about seven, and a busy machine may take
+// seconds for each.
 void Settle() {
-  const gint64 end = g_get_monotonic_time() + 20 * G_USEC_PER_SEC;
+  constexpr int kMostFrames = 120;
   int still = 0;
   auto stood = Standing(OpenWindows());
-  while (still < 6) {
+  for (int frame = 0; frame < kMostFrames; ++frame) {
     Frames(1);
     auto stands = Standing(OpenWindows());
     still = stands == stood ? still + 1 : 0;
     stood = std::move(stands);
-    if (g_get_monotonic_time() > end) {
-      Expect(false, "the page comes to rest");
-      return;
-    }
+    if (still == 6) return;
   }
+  Expect(false, "the page comes to rest");
 }
 
 // What the controller hands over: rows by the edits that bring them, texts beside them.
@@ -477,7 +477,7 @@ void ThePillsNameWhatIsLeftOpenWhereItFits() {
     snapshot.has_agent_count = true;
     snapshot.agent_count = 3;
     head.SetForm(width >= 600, false);
-    head.Show(&snapshot, {"1 question \u00b7 3 unmerged \u00b7 1 problem", "5 to check", false});
+    head.Show(&snapshot, {"1 question \u00b7 3 unmerged \u00b7 1 problem", "5 to check", false, ""});
     Settle();
     std::vector<Gtk::Button*> pills;
     Find(static_cast<Gtk::Widget&>(head.under()), pills);
@@ -608,6 +608,31 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
          "and both are of one weight");
   Press(approve, decided);
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
+}
+
+// The quiet choice under the cards of a device that was away: it is there where the
+// thread offers it, and it answers no card.
+void StopAskingStandsWhereItIsOffered() {
+  int stopped = 0;
+  bot::StopAskingRow row([&stopped] { ++stopped; });
+  row.Show("");
+  Expect(!row.get_visible(), "no such choice where the thread has none");
+  row.Show(urnet::SidecarThreadStopAskingOffered);
+  NarrowPage page(row);
+  Gtk::Button* stop = ButtonNamed(row, "Stop asking in this session");
+  Expect(row.get_visible() && stop && stop->get_sensitive(), "offered, it can be pressed");
+  if (!stop) return;
+  Expect(!StandsWhole(row, "Something went wrong."), "and nothing went wrong yet");
+  g_signal_emit_by_name(stop->gobj(), "clicked");
+  Expect(stopped == 1, "a press asks for it once");
+  row.Show(urnet::SidecarThreadStopAskingAsking);
+  Expect(row.get_visible() && !stop->get_sensitive(), "it takes no second press on its way");
+  row.Show(urnet::SidecarThreadStopAskingFailed);
+  Frames(3);
+  Expect(StandsWhole(row, "Something went wrong.") && stop->get_sensitive(),
+         "one that failed says so and can be pressed again");
+  row.Show(urnet::SidecarThreadStopAskingStopped);
+  Expect(!row.get_visible(), "and once it stopped, the choice goes");
 }
 
 // In the lowest window the page has less room than a long request: its words scroll, by
@@ -1556,6 +1581,7 @@ extern "C" int __wrap_main(int, char**) {
   const auto settings = Gtk::Settings::get_default();
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
+  StopAskingStandsWhereItIsOffered();
   ALongRequestScrollsOverItsAnswers();
   InALowWindowARequestScrollsWithTheTranscript();
   ACommandWrapsByItsRuleAtEveryWidth();

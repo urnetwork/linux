@@ -19,6 +19,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/SecretSight.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/storage/LeftStorage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -26,6 +27,8 @@ namespace {
 
 using Controller = urnet::SidecarSetUpViewController;
 using Snapshot = urnet::SidecarSetUpSnapshot;
+using KeptController = urnet::SidecarKeptStorageViewController;
+using KeptSnapshot = urnet::SidecarKeptStorageSnapshot;
 
 // The 12 words, a secret: overwritten when the last who holds them lets go.
 struct CodeWords {
@@ -43,6 +46,10 @@ using CodeWordsPtr = std::shared_ptr<const CodeWords>;
 std::string ErrorText(const std::string& error) {
   if (error == urnet::SidecarSetUpErrorPresence)
     return T_("set_up_error_presence", "We couldn’t confirm it’s you. Try again.");
+  if (error == urnet::SidecarSetUpErrorNoUnlock)
+    return T_("set_up_error_no_unlock",
+              "This computer can’t check that it’s you, and a recovery code needs that. Continue "
+              "without the words for now, and make a code later on another device.");
   if (error == urnet::SidecarSetUpErrorOffline)
     return T_("sidecar_state_offline", "Offline. Reconnecting…");
   if (error == urnet::SidecarSetUpErrorSignIn)
@@ -116,6 +123,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit SetUpScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("set_up_title", "Set up Burner and Bot")) {
+    LeadsIntoNetwork();
     column().AddBlock(read_);
     line_ = AddParagraph();
     more_ = AddParagraph();
@@ -128,14 +136,30 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     error_->remove_css_class("ur-sc-body");
     error_->add_css_class("ur-sc-error");
     offline_ = column().AddNote(T_("sidecar_state_offline", "Offline. Reconnecting…"));
+    // what an earlier sign-in, the old device or another person left here
+    left_.emplace(
+        column(),
+        [this](const std::string& key) {
+          if (kept_) kept_->Act([key](const KeptController& c) { c.delete_(key); });
+        },
+        [this](const std::string& device) { this->context().open({kTakeBack, device}); });
+    SetFootRequestEnd(left_->title());
     Open([](const urnet::Sidecar& sidecar,
             const urnet::Api& api) { return sidecar.openSetUpViewController(api); },
          [none = network_.reader()](const Controller& c) { c.setOffline(none()); });
+    kept_ = &HoldByDaemon<KeptController, KeptSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
+        [this](const KeptSnapshot* kept) { ShowKept(kept); });
   }
 
   // Beside its list there is nowhere to go back to.
   void OnCanGoBack(bool can) override {
     canGoBack_ = can;
+    DrawNow();
+  }
+
+  void ShowKept(const KeptSnapshot* kept) {
+    keptNow_ = kept ? std::optional(*kept) : std::nullopt;
     DrawNow();
   }
 
@@ -237,6 +261,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     if (!error.empty() && error_->get_text().raw() != error) Announce(*this, error);
     Set(*error_, error);
     offline_->set_visible(now.offline);
+    left_->Show(At(urnet::SidecarSetUpIntro) && keptNow_ ? &*keptNow_ : nullptr);
     DrawActs(now);
   }
 
@@ -301,7 +326,10 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
       request = "words " + std::to_string(words_ ? wordsShown_ : 0);
       // the person's word that they have them: only once the last one was in view
       Action wrote{T_("set_up_wrote_down", "I wrote them down"),
-                   [this] { Act([](const Controller& c) { c.wroteDown(); }); }, false,
+                   [this] {
+                     if (CanAskPassword()) Act([](const Controller& c) { c.wroteDown(); });
+                   },
+                   false,
                    words_ && !now.offline};
       wrote.approves = true;
       const bool leaves = now.code_only && canGoBack_;
@@ -316,7 +344,10 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
       const Action create{now.code_id == urnet::SidecarSetUpCodeNone
                               ? T_("recovery_code_create", "Create a recovery code")
                               : T_("recovery_code_create_new", "Create a new code"),
-                          [this] { Act([](const Controller& c) { c.createCode(); }); }};
+                          // before anybody writes words down that can't be turned on
+                          [this] {
+                            if (CanAskPassword()) Act([](const Controller& c) { c.createCode(); });
+                          }};
       if (now.can_create_code && rests) foot.push_back({ButtonKind::Text, create});
       if (canGoBack_) foot.push_back({rests || !now.can_create_code ? ButtonKind::Primary
                                                                     : ButtonKind::Secondary,
@@ -325,6 +356,12 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (At(urnet::SidecarSetUpOtherFirst) && canGoBack_) {
       foot.push_back({ButtonKind::Primary, Done()});
     }
+    // a code is turned on with this computer's own unlock, which it may have no way to ask for
+    const bool refused = now.error_id == urnet::SidecarSetUpErrorNoUnlock;
+    PasswordRefused(refused);
+    AsksPassword(refused || At(urnet::SidecarSetUpWords) ||
+                 (At(urnet::SidecarSetUpDone) && now.can_create_code &&
+                  now.code_id != urnet::SidecarSetUpCodeOn));
     SetStepBack(std::move(asksFirst));
     SetFootRequest(request);
     ShowFoot(foot);
@@ -363,6 +400,8 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> now_;
   bool drawn_ = false;
+  std::optional<KeptSnapshot> keptNow_;
+  ControllerHolder<KeptController, KeptSnapshot>* kept_ = nullptr;
   bool canGoBack_ = false;
   // while they show
   CodeWordsPtr words_;
@@ -379,6 +418,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
   WordList list_;
   Gtk::Label* error_ = nullptr;
   Gtk::Label* offline_ = nullptr;
+  std::optional<storage::LeftStorage> left_;
   const SecretSight sight_{*this, [this](bool seen) { OnSeen(seen); }};
   const NetworkWatch network_{
       [this](bool none) { Act([none](const Controller& c) { c.setOffline(none); }); }};
@@ -404,23 +444,30 @@ Snapshot SampleEnd(const char* code, bool canCreate) {
 }
 
 void AddSamples(Areas& areas) {
-  const auto add = [&areas](const char* name, const Snapshot& sample) {
-    areas.AddPreview(name, {Section::Account, {}, [sample](const ScreenContext& context) {
+  const auto add = [&areas](const char* name, const Snapshot& sample, bool left = false) {
+    areas.AddPreview(name, {Section::Account, {}, [sample, left](const ScreenContext& context) {
                               auto* screen = Gtk::make_managed<SetUpScreen>(context);
                               // nobody's code: the words of a sentence
                               screen->ShowSampleWords({"these", "are", "only", "sample", "words",
                                                        "and", "they", "open", "nothing", "for",
                                                        "anybody", "here"});
                               screen->ShowSample(sample);
+                              if (left) {
+                                const KeptSnapshot kept = storage::SampleLeftStorage();
+                                screen->ShowKept(&kept);
+                              }
                               return screen;
                             }});
   };
   add("set-up", Sample(urnet::SidecarSetUpIntro));
   Snapshot own = Sample(urnet::SidecarSetUpIntro);
   own.own_store = true;
-  add("set-up-own", own);
+  add("set-up-left", own, true);
   own.error_id = urnet::SidecarSetUpErrorPresence;
   add("set-up-free", own);
+  Snapshot noUnlock = Sample(urnet::SidecarSetUpWords);
+  noUnlock.error_id = urnet::SidecarSetUpErrorNoUnlock;
+  add("set-up-no-unlock", noUnlock);
   Snapshot signIn = Sample(urnet::SidecarSetUpIntro);
   signIn.error_id = urnet::SidecarSetUpErrorSignIn;
   add("set-up-sign-in", signIn);
@@ -450,9 +497,8 @@ void AddSamples(Areas& areas) {
 
 void AddSetUp(Areas& areas) {
   areas.AddScreen(kSetUp, MakesScreen<SetUpScreen>());
-  // TODO: Settings' row "recovery_code" opens this page too. It shows as soon as a screen has
-  // its id, and stays off until the sdk's controller has a way over `ur daemon`, which this
-  // app has its sidecar from: without one the page would read for ever.
+  // Settings' row for a code made later: the page goes by whether the network has started
+  areas.AddScreen("recovery_code", MakesScreen<SetUpScreen>());
 #ifdef UR_DEVELOPER_SHELL
   AddSamples(areas);
 #endif

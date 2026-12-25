@@ -3742,10 +3742,10 @@ msgctxt "approval_unlock_other_asked"
 msgid "Another program on this computer asked for an unlock at the same moment, so nothing was approved. Try again."
 msgstr "このコンピューターの別のプログラムが同時にロック解除を求めたため、何も承認されませんでした。もう一度お試しください。"
 
-#. Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where what an agent on this computer asks for lasts (a shared link, a schedule, a repository), or the network's rules take no unlock for it. The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected, and so that nobody thinks the unlock alone approved it. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
+#. Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.
 msgctxt "approval_unlock_then_key"
-msgid "After the unlock, your system asks for your approval key. The key approves this request, not the unlock."
-msgstr "ロックを解除すると、システムが承認キーを求めます。このリクエストを承認するのは承認キーで、ロック解除ではありません。"
+msgid "Your system asks twice: first for the unlock, then for your approval key."
+msgstr "システムの確認は2回あります。最初はロックの解除、次に承認キーです。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.
 msgctxt "approval_unlock_unsupported"
@@ -20901,7 +20901,7 @@ msgctxt "models_holder"
 msgid "anonymous holder"
 msgstr "匿名の保有者"
 
-#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device, or what the device can do couldn't be read. Models of the network and of providers still work. Never name a date or promise it for later.
+#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device. Models of the network and of providers still work. Never name a date or promise it for later.
 msgctxt "models_local_none"
 msgid "AI models can’t run on this device."
 msgstr "このデバイスではAIモデルを実行できません。"
@@ -20915,6 +20915,11 @@ msgstr "アプリのうちAIモデルを実行する部分が見つかりませ�
 msgctxt "models_local_none_system"
 msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
 msgstr "このコンピューターのシステムではAIモデルをファイルから切り離せないため、ここでは実行できません。"
+
+#. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
+msgctxt "models_local_none_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "このデバイスでAIモデルを実行できるかどうかを確認できませんでした。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.
 msgctxt "models_not_allowed"
@@ -28832,7 +28837,7 @@ msgstr "チャット"
 
 #. Android personal skill review, terms.
 msgctxt "skills_terms"
-msgid "Review the changed licence"
+msgid "Review the changed license"
 msgstr "変更されたライセンスを確認"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
@@ -29681,8 +29686,8 @@ msgstr "データは Google Cloud プロジェクト {} のコンフィデンシ
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
-msgid "Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it."
-msgstr "データはインデクサーエンクレーブの、{} にあるディスク上にあります。封印されているため、{} に見えるのはサイズとタイミングだけで、中身は見えません。"
+msgid "Your data lives on your indexer enclave, on its disk at {0}. It’s sealed: {0} sees its sizes and timing, never what’s in it."
+msgstr "データはインデクサーエンクレーブの、{0} にあるディスク上にあります。封印されているため、{0} に見えるのはサイズとタイミングだけで、中身は見えません。"
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
@@ -30198,6 +30203,211 @@ msgstr "移動中"
 msgctxt "storage_repo_stays"
 msgid "Stays there"
 msgstr "そのまま残る"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the row that opens it, and its page's title
+msgctxt "storage_restore"
+msgid "Restore from an export"
+msgstr "書き出しから復元"
+
+#. The page "Restore from an export", for a person whose only device is this one: what it is for, above the button that opens the system's folder picker
+msgctxt "storage_restore_about_app"
+msgid "For when this device is all you have left. Choose an export of your storage and enter your 12 words."
+msgstr "手元に残っているのがこのデバイスだけの場合に使います。ストレージの書き出しを選び、12 個の単語を入力してください。"
+
+#. The page "Restore from an export", for a person whose only device is this one: the three days are over and this device is approved. The field for the 12 words of the recovery code is under it
+msgctxt "storage_restore_admitted_app"
+msgid "This device is let in. Enter your 12 words to open your mail and sessions."
+msgstr "このデバイスは承認されました。メールとセッションを開くには 12 個の単語を入力してください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": while the picked export is read whole, before anything is shown of it
+msgctxt "storage_restore_checking"
+msgid "Checking the export"
+msgstr "書き出しを確認しています"
+
+#. The page "Restore from an export", for a person whose only device is this one: before it starts, and while it waits for three days. {from} is a date with its time, {until} the last day, a date alone. Reading and writing work only once the words were entered again
+msgctxt "storage_restore_dates_app"
+msgid "Open the app between {0} and {1} and enter your 12 words again. After that you can read and write. Keep the words at hand."
+msgstr "{0} から {1} までの間にアプリを開き、12 個の単語をもう一度入力してください。その後、読み書きできるようになります。単語は手元に用意しておいてください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": one device the export knows, by the day it was let in: its name can't be read yet
+msgctxt "storage_restore_device"
+msgid "Let in on {}"
+msgstr "{} に承認"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the title over the devices the export knows. They have no names here
+msgctxt "storage_restore_devices"
+msgid "Devices in this export"
+msgstr "この書き出しに含まれるデバイス"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the button that asks for the 12 words
+msgctxt "storage_restore_enter"
+msgid "Enter your 12 words"
+msgstr "12 個の単語を入力"
+
+#. The page "Restore from an export", for a person whose only device is this one: the picked folder has no export of this network, or one with files missing or changed
+msgctxt "storage_restore_files_app"
+msgid "This isn’t a whole export of your network. Choose the folder it’s in, with all its files."
+msgstr "これはネットワークの完全な書き出しではありません。すべてのファイルがそろったフォルダを選んでください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": a button that picks the folder of the export
+msgctxt "storage_restore_folder"
+msgid "Choose the export’s folder"
+msgstr "書き出しのフォルダを選択"
+
+#. The page "Restore from an export", for a person whose only device is this one: the system doesn't let the app read the picked folder
+msgctxt "storage_restore_folder_unread"
+msgid "The app can’t read this folder. Copy the export to this device and choose it there."
+msgstr "アプリはこのフォルダを読み取れません。書き出しをこのデバイスにコピーし、そこから選んでください。"
+
+#. The page "Restore from an export", for a person whose only device is this one: a button. It removes what a stopped restore wrote on this device
+msgctxt "storage_restore_give_up"
+msgid "Give up this restore"
+msgstr "この復元を取りやめる"
+
+#. The page "Restore from an export", for a person whose only device is this one: under the question storage_restore_give_up_title. {size} is a size, such as 2.1 GB. The button that says yes is 'Remove'
+msgctxt "storage_restore_give_up_body"
+msgid "This removes the {} it has written to this device. Your export stays as it is, and you can choose it again."
+msgstr "このデバイスに書き込まれた {} が削除されます。書き出しはそのまま残り、もう一度選べます。"
+
+#. The page "Restore from an export", for a person whose only device is this one: the question after the button storage_restore_give_up
+msgctxt "storage_restore_give_up_title"
+msgid "Give up this restore?"
+msgstr "この復元を取りやめますか？"
+
+#. The page "Restore from an export", for a person whose only device is this one: while what a stopped restore wrote is being removed
+msgctxt "storage_restore_giving_up"
+msgid "Removing what was restored"
+msgstr "復元した分を削除しています"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line
+msgctxt "storage_restore_in_use_app"
+msgid "This device already holds storage, or another program has it open. Nothing was changed."
+msgstr "このデバイスにはすでにストレージがあるか、別のプログラムが開いています。何も変更されていません。"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
+msgctxt "storage_restore_indexer_app"
+msgid "This export is from a store indexer. It can’t be restored onto this device."
+msgstr "この書き出しはストアインデクサーのものです。このデバイスには復元できません。"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because this very device is one of those the export lists
+msgctxt "storage_restore_known_app"
+msgid "This device is already in this export, so it can’t be restored here."
+msgstr "このデバイスはすでにこの書き出しに含まれているため、ここには復元できません。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the page was not opened in the days it had to be. Under it the button "Enter your 12 words"
+msgctxt "storage_restore_lapsed"
+msgid "This request ran out. Enter your 12 words to ask again. The three days start over."
+msgstr "このリクエストは期限切れです。もう一度リクエストするには 12 個の単語を入力してください。3 日間は最初から数え直します。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": of the checked export. The page can't say that nothing came after it
+msgctxt "storage_restore_made"
+msgid "This export was made on {}. Everything newer will be gone."
+msgstr "この書き出しは {} に作成されました。それより新しいものはすべて失われます。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": below the dates
+msgctxt "storage_restore_mail"
+msgid "Mail that arrives until then may be lost. Some senders keep trying for up to five days, others give up within a day."
+msgstr "それまでに届いたメールは失われることがあります。最長 5 日間再送する送信元もあれば、1 日以内にあきらめる送信元もあります。"
+
+#. The page "Restore from an export", for a person whose only device is this one: before it starts, and while it waits for three days: what works and what doesn't. Burner, Bot and Storage are names of parts of the app
+msgctxt "storage_restore_meanwhile"
+msgid "Until then the VPN and your account work as always. Burner, Bot and Storage open once you’ve entered your 12 words again."
+msgstr "それまでの間も、VPN とアカウントはいつもどおり使えます。Burner、Bot、ストレージは、12 個の単語をもう一度入力すると開きます。"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because other people are in the network. One of them approves this device in their app
+msgctxt "storage_restore_members_app"
+msgid "This export has other members. Ask one of them to open the app and let this device in."
+msgstr "この書き出しにはほかのメンバーがいます。そのうちの 1 人に、アプリを開いてこのデバイスを承認するよう頼んでください。"
+
+#. On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'
+msgctxt "storage_restore_needs_you"
+msgid "The restore from an export is waiting for you."
+msgstr "書き出しからの復元が、あなたの操作を待っています。"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full
+msgctxt "storage_restore_no_room_app"
+msgid "This device has no room for this export. Free up some space and try again."
+msgstr "このデバイスには、この書き出しのための空きがありません。空きを増やしてもう一度お試しください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the export was made before the person had 12 words
+msgctxt "storage_restore_no_words"
+msgid "This export was made before you had 12 words, so they can’t open it. Only a device that is in it can."
+msgstr "この書き出しの作成時には 12 個の単語がまだなかったため、単語では開けません。開けるのは、書き出しに含まれるデバイスだけです。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": a box the person ticks before it goes on
+msgctxt "storage_restore_none_left"
+msgid "I have no other device left. These lose their access."
+msgstr "ほかのデバイスはもうありません。これらのデバイスはアクセスできなくなります。"
+
+#. The page "Restore from an export", for a person whose only device is this one: while it checks or restores. It stops when the app is closed, and the person then picks the same export again
+msgctxt "storage_restore_open_app"
+msgid "Keep the app open until it’s done. If it closes, choose the same export and it goes on."
+msgstr "終わるまでアプリを開いたままにしてください。閉じた場合は、同じ書き出しを選ぶと続きから進みます。"
+
+#. The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device
+msgctxt "storage_restore_other_device_app"
+msgid "If you still have another device, open the app there and let this one in instead. That doesn’t take three days."
+msgstr "ほかのデバイスがまだある場合は、代わりにそのデバイスでアプリを開き、このデバイスを承認してください。その場合、3 日はかかりません。"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up
+msgctxt "storage_restore_other_export"
+msgid "A restore of another export, or with other words, stopped on this device. Go on with that one, or give it up first."
+msgstr "このデバイスで、別の書き出しまたは別の単語による復元が途中で止まっています。その続きを進めるか、先に取りやめてください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the check or the restore ended for a reason the page doesn't know. The same buttons are under it
+msgctxt "storage_restore_retry"
+msgid "That didn’t work. Try again."
+msgstr "うまくいきませんでした。もう一度お試しください。"
+
+#. The page "Restore from an export", for a person whose only device is this one: under the size of the export. {need} and {free} are sizes, such as 2.1 GB
+msgctxt "storage_restore_room"
+msgid "It needs {0}. This device has {1} free."
+msgstr "{0} 必要です。このデバイスの空きは {1} です。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": while the export is written into this browser
+msgctxt "storage_restore_running"
+msgid "Restoring your storage"
+msgstr "ストレージを復元しています"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the page was closed on the way
+msgctxt "storage_restore_stopped"
+msgid "The restore stopped. Choose the same export and it goes on."
+msgstr "復元が止まりました。同じ書き出しを選ぶと続きから進みます。"
+
+#. The page "Restore from an export", for a person whose only device is this one: a restore stopped on the way. It says which export goes on with it
+msgctxt "storage_restore_stopped_made"
+msgid "It was from the export made on {}."
+msgstr "{} に作成した書き出しからの復元でした。"
+
+#. On the pages of Burner, Bot and Storage, in place of what they show: this device is restoring its storage, or waits after it. There is nothing to do
+msgctxt "storage_restore_under_way"
+msgid "A restore from an export is under way."
+msgstr "書き出しからの復元が進行中です。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the storage is back, but the words could not be handed in, so no wait runs yet
+msgctxt "storage_restore_unfiled"
+msgid "Your storage is back. Enter your 12 words once more to start the three days."
+msgstr "ストレージが戻りました。3 日間を開始するには、12 個の単語をもう一度入力してください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the title while it waits
+msgctxt "storage_restore_waiting"
+msgid "Your storage is restored and waiting"
+msgstr "ストレージは復元され、待機中です"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the export doesn't know the words
+msgctxt "storage_restore_words_other"
+msgid "These words don’t belong to this export. They are another person’s, or you got them after this export was made. Try an export made after you got these words."
+msgstr "この単語はこの書き出しのものではありません。ほかの人のものか、書き出しの作成後に受け取ったものです。この単語を受け取った後に作成した書き出しをお試しください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the words were replaced by newer ones before the export was made
+msgctxt "storage_restore_words_replaced"
+msgid "You replaced these words before this export was made. Enter your newer 12 words."
+msgstr "この単語は、この書き出しの作成前に新しいものに替えられています。新しいほうの 12 個の単語を入力してください。"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the entry is no 12 words of a recovery code. Which one is wrong is never said
+msgctxt "storage_restore_words_wrong"
+msgid "These aren’t 12 valid words. Check them and try again."
+msgstr "有効な 12 個の単語ではありません。確認してもう一度お試しください。"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
 msgctxt "storage_size_and_room"
@@ -33606,6 +33816,11 @@ msgctxt "tuning_careful_rough"
 msgid "A small difference doesn’t show in so few runs."
 msgstr "この実行数では小さな差は表れません。"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9), beside a paused tuning, over Continue: the name of the value that says what the runs still to come cost, such as "About $3.30, at most $9" (tuning_about_most).
+msgctxt "tuning_cost_left"
+msgid "Cost of the remaining runs"
+msgstr "残りの実行の費用"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
 msgctxt "tuning_covers"
 msgid "Measured on file work without commands."
@@ -33681,6 +33896,11 @@ msgctxt "tuning_failed_limit_runs"
 msgid "Enter a whole number, above the runs already used."
 msgstr "使用済みの実行数より大きい整数を入力してください。"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: that computer didn't answer an action (Start, Continue, Stop, Use these settings), so nobody knows yet whether it was done. {device} is its name.
+msgctxt "tuning_failed_unreachable"
+msgid "{} isn’t answering. It may have been done anyway. Look at it again before you try once more."
+msgstr "{} が応答していません。それでも実行された可能性があります。もう一度試す前に、確認してください。"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
 msgctxt "tuning_go_back"
 msgid "Go back to the release’s settings"
@@ -33746,6 +33966,11 @@ msgctxt "tuning_no_better"
 msgid "No better than the release’s settings"
 msgstr "リリースの設定より良いものはありません"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: it runs a version that is too old to be asked for its tunings from here. {device} is its name.
+msgctxt "tuning_old_device"
+msgid "Update URnetwork on {} to tune models there."
+msgstr "{} でモデルをチューニングするには、そのデバイスの URnetwork を更新してください。"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
 msgctxt "tuning_pause_away"
 msgid "Paused while you were away"
@@ -33760,6 +33985,11 @@ msgstr "コンピュート残高がなくなりました"
 msgctxt "tuning_pause_computer"
 msgid "This device is full or locked"
 msgstr "このデバイスは容量不足かロック中です"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: why a tuning is paused: that computer's storage is full, or its keychain is locked. {device} is its name.
+msgctxt "tuning_pause_device"
+msgid "{} is full or locked"
+msgstr "{} は容量不足かロック中です"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
 msgctxt "tuning_pause_key_limit"
@@ -33820,6 +34050,11 @@ msgstr "呼び出しごとにコンピュート残高から支払われます。
 msgctxt "tuning_pays_computer"
 msgid "The model runs on this device, so its calls cost nothing."
 msgstr "モデルはこのデバイスで動作するため、呼び出しは無料です。"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.
+msgctxt "tuning_pays_device"
+msgid "The model runs on {}, so its calls cost nothing."
+msgstr "モデルは {} で動作するため、呼び出しは無料です。"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
 msgctxt "tuning_pays_key"
@@ -33921,10 +34156,10 @@ msgctxt "tuning_stale"
 msgid "Your settings don’t fit this version, so the release’s are used."
 msgstr "自分の設定がこのバージョンに合わないため、リリースの設定を使用しています。"
 
-#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the changes of the device that changed them last don't count now: it was removed or is parked. {model} is the model's name.
 msgctxt "tuning_stale_device"
-msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
-msgstr "{} の設定は削除したデバイスで最後に変更されたため、リリースの設定を使用しています。"
+msgid "Your settings for {} were last changed on a device that can no longer change them, so the release’s are used."
+msgstr "{} の設定は、設定を変更できなくなったデバイスで最後に変更されたため、リリースの設定を使用しています。"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
 msgctxt "tuning_stale_other"

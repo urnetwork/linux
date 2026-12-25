@@ -156,6 +156,13 @@ AttachSheet::AttachSheet(Gtk::Widget& over, Asks ask, std::function<void()> pick
   refused_->set_visible(false);
   column().append(*refused_);
   column().append(bundle_);
+  // none is taken here yet
+  logs_.Show({"logs"}, [](Row& row, size_t) {
+    row.SetTitle(T_("support_attach_device_logs_computer", "This computer’s logs"));
+    row.SetNote(T_("coming_soon", "Coming soon"));
+    row.set_sensitive(false);
+  });
+  column().append(logs_);
   column().append(*MakeNote(
       T_("support_attach_note",
          "Preview what you add before you send it. Nothing is attached unless you check it.")));

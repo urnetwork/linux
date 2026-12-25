@@ -177,6 +177,9 @@ template <typename Controller>
 auto LoadNewer(const Controller& c, long) -> decltype(c.loadEarlier()) {
   c.loadEarlier();
 }
+// A list that is always read from its first row has none before it.
+template <typename Controller>
+void LoadNewer(const Controller&, ...) {}
 
 template <typename Controller, typename Snapshot>
 class ControllerScreen : public Screen {
@@ -208,6 +211,14 @@ class ControllerScreen : public Screen {
                  std::function<void(const Controller&)> beforeStart = {}) {
     ShowsWithoutSidecar();
     holder_ = &HoldByApi<Controller, Snapshot>(
+        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
+        std::move(beforeStart));
+  }
+  // The same on `ur daemon` itself (Screen::HoldByDaemon).
+  void OpenByDaemon(std::function<Controller(const urnet::SidecarDaemon&)> open,
+                    std::function<void(const Controller&)> beforeStart = {}) {
+    ShowsWithoutSidecar();
+    holder_ = &HoldByDaemon<Controller, Snapshot>(
         std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
         std::move(beforeStart));
   }

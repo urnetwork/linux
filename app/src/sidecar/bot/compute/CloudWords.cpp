@@ -6,6 +6,7 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/SignInPage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -106,7 +107,7 @@ std::string CloudErrorWords(const std::string& error, const std::string& cloud) 
   if (error == urnet::SidecarCloudErrorHoldsStore)
     return T_("cloud_error_holds_store",
               "Your network’s storage is on it. "
-              "Move or export the storage first.");
+              "Move the storage first.");
   if (error == urnet::SidecarCloudErrorEnroll)
     return T_("cloud_error_enroll",
               "The machine didn’t join your network "
@@ -127,6 +128,7 @@ std::string CloudErrorWords(const std::string& error, const std::string& cloud) 
               "won’t be approved.");
   if (error == urnet::SidecarCloudErrorDenied)
     return T_("cloud_error_denied", "You denied this machine.");
+  if (error == urnet::SidecarCloudErrorReplaced) return SignInReplacedText();
   if (error == urnet::SidecarCloudErrorNoBrowser)
     return T_("cloud_error_no_browser",
               "Signing in needs a browser, and "

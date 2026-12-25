@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/SignInPage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -66,7 +67,7 @@ CloudDelete::CloudDelete(Gtk::Widget& over, const Machine& machine, std::functio
     : LiveSheet(over, T_("cloud_delete_ask", "Delete this machine?"), std::move(left)) {
   column().append(*MakeParagraph(machine.holds_store ? T_("cloud_error_holds_store",
                                                           "Your network’s storage is on it. "
-                                                          "Move or export the storage first.")
+                                                          "Move the storage first.")
                                                      : T_("cloud_delete_means",
                                                           "This deletes the machine and its "
                                                           "disk in your cloud. It can’t be "
@@ -241,8 +242,10 @@ void CloudMachinesScreen::DrawUnfinished(const Snapshot* snapshot) {
                         "It can’t be finished. It may cost money in your {} account until you "
                         "delete it."),
                      cloud);
-    const std::string note =
-        open && !shutOut ? NoticeWords(*snapshot, machine.cloud_id) : std::string();
+    const bool paged = open && snapshot->sign_in_page_id != urnet::SidecarSignInPageNone;
+    const std::string note = paged              ? SignInPageText()
+                             : open && !shutOut ? NoticeWords(*snapshot, machine.cloud_id)
+                                                : std::string();
     if (open) said = words + "\n" + note;
     // which one it is, where the record has something to tell it by
     words += "\n" + JoinFacts({CloudKindWords(machine.kind_id), Shown(machine.region_id),
@@ -261,6 +264,11 @@ void CloudMachinesScreen::DrawUnfinished(const Snapshot* snapshot) {
                         DrawPick();
                       },
                       true, idle});
+    }
+    if (paged) {
+      acts.push_back(OpenSignInPageAgain([this] {
+        Act([](const Controller& c) { c.openSignInPageAgain(); });
+      }));
     }
     if (open && snapshot->can_delete_removed) {
       acts.push_back(
@@ -339,8 +347,14 @@ void CloudMachinesScreen::DrawMachine(const Snapshot& snapshot) {
   openNotice_.Show(NoticeWords(snapshot, cloud),
                    Action{T_("dismiss", "Dismiss"),
                           [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
-  signIn_.Show(signsIn ? T_("cloud_error_sign_in", "This device isn’t signed in to manage it.")
-                       : Glib::ustring());
+  if (snapshot.sign_in_page_id != urnet::SidecarSignInPageNone) {
+    signIn_.Show(SignInPageText(), OpenSignInPageAgain([this] {
+                   Act([](const Controller& c) { c.openSignInPageAgain(); });
+                 }));
+  } else {
+    signIn_.Show(signsIn ? T_("cloud_error_sign_in", "This device isn’t signed in to manage it.")
+                         : Glib::ustring());
+  }
   gone_.Show(machine && snapshot.can_delete_removed ? std::vector<std::string>{"gone"}
                                                     : std::vector<std::string>{},
              [&](Row& row, size_t) {

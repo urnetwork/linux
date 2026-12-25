@@ -618,6 +618,13 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLinePlanLimit) {
     return Format(T_("plan_limit_title", "Your {} plan reached its limit"), InSentence(line.text));
   }
+  if (what == urnet::SidecarThreadLineNotesNotStored) {
+    return line.detail == urnet::SidecarThreadNotesNotRead
+               ? T_("bot_run_notes_not_read",
+                    "Some notes from this run weren’t saved. Memory took too long to read.")
+               : T_("bot_run_notes_unavailable",
+                    "Some notes from this run weren’t saved. Memory couldn’t be reached.");
+  }
   if (what == urnet::SidecarThreadLineEnded)
     return T_("bot_run_ended",
               "This session ended when the app went to "

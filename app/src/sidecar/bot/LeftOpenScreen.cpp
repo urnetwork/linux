@@ -311,6 +311,12 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
       false,
       [this](const std::string& provider) { this->context().open(ProvidersRoute(provider)); });
   head_.AddBlock(*providers_);
+  head_.AddBlock(person_);
+  Hold<urnet::SidecarGitViewController, urnet::SidecarGitSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openGitViewController(api);
+      },
+      [this](const urnet::SidecarGitSnapshot* snapshot) { person_.Show(snapshot); });
   search_ =
       MakeSearch(T_("bot_thr_search", "Search what’s left open"), [this](const std::string& query) {
         query_ = query;

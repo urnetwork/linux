@@ -35,11 +35,48 @@ Words Refusal(const std::string& errorId) {
     return {"burner_records_changed", "This changed since you opened it. Check it again."};
   if (errorId == urnet::SidecarMailErrorRecordsRole)
     return {"burner_records_admin", "An Owner or Admin can fix this"};
+  if (errorId == urnet::SidecarMailErrorBegunElsewhere) {
+    return {"burner_records_unfinished_unnamed",
+            "Another device started to turn on mail but didn’t finish."};
+  }
   return {"burner_unavailable", "Mail isn’t available right now."};
 }
 
 Glib::ustring ActText(const std::optional<urnet::SidecarMailTask>& task) {
   return TaskText(task, {{"burner_group_write_unknown", "Couldn’t confirm the change."}, Refusal});
+}
+
+// Which device began to turn the mail on.
+std::string UnfinishedText(const urnet::SidecarMailUnfinished& left) {
+  if (left.device.empty())
+    return T_("burner_records_unfinished_unnamed",
+              "Another device started to turn on mail but didn’t finish.");
+  return Format(T_("burner_records_unfinished", "{} started to turn on mail but didn’t finish."),
+                InSentence(left.device));
+}
+
+// What it means that mail is off on this computer alone.
+std::string OffHereText(const std::string& others) {
+  if (others == urnet::SidecarMailOthersNone)
+    return T_("burner_mail_off_here_nobody_receives",
+              "Nobody receives your mail now. Senders are told to try again later, and after "
+              "some days that it failed.");
+  if (others == urnet::SidecarMailOthersReceive)
+    return T_("burner_mail_off_here_other_receives",
+              "Mail is off on this device. Another device in your network still receives it.");
+  return T_("burner_mail_off_here", "Mail is off on this device.");
+}
+
+// The same before it is turned off here. "" where that isn't known: never a guess.
+std::string TurnOffHereText(const std::string& others) {
+  if (others == urnet::SidecarMailOthersNone)
+    return T_("burner_mail_turn_off_here_nobody_receives",
+              "Nobody receives your mail then. Senders are told to try again later, and after "
+              "some days that it failed.");
+  if (others == urnet::SidecarMailOthersReceive)
+    return T_("burner_mail_turn_off_here_other_receives",
+              "Another device in your network still receives it.");
+  return {};
 }
 
 std::string PromptText(const Domain& row) {
@@ -353,7 +390,11 @@ class RecordsScreen : public Screen {
     primary_ =
         MakeButton(ButtonKind::Primary, {" ", [this] {
                                            if (domain_.empty()) {
-                                             AskToTurnOn();
+                                             if (held_.can_turn_on) {
+                                               AskToTurnOn();
+                                             } else {
+                                               AskToStartAgain();
+                                             }
                                            } else if (NeedsSetUp()) {
                                              SetUp();
                                            } else {
@@ -436,6 +477,9 @@ class RecordsScreen : public Screen {
     auto* card = column().AddGroup();
     mailOn_ = Gtk::make_managed<Row>(T_("burner_records_checking", "Checking your mail records…"));
     card->Add(*mailOn_);
+    here_ = Gtk::make_managed<Row>(T_("storage_on_this_device", "On this device"));
+    here_->ShowWhole();
+    card->Add(*here_);
     indexer_ = Gtk::make_managed<Row>(T_("burner_indexer", "Indexer"));
     indexer_->SetGo();
     indexer_->OnPress([this] { this->context().open({place::kIndexer}); });
@@ -470,6 +514,17 @@ class RecordsScreen : public Screen {
                                                                   : T_("burner_records_checking",
                                                                        "Checking your mail "
                                                                        "records…"));
+    std::string left;
+    if (held_.unfinished) {
+      left = UnfinishedText(*held_.unfinished);
+      if (!held_.unfinished->can_start_again && !TurningOn())
+        left += std::string("\n") +
+                T_("burner_records_unfinished_elsewhere",
+                   "Turn on mail again on that device, or on an Owner’s or Admin’s device.");
+    }
+    mailOn_->ShowWhole();
+    mailOn_->SetNote(left);
+    DrawHere();
     indexer_->SetGo(held_.receiver ? SanitizeExternalDisplayText(held_.receiver->name)
                                    : std::string());
     search_->set_visible(held_.can_search);
@@ -489,6 +544,53 @@ class RecordsScreen : public Screen {
     // over what is read, what could not be, or the rows, and not over nothing
     const bool content = held_.read && held_.read->state == urnet::SidecarReadContent;
     recordsTitle_->set_visible(!content || held_.can_search || !rows.empty());
+  }
+
+  // Mail on this computer alone, where it is on or the person turned it off.
+  void DrawHere() {
+    const bool on = held_.here_state == urnet::SidecarMailHereOn;
+    const bool off = held_.here_state == urnet::SidecarMailHereOff;
+    here_->set_visible(on || off);
+    if (!on && !off) return;
+    here_->SetNote(on ? std::string() : OffHereText(held_.others));
+    here_->SetSwitch(on, [this](bool turned) {
+      if (turned) {
+        Act([](const RecordsMail& mail) { mail.turnOnHere(); });
+        return;
+      }
+      // it turns only once the person said so
+      DrawHere();
+      AskToTurnOffHere();
+    });
+    here_->SetBusy(Busy() && (held_.act == urnet::SidecarMailRecordsActHereOn ||
+                              held_.act == urnet::SidecarMailRecordsActHereOff));
+    here_->set_sensitive(held_.can_turn_on_here || held_.can_turn_off_here);
+  }
+  void AskToTurnOffHere() {
+    Confirm(*this,
+            {T_("burner_mail_turn_off_here", "Turn off mail on this device?"),
+             TurnOffHereText(held_.others), T_("turn_off", "Turn off"), true},
+            [this, alive = std::weak_ptr<bool>(alive_)] {
+              if (!alive.expired()) Act([](const RecordsMail& mail) { mail.turnOffHere(); });
+            });
+  }
+  bool TurningOn() const {
+    return Busy() && (held_.act == urnet::SidecarMailRecordsActTurnOn ||
+                      held_.act == urnet::SidecarMailRecordsActStartAgain);
+  }
+  // Another device began to turn mail on and is gone: this one does it in its place.
+  void AskToStartAgain() {
+    if (!held_.unfinished || !held_.unfinished->can_start_again) return;
+    Confirm(*this,
+            {T_("burner_records_start_again", "Start again here"),
+             UnfinishedText(*held_.unfinished) + "\n\n" +
+                 T_("burner_records_start_again_note",
+                    "No mail was kept there, so nothing is lost if you start again on this "
+                    "device."),
+             T_("burner_records_start_again", "Start again here"), false},
+            [this, id = held_.unfinished->id, alive = std::weak_ptr<bool>(alive_)] {
+              if (!alive.expired()) Act([id](const RecordsMail& mail) { mail.startAgain(id); });
+            });
   }
 
   void AskToTurnOn() {
@@ -817,13 +919,18 @@ class RecordsScreen : public Screen {
   void DrawFoot() {
     const bool list = domain_.empty();
     const bool sets = !list && NeedsSetUp();
-    const bool primary = list ? held_.can_turn_on : sets || (held_.page && held_.page->can_fix);
+    const bool again = list && !held_.can_turn_on && !TurningOn() && held_.unfinished &&
+                       held_.unfinished->can_start_again;
+    const bool primary = list ? held_.can_turn_on || TurningOn() || again
+                              : sets || (held_.page && held_.page->can_fix);
     primary_->set_visible(primary);
-    primary_->set_label(list   ? T_("burner_records_enable", "Turn on mail")
+    primary_->set_label(again  ? T_("burner_records_start_again", "Start again here")
+                        : list ? T_("burner_records_enable", "Turn on mail")
                         : sets ? T_("burner_records_setup", "Set up mail")
                                : T_("burner_records_fix", "Fix"));
-    SetButtonBusy(*primary_, Busy() && ((list && held_.act == urnet::SidecarMailRecordsActTurnOn) ||
-                                        (sets && held_.act == urnet::SidecarMailRecordsActSetUp)));
+    SetButtonBusy(*primary_,
+                  (list && TurningOn()) ||
+                      (sets && Busy() && held_.act == urnet::SidecarMailRecordsActSetUp));
     primary_->set_sensitive(!Busy());
     // beside the set-up, whose change is made at the DNS host
     check_->set_visible((!primary || sets) && held_.can_check);
@@ -892,6 +999,7 @@ class RecordsScreen : public Screen {
   Drawn<bool> drawnFoot_;
   // of the list
   Row* mailOn_ = nullptr;
+  Row* here_ = nullptr;
   Row* indexer_ = nullptr;
   Row* tools_ = nullptr;
   Gtk::Label* recordsTitle_ = nullptr;

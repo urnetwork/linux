@@ -6,8 +6,9 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
-#include "sidecar/storage/CapChoices.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
+#include "sidecar/account/Account.hpp"
+#include "sidecar/storage/LeftStorage.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -17,6 +18,8 @@ namespace {
 
 using Controller = urnet::SidecarStorageViewController;
 using Snapshot = urnet::SidecarStorageSnapshot;
+using LeftController = urnet::SidecarKeptStorageViewController;
+using LeftSnapshot = urnet::SidecarKeptStorageSnapshot;
 using CompilerController = urnet::SidecarGoCompilerViewController;
 using CompilerSnapshot = urnet::SidecarGoCompilerSnapshot;
 
@@ -76,6 +79,10 @@ std::vector<std::string> About(const Snapshot& storage) {
   const auto& where = *storage.where;
   const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
   std::vector<std::string> lines;
+  if (storage.joined_after_start_over)
+    lines.push_back(Format(T_("storage_start_joined",
+                              "Your network’s storage is on {}. This device uses it from now on."),
+                           InSentence(where.holder_name)));
   if (where.id == urnet::SidecarStorageWhereHosted) {
     lines.push_back(InAppDirection(T_("storage_hosted_line",
                                       "Compute plans and Team keep a hosted copy of your storage, "
@@ -116,12 +123,32 @@ std::vector<std::string> About(const Snapshot& storage) {
   return lines;
 }
 
+// This device changes over to the network's store: until it has, its reads and its saves
+// fail and none is lost. The same lines as for one that failed (StorageLine).
+std::string MovingText(const urnet::SidecarStorageMoving& moving) {
+  const bool waits = moving.state_id == urnet::SidecarStorageMovingWaits ||
+                     moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed;
+  return StorageLine(waits ? urnet::SidecarStorageSwitchingWaits : urnet::SidecarStorageSwitching,
+                     moving.holder_name);
+}
+
 class StorageScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit StorageScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
+    ShowsNetwork();
     column().AddCard(notice_);
+    column().AddCard(moving_);
     column().AddBlock(read_);
+    // there also while the network's own storage can't be read
+    left_.emplace(
+        column(),
+        [this](const std::string& key) {
+          if (leftHolder_) leftHolder_->Act([key](const LeftController& c) { c.delete_(key); });
+        },
+        [this](const std::string& device) {
+          this->context().open({account::kTakeBack, device});
+        });
     read_.OnRetry([this] { Refresh(); });
 
     content_.set_margin(0);
@@ -159,6 +186,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageViewController(api);
     });
+    leftHolder_ = &HoldByDaemon<LeftController, LeftSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
+        [this](const LeftSnapshot* left) { left_->Show(left); });
     compilerHolder_ = &Hold<CompilerController, CompilerSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return sidecar.openGoCompilerViewController(api);
@@ -172,6 +202,10 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     ShowPage();
   }
   void ShowCompilerSample(const CompilerSnapshot& compiler) { ShowCompiler(&compiler); }
+  void ShowLeftSample() {
+    const LeftSnapshot left = SampleLeftStorage();
+    left_->Show(&left);
+  }
 #endif
 
  protected:
@@ -185,6 +219,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissNotice(); }); }};
     notice_.Show(notice, dismiss);
+    moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     innerNotice_.Show(notice, dismiss);
     if (snapshot) {
       DrawAttention(*snapshot);
@@ -221,6 +256,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     AttentionParts parts;
     if (storage.keys_missing) {
       parts.title = T_("sidecar_state_keystore_lost", "This device lost its keys for this network");
+      parts.text = T_("storage_keys_missing_computer",
+                      "This computer’s storage came back from its backup, but its keys didn’t. Your "
+                      "recovery brings them back; without it, this storage can’t be read.");
     } else if (!storage.full_holder_name.empty()) {
       parts.title = Format(T_("storage_full_on_holder", "Storage full on {}"),
                            InSentence(storage.full_holder_name));
@@ -381,7 +419,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const bool saving = shown_->act_id == urnet::SidecarStorageActCap;
     capUsed_->set_text(
         Format(T_("storage_used_now", "{} used now"), SizeInSentence(part.used_byte_count)));
-    const std::vector<int64_t> choices = CapChoices(part.cap_byte_count, part.disk_byte_count);
+    const std::vector<int64_t> choices = ValuesOf(part.cap_choices);
     std::vector<std::string> keys;
     for (const int64_t size : choices) keys.push_back(std::to_string(size));
     sizes_.Show(keys, [this, &choices, saving](Row& row, size_t index) {
@@ -489,8 +527,11 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   std::optional<int64_t> capWas_;
 
   MessageCard notice_;
+  MessageCard moving_;
   Column content_;
   ReadBox read_;
+  std::optional<LeftStorage> left_;
+  ControllerHolder<LeftController, LeftSnapshot>* leftHolder_ = nullptr;
   std::optional<GoCompiler> compiler_;
   ControllerHolder<CompilerController, CompilerSnapshot>* compilerHolder_ = nullptr;
   Gtk::Box attention_{Gtk::Orientation::VERTICAL, 0};
@@ -528,6 +569,8 @@ Snapshot Sample(const std::string& where) {
   storage.part->used_byte_count = 12'400'000'000;
   storage.part->cap_byte_count = 50'000'000'000;
   storage.part->disk_byte_count = 512'000'000'000;
+  storage.part->cap_choices = urnet::Int64List{
+      0, 10'000'000'000, 20'000'000'000, 50'000'000'000, 100'000'000'000, 500'000'000'000};
   storage.part->disk_free_byte_count = 201'000'000'000;
   storage.can_export = true;
   storage.can_choose_indexer = true;
@@ -551,6 +594,15 @@ void AddPreviews(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+  const auto left = [&add](const char* name, Snapshot sample) {
+    add(name, [sample = std::move(sample)](const ScreenContext& context) -> Screen* {
+      auto* screen = Gtk::make_managed<StorageScreen>(context);
+      screen->ShowSample(sample);
+      screen->ShowLeftSample();
+      return screen;
+    });
+  };
+  left("storage-left", island);
 
   const auto compiler = [&add, island](const std::string& name, const std::string& error) {
     add(name, [island, error](const ScreenContext& context) -> Screen* {
@@ -570,6 +622,7 @@ void AddPreviews(Areas& areas) {
   Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
   indexer.part->id = "cache";
   indexer.part->cap_byte_count = 0;
+  indexer.moving = urnet::SidecarStorageMoving{urnet::SidecarStorageMovingWaits, "nas"};
   indexer.sync = urnet::SidecarStorageSync{urnet::SidecarStorageSyncOffline, "nas", 12};
   indexer.full_holder_name = "nas";
   indexer.can_export = false;
@@ -591,6 +644,7 @@ void AddPreviews(Areas& areas) {
   Snapshot failed;
   failed.read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
   add("storage-failed", MakesSample<StorageScreen>(failed));
+  left("storage-failed-left", failed);
 
   add("storage-cap", Inner(island, true));
   Snapshot running = island;

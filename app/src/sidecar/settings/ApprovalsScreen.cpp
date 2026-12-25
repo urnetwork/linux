@@ -53,14 +53,17 @@ std::vector<ApprovalSentence> WarningsOf(const Detail& detail) {
   return warnings;
 }
 
+bool OfCalendar(const Detail& detail) { return detail.action_id == "calendar_write"; }
+
 // The item's lines, or those that say to support which item it was: a proposal's id is
 // one of them.
-std::vector<ApprovalLine> LinesOf(const ApprovalFields& fields, bool support) {
+std::vector<ApprovalLine> LinesOf(const ApprovalFields& fields, bool support,
+                                  bool calendar = false) {
   urnet::SidecarApprovalFieldList chosen;
   for (const Field& field : ValuesOf(fields)) {
     if ((field.label_id == urnet::SidecarApprovalFieldProposal) == support) chosen.push_back(field);
   }
-  return ApprovalLinesOf(chosen);
+  return ApprovalLinesOf(chosen, calendar);
 }
 
 void AddLine(std::vector<ApprovalLine>& lines, const char* label, const std::string& value,
@@ -75,7 +78,7 @@ std::vector<ApprovalLine> AboutOf(const Detail& detail) {
           UnnamedApprovalAct(detail.kind_id, detail.action_id));
   if (detail.template_ || detail.use_count > 1)
     AddLine(lines, T_("settings_approval_uses", "Number of uses"), CountText(detail.use_count));
-  for (ApprovalLine& line : LinesOf(detail.fields, false)) lines.push_back(std::move(line));
+  for (ApprovalLine& line : LinesOf(detail.fields, false, OfCalendar(detail))) lines.push_back(std::move(line));
   if (detail.asks_presence) {
     AddLine(lines, T_("approval_field_confirm", "Confirmation"),
             T_("other_device_presence_required", "Presence check required"));
@@ -83,6 +86,16 @@ std::vector<ApprovalLine> AboutOf(const Detail& detail) {
   AddLine(lines, T_("device", "Device"), Name(detail.device_name));
   if (detail.at_millis)
     AddLine(lines, T_("approval_field_raised", "Requested"), AgoText(detail.at_millis));
+  return lines;
+}
+
+// The name that a new device gave itself, and whose it is said to be.
+std::vector<ApprovalLine> ClaimsOf(const Detail& detail) {
+  std::vector<ApprovalLine> lines;
+  AddLine(lines, T_("name_label", "Name"), Name(detail.claimed_device_name));
+  AddLine(lines, T_("approval_claims_whose", "Whose device"),
+          detail.claimed_member_mine ? T_("approval_claims_yours", "It’s yours")
+                                     : SanitizeExternalDisplayText(detail.claimed_member_email));
   return lines;
 }
 
@@ -151,6 +164,9 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     // before what they are about, so they are read first
     inner().AddBlock(warnings_);
     inner().AddCard(about_);
+    claimsNote_ = inner().AddNote(T_(
+        "approval_claims_note", "The request says this about the device. Nobody has checked it."));
+    inner().AddCard(claims_);
     safetyTitle_ = inner().AddTitle(T_("team_wait_number", "Safety number"));
     inner().AddCard(safety_);
     inner().AddCard(compare_);
@@ -203,6 +219,9 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     meanings_.Show(ApprovalSentencesOf(detail.meanings));
     warnings_.Show(WarningsOf(detail));
     about_.Show(AboutOf(detail));
+    const std::vector<ApprovalLine> claims = ClaimsOf(detail);
+    claimsNote_->set_visible(!claims.empty());
+    claims_.Show(claims);
     safety_.Show(detail.safety_number);
     safetyTitle_->set_visible(!detail.safety_number.empty());
     compare_.Show(
@@ -271,7 +290,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
           warnings->Show(sentences);
           card->AddBlock(*warnings);
         }
-        const auto lines = ApprovalLinesOf(event.fields);
+        const auto lines = ApprovalLinesOf(event.fields, true);
         if (!lines.empty()) card->AddBlock(*MakeApprovalLines(lines));
         events_.append(*card);
         eventRows_.push_back(row);
@@ -381,6 +400,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   ApprovalSentences meanings_;
   ApprovalSentences warnings_{true};
   ApprovalLinesCard about_;
+  Gtk::Label* claimsNote_ = nullptr;
+  ApprovalLinesCard claims_;
   Gtk::Label* safetyTitle_ = nullptr;
   TextCard safety_{true};
   KeyedGroup compare_;
@@ -645,6 +666,8 @@ void AddPreviews(Areas& areas) {
       urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesAdmitDevice)};
   admission.detail->safety_number =
       "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
+  admission.detail->claimed_device_name = "sam-laptop";
+  admission.detail->claimed_member_email = "sam@example.com";
   admission.detail->asks_compare = true;
   admission.detail->can_approve = false;
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";

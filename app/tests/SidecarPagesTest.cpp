@@ -14,11 +14,13 @@
 
 #include "DrawnFrames.hpp"
 #include "SdkHost.hpp"
+#include "sidecar/Areas.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/Notices.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/account/SignOutAsk.hpp"
 #include "sidecar/bot/BotPreviews.hpp"
 
 namespace {
@@ -94,7 +96,9 @@ struct Shell {
     account::AddSetUp(areas);
     account::AddWaiting(areas);
     account::AddTeamPlan(areas);
+    account::AddSignOutPreviews(areas);
     bot::AddBotPreviews(areas);
+    AddBurner(areas);
   }
   urnw::SdkHost sdk;
   Host host{sdk};
@@ -154,7 +158,7 @@ void TheWordsGoWhenThePageIsOutOfSight(Shell& shell) {
 }
 
 void AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade(Shell& shell) {
-  Shown own(shell, "set-up-own", 240);
+  Shown own(shell, "set-up-left", 240);
   Expect(!Works(*own.page, "Set up"), "what is lost with this computer has to be seen first");
   own.ScrollTo(1);
   Expect(Works(*own.page, "Set up"), "and then it is set up");
@@ -183,6 +187,67 @@ void ACodeIsAskedForWhereOnlyItHelps(Shell& shell) {
          "an empty field sends nothing");
   Shown wrong(shell, "waiting-code-wrong", 900);
   Expect(Says(*wrong.page, "Word 7 isn’t on the list."), "a mistyped word is named by its place");
+}
+
+// Going back loses nothing, so the page says what stays, and asks for a code only where one
+// opens the old device (owner decision 1245).
+void GoingBackSaysWhatStaysAndAsksOnlyForWhatOpens(Shell& shell) {
+  const std::string stays = "The two storages aren’t put together.";
+  const char* use = "Use this storage";
+  {
+    Shown back(shell, "take-back", 900);
+    Expect(Says(*back.page, stays) && Says(*back.page, "The old device then opens here again"),
+           "what stays and what comes back is said");
+    Expect(LabelOf(*back.page, "Recovery code") && !LabelOf(*back.page, "Old passphrase"),
+           "it asks for the code, which opens it");
+    Expect(ButtonOf(*back.page, use) && !Works(*back.page, use), "an empty field sends nothing");
+  }
+  {
+    Shown pass(shell, "take-back-pass", 900);
+    Expect(Says(*pass.page, "That isn’t the passphrase the old device had.") &&
+               !Says(*pass.page, stays),
+           "a wrong passphrase is said at its field, and nothing of a storage there isn't");
+  }
+  {
+    Shown aside(shell, "take-back-aside", 900);
+    Expect(Works(*aside.page, use) && !LabelOf(*aside.page, "Recovery code"),
+           "one that was set aside asks for nothing but the press");
+    Expect(!Says(*aside.page, "old device"), "and is no old device");
+  }
+  {
+    Shown shared(shell, "take-back-shared", 900);
+    Expect(Says(*shared.page, "Others use the storage on this device.") &&
+               !LabelOf(*shared.page, "Recovery code") && !ButtonOf(*shared.page, use),
+           "what stands in the way takes the fields' place");
+    Expect(Works(*shared.page, "Try again"), "and can be looked at again");
+  }
+  {
+    Shown late(shell, "take-back-admitted", 900);
+    Expect(!ButtonOf(*late.page, "Try again"), "but not where it is too late for good");
+  }
+  Shown gone(shell, "take-back-gone", 900);
+  Expect(Says(*gone.page, "The old device was removed from your network"),
+         "a way back that went says why");
+}
+
+void AStorageKeptHereCanBeUsedAgain(Shell& shell) {
+  Shown storage(shell, "storage-left", 1100);
+  Expect(Says(*storage.page, "Storage of the old device") &&
+             Says(*storage.page, "Storage this device used before") &&
+             Says(*storage.page, "Storage from an earlier sign-in"),
+         "each storage says whose it is");
+  Expect(Says(*storage.page, "Others use it, so it stays here."),
+         "and one that couldn't be deleted says why");
+  const auto rowOf = [&](const char* words) {
+    Gtk::Widget* at = LabelOf(*storage.page, words);
+    while (at && !dynamic_cast<Row*>(at)) at = at->get_parent();
+    return dynamic_cast<Row*>(at);
+  };
+  Row* old = rowOf("Storage of the old device");
+  Expect(old && old->get_activatable(), "the old device's opens the page that goes back to it");
+  Row* theirs = rowOf("Last used");
+  Expect(theirs && !theirs->get_activatable() && !ButtonOf(*theirs, "Delete"),
+         "another person's does nothing");
 }
 
 // ---- the Team's plan ---------------------------------------------------------------------
@@ -244,6 +309,147 @@ void WhatIsLeftOpenIsFinishedOnceAllOfItWasInView(Shell& shell) {
          "what became of an action that was dropped stands under it");
 }
 
+// A second try can cost a second time, which is said with the question and not beside it.
+void ASecondTrySaysThatItMayCostAgain(Shell& shell) {
+  Shown run(shell, "bot-charged", 1100);
+  Expect(Says(*run.page, "The first try may have been charged. Trying again may cost you a second "
+                         "time."),
+         "a call that may have been paid for says so");
+  Expect(Says(*run.page, "Retry") && Says(*run.page, "Stop"), "over its answers");
+  Expect(Says(*run.page, "couldn’t answer") && Says(*run.page, "can add credit.") &&
+             Says(*run.page, "Another model") && Says(*run.page, "Raise the budget"),
+         "what failed, who can help and each answer are in the person's language");
+  Expect(!Says(*run.page, "The model call failed") && !Says(*run.page, "Pick another model"),
+         "and not in the core's words");
+  Shown remote(shell, "bot-session-charged", 1100);
+  Expect(Says(*remote.page, "The first try may have been charged. Trying again may cost you a "
+                            "second time."),
+         "and so does one of a run on another device");
+  Shown limit(shell, "bot-limit", 1100);
+  Expect(!Says(*limit.page, "The first try may have been charged"), "and no other question does");
+}
+
+// ---- mail on this computer ---------------------------------------------------------------
+
+Gtk::Switch* SwitchIn(Gtk::Widget& from) {
+  Gtk::Switch* found = nullptr;
+  Walk(from, [&](Gtk::Widget& at) {
+    auto* it = dynamic_cast<Gtk::Switch*>(&at);
+    if (it && it->get_mapped()) found = it;
+    return found != nullptr;
+  });
+  return found;
+}
+
+void MailGoesOffHereOnlyWithAYes(Shell& shell) {
+  {
+    Shown records(shell, "burner.records", 900);
+    auto* here = SwitchIn(*records.page);
+    Expect(here && here->get_active() && here->is_sensitive(), "mail is on for this computer");
+    if (here) here->set_active(false);
+    Settle();
+    auto* asked = here ? SwitchIn(*records.page) : nullptr;
+    Expect(asked && asked->get_active(), "turning it off asks first, and it stays on until then");
+    Expect(AnyWindowSays("Turn off mail on this device?") &&
+               AnyWindowSays("Nobody receives your mail then."),
+           "the question says that nobody receives the mail then");
+  }
+  Shown off(shell, "burner.records-off-here", 900);
+  auto* here = SwitchIn(*off.page);
+  Expect(here && !here->get_active() && here->is_sensitive(), "and it can be turned on again");
+  Expect(Says(*off.page, "Nobody receives your mail now."), "with what it means that it is off");
+}
+
+void AnUnfinishedTurnOnIsStartedAgainHere(Shell& shell) {
+  {
+    Shown left(shell, "burner.records-unfinished", 900);
+    Expect(Says(*left.page, "dana-laptop") && Says(*left.page, "didn’t finish"),
+           "the device that didn't finish is named");
+    Expect(!SwitchIn(*left.page), "mail that is on nowhere has no switch for this computer");
+    auto* again = ButtonOf(*left.page, "Start again here");
+    Expect(again && again->is_sensitive(), "it can be started again here");
+    if (again) g_signal_emit_by_name(again->gobj(), "clicked");
+    Settle();
+    Expect(AnyWindowSays("No mail was kept there"), "and that asks first");
+  }
+  Shown member(shell, "burner.records-unfinished-member", 900);
+  Expect(Says(*member.page, "Turn on mail again on that device"), "one who can't is told who can");
+  Expect(!ButtonOf(*member.page, "Start again here") && !ButtonOf(*member.page, "Turn on mail"),
+         "and has no button for it");
+}
+
+// ---- what came of a schedule -------------------------------------------------------------
+
+void AScheduleSaysWhatPausedIt(Shell& shell) {
+  {
+    Shown paused(shell, "bot-program-paused", 1600);
+    Expect(Says(*paused.page, "this schedule’s budget is used up"), "what paused it stands there");
+    Expect(!Says(*paused.page, "Schedule paused"), "and the plain word doesn't stand beside it");
+  }
+  Shown failed(shell, "bot-program-failed", 1600);
+  Expect(Says(*failed.page, "failed: the AI model couldn’t be reached.") &&
+             Says(*failed.page, "Next run"),
+         "a time that failed is said, with the next one");
+}
+
+// ---- a sign-out --------------------------------------------------------------------------
+
+// The sheet that asks, over any window.
+Gtk::Window* SheetThatSays(const std::string& words) {
+  for (Gtk::Window* window : Gtk::Window::list_toplevels()) {
+    if (window->get_visible() && Says(*window, words)) return window;
+  }
+  return nullptr;
+}
+void Press(Gtk::Widget& from, const std::string& label) {
+  auto* button = ButtonOf(from, label);
+  Expect(button != nullptr, "there is " + label);
+  if (button) g_signal_emit_by_name(button->gobj(), "clicked");
+  Settle();
+}
+
+void NobodyIsSignedOutWhileNothingAnswers(Shell& shell) {
+  Gtk::Window window;
+  window.set_default_size(700, 700);
+  window.present();
+  account::SignOutAsk ask(window, shell.host);
+  int out = 0, stayed = 0;
+  const account::SignOutStart start{false, [&] { ++out; }, [&] { ++stayed; }};
+  ask.Begin(start);
+  Settle();
+  auto* sheet = SheetThatSays("Burner and Bot aren’t answering on this computer.");
+  Expect(sheet && out == 0, "where no service is there it says so, and nobody is signed out");
+  ask.Begin(start);
+  Expect(stayed == 1 && out == 0, "a second press begins nothing beside the first");
+  if (sheet) Press(*sheet, "Cancel");
+  Expect(stayed == 2 && out == 0 && !SheetThatSays("aren’t answering"),
+         "Cancel leaves all as it is");
+  ask.Begin(start);
+  Settle();
+  sheet = SheetThatSays("aren’t answering");
+  if (sheet) Press(*sheet, "Sign out and leave it here");
+  Expect(out == 1 && stayed == 2, "who wants to leave all the same is signed out, once");
+}
+
+void AStorageGoesOnlyWithItsOwnYes(Shell& shell) {
+  Shown storage(shell, "sign-out-storage", 700);
+  auto* sheet = SheetThatSays("Delete this network’s storage?");
+  Expect(sheet && Says(*sheet, "12 folders") && Says(*sheet, "URnetwork has no copy."),
+         "it says what the storage is and that nobody has a copy");
+  Expect(sheet && Works(*sheet, "Delete storage and sign out") && Works(*sheet, "Cancel"),
+         "and the button names both");
+}
+
+void WhatIsOnItsWayCantBeLeft(Shell& shell) {
+  Shown leaving(shell, "sign-out-leaving", 700);
+  auto* sheet = SheetThatSays("Sign out?");
+  Expect(sheet != nullptr, "a sign-out on its way shows");
+  if (!sheet) return;
+  sheet->close();
+  Settle();
+  Expect(sheet->get_visible(), "and closing it stops nothing");
+}
+
 // Somebody may wipe the computer on "Nothing left behind", so it is said only where the sdk
 // says that nothing is, and never because a count is 0 (decision 1273).
 void NothingIsLeftOnlyWhereThatIsKnown(Shell& shell) {
@@ -294,8 +500,13 @@ extern "C" int __wrap_main(int, char**) {
   for (const auto each :
        {TheWordsAreTakenAsWrittenOnceAllOfThemWereInView, TheWordsGoWhenThePageIsOutOfSight,
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
-        ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
+        ACodeIsAskedForWhereOnlyItHelps, GoingBackSaysWhatStaysAndAsksOnlyForWhatOpens,
+        AStorageKeptHereCanBeUsedAgain, ATeamIsBoughtOnceWhatItMeansWasInView,
         SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView,
+        ASecondTrySaysThatItMayCostAgain, MailGoesOffHereOnlyWithAYes,
+        AnUnfinishedTurnOnIsStartedAgainHere, AScheduleSaysWhatPausedIt,
+        NobodyIsSignedOutWhileNothingAnswers,
+        AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft,
         NothingIsLeftOnlyWhereThatIsKnown, ATeamHasNoRowThatLeadsNowhere})
     each(shell);
   std::printf("\n%d failed\n", failures);

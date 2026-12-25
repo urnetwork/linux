@@ -64,6 +64,8 @@ std::string ModelGroupWords(const std::string& group) {
   if (group == urnet::SidecarModelGroupPlans) return T_("picker_group_plans", "On your plans");
   if (group == urnet::SidecarModelGroupProviders)
     return T_("picker_group_providers", "From providers");
+  if (group == urnet::SidecarModelGroupKeys)
+    return T_("provider_keys_title", "Your provider keys");
   if (group == urnet::SidecarModelGroupSessions) return T_("models_harnesses", "In your harnesses");
   return T_("picker_group_gone", "No longer offered");
 }

@@ -50,6 +50,8 @@ struct CardActions {
   std::function<void(const std::string& key)> cancel;
   std::function<void(const std::string& key)> readNotice;
   std::function<void(const std::string& plan, bool wait)> setAlwaysWait;
+  // the page of one of the person's own provider keys
+  std::function<void(const std::string& key)> openKey;
 
   std::function<void(const std::string& key, int64_t part, int64_t option, bool chosen)> choosePart;
   std::function<void(const std::string& key, int64_t part, bool chosen, const std::string& text)>
@@ -83,6 +85,18 @@ class RunCards : public CardStack {
   std::vector<std::pair<std::string, Gtk::Widget*>> cards_;
   std::vector<std::pair<std::string, Gtk::Widget*>> kept_;
   bool came_ = false;
+};
+
+// Under the approvals that say a device was offline when the person went on here: from
+// now on nothing waits for them because of that. It answers none of the cards.
+class StopAskingRow : public Gtk::Box {
+ public:
+  explicit StopAskingRow(std::function<void()> stop);
+  void Show(const std::string& stopAskingId);  // the thread's, "" for no such row
+
+ private:
+  FailedLine failed_;
+  Gtk::Button* stop_ = nullptr;
 };
 
 }  // namespace urnw::sidecar::bot

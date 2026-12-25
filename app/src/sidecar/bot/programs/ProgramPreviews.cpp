@@ -57,6 +57,22 @@ void AddProgramPreviews(Areas& areas) {
            [](ProgramsScreen& screen) { screen.ShowSample(ProgramsOf(), ProgramOf()); });
   programs("bot-program-agents",
            [](ProgramsScreen& screen) { screen.ShowSample(ProgramsOf(), ProgramOf(23)); });
+  // what came of its schedule: paused until the person does something, and a time that failed
+  programs("bot-program-paused", [](ProgramsScreen& screen) {
+    auto program = ProgramOf();
+    auto& times = *program.page->times;
+    times.next_run_at_millis = 0;
+    times.paused = true;
+    times.paused_for = urnet::SidecarSchedulePausedBudget;
+    screen.ShowSample(ProgramsOf(), program);
+  });
+  programs("bot-program-failed", [](ProgramsScreen& screen) {
+    auto program = ProgramOf();
+    auto& times = *program.page->times;
+    times.failed = urnet::SidecarScheduleFailedProvider;
+    times.failed_at_millis = times.next_run_at_millis - 48 * 3'600'000;
+    screen.ShowSample(ProgramsOf(), program);
+  });
   programs("bot-program-run", [](ProgramsScreen& screen) {
     screen.ShowSample(ProgramsOf(), ProgramSheetOf(urnet::SidecarProgramSheetRun));
   });

@@ -15,12 +15,14 @@ std::string ApprovalTitle(const std::string& kind, const std::string& action);
 // The name of an act without words, "" for one that has them.
 std::string UnnamedApprovalAct(const std::string& kind, const std::string& action);
 // What a line of an item is called. "" for one this build has no words for.
-std::string ApprovalFieldLabel(const std::string& label);
+std::string ApprovalFieldLabel(const std::string& label, bool calendar = false);
 // A field's value as a person reads it: a yes or no, a time, or its own words.
 std::string ApprovalFieldText(const std::string& label, const std::string& text);
-// What a sentence of the page says, about the line of that name where it is about one
-// (sidecar_approval_notes.go). "" for one this build has no words for.
-std::string ApprovalNoteWords(const std::string& id, const std::string& line);
+// What a sentence of the page says, about the line of that name where it is about one, or
+// about what a device did and when it began (sidecar_approval_notes.go). "" for one this
+// build has no words for, or that lacks what it speaks of.
+std::string ApprovalNoteWords(const std::string& id, const std::string& line,
+                              const std::string& device = {}, const std::string& time = {});
 // A line's value that is one of several choices. "" for one this build has no words for.
 std::string ApprovalValueWords(const std::string& id);
 // What an event of a calendar write does.

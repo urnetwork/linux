@@ -108,6 +108,7 @@ class HomeScreen : public Screen {
   HomeScreen(const ScreenContext& context, const MakesSuggestion& suggests)
       : Screen(context, T_("tab_burner", "Burner")) {
     EnsureBurnerCss();
+    ShowsNetwork();
     recordsHolder_ = Gtk::make_managed<Gtk::Box>();
     column().AddBlock(*recordsHolder_);
     recordsHolder_->set_visible(false);

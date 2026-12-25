@@ -10,6 +10,7 @@
 #include "sidecar/bot/compute/ModelSettingsScreen.hpp"
 #include "sidecar/bot/compute/PersonalPlansScreen.hpp"
 #include "sidecar/bot/compute/PickerScreen.hpp"
+#include "sidecar/bot/compute/ProviderKeyScreen.hpp"
 #include "sidecar/bot/compute/ProvidersScreen.hpp"
 
 namespace urnw::sidecar::bot {
@@ -37,6 +38,7 @@ void AddCompute(Areas& areas, const BotLinkPtr& link) {
   // of one agent, or the default of all
   Add<AmplifiersScreen>(areas, link, {"T31", "default_mentor"});
   Add<PersonalPlansScreen>(areas, link, {"A6"});
+  Add<ProviderKeyScreen>(areas, link, {"A8"});
   Add<CloudSetupScreen>(areas, link, {"CL1"});
   Add<CloudMachinesScreen>(areas, link, {"CL10"});
 }
