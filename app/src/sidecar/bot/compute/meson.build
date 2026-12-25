@@ -26,6 +26,7 @@ sidecar_sources += files(
   'ProviderKeySheet.cpp',
   'ProviderKeyWords.cpp',
   'ProviderKeysPart.cpp',
+  'ProviderNotices.cpp',
   'ProviderParts.cpp',
   'ProvidersScreen.cpp',
   'TierParts.cpp',
@@ -33,4 +34,7 @@ sidecar_sources += files(
   'TiersPage.cpp',
   'WaysView.cpp',
 )
-sidecar_test_sources += files('../../../../tests/SidecarProviderKeysTest.cpp')
+sidecar_test_sources += files(
+  '../../../../tests/SidecarProviderKeysTest.cpp',
+  '../../../../tests/SidecarProviderNoticesTest.cpp',
+)
