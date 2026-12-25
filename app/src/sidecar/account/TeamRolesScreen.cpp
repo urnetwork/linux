@@ -1,14 +1,19 @@
 // The Team's roles (TM5), and one role's page (TM6): who has a role, what it reaches and
-// what it manages, as the policy that the Team signed has them. The policy's groups of
-// people and tags of devices have a page like it, and are never called roles. Nothing here
-// changes any of it.
+// what it manages, as the policy that the Team signed has them, with what the person changed
+// and didn't save yet. The policy's groups of people and tags of devices have a page like it,
+// and are never called roles. A role of the Team's own is made and changed on pages of its own
+// (TeamOwnRoleScreen.cpp); the draft that they share with the rules is reviewed here too.
 // SPDX-License-Identifier: MPL-2.0
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamOwnRoleParts.hpp"
+#include "sidecar/account/TeamRuleWords.hpp"
+#include "sidecar/account/TeamRulesChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -17,6 +22,9 @@ namespace {
 
 using Controller = urnet::SidecarTeamRolesViewController;
 using Snapshot = urnet::SidecarTeamRolesSnapshot;
+// what changes a role, for the draft and for taking one away
+using Editor = urnet::SidecarTeamRoleEditViewController;
+using Edited = urnet::SidecarTeamRoleEditSnapshot;
 // not Role, which a widget has a type of
 using RoleRow = urnet::SidecarTeamAccessRoleRow;
 using RolePage = urnet::SidecarTeamAccessRolePage;
@@ -123,49 +131,84 @@ class Reaches {
 // One role's page, with who has it: the holders are its rows, and all else is over them.
 class RoleParts {
  public:
-  // `onRules` shows every rule of the role with the key.
-  RoleParts(std::function<void(const std::string& query)> onSearch,
-            std::function<void(const std::string& key)> onRules)
-      : reaches_(head_, [this, onRules = std::move(onRules)] { onRules(key_); }),
+  struct Opens {
+    std::function<void(const std::string& key)> rules;   // every rule of the role with the key
+    std::function<void(const std::string& key)> people;  // who is in the group
+    std::function<void(const std::string& key)> rights;  // what an own role's people may manage
+  };
+  RoleParts(std::function<void(const std::string& query)> onSearch, Opens opens)
+      : opens_(std::move(opens)),
+        reaches_(head_, [this] { opens_.rules(key_); }),
         manages_(head_, T_("team_role_manages", "Can manage")),
         owners_(head_, T_("team_role_tag_owners", "Who may give this tag")) {
+    head_.AddCard(rights_);
     head_.SetUnder(12);
     holdersTitle_ = head_.AddTitle({});
     search_ = MakeSearch(T_("team_people_search", "Search people"), std::move(onSearch));
     head_.AddBlock(*search_);
+    head_.AddCard(people_);
     nobody_ = head_.AddNote({});
     holders.SetHead(head_);
     holders.failed = T_("team_failed", "The team couldn’t be read.");
     holders.MakeCards([](Row& row, const Holder& holder) { DrawHolder(row, holder); });
   }
 
-  void Show(const RolePage& page, const Snapshot& now) {
+  // `refused` is why the role wasn't taken away, "" for none.
+  void Show(const RolePage& page, const Snapshot& now, const std::string& refused) {
     key_ = page.key;
-    gone_.Show(page.row ? "" : T_("team_role_gone", "The policy doesn’t have this any more."));
+    gone_.Show(page.row ? Glib::ustring(refused)
+                        : T_("team_role_gone", "The policy doesn’t have this any more."));
     const RoleRow none;
     const RoleRow& role = page.row ? *page.row : none;
     const bool has = page.row.has_value();
     const bool tag = IsPolicyTag(role);
     const bool group = IsPolicyGroup(role);
+    const bool own = IsOwnRole(role);
     FactsCard::Facts facts;
+    if (role.range_id == urnet::SidecarTeamRangeSet)
+      facts.emplace_back(T_("team_roles_range", "Address range"),
+                         Outside(role.range) + "\n" +
+                             Format(T_("team_roles_block_taken", "{0} of {1} addresses taken"),
+                                    CountText(role.range_taken), CountText(role.range_size)));
     if (role.range_id == urnet::SidecarTeamRangeNone)
       facts.emplace_back(T_("team_roles_range", "Address range"),
                          T_("team_roles_range_none", "Not set up"));
     facts_.Show(facts);
     directory_->set_visible(role.directory);
+    const std::string mark = MarkWords(role.mark_id);
+    mark_->set_visible(!mark.empty());
+    mark_->set_text(mark);
 
     std::vector<std::string> manages;
     for (const std::string& id : ValuesOf(page.manages)) {
-      if (const std::string words = ManagesWords(id); !words.empty()) manages.push_back(words);
+      const std::string words = own ? RightTitle(id) : ManagesWords(id);
+      if (!words.empty()) manages.push_back(words);
     }
     reaches_.Show(ValuesOf(page.rules), role.rule_count, has);
-    manages_.Show(manages);
+    // an own role's rights have a page, also while it has none
+    manages_.Show(own ? std::vector<std::string>{} : manages);
+    rights_.Show(own ? std::vector<std::string>{role.key} : std::vector<std::string>{},
+                 [this, &manages](Row& row, size_t) {
+                   row.SetTitle(T_("team_role_manages", "Can manage"));
+                   row.SetNoteLines(-1);
+                   row.SetNote(JoinFacts(manages));
+                   row.SetGo();
+                   row.OnPress([this] { opens_.rights(key_); });
+                 });
     owners_.Show(PolicyNames(page.owners));
 
     holdersTitle_->set_visible(has);
     holdersTitle_->set_text(tag     ? T_("team_role_tag_devices", "Devices with this tag")
                             : group ? T_("team_role_group_people", "Who is in this group")
                                     : T_("team_role_people", "Who has this role"));
+    // its page says why where the person may not change it
+    people_.Show(has && (group || own) ? std::vector<std::string>{role.key}
+                                       : std::vector<std::string>{},
+                 [this](Row& row, size_t) {
+                   row.SetTitle(T_("team_group_edit", "Change who is in it"));
+                   row.SetGo();
+                   row.OnPress([this] { opens_.people(key_); });
+                 });
     search_->set_visible(has && WantsSearch(now.holders, now.holder_query));
     const Glib::ustring searches = tag ? T_("bridge_search_devices", "Search devices")
                                        : T_("team_people_search", "Search people");
@@ -201,10 +244,14 @@ class RoleParts {
   Head head_{gone_, facts_};
   Gtk::Label* const directory_ =
       head_.AddNote(T_("team_role_directory", "Kept by the identity provider"));
+  Gtk::Label* const mark_ = head_.AddNote({});  // what the draft does to it
   std::string key_;  // of the role that is open
+  const Opens opens_;
   Reaches reaches_;
   NameLine manages_;
   NameLine owners_;
+  KeyedGroup rights_;
+  KeyedGroup people_;
   Gtk::Label* holdersTitle_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* nobody_ = nullptr;
@@ -214,9 +261,21 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
  public:
   explicit TeamRolesScreen(const ScreenContext& context)
       : ListScreen(context, T_("team_roles", "Roles")),
-        role_([this](const std::string& query) {
-          Act([query](const Controller& c) { c.setHolderQuery(query); });
-        }, [this](const std::string& key) { this->context().open(Route{kTeamRules, key}); }) {
+        role_(
+            [this](const std::string& query) {
+              Act([query](const Controller& c) { c.setHolderQuery(query); });
+            },
+            {[this](const std::string& key) { this->context().open(Route{kTeamRules, key}); },
+             [this](const std::string& key) { this->context().open(Route{kTeamGroup, key}); },
+             [this](const std::string& key) {
+               this->context().open(Route{kTeamRoleRights, key});
+             }}),
+        change_(*this, RulesChangeSheet::CallsOf<Editor>(
+                           [this](std::function<void(const Editor&)> action) {
+                             Edit(std::move(action));
+                           },
+                           // a problem of a rule names what it is about itself
+                           [](const std::string&) { return std::string(); })) {
     search_ = MakeSearch(T_("team_roles_search", "Search roles, groups and tags"),
                          [this](const std::string& query) {
                            Act([query](const Controller& c) { c.setQuery(query); });
@@ -241,33 +300,120 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
           row.OnPress(
               [this, key = role.key] { Act([key](const Controller& c) { c.openRole(key); }); });
         },
-        // no roles, so they stand under words of their own
-        [](const RoleRow& role) -> Glib::ustring {
-          return IsPolicyGroup(role) || IsPolicyTag(role)
-                     ? T_("team_roles_policy_groups", "Groups and tags in the policy")
-                     : "";
+        // groups and tags are no roles, and the built-in ones need no words while they are
+        // the only ones
+        [this](const RoleRow& role) -> Glib::ustring {
+          if (IsOwnRole(role)) return T_("team_own_roles", "The team’s own roles");
+          if (IsPolicyGroup(role) || IsPolicyTag(role))
+            return T_("team_roles_policy_groups", "Groups and tags in the policy");
+          return hasOwn_ ? T_("team_roles_built_in", "Built in") : "";
         });
     role_.holders.onOlder = [this] { Act([](const Controller& c) { c.loadOlderHolders(); }); };
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamRolesViewController(api);
     });
+    editor_ = &Hold<Editor, Edited>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openTeamRoleEditViewController(api);
+        },
+        [this](const Edited* edited) { ShowEdited(edited); });
   }
+
+#ifdef UR_DEVELOPER_SHELL
+  void ShowSamples(const Snapshot& sample, const Edited& edited) {
+    ShowSample(sample);
+    ShowEdited(&edited);
+  }
+#endif
 
  protected:
   void Draw(const Snapshot* snapshot) override {
     const ReadWords words =
         TeamAccessReadWords(snapshot && snapshot->read ? snapshot->read->error_id : "");
     ShowRows(snapshot, words);
+    if (const bool own = list().FindIf(IsOwnRole) != nullptr; own != hasOwn_) {
+      hasOwn_ = own;
+      list().NameGroups();
+    }
     const bool shown = snapshot && ReadViewFor(snapshot, words).body == ReadBody::Content;
     search_->set_visible(shown && WantsSearch(snapshot->list, snapshot->query));
     const bool searches = shown && !snapshot->query.empty();
     none_->set_visible(searches && (!snapshot->list || snapshot->list->total_count == 0));
     default_->set_visible(shown && !searches && !snapshot->has_policy);
     ShowAddresses(shown && !searches && snapshot->addresses ? &*snapshot->addresses : nullptr);
+    now_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    // each change of the rows reaches the list once, also while no page is open
+    if (snapshot && snapshot->holders)
+      role_.holders.ShowRows(*snapshot->holders, snapshot->holder_rows);
     ShowRole(snapshot);
   }
 
  private:
+  void Edit(std::function<void(const Editor&)> action) {
+    if (editor_) editor_->Act(std::move(action));
+  }
+
+  // Who may change the rules may make a role, and what they changed waits at the foot.
+  void ShowEdited(const Edited* edited) {
+    const bool may = edited && edited->read && edited->edit_reason_id.empty();
+    if (may != mayEdit_) {
+      mayEdit_ = may;
+      SetBarAction(may ? MakeIconButton("list-add-symbolic", T_("team_own_role_new", "New role"),
+                                        [this] { this->context().open(Route{kTeamRoleEdit}); })
+                       : nullptr);
+    }
+    refused_ = edited && edited->error_id == urnet::SidecarTeamRoleHasRights
+                   ? T_("team_own_role_has_rights",
+                        "First take the rights from everyone who has them.")
+                   : "";
+    const int64_t edits = edited && edited->draft ? edited->draft->edit_count : 0;
+    if (edits <= 0) {
+      ShowFoot({});
+    } else {
+      const std::string& reason = edited->draft->review_reason_id;
+      ShowFoot(DraftFoot(*this, edits, reason,
+                         [this] { Edit([](const Editor& c) { c.discardDraft(); }); },
+                         [this] { Edit([](const Editor& c) { c.review(); }); }),
+               DraftWords(edits, edited->draft->conflict_count, reason));
+    }
+    change_.Show(edited ? edited->change : std::nullopt);
+    ShowRole(now_ ? &*now_ : nullptr);
+  }
+
+  // Of a role of the Team's own, while its page is open.
+  void ShowRoleMenu(const RoleRow* role) {
+    const std::string key =
+        role && mayEdit_ && IsOwnRole(*role) ? role->key : std::string();
+    const bool removed = !key.empty() && role->mark_id == urnet::SidecarTeamRulesMarkRemoved;
+    const std::string of = removed ? key + " removed" : key;
+    if (of == menuOf_) return;
+    menuOf_ = of;
+    if (key.empty()) {
+      SetMenu({});
+      return;
+    }
+    if (removed) {
+      SetMenu({{T_("burner_undo", "Undo"), [this, key] {
+                  Edit([key](const Editor& c) {
+                    c.openRole(key);
+                    c.restoreRole();
+                  });
+                }}});
+      return;
+    }
+    // it is taken away in the draft alone, which can be discarded, so nothing asks first
+    SetMenu({{T_("programs_edit", "Edit"),
+              [this, key] { this->context().open(Route{kTeamRoleEdit, key}); }},
+             {T_("team_own_role_remove", "Remove role"),
+              [this, key] {
+                Edit([key](const Editor& c) {
+                  c.openRole(key);
+                  c.removeRole();
+                });
+              },
+              true}});
+  }
+
   // The Team's own block of addresses, and what of it no device takes.
   void ShowAddresses(const urnet::SidecarTeamAddresses* all) {
     addresses_.Show(all ? std::vector<std::string>{"block", "services"} : std::vector<std::string>{},
@@ -287,10 +433,8 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
   }
 
   void ShowRole(const Snapshot* snapshot) {
-    // each change of the rows reaches the list, also while no page is open
-    if (snapshot && snapshot->holders)
-      role_.holders.ShowRows(*snapshot->holders, snapshot->holder_rows);
     if (!snapshot || !snapshot->role) {
+      ShowRoleMenu(nullptr);
       CloseInner();
       return;
     }
@@ -298,9 +442,10 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
     // one that the policy lost while its page is open keeps the name it had
     if (page.row) name_ = RoleTitle(*page.row);
     if (page.key != openKey()) role_.Begin();
-    role_.Show(page, *snapshot);
+    role_.Show(page, *snapshot, refused_);
     OpenInner(page.key, name_, [this] { Act([](const Controller& c) { c.closeRole(); }); },
               &role_.holders);
+    ShowRoleMenu(page.row ? &*page.row : nullptr);
   }
 
   Gtk::SearchEntry* search_ = nullptr;
@@ -309,6 +454,13 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
   KeyedGroup addresses_;
   RoleParts role_;
   std::string name_;  // of the role whose page is open
+  std::optional<Snapshot> now_;
+  bool hasOwn_ = false;   // the Team made a role itself
+  bool mayEdit_ = false;
+  std::string menuOf_;    // the role that the menu is of, and whether it is taken away
+  std::string refused_;   // why a role wasn't taken away
+  ControllerHolder<Editor, Edited>* editor_ = nullptr;
+  RulesChangeSheet change_;
 };
 
 #ifdef UR_DEVELOPER_SHELL
@@ -363,8 +515,8 @@ Rule SampleRule(const char* key, int64_t number, const char* name, urnet::String
 }
 
 // The page of row `at`, with its holders.
-Snapshot SampleOpen(size_t at) {
-  Snapshot snapshot = Sample();
+Snapshot SampleOpen(size_t at, const urnet::SidecarTeamAccessRoleRowList& roles = SampleRoles()) {
+  Snapshot snapshot = Sample(roles);
   RolePage page;
   page.row = snapshot.rows->at(at);
   page.key = page.row->key;
@@ -427,6 +579,32 @@ void AddPreviews(Areas& areas) {
   Snapshot gone = SampleOpen(3);
   gone.role->row.reset();
   add("team-role-gone", gone);
+
+  const auto withOwn = [&areas](const std::string& name, bool open, int64_t edits) {
+    urnet::SidecarTeamAccessRoleRowList roles = SampleRoles();
+    RoleRow own = SampleRole("own:support", urnet::SidecarTeamAccessOwn, "Support", 3, 4, 1);
+    own.range_id = urnet::SidecarTeamRangeSet;
+    own.range = "100.80.9.0/27";
+    own.range_size = 30;
+    own.range_taken = 4;
+    if (0 < edits) own.mark_id = urnet::SidecarTeamRulesMarkChanged;
+    roles.insert(roles.begin(), own);
+    Snapshot sample = open ? SampleOpen(0, roles) : Sample(roles);
+    if (open)
+      sample.role->manages =
+          urnet::StringList{urnet::SidecarTeamRightRead, urnet::SidecarTeamRightDevices};
+    Edited edited;
+    edited.read = SampleRead<urnet::SidecarReadState>("content");
+    edited.draft = urnet::SidecarTeamRulesDraftState{};
+    edited.draft->edit_count = edits;
+    areas.AddPreview(name, {Section::Account, {}, [sample, edited](const ScreenContext& context) {
+                              auto* screen = Gtk::make_managed<TeamRolesScreen>(context);
+                              screen->ShowSamples(sample, edited);
+                              return static_cast<Screen*>(screen);
+                            }});
+  };
+  withOwn("team-roles-own", false, 1);
+  withOwn("team-role-own", true, 0);
 }
 #endif
 

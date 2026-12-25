@@ -1,0 +1,79 @@
+// Signing another admin's change and changing a person's role (TM1, TM7): what is signed is
+// what the page said, and only after its end was on screen.
+// SPDX-License-Identifier: MPL-2.0
+#include "TestHarness.hpp"
+#include "WiringSource.hpp"
+
+#include <string>
+
+#include "sidecar/account/TeamSignRules.hpp"
+
+namespace {
+
+namespace wiring = urnw::testing::wiring;
+using urnw::sidecar::account::MissingAfter;
+using urnw::sidecar::account::SignSteps;
+using Open = SignSteps::Open;
+
+}  // namespace
+
+UR_TEST(SidecarTeamSign_IsOpenedOnceForWhatTheChangeSays) {
+  SignSteps steps;
+  UR_EXPECT_TRUE(!steps.Opens("", "", nullptr));
+  UR_EXPECT_TRUE(steps.Opens("1", "ana: member to admin", nullptr));
+  UR_EXPECT_TRUE(!steps.Opens("1", "ana: member to admin", nullptr));
+  const Open open{7, "1"};
+  UR_EXPECT_TRUE(!steps.Opens("1", "ana: member to admin", &open));
+  // it says something else now
+  UR_EXPECT_TRUE(steps.Opens("1", "ana: member to owner", &open));
+  // the page was left and is open again
+  UR_EXPECT_TRUE(!steps.Opens("", "", &open));
+  UR_EXPECT_TRUE(steps.Opens("1", "ana: member to owner", &open));
+}
+
+UR_TEST(SidecarTeamSign_AFailedTryIsOfferedAgainAndAFailedOpeningIsNot) {
+  SignSteps steps;
+  steps.Opens("1", "a", nullptr);
+  Open open{7, "1", false, true};
+  // never opened: another ask would fail the same way, without an end
+  UR_EXPECT_TRUE(!steps.Opens("1", "a", &open));
+  steps.Confirmed(7);
+  UR_EXPECT_TRUE(steps.Opens("1", "a", &open));
+  UR_EXPECT_TRUE(!steps.Opens("1", "a", &open));
+}
+
+UR_TEST(SidecarTeamSign_WhatIsOnItsWayIsLeftAlone) {
+  SignSteps steps;
+  steps.Opens("1", "a", nullptr);
+  const Open sending{7, "1", true};
+  UR_EXPECT_TRUE(!steps.Opens("1", "b", &sending));
+  UR_EXPECT_TRUE(!steps.Closes("", &sending));
+}
+
+UR_TEST(SidecarTeamSign_LeavingItsPageLetsGoOnce) {
+  SignSteps steps;
+  const Open open{7, "1"};
+  UR_EXPECT_TRUE(!steps.Closes("1", &open));
+  UR_EXPECT_TRUE(steps.Closes("", &open));
+  UR_EXPECT_TRUE(!steps.Closes("", &open));
+  const Open next{8, "1"};
+  UR_EXPECT_TRUE(steps.Closes("2", &next));
+  UR_EXPECT_TRUE(!steps.Closes("2", nullptr));
+}
+
+UR_TEST(SidecarTeamSign_CountsWhatIsMissingAfterThisOne) {
+  UR_EXPECT_TRUE(MissingAfter(3, 1) == 1);
+  UR_EXPECT_TRUE(MissingAfter(2, 1) == 0);
+  UR_EXPECT_TRUE(MissingAfter(2, 2) == 0);
+}
+
+UR_TEST(SidecarTeamSign_NothingIsSignedBeforeItsEndWasSeen) {
+  const std::string rules = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
+  UR_EXPECT_TRUE(wiring::CountOf(rules, "c.confirmSign(") == 1);
+  UR_EXPECT_TRUE(wiring::Contains(rules, "sign.approves = true;"));
+  UR_EXPECT_TRUE(wiring::Contains(rules, "SetFootRequest(may ? request : std::string());"));
+  const std::string role = wiring::ReadCode("sidecar/account/TeamRoleChange.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(role, "face.act->approves = asks;"));
+  // the sdk's own message is for a log
+  UR_EXPECT_TRUE(!wiring::Contains(role, "error_message"));
+}

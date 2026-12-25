@@ -23,7 +23,9 @@ void AddAccount(Areas& areas) {
   account::AddTeamJoin(areas);
   account::AddTeamAsk(areas);
   account::AddTeamRoles(areas);
+  account::AddTeamOwnRole(areas);
   account::AddTeamRules(areas);
+  account::AddTeamGroup(areas);
   account::AddTeamPlan(areas);
   account::AddBridge(areas);
   account::AddBridgeSignIn(areas);

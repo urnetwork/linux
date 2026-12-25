@@ -192,6 +192,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     std::string shown;
     for (const auto& waits : ValuesOf(now.attention)) {
       if (waits.id != urnet::SidecarTeamAttentionRemovals &&
+          waits.id != urnet::SidecarTeamAttentionChanges &&
           waits.id != urnet::SidecarTeamAttentionWaiting)
         continue;
       known.push_back(waits);
@@ -202,16 +203,20 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     while (Gtk::Widget* child = waits_.get_first_child()) waits_.remove(*child);
     for (const auto& waits : known) {
       const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
+      const bool changes = waits.id == urnet::SidecarTeamAttentionChanges;
       AttentionParts parts;
-      parts.title = JoinFacts({removals ? T_("team_removals_owed", "Removals to sign")
-                                        : T_("waiting_for_approval", "Waiting for approval"),
+      parts.title = JoinFacts({removals  ? T_("team_removals_owed", "Removals to sign")
+                               : changes ? T_("team_sign_owed", "Changes to sign")
+                                         : T_("waiting_for_approval", "Waiting for approval"),
                                CountText(waits.count)});
       if (removals)
         parts.text = T_("team_removal_owed",
                         "Removed at the server. Their devices keep access until an admin signs "
                         "it.");
       parts.actions = {{T_("other_device_review", "Review"),
-                        [this, page = removals ? kTeamPeople : kTeamWaiting] {
+                        [this, page = removals ? kTeamPeople
+                                      : changes ? kTeamRules
+                                                : kTeamWaiting] {
                           this->context().open(Route{page});
                         }}};
       waits_.append(*MakeAttention(parts));
@@ -498,7 +503,10 @@ Snapshot SampleTeam(const char* role) {
     urnet::SidecarTeamAttention removals;
     removals.id = urnet::SidecarTeamAttentionRemovals;
     removals.count = 1;
-    snapshot.attention = {removals, waiting};
+    urnet::SidecarTeamAttention changes;
+    changes.id = urnet::SidecarTeamAttentionChanges;
+    changes.count = 1;
+    snapshot.attention = {removals, changes, waiting};
     add(urnet::SidecarTeamSectionAccess, {SampleRow(urnet::SidecarTeamRowAuthKeys, 4),
                                           SampleRow(urnet::SidecarTeamRowOauthClients),
                                           SampleRow("a_row_without_a_page")});

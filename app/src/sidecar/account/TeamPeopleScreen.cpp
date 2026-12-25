@@ -1,10 +1,12 @@
-// The Team's people: everyone in it, a person's page, and taking one out of it (TM1).
+// The Team's people: everyone in it, a person's page, changing their role, and taking them
+// out of it (TM1).
 // SPDX-License-Identifier: MPL-2.0
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -33,7 +35,18 @@ std::string Facts(const Person& person) {
 class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
  public:
   explicit TeamPeopleScreen(const ScreenContext& context)
-      : ListScreen(context, T_("team_people", "People")), removal_(*this) {
+      : ListScreen(context, T_("team_people", "People")),
+        roleChange_(*this,
+                    {[this](int64_t id, const std::string& role) {
+                       Act([id, role](const Controller& c) { c.chooseRole(id, role); });
+                     },
+                     [this](int64_t id) {
+                       Act([id](const Controller& c) { c.confirmRoleChange(id); });
+                     },
+                     [this](int64_t id) {
+                       Act([id](const Controller& c) { c.cancelRoleChange(id); });
+                     }}),
+        removal_(*this) {
     head().AddBlock(owed_);
     search_ =
         MakeSearch(T_("team_people_search", "Search people"), [this](const std::string& query) {
@@ -53,6 +66,7 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
     });
 
     inner().AddCard(person_);
+    inner().AddCard(changeRole_);
     inner().AddCard(remove_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamPeopleViewController(api);
@@ -69,10 +83,12 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
     search_->set_visible(snapshot && snapshot->show_search);
     ShowOwed(snapshot);
     if (snapshot && snapshot->person && snapshot->person->row) {
-      ShowPerson(*snapshot->person->row, snapshot->person->remove_reason_id);
+      ShowPerson(*snapshot->person->row, snapshot->person->role_reason_id,
+                 snapshot->person->remove_reason_id);
     } else {
       CloseInner();
     }
+    roleChange_.Show(snapshot ? snapshot->role_change : std::nullopt);
     ShowRemoval(snapshot ? snapshot->removal : std::nullopt);
   }
 
@@ -106,7 +122,26 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
     owed_.set_visible(!owed.empty());
   }
 
-  void ShowPerson(const Person& person, const std::string& reason) {
+  // An act on the person that opens a sheet, absent where it is never theirs to do, and off
+  // with why where it can't be done now.
+  void ShowAct(KeyedGroup& card, const Glib::ustring& title, const std::string& reason,
+               const std::function<void()>& open) {
+    const bool offered = reason != urnet::SidecarTeamNotRole && reason != urnet::SidecarTeamNotMe;
+    card.Show(offered ? std::vector<std::string>{reason.empty() ? "on" : "off"}
+                      : std::vector<std::string>{},
+              [&](Row& row, size_t) {
+                row.SetTitle(title);
+                if (!reason.empty()) {
+                  row.SetOff(TeamReason(reason));
+                  return;
+                }
+                row.SetGo();
+                row.OnPress(open);
+              });
+  }
+
+  void ShowPerson(const Person& person, const std::string& roleReason,
+                  const std::string& removeReason) {
     person_.Show({"role", "address", "id"}, [&](Row& row, size_t index) {
       row.ShowWhole();
       row.SetNoteLines(-1);
@@ -125,20 +160,14 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
         row.SetNote(Outside(person.key));
       }
     });
-    const bool offered = reason != urnet::SidecarTeamNotRole && reason != urnet::SidecarTeamNotMe;
-    remove_.Show(offered ? std::vector<std::string>{reason.empty() ? "remove" : "remove off"}
-                         : std::vector<std::string>{},
-                 [&](Row& row, size_t) {
-                   row.SetTitle(T_("team_remove", "Remove from the team"));
-                   if (!reason.empty()) {
-                     row.SetOff(TeamReason(reason));
-                     return;
-                   }
-                   row.SetGo();
-                   row.OnPress([this, key = person.key] {
-                     Act([key](const Controller& c) { c.openRemoval(key); });
-                   });
-                 });
+    ShowAct(changeRole_, T_("team_role_change", "Change role"), roleReason,
+            [this, key = person.key] {
+              Act([key](const Controller& c) { c.openRoleChange(key); });
+            });
+    ShowAct(remove_, T_("team_remove", "Remove from the team"), removeReason,
+            [this, key = person.key] {
+              Act([key](const Controller& c) { c.openRemoval(key); });
+            });
     OpenInner(person.key, PersonName(person.email),
               [this] { Act([](const Controller& c) { c.closePerson(); }); });
   }
@@ -217,7 +246,9 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
   std::string shownOwed_ = "?";
   Gtk::SearchEntry* search_ = nullptr;
   KeyedGroup person_;
+  KeyedGroup changeRole_;
   KeyedGroup remove_;
+  RoleChangeSheet roleChange_;
   ActSheet removal_;
 };
 
@@ -257,7 +288,7 @@ Snapshot SampleOpen(size_t index, const char* reason) {
   Snapshot snapshot = Sample();
   snapshot.person = urnet::SidecarTeamPerson{};
   snapshot.person->row = snapshot.rows->at(index);
-  snapshot.person->remove_reason_id = reason;
+  snapshot.person->role_reason_id = snapshot.person->remove_reason_id = reason;
   return snapshot;
 }
 
@@ -277,6 +308,28 @@ Snapshot SampleRemoval(const char* step) {
   return snapshot;
 }
 
+Snapshot SampleRoleChange(const char* step) {
+  Snapshot snapshot = SampleOpen(2, "");
+  urnet::SidecarTeamRoleChange change;
+  change.id = 1;
+  change.member_id = snapshot.person->row->key;
+  change.email = snapshot.person->row->email;
+  change.state_id = step;
+  change.choices = {urnet::SidecarTeamRoleOwner, urnet::SidecarTeamRoleAdmin,
+                    urnet::SidecarTeamRoleAuditor};
+  change.from_role_id = urnet::SidecarTeamRoleMember;
+  if (change.state_id != urnet::SidecarTeamStepEdit)
+    change.to_role_id = urnet::SidecarTeamRoleAdmin;
+  change.signatures_needed = 2;
+  change.needed_before = 2;
+  change.needed_after = 3;
+  change.ends_invites = change.replaces_waiting = true;
+  change.signature_id = urnet::SidecarTeamSignatureProposed;
+  change.ends_millis = 1766836800000;
+  snapshot.role_change = change;
+  return snapshot;
+}
+
 void AddPreviews(Areas& areas) {
   const auto add = [&areas](const std::string& name, const Snapshot& sample) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<TeamPeopleScreen>(sample)});
@@ -287,6 +340,12 @@ void AddPreviews(Areas& areas) {
   add("team-people-owed", owed);
   add("team-person", SampleOpen(2, ""));
   add("team-person-off", SampleOpen(3, urnet::SidecarTeamNotOffline));
+  add("team-role-choose", SampleRoleChange(urnet::SidecarTeamStepEdit));
+  add("team-role-confirm", SampleRoleChange(urnet::SidecarTeamStepConfirm));
+  add("team-role-signed", SampleRoleChange(urnet::SidecarTeamStepDone));
+  Snapshot lastOwner = SampleRoleChange(urnet::SidecarTeamStepFailed);
+  lastOwner.role_change->error_id = urnet::SidecarTeamErrorLastOwner;
+  add("team-role-last-owner", lastOwner);
   add("team-remove", SampleRemoval(urnet::SidecarTeamStepConfirm));
   add("team-removed", SampleRemoval(urnet::SidecarTeamStepDone));
   Snapshot refused;

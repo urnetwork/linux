@@ -1,5 +1,5 @@
-// A Team's access rules (TM7): the port of a check, and that a change of the rules is only
-// agreed to by someone who saw all of it.
+// A Team's access rules (TM7): the port of a check, and that an answer nobody has is no no.
+// Their changes: tests/SidecarTeamRuleEditTest.cpp.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
@@ -26,13 +26,6 @@ UR_TEST(SidecarTeamRules_APortIsOneTo65535) {
   UR_EXPECT_EQ(int64_t{0}, PortOf("99999999999999999999999999"));
   UR_EXPECT_EQ(int64_t{0}, PortOf("+443"));
   UR_EXPECT_EQ(int64_t{0}, PortOf("44 3"));
-}
-
-UR_TEST(SidecarTeamRules_AChangeIsAgreedToOnceAllOfItWasSeen) {
-  const std::string page = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(page, "face.act->approves = asks;"));
-  // and never where this app has no words for what it does
-  UR_EXPECT_TRUE(wiring::Contains(page, "asks && !saving && !Effect(change).empty()"));
 }
 
 UR_TEST(SidecarTeamRules_AnAnswerThatCantBeGivenIsNoNo) {

@@ -20,6 +20,12 @@ inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 inline constexpr const char* kTeamAuthKeys = "TM4";
 inline constexpr const char* kTeamRoles = "TM5";
+// a role of the Team's own, with its key as the argument, or none for a new one: what it is,
+// and what its people may manage
+inline constexpr const char* kTeamRoleEdit = "team_role_edit";
+inline constexpr const char* kTeamRoleRights = "team_role_rights";
+// a group's people, with the group's key as its argument
+inline constexpr const char* kTeamGroup = "team_group";
 // with a role's key as its argument, for the rules of that role alone
 inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
@@ -63,7 +69,9 @@ void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamAsk(Areas& areas);
 void AddTeamRoles(Areas& areas);
+void AddTeamOwnRole(Areas& areas);
 void AddTeamRules(Areas& areas);
+void AddTeamGroup(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);

@@ -18,6 +18,7 @@ namespace urnw::sidecar::account {
 
 bool IsPolicyGroup(const urnet::SidecarTeamAccessRoleRow& role);
 bool IsPolicyTag(const urnet::SidecarTeamAccessRoleRow& role);
+bool IsOwnRole(const urnet::SidecarTeamAccessRoleRow& role);
 // Whether this version of the app has words for its kind. One without is not shown.
 bool IsKnownRole(const urnet::SidecarTeamAccessRoleRow& role);
 std::string RoleTitle(const urnet::SidecarTeamAccessRoleRow& role);
@@ -58,6 +59,8 @@ std::string ChangeLine(const urnet::SidecarTeamAccessChange& change);
 std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change);
 AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change);
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change);
+// Whether this version of the app shows all of it. Nobody signs another here.
+bool ShowsWhole(const urnet::SidecarTeamAccessChange& change);
 // Why the person can't sign it here, "" where they can.
 std::string ChangeReason(const urnet::SidecarTeamAccessChange& change);
 // Whom or what it is about, or who signed: a person by their address, a device by its name.
