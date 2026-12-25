@@ -4050,11 +4050,6 @@ msgctxt "dev_log_verbosity_warning_title"
 msgid "Logs are recording your real traffic"
 msgstr "لاگ‌ها در حال ثبت ترافیک واقعی شما هستند"
 
-#. Developer tools screen (reliability surface): measure none control label.
-msgctxt "dev_measure_none"
-msgid "No provider failures yet. Stall an exit below to cause one."
-msgstr "هنوز هیچ خرابی ارائه‌دهنده‌ای رخ نداده است. برای ایجاد یک خرابی، یکی از خروجی‌های زیر را گیر بیندازید."
-
 #. Developer tools screen (reliability surface): measurements control label.
 msgctxt "dev_measurements"
 msgid "Measurements"

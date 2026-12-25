@@ -4042,11 +4042,6 @@ msgctxt "dev_log_verbosity_warning_title"
 msgid "Logs are recording your real traffic"
 msgstr "로그에 실제 트래픽이 기록되고 있습니다"
 
-#. Developer tools screen (reliability surface): measure none control label.
-msgctxt "dev_measure_none"
-msgid "No provider failures yet. Stall an exit below to cause one."
-msgstr "아직 제공자 장애가 없습니다. 아래에서 출구를 멈추게 해 장애를 일으켜 보세요."
-
 #. Developer tools screen (reliability surface): measurements control label.
 msgctxt "dev_measurements"
 msgid "Measurements"

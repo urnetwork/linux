@@ -4127,11 +4127,6 @@ msgctxt "dev_log_verbosity_warning_title"
 msgid "Logs are recording your real traffic"
 msgstr "日志正在记录您的真实流量"
 
-#. Developer tools screen (reliability surface): measure none control label.
-msgctxt "dev_measure_none"
-msgid "No provider failures yet. Stall an exit below to cause one."
-msgstr "暂无提供商故障。在下方让某个出口停滞即可制造一次。"
-
 #. Developer tools screen (reliability surface): measurements control label.
 msgctxt "dev_measurements"
 msgid "Measurements"
