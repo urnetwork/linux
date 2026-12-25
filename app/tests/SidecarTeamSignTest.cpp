@@ -148,3 +148,17 @@ UR_TEST(SidecarTeamSign_AWaitingDeviceSaysThatSomebodyHasToSign) {
   UR_EXPECT_TRUE(wiring::Contains(said, "\"waiting_code_signature\""));
   UR_EXPECT_FALSE(wiring::Contains(said, "Millis"));
 }
+
+UR_TEST(SidecarTeamSign_ARecoveryCodeSaysWhatItReplacesAndWhenToSign) {
+  const std::string words = wiring::ReadCode("sidecar/account/TeamAccessWords.cpp");
+  const size_t notes = words.find("ChangeNotes(");
+  UR_EXPECT_TRUE(notes != std::string::npos);
+  const size_t code = words.find("SidecarTeamChangeRecoveryCode", notes);
+  const size_t replaces = words.find("team_change_recovery_code_replaces", code);
+  const size_t body = words.find("team_change_recovery_code_body", code);
+  UR_EXPECT_TRUE(code != std::string::npos && replaces != std::string::npos);
+  UR_EXPECT_TRUE(replaces < words.find("team_change_recovery_code_first", code));
+  UR_EXPECT_TRUE(words.find("team_change_recovery_code_compromised", code) < body);
+  // the words of a lost device aren't those of a code
+  UR_EXPECT_TRUE(wiring::Contains(words, "if (change.compromised && !code)"));
+}

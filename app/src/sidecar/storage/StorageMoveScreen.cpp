@@ -29,6 +29,7 @@ using MoveDevice = urnet::SidecarStorageMoveDeviceRow;
 using Clash = urnet::SidecarStorageMoveClash;
 using Place = urnet::SidecarStorageMovePlace;
 using Repo = urnet::SidecarStorageMoveRepoRow;
+using Left = urnet::SidecarStorageMoveLeftRow;
 
 std::string PlaceName(const std::optional<Place>& place) {
   if (!place) return {};
@@ -254,6 +255,44 @@ std::string ReconnectText(const Move& move) {
   return names.empty()
              ? names
              : Format(T_("storage_move_reconnect", "Connect these again afterwards: {}"), names);
+}
+
+// Those of them that can't deliver into this device's folders until then, "" for none.
+std::string DepositingText(const Move& move) {
+  const std::string names = NamesText(move.depositing_names);
+  return names.empty()
+             ? names
+             : Format(T_("storage_move_depositing",
+                         "Until you’ve connected them again, these can’t deliver into this "
+                         "device’s folders: {}"),
+                      names);
+}
+
+// Who can read this device's folders once they're there, "" for nobody else.
+std::string ReadersText(const Move& move) {
+  const std::string names = NamesText(move.reader_names);
+  return names.empty()
+             ? names
+             : Format(T_("storage_move_readers",
+                         "By your network’s rules, these can read this device’s folders once "
+                         "they’re there: {}"),
+                      names);
+}
+
+// Whether the first yes to go on without the device was given, and there is something of it
+// that can't be kept.
+bool NamesLeft(const Move& move) { return !ValuesOf(move.left).empty(); }
+
+// What a folder that can't be kept is called: this device seldom knows its name.
+std::string LeftName(const Left& left) {
+  return SanitizeExternalDisplayText(left.name.empty() ? left.key : left.name);
+}
+
+std::string LeftWhy(const Left& left, const Move& move) {
+  return left.keyless ? Format(T_("storage_move_left_keyless", "Only {} can read it"),
+                               TheirDevice(move.done_by_name))
+                      : std::string(T_("storage_move_left_broken",
+                                       "It didn’t arrive whole, or it’s someone else’s"));
 }
 
 // Why it can't be moved now, "" where it can.
@@ -491,33 +530,23 @@ std::vector<std::string> NotesOf(const Move& move) {
 }
 
 // Before the move goes on without the device that held the storage: that one is taken out of
-// the network, and what only it had is gone.
+// the network, and what only it had is gone. It asks once more where the page names folders
+// that can't be kept.
 class LostSheet : public LiveSheet {
  public:
   LostSheet(Gtk::Widget& over, const Move& move, std::function<void()> goOn)
       : LiveSheet(over,
-                  Format(T_("storage_move_lost_title", "Continue without {}?"),
-                         TheirDevice(move.done_by_name)),
+                  NamesLeft(move) ? std::string(T_("storage_move_left_ask",
+                                                   "Continue without these folders too?"))
+                                  : Format(T_("storage_move_lost_title", "Continue without {}?"),
+                                           TheirDevice(move.done_by_name)),
                   {}),
         goOn_(std::move(goOn)) {
-    const std::string device = TheirDevice(move.done_by_name);
-    const std::string heard = InSentence(account::DayAndTime(move.heard_at_millis));
-    Tell(Format(T_("storage_move_lost_body",
-                   "The move stopped halfway, and {0} hasn’t answered since {1}. Only continue if "
-                   "it’s lost or won’t be used again. It will be removed from your network."),
-                device, heard));
-    Tell(Format(T_("storage_move_lost_gone",
-                   "What was only on {} is gone: mail, sessions and files that no other device of "
-                   "yours has."),
-                device))
-        .add_css_class("danger");
-    if (move.lost_changes)
-      Tell(Format(T_("storage_move_lost_changes",
-                     "Changes made after {} could be missing too: people or devices you added or "
-                     "removed, and settings. Your other devices bring back what they have seen, so "
-                     "keep them on until this is done. Afterwards, check your list of devices and "
-                     "people."),
-                  heard));
+    if (NamesLeft(move)) {
+      TellLeft(move);
+    } else {
+      TellLost(move);
+    }
     foot_.set_homogeneous(true);
     auto* wait = MakeButton(ButtonKind::Secondary, {T_("storage_move_lost_wait", "Keep waiting"),
                                                     [this] { Finish(); }});
@@ -539,6 +568,48 @@ class LostSheet : public LiveSheet {
   }
 
  private:
+  void TellLost(const Move& move) {
+    const std::string device = TheirDevice(move.done_by_name);
+    const std::string heard = InSentence(account::DayAndTime(move.heard_at_millis));
+    Tell(Format(T_("storage_move_lost_body",
+                   "The move stopped halfway, and {0} hasn’t answered since {1}. Only continue if "
+                   "it’s lost or won’t be used again. It will be removed from your network."),
+                device, heard));
+    Tell(Format(T_("storage_move_lost_gone",
+                   "What was only on {} is gone: mail, sessions and files that no other device of "
+                   "yours has."),
+                device))
+        .add_css_class("danger");
+    if (move.lost_changes)
+      Tell(Format(T_("storage_move_lost_changes",
+                     "Changes made after {} could be missing too: people or devices you added or "
+                     "removed, and settings. Your other devices bring back what they have seen, so "
+                     "keep them on until this is done. Afterwards, check your list of devices and "
+                     "people."),
+                  heard));
+  }
+
+  // The folders stand here too, since the sheet covers the page's on a small window.
+  void TellLeft(const Move& move) {
+    Tell(Format(T_("storage_move_left_body",
+                   "Yours go to the trash for 7 days. If you can still turn {} on, do that "
+                   "instead, and the move goes on by itself."),
+                TheirDevice(move.done_by_name)));
+    std::vector<std::string> keys;
+    const auto& rows = ValuesOf(move.left);
+    for (const Left& left : rows) {
+      keys.push_back(left.key);
+      told_ += left.key + "\n";
+    }
+    column().append(left_);
+    left_.Show(keys, [&](Row& row, size_t index) {
+      row.SetTitle(LeftName(rows[index]));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(LeftWhy(rows[index], move));
+    });
+  }
+
   Gtk::Label& Tell(const std::string& text) {
     told_ += text + "\n";
     auto* label = MakeParagraph(text);
@@ -548,6 +619,7 @@ class LostSheet : public LiveSheet {
 
   const std::function<void()> goOn_;
   std::string told_;
+  KeyedGroup left_;
   Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
 };
 
@@ -590,10 +662,13 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     head().AddBlock(*support_);
     head().AddCard(trash_);
     head().AddCard(reconnect_);
+    head().AddCard(depositing_);
     placesTitle_ = head().AddTitle(T_("storage_move_where", "Where to"));
     head().AddCard(places_);
     head().AddCard(choices_);
     head().AddBlock(notes_);
+    leftTitle_ = head().AddTitle({});
+    head().AddCard(left_);
     goOn_ = MakeButton(ButtonKind::Text, {T_("storage_move_lost_go_on", "Continue without it"),
                                           [this] { AskGoOn(); }});
     goOn_->set_halign(Gtk::Align::START);
@@ -673,6 +748,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     column().AddBlock(*offerSupport_);
     column().AddCard(askTrash_);
     column().AddCard(askReconnect_);
+    column().AddCard(askDepositing_);
+    column().AddCard(askReaders_);
     column().AddBlock(offerLines_);
     offerEnd_ = MakeParagraph({});
     column().AddBlock(*offerEnd_);
@@ -716,6 +793,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
       button->set_visible(move() && !move()->support_id.empty());
     askTrash_.Show(second ? TrashText(*second) : std::string());
     askReconnect_.Show(second ? ReconnectText(*second) : std::string());
+    askDepositing_.Show(second ? DepositingText(*second) : std::string());
+    askReaders_.Show(second ? ReadersText(*second) : std::string());
     SetFootRequest(whole && offer->can_start ? "offer " + std::to_string(offer->plan_version)
                    : second && second->can_start
                        ? "ask " + std::to_string(second->plan_version)
@@ -753,11 +832,15 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     lost_->present();
   }
   static std::string LostOf(const Move& move) {
-    return std::to_string(move.plan_version) + "/" + std::to_string(move.heard_at_millis) +
-           (move.lost_changes ? "/changes/" : "//") + move.done_by_name;
+    std::string of = std::to_string(move.plan_version) + "/" +
+                     std::to_string(move.heard_at_millis) +
+                     (move.lost_changes ? "/changes/" : "//") + move.done_by_name;
+    for (const Left& left : ValuesOf(move.left)) of += "/" + left.key;
+    return of;
   }
   void ShowLost() {
     const bool can = At(urnet::SidecarStorageMoveStepLost) && move()->blocked_id.empty();
+    ShowLeft(can);
     goOn_->set_visible(can);
     SetButtonBusy(*goOn_, shown_ && shown_->act_id == urnet::SidecarStorageMoveActGoOnWithout);
     AsksPassword((move() && (can || move()->can_start) &&
@@ -765,6 +848,27 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                  (shown_ && shown_->notice_id == urnet::SidecarStorageNoticeNoUnlock));
     // it asked about something that isn't so any more, or it was answered
     if (lost_ && (!can || LostOf(*move()) != lostOf_ || !lost_->get_visible())) lost_.reset();
+  }
+
+  // What of that device can't be kept, over the button that asks once more.
+  void ShowLeft(bool can) {
+    static const std::vector<Left> kNone;
+    const Move* move = this->move();
+    const auto& rows = can ? ValuesOf(move->left) : kNone;
+    std::vector<std::string> keys;
+    for (const Left& left : rows) keys.push_back(left.key);
+    const std::string title =
+        keys.empty() ? std::string()
+                     : Format(T_("storage_move_left_title", "These folders from {} can’t be kept"),
+                              TheirDevice(move->done_by_name));
+    if (drawn_ && !title.empty() && leftTitle_->get_text().raw() != title) Announce(*this, title);
+    SetText(*leftTitle_, title);
+    left_.Show(keys, [move, &rows](Row& row, size_t index) {
+      row.SetTitle(LeftName(rows[index]));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(LeftWhy(rows[index], *move));
+    });
   }
 
   // The computer stays awake while this app itself moves the storage in front of the person.
@@ -834,8 +938,9 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
         (move->phase_id == urnet::SidecarStorageMovePhaseWait ||
          move->phase_id == urnet::SidecarStorageMovePhaseFiles);
     trash_.Show(before ? TrashText(*move) : std::string());
-    reconnect_.Show(before || At(urnet::SidecarStorageMoveStepDone) ? ReconnectText(*move)
-                                                                    : std::string());
+    const bool after = before || At(urnet::SidecarStorageMoveStepDone);
+    reconnect_.Show(after ? ReconnectText(*move) : std::string());
+    depositing_.Show(after ? DepositingText(*move) : std::string());
   }
 
   // A device that was removed on this one and still stands in the network's list: neither
@@ -1180,6 +1285,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   Gtk::Button* support_ = nullptr;
   MessageCard trash_;
   MessageCard reconnect_;
+  MessageCard depositing_;
   Gtk::Label* devicesTitle_ = nullptr;
   KeyedGroup devices_;
   Gtk::Label* placesTitle_ = nullptr;
@@ -1199,7 +1305,11 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   Gtk::Button* offerSupport_ = nullptr;
   MessageCard askTrash_;
   MessageCard askReconnect_;
+  MessageCard askDepositing_;
+  MessageCard askReaders_;
 
+  Gtk::Label* leftTitle_ = nullptr;
+  KeyedGroup left_;
   Gtk::Button* goOn_ = nullptr;
   std::unique_ptr<LostSheet> lost_;
   std::string lostOf_;
@@ -1370,15 +1480,25 @@ void AddTeamPreviews(Areas& areas) {
   Snapshot lost = ElsewhereSample(urnet::SidecarStorageMoveStepLost, true);
   lost.move->lost_changes = true;
   add("lost", lost);
-  areas.AddPreview("storage-team-lost-question",
-                   {Section::Account, {}, [lost](const ScreenContext& context) -> Screen* {
-                      auto* screen = Gtk::make_managed<StorageMoveScreen>(context);
-                      screen->ShowSample(lost);
-                      Glib::signal_idle().connect_once([alive = screen->alive(), screen] {
-                        if (!alive.expired()) screen->ShowQuestionSample();
-                      });
-                      return screen;
-                    }});
+  const auto addQuestion = [&areas](const std::string& name, const Snapshot& sample) {
+    areas.AddPreview("storage-team-" + name,
+                     {Section::Account, {}, [sample](const ScreenContext& context) -> Screen* {
+                        auto* screen = Gtk::make_managed<StorageMoveScreen>(context);
+                        screen->ShowSample(sample);
+                        Glib::signal_idle().connect_once([alive = screen->alive(), screen] {
+                          if (!alive.expired()) screen->ShowQuestionSample();
+                        });
+                        return screen;
+                      }});
+  };
+  addQuestion("lost-question", lost);
+  Snapshot left = lost;
+  left.move->plan_version += 1;
+  left.move->left = urnet::SidecarStorageMoveLeftRowList{
+      Left{"01944f2e-7c1a-7b52-9f0e-3a6d1c5b8e27", "", true},
+      Left{"01944f2e-7c1a-7b52-9f0e-3a6d1c5b8e28", "holiday-plans", false}};
+  add("lost-left", left);
+  addQuestion("lost-left-question", left);
   lost.move->blocked_id = urnet::SidecarStorageMoveBlockedOwner;
   add("lost-owner", lost);
   Snapshot failed = TeamSample(urnet::SidecarStorageMoveStepFailed);
@@ -1399,6 +1519,9 @@ void AddTeamPreviews(Areas& areas) {
   ask.move->reconnect_names = urnet::StringList{"claude", "build-server"};
   ask.move->keep_open = false;
   add("ask-names", ask);
+  ask.move->depositing_names = urnet::StringList{"build-server"};
+  ask.move->reader_names = urnet::StringList{"claude", "sam-desktop"};
+  add("ask-readers", ask);
   Snapshot whole = TeamSample(urnet::SidecarStorageMoveStepAsk);
   whole.move->can_start = true;
   whole.rows->front().whole_arrival = true;

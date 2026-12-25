@@ -57,26 +57,8 @@ std::string GoAppDeviceWords(const std::string& name, bool thisDevice) {
              : Shown(name);
 }
 
-namespace {
-
-// What the bridge's network parts are called that the sdk has no names for: it gives them as
-// another area with this name.
-constexpr const char* kInternet = "internet";
-constexpr const char* kListen = "listen";
-constexpr const char* kNet = "net";
-
-// The part's id, or the name of one of those.
-std::string AreaId(const std::optional<urnet::SidecarGoAppArea>& area) {
-  if (!area) return {};
-  const bool named = area->id == urnet::SidecarGoAppAreaOther &&
-                     (area->name == kInternet || area->name == kListen || area->name == kNet);
-  return named ? area->name : area->id;
-}
-
-}  // namespace
-
 std::string GoAppAreaWords(const std::optional<urnet::SidecarGoAppArea>& area) {
-  const std::string id = AreaId(area);
+  const std::string id = area ? area->id : std::string();
   if (id == urnet::SidecarGoAppAreaTls) return T_("go_app_area_tls", "Publishes web addresses.");
   if (id == urnet::SidecarGoAppAreaEvs)
     return T_("go_app_area_evs", "Reads and writes files in EVS.");
@@ -95,10 +77,11 @@ std::string GoAppAreaWords(const std::optional<urnet::SidecarGoAppArea>& area) {
   if (id == urnet::SidecarGoAppAreaModels) return T_("go_app_area_models", "Asks AI models.");
   if (id == urnet::SidecarGoAppAreaDial)
     return T_("go_app_area_dial", "Connects to your network’s devices.");
-  if (id == kInternet) return T_("go_app_area_internet", "Connects to the internet.");
-  if (id == kListen)
+  if (id == urnet::SidecarGoAppAreaInternet)
+    return T_("go_app_area_internet", "Connects to the internet.");
+  if (id == urnet::SidecarGoAppAreaListen)
     return T_("go_app_area_listen", "Takes connections from your network’s devices.");
-  if (id == kNet)
+  if (id == urnet::SidecarGoAppAreaNet)
     return T_("go_app_area_net", "Connects to other computers and takes connections.");
   return Format(T_("go_app_area_other", "Uses “{}”, which this app doesn’t know."),
                 Within(!area || area->name.empty() ? id : area->name));
@@ -132,7 +115,7 @@ std::string GoAppAsksWords(const std::string& name, const urnet::SidecarGoAppQue
     return Format(T_("go_app_publish_title", "Publish {}?"), Within(question.host));
   const std::string app = Within(name);
   const std::string thing = Within(question.thing);
-  const std::string area = AreaId(question.area);
+  const std::string area = question.area ? question.area->id : std::string();
   if (area == urnet::SidecarGoAppAreaEvs) {
     const auto& answers = ValuesOf(question.access_ids);
     const bool writes = std::find(answers.begin(), answers.end(),
@@ -145,9 +128,9 @@ std::string GoAppAsksWords(const std::string& name, const urnet::SidecarGoAppQue
   }
   if (area == urnet::SidecarGoAppAreaMail)
     return Format(T_("go_app_ask_mail", "{0} wants to send mail to {1}."), app, thing);
-  if (area == kInternet || area == urnet::SidecarGoAppAreaDial)
+  if (area == urnet::SidecarGoAppAreaInternet || area == urnet::SidecarGoAppAreaDial)
     return Format(T_("go_app_ask_connect", "{0} wants to connect to {1}."), app, thing);
-  if (area == kListen)
+  if (area == urnet::SidecarGoAppAreaListen)
     return Format(T_("go_app_ask_listen", "{0} wants to take connections as {1}."), app, thing);
   return Format(T_("go_app_ask_thing", "{0} wants to use {1}."), app, thing);
 }

@@ -99,6 +99,8 @@ const std::vector<EventWord>& EventWords() {
        "Custom certificate needs renewal"},
       {urnet::SidecarTeamAuditMailRecordsChanged, "team_audit_mail_records_changed",
        "Mail records changed"},
+      {urnet::SidecarTeamAuditMailOff, "team_audit_mail_off", "Mail turned off for the network"},
+      {urnet::SidecarTeamAuditMailOn, "team_audit_mail_on", "Mail turned on for the network"},
       {urnet::SidecarTeamAuditMailRecordsFault, "team_audit_mail_records_fault",
        "Mail records need a fix"},
       {urnet::SidecarTeamAuditMailRecordsFixed, "team_audit_mail_records_fixed",

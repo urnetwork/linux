@@ -237,6 +237,8 @@ std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change) {
   if (id == urnet::SidecarTeamChangeSuspend) return T_("team_change_suspend", "Suspend access");
   if (id == urnet::SidecarTeamChangeUnsuspend)
     return T_("team_change_unsuspend", "End a suspension");
+  if (id == urnet::SidecarTeamChangeRecoveryCode)
+    return T_("team_change_recovery_code", "Approve a recovery code");
   return T_("team_change_other", "A change this app can’t show");
 }
 
@@ -310,7 +312,20 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change) {
   std::vector<std::string> notes;
   if (change.needs_owner) notes.push_back(OwnerSigns());
-  if (change.compromised)
+  const bool code = change.change_id == urnet::SidecarTeamChangeRecoveryCode;
+  if (code) {
+    notes.push_back(change.replaces
+                        ? T_("team_change_recovery_code_replaces",
+                             "It replaces the code they have now, which stops working.")
+                        : T_("team_change_recovery_code_first", "They have no recovery code yet."));
+    if (change.compromised)
+      notes.push_back(T_("team_change_recovery_code_compromised",
+                         "Somebody else may have their old code."));
+    notes.push_back(T_("team_change_recovery_code_body",
+                       "With this code, they can let in their next device. Sign only if they told "
+                       "you themselves that they asked for it."));
+  }
+  if (change.compromised && !code)
     notes.push_back(T_("team_change_compromised",
                        "The device was lost or stolen, so what it signed is held back too."));
   // an Owner's own code lets one device of theirs in, and no admin can stop that

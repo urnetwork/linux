@@ -186,7 +186,7 @@ urnet::SidecarGoAppSnapshot GoAppAskingOf() {
   urnet::SidecarGoAppQuestion host = folder;
   host.key = "q3";
   host.digest = "d3";
-  host.area = urnet::SidecarGoAppArea{urnet::SidecarGoAppAreaOther, "internet"};
+  host.area = Area(urnet::SidecarGoAppAreaInternet);
   host.thing = "api.example.com";
   host.access_ids =
       urnet::StringList{urnet::SidecarGoAppAccessAllow, urnet::SidecarGoAppAccessDeny};

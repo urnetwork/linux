@@ -1,7 +1,8 @@
 // Restore from an export (DESIGN.md 18.8): for a person on the free plan with no other
 // device left. The export is looked at first, and the page says what it holds and what the
 // restore costs before anything is written. Then come the 12 words of the recovery code,
-// three days, and the words once more.
+// three days, and the words once more. An export that holds an open request of the same 12
+// words has one step after them: a new recovery code, made on its own page over this one.
 //
 // A restore is the sidecar's and goes on without its page. The words are this page's alone:
 // they are overwritten once they did their part, and as the page goes.
@@ -17,6 +18,7 @@
 #include "DisplayText.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/StayAwake.hpp"
@@ -246,6 +248,10 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
     if (At(urnet::SidecarStorageRestoreAdmitted))
       return T_("storage_restore_admitted_app",
                 "This device is let in. Enter your 12 words to open your mail and sessions.");
+    if (At(urnet::SidecarStorageRestoreNewCode))
+      return T_("storage_restore_new_code",
+                "Your storage is back, and one step is left. This export holds an open request to "
+                "let in a device with your 12 words. Create a new code to close it.");
     if (At(urnet::SidecarStorageRestoreWaiting))
       return T_("storage_restore_waiting", "Your storage is restored and waiting");
     // this device's storage is in use, so nothing is written into it
@@ -404,6 +410,10 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
       foot.push_back({ButtonKind::Primary,
                       {T_("continue_txt", "Continue"), [this] { SendWords(); }, false, MaySend()},
                       Doing(urnet::SidecarStorageRestoreActGoOn)});
+    } else if (rests_ && At(urnet::SidecarStorageRestoreNewCode)) {
+      foot.push_back({ButtonKind::Primary,
+                      {T_("recovery_code_create_new", "Create a new code"),
+                       [this] { context().open({kRecoveryCode}); }}});
     }
     ShowFoot(foot);
   }
@@ -493,13 +503,19 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
             [this] { Act([](const Controller& c) { c.giveUp(); }); });
   }
 
-  // It is over once the storage runs: back to the page that waited for it.
+  // It is over once the storage runs: back to the page that waited for it. Not from under
+  // the page of the new code, which still says whether that one counts: once that is closed.
   void LeaveOnceIn() {
     began_ = began_ || (now_ && now_->begun);
-    if (left_ || !began_ || context().host.state().state != "online") return;
+    if (left_ || !began_ || !get_mapped() || context().host.state().state != "online") return;
     left_ = true;
     // not within the drawing of the page that goes
-    Glib::signal_idle().connect_once(sigc::track_object([this] { context().back(); }, *this));
+    Glib::signal_idle().connect_once(sigc::track_object(
+        [this] {
+          left_ = get_mapped();
+          if (left_) context().back();
+        },
+        *this));
   }
 
   std::optional<Snapshot> now_;
@@ -514,6 +530,9 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
   bool clearing_ = false;
   StayAwake awake_;
   bool unread_ = false;  // the folder that was chosen last has no path
+  InSight inSight_{*this, [this](bool in) {
+                     if (in) LeaveOnceIn();
+                   }};
   bool saysNoneLeft_ = false;
   int64_t saidOf_ = 0;  // the export that saysNoneLeft_ is about, by when it was made
   std::string said_;    // the work that was read out
@@ -622,7 +641,8 @@ void AddSamples(Areas& areas) {
   for (const auto& [name, state] :
        {std::pair{"restore-unfiled", urnet::SidecarStorageRestoreUnfiled},
         std::pair{"restore-lapsed", urnet::SidecarStorageRestoreLapsed},
-        std::pair{"restore-admitted", urnet::SidecarStorageRestoreAdmitted}}) {
+        std::pair{"restore-admitted", urnet::SidecarStorageRestoreAdmitted},
+        std::pair{"restore-new-code", urnet::SidecarStorageRestoreNewCode}}) {
     Snapshot goesOn = Sample(state);
     goesOn.begun = true;
     add(name, goesOn);

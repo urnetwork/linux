@@ -71,8 +71,8 @@ std::string EndText(const Snapshot& now) {
   if (now.code_id == urnet::SidecarSetUpCodeOn)
     return T_("recovery_code_active", "Your recovery code is active.");
   if (now.code_id == urnet::SidecarSetUpCodeApproval)
-    return T_("recovery_code_needs_admin",
-              "Another admin must approve this code. Until then it isn’t active.");
+    return T_("recovery_code_waits",
+              "An Owner or admin must approve your code first. Until then it isn’t active.");
   if (now.code_id == urnet::SidecarSetUpCodeUnknown)
     return T_("recovery_code_active_unknown",
               "We can’t tell yet whether this code is active. Keep these words until this page "
@@ -144,6 +144,9 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     line_ = AddParagraph();
     more_ = AddParagraph();
     old_ = AddParagraph();
+    another_ = column().AddNote(
+        T_("recovery_code_waits_replace",
+           "If you create a new code, the one that waits never becomes active."));
     starter_ = column().AddNote({});
     notYours_ = column().AddNote(T_(
         "set_up_not_yours", "Not yours? Don’t approve anything, and change your password."));
@@ -281,6 +284,9 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     Set(*line_, line);
     Set(*more_, restores ? std::string() : More(now));
     Set(*old_, Old(now));
+    // the code was made earlier, and the page can make one in its place
+    another_->set_visible(At(urnet::SidecarSetUpDone) && now.can_create_code &&
+                          now.code_id == urnet::SidecarSetUpCodeApproval);
     const bool other = At(urnet::SidecarSetUpOtherFirst);
     Set(*starter_, other && !now.starter_name.empty()
                        ? Format(T_("set_up_started_by", "Started by {}."),
@@ -342,6 +348,12 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
               "days.");
   }
 
+  // With a code that counts, or waits for somebody else, there is nothing to do here.
+  static bool Rests(const Snapshot& now) {
+    return now.code_id == urnet::SidecarSetUpCodeOn ||
+           now.code_id == urnet::SidecarSetUpCodeApproval;
+  }
+
   static std::string Old(const Snapshot& now) {
     const bool ended = now.state_id == urnet::SidecarSetUpDone;
     if (!now.replaces || !(ended || now.state_id == urnet::SidecarSetUpWords)) return {};
@@ -384,8 +396,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
       foot.push_back({ButtonKind::Primary, wrote});
       if (leaves) asksFirst = [this] { AskLater(); };
     } else if (At(urnet::SidecarSetUpDone)) {
-      // with a code that counts there is nothing to do here
-      const bool rests = now.code_id == urnet::SidecarSetUpCodeOn;
+      const bool rests = Rests(now);
       const Action create{now.code_id == urnet::SidecarSetUpCodeNone
                               ? T_("recovery_code_create", "Create a recovery code")
                               : T_("recovery_code_create_new", "Create a new code"),
@@ -405,8 +416,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     const bool refused = now.error_id == urnet::SidecarSetUpErrorNoUnlock;
     PasswordRefused(refused);
     AsksPassword(refused || At(urnet::SidecarSetUpWords) ||
-                 (At(urnet::SidecarSetUpDone) && now.can_create_code &&
-                  now.code_id != urnet::SidecarSetUpCodeOn));
+                 (At(urnet::SidecarSetUpDone) && now.can_create_code && !Rests(now)));
     SetStepBack(std::move(asksFirst));
     SetFootRequest(request);
     ShowFoot(foot);
@@ -460,6 +470,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* line_ = nullptr;
   Gtk::Label* more_ = nullptr;
   Gtk::Label* old_ = nullptr;
+  Gtk::Label* another_ = nullptr;
   Gtk::Label* starter_ = nullptr;
   Gtk::Label* notYours_ = nullptr;
   WordList list_;
@@ -548,6 +559,9 @@ void AddSamples(Areas& areas) {
   add("recovery-code-off", off);
   add("recovery-code-unknown", SampleEnd(urnet::SidecarSetUpCodeUnknown, false));
   add("recovery-code-approval", SampleEnd(urnet::SidecarSetUpCodeApproval, false));
+  Snapshot waits = SampleEnd(urnet::SidecarSetUpCodeApproval, true);
+  waits.replaces = true;
+  add("recovery-code-waits", waits);
 }
 #endif
 
@@ -556,7 +570,7 @@ void AddSamples(Areas& areas) {
 void AddSetUp(Areas& areas) {
   areas.AddScreen(kSetUp, MakesScreen<SetUpScreen>());
   // Settings' row for a code made later: the page goes by whether the network has started
-  areas.AddScreen("recovery_code", MakesScreen<SetUpScreen>());
+  areas.AddScreen(kRecoveryCode, MakesScreen<SetUpScreen>());
 #ifdef UR_DEVELOPER_SHELL
   AddSamples(areas);
 #endif

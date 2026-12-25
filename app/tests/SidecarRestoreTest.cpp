@@ -56,3 +56,16 @@ UR_TEST(SidecarRestore_ItStandsInTheSetUpsPlaceOnceItBegan) {
   const size_t begun = setUp.find("!restoreBegun_.empty()", acts);
   UR_EXPECT_TRUE(begun != std::string::npos && begun < setUp.find("c.setUp()", acts));
 }
+
+UR_TEST(SidecarRestore_TheNewCodesPageStaysUntilThePersonClosesIt) {
+  const std::string page = Page();
+  // it opens over this page and says whether the code counts, so this one waits below it
+  const size_t leave = page.find("void LeaveOnceIn() {");
+  UR_EXPECT_TRUE(leave != std::string::npos);
+  UR_EXPECT_TRUE(page.find("!get_mapped()", leave) < page.find("context().back()", leave));
+  UR_EXPECT_TRUE(wiring::Contains(page, "if (in) LeaveOnceIn();"));
+  // no words are asked for there
+  const size_t goesOn = page.find("bool GoesOn() const {");
+  UR_EXPECT_TRUE(goesOn != std::string::npos);
+  UR_EXPECT_TRUE(page.find("SidecarStorageRestoreNewCode", goesOn) > page.find("}", goesOn));
+}

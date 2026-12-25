@@ -84,11 +84,8 @@ std::string KindWords(const std::string& kind) {
 }
 
 // The ordinary removal is refused while the network's storage still comes from this device.
-// The sdk has no name for the code, and `ur daemon`'s refusal has it in its text alone.
 bool IsStillMoving(const Revocation& revocation) {
-  constexpr const char* kMoving = "REVOKE_MOVING";
-  return revocation.refusal_id == kMoving ||
-         revocation.refusal_text.find(kMoving) != std::string::npos;
+  return revocation.refusal_id == urnet::SidecarCodeRevokeMoving;
 }
 
 std::string RefusalWords(const Revocation& revocation) {
@@ -689,7 +686,7 @@ void AddOtherDevices(Areas& areas) {
   parks.revocation->another_can_revoke = true;
   add("device-refused-here", parks);
   Snapshot moving = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);
-  moving.revocation->refusal_id = "REVOKE_MOVING";
+  moving.revocation->refusal_id = urnet::SidecarCodeRevokeMoving;
   add("device-refused-moving", moving);
 #endif
 }

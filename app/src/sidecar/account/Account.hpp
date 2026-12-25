@@ -40,6 +40,8 @@ inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kDeviceApproval = "device_approval";
 // this device's first set-up, and a recovery code made later
 inline constexpr const char* kSetUp = "set_up";
+// The same page for a recovery code that is made later.
+inline constexpr const char* kRecoveryCode = "recovery_code";
 // this device's storage from an export and the 12 words, in the set-up's place
 inline constexpr const char* kRestore = "restore_export";
 // this device, until it was let in
