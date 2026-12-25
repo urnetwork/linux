@@ -27912,6 +27912,16 @@ msgctxt "recovery_code_use"
 msgid "Use your recovery code"
 msgstr ""
 
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The new code counts only once an Owner or admin approved it. With an older code, recovery_code_old_until stands under it.
+msgctxt "recovery_code_waits"
+msgid "An Owner or admin must approve your code first. Until then it isn’t active."
+msgstr ""
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The page is opened again while the code waits; beside the button recovery_code_create_new.
+msgctxt "recovery_code_waits_replace"
+msgid "If you create a new code, the one that waits never becomes active."
+msgstr ""
+
 #. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.
 msgctxt "recovery_code_word"
 msgid "Word {} isn’t on the list. Check its spelling."
@@ -34602,6 +34612,11 @@ msgctxt "storage_move_closed"
 msgid "Changes to {} wait until then. You can read it."
 msgstr ""
 
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.
+msgctxt "storage_move_depositing"
+msgid "Until you’ve connected them again, these can’t deliver into this device’s folders: {}"
+msgstr ""
+
 #. In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.
 msgctxt "storage_move_device_progress"
 msgid "{0} of {1}"
@@ -34680,6 +34695,31 @@ msgstr ""
 #. Moving storage, before the person agrees
 msgctxt "storage_move_kept_until"
 msgid "Everything stays where it is until it’s checked where it goes."
+msgstr ""
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.
+msgctxt "storage_move_left_ask"
+msgid "Continue without these folders too?"
+msgstr ""
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.
+msgctxt "storage_move_left_body"
+msgid "Yours go to the trash for 7 days. If you can still turn {} on, do that instead, and the move goes on by itself."
+msgstr ""
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.
+msgctxt "storage_move_left_broken"
+msgid "It didn’t arrive whole, or it’s someone else’s"
+msgstr ""
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.
+msgctxt "storage_move_left_keyless"
+msgid "Only {} can read it"
+msgstr ""
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.
+msgctxt "storage_move_left_title"
+msgid "These folders from {} can’t be kept"
 msgstr ""
 
 #. Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look
@@ -34875,6 +34915,11 @@ msgstr ""
 #. Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.
 msgctxt "storage_move_pause_session"
 msgid "Pause it"
+msgstr ""
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.
+msgctxt "storage_move_readers"
+msgid "By your network’s rules, these can read this device’s folders once they’re there: {}"
 msgstr ""
 
 #. Moving storage, done: agents and servers that only the old storage let in
@@ -35445,6 +35490,11 @@ msgstr ""
 #. On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'
 msgctxt "storage_restore_needs_you"
 msgid "The restore from an export is waiting for you."
+msgstr ""
+
+#. The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new
+msgctxt "storage_restore_new_code"
+msgid "Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it."
 msgstr ""
 
 #. ur.io/app, on the free plan, "Restore from an export": the browser's room for the site is spent
@@ -36506,6 +36556,16 @@ msgid "Audit log"
 msgstr ""
 
 #. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_off"
+msgid "Mail turned off for the network"
+msgstr ""
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_on"
+msgid "Mail turned on for the network"
+msgstr ""
+
+#. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_mail_records_asked"
 msgid "Mail record fix requested"
 msgstr ""
@@ -36783,6 +36843,31 @@ msgstr ""
 #. A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.
 msgctxt "team_change_recovery"
 msgid "With a recovery key"
+msgstr ""
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The name of its kind, beside “Change roles” and “Remove a device”.
+msgctxt "team_change_recovery_code"
+msgid "Approve a recovery code"
+msgstr ""
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. Under the person's name, always shown.
+msgctxt "team_change_recovery_code_body"
+msgid "With this code, they can let in their next device. Sign only if they told you themselves that they asked for it."
+msgstr ""
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person said that somebody else may know their old code.
+msgctxt "team_change_recovery_code_compromised"
+msgid "Somebody else may have their old code."
+msgstr ""
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has no code yet.
+msgctxt "team_change_recovery_code_first"
+msgid "They have no recovery code yet."
+msgstr ""
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has a code, and this one takes its place.
+msgctxt "team_change_recovery_code_replaces"
+msgid "It replaces the code they have now, which stops working."
 msgstr ""
 
 #. A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.

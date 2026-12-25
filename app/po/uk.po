@@ -33575,6 +33575,16 @@ msgid "Audit log"
 msgstr "Журнал аудиту"
 
 #. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_off"
+msgid "Mail turned off for the network"
+msgstr "Пошту для мережі вимкнено"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_on"
+msgid "Mail turned on for the network"
+msgstr "Пошту для мережі ввімкнено"
+
+#. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_mail_records_asked"
 msgid "Mail record fix requested"
 msgstr "Запитано виправлення поштових записів"

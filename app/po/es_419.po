@@ -33462,6 +33462,16 @@ msgid "Audit log"
 msgstr "Registro de auditoría"
 
 #. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_off"
+msgid "Mail turned off for the network"
+msgstr "Se desactivó el correo de la red"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_mail_on"
+msgid "Mail turned on for the network"
+msgstr "Se activó el correo de la red"
+
+#. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_mail_records_asked"
 msgid "Mail record fix requested"
 msgstr "Arreglo de registros de correo solicitado"
