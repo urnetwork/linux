@@ -7,6 +7,10 @@
 
 namespace urnw::sidecar::storage {
 
+// The move's route (ST7) as the purchase of a Team opens it: that needs the storage on our
+// servers, and the page leads back there once the settings have arrived.
+inline constexpr const char* kMoveForTeam = "team";
+
 void AddStorageHome(Areas& areas);    // ST2 to ST5
 void AddStorageMove(Areas& areas);    // ST7 to ST16
 void AddPairedDevices(Areas& areas);  // ST18

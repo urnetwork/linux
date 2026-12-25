@@ -2,11 +2,19 @@
 // came of it. Every step is this one page; the controller says which it is at.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <memory>
+#include <utility>
 
 #include "I18n.hpp"
+#include "sidecar/InSight.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/StayAwake.hpp"
+#include "sidecar/account/Account.hpp"
+#include "sidecar/account/TeamWords.hpp"
+#include "sidecar/bot/BotParts.hpp"
 #include "sidecar/storage/Storage.hpp"
+#include "sidecar/storage/StorageMoveRules.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -152,6 +160,76 @@ std::string TimeLeft(const Move& move) {
   return Format(TN_("bot_work_hours_left", "about {} h left", "about {} h left", hours), hours);
 }
 
+// The words of an id with a value in place, "" for none.
+template <typename Value>
+std::string Say(const Words& words, const Value& value) {
+  return words.key ? Format(T_(words.key, words.english), value) : std::string();
+}
+
+std::string TheirDevice(const std::string& name) {
+  return InSentence(SanitizeExternalDisplayText(name));
+}
+
+// Whether the device that does the moving is away. One that hasn't answered for a day is.
+bool IsAway(const Move& move) {
+  return move.waits || move.waits_for_id == urnet::SidecarStorageMoveWaitsForDevice ||
+         move.step_id == urnet::SidecarStorageMoveStepLost;
+}
+
+// What a move that runs here or elsewhere waits for, "" for nothing.
+std::string WaitText(const Move& move) {
+  if (IsAway(move)) return {};  // the device's own line says it
+  const Words words = MoveWaitWords(move.waits_for_id, !move.not_here);
+  if (move.waits_for_id == urnet::SidecarStorageMoveWaitsForCredit)
+    return Say(words, InSentence(MoneyText(move.need_nano_usd, Money::Balance)));
+  return Say(words,
+             SizeInSentence(std::max<int64_t>(0, move.byte_count - move.moved_byte_count)));
+}
+
+// The offer in its own lines, one under the other: what comes when, and what it costs.
+std::vector<std::string> OfferLines(const Move& move) {
+  std::vector<std::string> lines = {
+      T_("storage_move_offer_settings",
+         "Your settings and your list of devices move now. It takes about a minute.")};
+  lines.push_back(
+      0 < move.remaining_millis
+          ? Format(T_("storage_move_offer_files_time",
+                      "Your mail, sessions and files follow after you’ve paid. It takes about {}, "
+                      "and you can use everything meanwhile."),
+                   InSentence(bot::WaitText(std::max<int64_t>(60'000, move.remaining_millis))))
+          : T_("storage_move_offer_files",
+               "Your mail, sessions and files follow after you’ve paid. You can use everything "
+               "meanwhile."));
+  lines.push_back(move.keep_open
+                      ? T_("storage_move_offer_keep_open",
+                           "Keep URnetwork open on this device until it’s done. If it closes, it "
+                           "goes on when you open it again.")
+                      : T_("storage_move_offer_keep_on",
+                           "Keep this device on and online until it’s done."));
+  if (0 < move.month_nano_usd)
+    lines.push_back(Format(T_("storage_move_offer_cost",
+                              "Storage with URnetwork is paid from your credit: about {0} a month "
+                              "for {1}."),
+                           InSentence(MoneyText(move.month_nano_usd, Money::Balance)),
+                           SizeInSentence(move.byte_count)));
+  lines.push_back(T_("storage_move_offer_no_way_back",
+                     "The apps can’t move it back to your own devices yet."));
+  return lines;
+}
+
+// Where the storage is that has to move.
+std::string OfferText(const Move& move) {
+  if (move.blocked_id == urnet::SidecarStorageMoveBlockedDevice)
+    return Format(T_("storage_move_offer_there",
+                     "A Team keeps its settings, mail, sessions and files with URnetwork, "
+                     "encrypted so that only your devices can read them. Yours are on {} now."),
+                  TheirDevice(move.blocked_name));
+  return Format(T_("storage_move_offer_here",
+                   "A Team keeps its settings, mail, sessions and files with URnetwork, encrypted "
+                   "so that only your devices can read them. Yours are on this device now ({})."),
+                SizeInSentence(move.byte_count));
+}
+
 // What the person is to know at this step, each in its own words.
 std::vector<std::string> NotesOf(const Move& move) {
   std::vector<std::string> notes;
@@ -170,17 +248,21 @@ std::vector<std::string> NotesOf(const Move& move) {
   }
   if (move.no_room)
     notes.push_back(T_("storage_move_no_room", "There isn’t enough room where it goes"));
-  if (!move.done_by_name.empty()) {
+  const std::string& step = move.step_id;
+  if (HasMover(step) && !move.done_by_name.empty()) {
     notes.push_back(
-        Format(move.waits ? T_("storage_export_waits", "Waiting for {}")
-                          : T_("storage_move_done_by", "{} does the moving. You can close this."),
-               InSentence(move.done_by_name)));
-  } else if (move.not_here) {
+        Say(MoveDeviceWords(move.done_by_phone, IsAway(move)), TheirDevice(move.done_by_name)));
+    if (0 < move.heard_at_millis)
+      notes.push_back(Format(T_("storage_move_heard", "Last heard from it: {}"),
+                             InSentence(AgoText(move.heard_at_millis))));
+  } else if (move.not_here && (HasMover(step) || step == urnet::SidecarStorageMoveStepFailed)) {
     notes.push_back(T_("storage_move_not_here", "This move can’t be run from this device"));
-  } else if (move.can_pause) {
+  } else if (move.keep_open && IsMoveUnderWay(step)) {
     notes.push_back(T_("storage_export_open_app",
                        "It runs while the app is open, and goes on when you open it again."));
   }
+  if (move.step_id == urnet::SidecarStorageMoveStepLost && !move.blocked_id.empty())
+    notes.push_back(Say(MoveBlockedWords(move.blocked_id), TheirDevice(move.blocked_name)));
   if (move.grace_ends_at_millis) {
     notes.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it."),
                            InSentence(DayText(move.grace_ends_at_millis))));
@@ -192,24 +274,107 @@ std::vector<std::string> NotesOf(const Move& move) {
   return notes;
 }
 
+// Before the move goes on without the device that held the storage: that one is taken out of
+// the network, and what only it had is gone.
+class LostSheet : public LiveSheet {
+ public:
+  LostSheet(Gtk::Widget& over, const Move& move, std::function<void()> goOn)
+      : LiveSheet(over,
+                  Format(T_("storage_move_lost_title", "Continue without {}?"),
+                         TheirDevice(move.done_by_name)),
+                  {}),
+        goOn_(std::move(goOn)) {
+    const std::string device = TheirDevice(move.done_by_name);
+    const std::string heard = InSentence(account::DayAndTime(move.heard_at_millis));
+    Tell(Format(T_("storage_move_lost_body",
+                   "The move stopped halfway, and {0} hasn’t answered since {1}. Only continue if "
+                   "it’s lost or won’t be used again. It will be removed from your network."),
+                device, heard));
+    Tell(Format(T_("storage_move_lost_gone",
+                   "What was only on {} is gone: mail, sessions and files that no other device of "
+                   "yours has."),
+                device))
+        .add_css_class("danger");
+    if (move.lost_changes)
+      Tell(Format(T_("storage_move_lost_changes",
+                     "Changes made after {} could be missing too: people or devices you added or "
+                     "removed, and settings. Your other devices bring back what they have seen, so "
+                     "keep them on until this is done. Afterwards, check your list of devices and "
+                     "people."),
+                  heard));
+    foot_.set_homogeneous(true);
+    auto* wait = MakeButton(ButtonKind::Secondary, {T_("storage_move_lost_wait", "Keep waiting"),
+                                                    [this] { Finish(); }});
+    auto* goes = MakeButton(ButtonKind::Primary, {T_("storage_move_lost_go_on",
+                                                     "Continue without it"),
+                                                  [this] {
+                                                    if (!isRead()) return;
+                                                    Finish();
+                                                    goOn_();
+                                                  },
+                                                  true});
+    for (Gtk::Button* button : {wait, goes}) {
+      WrapButton(*button);
+      foot_.append(*button);
+    }
+    SetFoot(foot_);
+    SetAccept(*goes, told_, true);
+    set_focus(*wait);
+  }
+
+ private:
+  Gtk::Label& Tell(const std::string& text) {
+    told_ += text + "\n";
+    auto* label = MakeParagraph(text);
+    column().append(*label);
+    return *label;
+  }
+
+  const std::function<void()> goOn_;
+  std::string told_;
+  Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
+};
+
 class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
  public:
   explicit StorageMoveScreen(const ScreenContext& context)
       : ListScreen(context, T_("storage_move_title", "Move storage")) {
+    MakeOffer();
     head().AddCard(notice_);
     head().AddBlock(read());
     movesTitle_ = head().AddTitle(T_("storage_move_which", "Which move"));
     head().AddCard(moves_);
     head().AddCard(facts_);
-    progress_.set_margin_top(8);
-    progress_.set_margin_bottom(4);
-    progressCard_.AddBlock(progress_);
+    under_.append(progress_);
+    under_.append(mark_);
+    useData_ = MakeButton(ButtonKind::Text,
+                          {T_("storage_move_use_mobile_data", "Use mobile data"), [this] {
+                             const Move* move = this->move();
+                             if (!move) return;
+                             Act([key = move->key](const Controller& c) {
+                               c.useMobileData(key);
+                             });
+                           }});
+    addCredit_ = MakeButton(ButtonKind::Text, {T_("compute_add_credit", "Add credit"), [this] {
+                                                 this->context().open(Route{"T7"});
+                                               }});
+    for (Gtk::Button* button : {useData_, addCredit_}) {
+      button->set_halign(Gtk::Align::START);
+      under_.append(*button);
+    }
+    under_.set_margin_top(8);
+    under_.set_margin_bottom(4);
+    progressCard_.AddBlock(under_);
     head().AddCard(progressCard_);
     head().AddCard(stopped_);
     placesTitle_ = head().AddTitle(T_("storage_move_where", "Where to"));
     head().AddCard(places_);
     head().AddCard(choices_);
     head().AddBlock(notes_);
+    goOn_ = MakeButton(ButtonKind::Text, {T_("storage_move_lost_go_on", "Continue without it"),
+                                          [this] { AskGoOn(); }});
+    goOn_->set_halign(Gtk::Align::START);
+    head().AddBlock(*goOn_);
     list().MakeCards([](Row& row, const Repo& repo) {
       const std::string kind = RepoKind(repo.kind_id);
       row.SetTitle(repo.name.empty() ? (kind.empty() ? T_("storage_kind_files", "Files") : kind)
@@ -217,10 +382,24 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
       row.SetNote(JoinFacts({kind, Size(repo.byte_count), SanitizeExternalDisplayText(repo.text)}));
       row.SetValue(RepoState(repo.state_id));
     });
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-      return sidecar.openStorageMoveViewController(api);
-    });
+    // each controller is asked once for the Team's move, and not again as the page comes back
+    // into sight
+    const auto looks = std::make_shared<bool>(false);
+    Open(
+        [looks, isForTeam = route().argument == kMoveForTeam](const urnet::Sidecar& sidecar,
+                                                              const urnet::Api& api) {
+          *looks = isForTeam;
+          return sidecar.openStorageMoveViewController(api);
+        },
+        [looks](const Controller& c) {
+          if (std::exchange(*looks, false)) c.lookForTeam();
+        });
   }
+
+#ifdef UR_DEVELOPER_SHELL
+  void ShowQuestionSample() { AskGoOn(); }
+  using ListScreen::alive;
+#endif
 
  protected:
   void Draw(const Snapshot* snapshot) override {
@@ -229,10 +408,13 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     // the rows are the list's
     if (shown_) shown_->rows.reset();
-    notice_.Show(snapshot ? NoticeText(snapshot->notice_id, snapshot->notice_text) : "",
-                 Action{T_("dismiss", "Dismiss"),
-                        [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
+    for (MessageCard* notice : {&notice_, &offerNotice_}) {
+      notice->Show(snapshot ? NoticeText(snapshot->notice_id, snapshot->notice_text) : "",
+                   Action{T_("dismiss", "Dismiss"),
+                          [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
+    }
     ShowMove();
+    drawn_ = true;
   }
 
  private:
@@ -242,6 +424,94 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const Move* move = this->move();
     if (!move || move->not_here || move->waits) return nullptr;
     return shown_->clash ? &*shown_->clash : nullptr;
+  }
+
+  bool At(const char* step) const { return move() && move()->step_id == step; }
+
+  // The offer asks for a yes to all of it, so it stands on the page that knows what was read.
+  void MakeOffer() {
+    column().AddCard(offerNotice_);
+    offerSays_ = MakeParagraph({});
+    column().AddBlock(*offerSays_);
+    column().AddCard(blocked_);
+    column().AddBlock(offerLines_);
+    offerFree_ = MakeParagraph(T_("storage_move_offer_no_charge",
+                                  "You pay nothing before your settings have arrived."));
+    column().AddBlock(*offerFree_);
+  }
+
+  void ShowOffer() {
+    const bool offers = At(urnet::SidecarStorageMoveStepOffer);
+    ShowBody(offers ? nullptr : &list());
+    SetTitle(offers ? T_("storage_move_offer_title", "Your storage moves to URnetwork first")
+                    : T_("storage_move_title", "Move storage"));
+    const std::string blocked =
+        offers ? Say(MoveBlockedWords(move()->blocked_id), TheirDevice(move()->blocked_name))
+               : std::string();
+    const bool whole = offers && blocked.empty();
+    offerSays_->set_text(offers ? OfferText(*move()) : std::string());
+    blocked_.Show(blocked, Action{T_("retry", "Retry"), [this] {
+                                    Act([](const Controller& c) { c.refresh(); });
+                                  }});
+    SetLines(offerLines_, offerShown_, whole ? OfferLines(*move()) : std::vector<std::string>{});
+    offerFree_->set_visible(whole);
+    SetFootRequest(whole && move()->can_start ? "offer " + std::to_string(move()->plan_version)
+                                              : std::string());
+  }
+
+  static void SetLines(Gtk::Box& box, std::vector<std::string>& shown,
+                       std::vector<std::string> lines) {
+    box.set_visible(!lines.empty());
+    if (lines == shown) return;
+    shown = std::move(lines);
+    while (auto* child = box.get_first_child()) box.remove(*child);
+    for (const std::string& line : shown) box.append(*MakeNote(line));
+  }
+
+  void AskGoOn() {
+    const Move* move = this->move();
+    if (!move) return;
+    lostOf_ = LostOf(*move);
+    // a yes names what was shown, so one to an older plan does nothing
+    lost_ = std::make_unique<LostSheet>(*this, *move, [this, version = move->plan_version] {
+      if (CanAskPassword()) Act([version](const Controller& c) { c.goOnWithout(version); });
+    });
+    lost_->present();
+  }
+  static std::string LostOf(const Move& move) {
+    return std::to_string(move.plan_version) + "/" + std::to_string(move.heard_at_millis) +
+           (move.lost_changes ? "/changes/" : "//") + move.done_by_name;
+  }
+  void ShowLost() {
+    const bool can = At(urnet::SidecarStorageMoveStepLost) && move()->blocked_id.empty();
+    goOn_->set_visible(can);
+    SetButtonBusy(*goOn_, shown_ && shown_->act_id == urnet::SidecarStorageMoveActGoOnWithout);
+    AsksPassword(can);
+    // it asked about something that isn't so any more, or it was answered
+    if (lost_ && (!can || LostOf(*move()) != lostOf_ || !lost_->get_visible())) lost_.reset();
+  }
+
+  // The computer stays awake while this app itself moves the storage in front of the person.
+  void KeepAwake() {
+    const Move* move = this->move();
+    const bool runs = move && move->keep_open && move->waits_for_id.empty() &&
+                      (At(urnet::SidecarStorageMoveStepAccount) ||
+                       At(urnet::SidecarStorageMoveStepMoving));
+    awake_.Set(*this, runs && get_mapped(), T_("storage_move_title", "Move storage"));
+  }
+
+  // Back to the purchase that the move was for. It reads anew what may be bought.
+  void GoToPurchase() {
+    if (route().argument == kMoveForTeam) {
+      Leave();
+    } else {
+      context().open(Route{account::kTeamPlan});
+    }
+  }
+  // The page may be gone before the call returns.
+  void Leave() {
+    const auto back = context().back;
+    back();
   }
 
   void ShowMove() {
@@ -262,18 +532,15 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
       choiceOf_ = clashVersion;
       choice_.clear();
     }
+    ShowOffer();
     ShowMoves();
     ShowState();
     ShowPlaces();
     ShowChoices();
-    const std::vector<std::string> notes = move ? NotesOf(*move) : std::vector<std::string>{};
-    if (notes != notesShown_) {
-      notesShown_ = notes;
-      while (auto* child = notes_.get_first_child()) notes_.remove(*child);
-      for (const std::string& note : notes) notes_.append(*MakeNote(note));
-    }
-    notes_.set_visible(!notes.empty());
+    SetLines(notes_, notesShown_, move ? NotesOf(*move) : std::vector<std::string>{});
+    ShowLost();
     ShowAct();
+    KeepAwake();
   }
 
   void ShowMoves() {
@@ -298,6 +565,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     FactsCard::Facts facts;
     bool progress = false;
     std::string stopped;
+    std::string mark;
+    Dot dot = Dot::Waiting;
     const Move* move = this->move();
     if (const Clash* clash = this->clash(); clash && move) {
       const std::string kind = RepoKind(clash->kind_id);
@@ -315,14 +584,37 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
            TimeLeft(*move)});
       const ProgressBar bar = ProgressOfCount(move->moved_byte_count, 0, move->byte_count);
       progress = true;
-      if (move->step_id == urnet::SidecarStorageMoveStepMoving) {
+      if (move->step_id == urnet::SidecarStorageMoveStepAccount) {
+        // it says no number: about a minute
+        mark = WaitText(*move);
+        progress_.Show({}, T_("storage_move_account",
+                              "Moving your settings and your list of devices"));
+      } else if (move->step_id == urnet::SidecarStorageMoveStepUnpaid) {
+        dot = Dot::Good;
+        mark = move->done_by_name.empty()
+                   ? T_("storage_move_unpaid",
+                        "Your settings and your list of devices are with URnetwork now. Your mail, "
+                        "sessions and files stay on this device until you’ve paid for the Team. "
+                        "Everything works as before.")
+                   : Format(T_("storage_move_unpaid_there",
+                               "Your settings and your list of devices are with URnetwork now. "
+                               "Your mail, sessions and files stay on {} until you’ve paid for the "
+                               "Team. Everything works as before."),
+                            TheirDevice(move->done_by_name));
+      } else if (move->step_id == urnet::SidecarStorageMoveStepMoving) {
+        mark = WaitText(*move);
         progress_.Show(bar, moved, Doing(*move));
-      } else if (move->step_id == urnet::SidecarStorageMoveStepPaused) {
+      } else if (move->step_id == urnet::SidecarStorageMoveStepLost) {
+        progress_.Show(bar, moved);
+      } else if (move->step_id == urnet::SidecarStorageMoveStepPaused ||
+                 !IsMoveStep(move->step_id)) {
         progress_.Show(bar, JoinFacts({T_("burner_paused", "Paused"), moved}));
       } else if (move->step_id == urnet::SidecarStorageMoveStepFailed) {
         progress_.Show(bar, moved);
-        stopped = move->error_text.empty()
-                      ? T_("storage_move_stopped", "The move stopped. Nothing is lost.")
+        // the server's words are English, and what a Team's move says is known by its id
+        const Words why = MoveFailedWords(move->error_id);
+        stopped = move->error_text.empty() || move->reason_id == "upgrade"
+                      ? T_(why.key, why.english)
                       : move->error_text;
       } else if (move->step_id == urnet::SidecarStorageMoveStepDone) {
         progress_.Show(ProgressOfCount(1, 0, 1), MovedWords(*move));
@@ -332,14 +624,30 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
       }
     }
     facts_.Show(facts);
+    progress_.set_visible(!At(urnet::SidecarStorageMoveStepUnpaid));
+    ShowMark(dot, mark);
+    const bool moving = At(urnet::SidecarStorageMoveStepMoving);
+    useData_->set_visible(moving && move->can_use_mobile_data);
+    SetButtonBusy(*useData_, shown_ && shown_->act_id == urnet::SidecarStorageMoveActMobileData);
+    addCredit_->set_visible(moving &&
+                            move->waits_for_id == urnet::SidecarStorageMoveWaitsForCredit);
     progressCard_.set_visible(progress);
     stopped_.Show(stopped);
   }
 
+  // What the move waits for or has reached, with its dot.
+  void ShowMark(Dot dot, const std::string& words) {
+    mark_.set_visible(!words.empty());
+    if (words == marked_) return;
+    marked_ = words;
+    while (auto* child = mark_.get_first_child()) mark_.remove(*child);
+    if (words.empty()) return;
+    mark_.append(*MakeStatus(dot, words));
+    if (drawn_) Announce(*this, words);
+  }
+
   static std::string Doing(const Move& move) {
-    if (move.waits)
-      return Format(T_("storage_export_waits", "Waiting for {}"), InSentence(move.done_by_name));
-    if (move.now_repo_name.empty()) return {};
+    if (IsAway(move) || !move.waits_for_id.empty() || move.now_repo_name.empty()) return {};
     if (move.now_repo_state == urnet::SidecarStorageMoveRepoFreeing) {
       if (IsHere(move.from))
         return Format(T_("storage_move_freeing_here", "Freeing {} on this device"),
@@ -414,6 +722,23 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                   },
                   false, !choice_.empty()},
                  waiting}});
+    } else if (At(urnet::SidecarStorageMoveStepOffer)) {
+      if (!move->can_start || !move->blocked_id.empty()) {
+        ShowFoot({});
+        return;
+      }
+      Action moves{T_("storage_move_offer_action", "Move and continue"),
+                   [this, version = move->plan_version] {
+                     Act([version](const Controller& c) { c.startMove(version, ""); });
+                   }};
+      moves.approves = true;
+      ShowFoot({{ButtonKind::Secondary, {T_("not_now", "Not now"), [this] { Leave(); }}},
+                {ButtonKind::Primary, moves, waiting}});
+    } else if (At(urnet::SidecarStorageMoveStepUnpaid)) {
+      ShowFoot({{ButtonKind::Primary, {T_("storage_move_unpaid_action", "Continue to payment"),
+                                       [this] { GoToPurchase(); }}}});
+    } else if (!IsMoveStep(move->step_id)) {
+      ShowFoot({});
     } else if (move->can_start) {
       // a yes names what was shown, so one to an older plan does nothing
       ShowFoot(
@@ -426,7 +751,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
             waiting}});
     } else if (move->can_resume) {
       ShowFoot({{ButtonKind::Primary,
-                 {T_("templates_resume", "Resume"),
+                 {At(urnet::SidecarStorageMoveStepFailed) ? T_("try_again", "Try again")
+                                                          : T_("templates_resume", "Resume"),
                   [this, key = move->key] { Act([key](const Controller& c) { c.resume(key); }); }},
                  waiting}});
     } else if (move->can_pause) {
@@ -451,12 +777,31 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   FactsCard facts_;
   Group progressCard_;
   Progress progress_;
+  Gtk::Box under_{Gtk::Orientation::VERTICAL, kGapTight};  // the card's one block
+  Gtk::Box mark_{Gtk::Orientation::VERTICAL, 0};
+  std::string marked_;
+  Gtk::Button* useData_ = nullptr;
+  Gtk::Button* addCredit_ = nullptr;
   MessageCard stopped_;
   Gtk::Label* placesTitle_ = nullptr;
   KeyedGroup places_;
   KeyedGroup choices_;
   Gtk::Box notes_{Gtk::Orientation::VERTICAL, kGapTight};
   std::vector<std::string> notesShown_;
+  bool drawn_ = false;
+
+  MessageCard offerNotice_;
+  Gtk::Label* offerSays_ = nullptr;
+  MessageCard blocked_;
+  Gtk::Box offerLines_{Gtk::Orientation::VERTICAL, kGapTight};
+  std::vector<std::string> offerShown_;
+  Gtk::Label* offerFree_ = nullptr;
+
+  Gtk::Button* goOn_ = nullptr;
+  std::unique_ptr<LostSheet> lost_;
+  std::string lostOf_;
+  StayAwake awake_;
+  InSight inFront_{*this, [this](bool) { KeepAwake(); }};
 };
 
 #ifdef UR_DEVELOPER_SHELL
@@ -489,6 +834,106 @@ Snapshot Sample(const std::string& step, int repos) {
   }
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
   return snapshot;
+}
+
+// The move that comes before a Team is bought, from this computer to our servers.
+Snapshot TeamSample(const std::string& step, int repos = 5) {
+  Snapshot sample = Sample(step, repos);
+  sample.move->reason_id = "upgrade";
+  sample.move->plan_version = 7;
+  sample.move->from = Place{"a", urnet::SidecarStorageStoreIsland, ""};
+  sample.move->to = Place{"b", urnet::SidecarStorageStoreHosted, ""};
+  sample.move->keep_open = true;
+  return sample;
+}
+
+// The same as another of the person's devices shows it: no repos, only how much.
+Snapshot ElsewhereSample(const std::string& step, bool phone) {
+  Snapshot sample = TeamSample(step, 0);
+  sample.move->keep_open = false;
+  sample.move->not_here = true;
+  sample.move->not_here_id = urnet::SidecarStorageMoveNotHereDevice;
+  sample.move->done_by_name = phone ? "sam-phone" : "sam-desktop";
+  sample.move->done_by_phone = phone;
+  sample.move->heard_at_millis = 1'766'000'000'000;
+  return sample;
+}
+
+void AddTeamPreviews(Areas& areas) {
+  const auto add = [&areas](const std::string& name, const Snapshot& sample) {
+    areas.AddPreview("storage-team-" + name,
+                     {Section::Account, {}, MakesSample<StorageMoveScreen>(sample)});
+  };
+  Snapshot offer = TeamSample(urnet::SidecarStorageMoveStepOffer, 0);
+  offer.move->can_start = true;
+  offer.move->month_nano_usd = 620'000'000;
+  add("offer", offer);
+  offer.move->month_nano_usd = offer.move->remaining_millis = 0;
+  offer.move->keep_open = false;
+  add("offer-plain", offer);
+  offer.move->can_start = false;
+  for (const char* blocked :
+       {urnet::SidecarStorageMoveBlockedDevice, urnet::SidecarStorageMoveBlockedOwner,
+        urnet::SidecarStorageMoveBlockedUpdate, urnet::SidecarStorageMoveBlockedBusy,
+        urnet::SidecarStorageMoveBlockedConnection, urnet::SidecarStorageMoveBlockedServer,
+        urnet::SidecarStorageMoveBlockedRefused}) {
+    offer.move->blocked_id = blocked;
+    offer.move->blocked_name = "sam-phone";
+    add(std::string("offer-") + blocked, offer);
+  }
+  add("account", TeamSample(urnet::SidecarStorageMoveStepAccount));
+  add("unpaid", TeamSample(urnet::SidecarStorageMoveStepUnpaid));
+  add("unpaid-there", ElsewhereSample(urnet::SidecarStorageMoveStepUnpaid, true));
+  Snapshot moving = TeamSample(urnet::SidecarStorageMoveStepMoving);
+  moving.move->can_pause = true;
+  moving.move->now_repo_name = "limiter-fix";
+  add("moving", moving);
+  moving.move->need_nano_usd = 1'240'000'000;
+  for (const char* waits :
+       {urnet::SidecarStorageMoveWaitsForConnection, urnet::SidecarStorageMoveWaitsForUnmetered,
+        urnet::SidecarStorageMoveWaitsForRoom, urnet::SidecarStorageMoveWaitsForServer,
+        urnet::SidecarStorageMoveWaitsForCredit}) {
+    moving.move->waits_for_id = waits;
+    moving.move->can_use_mobile_data =
+        moving.move->waits_for_id == urnet::SidecarStorageMoveWaitsForUnmetered;
+    add(std::string("moving-") + waits, moving);
+  }
+  for (const bool phone : {false, true}) {
+    const std::string device = phone ? "-phone" : "-computer";
+    Snapshot there = ElsewhereSample(urnet::SidecarStorageMoveStepMoving, phone);
+    add("there" + device, there);
+    there.move->waits = true;
+    there.move->waits_for_id = urnet::SidecarStorageMoveWaitsForDevice;
+    add("away" + device, there);
+  }
+  Snapshot lost = ElsewhereSample(urnet::SidecarStorageMoveStepLost, true);
+  lost.move->lost_changes = true;
+  add("lost", lost);
+  areas.AddPreview("storage-team-lost-question",
+                   {Section::Account, {}, [lost](const ScreenContext& context) -> Screen* {
+                      auto* screen = Gtk::make_managed<StorageMoveScreen>(context);
+                      screen->ShowSample(lost);
+                      Glib::signal_idle().connect_once([alive = screen->alive(), screen] {
+                        if (!alive.expired()) screen->ShowQuestionSample();
+                      });
+                      return screen;
+                    }});
+  lost.move->blocked_id = urnet::SidecarStorageMoveBlockedOwner;
+  add("lost-owner", lost);
+  Snapshot failed = TeamSample(urnet::SidecarStorageMoveStepFailed);
+  failed.move->can_resume = true;
+  failed.move->error_text = "no space left on device";
+  const std::pair<const char*, const char*> errors[] = {
+      {"failed", ""}, {"failed-room", "STORAGE_NO_ROOM"}, {"failed-refused", "STORAGE_REFUSED"}};
+  for (const auto& [name, error] : errors) {
+    failed.move->error_id = error;
+    add(name, failed);
+  }
+  add("done", TeamSample(urnet::SidecarStorageMoveStepDone));
+  // one that this app doesn't know
+  Snapshot unknown = TeamSample("later");
+  unknown.move->can_resume = true;
+  add("unknown", unknown);
 }
 
 void AddPreviews(Areas& areas) {
@@ -526,6 +971,7 @@ void AddPreviews(Areas& areas) {
   Snapshot none;
   none.read = SampleRead<urnet::SidecarReadState>("empty");
   add("storage-move-none", none);
+  AddTeamPreviews(areas);
 }
 #endif
 

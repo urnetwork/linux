@@ -21,6 +21,7 @@
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/compute/PlanWords.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
+#include "sidecar/storage/Storage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -331,7 +332,11 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     account_ = context.host.signal_account().connect([this] {
       Act([guest = Guest()](const Controller& c) { c.setGuest(guest); });
     });
-    seen_ = signal_map().connect([this] { FollowWindow(); });
+    seen_ = signal_map().connect([this] {
+      FollowWindow();
+      // back from the storage's move: what may be bought has changed
+      if (std::exchange(moves_, false)) Act([](const Controller& c) { c.refresh(); });
+    });
     OpenByApi([guest = Guest()](const urnet::Api& api) {
       Controller plan = api.openSidecarTeamPlanViewController();
       if (!plan) return plan;
@@ -737,6 +742,14 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
       Ask<bool>([id = handoff.handoff_id](const Controller& c) { return c.takeHandoff(id); },
                 [this, handoff](const bool& taken) {
                   if (!taken) return;
+                  if (handoff.kind == urnet::SidecarTeamHandoffOpenMove) {
+                    Act([id = handoff.handoff_id, kind = handoff.kind](const Controller& c) {
+                      c.handoffDone(id, kind, urnet::SidecarComputeOutcomeDone);
+                    });
+                    moves_ = true;
+                    context().open(Route{"ST7", storage::kMoveForTeam});
+                    return;
+                  }
                   bot::RunHandoff(context().host, handoff,
                                   [this, alive = alive(), id = handoff.handoff_id,
                                    kind = handoff.kind](const char* outcome) {
@@ -774,6 +787,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   std::optional<Snapshot> now_;
+  bool moves_ = false;  // the storage's move is open over this page
   // the seats the person set, and those they set it from
   int64_t want_ = 0;
   int64_t setFrom_ = -1;
