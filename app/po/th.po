@@ -4297,6 +4297,176 @@ msgctxt "approvals_failed"
 msgid "Couldn’t load approvals."
 msgstr "โหลดการอนุมัติไม่ได้"
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where only an admin of the network can end the approval.
+msgctxt "approvals_lasting_admin"
+msgid "An admin of the network can take this back."
+msgstr "ผู้ดูแลเครือข่ายเพิกถอนรายการนี้ได้"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The question before an approval ends.
+msgctxt "approvals_lasting_ask"
+msgid "Take this approval back?"
+msgstr "เพิกถอนการอนุมัตินี้หรือไม่"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a device's access: a port, a published name, a private network, a shell. The device is the one that loses it.
+msgctxt "approvals_lasting_ask_access"
+msgid "{} loses this access. To get it again, it has to ask you."
+msgstr "{} จะเสียสิทธิ์เข้าถึงนี้ หากต้องการใช้อีก ต้องถามคุณใหม่"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for several uses of one action and for finishing work without asking: what changes and what doesn't.
+msgctxt "approvals_lasting_ask_body"
+msgid "From now on, your agent asks you again. What it already did stays as it is."
+msgstr "นับจากนี้เอเจนต์ของคุณจะถามคุณอีกครั้ง สิ่งที่ทำไปแล้วจะคงอยู่ตามเดิม"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.
+msgctxt "approvals_lasting_ask_network"
+msgid "The other network and yours can’t reach each other this way any more."
+msgstr "เครือข่ายอื่นกับเครือข่ายของคุณจะเข้าถึงกันด้วยวิธีนี้ไม่ได้อีก"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.
+msgctxt "approvals_lasting_cloud"
+msgid "Agents on your cloud computers can use it too"
+msgstr "เอเจนต์บนคอมพิวเตอร์คลาวด์ของคุณก็ใช้ได้เช่นกัน"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note under the list when older approvals stand than it can show.
+msgctxt "approvals_lasting_cut"
+msgid "You have older approvals that aren’t shown here."
+msgstr "คุณมีการอนุมัติที่เก่ากว่าซึ่งไม่ได้แสดงที่นี่"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, on a device that may not end approvals.
+msgctxt "approvals_lasting_device"
+msgid "Take this back on another of your devices. This one can’t."
+msgstr "เพิกถอนรายการนี้บนอุปกรณ์อื่นของคุณ อุปกรณ์นี้ทำไม่ได้"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After an approval was taken back.
+msgctxt "approvals_lasting_done"
+msgid "Taken back"
+msgstr "เพิกถอนแล้ว"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After an approval was taken back, while the history that all devices read doesn't say so yet.
+msgctxt "approvals_lasting_done_untold"
+msgid "Taken back. Your other devices don’t show it yet."
+msgstr "เพิกถอนแล้ว อุปกรณ์อื่นของคุณยังไม่แสดงข้อมูลนี้"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where another device of the person's is the only one that can end the approval.
+msgctxt "approvals_lasting_elsewhere"
+msgid "Take this back on {}."
+msgstr "เพิกถอนรายการนี้บน {}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. When nothing lasts.
+msgctxt "approvals_lasting_empty"
+msgid "Nothing is allowed for longer than one time."
+msgstr "ไม่มีสิ่งใดที่อนุญาตไว้มากกว่าหนึ่งครั้ง"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The title of the list of approvals that were taken back.
+msgctxt "approvals_lasting_ended"
+msgid "No longer allowed"
+msgstr "ไม่อนุญาตแล้ว"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that was taken back: the device it was taken back on, and when.
+msgctxt "approvals_lasting_ended_on"
+msgid "Taken back on {0}, {1}"
+msgstr "เพิกถอนบน {0}, {1}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the device it was given for.
+msgctxt "approvals_lasting_for"
+msgid "For {}"
+msgstr "สำหรับ {}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the approval had ended before.
+msgctxt "approvals_lasting_gone"
+msgid "This had already ended."
+msgstr "รายการนี้สิ้นสุดไปก่อนแล้ว"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A group of the list and a filter: what is shared with another network, or by one.
+msgctxt "approvals_lasting_networks"
+msgid "Other networks"
+msgstr "เครือข่ายอื่น"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that never ends by itself.
+msgctxt "approvals_lasting_no_end"
+msgid "Until you take it back"
+msgstr "จนกว่าคุณจะเพิกถอน"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that no request asked for: the person set it up themselves, such as a repository they added to their list.
+msgctxt "approvals_lasting_no_record"
+msgid "You set this up yourself"
+msgstr "คุณตั้งค่านี้เอง"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.
+msgctxt "approvals_lasting_not_confirmed"
+msgid "Your key didn’t confirm this, so nothing was taken back."
+msgstr "กุญแจของคุณไม่ได้ยืนยันรายการนี้ จึงยังไม่ได้เพิกถอนสิ่งใด"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.
+msgctxt "approvals_lasting_note"
+msgid "What you allowed for longer than one time. Take one back, and your agents have to ask again."
+msgstr "สิ่งที่คุณอนุญาตไว้มากกว่าหนึ่งครั้ง หากเพิกถอน เอเจนต์ของคุณจะต้องถามอีกครั้ง"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the device the person said yes on.
+msgctxt "approvals_lasting_on"
+msgid "Approved on {}"
+msgstr "อนุมัติบน {}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the computer that asked also approved it, with the approval key it holds.
+msgctxt "approvals_lasting_own_key"
+msgid "Approved with the key on {}"
+msgstr "อนุมัติด้วยกุญแจบน {}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. What was allowed: a device reaches a private network through another device.
+msgctxt "approvals_lasting_route"
+msgid "Reach a private network"
+msgstr "เข้าถึงเครือข่ายส่วนตัว"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The hint of the search field over a long list.
+msgctxt "approvals_lasting_search"
+msgid "Search approvals"
+msgstr "ค้นหาการอนุมัติ"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A group of the list and a filter: approvals that cover several uses of one action, such as ten emails to one address.
+msgctxt "approvals_lasting_several"
+msgid "Several uses"
+msgstr "ใช้ได้หลายครั้ง"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. What was allowed: a device opens a command line on another device.
+msgctxt "approvals_lasting_shell"
+msgid "Open a shell"
+msgstr "เปิดเชลล์"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note over the list while some kinds of approvals can't be read.
+msgctxt "approvals_lasting_some_unread"
+msgid "Some approvals can’t be read right now, so this list isn’t complete."
+msgstr "ขณะนี้อ่านการอนุมัติบางรายการไม่ได้ รายการนี้จึงไม่ครบถ้วน"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the list was read again and the approval is still in it.
+msgctxt "approvals_lasting_still"
+msgid "This wasn’t taken back. Try again."
+msgstr "รายการนี้ยังไม่ถูกเพิกถอน ลองอีกครั้ง"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The button that ends an approval, on its row's page and in the question.
+msgctxt "approvals_lasting_take_back"
+msgid "Take back"
+msgstr "เพิกถอน"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The page's title and the row that opens it from Settings, Approvals.
+msgctxt "approvals_lasting_title"
+msgid "Lasting approvals"
+msgstr "การอนุมัติที่มีผลต่อเนื่อง"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when what keeps the approval couldn't be read.
+msgctxt "approvals_lasting_unread"
+msgid "This can’t be read right now, so nothing was taken back. Try again."
+msgstr "ขณะนี้อ่านรายการนี้ไม่ได้ จึงยังไม่ได้เพิกถอนสิ่งใด ลองอีกครั้ง"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when no answer came. The page reads the list again and then says which it was.
+msgctxt "approvals_lasting_unsure"
+msgid "No answer came. This may or may not have ended."
+msgstr "ไม่มีคำตอบกลับมา รายการนี้อาจสิ้นสุดแล้วหรือยังไม่สิ้นสุด"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that covers a number of uses: how many are left of how many.
+msgctxt "approvals_lasting_uses"
+msgid "Uses left: {0} of {1}"
+msgstr "จำนวนครั้งที่เหลือ: {0} จาก {1}"
+
 #. transfer stats and split rules; Linux: the header over the apps not yet excluded in Settings > Exclude apps from the VPN.
 msgctxt "apps"
 msgid "Apps"
@@ -31619,6 +31789,11 @@ msgctxt "team_change_role"
 msgid "Role"
 msgstr "บทบาท"
 
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A change that waits for another admin: the name of its kind, beside “Change roles” and “Remove a device”.
+msgctxt "team_change_role_rights"
+msgid "Rights of a role"
+msgstr "สิทธิ์ของบทบาท"
+
 #. A change by the team’s admins that waits for another admin (TM7): its name in the list. Some people get another role.
 msgctxt "team_change_roles"
 msgid "Change roles"
@@ -31789,6 +31964,31 @@ msgctxt "team_failed"
 msgid "The team couldn’t be read."
 msgstr "อ่านข้อมูลทีมไม่ได้"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On a group’s page, and the title of its sheet.
+msgctxt "team_group_add"
+msgid "Add people"
+msgstr "เพิ่มคน"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Row on a group’s role page, which opens the group’s people.
+msgctxt "team_group_edit"
+msgid "Change who is in it"
+msgstr "เปลี่ยนคนในกลุ่ม"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A group’s page without people.
+msgctxt "team_group_empty"
+msgid "Nobody is in this group."
+msgstr "ไม่มีใครอยู่ในกลุ่มนี้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the sheet, when there is nobody to choose.
+msgctxt "team_group_none"
+msgid "Everyone in the team is in it already, or nobody matches."
+msgstr "ทุกคนในทีมอยู่ในกลุ่มแล้ว หรือไม่มีใครตรงกัน"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Its search field.
+msgctxt "team_group_search"
+msgid "Search people"
+msgstr "ค้นหาคน"
+
 #. Android Team TM2 and TM8 identity provider
 msgctxt "team_identity_provider"
 msgid "Identity provider"
@@ -31893,6 +32093,81 @@ msgstr "โปรแกรมที่ใช้ไคลเอนต์นี้
 msgctxt "team_oauth_clients"
 msgid "OAuth clients"
 msgstr "ไคลเอนต์ OAuth"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A size to choose for the role’s range of IP addresses.
+msgctxt "team_own_role_addresses"
+msgid "Room for {} devices"
+msgstr "ที่สำหรับอุปกรณ์ {} เครื่อง"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the choice of the range. An address must not look like a proof.
+msgctxt "team_own_role_addresses_about"
+msgid "Devices of this role get an address from this range. It doesn’t prove the role, and gives no access."
+msgstr "อุปกรณ์ในบทบาทนี้จะได้ที่อยู่จากช่วงนี้ ที่อยู่ไม่ได้พิสูจน์บทบาทและไม่ได้ให้สิทธิ์เข้าถึง"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: devices with its tag have the role.
+msgctxt "team_own_role_devices"
+msgid "For devices"
+msgstr "สำหรับอุปกรณ์"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under “Can manage”. The most important sentence of the page: the access comes at once, the right to manage only once enough people have signed.
+msgctxt "team_own_role_halves"
+msgid "People added to the role get its access at once. They get its rights only when Owners and Admins have signed."
+msgstr "คนที่ถูกเพิ่มในบทบาทจะได้สิทธิ์เข้าถึงทันที แต่จะได้สิทธิ์จัดการก็ต่อเมื่อเจ้าของและผู้ดูแลระบบลงนามแล้ว"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Why a role can’t be removed yet.
+msgctxt "team_own_role_has_rights"
+msgid "First take the rights from everyone who has them."
+msgstr "นำสิทธิ์ออกจากทุกคนที่มีสิทธิ์ก่อน"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field: it has signs that no name can have, or is too long.
+msgctxt "team_own_role_name_bad"
+msgid "A role can’t have this name."
+msgstr "บทบาทใช้ชื่อนี้ไม่ได้"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field.
+msgctxt "team_own_role_name_taken"
+msgid "Another role has this name already."
+msgstr "มีบทบาทอื่นใช้ชื่อนี้แล้ว"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under Roles (TM5): the button, and the title of the page that makes one.
+msgctxt "team_own_role_new"
+msgid "New role"
+msgstr "บทบาทใหม่"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: people can have the role.
+msgctxt "team_own_role_people"
+msgid "For people"
+msgstr "สำหรับคน"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Button on a role’s page. It takes the role away, not its people.
+msgctxt "team_own_role_remove"
+msgid "Remove role"
+msgstr "ลบบทบาท"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under name, people, devices and addresses: how these are saved.
+msgctxt "team_own_role_shared"
+msgid "Name, people, devices and addresses are saved together with your other changes to the access rules."
+msgstr "ชื่อ คน อุปกรณ์ และที่อยู่จะบันทึกพร้อมกับการเปลี่ยนแปลงอื่นของคุณในกฎการเข้าถึง"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Heading over the roles that the team made itself, above “Built in”.
+msgctxt "team_own_roles"
+msgid "The team’s own roles"
+msgstr "บทบาทของทีมเอง"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Asked once, before the first own role of a team that existed before.
+msgctxt "team_own_roles_turn_on"
+msgid "Turn on the team’s own roles?"
+msgstr "เปิดใช้บทบาทของทีมเองหรือไม่"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question.
+msgctxt "team_own_roles_turn_on_about"
+msgid "This can’t be turned off again."
+msgstr "ปิดสิ่งนี้ในภายหลังไม่ได้"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.
+msgctxt "team_own_roles_turn_on_devices"
+msgid "These devices pause until they’re updated"
+msgstr "อุปกรณ์เหล่านี้จะหยุดชั่วคราวจนกว่าจะอัปเดต"
 
 #. Team People (TM1): the Team overview's People navigation row, the destination heading, and the named directory-loading slot.
 msgctxt "team_people"
@@ -32194,6 +32469,116 @@ msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "นำออกแล้ว การเข้าถึงสิ้นสุดลง"
 
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who is in the role, but whose rights nobody has signed.
+msgctxt "team_right_access_only"
+msgid "Has the access, not the rights"
+msgstr "มีสิทธิ์เข้าถึง ไม่มีสิทธิ์จัดการ"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_billing"
+msgid "See and change the plan, seats and payment"
+msgstr "ดูและเปลี่ยนแผน ที่นั่ง และการชำระเงิน"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Title of the sheet on which a change of the rights is signed.
+msgctxt "team_right_change"
+msgid "Change who can manage what?"
+msgstr "เปลี่ยนว่าใครจัดการอะไรได้หรือไม่"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_devices"
+msgid "Let devices in and remove them"
+msgstr "ให้อุปกรณ์เข้าร่วมและนำอุปกรณ์ออก"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under “Discard your changes?” (team_rules_discard_title), on leaving the page of the rights with something chosen.
+msgctxt "team_right_discard_body"
+msgid "Nobody’s rights change."
+msgstr "สิทธิ์ของทุกคนยังคงเหมือนเดิม"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. What came of it.
+msgctxt "team_right_done"
+msgid "The rights were changed."
+msgstr "เปลี่ยนสิทธิ์แล้ว"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. On that sheet, under a person’s address. A list of rights follows.
+msgctxt "team_right_gains"
+msgid "Gets: {}"
+msgstr "ได้รับ: {}"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Heading over the people of the role, each with a switch.
+msgctxt "team_right_holders"
+msgid "Who has these rights"
+msgstr "ใครมีสิทธิ์เหล่านี้"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch. To end a key is to revoke it.
+msgctxt "team_right_keys"
+msgid "Make and end auth keys, API keys and OAuth clients"
+msgstr "สร้างและเพิกถอนคีย์การตรวจสอบสิทธิ์ คีย์ API และไคลเอนต์ OAuth"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. On a role’s page, under “Who has these rights” (team_right_holders), the second line of a person who left the role while the rights that owners and admins signed for them still count. The other half of team_right_access_only.
+msgctxt "team_right_left_role"
+msgid "Not in the role anymore, but still has its rights"
+msgstr "ไม่ได้อยู่ในบทบาทนี้แล้ว แต่ยังมีสิทธิ์จัดการ"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. On that sheet, under a person’s address. A list of rights follows.
+msgctxt "team_right_loses"
+msgid "Loses: {}"
+msgstr "เสีย: {}"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the right to see everything, which can’t be turned off while another right is on.
+msgctxt "team_right_needs_read"
+msgid "Comes with every other right."
+msgstr "มาพร้อมกับสิทธิ์อื่นทุกสิทธิ์"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off for this person.
+msgctxt "team_right_no_admin"
+msgid "Only Owners and Admins give rights."
+msgstr "เฉพาะเจ้าของและผู้ดูแลระบบเท่านั้นที่ให้สิทธิ์จัดการได้"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who can’t get the rights yet.
+msgctxt "team_right_no_device"
+msgid "None of their devices is in the team’s network yet."
+msgstr "ยังไม่มีอุปกรณ์ของคนนี้ในเครือข่ายของทีม"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In place of the rights.
+msgctxt "team_right_no_people"
+msgid "A role for devices only has no rights."
+msgstr "บทบาทสำหรับอุปกรณ์อย่างเดียวไม่มีสิทธิ์จัดการ"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off for this person. Their own role in the team doesn’t have the right.
+msgctxt "team_right_not_yours"
+msgid "You can’t change this, because your own role doesn’t have it."
+msgstr "คุณเปลี่ยนสิ่งนี้ไม่ได้ เพราะบทบาทของคุณเองไม่มีสิทธิ์นี้"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In place of the rights, in a team that existed before own roles did.
+msgctxt "team_right_off"
+msgid "The team has to turn on its own roles first."
+msgstr "ทีมต้องเปิดใช้บทบาทของตนเองก่อน"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch. Member is the built-in role.
+msgctxt "team_right_people"
+msgid "Invite people as Members, and remove people who manage nothing"
+msgstr "เชิญคนเป็นสมาชิก และนำคนที่ไม่ได้จัดการสิ่งใดออก"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_policy"
+msgid "Change the access rules, groups, tags, roles and DNS"
+msgstr "เปลี่ยนกฎการเข้าถึง กลุ่ม แท็ก บทบาท และ DNS"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_read"
+msgid "See the team’s settings, devices and audit log"
+msgstr "ดูการตั้งค่า อุปกรณ์ และบันทึกการตรวจสอบของทีม"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. The button that shows what would change for whom, before it is signed.
+msgctxt "team_right_review"
+msgid "Review the rights"
+msgstr "ตรวจสอบสิทธิ์"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off: with so few people, a change of it could never get enough signatures.
+msgctxt "team_right_too_few"
+msgid "Too few people in the team could sign this."
+msgstr "มีคนในทีมที่ลงนามเรื่องนี้ได้น้อยเกินไป"
+
 #. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. The row that opens it, and its button.
 msgctxt "team_role_change"
 msgid "Change role"
@@ -32354,6 +32739,11 @@ msgctxt "team_roles_block_taken"
 msgid "{0} of {1} addresses taken"
 msgstr "ใช้ที่อยู่ไปแล้ว {0} จาก {1}"
 
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Heading over the seven roles that every team has, such as Owner and Admin.
+msgctxt "team_roles_built_in"
+msgid "Built in"
+msgstr "มีมาให้แล้ว"
+
 #. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. Nobody has written a policy for this team yet.
 msgctxt "team_roles_default_policy"
 msgid "This team uses the policy that every team starts with."
@@ -32411,6 +32801,331 @@ msgctxt "team_roles_upgrade"
 msgid "The team’s policy has rules that this version of the app can’t read. Update the app."
 msgstr "นโยบายของทีมมีกฎที่แอปเวอร์ชันนี้อ่านไม่ได้ โปรดอัปเดตแอป"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule or a person that the person added and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_added"
+msgid "Added"
+msgstr "เพิ่มแล้ว"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: the Team’s admins.
+msgctxt "team_rule_admins"
+msgid "Admins"
+msgstr "ผู้ดูแลระบบ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: the Team’s auditors.
+msgctxt "team_rule_auditors"
+msgid "Auditors"
+msgstr "ผู้ตรวจสอบ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_approvers"
+msgid "The team’s plan allows one approval, not two."
+msgstr "แผนของทีมอนุญาตการอนุมัติหนึ่งครั้ง ไม่ใช่สองครั้ง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, and on a group’s page in place of the ways to change it.
+msgctxt "team_rule_bad_directory"
+msgid "Your identity provider keeps this group."
+msgstr "ผู้ให้บริการข้อมูลประจำตัวของคุณเป็นผู้ดูแลกลุ่มนี้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: one of the three is still empty.
+msgctxt "team_rule_bad_empty"
+msgid "Choose from whom, what they can reach and what it allows."
+msgstr "เลือกว่ากฎใช้กับใคร เข้าถึงอะไรได้ และอนุญาตอะไร"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_group"
+msgid "The team has no such group: {}"
+msgstr "ทีมไม่มีกลุ่มนี้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_limit"
+msgid "The team’s plan has no room for more rules or groups."
+msgstr "แผนของทีมไม่มีที่สำหรับกฎหรือกลุ่มเพิ่ม"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_network"
+msgid "The team knows no such network: {}"
+msgstr "ทีมไม่รู้จักเครือข่ายนี้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, for a reason without words of its own.
+msgctxt "team_rule_bad_other"
+msgid "The policy doesn’t take this."
+msgstr "นโยบายไม่รับสิ่งนี้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_person"
+msgid "Not in the team: {}"
+msgstr "ไม่อยู่ในทีม: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: known to the policy, and of a kind that this field doesn’t take.
+msgctxt "team_rule_bad_place"
+msgid "This can’t stand here: {}"
+msgstr "วางสิ่งนี้ที่นี่ไม่ได้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_ports"
+msgid "Ports only go with devices."
+msgstr "พอร์ตใช้ได้กับอุปกรณ์เท่านั้น"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_repo"
+msgid "The team has no such repository: {}"
+msgstr "ทีมไม่มีที่เก็บนี้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_role"
+msgid "One of the team’s roles is made of this group."
+msgstr "บทบาทหนึ่งของทีมประกอบด้วยกลุ่มนี้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_rule"
+msgid "These parts don’t go together."
+msgstr "ส่วนเหล่านี้ใช้ร่วมกันไม่ได้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_tag"
+msgid "The team has no such tag: {}"
+msgstr "ทีมไม่มีแท็กนี้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor and in the review: why the policy doesn’t take a rule.
+msgctxt "team_rule_bad_text"
+msgid "A rule can’t name this: {}"
+msgstr "กฎระบุสิ่งนี้ไม่ได้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_too_long"
+msgid "The team’s plan doesn’t allow access for this long."
+msgstr "แผนของทีมไม่อนุญาตการเข้าถึงที่นานขนาดนี้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours. Only through is team_rules_via.
+msgctxt "team_rule_bad_via"
+msgid "“Only through” goes with other networks alone."
+msgstr "“ผ่านทางนี้เท่านั้น” ใช้ได้กับเครือข่ายอื่นเท่านั้น"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule that the person changed and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_changed"
+msgid "Changed"
+msgstr "เปลี่ยนแล้ว"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over the comment that stands above the rule in the policy’s text. It is shown and can’t be changed here.
+msgctxt "team_rule_comment"
+msgid "Comment in the policy"
+msgstr "ความคิดเห็นในนโยบาย"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule that the person changed or removed while another admin did.
+msgctxt "team_rule_conflict"
+msgid "Changed by someone else too"
+msgstr "คนอื่นก็เปลี่ยนด้วย"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with team_rule_conflict that the person changed.
+msgctxt "team_rule_conflict_changed"
+msgid "Someone else changed this rule too. This is your version. Theirs is in the list as well."
+msgstr "คนอื่นก็เปลี่ยนกฎนี้ด้วย นี่คือฉบับของคุณ อีกฉบับก็อยู่ในรายการเช่นกัน"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with team_rule_conflict that the person removed.
+msgctxt "team_rule_conflict_removed"
+msgid "You removed this rule, and someone else changed it meanwhile. Their version is still in force."
+msgstr "คุณลบกฎนี้ และระหว่างนั้นมีคนอื่นเปลี่ยนกฎ ฉบับนั้นยังมีผลอยู่"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the sheet for when a rule expires, beside Never.
+msgctxt "team_rule_date"
+msgid "Choose a date"
+msgstr "เลือกวันที่"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor, where a rule names no port.
+msgctxt "team_rule_every_port"
+msgid "Every port"
+msgstr "ทุกพอร์ต"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: every person in the Team.
+msgctxt "team_rule_everyone"
+msgid "Everyone in the team"
+msgstr "ทุกคนในทีม"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What a rule lets people reach through a device.
+msgctxt "team_rule_internet"
+msgid "The internet"
+msgstr "อินเทอร์เน็ต"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Button under team_rule_conflict_changed: the person’s version becomes a rule of its own, beside the other admin’s.
+msgctxt "team_rule_keep"
+msgid "Keep as a new rule"
+msgstr "เก็บเป็นกฎใหม่"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor. {parts} are the policy’s own keys.
+msgctxt "team_rule_kept"
+msgid "The rule also has parts that aren’t shown here. They stay as they are: {}"
+msgstr "กฎยังมีส่วนที่ไม่ได้แสดงที่นี่ ส่วนเหล่านั้นคงเดิม: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about: every device that somebody let into the team’s network.
+msgctxt "team_rule_let_in"
+msgid "Every device that was let in"
+msgstr "ทุกอุปกรณ์ที่ได้รับอนุญาตให้เข้าร่วม"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor, when another admin saved the policy while the rule was open.
+msgctxt "team_rule_meanwhile"
+msgid "Someone else changed this rule meanwhile. Your version is kept beside theirs."
+msgstr "ระหว่างนั้นมีคนอื่นเปลี่ยนกฎนี้ ฉบับของคุณจะเก็บไว้ข้างอีกฉบับ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In a rule’s menu, beside Move up (bot_deadline_move_up).
+msgctxt "team_rule_move_down"
+msgid "Move down"
+msgstr "ย้ายลง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule that the person moved up or down and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_moved"
+msgid "Moved"
+msgstr "ย้ายแล้ว"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about: every device that uses the network, also one that nobody let in. An admin has to notice that before choosing it.
+msgctxt "team_rule_network"
+msgid "Every device, also ones that weren’t let in"
+msgstr "ทุกอุปกรณ์ รวมถึงที่ไม่ได้รับอนุญาตให้เข้าร่วม"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor: a free text that is kept with the rule.
+msgctxt "team_rule_note"
+msgid "Note"
+msgstr "หมายเหตุ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule that was moved.
+msgctxt "team_rule_order"
+msgid "The order of the rules changes nobody’s access."
+msgstr "ลำดับของกฎไม่เปลี่ยนการเข้าถึงของใคร"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What a rule lets people reach, or whose approval it needs: the person’s own devices.
+msgctxt "team_rule_own"
+msgid "Their own devices"
+msgstr "อุปกรณ์ของตนเอง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Who approves a request.
+msgctxt "team_rule_owner"
+msgid "Whoever owns the device"
+msgstr "เจ้าของอุปกรณ์"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Beside a person in a rule or a group who left the Team.
+msgctxt "team_rule_person_gone"
+msgid "Not in the team anymore"
+msgstr "ไม่อยู่ในทีมแล้ว"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The field for a rule’s ports.
+msgctxt "team_rule_port_label"
+msgid "Port or range, such as 8000-8100"
+msgstr "พอร์ตหรือช่วง เช่น 8000-8100"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about.
+msgctxt "team_rule_public"
+msgid "Anyone, also outside the team"
+msgstr "ใครก็ได้ รวมถึงนอกทีม"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule or a person that the person removed and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_removed"
+msgid "Removed"
+msgstr "ลบแล้ว"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The field over what can be chosen for From, Can reach, Only through and Who can approve. A person who knows the policy may write group:design or an address.
+msgctxt "team_rule_search"
+msgid "Search, or write it as in the policy"
+msgstr "ค้นหา หรือเขียนแบบเดียวกับในนโยบาย"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Who approves a request for a device with a tag.
+msgctxt "team_rule_sponsor"
+msgid "Whoever added the device"
+msgstr "ผู้ที่เพิ่มอุปกรณ์"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about.
+msgctxt "team_rule_tagged"
+msgid "Devices with a tag"
+msgstr "อุปกรณ์ที่มีแท็ก"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about.
+msgctxt "team_rule_temporary"
+msgid "Temporary devices"
+msgstr "อุปกรณ์ชั่วคราว"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with one of the marks, over Undo.
+msgctxt "team_rule_unsaved"
+msgid "This isn’t saved yet."
+msgstr "สิ่งนี้ยังไม่ได้บันทึก"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about.
+msgctxt "team_rule_untagged"
+msgid "Devices without a tag"
+msgstr "อุปกรณ์ที่ไม่มีแท็ก"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word admin: manage a repository or a mailbox.
+msgctxt "team_rule_way_admin"
+msgid "Manage it"
+msgstr "จัดการ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word attach: watch and steer agents there.
+msgctxt "team_rule_way_attach"
+msgid "Open Bot sessions there"
+msgstr "เปิดเซสชัน Bot ที่นั่น"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word buy.
+msgctxt "team_rule_way_buy"
+msgid "Buy computing"
+msgstr "ซื้อพลังประมวลผล"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word create.
+msgctxt "team_rule_way_create"
+msgid "Create cloud computers"
+msgstr "สร้างคอมพิวเตอร์คลาวด์"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word deposit.
+msgctxt "team_rule_way_deposit"
+msgid "Add to it without reading it"
+msgstr "เพิ่มโดยไม่อ่าน"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What a rule allows (the policy’s word dial): to connect to a device or a service.
+msgctxt "team_rule_way_dial"
+msgid "Connect to it"
+msgstr "เชื่อมต่อ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word infer.
+msgctxt "team_rule_way_infer"
+msgid "Use AI models"
+msgstr "ใช้โมเดล AI"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word listen: to answer connections made to a name.
+msgctxt "team_rule_way_listen"
+msgid "Answer connections"
+msgstr "ตอบรับการเชื่อมต่อ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word publish.
+msgctxt "team_rule_way_publish"
+msgid "Publish at an address"
+msgstr "เผยแพร่ที่ที่อยู่"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word query.
+msgctxt "team_rule_way_query"
+msgid "Search it"
+msgstr "ค้นหาภายใน"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word read: a repository or a mailbox.
+msgctxt "team_rule_way_read"
+msgid "Read"
+msgstr "อ่าน"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word route.
+msgctxt "team_rule_way_route"
+msgid "Carry traffic to other networks"
+msgstr "ส่งต่อการรับส่งข้อมูลไปยังเครือข่ายอื่น"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word send.
+msgctxt "team_rule_way_send"
+msgid "Send mail from it"
+msgstr "ส่งอีเมลจากที่นั่น"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word ssh.
+msgctxt "team_rule_way_ssh"
+msgid "Sign in to it with SSH"
+msgstr "ลงชื่อเข้าใช้ด้วย SSH"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word write.
+msgctxt "team_rule_way_write"
+msgid "Read and write"
+msgstr "อ่านและเขียน"
+
 #. Check access (TM7): under an answer that was asked for a role, a group or a tag, and not for a device.
 msgctxt "team_rules_about_role"
 msgid "This answer is for someone who has only this role, group or tag. Others that they have can let them reach more."
@@ -32421,10 +33136,20 @@ msgctxt "team_rules_added"
 msgid "Rules added"
 msgstr "กฎที่เพิ่ม"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Over the text of a rule as it will be.
+msgctxt "team_rules_after"
+msgid "After"
+msgstr "หลัง"
+
 #. Check access (TM7): the answer, over its reason.
 msgctxt "team_rules_allowed"
 msgid "Yes, this is allowed"
 msgstr "ใช่ อนุญาต"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A list of people or devices that is cut.
+msgctxt "team_rules_and_more"
+msgid "{0} and {1} more"
+msgstr "{0} และอีก {1}"
 
 #. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before how many people must approve.
 msgctxt "team_rules_approvals_needed"
@@ -32441,6 +33166,16 @@ msgctxt "team_rules_at_most"
 msgid "For at most"
 msgstr "นานที่สุด"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Over the text of a rule as the policy has it now.
+msgctxt "team_rules_before"
+msgid "Before"
+msgstr "ก่อน"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over what has to be put right first.
+msgctxt "team_rules_blocked"
+msgid "This can’t be saved yet"
+msgstr "ยังบันทึกสิ่งนี้ไม่ได้"
+
 #. Access rules (TM7): the title of the question before a change is saved. What it does, and the rules it adds and removes, stand below.
 msgctxt "team_rules_change"
 msgid "Change the access rules?"
@@ -32450,6 +33185,11 @@ msgstr "เปลี่ยนกฎการเข้าถึงหรือไ
 msgctxt "team_rules_changed"
 msgid "Nothing was saved. The access rules changed, or they already say this. Check them again."
 msgstr "ไม่มีการบันทึก กฎการเข้าถึงเปลี่ยนไป หรือระบุเช่นนี้อยู่แล้ว โปรดดูอีกครั้ง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What came of a save.
+msgctxt "team_rules_changed_draft"
+msgid "Someone else saved the access rules first, so nothing was saved. Your changes are still here."
+msgstr "คนอื่นบันทึกกฎการเข้าถึงก่อน จึงไม่มีการบันทึก การเปลี่ยนแปลงของคุณยังอยู่ที่นี่"
 
 #. Access rules (TM7): the row and the title of the page that answers whether somebody can reach a device.
 msgctxt "team_rules_check"
@@ -32491,10 +33231,70 @@ msgctxt "team_rules_check_who"
 msgid "Who"
 msgstr "ใคร"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_unsaved. How many of the person’s changes concern a rule that another admin changed meanwhile; Review waits until none is left.
+msgctxt "team_rules_conflicts"
+msgid "Changed by someone else too: {}"
+msgstr "คนอื่นก็เปลี่ยนด้วย: {}"
+
 #. Check access (TM7): the answer, over its reason.
 msgctxt "team_rules_denied"
 msgid "No, this isn’t allowed"
 msgstr "ไม่ ไม่อนุญาต"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over their addresses.
+msgctxt "team_rules_departed"
+msgid "The rules name people who left the team"
+msgstr "กฎระบุถึงคนที่ออกจากทีมแล้ว"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Button under them.
+msgctxt "team_rules_departed_drop"
+msgid "Take them out of the rules"
+msgstr "นำออกจากกฎ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_discard_title.
+msgctxt "team_rules_discard_body"
+msgid "The team’s access rules stay as they are."
+msgstr "กฎการเข้าถึงของทีมยังคงเหมือนเดิม"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Asked before all unsaved changes are thrown away.
+msgctxt "team_rules_discard_title"
+msgid "Discard your changes?"
+msgstr "ละทิ้งการเปลี่ยนแปลงของคุณหรือไม่"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: what they may ask for.
+msgctxt "team_rules_effect_ask"
+msgid "Ask for {0}: {1}"
+msgstr "ขอ {0}: {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_effect_own"
+msgid "Reach their own devices"
+msgstr "เข้าถึงอุปกรณ์ของตนเอง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_effect_own_route"
+msgid "Reach other networks through their own devices"
+msgstr "เข้าถึงเครือข่ายอื่นผ่านอุปกรณ์ของตนเอง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under them: which devices. A fact, not a request to the reader.
+msgctxt "team_rules_effect_reach"
+msgid "Reach {}"
+msgstr "เข้าถึง {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: a repository, a mailbox or a model, and what they may do with it.
+msgctxt "team_rules_effect_resource"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_effect_route"
+msgid "Reach other networks through {}"
+msgstr "เข้าถึงเครือข่ายอื่นผ่าน {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the two lists.
+msgctxt "team_rules_effects_more"
+msgid "Not all of them are listed. {} more"
+msgstr "ไม่ได้แสดงทั้งหมด อีก {}"
 
 #. Access rules (TM7): in the place of the list, for a policy without a rule.
 msgctxt "team_rules_empty"
@@ -32505,6 +33305,16 @@ msgstr "ไม่มีกฎใดให้ใครเข้าถึงสิ
 msgctxt "team_rules_enclaves_off"
 msgid "The network hasn’t turned on cloud computers, which this needs."
 msgstr "เครือข่ายยังไม่ได้เปิดใช้คอมพิวเตอร์คลาวด์ซึ่งจำเป็นสำหรับสิ่งนี้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people and devices and what they gain.
+msgctxt "team_rules_gains"
+msgid "Who gets access"
+msgstr "ใครได้สิทธิ์เข้าถึง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.
+msgctxt "team_rules_kept"
+msgid "The policy also has parts that aren’t shown here. They stay as they are: {}"
+msgstr "นโยบายยังมีส่วนที่ไม่ได้แสดงที่นี่ ส่วนเหล่านั้นคงเดิม: {}"
 
 #. Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.
 msgctxt "team_rules_left_other"
@@ -32531,10 +33341,30 @@ msgctxt "team_rules_line"
 msgid "{0} can reach {1}"
 msgstr "{0} เข้าถึง {1} ได้"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people and devices and what they lose.
+msgctxt "team_rules_loses"
+msgid "Who loses access"
+msgstr "ใครเสียสิทธิ์เข้าถึง"
+
 #. Access rules (TM7): under a list of roles, groups, tags or devices to choose from, which has only the first that match.
 msgctxt "team_rules_more"
 msgid "There are more. Search to find the rest."
 msgstr "ยังมีอีก ค้นหาเพื่อดูส่วนที่เหลือ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Access rules (TM7). The plus in the bar, the title of the sheet with the two kinds, and the title of the editor for a rule that isn’t in the policy yet.
+msgctxt "team_rules_new"
+msgid "New rule"
+msgstr "กฎใหม่"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In that sheet: a rule that gives access at once.
+msgctxt "team_rules_new_access"
+msgid "Let people reach something"
+msgstr "ให้ผู้คนเข้าถึงบางสิ่ง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In that sheet: a rule by which people may ask, and somebody approves each time. team_role_rule_request stands under it.
+msgctxt "team_rules_new_request"
+msgid "Let people ask for access"
+msgstr "ให้ผู้คนขอสิทธิ์เข้าถึง"
 
 #. Access rules (TM7): why the switch for people’s own Bot sessions can’t be changed: it is on.
 msgctxt "team_rules_no_policy"
@@ -32586,6 +33416,11 @@ msgctxt "team_rules_own_sessions_some"
 msgid "The rules let only some people do this."
 msgstr "กฎให้เพียงบางคนทำสิ่งนี้ได้"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people whom the policy didn’t name before, with role and number of devices, so that a wrong address is noticed.
+msgctxt "team_rules_people"
+msgid "Named for the first time"
+msgstr "ระบุเป็นครั้งแรก"
+
 #. Access rules (TM7): one rule in the list, after whom it lets reach what. Port numbers of a network, separated by commas.
 msgctxt "team_rules_ports"
 msgid "Ports {}"
@@ -32601,30 +33436,125 @@ msgctxt "team_rules_removed"
 msgid "Rules removed"
 msgstr "กฎที่นำออก"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review.
+msgctxt "team_rules_repos"
+msgid "Repositories that other devices can read after this: {}"
+msgstr "ที่เก็บที่อุปกรณ์อื่นจะอ่านได้หลังจากนี้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title of the page that shows what saving does.
+msgctxt "team_rules_review"
+msgid "Review your changes"
+msgstr "ตรวจสอบการเปลี่ยนแปลงของคุณ"
+
 #. Access rules (TM7): over the list of the rules.
 msgctxt "team_rules_rules"
 msgid "Rules"
 msgstr "กฎ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What came of a review.
+msgctxt "team_rules_same"
+msgid "The rules already say this. There was nothing to save."
+msgstr "กฎระบุเช่นนี้อยู่แล้ว ไม่มีสิ่งใดต้องบันทึก"
 
 #. Access rules (TM7): after a change was saved.
 msgctxt "team_rules_saved"
 msgid "Saved. Each device follows the new rules as soon as it has them."
 msgstr "บันทึกแล้ว อุปกรณ์แต่ละเครื่องจะทำตามกฎใหม่ทันทีที่ได้รับ"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Last line of Access rules: who saved the policy that is in force, an address or You, and when.
+msgctxt "team_rules_saved_by"
+msgid "Saved by {0}, {1}"
+msgstr "บันทึกโดย {0}, {1}"
+
 #. Access rules (TM7): the search field over the rules.
 msgctxt "team_rules_search"
 msgid "Search rules"
 msgstr "ค้นหากฎ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A row on Access rules of a Team that still follows the policy every team starts with, and the title of what it shows before it is saved.
+msgctxt "team_rules_start"
+msgid "Give the team its own policy"
+msgstr "ให้ทีมมีนโยบายของตนเอง"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_start.
+msgctxt "team_rules_start_about"
+msgid "The rules stay the same. After that they can be changed."
+msgstr "กฎยังคงเหมือนเดิม หลังจากนั้นจึงเปลี่ยนได้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A test in the policy that would fail. {check} is the policy’s own text.
+msgctxt "team_rules_test_allow"
+msgid "A test wants this allowed: {0}, {1}"
+msgstr "การทดสอบต้องการให้อนุญาตสิ่งนี้: {0}, {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_test_refuse"
+msgid "A test wants this refused: {0}, {1}"
+msgstr "การทดสอบต้องการให้ปฏิเสธสิ่งนี้: {0}, {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Button beside it.
+msgctxt "team_rules_test_remove"
+msgid "Remove the test"
+msgstr "ลบการทดสอบ"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: whether it passes can’t be told here.
+msgctxt "team_rules_test_unknown"
+msgid "This device can’t run a test: {}"
+msgstr "อุปกรณ์นี้ทำการทดสอบไม่ได้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. The policy can hold tests of itself; a save that fails one isn’t made.
+msgctxt "team_rules_tests"
+msgid "Tests that run before each save: {}"
+msgstr "การทดสอบที่ทำงานก่อนบันทึกทุกครั้ง: {}"
 
 #. Check access (TM7): the answer, over its reason: neither yes nor no.
 msgctxt "team_rules_unknown"
 msgid "This device can’t tell"
 msgstr "อุปกรณ์นี้บอกไม่ได้"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Foot of Access rules and of a group’s page, over Discard and Review. The changes are on this device alone.
+msgctxt "team_rules_unsaved"
+msgid "Changes not saved: {}"
+msgstr "การเปลี่ยนแปลงที่ยังไม่ได้บันทึก: {}"
+
 #. Access rules (TM7), one rule: the label before the devices that this access must go through.
 msgctxt "team_rules_via"
 msgid "Only through"
 msgstr "ผ่านทางนี้เท่านั้น"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving. Devices or people.
+msgctxt "team_rules_warn_admins"
+msgid "No admin can reach these anymore: {}"
+msgstr "ไม่มีผู้ดูแลระบบคนใดเข้าถึงสิ่งเหล่านี้ได้อีก: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_approver"
+msgid "People can ask, but nobody can approve: {}"
+msgstr "ขอได้ แต่ไม่มีใครอนุมัติได้: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_everyone"
+msgid "Everyone in the team can reach every device."
+msgstr "ทุกคนในทีมเข้าถึงได้ทุกอุปกรณ์"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_nobody"
+msgid "No rule is left, so nobody can reach anything."
+msgstr "ไม่เหลือกฎใดเลย จึงไม่มีใครเข้าถึงสิ่งใดได้"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_outside"
+msgid "Someone outside the team gets access: {}"
+msgstr "มีคนนอกทีมได้สิทธิ์เข้าถึง: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving. People.
+msgctxt "team_rules_warn_own"
+msgid "They can’t reach their own devices anymore: {}"
+msgstr "เข้าถึงอุปกรณ์ของตนเองไม่ได้อีก: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_you"
+msgid "You lose access that you have now."
+msgstr "คุณจะเสียการเข้าถึงที่มีอยู่ตอนนี้"
 
 #. Check access (TM7): why the answer is yes: no rule allows it for good, and somebody gave leave for a while.
 msgctxt "team_rules_why_approved"
