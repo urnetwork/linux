@@ -674,6 +674,18 @@ void AddPreviews(Areas& areas) {
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
   add("approval-admission", admission);
 
+  // somebody used the recovery code of this person, who can stop it until its time
+  Snapshot recovery = Sample(5);
+  recovery.detail = SampleDetail("recovery_window", "");
+  recovery.detail->meanings = urnet::SidecarApprovalNoteList{
+      SampleNote("does_recover_mine"), SampleNote("does_recover_owner"),
+      SampleNote("does_recover_from", {SampleValue(urnet::SidecarApprovalValueTime, "", "time",
+                                                   1'766'259'200'000)})};
+  recovery.detail->claimed_device_name = "sam-laptop";
+  recovery.detail->claimed_member_mine = true;
+  recovery.detail->offers_approve = false;
+  add("approval-recovery", recovery);
+
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail("recovery_unseen", "");
   revoke.detail->can_revoke = true;

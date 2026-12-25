@@ -58,3 +58,14 @@ UR_TEST(SidecarApprovalWords_AnUnknownIdKeepsTheCoresText) {
       lines, "if (sentence.words.empty()) sentence = ApprovalSentence{note.text, {}};"));
   UR_EXPECT_TRUE(wiring::Contains(lines, "if (!name.empty()) return name;"));
 }
+
+// When a recovery's device can get in is said in the person's own language and time, and the
+// core's sentence stands where no time came with it.
+UR_TEST(SidecarApprovalWords_ARecoverySaysFromWhenItsDeviceCanGetIn) {
+  const std::string table = wiring::ReadCode(kTable);
+  const size_t from = table.find("id == \"does_recover_from\"");
+  UR_EXPECT_TRUE(from != std::string::npos);
+  const std::string entry = table.substr(from, table.find("if (id ==", from) - from);
+  UR_EXPECT_TRUE(wiring::Contains(entry, "time.empty() ? std::string()"));
+  UR_EXPECT_TRUE(wiring::Contains(entry, "InSentence(time)"));
+}
