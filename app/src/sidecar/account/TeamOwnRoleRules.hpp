@@ -29,12 +29,6 @@ inline std::string CommonReason(const std::vector<OwnRoleChoice>& choices) {
   return same ? first : std::string();
 }
 
-// Whether something was chosen that nobody signed yet, which goes with the page.
-inline bool HasChosen(const std::vector<OwnRoleChoice>& choices) {
-  return std::any_of(choices.begin(), choices.end(),
-                     [](const OwnRoleChoice& c) { return c.on != c.chosen; });
-}
-
 // The people that a page shows of all, by what is searched in their addresses. Those whose
 // switch the person moved stand in it whatever is searched: a review names them too.
 struct ShownPeople {

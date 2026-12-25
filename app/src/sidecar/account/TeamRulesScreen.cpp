@@ -969,7 +969,7 @@ void AddPreviews(Areas& areas) {
   Change& waits = mine.waiting->front();
   waits.reason_id.clear();
   waits.needed_count = 3;
-  mine.sign = urnet::SidecarTeamSign{};
+  mine.sign = urnet::SidecarTeamChangeSign{};
   mine.sign->id = 1;
   mine.sign->key = waits.key;
   mine.sign->state_id = urnet::SidecarTeamStepConfirm;

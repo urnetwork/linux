@@ -25,11 +25,12 @@ UR_TEST(SidecarTeamOwnRole_OneReasonForAllIsSaidOnce) {
   UR_EXPECT_TRUE(CommonReason({}) == "");
 }
 
-UR_TEST(SidecarTeamOwnRole_ChosenIsWhatNobodySigned) {
-  UR_EXPECT_FALSE(HasChosen({}));
-  UR_EXPECT_FALSE(HasChosen({{true, true, ""}, {false, false, ""}}));
-  UR_EXPECT_TRUE(HasChosen({{true, true, ""}, {false, true, ""}}));
-  UR_EXPECT_TRUE(HasChosen({{true, false, ""}}));
+UR_TEST(SidecarTeamOwnRole_ARoleOfNobodyCanGetRights) {
+  const std::string parts = wiring::ReadCode(kParts);
+  // no person moves then, so what the role itself gets is said, and is enough to sign
+  UR_EXPECT_TRUE(wiring::Contains(
+      parts, "if (all.empty() && RightsMovedLines(before, after).empty()) return false;"));
+  UR_EXPECT_TRUE(wiring::Contains(parts, "if (!RightsLine(before) || !RightsLine(after)) return false;"));
 }
 
 UR_TEST(SidecarTeamOwnRole_WhoWasMovedStaysInSight) {
@@ -54,7 +55,7 @@ UR_TEST(SidecarTeamOwnRole_RightsAreReviewedBeforeTheyAreSigned) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "openRightsChange()"));
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "confirmRightsChange(id)"));
   // what this version can't say is never signed, here or as the second admin
-  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode(kParts), "SaysRights(change->people)"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode(kParts), "SaysRights(change->rights_before, change->rights_after, change->people)"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp"),
                                   "found->reason_id.empty() && ShowsWhole(*found)"));
 }

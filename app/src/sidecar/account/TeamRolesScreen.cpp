@@ -384,15 +384,17 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
   void ShowRoleMenu(const RoleRow* role) {
     const std::string key =
         role && mayEdit_ && IsOwnRole(*role) ? role->key : std::string();
-    const bool removed = !key.empty() && role->mark_id == urnet::SidecarTeamRulesMarkRemoved;
-    const std::string of = removed ? key + " removed" : key;
+    // the draft takes it away, or somebody else saved it otherwise: neither can be edited
+    const bool undoes = !key.empty() && (role->mark_id == urnet::SidecarTeamRulesMarkRemoved ||
+                                         role->mark_id == urnet::SidecarTeamRulesMarkConflict);
+    const std::string of = undoes ? key + " undoes" : key;
     if (of == menuOf_) return;
     menuOf_ = of;
     if (key.empty()) {
       SetMenu({});
       return;
     }
-    if (removed) {
+    if (undoes) {
       SetMenu({{T_("burner_undo", "Undo"), [this, key] {
                   Edit([key](const Editor& c) {
                     c.openRole(key);

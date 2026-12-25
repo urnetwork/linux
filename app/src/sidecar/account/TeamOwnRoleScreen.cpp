@@ -128,8 +128,23 @@ class RoleEditScreen : public OwnRoleScreen {
     began_ = began_ || has || asks;
     ShowGone(content && !has && !isNew_);
     if (has) *key_ = snapshot->role->key;
-    const bool may = has && snapshot->edit_reason_id.empty();
-    const std::string why = content ? TeamReason(snapshot->edit_reason_id) : std::string();
+    // the draft takes it away, or somebody else saved it otherwise: only Undo changes that
+    const std::string mark = has ? snapshot->role->mark_id : std::string();
+    const bool stands = mark != urnet::SidecarTeamRulesMarkRemoved &&
+                        mark != urnet::SidecarTeamRulesMarkConflict;
+    const bool edits = has && snapshot->edit_reason_id.empty();
+    const bool may = edits && stands;
+    if (undoes_ != (edits && !stands)) {
+      undoes_ = !undoes_;
+      SetMenu(undoes_ ? std::vector<Action>{{T_("burner_undo", "Undo"),
+                                             [this] {
+                                               Act([](const Controller& c) { c.restoreRole(); });
+                                             }}}
+                      : std::vector<Action>{});
+    }
+    const std::string why = !content  ? std::string()
+                            : !stands ? MarkWords(mark)
+                                      : TeamReason(snapshot->edit_reason_id);
     why_->set_text(why);
     why_->set_visible(!why.empty());
     name_.set_visible(has);
@@ -152,19 +167,26 @@ class RoleEditScreen : public OwnRoleScreen {
                             ? T_("team_own_role_name_taken", "Another role has this name already.")
                             : T_("team_own_role_name_bad", "A role can’t have this name."));
     using Setter = void (Controller::*)(bool) const;
-    const auto toggle = [this](Row& row, const char* title, bool on, Setter set) {
+    // the last of the two stays on
+    const auto toggle = [this](Row& row, const char* title, bool on, bool last, Setter set) {
       row.SetTitle(title);
       row.SetSwitch(on, [this, set](bool now) {
         Act([set, now](const Controller& c) { (c.*set)(now); });
       });
+      if (last)
+        row.SetOff(T_("team_own_role_for_one", "A role is for people, for devices or for both."));
     };
-    whom_.Show(has ? std::vector<std::string>{"people", "devices"} : std::vector<std::string>{},
+    const bool people = role.for_people, devices = role.for_devices;
+    // a row that comes to work or stops is another one
+    whom_.Show(has ? std::vector<std::string>{people && !devices ? "people off" : "people",
+                                              devices && !people ? "devices off" : "devices"}
+                   : std::vector<std::string>{},
                [&](Row& row, size_t index) {
                  if (index == 0) {
-                   toggle(row, T_("team_own_role_people", "For people"), role.for_people,
+                   toggle(row, T_("team_own_role_people", "For people"), people, !devices,
                           &Controller::setForPeople);
                  } else {
-                   toggle(row, T_("team_own_role_devices", "For devices"), role.for_devices,
+                   toggle(row, T_("team_own_role_devices", "For devices"), devices, !people,
                           &Controller::setForDevices);
                  }
                });
@@ -215,6 +237,7 @@ class RoleEditScreen : public OwnRoleScreen {
   // the role's, once there is one
   const std::shared_ptr<std::string> key_ = std::make_shared<std::string>(route().argument);
   bool began_ = false;
+  bool undoes_ = false;  // the menu has Undo
   Gtk::Label* why_ = nullptr;
   LineField name_;
   KeyedGroup whom_;
@@ -280,10 +303,7 @@ class RoleRightsScreen : public OwnRoleScreen {
     people_->set_visible(has && common != urnet::SidecarTeamRightNoPeople);
     DrawPeople();
 
-    std::vector<OwnRoleChoice> all = HolderChoices();
-    all.insert(all.end(), choices.begin(), choices.end());
-    const bool chosen = HasChosen(all);
-    if (chosen) {
+    if (has && snapshot->rights_moved) {
       ShowFoot({{ButtonKind::Primary,
                  {T_("team_right_review", "Review the rights"),
                   [this] { Act([](const Controller& c) { c.openRightsChange(); }); }}}});
@@ -460,6 +480,9 @@ urnet::SidecarTeamRightsChange SampleChange(const char* state) {
   change.id = 1;
   change.state_id = state;
   change.signatures_needed = 2;
+  change.rights_before = urnet::StringList{urnet::SidecarTeamRightDevices};
+  change.rights_after = urnet::StringList{
+      urnet::SidecarTeamRightRead, urnet::SidecarTeamRightDevices, urnet::SidecarTeamRightKeys};
   urnet::SidecarTeamRightsPerson gets;
   gets.email = "sam@northwind.example";
   gets.role_id = urnet::SidecarTeamRoleMember;
@@ -492,6 +515,9 @@ void AddPreviews(Areas& areas) {
   taken.role->for_devices = false;
   taken.role->range_size = 0;
   edit("team-own-role-name", taken);
+  Snapshot clash = Sample();
+  clash.role->mark_id = urnet::SidecarTeamRulesMarkConflict;
+  edit("team-own-role-conflict", clash);
   Snapshot first = Sample();
   first.role.reset();
   first.turn_on = urnet::SidecarTeamRolesTurnOn{};
@@ -510,9 +536,14 @@ void AddPreviews(Areas& areas) {
   (*chosen.rights)[4].chosen = true;
   (*chosen.right_holders)[1].chosen = true;
   (*chosen.right_holders)[3].chosen = false;
+  chosen.rights_moved = true;
   rights("team-role-rights-chosen", chosen);
   chosen.rights_change = SampleChange(urnet::SidecarTeamStepConfirm);
   rights("team-role-rights-review", chosen);
+  // one that nobody has yet
+  chosen.rights_change->people.reset();
+  chosen.rights_change->needs_owner = true;
+  rights("team-role-rights-review-nobody", chosen);
   chosen.rights_change = SampleChange(urnet::SidecarTeamStepDone);
   chosen.rights_change->signature_id = urnet::SidecarTeamSignatureProposed;
   rights("team-role-rights-signed", chosen);

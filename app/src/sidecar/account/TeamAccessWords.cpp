@@ -293,6 +293,9 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
   // an own role's rights: whom it gives which, and from whom it takes them
   if (!change.role_name.empty())
     facts.emplace_back(T_("team_change_role", "Role"), Outside(change.role_name));
+  if (const std::string role = RightsMovedLines(change.rights_before, change.rights_after);
+      !role.empty())
+    facts.emplace_back(T_("team_role_manages", "Can manage"), role);
   for (const urnet::SidecarTeamRightsPerson& person : ValuesOf(change.people))
     facts.emplace_back(PersonName(person.email), RightsLines(person));
   if (0 < change.needed_after && change.needed_before != change.needed_after) {
@@ -321,7 +324,8 @@ std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& chang
 }
 
 bool ShowsWhole(const urnet::SidecarTeamAccessChange& change) {
-  return change.change_id != urnet::SidecarTeamChangeRoleRights || SaysRights(change.people);
+  return change.change_id != urnet::SidecarTeamChangeRoleRights ||
+         SaysRights(change.rights_before, change.rights_after, change.people);
 }
 
 std::string ChangeReason(const urnet::SidecarTeamAccessChange& change) {

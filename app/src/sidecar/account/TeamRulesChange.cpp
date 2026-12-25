@@ -5,6 +5,7 @@
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
@@ -72,6 +73,8 @@ std::string OutcomeWords(const Change& change) {
                           : T_("team_rules_changed",
                                "Nothing was saved. The access rules changed, or they already say "
                                "this. Check them again.");
+  if (change.error_id == urnet::SidecarTeamErrorPresence)
+    return SignatureError(change.error_id, change.presence_id);
   return RefusedWords(change.error_id);
 }
 

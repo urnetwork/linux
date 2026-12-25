@@ -23,6 +23,27 @@ std::optional<std::string> RightsLine(const std::optional<urnet::StringList>& id
   return JoinFacts(names);
 }
 
+// Those of `ids` that `others` hasn't.
+urnet::StringList NotIn(const std::optional<urnet::StringList>& ids,
+                        const std::optional<urnet::StringList>& others) {
+  const auto& known = ValuesOf(others);
+  urnet::StringList rest;
+  for (const std::string& id : ValuesOf(ids))
+    if (std::find(known.begin(), known.end(), id) == known.end()) rest.push_back(id);
+  return rest;
+}
+
+std::string GetsAndLoses(const std::optional<urnet::StringList>& gains,
+                         const std::optional<urnet::StringList>& loses) {
+  std::string lines;
+  const auto add = [&lines](const char* form, const std::string& rights) {
+    if (!rights.empty()) lines += (lines.empty() ? "" : "\n") + Format(form, rights);
+  };
+  add(T_("team_right_gains", "Gets: {}"), RightsLine(gains).value_or(""));
+  add(T_("team_right_loses", "Loses: {}"), RightsLine(loses).value_or(""));
+  return lines;
+}
+
 Row* AddRow(Group& card, const std::string& title, const std::string& note = {}) {
   auto* row = Gtk::make_managed<Row>(title);
   row->ShowWhole();
@@ -78,20 +99,24 @@ std::string RightsLines(const urnet::SidecarTeamRightsPerson& person) {
                  person.email.empty() ? ShortId(person.member_id) : std::string(),
                  person.role_id.empty() ? std::string() : std::string(TeamRole(person.role_id)),
                  DeviceNames(person.devices)});
-  const auto add = [&lines](const char* form, const std::string& rights) {
-    if (rights.empty()) return;
-    lines += (lines.empty() ? "" : "\n") + Format(form, rights);
-  };
-  add(T_("team_right_gains", "Gets: {}"), RightsLine(person.gains).value_or(""));
-  add(T_("team_right_loses", "Loses: {}"), RightsLine(person.loses).value_or(""));
-  if (const std::string address = AddressWords(person.address_id); !address.empty())
-    lines += (lines.empty() ? "" : "\n") + address;
+  for (const std::string& line :
+       {GetsAndLoses(person.gains, person.loses), AddressWords(person.address_id)})
+    if (!line.empty()) lines += (lines.empty() ? "" : "\n") + line;
   return lines;
 }
 
-bool SaysRights(const std::optional<urnet::SidecarTeamRightsPersonList>& people) {
+std::string RightsMovedLines(const std::optional<urnet::StringList>& before,
+                             const std::optional<urnet::StringList>& after) {
+  return GetsAndLoses(NotIn(after, before), NotIn(before, after));
+}
+
+bool SaysRights(const std::optional<urnet::StringList>& before,
+                const std::optional<urnet::StringList>& after,
+                const std::optional<urnet::SidecarTeamRightsPersonList>& people) {
   const auto& all = ValuesOf(people);
-  return !all.empty() && std::all_of(all.begin(), all.end(), [](const auto& person) {
+  if (!RightsLine(before) || !RightsLine(after)) return false;
+  if (all.empty() && RightsMovedLines(before, after).empty()) return false;
+  return std::all_of(all.begin(), all.end(), [](const auto& person) {
     return RightsLine(person.gains) && RightsLine(person.loses);
   });
 }
@@ -127,7 +152,7 @@ void TurnOnSheet::Show(const std::optional<urnet::SidecarTeamRolesTurnOn>& quest
 void TurnOnSheet::Fill(const urnet::SidecarTeamRolesTurnOn& question) {
   Gtk::Box& words = sheet_.column();
   if (question.state_id == urnet::SidecarTeamStepFailed) {
-    words.append(*MakeParagraph(SignatureError(question.error_id, {})));
+    words.append(*MakeParagraph(SignatureError(question.error_id, question.presence_id)));
     return;
   }
   words.append(*MakeParagraph(
@@ -164,7 +189,8 @@ void RightsChangeSheet::Show(const std::optional<Change>& change) {
   face.title = T_("team_right_change", "Change who can manage what?");
   if (!told) {
     face.act = Action{T_("save", "Save"), [this, id] { acts_.confirm(id); }, false,
-                      step == urnet::SidecarTeamStepConfirm && SaysRights(change->people)};
+                      step == urnet::SidecarTeamStepConfirm &&
+                          SaysRights(change->rights_before, change->rights_after, change->people)};
     face.act->approves = asks;
     face.busy = sending;
   }
@@ -190,13 +216,17 @@ void RightsChangeSheet::Fill(const Change& change) {
     words.append(*MakeSkeletonRows(2));
     return;
   }
-  if (!SaysRights(change.people)) {
+  if (!SaysRights(change.rights_before, change.rights_after, change.people)) {
     words.append(*MakeParagraph(T_("team_change_not_shown",
                                    "This app can’t show all of this change, so you can’t agree "
                                    "to it here. Update the app.")));
     return;
   }
   auto* card = Gtk::make_managed<Group>();
+  // the role itself first: whoever gets it later gets these too
+  if (const std::string role = RightsMovedLines(change.rights_before, change.rights_after);
+      !role.empty())
+    AddRow(*card, T_("team_role_manages", "Can manage"), role);
   for (const urnet::SidecarTeamRightsPerson& person : ValuesOf(change.people))
     AddRow(*card, PersonName(person.email), RightsLines(person));
   words.append(*card);

@@ -20,8 +20,14 @@ std::string RightTitle(const std::string& id);
 std::string RightReason(const std::string& id);
 // Under a person's address: what they get, and what they lose.
 std::string RightsLines(const urnet::SidecarTeamRightsPerson& person);
-// Whether this version of the app has words for all of it. Nobody signs another here.
-bool SaysRights(const std::optional<urnet::SidecarTeamRightsPersonList>& people);
+// What a role gets to manage, and what no longer. "" where that stays as it is.
+std::string RightsMovedLines(const std::optional<urnet::StringList>& before,
+                             const std::optional<urnet::StringList>& after);
+// Whether it says something, and this version of the app has words for all of it. Nobody
+// signs another here. A role that nobody has moves nobody's rights, so its own are asked too.
+bool SaysRights(const std::optional<urnet::StringList>& before,
+                const std::optional<urnet::StringList>& after,
+                const std::optional<urnet::SidecarTeamRightsPersonList>& people);
 // How many devices a role's range has room for, or that it has none.
 std::string RangeSizeWords(int64_t size);
 
