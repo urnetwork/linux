@@ -64,6 +64,7 @@ class RemoteScreen final
   Composer prompt_;
   SentDraft sent_;
   Gtk::Button* stop_ = nullptr;
+  Gtk::Label work_;
   Gtk::Label files_;
   Gtk::ScrolledWindow waitingRoom_;
   RunCards cards_{Answers()};
