@@ -9,6 +9,8 @@ using namespace urnw;
 using namespace urnw::sidecar::account;
 
 namespace {
+namespace wiring = urnw::testing::wiring;
+
 constexpr const char* kPage = "sidecar/account/TeamOwnRoleScreen.cpp";
 constexpr const char* kParts = "sidecar/account/TeamOwnRoleParts.cpp";
 constexpr const char* kRoles = "sidecar/account/TeamRolesScreen.cpp";

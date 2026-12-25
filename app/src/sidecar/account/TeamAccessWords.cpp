@@ -250,6 +250,8 @@ std::string ChangeLine(const urnet::SidecarTeamAccessChange& change) {
   } else if (change.roles && change.roles->size() == 1 && change.roles->front().person) {
     // of several people the change's own page names each
     whom = SubjectTitle(*change.roles->front().person);
+  } else if (!change.role_name.empty()) {
+    whom = Outside(change.role_name);
   }
   return JoinFacts({whom, ChangeSignatures(change)});
 }
@@ -281,6 +283,8 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
     }
   }
   // an own role's rights: whom it gives which, and from whom it takes them
+  if (!change.role_name.empty())
+    facts.emplace_back(T_("team_change_role", "Role"), Outside(change.role_name));
   for (const urnet::SidecarTeamRightsPerson& person : ValuesOf(change.people))
     facts.emplace_back(PersonName(person.email), RightsLines(person));
   if (0 < change.needed_after && change.needed_before != change.needed_after) {

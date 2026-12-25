@@ -121,7 +121,10 @@ std::string DraftWords(int64_t edits, int64_t conflicts, const std::string& revi
                            CountText(conflicts));
   // the line above says it of a conflict
   if (!reviewReasonId.empty() && reviewReasonId != urnet::SidecarTeamRulesMarkConflict)
-    words += "\n" + TeamReason(reviewReasonId);
+    words += "\n" + (reviewReasonId == urnet::SidecarTeamRulesReviewRoleName
+                          ? std::string(T_("team_own_role_name_first",
+                                           "Give the role a valid name first."))
+                          : TeamReason(reviewReasonId));
   return words;
 }
 

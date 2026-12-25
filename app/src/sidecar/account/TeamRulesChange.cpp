@@ -117,6 +117,9 @@ std::string EffectWords(const Effect& effect) {
     return Format(T_("team_rules_effect_tag", "Let devices in with the tag {}"), what);
   if (id == urnet::SidecarTeamRulesEffectApprove)
     return Format(T_("team_rules_effect_approve", "Approve requests for {0}: {1}"), what, ways);
+  if (id == urnet::SidecarTeamRulesEffectApproveOwn)
+    return Format(T_("team_rules_effect_approve_own", "Approve their own requests for {0}: {1}"),
+                  what, ways);
   return {};
 }
 
@@ -189,7 +192,10 @@ void AddEffects(Gtk::Box& words, const char* title,
       card = Gtk::make_managed<Group>();
       words.append(*card);
     }
-    AddLine(*card, SubjectsLine(effect.who, effect.who_count), EffectWords(effect));
+    // of a kind without words here, what it is about alone
+    std::string about = EffectWords(effect);
+    if (about.empty() && effect.what) about = PartTitle(*effect.what);
+    AddLine(*card, SubjectsLine(effect.who, effect.who_count), about);
   }
 }
 

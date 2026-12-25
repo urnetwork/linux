@@ -13,6 +13,7 @@
 #include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamOwnRoleParts.hpp"
 #include "sidecar/account/TeamOwnRoleRules.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
 #include "sidecar/account/TeamRulesChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
@@ -344,13 +345,14 @@ class RoleRightsScreen : public OwnRoleScreen {
     holders_.Show(keys, [&](Row& row, size_t index) {
       const Holder& holder = holderList_[shown.rows[index]];
       const std::string note = JoinFacts(
-          {PersonId(holder.email, holder.member_id),
+          {holder.me ? T_("team_people_you", "You") : "",
+           PersonId(holder.email, holder.member_id),
            !holder.in_role ? T_("team_right_left_role",
                                 "Not in the role anymore, but still has its rights")
            : holder.has_access_only
                ? T_("team_right_access_only", "Has the access, not the rights")
                : "",
-           RightReason(holder.reason_id)});
+           RightReason(holder.reason_id), AddressWords(holder.address_id)});
       row.SetTitle(PersonName(holder.email));
       row.SetNoteLines(-1);
       row.SetSwitch(holder.chosen, [this, id = holder.member_id](bool on) {
@@ -447,6 +449,8 @@ Snapshot SampleRights() {
                           person("lee@northwind.example", false),
                           person("kim@northwind.example", true)};
   (*sample.right_holders)[2].reason_id = urnet::SidecarTeamRightNoDevice;
+  (*sample.right_holders)[0].me = true;
+  (*sample.right_holders)[2].address_id = "unconfirmed";
   (*sample.right_holders)[3].in_role = false;
   return sample;
 }
@@ -458,6 +462,11 @@ urnet::SidecarTeamRightsChange SampleChange(const char* state) {
   change.signatures_needed = 2;
   urnet::SidecarTeamRightsPerson gets;
   gets.email = "sam@northwind.example";
+  gets.role_id = urnet::SidecarTeamRoleMember;
+  urnet::SidecarTeamAccessSubject studio, phone;
+  studio.device_id = studio.device_name = "studio";
+  phone.device_id = phone.device_name = "sam-phone";
+  gets.devices = urnet::SidecarTeamAccessSubjectList{studio, phone};
   gets.gains = urnet::StringList{urnet::SidecarTeamRightRead, urnet::SidecarTeamRightDevices,
                                  urnet::SidecarTeamRightKeys};
   urnet::SidecarTeamRightsPerson loses;
@@ -488,7 +497,11 @@ void AddPreviews(Areas& areas) {
   first.turn_on = urnet::SidecarTeamRolesTurnOn{};
   first.turn_on->id = 1;
   first.turn_on->state_id = urnet::SidecarTeamStepConfirm;
-  first.turn_on->devices = urnet::StringList{"design-laptop", "build-1"};
+  urnet::SidecarTeamAccessSubject laptop, build;
+  laptop.device_id = laptop.device_name = "design-laptop";
+  laptop.email = "ana@northwind.example";
+  build.device_id = build.device_name = "build-1";
+  first.turn_on->devices = urnet::SidecarTeamAccessSubjectList{laptop, build};
   first.turn_on->device_count = 2;
   edit("team-own-role-turn-on", first);
 

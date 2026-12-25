@@ -34,8 +34,24 @@ std::string SignatureError(const std::string& errorId, const std::string& presen
               "They have no device in the team yet, so they can’t be an admin.");
   if (errorId == urnet::SidecarTeamErrorTooFewAdmins)
     return T_("team_role_change_too_few", "There aren’t enough other admins who can sign this.");
+  if (errorId == urnet::SidecarTeamErrorAddressUnconfirmed) return AddressWords(errorId);
   // the sdk's message is for a log
   return RefusalText(errorId, {});
+}
+
+std::string AddressWords(const std::string& addressId) {
+  return addressId.empty()
+             ? ""
+             : T_("team_address_unconfirmed",
+                  "The server doesn’t confirm that this address belongs to this person, so they "
+                  "can’t get a role or rights.");
+}
+
+std::string DeviceNames(const std::optional<urnet::SidecarTeamAccessSubjectList>& devices) {
+  std::string names;
+  for (const urnet::SidecarTeamAccessSubject& device : ValuesOf(devices))
+    names += (names.empty() ? "" : ", ") + SubjectTitle(device);
+  return names;
 }
 
 std::vector<std::string> SignedWords(const std::string& signatureId, const std::string& done,
@@ -120,6 +136,11 @@ void RoleChangeSheet::Fill(const Change& change, bool told) {
       words.append(*MakeParagraph(line));
     return;
   }
+  // whose role it is: an address alone can name the wrong person
+  if (const std::string devices = DeviceNames(change.devices); !devices.empty())
+    words.append(*MakeFacts({{T_("devices", "Devices"), devices}}));
+  if (const std::string address = AddressWords(change.address_id); !address.empty())
+    words.append(*MakeParagraph(address));
   AddChoices(change);
   if (change.state_id == urnet::SidecarTeamStepChecking) {
     words.append(*MakeSkeletonRows(1));

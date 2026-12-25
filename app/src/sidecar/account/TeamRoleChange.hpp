@@ -19,6 +19,12 @@ namespace urnw::sidecar::account {
 // Why a signature of this device didn't go through: the person's unlock where that failed,
 // else the Team's own reason. "" for none.
 std::string SignatureError(const std::string& errorId, const std::string& presenceId);
+// That the address beside a person isn't theirs for all the server knows, "" where it is.
+// Whoever may edit the access rules can write a colleague's address beside their own
+// membership, so it stands wherever somebody gives a role or a right.
+std::string AddressWords(const std::string& addressId);
+// The names of a person's devices, "" for none.
+std::string DeviceNames(const std::optional<urnet::SidecarTeamAccessSubjectList>& devices);
 // What became of a change that this device signed, and when it ends by itself where others
 // have to sign it too.
 std::vector<std::string> SignedWords(const std::string& signatureId, const std::string& done,

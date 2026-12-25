@@ -6,6 +6,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
@@ -66,17 +67,24 @@ std::string RightReason(const std::string& id) {
     return T_("team_right_off", "The team has to turn on its own roles first.");
   if (id == urnet::SidecarTeamRightNoDevice)
     return T_("team_right_no_device", "None of their devices is in the team’s network yet.");
+  if (id == urnet::SidecarTeamRightNotSaved) return T_("team_right_not_saved", "Save the role first.");
   return TeamReason(id);
 }
 
 std::string RightsLines(const urnet::SidecarTeamRightsPerson& person) {
-  std::string lines = person.email.empty() ? ShortId(person.member_id) : std::string();
+  // who that is: an address alone can name the wrong person
+  std::string lines =
+      JoinFacts({person.email.empty() ? ShortId(person.member_id) : std::string(),
+                 person.role_id.empty() ? std::string() : std::string(TeamRole(person.role_id)),
+                 DeviceNames(person.devices)});
   const auto add = [&lines](const char* form, const std::string& rights) {
     if (rights.empty()) return;
     lines += (lines.empty() ? "" : "\n") + Format(form, rights);
   };
   add(T_("team_right_gains", "Gets: {}"), RightsLine(person.gains).value_or(""));
   add(T_("team_right_loses", "Loses: {}"), RightsLine(person.loses).value_or(""));
+  if (const std::string address = AddressWords(person.address_id); !address.empty())
+    lines += (lines.empty() ? "" : "\n") + address;
   return lines;
 }
 
@@ -128,7 +136,8 @@ void TurnOnSheet::Fill(const urnet::SidecarTeamRolesTurnOn& question) {
   words.append(*MakeSectionTitle(
       T_("team_own_roles_turn_on_devices", "These devices pause until they’re updated")));
   auto* card = Gtk::make_managed<Group>();
-  for (const std::string& name : devices) AddRow(*card, Outside(name));
+  for (const urnet::SidecarTeamAccessSubject& device : devices)
+    AddRow(*card, SubjectTitle(device), Outside(device.email));
   words.append(*card);
   const int64_t more = question.device_count - static_cast<int64_t>(devices.size());
   if (0 < more)
