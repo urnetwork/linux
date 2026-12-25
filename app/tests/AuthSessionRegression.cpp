@@ -17,6 +17,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "AccountSignIn.hpp"
 #include "ApiFailureText.hpp"
 #include "SignUpRetryPolicy.hpp"
 #include "ConnectionRegion.hpp"
@@ -26,6 +27,7 @@
 namespace region = urnw::region;
 namespace client_limit = urnw::client_limit;
 namespace session_limit = urnw::session_limit;
+namespace account_sign_in = urnw::account_sign_in;
 
 using Task = std::function<void()>;
 std::deque<Task> mainTasks, workerTasks, storageTasks, readerTasks;
@@ -44,6 +46,10 @@ void Drain() {
 void AsyncStorage() { while (!storageTasks.empty()) Step(storageTasks); }
 void g_message(const char*, ...) {}
 void g_warning(const char*, ...) {}
+#ifndef GETTEXT_PACKAGE
+#define GETTEXT_PACKAGE "test"
+#endif
+const char* g_dpgettext2(const char*, const char*, const char* english) { return english; }
 // the main loop's monotonic clock, in microseconds; tests move it
 long fakeMonotonicMicros = 0;
 long g_get_monotonic_time() { return fakeMonotonicMicros; }
@@ -52,6 +58,8 @@ std::string UrDeviceSpec() { return "test"; }
 
 namespace urnet {
 struct NetworkPeerList {};
+inline constexpr const char* AccountSignInKept = "kept";
+inline constexpr const char* AccountSignInNotStored = "not_stored";
 inline const std::string TAO = "tao";
 inline constexpr int BittensorWalletStateSigned = 1;
 inline const std::string ClientLimitPromptUpgrade = "upgrade";
@@ -82,8 +90,8 @@ struct NetworkCreateArgs {
   std::optional<WalletAuthArgs> wallet_auth;
 };
 struct NetworkCreateResult { std::optional<Error> error; std::optional<OptionalNetwork> network; std::optional<Verification> verification_required; std::optional<std::string> seedphrase; };
-struct AuthNetworkClientArgs { std::string description, device_spec; };
-struct AuthNetworkClientResult { std::optional<Error> error; std::optional<std::string> by_client_jwt, client_id; };
+struct AuthNetworkClientArgs { std::string description, device_spec; std::optional<bool> admin_refused; };
+struct AuthNetworkClientResult { std::optional<Error> error; std::optional<std::string> by_client_jwt, client_id; std::optional<bool> admin_refused = true; };
 struct RemoveNetworkClientArgs { std::string client_id; };
 struct RemoveNetworkClientResult { std::optional<Error> error; };
 struct SessionSignOutResult {};
@@ -220,6 +228,10 @@ struct LocalState {
       if (jwt.empty()) throw std::runtime_error("Not found.");
       return urnet::ByJwt{jwt, jwt, false};
     }
+    std::optional<urnet::ByJwt> parseByClientJwt() const {
+      if (client.empty()) throw std::runtime_error("Not found.");
+      return urnet::ByJwt{client, client, false};
+    }
   };
   // one read of the stored sign-in (SdkHost::ReadStoredSignIn)
   Snapshot getAuthStateSnapshot() const { return Snapshot{jwt, client}; }
@@ -267,8 +279,19 @@ struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,e
 struct WalletSignature { std::string error; };
 AuthResult VerificationRequired(std::optional<std::string>) { return {false,true,""}; }
 
+// The space keeps a sign-in for the account's pages (sdk NetworkSpace.KeepAccountSignIn).
+struct Space {
+  std::vector<std::string> asked;
+  std::string answer = urnet::AccountSignInKept;
+  std::string keepAccountSignIn(const std::string& byJwt) { asked.push_back(byJwt); return answer; }
+};
 struct SdkHost {
   std::atomic<uint64_t> signInEpoch_{0};
+  std::atomic<uint64_t> accountSignIn_{0};
+  uint64_t accountSignIns_ = 0;
+  std::shared_ptr<Space> networkSpace_ = std::make_shared<Space>();
+  void BeginAccountSignIn() { accountSignIn_.store(++accountSignIns_); }
+  void EndAccountSignIn() { accountSignIn_.store(0); }
   std::mutex mutex_, authStateMutex_;
   mutable std::mutex refusedSignInMutex_;
   struct RefusedSignIn { std::string byJwt; uint64_t epoch=0; };
@@ -305,6 +328,7 @@ struct SdkHost {
   std::function<void(const std::string&)> onApiUnreachable_;
   std::vector<urnet::AuthNetworkClientCallback> registrations;
   std::vector<std::string> registrationTokens;
+  std::vector<urnet::AuthNetworkClientArgs> registrationArgs;
   Wallet wallet_;
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_=std::make_unique<CryptoInvoiceHost>();
   Flow walletFlows_;
@@ -322,7 +346,7 @@ struct SdkHost {
   std::atomic<int> daemonProviderMode_{0},daemonProviderClientCount_{0};
   std::optional<urnet::NetworkPeerList> daemonProviderPeers_;
   bool providerStateKnown_=false;
-  bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load()==epoch; }
+  bool AuthEpochCurrent(uint64_t epoch) const { return account_sign_in::Current(epoch, signInEpoch_.load(), accountSignIn_.load()); }
   void SetAuthStateHandler(std::function<void(bool,uint64_t)> cb) { onAuth_=std::move(cb); }
   void ApplySignupPreferences(urnet::NetworkCreateArgs&) {}
   void CancelRowConnect(const char*) {}
@@ -342,8 +366,8 @@ struct SdkHost {
   bool RunCommand(ConnectCommandQueue::Kind, Task work, Task apply={}) {
     workerTasks.push_back([work,apply] { work(); PostToMain([apply] { if (apply) apply(); }); }); return true;
   }
-  void AuthNetworkClientWithLocale(const urnet::AuthNetworkClientArgs&,urnet::AuthNetworkClientCallback cb) {
-    registrations.push_back(cb); registrationTokens.push_back(api_->jwt);
+  void AuthNetworkClientWithLocale(const urnet::AuthNetworkClientArgs& args,urnet::AuthNetworkClientCallback cb) {
+    registrationArgs.push_back(args); registrations.push_back(cb); registrationTokens.push_back(api_->jwt);
   }
   uint64_t CaptureAuthEpoch();
   void NoteApiError(const std::optional<std::string>&);
@@ -363,6 +387,7 @@ struct SdkHost {
   void AuthLoginWithSso(const std::string&,const std::string&);
   void AuthLoginWithWallet(const std::string&,const std::string&,const std::string&,const std::string&);
   void RegisterNetworkClient(const std::string&,std::function<void(AuthResult)>,uint64_t);
+  void KeepAccountSignIn(const std::string&,std::function<void(AuthResult)>,uint64_t);
   void FinishNetworkClientRegistration(const std::string&,const std::optional<std::string>&,std::function<void(AuthResult)>,uint64_t);
   void NoteAbandonedClient(const std::optional<std::string>&);
   void RemoveAbandonedClientLocked(const std::optional<std::string>&);
@@ -1078,6 +1103,67 @@ int main() {
       bool answered = false;
       h.RetryClientStep([&](AuthResult r) { answered = !r.ok; }); Drain();
       Check(answered && h.registrations.size() == 1, "nothing registers after it");
+    }
+    // This device's client can't administer the account (it is what a file keeps of the
+    // sign-in): asked for so, and one that the server made otherwise is never stored.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true; std::optional<AuthResult> answer;
+      h.RegisterNetworkClient("A", [&](AuthResult r) { answer = std::move(r); }, h.CaptureAuthEpoch()); Drain();
+      Check(h.registrationArgs.back().admin_refused.value_or(false), "the client is asked for without the account's administration");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt, "A-client", "A-id", std::nullopt}, std::nullopt); Drain();
+      Check(answer && !answer->ok && answer->apiFailed && h.localState_->client.empty() && h.signedOut_,
+            "a client that may administer the account is not kept");
+    }
+    // The account's sign-in beside this device's (AccountSignIn.hpp): the same screens, and
+    // the answer is kept in the space. The device keeps its client, and nothing connects anew.
+    {
+      Fresh(); SdkHost h; SignIn(h,"B"); const uint64_t epoch=h.signInEpoch_.load();
+      std::vector<AuthResult> answers; const auto done=[&](AuthResult r) { answers.push_back(std::move(r)); };
+      h.BeginAccountSignIn();
+      Check(h.AuthEpochCurrent(epoch), "the app's own sign-in is current beside it");
+      h.LoginWithCode("synthetic-code", done);
+      h.api_->code.back()(urnet::AuthCodeLoginResult{std::nullopt, "B-again"}, std::nullopt); Drain();
+      Check(answers.size()==1 && answers.back().ok, "a kept sign-in is the screen's success");
+      Check(h.networkSpace_->asked==std::vector<std::string>{"B-again"}, "the space keeps the answer");
+      ExpectB(h,"a sign-in for the account's pages");
+      Check(h.registrations.size()==1 && h.signInEpoch_.load()==epoch, "the device is not signed in anew");
+      // another account, by the server's answer or the sdk's comparison
+      h.networkSpace_->answer="other_account";
+      h.LoginWithPassword("user", "password", done);
+      h.api_->password.back()(urnet::AuthLoginWithPasswordResult{std::nullopt, urnet::OptionalNetwork{"A"}, std::nullopt}, std::nullopt); Drain();
+      Check(answers.size()==2 && !answers.back().ok && answers.back().apiFailed &&
+                answers.back().refusalText==account_sign_in::kOtherAccount.english,
+            "another account is refused in the screen's words");
+      for (const char* outcome : {"not_usable", "not_stored"}) {
+        h.networkSpace_->answer=outcome;
+        h.LoginWithCode("synthetic-code", done);
+        h.api_->code.back()(urnet::AuthCodeLoginResult{std::nullopt, "B-again"}, std::nullopt); Drain();
+        Check(!answers.back().ok && answers.back().refusalText==account_sign_in::kNotKept.english, "one that wasn't kept says so");
+      }
+      ExpectB(h,"a refused sign-in for the account's pages");
+      Check(!h.authAttemptSinceLogout_, "it starts no session that a sign-out would end");
+    }
+    // Leaving the screen, opening it again, or signing out drops what is still out.
+    for (int leave=0; leave<3; ++leave) {
+      Fresh(); SdkHost h; SignIn(h,"B"); std::optional<AuthResult> answer;
+      h.BeginAccountSignIn();
+      h.LoginWithCode("synthetic-code", [&](AuthResult r) { answer = std::move(r); });
+      h.EndAccountSignIn();
+      if (leave==1) h.BeginAccountSignIn();
+      if (leave==2) { h.Logout(); Drain(); }
+      h.api_->code.back()(urnet::AuthCodeLoginResult{std::nullopt, "B-again"}, std::nullopt); Drain();
+      Check(answer && !answer->ok && answer->error.rfind("superseded by ",0)==0, "a sign-in that was left answers nobody");
+      Check(h.networkSpace_->asked.empty() && h.registrations.size()==1, "and keeps nothing");
+      if (leave<2) ExpectB(h,"a sign-in that was left");
+      else Check(h.signedOut_ && h.localState_->jwt.empty(), "a sign-out stays one");
+    }
+    // ...and an ordinary sign-in under way when the account's opens is not its
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      const uint64_t before=h.CaptureAuthEpoch();
+      h.BeginAccountSignIn();
+      Check(h.AuthEpochCurrent(before) && account_sign_in::AttemptOf(before)==0 &&
+                account_sign_in::AttemptOf(h.CaptureAuthEpoch())!=0, "an attempt is of the screen it began in");
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

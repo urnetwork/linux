@@ -12,6 +12,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string_view>
 
 namespace urnw::account_sign_in {
 
@@ -30,6 +31,22 @@ inline constexpr uint64_t AttemptOf(uint64_t value) { return value >> kAttemptSh
 // pages, to the one that is open, `open` (0 for none).
 inline constexpr bool Current(uint64_t value, uint64_t epoch, uint64_t open) {
   return EpochOf(value) == epoch && (AttemptOf(value) == 0 || AttemptOf(value) == open);
+}
+
+// What the sign-in screen says where a sign-in wasn't kept, by the sdk's outcome
+// (NetworkSpace::keepAccountSignIn): a store key and its English.
+struct Text {
+  const char* key;
+  const char* english;
+};
+inline constexpr Text kOtherAccount{"account_sign_in_other_account",
+                                    "That’s a different account. Sign in with the account this "
+                                    "device uses, or sign out first."};
+inline constexpr Text kNotKept{"account_sign_in_not_kept",
+                               "That sign-in couldn’t be saved. Try again."};
+
+inline constexpr Text RefusalText(std::string_view outcome) {
+  return outcome == "other_account" ? kOtherAccount : kNotKept;
 }
 
 }  // namespace urnw::account_sign_in

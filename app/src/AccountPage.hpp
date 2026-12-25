@@ -190,6 +190,10 @@ class AccountPage : public Gtk::Box {
   // the same reason: its view controller lives only while a device does.
   void RefreshClientId();
 
+  // Sign out, with the warning while the network's one-tap key isn't backed up.
+  // The window asks it too, from the card in this page's place.
+  void RequestSignOut();
+
   // The spec's pane-fold table (window width in dip): 1500 / 900.
   void ApplyBreakpoint(int widthDip);
 
@@ -344,8 +348,6 @@ class AccountPage : public Gtk::Box {
   void ShowEmailChangeSheet();
   void ShowAuthCodeSheet();
   void ShowDeleteAccountSheet();
-  // Sign out, with the warning while the network's one-tap key isn't backed up
-  void RequestSignOut();
   void SignOut();
   void ShowKeySignOutWarning();
   void ShowExtenderShareSheet();

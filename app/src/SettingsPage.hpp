@@ -141,6 +141,7 @@ class SettingsPage : public Gtk::Box {
   // PUBLIC because the Network destination's detail pane is a SECOND door to
   // the same sheet; the blocked list is a network-API read this page owns.
   void ShowBlockedLocationsSheet();
+  void OpenBlockedLocationsSheet();  // once the account's sign-in is there
   void SetBlockedLocationsAuthEpoch(uint64_t epoch);
   // `over`: a sheet it opens over (the Advanced editor's Excluded locations
   // row); none is the window
@@ -219,6 +220,9 @@ class SettingsPage : public Gtk::Box {
   // Device > Manage devices: the window's device list (ManageDevicesSheet),
   // where a removal frees a slot of the network's concurrent client limit.
   std::function<void()> on_open_manage_devices;
+  // Runs what it is given once the app has the account's sign-in, which the window asks
+  // for where there is none (AccountSignIn.hpp).
+  std::function<void(std::function<void()> then)> with_account_sign_in;
   // Stay in touch > Rate URnetwork: the feedback page. The row shows while the
   // sidecar's shell has Support's place for the conversation (ShowSurveyRow).
   std::function<void()> on_open_survey;

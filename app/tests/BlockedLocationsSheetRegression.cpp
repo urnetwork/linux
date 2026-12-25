@@ -214,10 +214,13 @@ class SettingsPage : public Gtk::Box {
   ~SettingsPage() override;
 
   void ShowBlockedLocationsSheet();
+  void OpenBlockedLocationsSheet();
   void SetBlockedLocationsAuthEpoch(uint64_t epoch);
   Gtk::Window* BlockedLocationsSheet() const { return blockedSheet_.get(); }
 
   std::function<bool()> sheet_open;
+  // none here: this window has the account's sign-in
+  std::function<void(std::function<void()> then)> with_account_sign_in;
   std::function<void(bool open)> on_sheet_open_changed;
 
  private:

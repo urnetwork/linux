@@ -125,7 +125,7 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   UR_EXPECT_FALSE(reader.empty());
   UR_EXPECT_FALSE(start.empty());
   for (const std::string read : {"getAuthStateSnapshot()", "getByJwt()", "parseByJwt()",
-                                 "getByClientJwt()", "getInstanceId()"}) {
+                                 "parseByClientJwt()", "getByClientJwt()", "getInstanceId()"}) {
     // the start's two reads, on the worker
     const size_t startReads = wiring::CountOf(start, read);
     UR_EXPECT_TRUE_MSG(read, wiring::CountOf(reader, read) + startReads == wiring::CountOf(host, read));
@@ -144,12 +144,22 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   UR_EXPECT_TRUE(wiring::Before(locked, "if (OnMainLoop()) return PublishedStoredSignIn();", "return ReadStoredSignInNow();"));
   // ...which the code under mutex_ that the main loop runs takes
   for (const char* signature : {"void SdkHost::ReconcileProviderLocked(",
-                                "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(",
-                                "void SdkHost::RestoreApiAuthorizationLocked() {",
-                                "bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {"}) {
+                                "logupload::DaemonAnswer SdkHost::UploadDaemonLogs("}) {
     UR_EXPECT_TRUE_MSG(signature, wiring::Contains(wiring::FunctionBody(host, signature),
                                                    "StoredSignInLocked()"));
   }
+  // the restore of the Api's credential reads the disk in the sdk: off the main loop, or on
+  // the reader; the device list reads none
+  UR_EXPECT_TRUE(wiring::Before(
+      wiring::FunctionBody(host, "void SdkHost::RestoreApiAuthorizationLocked() {"),
+      "if (!OnMainLoop()) {", "storedSignInReader_.Post("));
+  UR_EXPECT_FALSE(wiring::Contains(
+      wiring::FunctionBody(host, "bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {"),
+      "StoredSignIn"));
+  // who is signed in, also where only this device's client is stored
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "std::string SdkHost::StoredClaimsJwt() {"),
+      "OnMainLoop() ? PublishedStoredSignIn() : ReadStoredSignInNow();"));
   // published where the stored sign-in changes: a sign-in's two writes, the
   // sign-out (held at once, its wipe read on the worker), a replaced space
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::RegisterNetworkClient("),

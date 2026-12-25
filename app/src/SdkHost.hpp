@@ -153,9 +153,6 @@ struct AuthResult {
   // (urnet::verifyRefusalKindFor), which the verify page words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind = {};
-  // A sign-in for the account's pages that wasn't kept (AccountSignIn.hpp): the
-  // sdk's AccountSignIn* value, "" otherwise. The device stays signed in.
-  std::string accountSignIn = {};
   // A call that failed (SignInCallErrored): the sdk's kind of its error
   // (api_error, urnet::apiErrorKindFor), read on the sdk's thread, and the
   // server's wait; `failed` for a failure the app made itself ("no result"),
@@ -1618,9 +1615,8 @@ class SdkHost {
     onNetworkMenuChanged_ = std::move(handler);
   }
   // ---- the account's sign-in beside this device's (AccountSignIn.hpp) ----
-  // Whether the calls that administer the account have a sign-in; none where
-  // it isn't known, as while a command holds the device. Main loop.
-  std::optional<bool> HasAccountSignIn();
+  // Whether the calls that administer the account have a sign-in. Main loop.
+  bool HasAccountSignIn() const { return !api_ || api_->hasNetworkCredential(); }
   // From here every sign-in of the screens is for the account's pages: its
   // answer is kept beside the device's client, which stays as it is, and
   // AuthResult::ok says so. Main loop.

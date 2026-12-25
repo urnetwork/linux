@@ -2808,6 +2808,14 @@ void SettingsPage::ShowDeviceNameSheet() {
 }
 
 void SettingsPage::ShowBlockedLocationsSheet() {
+  if (with_account_sign_in) {
+    with_account_sign_in([this] { OpenBlockedLocationsSheet(); });
+  } else {
+    OpenBlockedLocationsSheet();
+  }
+}
+
+void SettingsPage::OpenBlockedLocationsSheet() {
   Gtk::Window* root = RootWindow();
   if (root == nullptr || !host_.AuthEpochCurrent(blockedLocationsAuthEpoch_) ||
       (sheet_open && sheet_open()) ||

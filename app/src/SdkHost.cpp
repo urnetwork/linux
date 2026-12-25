@@ -2732,13 +2732,6 @@ std::string SdkHost::StoredClaimsJwt() {
 
 // ---- the account's sign-in beside this device's (AccountSignIn.hpp) ----------
 
-std::optional<bool> SdkHost::HasAccountSignIn() {
-  return ReadOnMain<std::optional<bool>>("HasAccountSignIn", [&]() -> std::optional<bool> {
-    if (!api_) return std::nullopt;
-    return api_->hasNetworkCredential();
-  });
-}
-
 void SdkHost::KeepAccountSignIn(const std::string& byJwt, std::function<void(AuthResult)> done,
                                 uint64_t authEpoch) {
   // The sdk compares it with the device's client and changes the stored sign-in
@@ -2758,9 +2751,6 @@ void SdkHost::KeepAccountSignIn(const std::string& byJwt, std::function<void(Aut
           }
         },
         [this, done, authEpoch, outcome] {
-          if (*outcome == urnet::AccountSignInKept) {
-            KeepOnMain<std::optional<bool>>("HasAccountSignIn", true);
-          }
           if (!AuthEpochCurrent(authEpoch)) {
             done({false, false, "superseded by closing the sign-in"});
             return;
@@ -2768,8 +2758,10 @@ void SdkHost::KeepAccountSignIn(const std::string& byJwt, std::function<void(Aut
           AuthResult answer;
           answer.ok = *outcome == urnet::AccountSignInKept;
           if (!answer.ok) {
+            const account_sign_in::Text text = account_sign_in::RefusalText(*outcome);
             answer.error = *outcome;
-            answer.accountSignIn = *outcome;
+            answer.apiFailed = true;
+            answer.refusalText = g_dpgettext2(GETTEXT_PACKAGE, text.key, text.english);
           }
           done(answer);
         });

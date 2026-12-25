@@ -21,7 +21,7 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',
              'HasRefusedSignIn', 'RetryRefusedSignIn', 'HasPendingClientStep', 'RetryClientStep',
              'HasPendingSignUp', 'RetryPendingSignUp', 'SaveSignIn', 'CanFinishSigningIn',
-             'FinishSigningIn', 'SendSignUp', 'SignUpSettings', 'PendingSignUpDecision',
+             'FinishSigningIn', 'KeepAccountSignIn', 'SendSignUp', 'SignUpSettings', 'PendingSignUpDecision',
              'DropPendingSignUp', 'DiscoverPendingSignUp', 'WaitingInstantSignUp',
              'Logout', 'LogoutNow', 'NetworkServerChangeAllowed'):
     result_type = {
