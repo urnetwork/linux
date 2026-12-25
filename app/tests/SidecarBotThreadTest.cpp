@@ -4,6 +4,7 @@
 #include <string>
 
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/SentDraft.hpp"
 #include "sidecar/bot/ThreadText.hpp"
@@ -143,4 +144,14 @@ UR_TEST(AnotherSessionTakesNothingOfTheLastOne) {
   draft.Send("run the tests");
   draft.Begin(7);
   UR_EXPECT_FALSE(draft.Empties(8, "run the tests"));
+}
+
+// What an open session didn't take is the person's again. A field that remembers what it gave
+// back would take the same words, sent and refused a second time, for ones it has shown.
+UR_TEST(WordsThatWereRefusedTwiceComeBackTwice) {
+  const std::string page = urnw::testing::wiring::ReadCode("sidecar/bot/AttachedScreen.cpp");
+  const size_t sends = page.find("words_.onSend");
+  UR_EXPECT_TRUE(sends != std::string::npos);
+  UR_EXPECT_TRUE(urnw::testing::wiring::Before(page.substr(sends), "run_->unsent_text.clear();",
+                                               "DrawFoot();"));
 }
