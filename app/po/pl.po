@@ -12577,6 +12577,11 @@ msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "Najpierw nazwij enklawę."
 
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "Sieć z bezpłatnym planem nie może wynająć od nas komputera w chmurze, bo jej zatwierdzenia zostają na twoich własnych urządzeniach. Możesz skonfigurować taki komputer na własnym koncie Google Cloud lub AWS."
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
 msgid "No seller offers this machine right now."
@@ -28856,6 +28861,11 @@ msgstr "Uruchamianie…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "Części danych zapisanych na tym urządzeniu nie można odczytać. Ponawianie próby…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "Ten zespół nie jest jeszcze opłacony. Gdy będzie miał plan Team, skonfigurujesz to urządzenie."
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"

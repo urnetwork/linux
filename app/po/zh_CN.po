@@ -12595,6 +12595,11 @@ msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "请先为飞地命名。"
 
+#. The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.
+msgctxt "compute_launch_no_room"
+msgid "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+msgstr "使用免费方案的网络无法向我们租用云端电脑，因为它的批准记录保留在你自己的设备上。你可以在自己的 Google Cloud 或 AWS 账号中设置一台。"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
 msgid "No seller offers this machine right now."
@@ -28778,6 +28783,11 @@ msgstr "正在启动…"
 msgctxt "sidecar_state_store_failed"
 msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "此设备保存的部分数据无法读取。正在重试…"
+
+#. In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.
+msgctxt "sidecar_state_team_unpaid"
+msgid "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."
+msgstr "此团队尚未付款。拥有 Team 套餐后，你就可以设置此设备。"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
 msgctxt "sidecar_state_unavailable"

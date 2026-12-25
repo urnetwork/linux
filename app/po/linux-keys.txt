@@ -2286,9 +2286,9 @@ compute_launch_failed
 compute_launch_machine
 compute_launch_name
 compute_launch_name_needed
+compute_launch_no_room
 compute_launch_no_sellers
 compute_launch_price
-compute_launch_read_first
 compute_launch_reserve
 compute_launch_seller
 compute_launch_sellers
@@ -4932,6 +4932,7 @@ sidecar_state_setting_up
 sidecar_state_signing_in_again
 sidecar_state_starting
 sidecar_state_store_failed
+sidecar_state_team_unpaid
 sidecar_state_unavailable
 sidecar_state_unenrolled
 sidecar_thread_link_denied
