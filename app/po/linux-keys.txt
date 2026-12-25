@@ -4754,6 +4754,7 @@ sidecar_thread_link_not_answering
 sidecar_thread_link_older
 sidecar_thread_link_stopped
 sidecar_thread_link_stopped_credit
+sidecar_update_required
 sign_in
 sign_in_failed
 sign_in_finish_in_browser
@@ -5379,6 +5380,7 @@ team_create_continuity
 team_create_features
 team_create_storage
 team_custom_domain
+team_delete_action
 team_domain_add
 team_domain_add_note
 team_domain_failing
@@ -5427,6 +5429,7 @@ team_own_roles
 team_own_roles_turn_on
 team_own_roles_turn_on_about
 team_own_roles_turn_on_devices
+team_own_roles_turn_on_removals
 team_people
 team_people_empty
 team_people_member_id
@@ -5645,12 +5648,15 @@ team_rules_departed
 team_rules_departed_drop
 team_rules_discard_body
 team_rules_discard_title
+team_rules_effect_approve
+team_rules_effect_approve_own
 team_rules_effect_ask
 team_rules_effect_own
 team_rules_effect_own_route
 team_rules_effect_reach
 team_rules_effect_resource
 team_rules_effect_route
+team_rules_effect_tag
 team_rules_effects_more
 team_rules_empty
 team_rules_enclaves_off
@@ -5913,6 +5919,7 @@ tuning_cant_tell
 tuning_careful
 tuning_careful_lost
 tuning_careful_rough
+tuning_cost_left
 tuning_covers
 tuning_delete
 tuning_delete_line
@@ -5928,6 +5935,7 @@ tuning_failed
 tuning_failed_changed
 tuning_failed_limit_money
 tuning_failed_limit_runs
+tuning_failed_unreachable
 tuning_go_back
 tuning_group_active
 tuning_group_balance
@@ -5941,9 +5949,11 @@ tuning_limit_money
 tuning_limit_runs
 tuning_line
 tuning_no_better
+tuning_old_device
 tuning_pause_away
 tuning_pause_balance
 tuning_pause_computer
+tuning_pause_device
 tuning_pause_key_limit
 tuning_pause_limit
 tuning_pause_lost
@@ -5956,6 +5966,7 @@ tuning_pause_stopped
 tuning_pause_turn
 tuning_pays_balance
 tuning_pays_computer
+tuning_pays_device
 tuning_pays_key
 tuning_pays_plan
 tuning_release_settings
