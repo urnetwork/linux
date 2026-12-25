@@ -275,6 +275,7 @@ src/sidecar/settings/AutoApprovalsScreen.cpp
 src/sidecar/settings/ConnectionsScreen.cpp
 src/sidecar/settings/DisclosureView.cpp
 src/sidecar/settings/DisclosuresScreen.cpp
+src/sidecar/settings/LastingApprovalsScreen.cpp
 src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyScreen.cpp
