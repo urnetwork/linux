@@ -18,17 +18,25 @@ inline bool IsMoveUnderWay(std::string_view step) {
 // The steps at which a device that does the moving is named: one that has nothing to move now
 // isn't said to be moving it.
 inline bool HasMover(std::string_view step) {
-  return step != "offer" && step != "unpaid" && step != "failed" && step != "done";
+  return step != "offer" && step != "ask" && step != "unpaid" && step != "failed" &&
+         step != "done";
 }
 
 // Whether this page knows the step. One that a newer sdk has is drawn as paused, without a
 // button.
 inline bool IsMoveStep(std::string_view step) {
-  for (const char* known : {"new", "review", "clash", "settings", "offer", "account", "unpaid",
-                            "moving", "paused", "failed", "lost", "done"}) {
+  for (const char* known : {"new", "review", "clash", "settings", "offer", "ask", "account",
+                            "unpaid", "moving", "paused", "failed", "lost", "done"}) {
     if (step == known) return true;
   }
   return false;
+}
+
+// Whether the yes at a step is refused on a computer that no window can ask for its password:
+// one that lets a device in, brings this device's storage in or goes on without one. Any other
+// offer goes on without the password, as the set-up does.
+inline bool NeedsPassword(std::string_view step, bool letsIn) {
+  return step == "ask" || step == "lost" || (step == "offer" && letsIn);
 }
 
 // What a yes to a move for UR Pro says otherwise than one for a Team.

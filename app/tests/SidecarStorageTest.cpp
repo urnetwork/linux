@@ -127,7 +127,19 @@ UR_TEST(AMoveOnAnotherDeviceSaysWhatThatOneNeeds) {
   UR_EXPECT_TRUE(key("paused", true, false, false) == "storage_move_done_by");
   UR_EXPECT_TRUE(key("failed", false, true, false) == "storage_move_stopped_there");
   for (const char* step : {"account", "moving", "paused", "lost"}) UR_EXPECT_TRUE(HasMover(step));
-  for (const char* step : {"offer", "unpaid", "failed", "done"}) UR_EXPECT_FALSE(HasMover(step));
+  for (const char* step : {"offer", "ask", "unpaid", "failed", "done"})
+    UR_EXPECT_FALSE(HasMover(step));
+}
+
+UR_TEST(OnlyAYesThatWouldBeRefusedWithoutThePasswordWaitsForIt) {
+  using urnw::sidecar::storage::NeedsPassword;
+  for (const bool letsIn : {false, true}) {
+    UR_EXPECT_TRUE(NeedsPassword("ask", letsIn));
+    UR_EXPECT_TRUE(NeedsPassword("lost", letsIn));
+    UR_EXPECT_TRUE(NeedsPassword("offer", letsIn) == letsIn);
+    for (const char* step : {"new", "review", "unpaid", "moving"})
+      UR_EXPECT_FALSE(NeedsPassword(step, letsIn));
+  }
 }
 
 UR_TEST(TheCreditThatIsMissingIsNeverSaidTooSmall) {
@@ -147,6 +159,7 @@ UR_TEST(AStoppedMoveSaysWhyAndAnUnknownStepIsKnownAsOne) {
   UR_EXPECT_TRUE(KeyOf(MoveFailedWords("")) == "storage_move_stopped");
   UR_EXPECT_TRUE(KeyOf(MoveFailedWords("STORAGE_LATER")) == "storage_move_stopped");
   UR_EXPECT_TRUE(IsMoveStep("offer"));
+  UR_EXPECT_TRUE(IsMoveStep("ask"));
   UR_EXPECT_TRUE(IsMoveStep("lost"));
   UR_EXPECT_FALSE(IsMoveStep("later"));
 }

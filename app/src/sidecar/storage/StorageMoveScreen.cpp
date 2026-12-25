@@ -206,6 +206,25 @@ std::string NamesText(const std::optional<urnet::StringList>& names) {
   return text;
 }
 
+// What can't be brought back once this device has changed over, "" for nothing.
+std::string TrashText(const Move& move) {
+  const std::string names = NamesText(move.trash_names);
+  return names.empty() ? names
+                       : Format(T_("storage_move_trash",
+                                   "These are still in the trash on this device and can’t be "
+                                   "restored once it has changed over: {}. Restore now what you "
+                                   "want to keep."),
+                                names);
+}
+
+// What the person connects again after the move, "" for nothing.
+std::string ReconnectText(const Move& move) {
+  const std::string names = NamesText(move.reconnect_names);
+  return names.empty()
+             ? names
+             : Format(T_("storage_move_reconnect", "Connect these again afterwards: {}"), names);
+}
+
 // Why it can't be moved now, "" where it can.
 std::string BlockedText(const Move& move) {
   const bool space = 0 < move.need_byte_count;
@@ -240,6 +259,22 @@ std::string FilesText(const Move& move) {
                 InSentence(bot::WaitText(std::max<int64_t>(60'000, move.remaining_millis))));
 }
 
+// What this device has to do until its storage has moved.
+std::string KeepOnText(const Move& move) {
+  return move.keep_open ? T_("storage_move_offer_keep_open",
+                             "Keep URnetwork open on this device until it’s done. If it closes, it "
+                             "goes on when you open it again.")
+                        : T_("storage_move_offer_keep_on",
+                             "Keep this device on and online until it’s done.");
+}
+
+// Whether the yes gives another device full access.
+bool LetsIn(const Move& move) {
+  const auto& devices = ValuesOf(move.devices);
+  return std::any_of(devices.begin(), devices.end(),
+                     [](const MoveDevice& device) { return device.lets_in; });
+}
+
 // The offer in its own lines, one under the other: what comes when, what it costs, and what
 // the yes does to each of the person's devices.
 std::vector<std::string> OfferLines(const Move& move) {
@@ -247,12 +282,7 @@ std::vector<std::string> OfferLines(const Move& move) {
       T_("storage_move_offer_settings",
          "Your settings and your list of devices move now. It usually takes about a minute. "
          "URnetwork can read the list, but not your settings’ names or texts."),
-      FilesText(move),
-      move.keep_open ? T_("storage_move_offer_keep_open",
-                          "Keep URnetwork open on this device until it’s done. If it closes, it "
-                          "goes on when you open it again.")
-                     : T_("storage_move_offer_keep_on",
-                          "Keep this device on and online until it’s done.")};
+      FilesText(move), KeepOnText(move)};
   if (0 < move.included_byte_count && !IsForPro(move.plan_id))
     lines.push_back(Format(T_("storage_move_offer_included",
                               "{} of storage with URnetwork is included in your plan."),
@@ -337,6 +367,17 @@ std::string OfferEnd(const Move& move) {
                          "before your settings have arrived. If you stop there, they stay with "
                          "URnetwork, and your mail, sessions and files stay on this device."),
                 InSentence(OfferAct(move)));
+}
+
+// What the person's yes on their second device does with what is on it.
+std::string AskText(const Move& move) {
+  if (move.byte_count <= 0) return {};
+  return Format(T_("storage_move_ask_body",
+                   "What’s on this device ({}) then joins what’s already there, encrypted so that "
+                   "only your devices can read it. Your network’s settings count. This device’s "
+                   "own rules, tags and groups don’t come over; you can still read them in a "
+                   "file."),
+                SizeInSentence(move.byte_count));
 }
 
 // The move of one storage to our servers for a plan, and no other kind.
@@ -583,7 +624,13 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
 
   bool At(const char* step) const { return move() && move()->step_id == step; }
 
+  // Whether it waits for the person's yes to what this device stores, their second one.
+  bool AsksHere() const {
+    return At(urnet::SidecarStorageMoveStepAsk) && !move()->not_here;
+  }
+
   // The offer asks for a yes to all of it, so it stands on the page that knows what was read.
+  // So does the question on the second device.
   void MakeOffer() {
     column().AddCard(offerNotice_);
     offerSays_ = MakeParagraph({});
@@ -591,6 +638,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     column().AddCard(blocked_);
     offerSupport_ = MakeSupport();
     column().AddBlock(*offerSupport_);
+    column().AddCard(askTrash_);
+    column().AddCard(askReconnect_);
     column().AddBlock(offerLines_);
     offerEnd_ = MakeParagraph({});
     column().AddBlock(*offerEnd_);
@@ -611,23 +660,33 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
 
   void ShowOffer() {
     const Move* offer = At(urnet::SidecarStorageMoveStepOffer) ? move() : nullptr;
-    ShowBody(offer ? nullptr : &list());
+    const Move* second = AsksHere() ? move() : nullptr;
+    ShowBody(offer || second ? nullptr : &list());
     const bool pro = offer && IsForPro(offer->plan_id);
-    SetTitle(!offer ? T_("storage_move_title", "Move storage")
-             : pro  ? T_("storage_move_offer_title_pro", "Move your storage to URnetwork")
-                    : T_("storage_move_offer_title", "Your storage moves to URnetwork first"));
+    SetTitle(second   ? T_("storage_move_ask_title", "Move this device’s storage to URnetwork too?")
+             : !offer ? T_("storage_move_title", "Move storage")
+             : pro    ? T_("storage_move_offer_title_pro", "Move your storage to URnetwork")
+                      : T_("storage_move_offer_title", "Your storage moves to URnetwork first"));
     const std::string blocked = offer ? BlockedText(*offer) : std::string();
     const bool whole = offer && blocked.empty();
-    SetText(*offerSays_, offer ? OfferText(*offer) : std::string());
+    SetText(*offerSays_, second  ? AskText(*second)
+                         : offer ? OfferText(*offer)
+                                 : std::string());
     blocked_.Show(blocked, Action{T_("retry", "Retry"), [this] {
                                     Act([](const Controller& c) { c.refresh(); });
                                   }});
-    SetLines(offerLines_, offerShown_, whole ? OfferLines(*offer) : std::vector<std::string>{});
+    SetLines(offerLines_, offerShown_, whole    ? OfferLines(*offer)
+                                       : second ? std::vector<std::string>{KeepOnText(*second)}
+                                                : std::vector<std::string>{});
     SetText(*offerEnd_, whole ? OfferEnd(*offer) : std::string());
     for (Gtk::Button* button : {offerSupport_, support_})
       button->set_visible(move() && !move()->support_id.empty());
+    askTrash_.Show(second ? TrashText(*second) : std::string());
+    askReconnect_.Show(second ? ReconnectText(*second) : std::string());
     SetFootRequest(whole && offer->can_start ? "offer " + std::to_string(offer->plan_version)
-                                             : std::string());
+                   : second && second->can_start
+                       ? "ask " + std::to_string(second->plan_version)
+                       : std::string());
   }
 
   static void SetText(Gtk::Label& label, const std::string& text) {
@@ -662,7 +721,9 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const bool can = At(urnet::SidecarStorageMoveStepLost) && move()->blocked_id.empty();
     goOn_->set_visible(can);
     SetButtonBusy(*goOn_, shown_ && shown_->act_id == urnet::SidecarStorageMoveActGoOnWithout);
-    AsksPassword(can || (shown_ && shown_->notice_id == urnet::SidecarStorageNoticeNoUnlock));
+    AsksPassword((move() && (can || move()->can_start) &&
+                  NeedsPassword(move()->step_id, LetsIn(*move()))) ||
+                 (shown_ && shown_->notice_id == urnet::SidecarStorageNoticeNoUnlock));
     // it asked about something that isn't so any more, or it was answered
     if (lost_ && (!can || LostOf(*move()) != lostOf_ || !lost_->get_visible())) lost_.reset();
   }
@@ -679,8 +740,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   // Back to the purchase that the move was for. It reads anew what may be bought.
   void GoToPurchase() {
     if (move() && IsForPro(move()->plan_id)) {
-      // UR Pro is bought on the account's own page
-      context().follow(Section::Account, {});
+      // Pro or a compute plan isn't paid: Account, with its Plan
+      context().follow(Section::Account, {Route{"account"}});
     } else if (route().argument == kMoveForTeam) {
       Leave();
     } else {
@@ -733,20 +794,9 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
         At(urnet::SidecarStorageMoveStepMoving) &&
         (move->phase_id == urnet::SidecarStorageMovePhaseWait ||
          move->phase_id == urnet::SidecarStorageMovePhaseFiles);
-    const std::string trash = before ? NamesText(move->trash_names) : std::string();
-    const std::string reconnect = before || At(urnet::SidecarStorageMoveStepDone)
-                                      ? NamesText(move->reconnect_names)
-                                      : std::string();
-    trash_.Show(trash.empty() ? trash
-                              : Format(T_("storage_move_trash",
-                                          "These are still in the trash on this device and can’t "
-                                          "be restored once it has changed over: {}. Restore now "
-                                          "what you want to keep."),
-                                       trash));
-    reconnect_.Show(reconnect.empty()
-                        ? reconnect
-                        : Format(T_("storage_move_reconnect", "Connect these again afterwards: {}"),
-                                 reconnect));
+    trash_.Show(before ? TrashText(*move) : std::string());
+    reconnect_.Show(before || At(urnet::SidecarStorageMoveStepDone) ? ReconnectText(*move)
+                                                                    : std::string());
   }
 
   // A device that was removed on this one and still stands in the network's list: neither
@@ -999,6 +1049,18 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     });
   }
 
+  // The yes to all that the page says, and the way out of it.
+  void ShowYes(const Move& move, const std::string& words) {
+    Action agrees{words, [this, version = move.plan_version,
+                          asks = NeedsPassword(move.step_id, LetsIn(move))] {
+                    if (!asks || CanAskPassword())
+                      Act([version](const Controller& c) { c.startMove(version, ""); });
+                  }};
+    agrees.approves = true;
+    ShowFoot({{ButtonKind::Secondary, {T_("not_now", "Not now"), [this] { Leave(); }}},
+              {ButtonKind::Primary, agrees, !Idle()}});
+  }
+
   // The one act of the step it is at.
   void ShowAct() {
     const Move* move = this->move();
@@ -1018,13 +1080,12 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
         ShowFoot({});
         return;
       }
-      Action moves{OfferAct(*move),
-                   [this, version = move->plan_version] {
-                     Act([version](const Controller& c) { c.startMove(version, ""); });
-                   }};
-      moves.approves = true;
-      ShowFoot({{ButtonKind::Secondary, {T_("not_now", "Not now"), [this] { Leave(); }}},
-                {ButtonKind::Primary, moves, waiting}});
+      ShowYes(*move, OfferAct(*move));
+    } else if (AsksHere()) {
+      if (move->can_start)
+        ShowYes(*move, T_("storage_move_ask_action", "Move this device’s storage"));
+      else
+        ShowFoot({});
     } else if (At(urnet::SidecarStorageMoveStepUnpaid)) {
       ShowFoot({{ButtonKind::Primary, {T_("storage_move_unpaid_action", "Continue to payment"),
                                        [this] { GoToPurchase(); }}}});
@@ -1096,6 +1157,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   std::vector<std::string> offerShown_;
   Gtk::Label* offerEnd_ = nullptr;
   Gtk::Button* offerSupport_ = nullptr;
+  MessageCard askTrash_;
+  MessageCard askReconnect_;
 
   Gtk::Button* goOn_ = nullptr;
   std::unique_ptr<LostSheet> lost_;
@@ -1288,6 +1351,14 @@ void AddTeamPreviews(Areas& areas) {
     failed.move->error_id = error;
     add(name, failed);
   }
+  // the person's second device, before their yes on it
+  Snapshot ask = TeamSample(urnet::SidecarStorageMoveStepAsk, 0);
+  ask.move->can_start = true;
+  add("ask", ask);
+  ask.move->trash_names = urnet::StringList{"old-site", "notes"};
+  ask.move->reconnect_names = urnet::StringList{"claude", "build-server"};
+  ask.move->keep_open = false;
+  add("ask-names", ask);
   Snapshot done = TeamSample(urnet::SidecarStorageMoveStepDone);
   done.move->devices = DevicesSample();
   done.move->devices->front().state_id = urnet::SidecarStorageMoveDeviceMoved;
