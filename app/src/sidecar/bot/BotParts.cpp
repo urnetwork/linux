@@ -661,8 +661,14 @@ void AnswerField::Set(const std::string& text) {
   told_ = text;
   // cleared, or restored: what is typed meanwhile is on its way to the controller
   if (typed == text || (!text.empty() && !typed.empty())) return;
+  Replace(text);
+}
+
+void AnswerField::Replace(const std::string& now) {
+  told_ = now;
+  if (text() == now) return;
   setting_ = true;
-  text_.get_buffer()->set_text(text);
+  text_.get_buffer()->set_text(now);
   setting_ = false;
   ShowHint();
 }

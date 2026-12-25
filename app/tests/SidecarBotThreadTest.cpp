@@ -155,3 +155,14 @@ UR_TEST(WordsThatWereRefusedTwiceComeBackTwice) {
   UR_EXPECT_TRUE(urnw::testing::wiring::Before(page.substr(sends), "run_->unsent_text.clear();",
                                                "DrawFoot();"));
 }
+
+// Cancel lets the draft go, and what another device saved is what the next words change.
+UR_TEST(InstructionsShowWhatIsSavedOnceNothingIsDrafted) {
+  const std::string page =
+      urnw::testing::wiring::ReadCode("sidecar/bot/InstructionsScreen.cpp");
+  const size_t draws = page.find("void InstructionsScreen::Draw(");
+  UR_EXPECT_TRUE(draws != std::string::npos);
+  const std::string body = page.substr(draws);
+  UR_EXPECT_TRUE(urnw::testing::wiring::Contains(body, "text_->Replace(now->text);"));
+  UR_EXPECT_FALSE(urnw::testing::wiring::Contains(body, "text_->Set(now->text);"));
+}
