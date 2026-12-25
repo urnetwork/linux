@@ -351,8 +351,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     };
     if (stop_.Show(face))
       stop_.column().append(*MakeParagraph(T_("bridge_enclave_stop_body",
-                                              "Its agents stop, and what they didn’t push is "
-                                              "lost.")));
+                                              "Work that your agents haven’t pushed to a "
+                                              "repository is lost.")));
   }
 
   // A harness of the open device, in Bot: its session, its agents or its attached runs.

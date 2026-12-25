@@ -107,7 +107,7 @@ std::string BridgeGoApps(const Device& device) {
   if (!device.go_apps || device.go_apps->empty()) return {};
   std::vector<std::string> names;
   for (const std::string& name : *device.go_apps) names.push_back(Outside(name));
-  return Format(T_("bridge_go_apps", "Go apps running: {}"),
+  return Format(T_("bridge_go_apps", "Go apps: {}"),
                 Join(names, device.go_apps_more_count));
 }
 
@@ -130,18 +130,29 @@ bool ShowEnclaveState(Row& row, const Device& device) {
 }
 
 std::string EnclaveFormWhy(const std::string& whyFormId) {
-  if (whyFormId == urnet::SidecarBridgeFormPrice)
-    return T_("bridge_enclave_price", "The price went up since your last enclave.");
+  if (whyFormId == urnet::SidecarBridgeFormPrice) {
+    return T_("bridge_enclave_price",
+              "The price went up. Check it before you create the enclave.");
+  }
   if (whyFormId == urnet::SidecarBridgeFormDisclosure) {
     return T_("bridge_enclave_disclosure",
-              "What the seller could read changed since your last enclave.");
+              "What the seller says about your data changed. Read it before you create the "
+              "enclave.");
   }
-  if (whyFormId == urnet::SidecarBridgeFormNoMachine)
-    return T_("bridge_enclave_no_machine", "The seller has no such machine right now.");
-  if (whyFormId == urnet::SidecarBridgeFormBalance)
-    return T_("bridge_enclave_balance", "Your balance wouldn’t last the day.");
-  if (whyFormId == urnet::SidecarBridgeFormTier)
-    return T_("bridge_enclave_tier", "The privacy tier of your last enclave is off.");
+  if (whyFormId == urnet::SidecarBridgeFormNoMachine) {
+    return T_("bridge_enclave_no_machine",
+              "The seller doesn’t have this machine now. Choose another one.");
+  }
+  if (whyFormId == urnet::SidecarBridgeFormBalance) {
+    return T_("bridge_enclave_balance",
+              "With another enclave, your balance wouldn’t last a day. Add credit, or choose a "
+              "smaller machine.");
+  }
+  if (whyFormId == urnet::SidecarBridgeFormTier) {
+    return T_("bridge_enclave_tier",
+              "This seller’s privacy tier is off. Choose another seller, or turn the tier on "
+              "again.");
+  }
   return {};
 }
 
@@ -262,14 +273,14 @@ void NewEnclave::Show(const urnet::SidecarBridgeNewEnclave& value) {
   SetButtonBusy(*button_, value.state_id == urnet::SidecarBridgeMakeConfirming);
   button_->set_sensitive(!waits && value.state_id != urnet::SidecarBridgeMakeConfirming);
   Put(*said_, waits ? std::string(T_("bridge_enclave_waits",
-                                     "It waits for you to approve it on another device."))
+                                     "Waiting for your approval on another of your devices."))
               : value.state_id == urnet::SidecarBridgeMakeFailed ? FailedWords()
                                                                   : std::string());
   cancel_->set_visible(waits);
   // what the tap spends stands there whole, and only where one tap is enough
   spends_.set_visible(value.one_tap);
   Put(*month_, value.one_tap && value.month_nano_usd > 0
-                   ? Format(T_("bridge_enclave_month", "{} is set aside for this month"),
+                   ? Format(T_("bridge_enclave_month", "{} is set aside for the month"),
                             MoneyText(value.month_nano_usd, Money::Exact))
                    : std::string());
   Put(*holder_,
