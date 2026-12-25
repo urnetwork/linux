@@ -6,6 +6,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
+#include "sidecar/account/TeamRuleRules.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
@@ -77,13 +78,6 @@ std::string OutcomeWords(const Change& change) {
   if (change.error_id == urnet::SidecarTeamErrorPresence)
     return SignatureError(change.error_id, change.presence_id);
   return RefusedWords(change.error_id);
-}
-
-std::string LeftOutTitle(const std::string& recordId) {
-  if (recordId == "service_settings") return T_("team_rules_left_services", "Service settings");
-  if (recordId == "versioning_rules")
-    return T_("team_rules_left_versions", "Rules for earlier versions");
-  return T_("team_rules_left_other", "Other settings");
 }
 
 // The first of them by name, and how many more there are.
@@ -208,6 +202,21 @@ void AddText(Gtk::Box& words, const char* title, const std::string& text) {
   if (text.empty()) return;
   words.append(*MakeNote(title));
   words.append(*MakeCode(text));
+}
+
+// Settings that others changed, each with whose change it is.
+void AddRecords(Gtk::Box& words, const char* title, const char* about,
+                const std::optional<urnet::SidecarTeamLeftOutList>& records) {
+  if (!records || records->empty()) return;
+  words.append(*MakeSectionTitle(title));
+  words.append(*MakeNote(about));
+  std::vector<std::pair<Glib::ustring, Glib::ustring>> facts;
+  for (const urnet::SidecarTeamLeftOut& record : *records) {
+    const Words name = RecordWords(record.record_id);
+    facts.emplace_back(T_(name.key, name.english),
+                       record.signer ? SubjectTitle(*record.signer) : std::string());
+  }
+  words.append(*MakeFacts(facts));
 }
 
 void AddItem(Gtk::Box& words, const urnet::SidecarTeamRulesChangeItem& item) {
@@ -365,16 +374,16 @@ void RulesChangeSheet::FillAsked(const Change& change) {
   rules(T_("team_rules_added", "Rules added"), change.added);
   rules(T_("team_rules_removed", "Rules removed"), change.removed);
 
-  if (!change.left_out || change.left_out->empty()) return;
-  words.append(*MakeSectionTitle(T_("approval_field_left_out", "Left out")));
-  std::vector<std::pair<Glib::ustring, Glib::ustring>> left;
-  for (const urnet::SidecarTeamLeftOut& record : *change.left_out)
-    left.emplace_back(LeftOutTitle(record.record_id),
-                      record.signer ? SubjectTitle(*record.signer) : std::string());
-  words.append(*MakeFacts(left));
-  words.append(*MakeNote(T_("team_rules_left_out",
-                            "These settings aren’t saved again, because the person who signed "
-                            "them may no longer change them.")));
+  AddRecords(words, T_("team_rules_pending_title", "Saved with this"),
+             T_("team_rules_pending",
+                "Someone else changed these settings. They aren’t in force yet. Saving puts them "
+                "in force too."),
+             change.pending);
+  AddRecords(words, T_("approval_field_left_out", "Left out"),
+             T_("team_rules_left_out",
+                "These settings aren’t saved again, because the person who signed them may no "
+                "longer change them."),
+             change.left_out);
 }
 
 std::vector<FootButton> DraftFoot(Gtk::Widget& over, int64_t edits,

@@ -135,3 +135,16 @@ UR_TEST(SidecarTeamSign_AnApprovalThatStillWaitsIsSaid) {
       wiring::Contains(draws, "const bool waits = approved == urnet::SidecarTeamApprovedSigned;"));
   UR_EXPECT_TRUE(wiring::Before(draws, "if (waits) {", "signal_idle()"));
 }
+
+// Where the recovery code alone isn't enough, the waiting device says who has to sign. It has no
+// time to say then.
+UR_TEST(SidecarTeamSign_AWaitingDeviceSaysThatSomebodyHasToSign) {
+  const std::string entered = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/WaitingScreen.cpp"), "std::string EnteredText(");
+  const size_t at = entered.find("if (code == urnet::SidecarWaitingCodeSignature)");
+  UR_EXPECT_TRUE(at != std::string::npos);
+  if (at == std::string::npos) return;
+  const std::string said = entered.substr(at, entered.find(';', at) - at);
+  UR_EXPECT_TRUE(wiring::Contains(said, "\"waiting_code_signature\""));
+  UR_EXPECT_FALSE(wiring::Contains(said, "Millis"));
+}

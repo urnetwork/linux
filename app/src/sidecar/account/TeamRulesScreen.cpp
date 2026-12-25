@@ -925,6 +925,16 @@ void AddEditingPreviews(const Add& add) {
   item.before = "{src: [group:design], dst: [tag:db], allow: [dial], ports: [5432]}";
   item.after = "{src: [group:design], dst: [tag:db], allow: [dial], ports: [22, 5432]}";
   change.items = urnet::SidecarTeamRulesChangeItemList{item};
+  const auto record = [](const char* id, const char* email) {
+    urnet::SidecarTeamLeftOut changed;
+    changed.record_id = id;
+    changed.signer = SampleSubject(email);
+    return changed;
+  };
+  change.pending = urnet::SidecarTeamLeftOutList{record("policy.hujson", "ana@northwind.example"),
+                                                 record("bridge/block", "ana@northwind.example")};
+  change.left_out =
+      urnet::SidecarTeamLeftOutList{record("service_settings", "lee@northwind.example")};
   review.change = change;
   add("team-rules-review", review);
   RulesChange& blocked = *review.change;

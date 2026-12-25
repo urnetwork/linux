@@ -8,7 +8,19 @@
 #include <string>
 #include <vector>
 
+#include "sidecar/StateWords.hpp"
+
 namespace urnw::sidecar::account {
+
+// One of the Team's settings that somebody else changed and that a save touches too
+// (SidecarTeamRecord*).
+inline Words RecordWords(const std::string& id) {
+  if (id == "service_settings") return {"team_rules_left_services", "Service settings"};
+  if (id == "versioning_rules") return {"team_rules_left_versions", "Rules for earlier versions"};
+  if (id == "policy.hujson") return {"team_scope_policy", "Access rules"};
+  if (id == "bridge/block") return {"team_rules_left_bridge", "The team’s Bridge addresses"};
+  return {"team_rules_left_other", "Other settings"};
+}
 
 // How long an approved request may last at most: what is offered, with what the rule says now
 // among it, the shortest first. `noEnd` is the controller's value for no end.
