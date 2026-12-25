@@ -311,8 +311,10 @@ class ReadBox : public Gtk::Box {
   // The controller's read, in the screen's words. `empty` may carry the one thing
   // to do about it.
   void Show(const ReadView& view, const std::optional<Action>& empty = {});
-  // One sentence of the caller's: where the sidecar stands, with no controller.
-  void ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action = {});
+  // One sentence of the caller's: where the sidecar stands, with no controller. `other` is
+  // the second thing that can be done about it.
+  void ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action = {},
+                   const std::optional<Action>& other = {});
   void OnRetry(std::function<void()> retry) { retry_ = std::move(retry); }
 
  private:
@@ -325,7 +327,9 @@ class ReadBox : public Gtk::Box {
   Gtk::Box message_{Gtk::Orientation::VERTICAL, 8};
   Gtk::Label sentence_;
   Gtk::Button* action_ = nullptr;
+  Gtk::Button* other_ = nullptr;
   std::function<void()> run_;
+  std::function<void()> runOther_;
   std::function<void()> retry_;
 };
 

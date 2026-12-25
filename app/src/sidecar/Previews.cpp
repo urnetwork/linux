@@ -393,6 +393,12 @@ void AddShellPreviews(Areas& areas) {
   areas.AddPreview("outside-waiting", {Section::Bot, {}, {}, outside});
   outside.reason = "restore_words";
   areas.AddPreview("outside-restore", {Section::Burner, {}, {}, outside});
+  // the first computer of a Team that nobody has paid for
+  outside.state = "unavailable";
+  outside.reason = "not_paired";
+  outside.action = "pair";
+  outside.actionError = "team_unpaid";
+  areas.AddPreview("outside-team-unpaid", {Section::Burner, {}, {}, outside});
   ShellState working;
   working.working = {"bot", "burner"};
   working.badges = {{"bot", 3}};

@@ -558,6 +558,14 @@ void Screen::ShowHostState() {
     if (const auto error = WordsForActionError(state.actionError, state.inApp)) {
       sentence += Glib::ustring("\n") + T_(error->key, error->english);
     }
+    if (state.actionError == "team_unpaid") {
+      // the plan's own page: unlike the Team's, it opens while this computer isn't set up
+      page_.ShowMessage(sentence,
+                        Action{T_("team_plan_buy", "Buy the Team plan"),
+                               [this] { context_.open({account::kTeamPlan}); }},
+                        action);
+      return;
+    }
     page_.ShowMessage(sentence, action);
   }
 }

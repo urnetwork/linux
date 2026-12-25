@@ -1100,6 +1100,11 @@ ReadBox::ReadBox(Gtk::Widget& content, int skeletonRows)
                                           }});
   action_->set_halign(Gtk::Align::CENTER);
   message_.append(*action_);
+  other_ = MakeButton(ButtonKind::Text, {{}, [this] {
+                                           if (const auto run = runOther_) run();
+                                         }});
+  other_->set_halign(Gtk::Align::CENTER);
+  message_.append(*other_);
   stack_.add(message_, "message");
   append(stack_);
 }
@@ -1140,13 +1145,17 @@ void ReadBox::ShowStaleness(const ReadView& view) {
   stale_.set_visible(!line.empty());
 }
 
-void ReadBox::ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action) {
+void ReadBox::ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action,
+                          const std::optional<Action>& other) {
   const bool isNew = stack_.get_visible_child() != &message_ || sentence_.get_text() != sentence;
   stale_.set_visible(false);
   sentence_.set_text(sentence);
   run_ = action ? action->run : nullptr;
   action_->set_label(action ? action->label : Glib::ustring());
   action_->set_visible(action && !action->label.empty());
+  runOther_ = other ? other->run : nullptr;
+  other_->set_label(other ? other->label : Glib::ustring());
+  other_->set_visible(other && !other->label.empty());
   stack_.set_visible_child(message_);
   if (isNew) Announce(*this, sentence);
 }
