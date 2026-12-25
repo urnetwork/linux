@@ -29,6 +29,9 @@ std::string PersonId(const std::string& email, const std::string& id);
 
 // Why a thing can't be done now, "" where nothing is in the way.
 std::string TeamReason(const std::string& id);
+// Where the URnetwork program behind the app is older than what the page asks of it. It isn't
+// still to come: that is another answer.
+std::string NewerVersion();
 // What a refusal says: the server's words where it gave some, else the app's own. "" for
 // none.
 std::string RefusalText(const std::string& errorId, const std::string& message);

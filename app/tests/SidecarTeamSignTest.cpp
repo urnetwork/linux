@@ -89,6 +89,14 @@ UR_TEST(SidecarTeamSign_NothingIsSignedBeforeItsEndWasSeen) {
   UR_EXPECT_TRUE(!wiring::Contains(role, "error_message"));
 }
 
+UR_TEST(SidecarTeamSign_AnOlderProgramNeedsANewerVersionAndIsNotStillToCome) {
+  // why an act is off, why it failed, and a page that can't be read
+  UR_EXPECT_EQ(size_t{3}, wiring::CountOf(wiring::ReadCode("sidecar/account/TeamWords.cpp"),
+                                          "urnet::SidecarViewUpdateRequired) "));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamRulesChange.cpp"),
+                                  "urnet::SidecarViewUpdateRequired) return NewerVersion();"));
+}
+
 UR_TEST(SidecarTeamSign_SaysWhereAnOwnerHasToSign) {
   for (const char* sheet : {"TeamRoleChange.cpp", "TeamOwnRoleParts.cpp", "TeamPeopleScreen.cpp"}) {
     const std::string page = wiring::ReadCode(std::string("sidecar/account/") + sheet);
