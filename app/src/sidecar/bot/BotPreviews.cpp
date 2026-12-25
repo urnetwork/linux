@@ -20,6 +20,7 @@
 #include "sidecar/bot/RemoteScreen.hpp"
 #include "sidecar/bot/RunScreen.hpp"
 #include "sidecar/bot/SessionsScreen.hpp"
+#include "sidecar/bot/compute/ComputePreviews.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -1029,6 +1030,21 @@ void AddBotPreviews(Areas& areas) {
     sample.run->notice->failed_id = urnet::SidecarBotFailedPickModel;
     sample.run->draft = "Fix the test that fails now and then.";
     sample.run->can_send = true;
+    return sample;
+  });
+  run("bot-no-model", [] {
+    Sample sample;
+    sample.run = RunOf();
+    sample.run->session.reset();
+    sample.run->model.reset();
+    sample.run->can_queue = sample.run->can_stop = false;
+    sample.run->draft = "Fix the test that fails now and then.";
+    sample.run->no_model = NoModelOf();
+    return sample;
+  });
+  run("bot-stop-charged", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->model->stop_charged = true;
     return sample;
   });
   run("bot-hold", [] {

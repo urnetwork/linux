@@ -13,6 +13,7 @@
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/compute/ModelRows.hpp"
+#include "sidecar/bot/compute/NoModel.hpp"
 #include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -58,6 +59,8 @@ class PickerScreen final
   void MakeCombination();
   void DrawHead(const Snapshot& snapshot);
   void DrawTail(const Snapshot& snapshot);
+  void DrawNoModel(const Snapshot* snapshot);
+  void DrawDownload(Row& row, const urnet::SidecarNoModelWay& way);
   void DrawInner();
   void DrawMethod(const Snapshot& snapshot);
   void DrawCombination(const Snapshot& snapshot);
@@ -97,6 +100,10 @@ class PickerScreen final
   Row* showAll_ = nullptr;
   KeyedGroup tiersOff_;
   Row* methodRow_ = nullptr;
+
+  // in the place of all of that, for a person without a model
+  MessageCard noModelFailed_;
+  NoModelView* noModel_ = nullptr;
 
   Column methodPage_;
   KeyedGroup examples_;

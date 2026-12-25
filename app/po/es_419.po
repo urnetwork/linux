@@ -3419,6 +3419,16 @@ msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "Después se podrá gastar hasta el nuevo presupuesto."
 
+#. Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.
+msgctxt "approval_note_does_recover_owner"
+msgid "The new device gets in three days after the recovery started, unless an Owner or another device of this person stops it."
+msgstr "El dispositivo nuevo tendrá acceso tres días después de iniciarse la recuperación, a menos que la detenga un propietario u otro dispositivo de esta persona."
+
+#. Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.
+msgctxt "approval_note_does_recover_signed"
+msgid "The new device gets in once three days have passed and enough admins have signed, unless an Owner or an admin stops it."
+msgstr "El dispositivo nuevo tendrá acceso cuando pasen tres días y hayan firmado suficientes administradores, a menos que lo detenga un propietario o un administrador."
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).
 msgctxt "approval_note_does_replace_commits"
 msgid "This push replaces commits that the git host has now."
@@ -6829,6 +6839,11 @@ msgctxt "bot_run_stop_asking_twice"
 msgid "If {} has done it already, it may happen twice."
 msgstr "Si {} ya lo hizo, puede ocurrir dos veces."
 
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line beside the Stop button while a private model that URnetwork sells writes its answer. After Stop, the model's provider may still finish the answer, and the person pays URnetwork for all of its text, also for what they never saw.
+msgctxt "bot_run_stop_charged"
+msgid "If you stop an answer, the model may still finish it, and you pay for all it writes."
+msgstr "Si detienes una respuesta, es posible que el modelo la termine de todos modos, y pagas por todo lo que escriba."
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.
 msgctxt "bot_run_stopped"
 msgid "Stopped"
@@ -7896,6 +7911,81 @@ msgctxt "bridge_elsewhere"
 msgid "These addresses open on a device that runs URnetwork."
 msgstr "Estas direcciones se abren en un dispositivo que ejecuta URnetwork."
 
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Beside a device's address, and as the title over its facts: this device is an enclave.
+msgctxt "bridge_enclave"
+msgid "Enclave"
+msgstr "Enclave"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person's balance would be used up within a day. The line at the top of the form.
+msgctxt "bridge_enclave_balance"
+msgid "With another enclave, your balance wouldn’t last a day. Add credit, or choose a smaller machine."
+msgstr "Con otro enclave, tu saldo no duraría ni un día. Añade crédito o elige una máquina más pequeña."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.
+msgctxt "bridge_enclave_disclosure"
+msgid "What the seller says about your data changed. Read it before you create the enclave."
+msgstr "Ha cambiado lo que dice el vendedor sobre tus datos. Léelo antes de crear el enclave."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it could not be started.
+msgctxt "bridge_enclave_failed"
+msgid "Failed"
+msgstr "Fallido"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave, beside the price per hour: what a tap on it puts aside from the balance at once, for the enclave's month. {amount} is money, such as "$42.00".
+msgctxt "bridge_enclave_month"
+msgid "{} is set aside for the month"
+msgstr "Se apartan {} para el mes"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the seller doesn't offer the machine of the last enclave now. The line at the top of the form.
+msgctxt "bridge_enclave_no_machine"
+msgid "The seller doesn’t have this machine now. Choose another one."
+msgstr "El vendedor no tiene ahora esta máquina. Elige otra."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the machine costs more than the last time. The line at the top of the form.
+msgctxt "bridge_enclave_price"
+msgid "The price went up. Check it before you create the enclave."
+msgstr "El precio ha subido. Revísalo antes de crear el enclave."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it runs.
+msgctxt "bridge_enclave_running"
+msgid "Running"
+msgstr "En funcionamiento"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The label of the company that runs an enclave, in its facts.
+msgctxt "bridge_enclave_seller"
+msgid "Seller"
+msgstr "Vendedor"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button on a running enclave that stops it, after a question.
+msgctxt "bridge_enclave_stop"
+msgid "Stop"
+msgstr "Detener"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is stopped: what is lost. Push is git's word.
+msgctxt "bridge_enclave_stop_body"
+msgid "Work that your agents haven’t pushed to a repository is lost."
+msgstr "Se pierde el trabajo que tus agentes no hayan enviado a un repositorio."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is stopped.
+msgctxt "bridge_enclave_stop_title"
+msgid "Stop this enclave?"
+msgstr "¿Detener este enclave?"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it was stopped.
+msgctxt "bridge_enclave_stopped"
+msgid "Stopped"
+msgstr "Detenido"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.
+msgctxt "bridge_enclave_tier"
+msgid "This seller’s privacy tier is off. Choose another seller, or turn the tier on again."
+msgstr "El nivel de privacidad de este vendedor está desactivado. Elige otro vendedor o vuelve a activar el nivel."
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.
+msgctxt "bridge_enclave_waits"
+msgid "Waiting for your approval on another of your devices."
+msgstr "Espera tu aprobación en otro de tus dispositivos."
+
 #. Account Bridge. View published Bridge entries grouped by endpoint.
 msgctxt "bridge_endpoints"
 msgid "Endpoints"
@@ -7920,6 +8010,23 @@ msgstr "Revisa lo que escribiste."
 msgctxt "bridge_forward"
 msgid "Forward"
 msgstr "Reenvío de puerto"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A line under a device: the apps written in Go that run there now. Go is the programming language, keep the name. {apps} are their names with commas, and at the end bridge_holds_more where some are left out.
+msgctxt "bridge_go_apps"
+msgid "Go apps: {}"
+msgstr "Apps de Go: {}"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.
+msgctxt "bridge_harness"
+msgid "Harness"
+msgstr "Entorno de ejecución"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.
+msgctxt "bridge_holds_more"
+msgid "{} more"
+msgid_plural "{} more"
+msgstr[0] "{} más"
+msgstr[1] "{} más"
 
 #. Account Bridge endpoint and device controls. This replaces the port label and DNS-SD type. Leave both empty to clear the label and restore the default type.
 msgctxt "bridge_label_scope"
@@ -7955,6 +8062,11 @@ msgstr "Dispositivo de un miembro"
 msgctxt "bridge_named_socket"
 msgid "Named socket"
 msgstr "Socket con nombre"
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button under the list of devices, which makes one with one tap, on the machine and at the price that stand under it.
+msgctxt "bridge_new_enclave"
+msgid "New enclave"
+msgstr "Nuevo enclave"
 
 #. Android Account Bridge BR1, the network has an empty device list.
 msgctxt "bridge_no_devices"
@@ -8639,6 +8751,11 @@ msgstr "Esa dirección ya está en uso."
 msgctxt "burner_check_too_large"
 msgid "{0} accepts messages only up to {1} from your devices, and this one is {2}. Send {0} a smaller message; your other recipients aren’t affected."
 msgstr "{0} solo acepta de tus dispositivos mensajes de hasta {1}, y este ocupa {2}. Envía a {0} un mensaje más pequeño; tus otros destinatarios no se ven afectados."
+
+#. Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line above the Send button about one receiving mail server that can't take an email in several pieces: this device then uploads much more than the email's own size, which matters on a mobile plan. {domain} is the part of the address after the @, such as example.com; {size} is an amount of data such as 12 MB.
+msgctxt "burner_check_upload"
+msgid "Sending to {0} uploads about {1}, because its server doesn’t take mail in pieces."
+msgstr "Enviar a {0} sube unos {1}, porque su servidor no acepta el correo en partes."
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.
 msgctxt "burner_choose_from"
@@ -9983,6 +10100,11 @@ msgstr "A la espera de que uno de tus ordenadores lo envíe."
 msgctxt "burner_outcome_queued_here"
 msgid "Sending…"
 msgstr "Enviando…"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now, and uploads about this much to do it. {size} is an amount of data such as 12 MB.
+msgctxt "burner_outcome_queued_here_size"
+msgid "Sending… About {} to upload."
+msgstr "Enviando… Se subirán unos {}."
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This network has no computer that can send mail to other people's addresses: only a computer that runs ur, the product's command line program, typed as written, sends it. The email waits and is not lost.
 msgctxt "burner_outcome_queued_needs_computer"
@@ -13108,10 +13230,10 @@ msgctxt "compute_tier_switch"
 msgid "Switching writes {0} tokens for {1}. Reading the current cache costs {2}. Cached so far · {3}"
 msgstr "El cambio escribe {0} tokens por {1}. Leer la caché actual cuesta {2}. En caché hasta ahora · {3}"
 
-#. Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.
+#. Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.
 msgctxt "compute_tier_team"
-msgid "Team shares a balance for mail, storage and search and pays by usage."
-msgstr "Team comparte saldo para correo, almacenamiento y búsqueda y paga por uso."
+msgid "Team shares a balance for mail, search and storage beyond what’s included, and pays by usage."
+msgstr "Team comparte saldo para correo, búsqueda y el almacenamiento que supere el incluido, y paga por uso."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.
 msgctxt "compute_tier_why"
@@ -13212,6 +13334,11 @@ msgstr "Todas las ejecuciones posteriores de este programa seguirán esta versi�
 msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "Esto cambia quién revisa los resultados de tus agentes antes de que salgan."
+
+#. On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.
+msgctxt "confirm_save_team_delete"
+msgid "This deletes the Team for everyone in it."
+msgstr "Con esto se elimina el equipo para todos sus miembros."
 
 #. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
 msgctxt "confirm_with_passkey"
@@ -21322,6 +21449,46 @@ msgctxt "mock_location_waiting_for_provider"
 msgid "Waiting for a provider location"
 msgstr "Esperando la ubicación de un proveedor"
 
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that lets them run the work on another computer that they have in their network.
+msgctxt "model_none_computer"
+msgid "Use another of your computers"
+msgstr "Usar otra de tus computadoras"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that downloads the model that fits this device. The model's name and the download's size stand beside it. It then runs on this device and costs nothing.
+msgctxt "model_none_download"
+msgid "Download a model to this device"
+msgstr "Descargar un modelo en este dispositivo"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.
+msgctxt "model_none_network_rules"
+msgid "Your network’s rules don’t allow any of URnetwork’s models."
+msgstr "Las reglas de tu red no permiten ningún modelo de URnetwork."
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.
+msgctxt "model_none_own_settings"
+msgid "Your own settings don’t allow any of URnetwork’s models."
+msgstr "Tu propia configuración no permite ningún modelo de URnetwork."
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.
+msgctxt "model_none_plans"
+msgid "Connect your own plan or provider key"
+msgstr "Conectar tu propio plan o clave de proveedor"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none now. This device couldn't read which models URnetwork offers, so it may have some.
+msgctxt "model_none_unread"
+msgid "URnetwork’s models can’t be read right now. Try again later."
+msgstr "En este momento no se pueden leer los modelos de URnetwork. Inténtalo más tarde."
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: stands over the buttons that give them one, such as a download or their own plan.
+msgctxt "model_none_ways"
+msgid "What you can use now:"
+msgstr "Lo que puedes usar ahora:"
+
+#. The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. URnetwork, a company's name, offers no models of its own to anybody yet. The ways to get a model stand under it.
+msgctxt "model_none_yet"
+msgid "URnetwork has no models of its own to offer yet."
+msgstr "URnetwork todavía no ofrece modelos propios."
+
 #. A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.
 msgctxt "model_tier_enterprise"
 msgid "Enterprise privacy"
@@ -21377,10 +21544,10 @@ msgctxt "model_tiers_company_plan"
 msgid "Your {} plan"
 msgstr "Tu plan de {}"
 
-#. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.
+#. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.
 msgctxt "model_tiers_company_region"
-msgid "{} is off in the EEA and the UK, because we don’t know who owns its machines. Your network’s owner can allow it."
-msgstr "{} está desactivado en el EEE y el Reino Unido, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
+msgid "{} isn’t available for your network yet, because we don’t know who owns its machines. Your network’s owner can allow it."
+msgstr "{} aún no está disponible para tu red, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
 
 #. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the company that answers web searches. {company} is its name, as in 'Web search by Parallel'.
 msgctxt "model_tiers_company_search"
@@ -23591,6 +23758,26 @@ msgstr "{} en ejecución simultánea"
 msgctxt "plan_steer"
 msgid "Steer"
 msgstr "Dar indicaciones"
+
+#. Below the storage a plan includes (plan_storage_included, plan_storage_pro, plan_storage_seat, team_storage_included): only what is stored above that costs credits
+msgctxt "plan_storage_beyond"
+msgid "What’s above that is paid from compute credits."
+msgstr "Lo que pase de ahí se paga con créditos de cómputo."
+
+#. A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB
+msgctxt "plan_storage_included"
+msgid "{} of storage with URnetwork"
+msgstr "{} de almacenamiento en URnetwork"
+
+#. A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers
+msgctxt "plan_storage_pro"
+msgid "{} of storage with URnetwork, once you move yours there. On your own devices it’s free and has no limit."
+msgstr "{} de almacenamiento en URnetwork, una vez que traslades el tuyo allí. En tus propios dispositivos es gratis y no tiene límite."
+
+#. A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB
+msgctxt "plan_storage_seat"
+msgid "{} of storage with URnetwork for each seat, shared by the team"
+msgstr "{} de almacenamiento en URnetwork por cada plaza, compartido por el equipo"
 
 #. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
 msgctxt "plan_terms_first_year_price"
@@ -30509,10 +30696,10 @@ msgctxt "storage_ends_on"
 msgid "This storage ends on {} unless you move it."
 msgstr "Este almacenamiento termina el {} si no lo mueves."
 
-#. Account > Storage, Export: what it does
+#. Account > Storage, Export: what it does. The last sentence says until when the copy can be restored
 msgctxt "storage_export_about"
-msgid "A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it."
-msgstr "Una copia sellada de todo el almacenamiento de tu red en la carpeta que elijas. Sigue cifrada: solo la abren las claves de tu red."
+msgid "A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it. You can restore it only while your network’s storage is on your own devices, not once it is on our servers."
+msgstr "Una copia sellada de todo el almacenamiento de tu red en la carpeta que elijas. Sigue cifrada: solo la abren las claves de tu red. Solo puedes restaurarla mientras el almacenamiento de tu red esté en tus propios dispositivos, no cuando ya esté en nuestros servidores."
 
 #. Account > Storage, Export: opens the system's folder picker, and starts the export into it
 msgctxt "storage_export_choose"
@@ -32442,6 +32629,11 @@ msgctxt "team_change_recovery_wait"
 msgid "It was signed with a recovery key, so it takes effect three days later at the earliest, however many admins sign. An admin can stop it until then."
 msgstr "Se firmó con una clave de recuperación, así que se aplica como mínimo tres días después, sin importar cuántos administradores firmen. Hasta entonces, un administrador puede detenerlo."
 
+#. A change that waits in a team (TM7): an Owner’s recovery, which lets one new device of that same person in. In place of the note that an admin can stop it: here only an Owner or another device of that person can. this person = the Owner whose recovery code it is.
+msgctxt "team_change_recovery_wait_owner"
+msgid "It was signed with an Owner’s recovery code, so it takes effect three days later without another signature. Only an Owner or another device of this person can stop it until then."
+msgstr "Se firmó con el código de recuperación de un propietario, así que se aplica tres días después sin otra firma. Hasta entonces, solo puede detenerlo un propietario u otro dispositivo de esta persona."
+
 #. A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.
 msgctxt "team_change_role"
 msgid "Role"
@@ -32756,6 +32948,36 @@ msgstr "Clientes OAuth"
 msgctxt "team_one_owner_advice"
 msgid "This team has only one Owner. If they lose their devices and have no recovery key, nobody can name a new Owner. Make a second person an Owner too."
 msgstr "Este equipo tiene un solo propietario. Si pierde sus dispositivos y no tiene una clave de recuperación, nadie podrá nombrar a otro. Haz propietario también a una segunda persona."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.
+msgctxt "team_own_keys"
+msgid "Members’ own provider keys"
+msgstr "Claves de proveedor propias de los miembros"
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.
+msgctxt "team_own_keys_about"
+msgid "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
+msgstr "Los miembros pueden usar agentes con una clave de su propia cuenta en un proveedor. En ese caso, el proveedor les cobra a ellos, no al equipo."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.
+msgctxt "team_own_keys_off_effect"
+msgid "An agent that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
+msgstr "Un agente que funciona con la clave de un miembro se detiene antes de su siguiente solicitud a un modelo. Los miembros conservan sus claves y pueden volver a usarlas cuando actives esto."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.
+msgctxt "team_own_keys_off_title"
+msgid "Stop members from using their own keys?"
+msgstr "¿Impedir que los miembros usen sus propias claves?"
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.
+msgctxt "team_own_keys_some"
+msgid "Your team’s rules allow keys of some providers only."
+msgstr "Las reglas de tu equipo solo permiten claves de algunos proveedores."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.
+msgctxt "team_own_keys_who"
+msgid "An Owner, Admin or Network admin can change this."
+msgstr "Un propietario, administrador o administrador de red puede cambiarlo."
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A size to choose for the role’s range of IP addresses.
 msgctxt "team_own_role_addresses"
@@ -34401,6 +34623,11 @@ msgctxt "team_seats_stay"
 msgid "Removed seats stay until {}. Nothing is refunded."
 msgstr "Las plazas quitadas siguen hasta el {}. No se reembolsa nada."
 
+#. A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB
+msgctxt "team_seats_storage_less"
+msgid "From {0} on, {1} of storage is included. If more is stored, the rest is paid from compute credits. Without credits, new mail and files aren’t accepted."
+msgstr "Desde el {0} se incluyen {1} de almacenamiento. Si hay más guardado, el resto se paga con créditos de cómputo. Sin créditos no se aceptan correos ni archivos nuevos."
+
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
 msgctxt "team_seats_title"
 msgid "Seats"
@@ -34495,6 +34722,11 @@ msgstr "Esta red ahora es un equipo. Vuelve a iniciar sesión para ver sus perso
 msgctxt "team_storage_first"
 msgid "A team keeps its settings, mail, sessions and files with URnetwork. Yours are on your own devices now. Your settings move first, and you pay nothing before they have arrived."
 msgstr "Un equipo tiene su configuración, correo, sesiones y archivos en URnetwork. Los tuyos están ahora en tus propios dispositivos. Primero se traslada tu configuración, y no pagas nada antes de que llegue."
+
+#. Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB
+msgctxt "team_storage_included"
+msgid "Storage included: {}"
+msgstr "Almacenamiento incluido: {}"
 
 #. Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.
 msgctxt "team_switch_effect"

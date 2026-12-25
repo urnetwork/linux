@@ -69,8 +69,8 @@ class TierBlock : public Gtk::Box {
       if (company.off_id != urnet::SidecarModelTierCompanyOffRegion) continue;
       regions.push_back(Format(
           T_("model_tiers_company_region",
-             "{} is off in the EEA and the UK, because we don’t know who owns its machines. Your "
-             "network’s owner can allow it."),
+             "{} isn’t available for your network yet, because we don’t know who owns its "
+             "machines. Your network’s owner can allow it."),
           InSentence(company.name)));
     }
     Say(*regions_, LinesOf(regions));
