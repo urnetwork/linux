@@ -21,8 +21,8 @@ namespace {
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
-// The controller names its fields as the core does: this gives it the shape that
-// ControllerHolder reads.
+// The controller has no read by version: this gives it the shape that ControllerHolder
+// reads.
 class Controller {
  public:
   explicit Controller(urnet::SidecarHumanInputViewController controller)
@@ -37,8 +37,8 @@ class Controller {
   };
   std::optional<Snapshot> getSnapshotSince(int64_t version) const {
     std::optional<PrivateRequest> now = controller_.getSnapshot();
-    if (!now || now->Version <= version) return std::nullopt;
-    const int64_t read = now->Version;
+    if (!now || now->version <= version) return std::nullopt;
+    const int64_t read = now->version;
     return Snapshot{read, *std::move(now)};
   }
   void start() const { controller_.start(); }
@@ -102,13 +102,13 @@ Gtk::Label* MakeWarning(const Glib::ustring& text) {
 
 std::string TitleOf(const PrivateRequest& request) {
   std::string asked;
-  for (const auto& field : ValuesOf(request.Fields)) {
-    asked += (asked.empty() ? "" : ", ") + Shown(field.Label);
+  for (const auto& field : ValuesOf(request.fields)) {
+    asked += (asked.empty() ? "" : ", ") + Shown(field.label);
   }
-  if (request.Agent.empty() || asked.empty())
+  if (request.agent.empty() || asked.empty())
     return T_("private_prompt", "Your agent requests private input");
   return Format(T_("private_prompt_agent", "Your agent {0} asks for: {1}"),
-                InSentence(Shown(request.Agent)), InSentence(asked));
+                InSentence(Shown(request.agent)), InSentence(asked));
 }
 
 }  // namespace
@@ -134,7 +134,7 @@ PrivateInputSheet::PrivateInputSheet(Gtk::Widget& over, const PrivateRequest& re
     Clear();
     if (answers_.decline) answers_.decline();
   });
-  if (!request.CanSubmit) {
+  if (!request.can_submit) {
     // no field that would look as if it could be answered here
     column().append(*MakeParagraph(T_(
         "private_cannot_answer", "This device can’t check that it’s you, so it can’t answer.")));
@@ -142,7 +142,7 @@ PrivateInputSheet::PrivateInputSheet(Gtk::Widget& over, const PrivateRequest& re
     set_focus(*cancel);
     return;
   }
-  const auto& fields = ValuesOf(request.Fields);
+  const auto& fields = ValuesOf(request.fields);
   slots_.resize(fields.size());
   for (size_t i = 0; i < fields.size(); ++i) AddField(fields[i], i);
   pending_ = MakeNote({});
@@ -151,7 +151,7 @@ PrivateInputSheet::PrivateInputSheet(Gtk::Widget& over, const PrivateRequest& re
   submit_ = add(ButtonKind::Primary, T_("private_submit", "Submit"), [this] { Submit(); });
   SetFoot(*foot);
   ShowSubmit();
-  ShowPending(request.PendingCount);
+  ShowPending(request.pending_count);
 }
 
 PrivateInputSheet::~PrivateInputSheet() { Clear(); }
@@ -162,12 +162,12 @@ void PrivateInputSheet::AddRequest(const PrivateRequest& request) {
     column().append(part);
     read_ += text + "\n";
   };
-  if (request.Tainted) {
+  if (request.tainted) {
     const std::string outside =
         T_("private_outside", "This run read outside content. Check the destination.");
     add(*MakeWarning(outside), outside);
   }
-  const std::string task = Shown(request.Task);
+  const std::string task = Shown(request.task);
   if (!task.empty()) {
     // the agent wrote it: under its name, so it never reads as a sentence of ours
     auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
@@ -178,44 +178,44 @@ void PrivateInputSheet::AddRequest(const PrivateRequest& request) {
     lines->append(*MakeParagraph(task));
     add(*lines, task);
   }
-  const std::string call = Shown(request.Call);
+  const std::string call = Shown(request.call);
   add(*MakeCode(call), call);
-  if (IsLongCall(request.CallCharCount)) {
+  if (IsLongCall(request.call_char_count)) {
     const std::string length = Format(T_("private_call_length", "Characters: {}"),
-                                      CountText(request.CallCharCount));
+                                      CountText(request.call_char_count));
     add(*MakeNote(length), length);
   }
-  if (0 < request.HiddenCount) {
+  if (0 < request.hidden_count) {
     const std::string hidden =
         Format(TN_("programs_hidden_characters", "{} character you can’t see",
-                   "{} characters you can’t see", static_cast<unsigned long>(request.HiddenCount)),
-               CountText(request.HiddenCount));
+                   "{} characters you can’t see", static_cast<unsigned long>(request.hidden_count)),
+               CountText(request.hidden_count));
     add(*MakeWarning(hidden), hidden);
   }
-  if (!request.Destination.empty()) {
-    const std::string address = Shown(request.Destination);
+  if (!request.destination.empty()) {
+    const std::string address = Shown(request.destination);
     auto* exact = MakeCode(address);
     exact->set_direction(Gtk::TextDirection::LTR);
     add(*exact, address);
   }
-  const std::string flag = AddressWords(request.DestinationFlag);
+  const std::string flag = AddressWords(request.destination_flag);
   if (!flag.empty()) add(*MakeWarning(flag), flag);
   const std::string facts = JoinFacts(
-      {Shown(request.Provider), ProtectionWords(request.Label), EgressWords(request.Egress)});
+      {Shown(request.provider), ProtectionWords(request.label), EgressWords(request.egress)});
   if (!facts.empty()) add(*MakeNote(facts), facts);
 }
 
 void PrivateInputSheet::AddField(const urnet::SidecarHumanInputField& field, size_t index) {
   Slot& slot = slots_[index];
-  slot.saved = field.Saved;
-  const std::string name = Shown(field.Label);
+  slot.saved = field.saved;
+  const std::string name = Shown(field.label);
   auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   auto* label = Gtk::make_managed<Gtk::Label>(name);
   label->add_css_class("ur-sc-detail");
   label->set_xalign(0);
   label->set_wrap(true);
   lines->append(*label);
-  if (field.Saved) {
+  if (field.saved) {
     lines->append(
         *MakeParagraph(T_("private_saved_check", "Use this saved secret for this run?")));
   } else {
@@ -237,7 +237,7 @@ void PrivateInputSheet::AddField(const urnet::SidecarHumanInputField& field, siz
     lines->append(*typed);
   }
   column().append(*lines);
-  if (!field.CanUseForRun && !field.CanSave) return;
+  if (!field.can_use_for_run && !field.can_save) return;
   // only the sdk offers either, and none is on at first
   auto* uses = Gtk::make_managed<Group>();
   const auto add = [&](const Glib::ustring& words, PrivateUse use) {
@@ -247,8 +247,9 @@ void PrivateInputSheet::AddField(const urnet::SidecarHumanInputField& field, siz
     uses->Add(*row);
     return row;
   };
-  if (field.CanUseForRun) slot.run = add(T_("private_use_run", "Use for this run"), PrivateUse::Run);
-  if (field.CanSave) slot.save = add(T_("private_save", "Save to my vault"), PrivateUse::Save);
+  if (field.can_use_for_run)
+    slot.run = add(T_("private_use_run", "Use for this run"), PrivateUse::Run);
+  if (field.can_save) slot.save = add(T_("private_save", "Save to my vault"), PrivateUse::Save);
   column().append(*uses);
 }
 
@@ -398,7 +399,7 @@ void PrivateInput::Draw() {
     }
     if (sheet_) sheet_->present();
   }
-  if (request_ && now) request_->ShowPending(now->PendingCount);
+  if (request_ && now) request_->ShowPending(now->pending_count);
 }
 
 #ifdef UR_DEVELOPER_SHELL
@@ -422,24 +423,24 @@ class PrivateInputSample : public Screen {
 
 PrivateRequest Sample() {
   PrivateRequest request;
-  request.Version = request.RequestVersion = 1;
-  request.RequestId = "sample";
-  request.PendingCount = 2;
-  request.Answer = urnet::SidecarHumanInputAnswerHere;
-  request.CanSubmit = true;
-  request.Agent = "build-helper";
-  request.Task = "Publish the new release";
-  request.Call = "docker login -u acme --password-stdin <<< ⟦ask:password:Docker Hub password⟧";
-  request.CallCharCount = 78;
-  request.Tainted = true;
-  request.Destination = "https://index.docker.example:443";
-  request.Provider = "Example provider";
-  request.Label = "A1";
-  request.Egress = "direct";
+  request.version = request.request_version = 1;
+  request.request_id = "sample";
+  request.pending_count = 2;
+  request.answer = urnet::SidecarHumanInputAnswerHere;
+  request.can_submit = true;
+  request.agent = "build-helper";
+  request.task = "Publish the new release";
+  request.call = "docker login -u acme --password-stdin <<< ⟦ask:password:Docker Hub password⟧";
+  request.call_char_count = 78;
+  request.tainted = true;
+  request.destination = "https://index.docker.example:443";
+  request.provider = "Example provider";
+  request.label = "A1";
+  request.egress = "direct";
   urnet::SidecarHumanInputField field;
-  field.Label = "Docker Hub password";
-  field.CanUseForRun = field.CanSave = true;
-  request.Fields = urnet::SidecarHumanInputFieldList{field};
+  field.label = "Docker Hub password";
+  field.can_use_for_run = field.can_save = true;
+  request.fields = urnet::SidecarHumanInputFieldList{field};
   return request;
 }
 
@@ -453,21 +454,22 @@ void AddPreviews(Areas& areas) {
   };
   add("private-input", Sample());
   PrivateRequest unable = Sample();
-  unable.Answer = urnet::SidecarHumanInputAnswerUnavailable;
-  unable.CanSubmit = false;
+  unable.answer = urnet::SidecarHumanInputAnswerUnavailable;
+  unable.can_submit = false;
   add("private-input-unavailable", unable);
   PrivateRequest saved = Sample();
-  saved.Tainted = false;
-  saved.PendingCount = 1;
-  saved.Fields->at(0).Saved = true;
-  saved.Fields->at(0).CanUseForRun = saved.Fields->at(0).CanSave = false;
+  saved.tainted = false;
+  saved.pending_count = 1;
+  saved.fields->at(0).saved = true;
+  saved.fields->at(0).can_use_for_run = saved.fields->at(0).can_save = false;
   add("private-input-saved", saved);
   PrivateRequest odd = Sample();
-  odd.Destination = "http://192.0.2.7:8080";
-  odd.DestinationFlag = urnet::SidecarHumanInputAddressPlainHttp;
-  odd.HiddenCount = 1;
-  for (int i = 0; i < 30; ++i) odd.Call += "\n  --label org.example.release.note.line=" + std::to_string(i);
-  odd.CallCharCount = static_cast<int64_t>(odd.Call.size());
+  odd.destination = "http://192.0.2.7:8080";
+  odd.destination_flag = urnet::SidecarHumanInputAddressPlainHttp;
+  odd.hidden_count = 1;
+  for (int i = 0; i < 30; ++i)
+    odd.call += "\n  --label org.example.release.note.line=" + std::to_string(i);
+  odd.call_char_count = static_cast<int64_t>(odd.call.size());
   add("private-input-long", odd);
 }
 

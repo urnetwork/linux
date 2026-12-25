@@ -32,10 +32,10 @@ struct PrivateShown {
 template <typename Snapshot>
 PrivateShown PrivateShownOf(const Snapshot* snapshot, bool locked) {
   if (!snapshot || locked) return {};
-  if (!snapshot->Answer.empty())
-    return {PrivateShown::Kind::Request, snapshot->RequestId, snapshot->RequestVersion, {}};
-  if (!snapshot->EndedReason.empty())
-    return {PrivateShown::Kind::Ended, {}, 0, snapshot->EndedReason};
+  if (!snapshot->answer.empty())
+    return {PrivateShown::Kind::Request, snapshot->request_id, snapshot->request_version, {}};
+  if (!snapshot->ended_reason.empty())
+    return {PrivateShown::Kind::Ended, {}, 0, snapshot->ended_reason};
   return {};
 }
 
