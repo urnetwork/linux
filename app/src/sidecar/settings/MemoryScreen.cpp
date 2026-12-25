@@ -33,8 +33,9 @@ std::string KindWords(const std::string& kind) {
   return T_("plan_other", "Other");
 }
 
-// As the sdk saves it.
-std::string Trimmed(const std::string& text) {
+// Without what the sdk takes off as it saves.
+std::string Trimmed(const std::string& typed) {
+  const std::string text = SanitizeExternalDisplayText(typed);
   constexpr const char* kSpace = " \t\r\n";
   const size_t first = text.find_first_not_of(kSpace);
   if (first == std::string::npos) return {};
@@ -87,6 +88,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     editor_.set_overflow(Gtk::Overflow::HIDDEN);
     editor_.set_child(text_);
     inner().AddCard(refused_);
+    inner().AddCard(now_);
     inner().AddCard(editor_);
     inner().AddCard(words_);
     inner().AddCard(why_);
@@ -125,16 +127,21 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     ShowSearch(snapshot);
     if (open_.empty()) return;
     const Entry* entry = list().Find(open_);
-    // saved, or changed by another device meanwhile: either way the list has what holds now
-    if (!entry || (saved_ && (entry->version != drawn_ || entry->text == *saved_))) {
+    if (!entry) {
       CloseEntry();
       return;
     }
-    const bool own = saved_ && snapshot;
-    saving_ = own && snapshot->act_key == open_;
-    refused_.Show(own && snapshot->failed_key == open_ ? MemoryProblemWords(snapshot->failed_reason)
-                                                       : std::string());
-    ShowEntry(*entry);
+    std::string failed;
+    if (saved_ && snapshot) {
+      saving_ = snapshot->act_key == open_;
+      // its text alone says that it is saved: an act that failed can be over before why is here
+      if (!saving_ && Trimmed(entry->text) == *saved_) {
+        CloseEntry();
+        return;
+      }
+      if (!saving_ && snapshot->failed_key == open_) failed = snapshot->failed_reason;
+    }
+    ShowEntry(*entry, failed);
   }
 
  private:
@@ -195,37 +202,51 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     const Entry* entry = list().Find(key);
     if (!entry) return;
     open_ = key;
-    drawn_ = -1;  // no version: the field takes this one's text
-    ForgetSave();
+    Forget();
     ShowMenu();
-    ShowEntry(*entry);
+    ShowEntry(*entry, {});
   }
 
-  void ForgetSave() {
+  // What was typed in the open one, and what became of it.
+  void Forget() {
+    from_.reset();
     saved_.reset();
-    saving_ = false;
-    refused_.Show({});
+    saving_ = changed_ = false;
   }
 
   void CloseEntry() {
     open_.clear();
-    ForgetSave();
+    Forget();
     ShowMenu();
     ShowFoot({});
     CloseInner();
   }
 
-  // A preference can be changed; what a check found can only be erased.
-  void ShowEntry(const Entry& entry) {
+  // The field takes the text of one just opened, and one that another device changed, but
+  // never in place of the person's own words.
+  void TakeText(const Entry& entry) {
+    if (from_ == entry.text) return;
+    const std::string typed = text_.get_buffer()->get_text();
+    changed_ = from_ && typed != *from_ && Trimmed(typed) != Trimmed(entry.text);
+    from_ = entry.text;
+    if (changed_) return;
+    setting_ = true;
+    text_.get_buffer()->set_text(entry.text);
+    setting_ = false;
+  }
+
+  // A preference can be changed; what a check found can only be erased. `failed` is why the
+  // last change of it wasn't saved.
+  void ShowEntry(const Entry& entry, const std::string& failed) {
     editor_.set_visible(entry.can_change);
     words_.Show(entry.can_change ? std::string() : SanitizeExternalDisplayText(entry.text));
-    // a new version is what the person now changes; the same one keeps their words
-    if (entry.can_change && drawn_ != entry.version) {
-      setting_ = true;
-      text_.get_buffer()->set_text(entry.text);
-      setting_ = false;
-    }
-    drawn_ = entry.version;
+    if (entry.can_change && !saving_) TakeText(entry);
+    // over their words stands what they would write over
+    const std::string whyNot =
+        failed.empty() && changed_ ? std::string(urnet::SidecarMemoryChanged) : failed;
+    refused_.Show(MemoryProblemWords(whyNot));
+    now_.Show(whyNot == urnet::SidecarMemoryChanged ? SanitizeExternalDisplayText(entry.text)
+                                                    : std::string());
     std::string why;
     for (const std::string& part : {entry.why, entry.how, entry.passed_check}) {
       if (part.empty()) continue;
@@ -270,9 +291,11 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
 
   bool canAct_ = false;
   bool setting_ = false;
-  bool saving_ = false;               // the change of the open one is on its way
-  std::optional<std::string> saved_;  // what the open one was last asked to say
-  int64_t drawn_ = 0;
+  // of the open one: the text that the person began from, and what they last asked to save
+  std::optional<std::string> from_;
+  std::optional<std::string> saved_;
+  bool saving_ = false;   // it is on its way
+  bool changed_ = false;  // another device changed the text under the person's own words
   std::string open_;
   std::string kind_;
   std::string query_;
@@ -281,6 +304,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
   KeyedGroup enabled_;
   MessageCard problem_;
   MessageCard refused_;  // over the open one
+  TextCard now_;         // and how it is now
   Filters* kinds_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* none_ = nullptr;
