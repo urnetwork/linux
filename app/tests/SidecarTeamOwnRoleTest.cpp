@@ -31,6 +31,12 @@ UR_TEST(SidecarTeamOwnRole_TheQuestionIsMadeAnewOnceItsDevicesAreKnown) {
   UR_EXPECT_EQ(size_t{2}, wiring::CountOf(wiring::ReadCode(kParts), "face.act->approves = asks;"));
 }
 
+UR_TEST(SidecarTeamOwnRole_ACutListOfDevicesNamesNoNumber) {
+  const std::string parts = wiring::ReadCode(kParts);
+  const size_t cut = parts.find("if (question.more_devices)");
+  UR_EXPECT_TRUE(cut != std::string::npos && cut < parts.find("else if (0 < more)", cut));
+}
+
 UR_TEST(SidecarTeamOwnRole_ARoleOfNobodyCanGetRights) {
   const std::string parts = wiring::ReadCode(kParts);
   // no person moves then, so what the role itself gets is said, and is enough to sign
