@@ -43,6 +43,7 @@ class Controller {
   void stop() const { controller_.stop(); }
   void close() const { controller_.close(); }
   void refresh() const { controller_.refresh(); }
+  void setSearch(const std::string& text) const { controller_.setSearch(text); }
   void decide(int64_t version, int64_t index, bool keep, bool all) const {
     controller_.decide(version, index, keep, all);
   }
@@ -73,6 +74,10 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
       note = column().AddNote({});
       note->set_visible(false);
     }
+    search_ = MakeSearch(T_("burner_search_title", "Search"), [this](const std::string& text) {
+      Act([text](const Controller& c) { c.setSearch(text); });
+    });
+    column().AddBlock(*search_);
     foundTitle_ = column().AddTitle(T_("private_redacted", "Redacted"));
     column().AddCard(foundNone_);
     column().AddCard(found_);
@@ -123,6 +128,8 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
 
  private:
   void ShowParts(bool shown) {
+    // it stays while the person types in it, whatever is found
+    search_->set_visible(shown && (shown_->now.Split || !search_->get_text().empty()));
     foundTitle_->set_visible(shown);
     savedTitle_->set_visible(shown);
     if (shown) return;
@@ -150,13 +157,20 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
+  // A list without a row: none matches where there are some, else there is none.
+  static std::string NoneWords(bool empty, int64_t all, const char* none) {
+    if (!empty) return {};
+    return all > 0 ? T_("private_no_matches", "Nothing matches.") : none;
+  }
+
   // A part that couldn't be read leaves the other.
   void ShowFound() {
     const auto& rows = ValuesOf(shown_->now.Entries);
-    foundNone_.Show(shown_->now.ListUnavailable
+    const Reading& now = shown_->now;
+    foundNone_.Show(now.ListUnavailable
                         ? T_("sidecar_state_unavailable", "Not available right now")
-                    : rows.empty() ? T_("private_none", "No saved decisions.")
-                                   : "");
+                        : NoneWords(rows.empty(), now.Questions + now.DecidedCount + now.KeptCount,
+                                    T_("private_none", "No saved decisions.")));
     std::vector<std::string> keys;
     if (!shown_->now.ListUnavailable) {
       for (const Found& row : rows) keys.push_back(row.Key);
@@ -180,8 +194,8 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     const auto& rows = ValuesOf(shown_->now.Saved);
     savedNone_.Show(shown_->now.SavedUnavailable
                         ? T_("sidecar_state_unavailable", "Not available right now")
-                    : rows.empty() ? T_("private_saved_none", "No saved secrets.")
-                                   : "");
+                        : NoneWords(rows.empty(), shown_->now.SavedCount,
+                                    T_("private_saved_none", "No saved secrets.")));
     std::vector<std::string> keys;
     if (!shown_->now.SavedUnavailable) {
       for (const Found& row : rows) keys.push_back(row.Key);
@@ -203,12 +217,12 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   void ShowInner() {
     if (shown_ && !shown_->now.Busy && !open_.empty()) {
       const auto& found = ValuesOf(shown_->now.Entries);
-      for (size_t i = 0; i < found.size(); ++i) {
-        if (found[i].Key == open_) return ShowOne(found[i], static_cast<int64_t>(i));
+      for (const Found& row : found) {
+        if (row.Key == open_) return ShowOne(row);
       }
       const auto& saved = ValuesOf(shown_->now.Saved);
-      for (size_t i = 0; i < saved.size(); ++i) {
-        if (saved[i].Key == open_) return ShowSecret(saved[i], static_cast<int64_t>(i));
+      for (const Found& row : saved) {
+        if (row.Key == open_) return ShowSecret(row);
       }
     }
     // while a decision is made the page reads again, and comes back to the same row
@@ -226,7 +240,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   // One that was found: where, who may have a copy, and the decision.
-  void ShowOne(const Found& found, int64_t index) {
+  void ShowOne(const Found& found) {
     recommended_->set_visible(found.Recommended);
     recommended_->set_text(std::string(T_("private_recommended", "Recommended")) + ": " +
                            T_("private_redact", "Redact"));
@@ -262,8 +276,10 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     note_->set_text(T_("private_sent", "A recipient may still have a copy. Rotate this secret."));
     note_->set_visible(rotate);
 
-    // the version goes with it, so a decision is of the reading the person saw
-    const auto decide = [this, version = shown_->version, index](bool keep, bool all) {
+    // the version goes with it, so a decision is of the reading the person saw. The row's
+    // own index: its place here is another one while a search narrows the list
+    const auto decide = [this, version = shown_->version,
+                         index = found.Index](bool keep, bool all) {
       return [this, version, index, keep, all] {
         Act([version, index, keep, all](const Controller& c) {
           c.decide(version, index, keep, all);
@@ -285,7 +301,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   // One the person saved: where it is used, and erasing it.
-  void ShowSecret(const Found& secret, int64_t index) {
+  void ShowSecret(const Found& secret) {
     recommended_->set_visible(false);
     copiesTitle_->set_visible(false);
     copies_.Show({}, {});
@@ -301,7 +317,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
       const std::string name = Text(secret.Label) + "\n" + Text(secret.Destination);
       ShowFoot({{ButtonKind::Secondary,
                  {T_("private_erase", "Erase"),
-                  [this, name, index, version = shown_->version] {
+                  [this, name, index = secret.Index, version = shown_->version] {
                     Confirm(
                         *this,
                         {T_("private_erase_check", "Erase this saved secret?"), name,
@@ -328,6 +344,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* savedTitle_ = nullptr;
   MessageCard savedNone_;
   KeyedGroup saved_;
+  Gtk::SearchEntry* search_ = nullptr;
 
   Gtk::Label* recommended_ = nullptr;
   FactsCard facts_;
@@ -344,6 +361,7 @@ Snapshot Sample() {
   for (int i = 0; i < 4; ++i) {
     Found row;
     row.Key = "f" + std::to_string(i);
+    row.Index = i;
     row.KindClass = i == 1 ? "rule" : "vendor";
     row.Kind = "GitHub token";
     row.Tail = "x7Qa";
@@ -399,6 +417,11 @@ void AddPrivacy(Areas& areas) {
   add("privacy", Sample(), "");
   add("privacy-found", Sample(), "f0");
   add("privacy-saved", Sample(), "s0");
+  Snapshot searched = Sample();
+  searched.now.Split = true;
+  searched.now.DecidedCount = 140;
+  searched.now.Entries = urnet::SidecarPrivacyRowList{};
+  add("privacy-search", searched, "");
   Snapshot none;
   none.version = none.now.Version = 1;
   none.now.SavedUnavailable = true;
