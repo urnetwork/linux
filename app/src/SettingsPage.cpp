@@ -2062,8 +2062,7 @@ Gtk::Switch* SettingsPage::AddAdvancedModeToggle(Gtk::Box& host) {
   Gtk::Switch* toggle = AddToggleRow(
       host, T_("adv_advanced_mode", "Advanced mode"),
       T_("adv_advanced_mode_note",
-         "Show raw values, identifiers, the connection inspector and the reliability "
-         "tuning surface across the app."));
+         "Show raw values, identifiers and the connection inspector across the app."));
   toggle->set_active(host_.CurrentAdvancedMode());
   toggle->property_active().signal_changed().connect(
       [this, toggle] { OnAdvancedModeToggled(*toggle); });

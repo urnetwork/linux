@@ -1341,7 +1341,7 @@ Window default 1120×820 dip (opens wide of the breakpoint), min 400×480.
   `MainWindow::ApplyAdvancedMode(bool)` (`MainWindow.xaml.cpp:1024`) — the same path a
   disk-restored value takes, so toggle-now and on-at-launch cannot render differently; a
   re-entrancy guard stops the echo. Settings copy: "Advanced mode" / "Show raw values,
-  identifiers, the connection inspector and the reliability tuning surface across the app."
+  identifiers and the connection inspector across the app."
 - Origin: `LiveStats.rawConnectionStatus`/`rawConnected` (see through the rpc-only clamp) —
   Advanced Mode is "see through the simplification" applied app-wide.
 

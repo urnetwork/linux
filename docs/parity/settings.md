@@ -156,7 +156,7 @@ Header: `Heading(Loc("post_quantum_identity"))` = "Identity key".
 Header: `Heading(Missing("advanced", "Advanced"))` — **key `advanced` not in store**.
 
 **Row 1 — Advanced mode (44px ToggleRow, inside `advancedModeHost_` StackPanel — the D5 drop point, FIRST in the group)**
-- Label `Adv("adv_advanced_mode", "Advanced mode")`; note **`Adv("adv_advanced_mode_note", "Show raw values, identifiers, the connection inspector and the reliability tuning surface across the app.")`**.
+- Label `Adv("adv_advanced_mode", "Advanced mode")`; note **`Adv("adv_advanced_mode_note", "Show raw values, identifiers and the connection inspector across the app.")`**.
 - Init: `IsOn(Sdk().CurrentAdvancedMode())`.
 - Toggled: `if (applyingAdvancedMode_) return;` (re-entrancy/echo guard — IsOn assignment raises Toggled) then `w_.SetAdvancedMode(IsOn())`. **THE TOGGLE IS THE ONE WRITER AND IT ONLY WRITES — IT NEVER APPLIES.** Full contract in §8.
 
@@ -287,7 +287,7 @@ Adv()/Missing() fallbacks (key does NOT exist yet; key + exact English):
 - upd_auto_check → "Check for updates automatically"
 - upd_auto_check_note → "Look for new releases shortly after launch and every six hours. Nothing is ever installed without a click."
 - adv_advanced_mode → "Advanced mode"
-- adv_advanced_mode_note → "Show raw values, identifiers, the connection inspector and the reliability tuning surface across the app."
+- adv_advanced_mode_note → "Show raw values, identifiers and the connection inspector across the app."
 - adv_kill_switch_note → "If the tunnel drops unexpectedly, block this device's traffic instead of letting it out unprotected."
 - adv_kill_switch_deliberate → "Pressing Disconnect always restores your internet straight away. The kill switch only applies to drops you did not ask for - a tunnel that stops carrying traffic, a network change, or the URnetwork service stopping."
 - adv_kill_switch_dns_window → "While it is on and nothing is connecting, traffic is held, name lookups included. Only apps and sites you chose to bypass can still connect. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays held."
