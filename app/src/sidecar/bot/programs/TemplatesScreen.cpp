@@ -329,10 +329,12 @@ void TemplatesScreen::DrawForm() {
                                                     : Shown(form.when->zone));
              });
   drafting_->set_visible(form.teach || HasDrafts(form, form.change));
+  // for a library it writes a skill, and no change of a rule: chosen, there is no more to say
   drafts_->SetNote(form.needs_draft_model
                        ? T_("templates_teach_model", "Choose the model that writes the skill.")
-                       : T_("templates_draft_hint",
-                            "Choose a frontier model to draft changes to your rules."));
+                   : form.teach ? Glib::ustring()
+                                : T_("templates_draft_hint",
+                                     "Choose a frontier model to draft changes to your rules."));
   // a skill isn't written without one, so "Off" isn't said of it
   drafts_->SetGo(form.teach ? Shown(form.draft_model) : OrOff(form.draft_model));
   draftsOnly_->set_visible(drafting);
