@@ -2837,6 +2837,11 @@ msgctxt "approval_for_support"
 msgid "For support"
 msgstr "Dành cho bộ phận hỗ trợ"
 
+#. Settings > Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.
+msgctxt "approval_key_add_hello"
+msgid "Windows asks twice: once to make the key, and once to try it."
+msgstr "Windows hỏi hai lần: một lần để tạo khóa và một lần để thử khóa."
+
 #. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.
 msgctxt "approval_key_added"
 msgid "Approval key added. Now try again."
@@ -2857,12 +2862,17 @@ msgctxt "approval_key_first"
 msgid "Add an approval key first"
 msgstr "Trước tiên hãy thêm khóa phê duyệt"
 
+#. Settings > Privacy on Windows, under the approval key, and in the question before it is made. A warning: Windows Hello keeps the key under the PIN of this computer, and can drop it when the PIN is removed or reset; the computer can't make a new one by itself then. PIN is the word Windows uses in Settings. approval_key_only_device follows in the question.
+msgctxt "approval_key_hello_lost"
+msgid "If you remove or reset your Windows PIN, this key can be lost, and only another device can replace it."
+msgstr "Nếu bạn xóa hoặc đặt lại mã PIN Windows, khóa này có thể mất và chỉ thiết bị khác mới thay thế được."
+
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone takes no face or finger after too many failed tries, until its passcode is entered.
 msgctxt "approval_key_locked_out"
 msgid "Too many tries. Lock this device, unlock it with its passcode, then try again."
 msgstr "Quá nhiều lần thử. Hãy khóa thiết bị này, mở khóa bằng mật mã rồi thử lại."
 
-#. Settings > Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone.
+#. Settings > Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone. On Windows it is Windows Hello that takes no more tries.
 msgctxt "approval_key_locked_out_computer"
 msgid "Too many tries. Lock this computer, unlock it with your password, then try again."
 msgstr "Quá nhiều lần thử. Hãy khóa máy tính này, mở khóa bằng mật khẩu của bạn rồi thử lại."
@@ -2886,6 +2896,11 @@ msgstr "Khóa phê duyệt không còn trên thiết bị này nên thiết bị
 msgctxt "approval_key_no_fingerprint"
 msgid "This version of Android can only check a fingerprint for this, and none is set up. Add one in Settings, then try again."
 msgstr "Phiên bản Android này chỉ có thể kiểm tra vân tay cho việc này, và chưa có vân tay nào được thiết lập. Hãy thêm vân tay trong Cài đặt rồi thử lại."
+
+#. Settings > Privacy on Windows, in the approval key's place, with Retry: the computer has no PIN, face or fingerprint set up in Windows Hello, so Windows can't check that it's the person, and no key can be made. approval_key_no_passcode is the same on the iPhone. Windows Hello is the name in Windows' Settings and stays as it is.
+msgctxt "approval_key_no_hello"
+msgid "Windows Hello isn’t set up on this computer. Set up a PIN, your face or a finger in the Windows settings, then try again."
+msgstr "Windows Hello chưa được thiết lập trên máy tính này. Hãy thiết lập mã PIN, khuôn mặt hoặc ngón tay trong phần cài đặt Windows rồi thử lại."
 
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone has no passcode, so it can check nobody.
 msgctxt "approval_key_no_passcode"
@@ -2912,6 +2927,11 @@ msgctxt "approval_key_none_computer"
 msgid "With a key, this computer can approve changes itself, after checking your finger or password."
 msgstr "Khi có khóa, máy tính này có thể tự phê duyệt thay đổi sau khi kiểm tra ngón tay hoặc mật khẩu của bạn."
 
+#. Settings > Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.
+msgctxt "approval_key_none_hello"
+msgid "With a key, this computer can approve changes itself, after Windows checks your face, finger or PIN."
+msgstr "Khi có khóa, máy tính này có thể tự phê duyệt thay đổi sau khi Windows kiểm tra khuôn mặt, ngón tay hoặc mã PIN của bạn."
+
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.
 msgctxt "approval_key_none_lock"
 msgid "With a key, this device can approve changes itself, after checking your fingerprint, face or screen lock."
@@ -2922,7 +2942,7 @@ msgctxt "approval_key_none_security"
 msgid "With a security key that has a fingerprint reader, this computer can approve changes itself. Plug it in, then add it."
 msgstr "Với khóa bảo mật có đầu đọc vân tay, máy tính này có thể tự phê duyệt thay đổi. Hãy cắm khóa vào rồi thêm."
 
-#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made.
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.
 msgctxt "approval_key_only_device"
 msgid "If this is your only device, you then can’t approve anything for up to a year."
 msgstr "Nếu đây là thiết bị duy nhất của bạn, sau đó bạn sẽ không thể phê duyệt bất cứ điều gì trong tối đa một năm."
@@ -2982,7 +3002,7 @@ msgctxt "approval_key_touch"
 msgid "Put your finger on the security key when it blinks."
 msgstr "Hãy đặt ngón tay lên khóa bảo mật khi nó nhấp nháy."
 
-#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely.
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely. On Windows: this computer has no Windows Hello that can keep one.
 msgctxt "approval_key_unsupported"
 msgid "This device can’t keep an approval key. Approve on another device of yours."
 msgstr "Thiết bị này không thể giữ khóa phê duyệt. Hãy phê duyệt trên một thiết bị khác của bạn."

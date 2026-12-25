@@ -2837,6 +2837,11 @@ msgctxt "approval_for_support"
 msgid "For support"
 msgstr "供支援人員使用"
 
+#. Settings > Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.
+msgctxt "approval_key_add_hello"
+msgid "Windows asks twice: once to make the key, and once to try it."
+msgstr "Windows 會詢問兩次：一次是建立密鑰，一次是試用密鑰。"
+
 #. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.
 msgctxt "approval_key_added"
 msgid "Approval key added. Now try again."
@@ -2857,12 +2862,17 @@ msgctxt "approval_key_first"
 msgid "Add an approval key first"
 msgstr "請先新增審批金鑰"
 
+#. Settings > Privacy on Windows, under the approval key, and in the question before it is made. A warning: Windows Hello keeps the key under the PIN of this computer, and can drop it when the PIN is removed or reset; the computer can't make a new one by itself then. PIN is the word Windows uses in Settings. approval_key_only_device follows in the question.
+msgctxt "approval_key_hello_lost"
+msgid "If you remove or reset your Windows PIN, this key can be lost, and only another device can replace it."
+msgstr "如果移除或重設 Windows PIN，此密鑰可能會遺失，而且只能由其他裝置取代。"
+
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone takes no face or finger after too many failed tries, until its passcode is entered.
 msgctxt "approval_key_locked_out"
 msgid "Too many tries. Lock this device, unlock it with its passcode, then try again."
 msgstr "嘗試次數過多。請鎖定此裝置，用密碼解鎖，然後重試。"
 
-#. Settings > Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone.
+#. Settings > Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone. On Windows it is Windows Hello that takes no more tries.
 msgctxt "approval_key_locked_out_computer"
 msgid "Too many tries. Lock this computer, unlock it with your password, then try again."
 msgstr "嘗試次數過多。請鎖定此電腦，用你的密碼解鎖，然後重試。"
@@ -2886,6 +2896,11 @@ msgstr "批准密鑰已不在此裝置上，因此無法批准。請在你另一
 msgctxt "approval_key_no_fingerprint"
 msgid "This version of Android can only check a fingerprint for this, and none is set up. Add one in Settings, then try again."
 msgstr "此版本的 Android 在這裡只能驗證指紋，但尚未設定指紋。請在「設定」中加入指紋，然後重試。"
+
+#. Settings > Privacy on Windows, in the approval key's place, with Retry: the computer has no PIN, face or fingerprint set up in Windows Hello, so Windows can't check that it's the person, and no key can be made. approval_key_no_passcode is the same on the iPhone. Windows Hello is the name in Windows' Settings and stays as it is.
+msgctxt "approval_key_no_hello"
+msgid "Windows Hello isn’t set up on this computer. Set up a PIN, your face or a finger in the Windows settings, then try again."
+msgstr "此電腦尚未設定 Windows Hello。請在 Windows 設定中設定 PIN、臉部或手指，然後再試一次。"
 
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone has no passcode, so it can check nobody.
 msgctxt "approval_key_no_passcode"
@@ -2912,6 +2927,11 @@ msgctxt "approval_key_none_computer"
 msgid "With a key, this computer can approve changes itself, after checking your finger or password."
 msgstr "有了密鑰，此電腦在驗證你的手指或密碼後，便可自行批准更改。"
 
+#. Settings > Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.
+msgctxt "approval_key_none_hello"
+msgid "With a key, this computer can approve changes itself, after Windows checks your face, finger or PIN."
+msgstr "有了密鑰，Windows 驗證你的臉部、手指或 PIN 後，此電腦便可自行批准更改。"
+
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.
 msgctxt "approval_key_none_lock"
 msgid "With a key, this device can approve changes itself, after checking your fingerprint, face or screen lock."
@@ -2922,7 +2942,7 @@ msgctxt "approval_key_none_security"
 msgid "With a security key that has a fingerprint reader, this computer can approve changes itself. Plug it in, then add it."
 msgstr "有了附指紋辨識器的安全密鑰，此電腦便可自行批准更改。請先插入密鑰，再新增。"
 
-#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made.
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.
 msgctxt "approval_key_only_device"
 msgid "If this is your only device, you then can’t approve anything for up to a year."
 msgstr "如果這是你唯一的裝置，此後最長一年內你將無法批准任何內容。"
@@ -2982,7 +3002,7 @@ msgctxt "approval_key_touch"
 msgid "Put your finger on the security key when it blinks."
 msgstr "安全密鑰閃爍時，請將手指放在上面。"
 
-#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely.
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely. On Windows: this computer has no Windows Hello that can keep one.
 msgctxt "approval_key_unsupported"
 msgid "This device can’t keep an approval key. Approve on another device of yours."
 msgstr "此裝置無法保存批准密鑰。請在你的另一部裝置上批准。"
