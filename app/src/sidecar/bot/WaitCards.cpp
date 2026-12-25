@@ -26,6 +26,10 @@ WaitCards::WaitCards(Gtk::Widget& over, const ScreenContext& context, BotLinkPtr
       c.decide(key, version, approve ? "approve" : "deny");
     });
   };
+  act.canAskPassword = [this] {
+    const auto& can = context_.host.window().passwordWindow;
+    return !can || can();
+  };
   act.sendDelivery = [this](const std::string& key, int64_t revision) {
     deliveries_->Act([=](const DeliveriesController& c) { c.send(key, revision); });
   };

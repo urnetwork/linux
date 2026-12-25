@@ -38,6 +38,13 @@ Said SendLineText(const urnet::SidecarMailSendLine& line) {
                    domain, SizeText(line.cap), SizeText(line.size)),
             Tone::Caution};
   }
+  if (line.kind == urnet::SidecarMailSendLineUpload) {
+    return {Format(T_("burner_check_upload",
+                      "Sending to {0} uploads about {1}, because its server doesn’t take mail in "
+                      "pieces."),
+                   domain, SizeText(line.size)),
+            Tone::Neutral};
+  }
   return {Format(T_("burner_check_slow", "Sending to {0} takes about {1}."), domain,
                  DelayText(line.delay_hour_count, line.delay_minute_count)),
           Tone::Neutral};
@@ -49,9 +56,24 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
   if (outcome == urnet::SidecarMailOutcomeSent)
     return {T_("burner_state_sent", "Sent"), Tone::Good};
   if (outcome == urnet::SidecarMailOutcomeQueued) {
-    return {T_("burner_outcome_queued", "Waiting for one of your computers to send it."),
+    return {T_("burner_outcome_queued", "Waiting for another of your devices to send it."),
             Tone::Caution};
   }
+  if (outcome == urnet::SidecarMailOutcomeQueuedNeedsComputer)
+    return {T_("burner_outcome_queued_needs_computer",
+               "Not sent yet. Sending it needs a computer running ur, with mail turned on."),
+            Tone::Caution};
+  if (outcome == urnet::SidecarMailOutcomeQueuedUnknown)
+    return {T_("burner_outcome_queued_unknown", "Not sent yet."), Tone::Caution};
+  // it may have arrived: never said to have failed
+  if (outcome == urnet::SidecarMailOutcomeUnconfirmed)
+    return {Format(T_("burner_outcome_unconfirmed",
+                      "We can’t tell whether {} took this mail. Check with the recipient before "
+                      "you send it again."),
+                   name),
+            Tone::Caution};
+  if (outcome == urnet::SidecarMailOutcomeCancelled)
+    return {T_("burner_outcome_cancelled", "Canceled. It wasn’t sent."), Tone::Neutral};
   if (outcome == urnet::SidecarMailOutcomeDeferred) {
     return {domain.retry_at_millis == 0
                 ? std::string(T_("burner_state_on_way", "On its way"))

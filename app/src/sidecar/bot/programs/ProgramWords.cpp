@@ -80,6 +80,71 @@ std::string ProgramNextWords(bool paused, int64_t nextRunAtMillis) {
   return Format(T_("programs_row_next_run", "Next run {}"), ClockText(nextRunAtMillis));
 }
 
+std::string ScheduleOutcomeWords(const urnet::SidecarProgramTimes& times) {
+  if (times.paused) {
+    const std::string& why = times.paused_for;
+    if (why == urnet::SidecarSchedulePausedApproval)
+      return T_("programs_schedule_paused_approval",
+                "Paused: your approval no longer covers this program, for example because the "
+                "program has changed. Open the schedule and confirm it again.");
+    if (why == urnet::SidecarSchedulePausedModel)
+      return T_("programs_schedule_paused_model",
+                "Paused: this program’s AI model can’t be used. Check your access, your key or "
+                "your plan, or choose another model. Then open the schedule and confirm it "
+                "again.");
+    if (why == urnet::SidecarSchedulePausedBudget)
+      return T_("programs_schedule_paused_budget",
+                "Paused: this schedule’s budget is used up. Open the schedule, raise the budget "
+                "and confirm it again.");
+    if (why == urnet::SidecarSchedulePausedBalance)
+      return T_("programs_schedule_paused_balance",
+                "Paused: there is no compute balance left. Add to it, then open the schedule and "
+                "confirm it again.");
+    if (why == urnet::SidecarSchedulePausedProgram)
+      return T_("programs_schedule_paused_program",
+                "Paused: this program can’t start as it is. Check its tools and what it asks for, "
+                "then open the schedule and confirm it again.");
+    return {};
+  }
+  if (!times.failed.empty()) {
+    const std::string& why = times.failed;
+    return Format(
+        why == urnet::SidecarScheduleFailedProvider
+            ? T_("programs_schedule_failed_provider",
+                 "The run due {} failed: the AI model couldn’t be reached.")
+        : why == urnet::SidecarScheduleFailedPlanLimit
+            ? T_("programs_schedule_failed_plan_limit",
+                 "The run due {} failed: your AI plan had reached its limit.")
+        : why == urnet::SidecarScheduleFailedSpendLimit
+            ? T_("programs_schedule_failed_spend_limit",
+                 "The run due {} failed: it would have gone over your spending limit.")
+        : why == urnet::SidecarScheduleFailedUnanswered
+            ? T_("programs_schedule_failed_unanswered",
+                 "The run due {} was stopped: it waited too long for your answer.")
+            : T_("programs_schedule_failed_unfinished",
+                 "The run due {} ended before it was done."),
+        ClockText(times.failed_at_millis));
+  }
+  if (times.interrupted)
+    return T_("programs_schedule_interrupted", "The last run stopped when the app closed.");
+  const std::string due = ClockText(times.skipped_at_millis);
+  if (times.skipped == urnet::SidecarScheduleSkippedLate)
+    return Format(T_("programs_schedule_skipped_late",
+                     "The run due {} was skipped: its device was off or offline, or URnetwork "
+                     "wasn’t open on it."),
+                  due);
+  if (times.skipped == urnet::SidecarScheduleSkippedBusy)
+    return Format(T_("programs_schedule_skipped_busy",
+                     "The run due {} was skipped, because an earlier run was still going."),
+                  due);
+  if (times.skipped == urnet::SidecarScheduleSkippedLimit)
+    return Format(T_("programs_schedule_skipped_limit",
+                     "The run due {} was skipped, because this program had reached its limit of "
+                     "scheduled runs for the day."),
+                  due);
+  return {};
+}
+
 bool ShowsWork(const urnet::SidecarWorkStatus& status) {
   return status.state == urnet::SidecarWorkRun && status.kind != urnet::SidecarWorkKindNoGoal;
 }

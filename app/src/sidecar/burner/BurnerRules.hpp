@@ -43,9 +43,10 @@ inline constexpr const char* kCategoryInbox = "B14";  // label
 inline constexpr const char* kNewGroup = "B15";
 inline constexpr const char* kGroup = "B16";      // address
 inline constexpr const char* kMailTools = "B18";  // address, and a group's repo
+inline constexpr const char* kRules = "B18-rules";
 inline constexpr const char* kRecords = "B21";
 inline constexpr const char* kCleanup = "B23";  // "spam" for the senders of Spam
-inline constexpr const char* kBlocked = "B25";
+inline constexpr const char* kBlocked = "B25";  // the filter it opens on
 inline constexpr const char* kBlockSender = "B26";          // a message's id
 inline constexpr const char* kChangeSender = "B25-change";  // a decision's key, its choice
 inline constexpr const char* kCompose = "compose";          // the address it goes out from
@@ -225,6 +226,16 @@ inline std::string NamesText(const std::vector<std::string>& names, int64_t more
   }
   if (more > 0 && !text.empty()) text += comma + "+" + InOwnDigits(std::to_string(more));
   return text;
+}
+
+// The network's own domains in a sentence, and how many more than there is room for.
+inline std::string DomainsText(const std::vector<std::string>& domains) {
+  constexpr size_t kNamed = 8;
+  std::vector<std::string> names;
+  for (const std::string& domain : domains) {
+    if (names.size() < kNamed) names.push_back(AddressText(domain));
+  }
+  return NamesText(names, static_cast<int64_t>(domains.size() - names.size()));
 }
 
 // What a login is called: its site, else who signs in with it, else its address.
@@ -433,12 +444,28 @@ inline Line AddressResult(const std::string& result, const std::string& errorId)
             Say::Danger};
   if (errorId == "MAIL_UNAVAILABLE")
     return {{"burner_unavailable", "Mail isn’t available right now."}, Say::Danger};
+  if (errorId == "MAIL_NOT_ALLOWED")
+    return {{"burner_create_not_allowed", "Your network’s policy doesn’t allow this address."},
+            Say::Danger};
   return {{"burner_create_refused", "Couldn’t create the address."}, Say::Danger};
 }
 
 // Why `ur` did not unlock a login's secret for the person (SidecarUnlock*), in the place of
 // what they asked for. None for any other refusal: the ones that the person knows, such as
 // Cancel, never come to a screen.
+// Why there is no mail: it never was turned on, or an Owner or Admin turned it off for the
+// whole network.
+inline Words MailOffWords(bool turnedOff) {
+  if (turnedOff)
+    return {"burner_mail_turned_off", "An Owner or Admin turned off mail for this network."};
+  return {"burner_mail_off", "Mail isn’t on for this network yet"};
+}
+// And what turns it on, for who may.
+inline Words TurnOnMailWords(bool turnedOff) {
+  if (turnedOff) return {"burner_mail_turn_on_again", "Turn on mail again"};
+  return {"burner_records_enable", "Turn on mail"};
+}
+
 inline Words UnlockWords(const std::string& errorId) {
   if (errorId == "UNLOCK_CHANGED")
     return {"unlock_changed",
@@ -499,6 +526,8 @@ inline Line OutboxState(const std::string& state) {
   if (state == "not_sent") return {{"burner_not_sent", "Not sent"}, Say::Danger};
   if (state == "problem")
     return {{"burner_state_problem", "Not delivered everywhere"}, Say::Danger};
+  // it may have arrived: never said to have failed
+  if (state == "unconfirmed") return {{"burner_state_unconfirmed", "Unconfirmed"}, Say::Caution};
   if (state == "waiting")
     return {{"burner_waiting", "Waiting for approval on another device"}, Say::Caution};
   if (state == "on_approval")
@@ -506,6 +535,7 @@ inline Line OutboxState(const std::string& state) {
   if (state == "draft") return {{"burner_state_draft", "Draft"}};
   if (state == "sending") return {{"burner_state_sending", "Sending"}};
   if (state == "on_way") return {{"burner_state_on_way", "On its way"}};
+  if (state == "cancelled") return {{"burner_state_cancelled", "Canceled"}};
   if (state == "sent") return {{"burner_state_sent", "Sent"}, Say::Good};
   return {{"burner_state_maybe_sent", "May have been sent"}, Say::Caution};
 }
@@ -519,6 +549,54 @@ inline Words FolderWords(const std::string& folder) {
   if (folder == "archive") return {"burner_folder_archive", "Archive"};
   if (folder == "trash") return {"burner_folder_trash", "Trash"};
   return {"burner_folder_inbox", "Inbox"};
+}
+
+// Why messages stay in Trash longer than their 30 days (SidecarMailTrash*), and what helps;
+// none while they are erased in time. The device is this one, or one `elsewhere`, whose name
+// stands in the words where it `isNamed`.
+inline Words TrashWords(const std::string& state, bool elsewhere, bool isNamed) {
+  if (state.empty()) return {nullptr, nullptr};
+  if (state == "clock") {
+    if (!elsewhere)
+      return {"burner_trash_clock",
+              "Messages stay in Trash longer than 30 days: this device’s clock is ahead. Set it "
+              "to the right time."};
+    if (!isNamed)
+      return {"burner_trash_clock_other",
+              "Messages stay in Trash longer than 30 days: your other device’s clock is ahead. "
+              "Set it to the right time there."};
+    return {"burner_trash_clock_device",
+            "Messages stay in Trash longer than 30 days: the clock of {} is ahead. Set it to the "
+            "right time there."};
+  }
+  if (state == "offline") {
+    if (!elsewhere)
+      return {"burner_trash_offline",
+              "Messages stay in Trash longer than 30 days: this device hasn’t reached us. Connect "
+              "it to the internet."};
+    if (!isNamed)
+      return {"burner_trash_offline_other",
+              "Messages stay in Trash longer than 30 days: your other device hasn’t reached us. "
+              "Connect it to the internet."};
+    return {"burner_trash_offline_device",
+            "Messages stay in Trash longer than 30 days: {} hasn’t reached us. Connect it to the "
+            "internet."};
+  }
+  if (state == "busy")
+    return {"burner_trash_busy",
+            "Some messages stay in Trash longer than 30 days. They’re erased bit by bit. You "
+            "don’t have to do anything."};
+  if (state == "queued")
+    return {"burner_trash_queued",
+            "Messages stay in Trash longer than 30 days: a change to your mail isn’t saved yet. "
+            "Go online with all your devices."};
+  if (state == "unreadable")
+    return {"burner_trash_unreadable",
+            "Messages stay in Trash longer than 30 days: part of your mail can’t be read. Update "
+            "the app on all your devices."};
+  return {"burner_trash_failed",
+          "Messages stay in Trash longer than 30 days: erasing them failed. The app tries again "
+          "every few minutes."};
 }
 
 // The receiver's word on a message (SidecarMailLabel*); none for one the app does not know.

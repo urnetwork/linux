@@ -4,6 +4,7 @@
 // a fake one. Both loops are turned by hand, so no case waits on a thread.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 
 #include <deque>
 #include <filesystem>
@@ -129,6 +130,15 @@ UR_TEST(EachSidecarStateHasItsLine) {
            {"offline", "", "sidecar_state_offline"},
            {"offline", "subprotocol_store_failed", "sidecar_state_store_failed"},
            {"online", "", "sidecar_state_online"},
+           {"set_up", "", "set_up_title"},
+           {"set_up", "asked", "sidecar_state_setting_up"},
+           {"waiting", "device", "waiting_line_device"},
+           {"waiting", "admin", "waiting_line_admin"},
+           {"waiting", "code", "waiting_code_now"},
+           {"waiting", "nobody", "waiting_nobody"},
+           {"waiting", "removed", "waiting_code_removed"},
+           {"waiting", "", "waiting_for_approval"},
+           {"waiting", "a_newer_one", "waiting_for_approval"},
            {"revoked", "signed", "sidecar_state_revoked"},
            {"unavailable", "not_preview", "sidecar_state_not_preview"},
            {"unavailable", "enroll_refused", "sidecar_state_enroll_refused"},
@@ -178,6 +188,43 @@ UR_TEST(EachReasonForNoDaemonHasItsLineAndWhatHelps) {
   }
 }
 
+// The app runs the daemon itself: no line speaks of ur, but where a ur there is the
+// one to update.
+UR_TEST(AnAppThatRunsItItselfSpeaksOfNoUr) {
+  struct Case {
+    const char* reason;
+    const char* action;
+    const char* key;
+  };
+  for (const Case& c : std::vector<Case>{
+           {"no_daemon", "retry", "sidecar_state_unavailable"},
+           {"start_failed", "retry", "sidecar_state_open_failed"},
+           {"no_sidecar", "retry", "sidecar_state_open_failed"},
+           {"refused", "retry", "sidecar_state_unavailable"},
+           {"failed", "retry", "sidecar_state_unavailable"},
+           {"not_paired", "pair", "ur_not_set_up"},
+           {"other_sign_in", "pair", "sidecar_state_other_sign_in"},
+           {"keystore_lost", "", "sidecar_state_keystore_lost"},
+           {"other_version", "update_app", "ur_newer_than_app"},
+           {"other_version", "update_ur", "ur_older_than_app"},
+           {"a_newer_reason", "retry", "sidecar_state_unavailable"},
+       }) {
+    const Words words = WordsForState("unavailable", c.reason, c.action, /*inApp=*/true);
+    UR_EXPECT_TRUE(words.key == std::string(c.key));
+    const std::string line = std::string(" ") + words.english + " ";
+    UR_EXPECT_TRUE(line.find(" ur ") == std::string::npos || c.reason == std::string("other_version"));
+  }
+  UR_EXPECT_TRUE(WordsForBusy("start", true)->key == std::string("sidecar_state_starting"));
+  UR_EXPECT_TRUE(WordsForBusy("pair", true)->key == std::string("sidecar_state_setting_up"));
+  UR_EXPECT_FALSE(WordsForBusy("a_newer_one", true).has_value());
+  UR_EXPECT_TRUE(WordsForActionError("pair_unready", true)->key ==
+                 std::string("sidecar_state_starting"));
+  UR_EXPECT_TRUE(WordsForActionError("daemon_lost", true)->key ==
+                 std::string("sidecar_state_unavailable"));
+  UR_EXPECT_TRUE(WordsForActionError("pair_limit", true)->key == std::string("ur_set_up_limit"));
+  UR_EXPECT_FALSE(WordsForActionError("", true).has_value());
+}
+
 UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
   // gone, and looked for or started again: a short gap says nothing
   UR_EXPECT_FALSE(IsUrLost("reconnecting", "", ""));
@@ -188,17 +235,62 @@ UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
   UR_EXPECT_FALSE(IsUrLost("ready", "", ""));
 }
 
+// Online, and not in the person's network: Burner, Bot and Storage would show nothing, and
+// not say why.
+UR_TEST(AComputerOutsideTheNetworkSaysSo) {
+  const auto at = [](const char* state, const char* start, bool waits, const char* by) {
+    const Standing standing = StandingOf(state, "", start, waits, by);
+    return standing.state + "/" + standing.reason;
+  };
+  UR_EXPECT_TRUE(at("online", "started", false, "") == "online/");
+  // not read yet, as offline: nothing is claimed
+  UR_EXPECT_TRUE(at("offline", "", false, "") == "offline/");
+  UR_EXPECT_TRUE(at("online", "absent", false, "") == "set_up/");
+  UR_EXPECT_TRUE(at("online", "asked", false, "") == "set_up/asked");
+  UR_EXPECT_TRUE(at("online", "return", false, "") == "set_up/asked");
+  UR_EXPECT_TRUE(at("online", "started", true, "admin") == "waiting/admin");
+  UR_EXPECT_TRUE(at("offline", "started", true, "") == "waiting/");
+  // with no network there is nobody who could let it in
+  UR_EXPECT_TRUE(at("online", "absent", true, "device") == "set_up/");
+  // but a restore brings one back, and takes the set-up's place
+  UR_EXPECT_TRUE(at("online", "absent", true, "restore") == "waiting/restore");
+  UR_EXPECT_TRUE(at("offline", "started", true, "restore_words") == "waiting/restore_words");
+  UR_EXPECT_TRUE(std::string(WordsForState("waiting", "restore_words").key) ==
+                 "storage_restore_needs_you");
+  // what stands in the way of the sidecar itself comes first
+  UR_EXPECT_TRUE(at("locked", "absent", true, "device") == "locked/");
+  UR_EXPECT_TRUE(at("revoked", "started", true, "removed") == "revoked/");
+  UR_EXPECT_TRUE(IsOutsideNetwork("set_up") && IsOutsideNetwork("waiting"));
+  UR_EXPECT_FALSE(IsOutsideNetwork("online") || IsOutsideNetwork("unavailable"));
+}
+
 UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {
   UR_EXPECT_FALSE(WordsForBusy("").has_value());
   UR_EXPECT_FALSE(WordsForBusy("a_newer_one").has_value());
   UR_EXPECT_TRUE(WordsForBusy("start")->key == std::string("ur_starting"));
   UR_EXPECT_TRUE(WordsForBusy("restart")->key == std::string("ur_restarting"));
   UR_EXPECT_TRUE(WordsForBusy("pair")->key == std::string("sidecar_state_setting_up"));
+  // what another person pressed runs on: that, and no more
+  UR_EXPECT_TRUE(WordsForBusy("other")->key == std::string("ur_busy_other"));
   UR_EXPECT_FALSE(WordsForActionError("").has_value());
   UR_EXPECT_TRUE(WordsForActionError("pair_limit")->key == std::string("ur_set_up_limit"));
+  UR_EXPECT_TRUE(WordsForActionError("team_unpaid")->key ==
+                 std::string("sidecar_state_team_unpaid"));
+  UR_EXPECT_TRUE(WordsForActionError("team_unpaid", true)->key ==
+                 std::string("sidecar_state_team_unpaid"));
   // a failure this app has no words for is still a failure
   UR_EXPECT_TRUE(WordsForActionError("a_newer_error")->key ==
                  std::string("sidecar_state_unavailable"));
+}
+
+// The Team's page needs what this computer doesn't have yet, and would say the same again.
+UR_TEST(ATeamThatIsNotPaidForLeadsToItsPlan) {
+  const std::string code = urnw::testing::wiring::ReadCode("sidecar/Screen.cpp");
+  const size_t unpaid = code.find("state.actionError == \"team_unpaid\"");
+  UR_EXPECT_TRUE(unpaid != std::string::npos);
+  UR_EXPECT_TRUE(code.find("context_.open({account::kTeamPlan})", unpaid) != std::string::npos);
+  UR_EXPECT_TRUE(urnw::testing::wiring::Contains(
+      urnw::testing::wiring::ReadCode("sidecar/account/TeamPlanScreen.cpp"), "OpenByApi("));
 }
 
 UR_TEST(AHeldControllerDrawsItsFirstSnapshotAndEachNewerOne) {

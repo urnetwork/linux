@@ -13,6 +13,7 @@
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/compute/ModelWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -85,8 +86,10 @@ void PickSheet::Show(const urnet::SidecarModelReview& review, const std::string&
   if (review.revision != shown_) {
     shown_ = review.revision;
     body_.Clear();
-    const std::string facts = JoinFacts({Shown(review.price), Shown(review.privacy)});
+    const std::string facts = JoinFacts(
+        {Shown(review.price), WithoutTier(review.tier_id, Shown(review.privacy))});
     if (!facts.empty()) body_.AddBlock(*MakeWords(facts));
+    if (const auto pill = TierPill(review.tier_id)) body_.AddBlock(*MakePill(*pill));
     // what each company is told, in the words that this pick accepts
     for (const auto& member : ValuesOf(review.members)) {
       body_.AddBlock(*MakeWords(ModelMemberWords(member, true)));
@@ -119,7 +122,9 @@ PickerScreen::PickerScreen(const ScreenContext& context, BotLinkPtr link)
   acts_.download = [this](const std::string& key) {
     Act([key](const Controller& c) { c.download(key); });
   };
-  acts_.fix = [this](const std::string& fix) { OpenFix(fix); };
+  acts_.fix = [this](const std::string& fix, const std::string& provider) {
+    OpenFix(fix, provider);
+  };
   acts_.openSession = [this](const std::string& offer) { OpenSession(offer); };
   // the list over all of a person's models has its settings; a program's and a caller's
   // choice are one pick
@@ -145,6 +150,18 @@ PickerScreen::PickerScreen(const ScreenContext& context, BotLinkPtr link)
   rows_.SetTail(tail_);
   rows_.onOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); };
   SetBody(rows_);
+
+  NoModelView::Acts ways;
+  ways.download = [this](Row& row, const urnet::SidecarNoModelWay& way) {
+    DrawDownload(row, way);
+  };
+  ways.plans = [this] { OpenFix(urnet::SidecarModelFixPlans); };
+  // where a session runs is the person's own choice, and not a program's or a caller's
+  if (use_ == urnet::SidecarModelUsePersonal)
+    ways.computers = [this] { this->context().open({"T2"}); };
+  noModel_ = Gtk::make_managed<NoModelView>(std::move(ways));
+  column().AddCard(noModelFailed_);
+  column().AddBlock(*noModel_);
 
   Open([target](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openModelPickerViewController(api, target.use, target.task, target.program,
@@ -186,18 +203,17 @@ void PickerScreen::MakeHead() {
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
 }
 
-// What stands under the list: the web searches a run can use, what the list holds, and
-// how its tags are made.
+// What stands under the list: why no model of this computer is in it, the web searches a run
+// can use, what the list holds, and how its tags are made.
 void PickerScreen::MakeTail() {
+  tail_.AddCard(tiersOff_);
+  localNone_ = tail_.AddNote({});
   tail_.AddCard(google_);
+  tail_.AddCard(ownKey_);
   searchesTitle_ = tail_.AddTitle(T_("compute_service_web_search", "Web search"));
   tail_.AddCard(searches_);
   showAll_ = Gtk::make_managed<Row>(T_("bot_agents_show_all", "Show all"));
   options_.Add(*showAll_);
-  teeOnly_ = Gtk::make_managed<Row>(T_("models_tee_only", "TEE only"));
-  // who may read a person's work, whole
-  teeOnly_->SetNoteLines(-1);
-  options_.Add(*teeOnly_);
   methodRow_ = Gtk::make_managed<Row>(T_("picker_method", "How tags are made"));
   methodRow_->SetGo();
   methodRow_->OnPress([this] {
@@ -275,6 +291,7 @@ void PickerScreen::Draw(const Snapshot* snapshot) {
                                                                                "read.")}));
     CloseInner();
     DrawSheets();
+    DrawNoModel(nullptr);
     return;
   }
   const std::string taskBefore = page_ ? page_->task : "";
@@ -288,12 +305,38 @@ void PickerScreen::Draw(const Snapshot* snapshot) {
   DrawTail(*page_);
   DrawInner();
   DrawSheets();
+  DrawNoModel(&*page_);
   // the run on T1 learns what the next session is for
   if (use_ == urnet::SidecarModelUsePersonal && !page_->task.empty() && page_->task != taskBefore &&
       link_->run) {
     link_->run->SetTask(page_->task);
   }
   Finish(*page_);
+}
+
+// Why there is no model to choose, and what gives one, with no empty list beside it.
+void PickerScreen::DrawNoModel(const Snapshot* snapshot) {
+  const bool none = snapshot && snapshot->no_model;
+  noModelFailed_.Show(
+      none ? ModelErrorWords(snapshot->error_act, snapshot->error_id) : std::string(),
+      Action{T_("got_it", "Got it"), [this] { Act([](const Controller& c) { c.clearError(); }); }});
+  noModel_->Show(none ? snapshot->no_model : std::nullopt);
+  ShowBody(none ? nullptr : &rows_);
+}
+
+void PickerScreen::DrawDownload(Row& row, const urnet::SidecarNoModelWay& way) {
+  // under way, or it failed: the row of its file says which
+  const ModelRow* model = rows_.Find(way.model);
+  const std::string state = model && model->on_device ? model->on_device->state : std::string();
+  if (state == urnet::SidecarModelFileDownloading || state == urnet::SidecarModelFileRemoving ||
+      state == urnet::SidecarModelFileFailed) {
+    DrawModelFile(row, *model, acts_);
+    return;
+  }
+  row.SetBusy(false);
+  row.SetAction({way.started ? T_("models_pull_resume", "Resume download")
+                             : T_("models_pull", "Download"),
+                 [this, key = way.model] { acts_.download(key); }});
 }
 
 void PickerScreen::DrawHead(const Snapshot& snapshot) {
@@ -339,12 +382,33 @@ void PickerScreen::DrawTail(const Snapshot& snapshot) {
   const bool works = snapshot.read && snapshot.read->state != urnet::SidecarReadUnavailable;
   tail_.set_visible(works);
 
+  // why models are missing from the list, and the page that brings them back
+  tiersOff_.Show(snapshot.tiers_off_count > 0 ? std::vector<std::string>{"off"}
+                                              : std::vector<std::string>{},
+                 [&](Row& row, size_t) {
+                   row.SetTitle(TiersOffWords(snapshot.tiers_off_count));
+                   row.SetGo();
+                   row.OnPress([this] { OpenTiers(); });
+                 });
+  const std::string none =
+      content && query_.empty() ? ModelLocalNoneWords(snapshot.local_none_id) : std::string();
+  SetWords(*localNone_, none);
+  localNone_->set_visible(!none.empty());
+
   google_.Show(content && snapshot.can_connect_google ? std::vector<std::string>{"google"}
                                                       : std::vector<std::string>{},
                [this](Row& row, size_t) {
                  row.SetTitle(T_("google_plan_title", "Google AI"));
                  row.SetAction({T_("plans_connect", "Connect"),
                                 [this] { OpenFix(urnet::SidecarModelFixGoogle); }});
+               });
+  // a person's own way to pay for a model, so not in a program's list
+  ownKey_.Show(content && use_ == urnet::SidecarModelUsePersonal ? std::vector<std::string>{"key"}
+                                                                : std::vector<std::string>{},
+               [this](Row& row, size_t) {
+                 row.SetTitle(T_("provider_keys_add", "Add a provider key"));
+                 row.SetGo();
+                 row.OnPress([this] { context().open(ProviderKeyRoute({})); });
                });
 
   const auto& searches = ValuesOf(snapshot.search);
@@ -356,6 +420,7 @@ void PickerScreen::DrawTail(const Snapshot& snapshot) {
       [&](Row& row, size_t index) {
         const auto& search = searches[index];
         row.SetTitle(Shown(search.provider_name));
+        SetTier(row, search.tier_id);
         row.ShowWhole();
         // who sees the search, whole
         row.SetNote(Shown(search.disclosure));
@@ -374,23 +439,6 @@ void PickerScreen::DrawTail(const Snapshot& snapshot) {
                                  CountText(snapshot.hidden_count)));
   showAll_->SetSwitch(snapshot.show_all,
                       [this](bool on) { Act([on](const Controller& c) { c.setShowAll(on); }); });
-  // "Off" would say who can read a person's work, so it shows once it was read
-  teeOnly_->set_visible(snapshot.settings_read &&
-                        snapshot.settings_read->state == urnet::SidecarReadContent);
-  teeOnly_->SetNote(snapshot.team_tee_only ? T_("models_team_tee_floor",
-                                                "Your team allows models in a TEE or on your "
-                                                "device")
-                                           : T_("models_tee_only_scope",
-                                                "Only models on your devices and in verified "
-                                                "hardware read your work through sidecar. Your "
-                                                "plans aren’t used, no task goes to your own "
-                                                "harnesses, your harnesses get your files and "
-                                                "mail through ur only when their model calls go "
-                                                "through ur, and your agents ask before they "
-                                                "write to support."));
-  teeOnly_->SetSwitch(snapshot.tee_only || snapshot.team_tee_only,
-                      [this](bool on) { Act([on](const Controller& c) { c.setTeeOnly(on); }); });
-  teeOnly_->set_sensitive(snapshot.can_set_tee_only && !snapshot.team_tee_only);
 }
 
 // What stands beside the list, or over it.
@@ -450,13 +498,16 @@ void PickerScreen::DrawCombination(const Snapshot& snapshot) {
     row.SetNoteLines(-1);
     if (index == 0) {
       row.SetTitle(ModelPriceWords(model));
-      row.SetNote(JoinFacts({Shown(model.privacy), Shown(model.holder), Shown(model.reason),
+      SetTier(row, model.tier_id);
+      row.SetNote(JoinFacts({WithoutTier(model.tier_id, Shown(model.privacy)),
+                             Shown(model.holder), Shown(model.reason),
                              JoinFacts(ShownNames(model.efforts))}));
       return;
     }
     // the name that `ur` and a harness's settings take, to copy
     const auto& member = members[index - 1];
     row.SetTitle(Shown(member.name));
+    SetTier(row, member.tier_id);
     row.SetNote(LinesOf({Shown(member.full_name), ModelMemberWords(member, false)}));
     if (member.full_name.empty()) {
       row.SetValue("");
@@ -480,15 +531,15 @@ void PickerScreen::DrawCombination(const Snapshot& snapshot) {
           return;
         }
         row.SetBusy(false);
-        row.SetTitle(T_("models_downloaded", "On this phone"));
+        row.SetTitle(T_("models_downloaded_computer", "On this computer"));
         row.SetNote(ModelFileWords(*model.on_device));
         row.SetNoteLines(-1);
         row.SetAction({T_("remove", "Remove"),
                        [this, key = model.key, name = Shown(model.name)] {
                          Confirm(*this,
                                  {Format(T_("models_remove_title", "Remove {}?"), InSentence(name)),
-                                  T_("models_remove_line",
-                                     "Its files leave this phone. You can download it "
+                                  T_("models_remove_line_computer",
+                                     "Its files leave this computer. You can download it "
                                      "again."),
                                   T_("remove", "Remove"), true},
                                  [this, key, alive = alive()] {
@@ -561,6 +612,7 @@ void PickerScreen::DrawCombination(const Snapshot& snapshot) {
         row.ShowWhole();
         row.SetNoteLines(-1);
         row.SetTitle(Shown(other.provider_name.empty() ? other.name : other.provider_name));
+        SetTier(row, other.tier_id);
         row.SetNote(ModelLines(other.full_names,
                                {JoinFacts({Shown(other.price), Shown(other.disclosure)})}));
         row.SetSwitch(other.on, [this, key = other.key](bool on) {
@@ -596,10 +648,21 @@ void PickerScreen::Finish(const Snapshot& snapshot) {
   });
 }
 
-void PickerScreen::OpenFix(const std::string& fix) {
+void PickerScreen::OpenTiers() {
+  const auto drop = [this, alive = alive()] {
+    // it calls this from within itself
+    Glib::signal_idle().connect_once([this, alive] {
+      if (!alive.expired()) tiers_.reset();
+    });
+  };
+  tiers_ = std::make_unique<TiersTask>(*this, context().host, false, drop, drop);
+}
+
+void PickerScreen::OpenFix(const std::string& fix, const std::string& provider) {
   if (fix == urnet::SidecarModelFixProviders) context().open(ProvidersRoute());
   if (fix == urnet::SidecarModelFixPlans) context().open(PersonalPlansRoute());
   if (fix == urnet::SidecarModelFixGoogle) context().open(PersonalPlansRoute("google"));
+  if (fix == urnet::SidecarModelFixKey) context().open(ProviderKeyRoute(provider));
 }
 
 void PickerScreen::OpenSession(const std::string& offer) {

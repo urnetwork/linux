@@ -12,6 +12,8 @@
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/QuestionParts.hpp"
 #include "sidecar/bot/VerdictView.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -62,6 +64,8 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
               "list.");
   if (outcome == "presence")
     return T_("settings_approvals_presence", "This request needs a device with a presence key.");
+  if (outcome == urnet::SidecarApprovalsOutcomeUnlock)
+    return settings::ApprovalUnlockWords(approval.outcome_unlock_id);
   if (outcome == "not_here")
     return AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more);
   // outcome_text is the core's own line, for a log
@@ -84,8 +88,12 @@ class ApprovalCard : public Card {
     const auto& detail = approval.detail ? *approval.detail : none;
     const bool enabled = approval.deciding_id.empty();
     std::vector<Action> acts;
-    const auto decide = [this, key = approval.key, version = approval.version](bool approve) {
-      return [this, key, version, approve] { actions_.decide(key, version, approve); };
+    const auto decide = [this, key = approval.key, version = approval.version,
+                         unlocks = detail.asks_unlock](bool approve) {
+      return [this, key, version, approve, unlocks] {
+        if (approve && unlocks && !CanAskPassword()) return;
+        actions_.decide(key, version, approve);
+      };
     };
     if (detail.can_deny)
       acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
@@ -101,16 +109,30 @@ class ApprovalCard : public Card {
                                      : ""}),
         // the core's own English, where the parts don't say all of it
         parts ? std::string() : detail.text, std::move(acts), true, DigestOf(parts));
-    const std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
+    std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
+    // the system's prompt, which follows Approve, has the same code
+    if (detail.asks_unlock && (detail.can_approve || !approval.deciding_id.empty())) {
+      const std::string ask = settings::ApprovalAskWords(
+          detail.unlock_code,
+          detail.asks_key && approval.deciding_id == urnet::SidecarDecisionApprove);
+      line += (line.empty() || ask.empty() ? "" : "\n") + ask;
+    }
     if (line_->get_text().raw() != line && !approval.outcome_id.empty()) Announce(*this, line);
     SetWords(*line_, line);
     line_->set_visible(!line.empty());
+    // what the act came back with, once for each such answer
+    const bool refused = approval.outcome_unlock_id == urnet::SidecarUnlockNotInstalled;
+    if (refused && !refused_) CanAskPassword();
+    refused_ = refused;
   }
 
  private:
+  bool CanAskPassword() const { return !actions_.canAskPassword || actions_.canAskPassword(); }
+
   AttentionCard card_;
   ApprovalPartsBox parts_;
   Gtk::Label* line_ = nullptr;
+  bool refused_ = false;
 };
 
 class ElsewhereCard : public Card {
@@ -142,6 +164,14 @@ class ElsewhereCard : public Card {
   ApprovalPartsBox parts_;
 };
 
+// Of a question after a failed call: the answer was lost on the way, and nobody knows
+// whether it was paid. "" where that is known.
+std::string ChargeWords(bool maybeCharged) {
+  if (!maybeCharged) return {};
+  return T_("bot_run_maybe_charged",
+            "The first try may have been charged. Trying again may cost you a second time.");
+}
+
 // What an agent on another device asks: it is answered there.
 class RequestElsewhereCard : public Card {
  public:
@@ -149,8 +179,9 @@ class RequestElsewhereCard : public Card {
   void Set(const urnet::SidecarThreadRequestView& request) {
     card_.Show(request.title.empty() ? T_("bot_run_request_title", "The agent asks")
                                      : Glib::ustring(Shown(request.title)),
-               Paragraphs({Shown(request.message), T_("bot_run_request_elsewhere",
-                                                      "This can be answered on another device")}),
+               Paragraphs({Shown(request.message), ChargeWords(request.maybe_charged),
+                           T_("bot_run_request_elsewhere",
+                              "This can be answered on another device")}),
                {}, {});
   }
 
@@ -260,6 +291,67 @@ std::string LimitWords(const urnet::SidecarRunRequest& request) {
          T_("plan_limit_nothing_yet", "Nothing runs and nothing is charged until you choose.");
 }
 
+// Why the run stopped at one of the person's own provider keys.
+std::string KeyStopWords(const urnet::SidecarRunRequest& request) {
+  const std::string name = InSentence(Shown(request.provider_key_name));
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) {
+    return Format(T_("provider_key_run_limit", "This month’s limit of your {} key is used up."),
+                  name);
+  }
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Format(T_("provider_key_error_limit", "This key has reached its limit at {}."), name);
+  }
+  return Format(T_("provider_key_refused", "{} refused this key."), name);
+}
+
+// What makes that key work again, on its page.
+std::string KeyMendWords(const urnet::SidecarRunRequest& request) {
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit)
+    return T_("provider_key_raise", "Raise the limit");
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Format(T_("provider_key_raise_there", "Raise it at {}"),
+                  InSentence(Shown(request.provider_key_name)));
+  }
+  return T_("provider_key_replace_it", "Replace the key");
+}
+
+// The title of a question that a model's failure brings, or of the lists it leads to. ""
+// for any other question.
+std::string ModelTitle(const urnet::SidecarRunRequest& request) {
+  const std::string& purpose = request.purpose;
+  const std::string model = NameOfModel(request.model_name, request.model);
+  if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty())
+    return Format(T_("bot_run_model_stopped", "{} couldn’t answer"), InSentence(model));
+  // a run on another device doesn't say which
+  if (purpose == urnet::SidecarRunPurposeModelFailure)
+    return T_("bot_run_model_stopped_unnamed", "The AI model couldn’t answer");
+  if (purpose == urnet::SidecarRunPurposeModel)
+    return T_("bot_run_another_model", "Another model");
+  if (purpose == urnet::SidecarRunPurposeProvider)
+    return T_("bot_run_another_provider", "Another provider");
+  if (purpose == urnet::SidecarRunPurposeProviderScope && !request.provider.empty() &&
+      !model.empty()) {
+    return Format(T_("bot_run_provider_for", "Use {0} for {1}?"),
+                  InSentence(Shown(request.provider)), InSentence(model));
+  }
+  if (purpose == urnet::SidecarRunPurposePaidModel)
+    return T_("bot_run_choose_paid", "Choose a paid model");
+  return {};
+}
+
+// Why another model is asked for: the tier of the one it had was switched off.
+constexpr const char* kTierOff = "tier";
+
+// Why the model failed, and who can add credit where the person can't.
+std::string FailureWords(const urnet::SidecarRunRequest& request) {
+  const std::string cause = ThreadFailedWords(request.code);
+  return Paragraphs({cause.empty() ? Shown(request.message) : cause,
+                     request.buyer.empty()
+                         ? std::string()
+                         : Format(T_("bot_run_credit_from", "{} can add credit."),
+                                  InSentence(Shown(request.buyer)))});
+}
+
 // An answer the app has words for; else the program's own.
 std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
@@ -269,7 +361,21 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
                   PriceText(option.input_nano_usd_per_million),
                   PriceText(option.output_nano_usd_per_million));
   }
+  // the way to the list of them
+  if (choice == urnet::SidecarRunChoicePaidModel)
+    return T_("bot_run_choose_paid", "Choose a paid model");
+  if (choice == urnet::SidecarRunChoiceLocalModel)
+    return T_("bot_run_use_local", "Use a local model");
   if (choice == urnet::SidecarRunChoiceRetry) return T_("retry", "Retry");
+  if (choice == urnet::SidecarRunChoiceAnotherModel)
+    return T_("bot_run_another_model", "Another model");
+  if (choice == urnet::SidecarRunChoiceAnotherProvider)
+    return T_("bot_run_another_provider", "Another provider");
+  if (choice == urnet::SidecarRunChoiceAddCredit) return T_("compute_add_credit", "Add credit");
+  if (choice == urnet::SidecarRunChoiceRaiseBudget)
+    return T_("bot_run_raise_budget", "Raise the budget");
+  if (choice == urnet::SidecarRunChoiceOnce) return T_("approval_word_once", "Once");
+  if (choice == urnet::SidecarRunChoiceAlways) return T_("always", "Always");
   if (choice == urnet::SidecarRunChoiceWaitForReset)
     return T_("plan_limit_wait", "Wait until it resets");
   if (choice == urnet::SidecarRunChoiceStop) return T_("bot_run_stop", "Stop");
@@ -288,10 +394,14 @@ int ReviewPlace(const urnet::SidecarRunRequestOption& option) {
 }
 
 // Whether an answer decides for the person, and so waits until the end of what is asked
-// was on screen. What a plan at its limit offers says itself what it does.
+// was on screen. What is offered at the limit of a plan or a key says
+// itself what it does.
 bool Decides(const urnet::SidecarRunRequest& request,
              const urnet::SidecarRunRequestOption& option) {
-  if (request.purpose == urnet::SidecarRunPurposePlanLimit) return false;
+  if (request.purpose == urnet::SidecarRunPurposePlanLimit ||
+      request.purpose == urnet::SidecarRunPurposeProviderKey) {
+    return false;
+  }
   if (request.purpose != urnet::SidecarRunPurposeDeliveryReview) return true;
   return option.choice != urnet::SidecarRunChoiceRetry &&
          option.choice != urnet::SidecarRunChoiceStop;
@@ -373,6 +483,13 @@ class RequestCard : public Card {
                [this, key = request.key] { actions_.readNotice(key); }, false, !request.sending},
               later};
     }
+    if (kind == urnet::SidecarRunRequestModelTiers) {
+      Action later = Cancel(request);
+      later.label = T_("not_now", "Not now");
+      return {{T_("model_tiers_see", "See who can read it"),
+               [this, key = request.key] { actions_.seeTiers(key); }, false, !request.sending},
+              later};
+    }
     return {Cancel(request)};
   }
 
@@ -388,14 +505,22 @@ class RequestCard : public Card {
     const std::string& kind = request.kind;
     const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
     const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
+    const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
+    const bool failed = request.purpose == urnet::SidecarRunPurposeModelFailure;
+    const bool tiers = kind == urnet::SidecarRunRequestModelTiers;
+    const std::string ofModel = ModelTitle(request);
     title_ = review  ? T_("delivery_review_failed", "Didn’t pass review")
+             : !ofModel.empty() ? ofModel
              : limit ? Format(T_("plan_limit_title", "Your {} plan reached its limit"),
                               InSentence(request.plan))
+             : ofKey ? KeyStopWords(request)
              : !request.title.empty() ? Shown(request.title)
                                       : T_("bot_run_request_title", "The agent asks");
     std::string last;
     if (kind == urnet::SidecarRunRequestDisclosure) {
       last = T_("bot_run_notice_asks", "The run needs you to read a notice before it goes on");
+    } else if (tiers) {
+      last = T_("model_tiers_waits", "Your agent is waiting for you to see who can read your work.");
     } else if (kind != urnet::SidecarRunRequestSelect && kind != urnet::SidecarRunRequestConfirm &&
                kind != urnet::SidecarRunRequestInput) {
       // a connection is made on its own page, and one this build does not know is
@@ -406,7 +531,21 @@ class RequestCard : public Card {
         review
             ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
-                          Shown(request.message), limit ? LimitWords(request) : "", last});
+                          // of a key the title says it, in the person's language
+                          ofKey || tiers ? std::string()
+                          : request.reason == kTierOff
+                              ? std::string(T_("model_tiers_run_stopped",
+                                               "This model’s privacy tier is off. Pick another "
+                                               "model."))
+                          : failed ? FailureWords(request)
+                                   : Shown(request.message),
+                          limit ? LimitWords(request) : "",
+                          ofKey && !request.provider_text.empty()
+                              ? Format(T_("provider_key_said", "{} said"),
+                                       InSentence(Shown(request.provider_key_name))) +
+                                    "\n" + Shown(request.provider_text)
+                              : std::string(),
+                          ChargeWords(request.maybe_charged), last});
     if (kind == urnet::SidecarRunRequestSelect || review) {
       AddChoice(request, review);
     } else {
@@ -416,6 +555,7 @@ class RequestCard : public Card {
       field_ = Gtk::make_managed<AnswerField>(
           request.placeholder.empty() ? T_("bot_thr_reply", "Reply") : Shown(request.placeholder),
           [this, key = request.key](const std::string& text) { actions_.setText(key, text); });
+      field_->GiveWay();
       append(*field_);
       append(*(send_ = Gtk::make_managed<ActionLine>()));
     }
@@ -447,10 +587,20 @@ class RequestCard : public Card {
       });
     }
     auto* group = Gtk::make_managed<Group>();
+    if (request.purpose == urnet::SidecarRunPurposeProviderKey && !request.provider_key.empty() &&
+        actions_.openKey) {
+      // the key is mended on its own page and answers nothing: Retry goes on with it
+      auto* row = Gtk::make_managed<Row>(KeyMendWords(request));
+      row->ShowWhole();
+      row->SetGo();
+      row->OnPress([this, key = request.provider_key] { actions_.openKey(key); });
+      group->Add(*row);
+    }
     for (const auto& option : options) {
       auto* row = Gtk::make_managed<Row>(ChoiceWords(option));
-      // an answer is chosen by its words, and a paid model by its price
+      // an answer is chosen by its words, a paid model by its price, and any by who reads it
       row->ShowWhole();
+      SetTier(*row, option.tier_id);
       row->SetGo();
       const bool waits = Decides(request, option);
       row->OnPress([this, waits, key = request.key, answer = option.option] {
@@ -626,6 +776,25 @@ bool RunCards::End() {
   cards_ = std::move(kept_);
   kept_.clear();
   return came_;
+}
+
+StopAskingRow::StopAskingRow(std::function<void()> stop)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 4) {
+  append(failed_);
+  stop_ = MakeButton(
+      ButtonKind::Text,
+      {T_("bot_run_stop_asking_away", "Stop asking in this session"), std::move(stop)});
+  WrapButton(*stop_);
+  stop_->set_halign(Gtk::Align::START);
+  append(*stop_);
+  set_visible(false);
+}
+void StopAskingRow::Show(const std::string& stopAskingId) {
+  failed_.Show(stopAskingId == urnet::SidecarThreadStopAskingFailed
+                   ? T_("something_went_wrong", "Something went wrong.")
+                   : "");
+  SetButtonBusy(*stop_, stopAskingId == urnet::SidecarThreadStopAskingAsking);
+  set_visible(!stopAskingId.empty() && stopAskingId != urnet::SidecarThreadStopAskingStopped);
 }
 
 }  // namespace urnw::sidecar::bot

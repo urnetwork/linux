@@ -36,9 +36,9 @@ class ShellFrame {
  public:
   // `onAppPage` hears which of today's pages is in sight, or {} for none, so the
   // ones out of sight stop their reads. `foldAppPages` folds them all for a window of
-  // that width, at once.
+  // that width, at once. `update` leads to this app's own update.
   ShellFrame(Host& host, Areas areas, std::function<void(const Route&)> onAppPage,
-             std::function<void(int)> foldAppPages);
+             std::function<void(int)> foldAppPages, std::function<void()> update);
   ~ShellFrame();
 
   ShellFrame(const ShellFrame&) = delete;
@@ -68,6 +68,8 @@ class ShellFrame {
 #endif
 
  private:
+  class ShellLine;
+  class UpdateLine;
   class MigrationLine;
 
   // One section's part of the content.
@@ -111,6 +113,7 @@ class ShellFrame {
   SectionTabs sideTabs_;
   SectionTabs footTabs_;
   Gtk::Box content_{Gtk::Orientation::VERTICAL, 0};
+  std::unique_ptr<UpdateLine> update_;
   std::unique_ptr<MigrationLine> migration_;
   Gtk::Stack sections_;
   std::array<Place, kSections.size()> places_;

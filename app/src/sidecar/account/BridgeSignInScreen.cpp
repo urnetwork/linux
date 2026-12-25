@@ -141,6 +141,7 @@ class BridgeSignInScreen : public ControllerScreen<Controller, Snapshot> {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(dropped_);
+    column().AddCard(pending_);
     column().AddCard(signIn_);
     column().AddCard(audience_);
     paysTitle_ = column().AddTitle(T_("bridge_visitor_pays", "Visitors pay for data"));
@@ -176,6 +177,8 @@ class BridgeSignInScreen : public ControllerScreen<Controller, Snapshot> {
     if (snapshot && !snapshot->host.empty()) SetTitle(Outside(snapshot->host));
     dropped_.Show(now.edit_dropped ? RefusalText(urnet::SidecarTeamErrorChanged, {})
                                    : std::string());
+    // turned off, and who was connected goes on paying until our server has ended it
+    pending_.Show(now.charges_pending ? PendingWords() : std::string());
     ShowSignIn(now, shown);
     ShowRoutes(now);
     ShowInvites(now);
@@ -195,6 +198,8 @@ class BridgeSignInScreen : public ControllerScreen<Controller, Snapshot> {
       foot.push_back({ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] {
                                                 Act([](const Controller& c) { c.revertEdits(); });
                                               }}});
+    }
+    if (snapshot && (snapshot->edited || snapshot->charges_pending)) {
       foot.push_back(
           {ButtonKind::Primary,
            {T_("save", "Save"), [this] { Act([](const Controller& c) { c.openSave(); }); }, false,
@@ -346,12 +351,15 @@ class BridgeSignInScreen : public ControllerScreen<Controller, Snapshot> {
           Format(T_("bridge_visitor_approval_command", "ur approve · {}"), save->approval_id)));
   }
 
+  static std::string PendingWords() {
+    return T_("bridge_visitor_pending",
+              "Visitor payments are still ending. Review and save again to finish.");
+  }
+
   static std::string SaveWords(const Save& save) {
     if (save.state_id == urnet::SidecarBridgeSaveApproval)
       return T_("waiting_for_approval", "Waiting for approval");
-    if (save.state_id == urnet::SidecarBridgeSaveCharges)
-      return T_("bridge_visitor_pending",
-                "Visitor payments are still ending. Review and save again to finish.");
+    if (save.state_id == urnet::SidecarBridgeSaveCharges) return PendingWords();
     if (save.state_id == urnet::SidecarBridgeStepChanged)
       return RefusalText(urnet::SidecarTeamErrorChanged, {});
     if (save.state_id == urnet::SidecarBridgeStepFailed)
@@ -376,6 +384,7 @@ class BridgeSignInScreen : public ControllerScreen<Controller, Snapshot> {
 
   HeadRead read_;
   MessageCard dropped_;
+  MessageCard pending_;
   KeyedGroup signIn_;
   KeyedGroup audience_;
   Gtk::Label* paysTitle_ = nullptr;
@@ -452,6 +461,11 @@ void AddPreviews(Areas& areas) {
   open.sign_in_on = false;
   open.audience_id = urnet::SidecarBridgeAudienceLink;
   add("bridge-sign-in-off", open);
+  Snapshot pending = Sample();
+  pending.edited = false;
+  pending.charges_pending = true;
+  pending.visitors_pay_id = urnet::SidecarBridgePayOff;
+  add("bridge-sign-in-pending", pending);
   add("bridge-save", SampleSave(urnet::SidecarBridgeStepConfirm));
   add("bridge-save-approval", SampleSave(urnet::SidecarBridgeSaveApproval));
 }

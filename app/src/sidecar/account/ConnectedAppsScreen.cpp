@@ -312,7 +312,7 @@ void AddPreviews(Areas& areas) {
 }  // namespace
 
 void AddConnectedApps(Areas& areas) {
-  areas.AddScreen("A5", MakesScreen<ConnectedAppsScreen>());
+  areas.AddScreen(kConnectedApps, MakesScreen<ConnectedAppsScreen>());
 #ifdef UR_DEVELOPER_SHELL
   AddPreviews(areas);
 #endif

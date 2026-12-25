@@ -74,18 +74,24 @@ struct ShellState {
   std::string action;
   std::string busy;
   std::string actionError;
+  // why the person signed in now has none, as Support's form names it; "" with one
+  std::string helpReason;
+  bool inApp = false;  // the daemon is this app's own, not the person's ur
   std::vector<Badge> badges;
   std::vector<std::string> working;  // the ids of the sections whose icon moves
   std::vector<ShellRow> settingsRows;
   MigrationBar bar;
+  // the network uses something that this version doesn't know (owner decision 1264)
+  bool updateRequired = false;
   // Advanced Mode is on: Account's list has Developer
   bool developer = false;
 
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
            action == other.action && busy == other.busy && actionError == other.actionError &&
-           badges == other.badges && working == other.working &&
-           settingsRows == other.settingsRows && bar == other.bar && developer == other.developer;
+           helpReason == other.helpReason && inApp == other.inApp && badges == other.badges &&
+           working == other.working && settingsRows == other.settingsRows && bar == other.bar &&
+           updateRequired == other.updateRequired && developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
 };
@@ -102,6 +108,7 @@ void TakeShell(ShellState& state, const Snapshot& shell) {
       if (tab.working) state.working.push_back(tab.id);
     }
   }
+  state.updateRequired = shell.update_required;
   state.settingsRows.clear();
   if (shell.settings_rows) {
     for (const auto& row : *shell.settings_rows) {

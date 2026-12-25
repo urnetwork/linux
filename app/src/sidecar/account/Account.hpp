@@ -4,6 +4,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 #include "sidecar/Areas.hpp"
 
@@ -15,23 +16,69 @@ inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
 inline constexpr const char* kTeamAdd = "TM2";
 inline constexpr const char* kTeamJoin = "team_join";
+// this device, which waits outside the Team's network
+inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 inline constexpr const char* kTeamAuthKeys = "TM4";
+inline constexpr const char* kTeamRoles = "TM5";
+// a role of the Team's own, with its key as the argument, or none for a new one: what it is,
+// and what its people may manage
+inline constexpr const char* kTeamRoleEdit = "team_role_edit";
+inline constexpr const char* kTeamRoleRights = "team_role_rights";
+// a group's people, with the group's key as its argument
+inline constexpr const char* kTeamGroup = "team_group";
+// with a role's key as its argument, for the rules of that role alone
+inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
 inline constexpr const char* kTeamSignIn = "TM8";
 inline constexpr const char* kTeamDomains = "TM9";
 inline constexpr const char* kTeamAudit = "team_audit";
 inline constexpr const char* kTeamWebhooks = "team_webhooks";
+// the plan and its seats (A4), also of a network that is no Team yet
+inline constexpr const char* kTeamPlan = "A4";
 // the person's own new device, by its approval's id and its own: "approval/sidecar"
 inline constexpr const char* kDeviceApproval = "device_approval";
+// this device's first set-up, and a recovery code made later
+inline constexpr const char* kSetUp = "set_up";
+// this device's storage from an export and the 12 words, in the set-up's place
+inline constexpr const char* kRestore = "restore_export";
+// this device, until it was let in
+inline constexpr const char* kWaiting = "waiting";
+// this device, once it lost its keys for this network
+inline constexpr const char* kLostKeys = "lost_keys";
+// the way back to a device that this one was before, by its id
+inline constexpr const char* kTakeBack = "take_back";
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in, by its port and name: "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
+
+// The sites that the person signed in to.
+inline constexpr const char* kConnectedApps = "A5";
+
+// Whether a page shows or changes the account itself, or lets this device into the network:
+// the server answers only the account's sign-in there, never this device's own.
+inline bool NeedsAccountSignIn(std::string_view screen) {
+  for (const std::string_view page :
+       {kTeam, kTeamNetworks, kTeamPeople, kTeamAdd, kTeamJoin, kTeamAsk, kTeamWaiting,
+        kTeamAuthKeys, kTeamRoles, kTeamRoleEdit, kTeamRoleRights, kTeamGroup, kTeamRules,
+        kTeamOauthClients, kTeamSignIn, kTeamDomains, kTeamAudit, kTeamWebhooks, kTeamPlan,
+        kConnectedApps, kSetUp, kRestore, kTakeBack}) {
+    if (screen == page) return true;
+  }
+  return false;
+}
 
 // Whom a public name lets in, "" for one that is not known.
 std::string BridgeAudience(const std::string& id);
 
 void AddConnectedApps(Areas& areas);
+void AddSetUp(Areas& areas);
+void AddRestore(Areas& areas);
+void AddWaiting(Areas& areas);
+void AddLostKeys(Areas& areas);
+void AddTakeBack(Areas& areas);
+// its previews: the page stands outside the shell (DeletedNetwork.hpp)
+void AddDeletedNetwork(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);
@@ -40,6 +87,12 @@ void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
+void AddTeamAsk(Areas& areas);
+void AddTeamRoles(Areas& areas);
+void AddTeamOwnRole(Areas& areas);
+void AddTeamRules(Areas& areas);
+void AddTeamGroup(Areas& areas);
+void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
 

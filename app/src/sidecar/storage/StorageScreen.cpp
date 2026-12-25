@@ -6,7 +6,9 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
-#include "sidecar/storage/CapChoices.hpp"
+#include "sidecar/storage/GoCompiler.hpp"
+#include "sidecar/account/Account.hpp"
+#include "sidecar/storage/LeftStorage.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -16,6 +18,10 @@ namespace {
 
 using Controller = urnet::SidecarStorageViewController;
 using Snapshot = urnet::SidecarStorageSnapshot;
+using LeftController = urnet::SidecarKeptStorageViewController;
+using LeftSnapshot = urnet::SidecarKeptStorageSnapshot;
+using CompilerController = urnet::SidecarGoCompilerViewController;
+using CompilerSnapshot = urnet::SidecarGoCompilerSnapshot;
 
 bool IsStore(const urnet::SidecarStoragePart& part) {
   return part.id == urnet::SidecarStoragePartStore;
@@ -73,6 +79,10 @@ std::vector<std::string> About(const Snapshot& storage) {
   const auto& where = *storage.where;
   const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
   std::vector<std::string> lines;
+  if (storage.joined_after_start_over)
+    lines.push_back(Format(T_("storage_start_joined",
+                              "Your network’s storage is on {}. This device uses it from now on."),
+                           InSentence(where.holder_name)));
   if (where.id == urnet::SidecarStorageWhereHosted) {
     lines.push_back(InAppDirection(T_("storage_hosted_line",
                                       "Compute plans and Team keep a hosted copy of your storage, "
@@ -89,8 +99,8 @@ std::vector<std::string> About(const Snapshot& storage) {
                  "stores stays sealed.")));
   } else if (where.id == urnet::SidecarStorageWhereProviderEnclave) {
     lines.push_back(Format(T_("storage_enclave_provider",
-                              "Your data lives on your indexer enclave, on its disk at {}. It’s "
-                              "sealed: {} sees its sizes and timing, never what’s in it."),
+                              "Your data lives on your indexer enclave, on its disk at {0}. It’s "
+                              "sealed: {0} sees its sizes and timing, never what’s in it."),
                            InSentence(where.provider_name)));
   } else if (where.id == urnet::SidecarStorageWhereCloudEnclave) {
     lines.push_back(
@@ -102,6 +112,10 @@ std::vector<std::string> About(const Snapshot& storage) {
                         "sealed: Google sees its sizes and timing, never what’s in it."),
                InSentence(where.account_name)));
   }
+  if (0 < storage.included_byte_count)
+    lines.push_back(Format(T_("storage_included", "{0} of {1} included"),
+                           SizeInSentence(storage.hosted_byte_count),
+                           SizeInSentence(storage.included_byte_count)));
   const int64_t ends = where.ends_at_millis ? where.ends_at_millis : where.grace_ends_at_millis;
   if (ends)
     lines.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it."),
@@ -113,15 +127,36 @@ std::vector<std::string> About(const Snapshot& storage) {
   return lines;
 }
 
+// This device changes over to the network's store: until it has, its reads and its saves
+// fail and none is lost. The same lines as for one that failed (StorageLine).
+std::string MovingText(const urnet::SidecarStorageMoving& moving) {
+  const bool waits = moving.state_id == urnet::SidecarStorageMovingWaits ||
+                     moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed;
+  return StorageLine(waits ? urnet::SidecarStorageSwitchingWaits : urnet::SidecarStorageSwitching,
+                     moving.holder_name);
+}
+
 class StorageScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit StorageScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
+    ShowsNetwork();
     column().AddCard(notice_);
+    column().AddCard(moving_);
     column().AddBlock(read_);
+    // there also while the network's own storage can't be read
+    left_.emplace(
+        column(),
+        [this](const std::string& key) {
+          if (leftHolder_) leftHolder_->Act([key](const LeftController& c) { c.delete_(key); });
+        },
+        [this](const std::string& device) {
+          this->context().open({account::kTakeBack, device});
+        });
     read_.OnRetry([this] { Refresh(); });
 
     content_.set_margin(0);
+    content_.SetUnder(0);
     content_.AddCard(attention_);
     content_.AddCard(partsUnread_);
     content_.AddCard(where_);
@@ -129,6 +164,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     content_.AddBlock(about_);
     partTitle_ = content_.AddTitle(T_("manage_devices_this_device", "This device"));
     content_.AddCard(part_);
+    compiler_.emplace(content_, [this] {
+      if (compilerHolder_) compilerHolder_->Act([](const CompilerController& c) { c.remove(); });
+    });
     content_.AddCard(more_);
 
     inner().AddCard(innerNotice_);
@@ -138,7 +176,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     exportAbout_ =
         inner().AddNote(T_("storage_export_about",
                            "A sealed copy of all your network’s storage in a folder you choose. It "
-                           "stays encrypted, so only your network’s keys open it."));
+                           "stays encrypted, so only your network’s keys open it. You can restore it "
+                           "only while your network’s storage is on your own devices, not once it is "
+                           "on our servers."));
     exportWaits_ = inner().AddNote({});
     exportProgress_.set_margin_top(8);
     exportProgress_.set_margin_bottom(4);
@@ -152,12 +192,25 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageViewController(api);
     });
+    leftHolder_ = &HoldByDaemon<LeftController, LeftSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
+        [this](const LeftSnapshot* left) { left_->Show(left); });
+    compilerHolder_ = &Hold<CompilerController, CompilerSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openGoCompilerViewController(api);
+        },
+        [this](const CompilerSnapshot* compiler) { ShowCompiler(compiler); });
   }
 
 #ifdef UR_DEVELOPER_SHELL
   void OpenSample(bool cap) {
     page_ = cap ? Page::Cap : Page::Export;
     ShowPage();
+  }
+  void ShowCompilerSample(const CompilerSnapshot& compiler) { ShowCompiler(&compiler); }
+  void ShowLeftSample() {
+    const LeftSnapshot left = SampleLeftStorage();
+    left_->Show(&left);
   }
 #endif
 
@@ -172,7 +225,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissNotice(); }); }};
     notice_.Show(notice, dismiss);
+    moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     innerNotice_.Show(notice, dismiss);
+    PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
     if (snapshot) {
       DrawAttention(*snapshot);
       DrawWhere(*snapshot);
@@ -208,6 +263,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     AttentionParts parts;
     if (storage.keys_missing) {
       parts.title = T_("sidecar_state_keystore_lost", "This device lost its keys for this network");
+      parts.text = T_("storage_keys_missing_computer",
+                      "This computer’s storage came back from its backup, but its keys didn’t. Your "
+                      "recovery brings them back; without it, this storage can’t be read.");
     } else if (!storage.full_holder_name.empty()) {
       parts.title = Format(T_("storage_full_on_holder", "Storage full on {}"),
                            InSentence(storage.full_holder_name));
@@ -263,10 +321,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     about_.set_visible(!about.empty());
   }
 
+  // of this device too, whatever part of the storage it has
+  void ShowCompiler(const CompilerSnapshot* compiler) {
+    compiler_->Show(compiler);
+    partTitle_->set_visible(compiler_->isShown() || (shown_ && shown_->part));
+  }
+
   void DrawPart(const Snapshot& storage) {
     std::vector<std::string> keys;
     if (storage.part) keys.push_back(storage.part->id);
-    partTitle_->set_visible(!keys.empty());
+    partTitle_->set_visible(!keys.empty() || compiler_->isShown());
     part_.Show(keys, [this, &storage](Row& row, size_t) {
       const auto& part = *storage.part;
       const bool store = IsStore(part);
@@ -286,11 +350,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
 
   void DrawMore(const Snapshot& storage) {
     std::vector<std::string> keys;
+    if (storage.can_move_to_hosted) keys.push_back("move");
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
     if (storage.can_export) keys.push_back("export");
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
-      if (keys[index] == "pair") {
+      if (keys[index] == "move") {
+        row.SetTitle(T_("storage_move_to_urnetwork", "Move to URnetwork"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST7", kMoveForPro}); });
+      } else if (keys[index] == "pair") {
         row.SetTitle(T_("storage_pair_title", "Paired devices"));
         row.SetGo(storage.paired_count ? CountText(storage.paired_count) : std::string());
         row.OnPress([this] { context().open(Route{"ST18"}); });
@@ -362,7 +431,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const bool saving = shown_->act_id == urnet::SidecarStorageActCap;
     capUsed_->set_text(
         Format(T_("storage_used_now", "{} used now"), SizeInSentence(part.used_byte_count)));
-    const std::vector<int64_t> choices = CapChoices(part.cap_byte_count, part.disk_byte_count);
+    const std::vector<int64_t> choices = ValuesOf(part.cap_choices);
     std::vector<std::string> keys;
     for (const int64_t size : choices) keys.push_back(std::to_string(size));
     sizes_.Show(keys, [this, &choices, saving](Row& row, size_t index) {
@@ -470,8 +539,13 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   std::optional<int64_t> capWas_;
 
   MessageCard notice_;
+  MessageCard moving_;
   Column content_;
   ReadBox read_;
+  std::optional<LeftStorage> left_;
+  ControllerHolder<LeftController, LeftSnapshot>* leftHolder_ = nullptr;
+  std::optional<GoCompiler> compiler_;
+  ControllerHolder<CompilerController, CompilerSnapshot>* compilerHolder_ = nullptr;
   Gtk::Box attention_{Gtk::Orientation::VERTICAL, 0};
   Glib::ustring attentionTitle_;
   MessageCard partsUnread_;
@@ -507,6 +581,8 @@ Snapshot Sample(const std::string& where) {
   storage.part->used_byte_count = 12'400'000'000;
   storage.part->cap_byte_count = 50'000'000'000;
   storage.part->disk_byte_count = 512'000'000'000;
+  storage.part->cap_choices = urnet::Int64List{
+      0, 10'000'000'000, 20'000'000'000, 50'000'000'000, 100'000'000'000, 500'000'000'000};
   storage.part->disk_free_byte_count = 201'000'000'000;
   storage.can_export = true;
   storage.can_choose_indexer = true;
@@ -530,10 +606,45 @@ void AddPreviews(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+  const auto left = [&add](const char* name, Snapshot sample) {
+    add(name, [sample = std::move(sample)](const ScreenContext& context) -> Screen* {
+      auto* screen = Gtk::make_managed<StorageScreen>(context);
+      screen->ShowSample(sample);
+      screen->ShowLeftSample();
+      return screen;
+    });
+  };
+  left("storage-left", island);
+
+  const auto compiler = [&add, island](const std::string& name, const std::string& error) {
+    add(name, [island, error](const ScreenContext& context) -> Screen* {
+      CompilerSnapshot kept;
+      kept.kept_byte_count = 412'000'000;
+      kept.can_remove = true;
+      kept.error_id = error;
+      auto* screen = Gtk::make_managed<StorageScreen>(context);
+      screen->ShowSample(island);
+      screen->ShowCompilerSample(kept);
+      return screen;
+    });
+  };
+  compiler("storage-compiler", {});
+  compiler("storage-compiler-busy", urnet::SidecarGoAppErrorNotAllowed);
+
+  Snapshot pro = island;
+  pro.included_byte_count = 10'000'000'000;
+  pro.can_move_to_hosted = true;
+  add("storage-pro", MakesSample<StorageScreen>(pro));
+  Snapshot hosted = Sample(urnet::SidecarStorageWhereHosted);
+  hosted.part->id = "cache";
+  hosted.hosted_byte_count = 3'200'000'000;
+  hosted.included_byte_count = 10'000'000'000;
+  add("storage-included", MakesSample<StorageScreen>(hosted));
 
   Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
   indexer.part->id = "cache";
   indexer.part->cap_byte_count = 0;
+  indexer.moving = urnet::SidecarStorageMoving{urnet::SidecarStorageMovingWaits, "nas"};
   indexer.sync = urnet::SidecarStorageSync{urnet::SidecarStorageSyncOffline, "nas", 12};
   indexer.full_holder_name = "nas";
   indexer.can_export = false;
@@ -555,6 +666,7 @@ void AddPreviews(Areas& areas) {
   Snapshot failed;
   failed.read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
   add("storage-failed", MakesSample<StorageScreen>(failed));
+  left("storage-failed-left", failed);
 
   add("storage-cap", Inner(island, true));
   Snapshot running = island;

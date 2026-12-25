@@ -24,6 +24,7 @@ class InstructionsScreen final : public BotScreen<urnet::SidecarAgentInstruction
   HeadRead read_;
   Gtk::Box content_{Gtk::Orientation::VERTICAL, 8};
   AnswerField* text_ = nullptr;
+  bool isTyped_ = false;  // and not a draft yet
   Gtk::Label* size_ = nullptr;
   FailedLine failed_;
   Gtk::Label* newerNote_ = nullptr;

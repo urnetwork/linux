@@ -101,57 +101,29 @@ glob_nonempty() {
     die "staging tree has no ${desc} (looked for: $*) -- see linux/MIGRATION.md"
 }
 
-# stage_ur <root>
-# The app's own `ur` (sidecar/DESIGN.md 18.4), which runs the person's sidecar
-# daemon and is the only way the app reaches the sidecar on a desktop. From
-# UR_BIN_DIR, a folder with `ur` and `ur-engine` for this arch (build/all/
-# build-linux.sh makes it from sidecar/cli at the app's own release).
-#
-#   where   /usr/lib/urnetwork, beside urnetworkd, not on PATH: a person's own
-#           `ur` (the ur package's /usr/bin/ur, install.sh's /usr/local/bin/ur)
-#           is another install, and neither package owns the other's files.
-#   as whom nobody here. No unit, no setuid, no service: the app starts it as
-#           the person signed in, and its socket and state are theirs. Root
-#           owns the file because it approves for them, so no program of theirs
-#           may be able to swap it.
-#
-# ur-engine must sit beside ur: ur starts it for local models.
-# Without UR_BIN_DIR the package has no ur and says so; UR_REQUIRE_UR=true, as
-# the release sets it, makes that an error.
-stage_ur() {
-    local root="$1" name
-    if [ -z "${UR_BIN_DIR:-}" ]; then
-        [ "${UR_REQUIRE_UR:-false}" != true ] || \
-            die "UR_BIN_DIR is not set and UR_REQUIRE_UR=true: this package must carry the app's ur"
-        warn "UR_BIN_DIR is not set: this package has no ur, so the app's sidecar screens find none"
-        return 0
-    fi
-    for name in ur ur-engine; do
-        [ -s "${UR_BIN_DIR}/${name}" ] || die "UR_BIN_DIR has no ${name}: ${UR_BIN_DIR}/${name}"
-        # sidecar's filled ur (cli/app_world_test.go) shows made-up mail, logins and sessions to the apps' developers
-        if grep -aqF '.ur-app-world' "${UR_BIN_DIR}/${name}"; then
-            die "UR_BIN_DIR/${name} is the filled ur of the apps' tests, which is never shipped"
-        fi
-        cp "${UR_BIN_DIR}/${name}" "${root}/usr/lib/urnetwork/${name}"
-    done
-}
-
 # stage_ur_unlock <root> <unit folder>
 # ur-unlock, the helper behind the system's unlock prompt (sidecar DESIGN.md,
-# owner decision 1102): root's, started by the system bus when `ur` asks, and
-# gone after some idle seconds. It has polkit ask for the person's password in
-# a prompt that names a site and an account, and answers yes or no.
+# owner decision 1102): root's, started by the system bus when the app or `ur`
+# asks, and gone after some idle seconds. It has polkit ask for the person's
+# password in a prompt that names a site and an account, and answers yes or no.
 #
-# From UR_BIN_DIR/ur-unlock: the program and the four files that sit beside
-# its source (sidecar/cli/ur-unlock), installed as they are. The deb, rpm and
-# Arch packages carry it. The tarball does not: `ur` then refuses to show a
-# password and the app says that the package is needed.
+# From UR_UNLOCK_DIR: the program and the four files that sit beside its source
+# (sidecar/cli/ur-unlock), installed as they are. Every package of the daemon
+# carries it, the install tarball too. The AppImage and the Flatpak cannot: they
+# use the one that the computer has, and offer to install the service where it
+# has none (owner decision 1233).
+# Without UR_UNLOCK_DIR the package has none and says so; UR_REQUIRE_UNLOCK=true,
+# as the release sets it, makes that an error.
 stage_ur_unlock() {
-    local root="$1" unit_dir="$2" from="${UR_BIN_DIR:-}/ur-unlock" file
-    # stage_ur has said it, or refused it
-    [ -n "${UR_BIN_DIR:-}" ] || return 0
+    local root="$1" unit_dir="$2" from="${UR_UNLOCK_DIR:-}" file
+    if [ -z "${from}" ]; then
+        [ "${UR_REQUIRE_UNLOCK:-false}" != true ] || \
+            die "UR_UNLOCK_DIR is not set and UR_REQUIRE_UNLOCK=true: this package must carry the unlock helper"
+        warn "UR_UNLOCK_DIR is not set: this package has no ur-unlock, so the app shows no saved password on this computer"
+        return 0
+    fi
     while read -r file; do
-        [ -s "${from}/${file%% *}" ] || die "UR_BIN_DIR has no ur-unlock/${file%% *}: ${from}/${file%% *}"
+        [ -s "${from}/${file%% *}" ] || die "UR_UNLOCK_DIR has no ${file%% *}: ${from}/${file%% *}"
         install -d -m 0755 "${root}/$(dirname "${file#* }")"
         install -m 0644 "${from}/${file%% *}" "${root}/${file#* }"
     done <<EOF
@@ -163,6 +135,48 @@ ur-unlock.service ${unit_dir}/ur-unlock.service
 EOF
     # not setuid: the bus starts it as root through its unit
     chmod 0755 "${root}/usr/lib/urnetwork/ur-unlock"
+    [ "$(elf_arch "${root}/usr/lib/urnetwork/ur-unlock")" = "$(elf_arch "${root}/usr/lib/urnetwork/urnetworkd")" ] || \
+        die "ur-unlock is '$(elf_arch "${root}/usr/lib/urnetwork/ur-unlock")' and urnetworkd is '$(elf_arch "${root}/usr/lib/urnetwork/urnetworkd")': ${from}"
+}
+
+# stage_app_helpers <folder> <arch>
+# What the window's own package ships for Burner, Bot and Storage, which run in
+# the app's own process (owner decisions 1226 and 1227): no `ur`, and beside
+# the app only
+#
+#   ur-engine   the program that runs a local model, confined, while the person
+#               uses one (owner decision 1251)
+#   go-apps/    what the app compiles a person's Go app with: data the app runs
+#               inside itself, and no program (owner decision 1258)
+#
+# Only the AppImage and the Flatpak hold the window's program, so only they
+# carry these, at lib/urnetwork beside bin/urnetwork-gui, where the app looks
+# (app/src/SdkHost.cpp). From UR_HELPER_DIR, a folder with both for this arch.
+# Without it the package has neither and says so; UR_REQUIRE_HELPERS=true, as
+# the release sets it, makes that an error.
+stage_app_helpers() {
+    local dir="$1" arch="$2" from="${UR_HELPER_DIR:-}" file
+    if [ -z "${from}" ]; then
+        [ "${UR_REQUIRE_HELPERS:-false}" != true ] || \
+            die "UR_HELPER_DIR is not set and UR_REQUIRE_HELPERS=true: this package must carry ur-engine and go-apps"
+        warn "UR_HELPER_DIR is not set: this package has no ur-engine and no go-apps, so the app runs no local model and compiles no Go app"
+        return 0
+    fi
+    for file in ur-engine go-apps/manifest.json go-apps/go-tool.wasm go-apps/LICENSE; do
+        [ -s "${from}/${file}" ] || die "UR_HELPER_DIR has no ${file}: ${from}/${file}"
+    done
+    [ -d "${from}/go-apps/lib" ] || die "UR_HELPER_DIR has no go-apps/lib: ${from}/go-apps/lib"
+    [ "$(elf_arch "${from}/ur-engine")" = "${arch}" ] || \
+        die "ur-engine is '$(elf_arch "${from}/ur-engine")' but this build is for ${arch}: ${from}/ur-engine"
+    # a link or a device would be something else on the computer it is opened on
+    file="$(find "${from}/go-apps" ! -type f ! -type d | head -n 1)"
+    [ -z "${file}" ] || die "go-apps holds something that is no file: ${file}"
+    install -d -m 0755 "${dir}"
+    install -m 0755 "${from}/ur-engine" "${dir}/ur-engine"
+    rm -rf "${dir:?}/go-apps"
+    cp -R "${from}/go-apps" "${dir}/go-apps"
+    find "${dir}/go-apps" -type d -exec chmod 0755 {} +
+    find "${dir}/go-apps" -type f -exec chmod 0644 {} +
 }
 
 # assemble_daemon_root <staging> <root>
@@ -188,7 +202,6 @@ assemble_daemon_root() {
     cp "${staging}/usr/lib/urnetwork/libURnetworkSdk.so" "${root}/usr/lib/urnetwork/libURnetworkSdk.so"
     chmod 0755 "${root}/usr/lib/urnetwork/urnetworkd"
     chmod 0644 "${root}/usr/lib/urnetwork/libURnetworkSdk.so"
-    stage_ur "${root}"
 
     # Globe land outlines + tray art: the whole app share dir is daemon-pkg
     # owned per the table (the AppImage is never installed system-wide).
@@ -279,9 +292,6 @@ assemble_daemon_root() {
     find "${root}" -type d -exec chmod 0755 {} +
     find "${root}" -type f ! -path '*/usr/bin/*' ! -name 'urnetworkd' -exec chmod 0644 {} +
     chmod 0755 "${root}/usr/bin/urnetwork" "${root}/usr/bin/urnetwork-exclude" "${root}/usr/lib/urnetwork/urnetworkd"
-    if [ -f "${root}/usr/lib/urnetwork/ur" ]; then
-        chmod 0755 "${root}/usr/lib/urnetwork/ur" "${root}/usr/lib/urnetwork/ur-engine"
-    fi
 
     # Prove the polkit action file is exactly 0644 before it goes into a
     # package. polkit's rejection of a writable action file is SILENT (it logs
@@ -297,10 +307,7 @@ assemble_daemon_root() {
 # Asserts the ELF payloads match the arch being packaged.
 check_payload_arch() {
     local root="$1" want="$2" f got
-    for f in usr/lib/urnetwork/urnetworkd usr/lib/urnetwork/libURnetworkSdk.so \
-             usr/lib/urnetwork/ur usr/lib/urnetwork/ur-engine; do
-        # a package without ur was let through, or refused, by stage_ur
-        case "${f}" in */ur|*/ur-engine) [ -e "${root}/${f}" ] || continue ;; esac
+    for f in usr/lib/urnetwork/urnetworkd usr/lib/urnetwork/libURnetworkSdk.so; do
         got="$(elf_arch "${root}/${f}")"
         if [ "${got}" != "${want}" ]; then
             die "${f} is '${got}' but this build is --arch ${want} -- staging tree and target arch disagree"

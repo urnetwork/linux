@@ -20,8 +20,9 @@ struct ModelActs {
   std::function<void(const std::string& key)> toggleDetail;
   std::function<void(const std::string& key)> openCombination;
   std::function<void(const std::string& key)> download;
-  // the page that helps where a row can't be picked, by its SidecarModelFix*
-  std::function<void(const std::string& fix)> fix;
+  // the page that helps where a row can't be picked, by its SidecarModelFix*; a key's by its
+  // provider
+  std::function<void(const std::string& fix, const std::string& provider)> fix;
   std::function<void(const std::string& offer)> openSession;
 };
 

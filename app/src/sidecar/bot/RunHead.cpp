@@ -141,6 +141,7 @@ RunHead::RunHead(HeadRoutes routes) {
   agents_ = MakePill(routes.agents, false);
   balance_ = MakePill(routes.balance, false);
   leftOpen_ = MakePill(routes.leftOpen, false);
+  kept_ = MakePill(routes.kept, false);
   scroller_.set_policy(Gtk::PolicyType::EXTERNAL, Gtk::PolicyType::NEVER);
   scroller_.set_propagate_natural_width(true);
   scroller_.set_propagate_natural_height(true);
@@ -271,6 +272,7 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* snapshot, const LeftOpenF
                         ? MoneyText(snapshot->balance_nano_usd, Money::Balance)
                         : "");
   open_ = leftOpen;
+  SetPill(kept_, open_.kept);
   ShowOpen();
 }
 

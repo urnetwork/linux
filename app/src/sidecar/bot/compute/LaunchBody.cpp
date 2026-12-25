@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/compute/LaunchBody.hpp"
 
-#include <utility>
-
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -77,8 +76,16 @@ void ShowAll(Row& row) {
 LaunchBody::LaunchBody(Actions actions) : actions_(std::move(actions)) {
   SetUnder(0);
   terms_.SetUnder(0);
+  why_ = MakeWords({});
+  why_->set_visible(false);
+  AddBlock(*why_);
   MakeChoice();
   AddBlock(terms_);
+}
+
+void LaunchBody::SetWhy(const std::string& why) {
+  if (why_->get_text().raw() != why) why_->set_text(why);
+  why_->set_visible(!why.empty());
 }
 
 void LaunchBody::MakeChoice() {
@@ -161,13 +168,7 @@ void LaunchBody::Show(const urnet::SidecarComputePlansSnapshot& snapshot) {
   DrawChoice(snapshot, choice && !loading && !failed);
   if (failed) cloud_.set_visible(true);
   terms_.set_visible(terms);
-  if (terms) DrawTerms(launch);
-  if (!terms) {
-    request_.clear();
-    asks_.reset();
-    // one that comes again is told again
-    told_.clear();
-  }
+  if (terms) DrawTerms(*launch.terms);
 }
 
 // The enclaves that there are: those that run, and one that can be started again.
@@ -186,11 +187,16 @@ void LaunchBody::DrawEnclaves(const urnet::SidecarComputePlansSnapshot& snapshot
       const Enclave& enclave = *held[index];
       ShowAll(row);
       row.SetTitle(Shown(enclave.name));
-      row.SetNote(enclave.reserved_until_millis == 0
-                      ? std::string()
-                      : Format(T_("compute_tier_reserved", "Reserved until {0} · {1}"),
-                               DayText(enclave.reserved_until_millis),
-                               MoneyText(enclave.reserve_left_nano_usd, Money::Exact)));
+      SetTier(row, enclave.tier_id);
+      const std::string reserved = enclave.reserved_until_millis == 0
+                                       ? std::string()
+                                       : Format(T_("compute_tier_reserved",
+                                                   "Reserved until {0} · {1}"),
+                                                DayText(enclave.reserved_until_millis),
+                                                MoneyText(enclave.reserve_left_nano_usd,
+                                                          Money::Exact));
+      const std::string off = TierOffWords(enclave.tier_off);
+      row.SetNote(reserved + (reserved.empty() || off.empty() ? "" : "\n") + off);
       if (running) return;
       row.SetChoice(enclave.chosen);
       row.OnPress([this, id = enclave.chosen ? std::string() : enclave.enclave_id] {
@@ -243,6 +249,7 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
         const std::string hour = HourText(seller.hour_nano_usd);
         const std::string more = MoreText(seller.more_nano_usd);
         const std::string claim = ClaimText(seller.region_claim);
+        SetTier(row, seller.tier_id);
         if (!seller.cloud.empty()) {
           clouds = true;
           row.SetTitle(JoinFacts({Shown(seller.label), Shown(seller.cloud_holder)}));
@@ -251,16 +258,26 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
           row.OnPress([this] { actions_.openCloud(); });
           return;
         }
-        row.SetTitle(Shown(seller.provider_name));
-        row.SetNote(JoinFacts({hour, more, claim, HolderWords(seller.provider)}));
+        row.SetTitle(Shown(seller.provider_name.empty() ? seller.provider : seller.provider_name));
+        row.SetNote(JoinFacts({hour, more, claim, HolderWords(seller.provider),
+                               seller.tier_off ? std::string(T_("model_tiers_model_off",
+                                                                "Its privacy tier is off"))
+                                               : std::string()}));
+        row.set_sensitive(!seller.tier_off);
         row.SetChoice(seller.chosen);
         row.OnPress([this, provider = seller.provider] {
           actions_.act([provider](const Controller& c) { c.chooseSeller(provider); });
         });
       });
-  noSellers_.Show(shows && sellers.empty()
-                      ? T_("compute_launch_no_sellers", "No seller offers this machine right now.")
-                      : "");
+  // a network whose storage is on its own devices is rented none, whatever the shape
+  const bool noRoom = launch.sellers_reason == urnet::SidecarComputeReasonNoRoom;
+  noSellers_.Show(!shows || !sellers.empty() ? std::string()
+                  : noRoom
+                      ? T_("compute_launch_no_room",
+                           "This network’s settings and files are on your own devices. So you "
+                           "can’t rent an enclave here, but you can use one in your own cloud.")
+                      : T_("compute_launch_no_sellers",
+                           "No seller offers this machine right now."));
   more_->set_visible(shows && static_cast<int64_t>(sellers.size()) < launch.seller_count);
   cloud_.set_visible(shows && !clouds);
 
@@ -276,17 +293,10 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
   });
 }
 
-// The second: the terms this device was answered, and what has to be read first.
-void LaunchBody::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
-  const auto& terms = *launch.terms;
-  nlohmann::json shown = nlohmann::json::array({nlohmann::json(terms)});
-  if (launch.disclosure) {
-    // what it says, whether or not it was seen
-    urnet::SidecarComputeDisclosure said = *launch.disclosure;
-    said.shown = false;
-    shown.push_back(nlohmann::json(said));
-  }
-  const std::string digest = shown.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+// The second: the terms this device was answered. The button starts these and nothing else.
+void LaunchBody::DrawTerms(const urnet::SidecarComputeLaunchTerms& terms) {
+  const std::string digest =
+      nlohmann::json(terms).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
   if (digest != termsDigest_) {
     termsDigest_ = digest;
     terms_.Clear();
@@ -294,15 +304,19 @@ void LaunchBody::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
     std::vector<std::pair<Glib::ustring, Glib::ustring>> facts = {
         {T_("compute_launch_name", "Enclave name"), Shown(terms.name)},
         {T_("compute_launch_machine", "Machine"), Shown(terms.shape)},
-        {T_("compute_launch_sellers", "Seller"),
-         JoinFacts({Shown(terms.provider_name), Shown(terms.label),
-                    cathedral ? "" : T_("models_holder", "anonymous holder")})},
         {T_("compute_launch_price", "Price"), HourText(terms.hour_nano_usd)}};
     if (terms.reserve) {
       facts.emplace_back(T_("compute_launch_reserve", "Reserve this month"),
                          MoneyText(terms.reserve_nano_usd, Money::Exact));
     }
-    terms_.AddGroup()->AddBlock(*MakeFacts(facts));
+    auto* said = terms_.AddGroup();
+    said->AddBlock(*MakeFacts(facts));
+    auto* seller = Gtk::make_managed<Row>(T_("compute_launch_sellers", "Seller"));
+    SetTier(*seller, terms.tier_id);
+    seller->SetValue(JoinFacts({Shown(terms.provider_name),
+                                WithoutTier(terms.tier_id, Shown(terms.label)),
+                                cathedral ? "" : T_("models_holder", "anonymous holder")}));
+    said->Add(*seller);
     if (!terms.region_claim.empty()) terms_.AddNote(ClaimText(terms.region_claim));
     // who could read what runs there is what the person decides by, so it is no quiet note
     terms_.AddBlock(*MakeWords(HolderWords(terms.provider)));
@@ -310,34 +324,7 @@ void LaunchBody::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
       terms_.AddBlock(*MakeWords(
           T_("compute_holder_indexer", "Its holder could read every member’s mail it receives.")));
     }
-    if (launch.disclosure) {
-      const auto& notice = *launch.disclosure;
-      const auto paragraph = [this](const std::string& text) {
-        if (!text.empty()) terms_.AddBlock(*MakeWords(Shown(text), "ur-sc-body", true));
-      };
-      paragraph(notice.asks);
-      paragraph(notice.summary);
-      paragraph(notice.label);
-      const auto lines = [&](const char* title, const std::vector<std::string>& all) {
-        if (all.empty()) return;
-        terms_.AddTitle(title);
-        for (const std::string& line : all) paragraph(line);
-      };
-      lines(T_("bot_run_exposed", "Could be exposed"), ValuesOf(notice.exposed_lines));
-      lines(T_("bot_run_private", "Private"), ValuesOf(notice.private_lines));
-    }
   }
-  request_ = launch.disclosure ? digest : "";
-  asks_ = launch.disclosure;
-}
-
-void LaunchBody::TellSeen() {
-  if (!asks_ || asks_->shown) return;
-  const std::string notice = asks_->id + " " + std::to_string(asks_->version);
-  if (std::exchange(told_, notice) == notice) return;
-  actions_.act([id = asks_->id, version = asks_->version](const Controller& c) {
-    c.disclosureShown(id, version);
-  });
 }
 
 }  // namespace urnw::sidecar::bot

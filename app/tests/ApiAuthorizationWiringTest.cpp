@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
+#include <algorithm>
 #include <string>
 
 #include "WiringSource.hpp"
@@ -37,10 +38,17 @@ UR_TEST(ApiAuthorization_TheStoredUserJwtGoesBack) {
   const std::string host = ReadCode("SdkHost.cpp");
   const std::string restore = FunctionBody(host, "void SdkHost::RestoreApiAuthorizationLocked()");
   UR_EXPECT_TRUE(!restore.empty());
-  // the stored sign-in: on the main loop the published one (StoredSignIn)
-  UR_EXPECT_TRUE(Before(restore, "StoredSignInLocked().byJwt", "api_->setByJwt(byJwt)"));
-  UR_EXPECT_TRUE_MSG("an empty stored jwt is never installed",
-                     Contains(restore, "!byJwt.empty()"));
+  // the sdk reads what is stored, this device's client and an older version's sign-in, and
+  // installs nothing where there is none (its RestoreApiAuthorization). Off the main loop at
+  // once; the main loop hands the disk's read to the stored sign-in's reader.
+  UR_EXPECT_TRUE(Before(restore, "if (!OnMainLoop()) {", "networkSpace_->restoreApiAuthorization();"));
+  const std::string posted = restore.substr(std::min(restore.size(), restore.find("storedSignInReader_.Post(")));
+  UR_EXPECT_TRUE(Before(posted, "std::scoped_lock lock(mutex_);", "networkSpace_->restoreApiAuthorization();"));
+  // a sign-out, or a device that started meanwhile, has its own credential
+  UR_EXPECT_TRUE(Before(posted, "if (epoch != signInEpoch_.load() || signedOut_.load() || device_ || "
+                                "!networkSpace_) return;",
+                        "networkSpace_->restoreApiAuthorization();"));
+  UR_EXPECT_FALSE(Contains(restore, "setByJwt("));
 }
 
 // Every teardown that leaves the person signed in puts it back, right after.

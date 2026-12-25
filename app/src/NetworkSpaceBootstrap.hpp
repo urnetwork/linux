@@ -67,6 +67,8 @@ inline Values UrNetworkSpaceValuesOver(Values values, bool official, const std::
   values.migration_host_name = std::string();
   values.wallet = "circle";
   values.sso_google = false;
+  // the account's sign-in stays out of the files (AccountSignIn.hpp)
+  values.session_only_network_credential = true;
   return values;
 }
 

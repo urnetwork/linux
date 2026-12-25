@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "I18n.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
 #include "sidecar/settings/Settings.hpp"
 
@@ -90,7 +91,9 @@ void AmplifiersScreen::Draw(const urnet::SidecarMentorSnapshot* snapshot) {
   const urnet::SidecarReview* review = snapshot && snapshot->review ? &*snapshot->review : nullptr;
   const bool asks = read && snapshot->terms && review &&
                     (review->texts_unread || !ValuesOf(review->asks).empty());
-  mentorProblem_.Show(read && review && !asks ? ReviewProblemWords(review->problem) : "");
+  mentorProblem_.Show(read && review && !asks
+                          ? ReviewProblemWords(review->problem, review->problem_device_name)
+                          : "");
   if (asks) {
     DrawTerms(*snapshot);
   } else {
@@ -142,6 +145,7 @@ void AmplifiersScreen::DrawMentor(const urnet::SidecarMentorSnapshot& snapshot) 
               ? Format(T_("amp_projected", "{}, projected"), InSentence(Shown(suggestion.tag)))
               : Shown(suggestion.tag);
       row.SetTitle(Shown(suggestion.model));
+      SetTier(row, suggestion.tier_id);
       row.SetNote(JoinFacts(
           {tag, Shown(suggestion.reason), Shown(suggestion.tests), Shown(suggestion.price)}));
       row.SetAction(
@@ -183,8 +187,10 @@ void AmplifiersScreen::DrawTerms(const urnet::SidecarMentorSnapshot& snapshot) {
   termRows_->Show(keys, [&](Row& row, size_t index) {
     ShowAll(row);
     row.SetTitle(Shown(index == 0 ? terms.model : snapshot.worker));
-    row.SetNote(index == 0 ? JoinFacts({Shown(terms.label), Shown(terms.price)})
-                           : Shown(terms.worker_label));
+    SetTier(row, index == 0 ? terms.tier_id : terms.worker_tier_id);
+    row.SetNote(index == 0 ? JoinFacts({WithoutTier(terms.tier_id, Shown(terms.label)),
+                                        Shown(terms.price)})
+                           : WithoutTier(terms.worker_tier_id, Shown(terms.worker_label)));
   });
   asks_->Show(&review);
   foot_->Show(&review, T_("amp_add", "Add a mentor"));

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
@@ -201,6 +202,21 @@ inline Route ModelsRoute(const std::string& task = {}) { return {"T4", task}; }
 inline Route ModelSettingsRoute() { return {"T49"}; }
 inline Route ProvidersRoute(const std::string& provider = {}) { return {"T60", provider}; }
 inline Route PersonalPlansRoute(const std::string& plan = {}) { return {"A6", plan}; }
+// Which settings of a model solve more for less (B9): every model, or one of them.
+inline Route TuningRoute(const std::string& model = {}) { return {"B9", model}; }
+// One of the person's own provider keys; without one the list of them, under the plans.
+inline Route ProviderKeyRoute(const std::string& key) {
+  return key.empty() ? PersonalPlansRoute() : Route{"A8", key};
+}
+// The keys' section there, where Git and sign-ins leads for them.
+constexpr const char* kKeysSection = "keys";
+inline Route ProviderKeysRoute() { return PersonalPlansRoute(kKeysSection); }
+// Git and the other sign-ins (T78), at the name on the person's commits (T79) where it is
+// what is asked for.
+constexpr const char* kGitPerson = "person";
+inline Route GitRoute(bool person = false) { return {"T78", person ? kGitPerson : ""}; }
+// The folders of sessions whose work isn't saved, which this device keeps (T85).
+inline Route KeptRoute() { return {"T85"}; }
 // The picker for a version of a program: "program/<id>/<version>/<task>/<pick>", where the
 // pick is the model it has now, whose name may have a slash.
 struct ProgramModel {
@@ -261,5 +277,35 @@ inline Route SkillCopyRoute(const std::string& name, bool featured) {
   return {"T56", (featured ? "copy-featured/" : "copy/") + name};
 }
 inline Route SkillImportRoute(const std::string& name) { return {"T57", name}; }
+// Go apps (T13's second group, T73 to T77): one of them over the list by its key, and the
+// list alone, where a hundred programs stand over it. Its source and build, by its key, its
+// folder or a file in that. And the log of one device it runs on, "" for this one.
+inline Route GoAppRoute(const std::string& key) { return {"T76", key}; }
+inline Route GoAppsRoute() { return {"go_apps"}; }
+inline Route GoAppBuildRoute(const std::string& key) { return {"T73", key}; }
+struct GoAppLogOf {
+  std::string key;
+  std::string device;
+  std::string device_name;  // from outside
+};
+inline Route GoAppLogRoute(const GoAppLogOf& log) {
+  // a name is other people's text, and the last of the three
+  return {"go_app_log", log.key + "\n" + log.device + "\n" + log.device_name};
+}
+inline GoAppLogOf GoAppLogOfRoute(const Route& route) {
+  GoAppLogOf log;
+  const size_t device = route.argument.find('\n');
+  log.key = route.argument.substr(0, device);
+  if (device == std::string::npos) return log;
+  const size_t name = route.argument.find('\n', device + 1);
+  const size_t length = name == std::string::npos ? name : name - device - 1;
+  log.device = route.argument.substr(device + 1, length);
+  if (name != std::string::npos) log.device_name = route.argument.substr(name + 1);
+  return log;
+}
+// A file of a Go app's source in the editor (T44), at one of its lines from 1, or 0 for none.
+inline Route FileLineRoute(const std::string& path, int64_t line) {
+  return {"file_line", std::to_string(line) + "/" + path};
+}
 
 }  // namespace urnw::sidecar::bot

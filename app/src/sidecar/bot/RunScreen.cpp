@@ -4,7 +4,9 @@
 #include <adwaita.h>
 
 #include <algorithm>
+#include <functional>
 #include <mutex>
+#include <optional>
 #include <utility>
 
 #include "ExternalLaunch.hpp"
@@ -14,6 +16,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/SentDraft.hpp"
 
 namespace urnw::sidecar::bot {
@@ -62,6 +65,33 @@ template <typename Snapshot>
 bool HasContent(const std::optional<Snapshot>& snapshot) {
   return snapshot && snapshot->read && snapshot->read->state == urnet::SidecarReadContent;
 }
+
+// The enclaves whose making was cut off, from the network's own record. Its controller reads
+// again only when it is asked.
+class CloudsLeft {
+ public:
+  using Controller = urnet::SidecarCloudUnfinishedViewController;
+  using Snapshot = urnet::SidecarCloudUnfinishedSnapshot;
+
+  CloudsLeft() = default;
+  explicit CloudsLeft(Controller controller) : controller_(std::move(controller)) {}
+
+  explicit operator bool() const { return static_cast<bool>(controller_); }
+  auto addListener(std::function<void()> changed) const {
+    return controller_.addListener(std::move(changed));
+  }
+  // each time the page shows: the machines' page may have deleted one since
+  void start() const {
+    controller_.start();
+    controller_.refresh();
+  }
+  void stop() const { controller_.stop(); }
+  void close() const { controller_.close(); }
+  std::optional<Snapshot> getSnapshot() const { return controller_.getSnapshot(); }
+
+ private:
+  Controller controller_;
+};
 
 }  // namespace
 
@@ -116,7 +146,8 @@ void RunScreen::MakeParts() {
     return [this, screen] { context().open({screen}); };
   };
   head_ = std::make_unique<RunHead>(
-      HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"), open("T7"), open("T35")});
+      HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"), open("T7"), open("T35"),
+                 open("T85")});
 
   links_->link = [](const std::string& url) {
     // a page of the web alone, in the person's own browser
@@ -191,6 +222,7 @@ void RunScreen::MakeParts() {
   work_ = Gtk::make_managed<WorkLine>([this] { context().open(PlanRoute(agent_, run_)); });
   due_ = std::make_unique<DeadlineCard>(due);
   over_.append(head_->under());
+  over_.append(unfinished_);
   suggestion_ = Gtk::make_managed<FirstSuggestion>(context(), link_,
                                                    urnet::SidecarComputeSuggestionBot, open("T4"));
   over_.append(*suggestion_);
@@ -202,6 +234,12 @@ void RunScreen::MakeParts() {
   body_.append(*(overColumn_ = InColumn(overPlace_)));
 
   list_ = Gtk::make_managed<ThreadList>(links_);
+  NoModelView::Acts ways;
+  ways.models = [this] { this->context().open({"T4"}); };
+  ways.plans = [this] { this->context().open(PersonalPlansRoute()); };
+  ways.computers = [this] { this->context().open({"T2"}); };
+  noModel_ = Gtk::make_managed<NoModelView>(std::move(ways));
+  list_->AddOver(*noModel_);
   list_->set_vexpand(true);
   list_->rows().onOlder = [this] { ActThread([](const auto& c) { c.loadOlder(); }); };
   list_->rows().onNewer = [this] { ActThread([](const auto& c) { c.loadNewer(); }); };
@@ -220,6 +258,7 @@ void RunScreen::MakeParts() {
       });
     }
   };
+  act.canAskPassword = [this] { return CanAskPassword(); };
   act.sendDelivery = [this](const std::string& key, int64_t revision) {
     if (deliveriesHolder_) {
       deliveriesHolder_->Act(
@@ -251,10 +290,15 @@ void RunScreen::MakeParts() {
   act.cancel = [this](const std::string& key) {
     ActRequests([=](const auto& c) { c.cancel(key); });
   };
+  act.seeTiers = [this](const std::string&) {
+    tiersLeft_.clear();
+    DrawSheets();
+  };
   act.readNotice = [this](const std::string& key) {
     noticeKey_ = key;
     DrawSheets();
   };
+  act.openKey = [this](const std::string& key) { context().open(ProviderKeyRoute(key)); };
   act.setAlwaysWait = [this](const std::string& plan, bool wait) {
     ActRequests([=](const auto& c) { c.setAlwaysWait(plan, wait); });
   };
@@ -273,6 +317,9 @@ void RunScreen::MakeParts() {
   };
   cards_ = Gtk::make_managed<RunCards>(act);
   waiting_.append(*cards_);
+  stopAsking_ = Gtk::make_managed<StopAskingRow>(
+      [this] { ActThread([](const auto& c) { c.stopAskingAway(); }); });
+  waiting_.append(*stopAsking_);
   secrets_ = std::make_unique<RunSecrets>(*this, context());
   waiting_.append(*secrets_);
   secrets_->property_visible().signal_changed().connect([this] { Place(); });
@@ -281,6 +328,12 @@ void RunScreen::MakeParts() {
   attached_->property_visible().signal_changed().connect([this] { Place(); });
   asks_ = Gtk::make_managed<RunCards>(std::move(act));
   waiting_.append(*asks_);
+  // Fit gives them their height once the page has its own. With all they need until then,
+  // the end of a long request would count as seen for the one frame it stood whole.
+  for (CardStack* stack : std::initializer_list<CardStack*>{
+           cards_, &secrets_->questions(), &attached_->asks(), asks_}) {
+    stack->SetRoom(0);
+  }
   waiting_.set_margin_top(kWaitingTop);
   waiting_.set_margin_bottom(kWaitingBottom);
   waitingRoom_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -294,6 +347,10 @@ void RunScreen::MakeParts() {
 
   RunFoot::Actions foot;
   foot.dismissNotice = [this] { ActRun([](const auto& c) { c.dismissNotice(); }); };
+  foot.models = [this] { context().open({"T4"}); };
+  foot.goOn = [this](const std::string& words) {
+    ActRun([words](const auto& c) { c.goOn(words); });
+  };
   foot.chooseLocalModel = [this](const std::string& model) {
     ActRun([model](const auto& c) { c.chooseLocalModel(model); });
   };
@@ -365,6 +422,14 @@ void RunScreen::HoldAll() {
         if (leftOpen_) leftOpen_->rows.reset();
         DrawHead();
       });
+  Hold<CloudsLeft, urnet::SidecarCloudUnfinishedSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return CloudsLeft(sidecar.openCloudUnfinishedViewController(api));
+      },
+      [this](const urnet::SidecarCloudUnfinishedSnapshot* snapshot) {
+        unfinishedCount_ = snapshot ? snapshot->unfinished_count : 0;
+        DrawUnfinished();
+      });
 
   files_.SetHolder(&Hold<FileNames, FileNames::Snapshot>(
       [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -396,6 +461,7 @@ void RunScreen::HoldAll() {
     approvals_.reset();
     deliveries_.reset();
     leftOpen_.reset();
+    unfinishedCount_ = 0;
     runKnown_ = false;
     draftVersion_ = 0;
     detailsOpen_ = false;
@@ -601,6 +667,7 @@ void RunScreen::DrawAll() {
                    bot_ && bot_->session);
   DrawMenu();
   DrawHead();
+  DrawUnfinished();
   DrawTranscriptHead();
   DrawFoot();
   DrawDeadline();
@@ -609,15 +676,21 @@ void RunScreen::DrawAll() {
 }
 
 LeftOpenFact RunScreen::LeftOpenWords() const {
-  if (!leftOpen_ || !leftOpen_->read) return {};
-  const std::string& state = leftOpen_->read->state;
-  if (state != urnet::SidecarReadContent && state != urnet::SidecarReadEmpty) return {};
+  if (!leftOpen_) return {};
   const auto& open = *leftOpen_;
-  const auto count = [](int64_t n) { return static_cast<unsigned long>(n); };
-  if (open.open_count == 0) {
+  // said whatever the counts say, and where they weren't read
+  const std::string kept = KeptWords(open.kept_id);
+  if (open.nothing_left) {
+    // somebody may wipe the computer on this: only the sdk says so, and never a count of 0
     const std::string none = T_("bot_thr_zero", "Nothing left behind");
-    return {none, none, open.amber};
+    return {none, none, open.amber, kept};
   }
+  const std::string state = open.read ? open.read->state : "";
+  if ((state != urnet::SidecarReadContent && state != urnet::SidecarReadEmpty) ||
+      open.open_count == 0) {
+    return {{}, {}, false, kept};
+  }
+  const auto count = [](int64_t n) { return static_cast<unsigned long>(n); };
   const std::string all =
       Format(TN_("bot_thr_open", "{} to check", "{} to check", count(open.open_count)),
              open.open_count);
@@ -634,10 +707,21 @@ LeftOpenFact RunScreen::LeftOpenWords() const {
            ? Format(TN_("bot_thr_problems", "{} problem", "{} problems", count(open.problem_count)),
                     open.problem_count)
            : ""});
-  return {facts.empty() ? all : facts, all, open.amber};
+  return {facts.empty() ? all : facts, all, open.amber, kept};
 }
 
 void RunScreen::DrawHead() { head_->Show(bot_ ? &*bot_ : nullptr, LeftOpenWords()); }
+
+void RunScreen::DrawUnfinished() {
+  unfinished_.Show(partsShown_ && unfinishedCount_ > 0 && !low_ ? std::vector<std::string>{"left"}
+                                                                : std::vector<std::string>{},
+                   [this](Row& row, size_t) {
+                     row.ShowWhole();
+                     row.SetTitle(T_("cloud_unfinished_title", "An unfinished enclave is left"));
+                     row.SetGo();
+                     row.OnPress([this] { context().open(CloudMachinesRoute()); });
+                   });
+}
 
 void RunScreen::DrawMenu() {
   const std::string id = !partsShown_ ? "none" : agent_.empty() ? "no session" : "session";
@@ -671,6 +755,9 @@ void RunScreen::DrawTranscriptHead() {
     ActRequests([](const auto& c) { c.retry(); });
   };
   std::string note;
+  // what the person writes under it stays in its field
+  const bool none = HasContent(bot_) && agent_.empty() && bot_->no_model;
+  noModel_->Show(none ? bot_->no_model : std::nullopt);
   if (!HasContent(bot_)) {
     // what the device can't do is said over a transcript that is still here to read
     ReadView view;  // on its way
@@ -681,10 +768,10 @@ void RunScreen::DrawTranscriptHead() {
     }
     list_->ShowRead(view, retry);
   } else if (agent_.empty()) {
-    ReadView none;
-    none.body = ReadBody::Content;
-    list_->ShowRead(none, {});
-    note = empty;
+    ReadView whole;
+    whole.body = ReadBody::Content;
+    list_->ShowRead(whole, {});
+    if (!none) note = empty;
   } else {
     ReadView view;
     if (threadKnown_) {
@@ -756,6 +843,7 @@ void RunScreen::DrawCards() {
                            CountText(cards_->count() + asks_->count())));
   }
   cards_->set_visible(cards_->count() > 0);
+  stopAsking_->Show(thread_ && cards_->count() > 0 ? thread_->stop_asking_id : "");
   asks_->set_visible(asks_->count() > 0);
   Place();
 }
@@ -819,7 +907,7 @@ void RunScreen::Fit() {
     // the secrets' own head, and the other sessions
     more = more || part != stack;
   }
-  more = more || cards > 1;
+  more = more || cards > 1 || stopAsking_->get_visible();
   // the column counts by the text's size, as the kit's pages do
   const int column =
       std::min(width, ScaledDip(kReadableWidth, TextScale())) - 2 * kColumnEdge;
@@ -869,6 +957,22 @@ void RunScreen::DrawSheets() {
             [this] { ActRun([](const auto& c) { c.cancelModel(); }); });
       },
       [this](ModelChangeSheet& sheet) { sheet.Show(*bot_->model_change); });
+
+  // who can read the work, once, over the session that waits to know that it was seen
+  const urnet::SidecarRunRequest* asking = nullptr;
+  if (const auto* requests = Of(requests_)) {
+    for (const auto& request : ValuesOf(requests->requests)) {
+      if (request.kind == urnet::SidecarRunRequestModelTiers) asking = &request;
+    }
+  }
+  if (!asking) tiersLeft_.clear();
+  KeepTiers(tiers_, asking && asking->key != tiersLeft_ && (tiers_ || get_mapped()), *this,
+            context().host, [this, key = asking ? asking->key : std::string()] {
+              // its card stays until the run knows
+              tiersLeft_ = key;
+              ActRequests([key](const auto& c) { c.cancel(key); });
+              DrawSheetsLater();
+            });
 
   const urnet::SidecarRunRequest* notice = nullptr;
   if (const auto* requests = Of(requests_); requests && !noticeKey_.empty()) {
@@ -1032,7 +1136,7 @@ void RunScreen::SetForm() {
   const bool isShort = height / scale < kShortHeight;
   const bool words = std::exchange(wide_, wide) != wide;
   head_->SetForm(wide, low && across >= kOneLineHead);
-  low_ = low;
+  if (std::exchange(low_, low) != low) DrawUnfinished();
   work_->SetLow(low);
   if (std::exchange(short_, isShort) != isShort) {
     due_->SetFolded(isShort);
@@ -1088,6 +1192,7 @@ void RunScreen::ShowSample(const Sample& sample) {
   approvals_ = sample.approvals;
   deliveries_ = sample.deliveries;
   leftOpen_ = sample.leftOpen;
+  unfinishedCount_ = sample.unfinished ? sample.unfinished->unfinished_count : 0;
   feedSample_ = sample.feed;
   if (bot_ && bot_->session) {
     agent_ = bot_->session->agent_id;

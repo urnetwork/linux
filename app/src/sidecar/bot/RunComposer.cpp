@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/RunComposer.hpp"
 
+#include <optional>
 #include <utility>
 
 #include "DisplayText.hpp"
@@ -64,7 +65,10 @@ std::string HoldWords(const std::string& reason) {
     return T_("models_team_tee_floor",
               "Your team allows models in a TEE or on "
               "your device");
-  if (reason == urnet::SidecarBotHoldTeeOnly) return T_("models_tee_only_active", "TEE only is on");
+  if (reason == urnet::SidecarBotHoldTeamTierOff)
+    return T_("model_tiers_model_off_team", "Your team turned its privacy tier off");
+  if (reason == urnet::SidecarBotHoldTierOff)
+    return T_("model_tiers_model_off", "Its privacy tier is off");
   if (reason == urnet::SidecarBotHoldRefused) return T_("models_not_allowed", "Not allowed");
   return {};
 }
@@ -117,6 +121,7 @@ Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8), scroller_(kFie
   text_.add_controller(keys_);
 
   scroller_.set_child(text_);
+  scroller_.GiveWay();
   hint_.add_css_class("ur-sc-body");
   hint_.add_css_class("ur-bot-muted");
   hint_.set_ellipsize(Pango::EllipsizeMode::END);
@@ -241,6 +246,7 @@ RunFoot::RunFoot(Actions actions)
   offline_.set_text(T_("sidecar_state_offline", "Offline. Reconnecting…"));
   g_object_set(offline_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
   append(offline_);
+  append(cutOff_);
 
   Quiet(noticeWords_);
   noticeWords_.set_visible(true);
@@ -250,6 +256,12 @@ RunFoot::RunFoot(Actions actions)
   notice_.signal_clicked().connect([this] { actions_.dismissNotice(); });
   notice_.set_visible(false);
   append(notice_);
+  auto* models = Gtk::make_managed<Row>(T_("models_title", "Models"));
+  models->SetGo();
+  models->OnPress([this] { actions_.models(); });
+  pick_.Add(*models);
+  pick_.set_visible(false);
+  append(pick_);
 
   Quiet(hold_);
   append(hold_);
@@ -267,10 +279,24 @@ RunFoot::RunFoot(Actions actions)
   Quiet(tooLong_, "ur-sc-warned");
   tooLong_.set_text(T_("bot_run_too_long", "This message is too long to send."));
   append(tooLong_);
+  Quiet(charged_);
+  charged_.set_text(T_("bot_run_stop_charged",
+                       "If you stop an answer, the model may still finish it, and you pay for all "
+                       "it writes."));
+  append(charged_);
   append(composer_);
 }
 
 void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
+  std::optional<Action> goOn;
+  if (snapshot.can_go_on) {
+    const std::string words = T_("bot_session_go_on", "Go on");
+    goOn = Action{words, [this, words] { actions_.goOn(words); }};
+  }
+  cutOff_.Show(snapshot.session && snapshot.session->cut_off
+                   ? T_("bot_session_cut_off", "This stopped when the app closed.")
+                   : Glib::ustring(),
+               goOn);
   ShowNotice(snapshot);
   ShowHold(snapshot);
   ShowCommands(ValuesOf(snapshot.commands));
@@ -286,6 +312,7 @@ void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
   canQueue_ = snapshot.can_queue;
   canSend_ = snapshot.can_send;
   canStop_ = snapshot.can_stop;
+  charged_.set_visible(canStop_ && snapshot.model && snapshot.model->stop_charged);
   // asked for, Stop is on its way until the run itself ends, or it is known that it failed
   if (!canStop_ || run_ != stopping_ ||
       (snapshot.notice && snapshot.notice->id == urnet::SidecarBotNoticeStopFailed)) {
@@ -315,7 +342,12 @@ void RunFoot::ShowMenu() {
 
 void RunFoot::ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot) {
   notice_.set_visible(snapshot.notice.has_value());
-  const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->text : "";
+  // a person without a model has the ways to one in the transcript’s place
+  pick_.set_visible(snapshot.notice && !snapshot.no_model &&
+                    snapshot.notice->failed_id == urnet::SidecarBotFailedPickModel);
+  const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->failed_id +
+                                               " " + snapshot.notice->text
+                                         : "";
   if (id == noticeId_) return;
   noticeId_ = id;
   if (!snapshot.notice) return;
@@ -328,7 +360,8 @@ void RunFoot::ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot) {
 }
 
 void RunFoot::ShowHold(const urnet::SidecarBotRunSnapshot& snapshot) {
-  const std::string words = snapshot.model ? HoldWords(snapshot.model->hold_reason) : "";
+  const std::string words =
+      snapshot.model && !snapshot.no_model ? HoldWords(snapshot.model->hold_reason) : "";
   localModel_ = words.empty() ? "" : snapshot.model->local_model;
   if (!words.empty() && hold_.get_text().raw() != words) Announce(*this, words);
   SetWords(hold_, words);

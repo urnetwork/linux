@@ -53,6 +53,10 @@ for arg in "$@"; do
   esac
 done
 
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=lib/common.sh
+source "$REPO_ROOT/packaging/lib/common.sh"
+
 command -v flatpak >/dev/null || { echo "flatpak is not installed" >&2; exit 1; }
 [[ -f "$MANIFEST" ]] || { echo "manifest not found: $MANIFEST" >&2; exit 1; }
 
@@ -106,19 +110,20 @@ fi
 # CI-only sed would leave a local `make-flatpak.sh --install` shipping 0.0.0
 # while CI shipped the real version; doing it here covers both cases, because
 # CI reaches the Flatpak through this script too.
-BUILD_MANIFEST="$MANIFEST"
+# Same directory as the original ON PURPOSE: the app module is `path: ../..`,
+# which flatpak-builder resolves relative to the manifest, so a copy anywhere
+# else would not find the repo. Written as a copy rather than an in-place edit
+# so a developer's working tree is never left modified.
+BUILD_MANIFEST="$(dirname "$MANIFEST")/.stamped-$(basename "$MANIFEST")"
+HELPERS="$(dirname "$MANIFEST")/.app-helpers"
+trap 'rm -rf "$BUILD_MANIFEST" "$HELPERS"' EXIT
+cp "$MANIFEST" "$BUILD_MANIFEST"
 if [[ -n "$VERSION" ]]; then
   anchor='      - -Dhost_integration=false'
   if ! grep -qxF "$anchor" "$MANIFEST"; then
     echo "the app module's config-opts anchor ('-Dhost_integration=false') is gone from $MANIFEST, so -Dapp_version cannot be stamped and the build would report 0.0.0. Add -Dapp_version to the manifest directly and drop this block." >&2
     exit 1
   fi
-  # Same directory as the original ON PURPOSE: the app module is `path: ../..`,
-  # which flatpak-builder resolves relative to the manifest, so a copy anywhere
-  # else would not find the repo. Written as a copy rather than an in-place edit
-  # so a developer's working tree is never left modified.
-  BUILD_MANIFEST="$(dirname "$MANIFEST")/.stamped-$(basename "$MANIFEST")"
-  trap 'rm -f "$BUILD_MANIFEST"' EXIT
   sed "s|^${anchor}\$|${anchor}\n      - -Dapp_version=${VERSION}\n      - -Dsdk_arch=${ARCH}|" \
       "$MANIFEST" > "$BUILD_MANIFEST"
   for opt in "-Dapp_version=${VERSION}" "-Dsdk_arch=${ARCH}"; do
@@ -131,6 +136,30 @@ if [[ -n "$VERSION" ]]; then
 else
   echo "==> WARNING: VERSION is unset, so this build reports the 0.0.0 dev sentinel." >&2
   echo "==>          Set VERSION=<release version> for anything you intend to ship." >&2
+fi
+
+# ur-engine and go-apps (lib/common.sh stage_app_helpers), which the app looks
+# for at /app/lib/urnetwork. flatpak-builder sees only what the manifest names,
+# so they are laid beside it and get a module of their own, at the end of the
+# list. As they are: a strip would change the engine that was built and checked.
+rm -rf "$HELPERS"
+stage_app_helpers "$HELPERS" "$ARCH"
+if [[ -d "$HELPERS" ]]; then
+  cat >>"$BUILD_MANIFEST" <<EOF
+
+  - name: urnetwork-helpers
+    buildsystem: simple
+    build-options:
+      strip: false
+      no-debuginfo: true
+    build-commands:
+      - install -d /app/lib/urnetwork
+      - cp -R . /app/lib/urnetwork/
+    sources:
+      - type: dir
+        path: $(basename "$HELPERS")
+EOF
+  echo "==> with ur-engine and go-apps"
 fi
 
 echo "==> building $APP_ID"

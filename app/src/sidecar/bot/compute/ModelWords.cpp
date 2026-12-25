@@ -15,6 +15,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -59,11 +60,20 @@ std::string ModelTaskExample(const std::string& task) {
 }
 
 std::string ModelGroupWords(const std::string& group) {
+  // a tier's group is headed by the words of its pill
+  if (group == urnet::SidecarModelGroupEnterprise || group == urnet::SidecarModelGroupLight ||
+      group == urnet::SidecarModelGroupNotPrivate) {
+    const auto pill = TierPill(group);
+    return pill ? pill->text.raw() : std::string();
+  }
+  // the groups of a device that knows no tiers yet
   if (group == urnet::SidecarModelGroupDevice) return T_("picker_group_device", "On this device");
   if (group == urnet::SidecarModelGroupTee) return T_("picker_group_tee", "In verified hardware");
   if (group == urnet::SidecarModelGroupPlans) return T_("picker_group_plans", "On your plans");
   if (group == urnet::SidecarModelGroupProviders)
     return T_("picker_group_providers", "From providers");
+  if (group == urnet::SidecarModelGroupKeys)
+    return T_("provider_keys_title", "Your provider keys");
   if (group == urnet::SidecarModelGroupSessions) return T_("models_harnesses", "In your harnesses");
   return T_("picker_group_gone", "No longer offered");
 }
@@ -94,15 +104,33 @@ std::string ModelErrorWords(const std::string& act, const std::string& error) {
   return T_("models_change_failed", "The change wasn’t saved. Try again.");
 }
 
+std::string ModelLocalNoneWords(const std::string& none) {
+  if (none.empty()) return {};
+  if (none == urnet::SidecarModelLocalNoneEngineMissing)
+    return T_("models_local_none_missing",
+              "The part of the app that runs AI models is missing. Install the app again.");
+  if (none == urnet::SidecarModelLocalNoneSystem)
+    return T_("models_local_none_system",
+              "AI models can’t run here, because this computer’s system can’t keep them away "
+              "from your files.");
+  // the read failed, and the next one may work
+  if (none == urnet::SidecarModelLocalNoneUnread)
+    return T_("models_local_none_unread",
+              "Couldn’t check whether AI models can run on this device.");
+  return T_("models_local_none", "AI models can’t run on this device.");
+}
+
 std::string ModelFileErrorWords(const std::string& error) {
   if (error == "download_corrupt")
     return T_("models_pull_corrupt", "The download was damaged. Try again.");
   if (error == "download_unavailable")
     return T_("models_pull_unavailable", "The model’s files can’t be reached right now.");
+  if (error == "download_absent")
+    return T_("models_pull_absent", "This model isn’t available yet. Try again later.");
   if (error == "download_no_space")
-    return T_("models_pull_no_space", "There isn’t enough space on this phone.");
+    return T_("models_pull_no_space_computer", "There isn’t enough space on this computer.");
   if (error == "model_refused")
-    return T_("models_pull_refused", "This model can’t run on this phone.");
+    return T_("models_pull_refused_computer", "This model can’t run on this computer.");
   return T_("models_pull_failed", "The download stopped. Try again.");
 }
 
@@ -115,8 +143,10 @@ std::string ModelSessionWords(const urnet::SidecarModelSession& session) {
     return T_("models_team_tee_floor",
               "Your team allows models in a "
               "TEE or on your device");
-  if (state == urnet::SidecarModelSessionTeeOnly)
-    return T_("models_tee_only_active", "TEE only is on");
+  if (state == urnet::SidecarModelSessionTeamTierOff)
+    return T_("model_tiers_model_off_team", "Your team turned its privacy tier off");
+  if (state == urnet::SidecarModelSessionTierOff)
+    return T_("model_tiers_model_off", "Its privacy tier is off");
   if (state == urnet::SidecarModelSessionTeamNotAllowed) {
     return Format(T_("models_team_unsupported_harness", "Your team doesn’t allow {}"),
                   InSentence(session.harness));
@@ -171,7 +201,7 @@ std::string ModelMemberWords(const urnet::SidecarModelMember& member, bool named
                                    : T_("models_default", "Default");
   }
   return JoinFacts({named ? Shown(member.name) : std::string(), Shown(member.provider_name),
-                    Shown(member.label),
+                    WithoutTier(member.tier_id, Shown(member.label)),
                     member.label_signed ? ""
                                         : T_("models_unsigned",
                                              "Not vouched for by a "

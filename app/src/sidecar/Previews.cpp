@@ -380,6 +380,25 @@ void AddShellPreviews(Areas& areas) {
   state.badges = {{"burner", 7}, {"bot", 40, true}, {"support", 99, true}};
   state.bar = {"waiting", 3, 1'288'490'188, 0, "sam-phone", "nas", {}, 0, "move", "storage_move"};
   areas.AddPreview("burner", {Section::Burner, {}, {}, state});
+  // the network needs a newer version, over what still works and over a bar of its own
+  ShellState older = state;
+  older.updateRequired = true;
+  areas.AddPreview("update-required", {Section::Burner, {}, {}, older});
+  // a computer that isn't in the network yet: why, and the way in
+  ShellState outside;
+  outside.state = "set_up";
+  areas.AddPreview("outside-set-up", {Section::Burner, {}, {}, outside});
+  outside.state = "waiting";
+  outside.reason = "device";
+  areas.AddPreview("outside-waiting", {Section::Bot, {}, {}, outside});
+  outside.reason = "restore_words";
+  areas.AddPreview("outside-restore", {Section::Burner, {}, {}, outside});
+  // the first computer of a Team that nobody has paid for
+  outside.state = "unavailable";
+  outside.reason = "not_paired";
+  outside.action = "pair";
+  outside.actionError = "team_unpaid";
+  areas.AddPreview("outside-team-unpaid", {Section::Burner, {}, {}, outside});
   ShellState working;
   working.working = {"bot", "burner"};
   working.badges = {{"bot", 3}};
@@ -387,7 +406,7 @@ void AddShellPreviews(Areas& areas) {
   state.bar = {"moving", 3, 1'288'490'188, 429'496'729,   "sam-phone", "nas",
                {},       0, "open",        "storage_move"};
   for (const auto& [group, ids] : std::vector<std::pair<std::string, std::vector<std::string>>>{
-           {"approvals", {"pending_approvals", "automatic_approvals"}},
+           {"approvals", {"pending_approvals", "automatic_approvals", "lasting_approvals"}},
            {"privacy", {"privacy", "disclosures"}},
            {"devices", {"other_devices", "connected_services", "calendars"}},
            {"agents", {"agents", "models", "model_providers", "memory", "default_mentor"}}}) {

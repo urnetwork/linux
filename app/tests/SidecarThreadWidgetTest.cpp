@@ -19,16 +19,21 @@
 
 #include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/Screen.hpp"
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/DiffLines.hpp"
+#include "sidecar/bot/EffectCard.hpp"
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunHead.hpp"
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
+#include "sidecar/bot/compute/NoModel.hpp"
+#include "sidecar/bot/files/FileCard.hpp"
+#include "sidecar/bot/files/FileField.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace {
@@ -93,20 +98,20 @@ void Frames(int frames) {
 }
 
 // Until everything stands still: nothing scrolled, measured or drawn for some frames.
+// Counted in frames: a page of 5000 rows needs about seven, and a busy machine may take
+// seconds for each.
 void Settle() {
-  const gint64 end = g_get_monotonic_time() + 20 * G_USEC_PER_SEC;
+  constexpr int kMostFrames = 120;
   int still = 0;
   auto stood = Standing(OpenWindows());
-  while (still < 6) {
+  for (int frame = 0; frame < kMostFrames; ++frame) {
     Frames(1);
     auto stands = Standing(OpenWindows());
     still = stands == stood ? still + 1 : 0;
     stood = std::move(stands);
-    if (g_get_monotonic_time() > end) {
-      Expect(false, "the page comes to rest");
-      return;
-    }
+    if (still == 6) return;
   }
+  Expect(false, "the page comes to rest");
 }
 
 // What the controller hands over: rows by the edits that bring them, texts beside them.
@@ -474,7 +479,7 @@ void ThePillsNameWhatIsLeftOpenWhereItFits() {
     snapshot.has_agent_count = true;
     snapshot.agent_count = 3;
     head.SetForm(width >= 600, false);
-    head.Show(&snapshot, {"1 question \u00b7 3 unmerged \u00b7 1 problem", "5 to check", false});
+    head.Show(&snapshot, {"1 question \u00b7 3 unmerged \u00b7 1 problem", "5 to check", false, ""});
     Settle();
     std::vector<Gtk::Button*> pills;
     Find(static_cast<Gtk::Widget&>(head.under()), pills);
@@ -605,6 +610,31 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
          "and both are of one weight");
   Press(approve, decided);
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
+}
+
+// The quiet choice under the cards of a device that was away: it is there where the
+// thread offers it, and it answers no card.
+void StopAskingStandsWhereItIsOffered() {
+  int stopped = 0;
+  bot::StopAskingRow row([&stopped] { ++stopped; });
+  row.Show("");
+  Expect(!row.get_visible(), "no such choice where the thread has none");
+  row.Show(urnet::SidecarThreadStopAskingOffered);
+  NarrowPage page(row);
+  Gtk::Button* stop = ButtonNamed(row, "Stop asking in this session");
+  Expect(row.get_visible() && stop && stop->get_sensitive(), "offered, it can be pressed");
+  if (!stop) return;
+  Expect(!StandsWhole(row, "Something went wrong."), "and nothing went wrong yet");
+  g_signal_emit_by_name(stop->gobj(), "clicked");
+  Expect(stopped == 1, "a press asks for it once");
+  row.Show(urnet::SidecarThreadStopAskingAsking);
+  Expect(row.get_visible() && !stop->get_sensitive(), "it takes no second press on its way");
+  row.Show(urnet::SidecarThreadStopAskingFailed);
+  Frames(3);
+  Expect(StandsWhole(row, "Something went wrong.") && stop->get_sensitive(),
+         "one that failed says so and can be pressed again");
+  row.Show(urnet::SidecarThreadStopAskingStopped);
+  Expect(!row.get_visible(), "and once it stopped, the choice goes");
 }
 
 // In the lowest window the page has less room than a long request: its words scroll, by
@@ -925,6 +955,122 @@ void ARowShowsAnExactTextWhole() {
          "and a title of words takes its place again");
 }
 
+// An email is told by its inbox, its sender and its subject, never by its id (Q-UI-147).
+void AMailThatWasReadStandsByWhoWroteIt() {
+  urnet::SidecarThreadRow value;
+  value.key = "row1";
+  value.kind = urnet::SidecarThreadTool;
+  value.tool.emplace();
+  value.tool->name = "mail_read";
+  value.tool->summary = "message-17";
+  value.tool->state = urnet::SidecarThreadToolRunning;
+  bot::ThreadRow row(std::make_shared<bot::ThreadLinks>());
+  row.Show(value, "");
+  NarrowPage page(row);
+  Expect(StandsWhole(row, "message-17"), "what is being read has its id alone");
+  value.tool->state = urnet::SidecarThreadToolDone;
+  value.tool->mail.emplace();
+  value.tool->mail->address = "sam@mail.example.com";
+  value.tool->mail->sender = "Marta";
+  value.tool->mail->subject = "Your lease";
+  row.Show(value, "Hi Sam");
+  Settle();
+  Expect(StandsWhole(row, "ur://mail/sam@mail.example.com") && StandsWhole(row, "Marta") &&
+             StandsWhole(row, "Your lease") && StandsWhole(row, "Hi Sam"),
+         "one that was read has its inbox, its sender, its subject and its text");
+  Expect(!StandsWhole(row, "message-17"), "and no id");
+}
+
+// The first press shows a file's first lines, one on those opens it, and the line of the
+// email that it was found by opens the email (T43).
+void AFileShowsItsFirstLinesBeforeItOpens() {
+  urnet::FileEditorCard card;
+  card.key = "file1";
+  card.name = "BOOKING.md";
+  card.path = "travel/BOOKING.md";
+  card.preview = "The room is on the second floor.";
+  card.why_kind_id = urnet::FileEditorWhyMail;
+  card.why_from = "Dana";
+  card.why_words = "the hotel by the river";
+  card.why_millis = 1'700'000'000'000;
+  card.why_message_id = "message-17";
+  std::string done;
+  bot::FileCard::Acts acts;
+  acts.open = [&done] { done = "opened"; };
+  acts.openMail = [&done](const std::string& id) { done = "mail " + id; };
+  acts.onShown = [&done](bool shown) { done = shown ? "shown" : "folded"; };
+  {
+    bot::FileCard found(card, false, false, acts);
+    NarrowPage page(found);
+    Expect(!StandsWhole(found, "The room"), "its first lines wait for a press");
+    Press(ButtonNamed(found, "BOOKING.md"), done);
+    Settle();
+    Expect(done == "shown" && StandsWhole(found, "The room"), "which shows them: " + done);
+    done.clear();
+    Press(ButtonNamed(found, "The room is on the second floor."), done);
+    Expect(done == "opened", "and one on them opens the file: " + done);
+    std::vector<Gtk::Button*> buttons;
+    Find(static_cast<Gtk::Widget&>(found), buttons);
+    for (Gtk::Button* button : buttons) {
+      if (NameOf(*button).find("the hotel by the river") == std::string::npos) continue;
+      g_signal_emit_by_name(button->gobj(), "clicked");
+      Frames(5);
+    }
+    Expect(done == "mail message-17", "the email's line opens the email: " + done);
+  }
+  card.preview.clear();
+  done.clear();
+  {
+    bot::FileCard found(card, false, false, acts);
+    NarrowPage page(found);
+    Press(ButtonNamed(found, "BOOKING.md"), done);
+    Expect(done == "opened", "a file with no lines to show opens at once: " + done);
+  }
+}
+
+// A person without a model reads why, and has only the ways that lead somewhere here, in
+// the sdk's order (T1, T4).
+void AWayToAModelStandsWhereItLeadsSomewhere() {
+  std::string opened;
+  bot::NoModelView::Acts acts;
+  acts.models = [&opened] { opened = "models"; };
+  acts.plans = [&opened] { opened = "plans"; };
+  bot::NoModelView view(std::move(acts));
+  NarrowPage page(view);
+  Expect(!view.get_visible(), "a person who has a model reads nothing of it");
+  urnet::SidecarNoModel state;
+  state.why_id = urnet::SidecarNoModelNetworkRules;
+  view.Show(state);
+  Settle();
+  Expect(StandsWhole(view, "Your network’s rules") && !StandsWhole(view, "What you can use now:"),
+         "without a way to one there is only why");
+  urnet::SidecarNoModelWayList ways;
+  for (const char* id : {urnet::SidecarNoModelWayComputer, urnet::SidecarNoModelWayPlans,
+                         urnet::SidecarNoModelWayDownload}) {
+    urnet::SidecarNoModelWay way;
+    way.way_id = id;
+    if (way.way_id == urnet::SidecarNoModelWayDownload) way.model_name = "Qwen3 4B";
+    ways.push_back(way);
+  }
+  state.ways = ways;
+  view.Show(state);
+  Settle();
+  std::vector<Row*> rows;
+  Find(static_cast<Gtk::Widget&>(view), rows);
+  Expect(rows.size() == 2 && StandsWhole(view, "What you can use now:") &&
+             StandsWhole(view, "Qwen3 4B"),
+         "a way without a page here isn't offered");
+  if (rows.size() != 2) return;
+  g_signal_emit_by_name(rows.front()->gobj(), "activate");
+  Frames(5);
+  Expect(opened == "plans", "the sdk's order stands, and each opens its page: " + opened);
+  g_signal_emit_by_name(rows.back()->gobj(), "activate");
+  Frames(5);
+  Expect(opened == "models", "the download is in the list of models: " + opened);
+  view.Show(std::nullopt);
+  Expect(!view.get_visible(), "and all of it goes with the first model");
+}
+
 // The groups of a number to compare have no letter to say where it begins.
 void ANumberToCompareReadsFromTheLeft() {
   Gtk::Widget::set_default_direction(Gtk::TextDirection::RTL);
@@ -1097,35 +1243,27 @@ void WhatASendNeedsStandsWhole() {
     Settle();
     Expect(StandsWhole(sheet, permission), "what a session may do stands whole");
   }
-  const std::string line =
-      "The whole task, and each file that the session reads for it, go to the company behind the "
-      "program, which keeps them as its own terms say";
-  send.step = "disclosure";
+  // who can read it is the privacy tiers' page over this one: here is only what didn't go
+  const std::string task =
+      "Read the notes of every release since the limiter was written, and list each one that "
+      "changed what a window counts";
+  send.step = "failed";
   send.session = session;
+  send.sessions.reset();
+  send.task = task;
   bot::AttachedSendSheet sheet(page.window(), send, nothing);
   sheet.Show(send);
   sheet.present();
   Settle();
-  Gtk::Button* understand = ButtonNamed(sheet, "I understand");
-  Expect(understand && !understand->get_sensitive(),
-         "a disclosure isn't accepted before it is there");
-  send.disclosure.emplace();
-  send.disclosure->summary = "The task goes to a session of another program.";
-  send.disclosure->exposed = urnet::StringList{line};
-  send.disclosure->private_ = urnet::StringList{line + ", twice"};
+  Expect(StandsWhole(sheet, task), "a task that wasn't taken stands whole");
+  Expect(!ButtonNamed(sheet, "I understand"), "no text is accepted here any more");
+  Gtk::Button* again = ButtonNamed(sheet, "Try again");
+  Expect(again && again->get_mapped() && !again->get_sensitive(),
+         "it goes again only where the session can take it");
+  send.can_resend = true;
   sheet.Show(send);
   Settle();
-  Expect(StandsWhole(sheet, line) && StandsWhole(sheet, line + ", twice"),
-         "each line of a disclosure stands whole");
-  Gtk::Button* more = ButtonNamed(sheet, "More below");
-  if (more && more->get_mapped()) {
-    Expect(understand && !understand->get_sensitive(), "it isn't accepted before its end was seen");
-    g_signal_emit_by_name(more->gobj(), "clicked");
-    Settle();
-  }
-  Expect(understand && understand->get_sensitive() && sheet.get_default_widget() != understand &&
-             sheet.get_focus() != understand,
-         "I understand is on then, and Enter does not press it");
+  Expect(again && again->get_sensitive(), "and then the same button is on");
 }
 
 // The deadline's clock (T33) in a language with digits of its own: it shows those, and reads
@@ -1290,6 +1428,12 @@ void WhatIsCutEndsOnAWholeLine() {
   Find(words, scrollers);
   Expect(more && scrollers.size() == 1 && more->get_child_visible(), "it says that more follows");
   if (!more || scrollers.size() != 1) return;
+  char* named = gtk_test_accessible_check_property(
+      GTK_ACCESSIBLE(more->gobj()), GTK_ACCESSIBLE_PROPERTY_LABEL, "More below", -1);
+  Expect(!named && !gtk_test_accessible_has_relation(GTK_ACCESSIBLE(more->gobj()),
+                                                     GTK_ACCESSIBLE_RELATION_LABELLED_BY),
+         "a screen reader names it by its words");
+  g_free(named);
   const auto place = scrollers.front()->get_vadjustment();
   int lines = pango_layout_get_line_count(gtk_label_get_layout(label->gobj()));
   int layoutHeight = 0;
@@ -1331,6 +1475,196 @@ void WhatIsCutEndsOnAWholeLine() {
   Expect(place->get_value() == 0 && words.seen().isWaiting(), "another request shows from its top");
 }
 
+// Only among cards that share a height with a run does one give way. A page that scrolls
+// gives each thing its least, which was three lines of the card.
+void ACardOnAPageStandsWhole() {
+  Column column;
+  bot::AttentionCard card;
+  column.AddCard(card);
+  for (int i = 0; i < 20; ++i) column.AddNote("What else the page says, " + std::to_string(i));
+  std::string text = "These files are read-only.";
+  for (int i = 0; i < 12; ++i) text += " To move them, run it on your computer.";
+  card.Show("Hosted files will be deleted in 6 days.", text, "ur storage migrate", {});
+  NarrowPage page(column);
+  Gtk::Button* more = ButtonNamed(card, "More below");
+  Expect(StandsWhole(page.window(), "These files are read-only.") && more && !more->get_mapped(),
+         "a card on a page that scrolls says all of its words");
+}
+
+// The least of a scrolled window is the height of its bar, which cut the first line.
+void AFieldStandsWholeWhereItScrolls() {
+  Column column;
+  auto* field = Gtk::make_managed<bot::AnswerField>("Reply", [](const std::string&) {});
+  column.AddBlock(*field);
+  for (int i = 0; i < 20; ++i) column.AddNote("What else the page says, " + std::to_string(i));
+  NarrowPage page(column);
+  std::vector<Gtk::TextView*> texts;
+  Find(static_cast<Gtk::Widget&>(*field), texts);
+  std::vector<Gtk::ScrolledWindow*> scrollers;
+  Find(static_cast<Gtk::Widget&>(*field), scrollers);
+  Expect(texts.size() == 1 && scrollers.size() == 1, "an answer is written in one field");
+  if (texts.size() != 1 || scrollers.size() != 1) return;
+  const auto place = scrollers.front()->get_vadjustment();
+  const auto whole = [&] { return place->get_page_size() + 0.5 >= place->get_upper(); };
+  const double one = place->get_page_size();
+  Expect(StandsWhole(*field, "Reply") && whole(), "it shows its first line whole");
+  field->Set("The tests\nand the names");
+  Settle();
+  Expect(whole() && place->get_page_size() > 1.4 * one,
+         "and both of two: " + std::to_string(place->get_page_size()) + " of " +
+             std::to_string(place->get_upper()) + " after " + std::to_string(one));
+  // with more it is as high as it may be, and scrolls
+  field->Set("");
+  field->Set("The tests\nand the names\nof what they found\nand when\nand where\nand how\nand why");
+  Settle();
+  Expect(!whole() && place->get_page_size() > 1.8 * one,
+         "and no more than it may of seven: " + std::to_string(place->get_page_size()) + " of " +
+             std::to_string(place->get_upper()));
+  field->GiveWay();
+  Settle();
+  Expect(place->get_page_size() + 0.5 >= one && place->get_page_size() < 1.4 * one,
+         "where others share its height it goes down to one line: " +
+             std::to_string(place->get_page_size()));
+}
+
+// What a review quotes is what the person confirms (T36).
+void AnEffectShowsWhatItQuotes() {
+  Column column;
+  bot::EffectCard card;
+  column.AddCard(card);
+  card.row().SetExact("services/limiter/window.go");
+  card.Quote("");
+  NarrowPage page(column);
+  const int without = card.get_height();
+  Expect(!StandsWhole(card, "store.Load()"), "an effect without a quote has none");
+  card.Quote("window := store.Load()");
+  Settle();
+  Expect(StandsWhole(card, "window := store.Load()") && card.get_height() > without,
+         "and one with it shows it whole under its line");
+  card.Quote("");
+  Settle();
+  Expect(card.get_height() == without, "drawn again without one it has none");
+}
+
+// A file opens where its cursor is, a short one at its top (T44).
+void AFileOpensWhereItsCursorIs() {
+  const auto open = [](int lines, int64_t at) {
+    auto* field = Gtk::make_managed<bot::FileField>(
+        [](int64_t, int64_t, const std::string&, int64_t) {});
+    std::string text;
+    for (int i = 1; i <= lines; ++i) {
+      text += "line " + std::to_string(i) + ", wider than the window, so it goes on below\n";
+    }
+    field->Take(text, at);
+    Gtk::Window window;
+    window.set_child(*field);
+    window.set_default_size(420, 500);
+    window.present();
+    Settle();
+    std::vector<Gtk::ScrolledWindow*> scrollers;
+    Find(static_cast<Gtk::Widget&>(*field), scrollers);
+    if (scrollers.size() != 1) return false;
+    const auto place = scrollers.front()->get_vadjustment();
+    Gdk::Rectangle cursor;
+    Gdk::Rectangle seen;
+    field->text().get_iter_location(field->text().get_buffer()->get_insert()->get_iter(), cursor);
+    field->text().get_visible_rect(seen);
+    std::printf("      %d lines, cursor %d in %d to %d, at %.0f of %.0f, a page of %.0f\n", lines,
+                cursor.get_y(), seen.get_y(), seen.get_y() + seen.get_height(), place->get_value(),
+                place->get_upper(), place->get_page_size());
+    return cursor.get_y() >= seen.get_y() &&
+           cursor.get_y() + cursor.get_height() <= seen.get_y() + seen.get_height() &&
+           (at > 0 || place->get_value() < 1);
+  };
+  Expect(open(3, 0), "a short file opens at its top");
+  Expect(open(2000, 0), "and a long one too");
+  Expect(open(2000, 70'000), "one with its cursor further on opens there");
+}
+
+// A text that was laid out at one width asked for no less, and held the window that wide.
+void AFieldLetsTheWindowShrink() {
+  std::string text;
+  for (int i = 0; i < 40; ++i) text += "a line that is much longer than the window is wide ";
+  auto* file =
+      Gtk::make_managed<bot::FileField>([](int64_t, int64_t, const std::string&, int64_t) {});
+  file->Take(text, 0);
+  auto* answer = Gtk::make_managed<bot::AnswerField>("Reply", [](const std::string&) {});
+  answer->Set(text);
+  auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+  box->append(*file);
+  box->append(*answer);
+  Gtk::Window window;
+  window.set_child(*box);
+  window.set_default_size(1100, 600);
+  window.present();
+  Settle();
+  const auto least = [](Gtk::Widget& widget) {
+    int minimum = 0;
+    int natural = 0;
+    int minimumBaseline = 0;
+    int naturalBaseline = 0;
+    widget.measure(Gtk::Orientation::HORIZONTAL, -1, minimum, natural, minimumBaseline,
+                   naturalBaseline);
+    return minimum;
+  };
+  Expect(file->get_width() > 1000 && least(*file) < 360,
+         "a file's text goes with the window: " + std::to_string(least(*file)));
+  Expect(answer->get_width() > 1000 && least(*answer) < 360,
+         "and so does an answer's: " + std::to_string(least(*answer)));
+}
+
+// The name of a folded part, and its count, on one line where they fit.
+void AFoldedPartIsNamedOnOneLine() {
+  Column column;
+  auto* rows = Gtk::make_managed<Group>();
+  auto* fold = Gtk::make_managed<FoldSection>("staticcheck \u00b7 Go", *rows);
+  fold->SetCount(2);
+  column.AddBlock(*fold);
+  NarrowPage page(column);
+  std::vector<Gtk::Label*> labels;
+  Find(static_cast<Gtk::Widget&>(*fold), labels);
+  Expect(!labels.empty() && labels.front()->get_layout()->get_line_count() == 1,
+         "a part's name stands on one line");
+}
+
+// The run's page knows how high it is a frame after its cards came. They have no room till
+// then, so nothing counts as seen that stood whole for that frame alone.
+void ACardWithoutRoomWasNotSeen() {
+  bot::CardStack stack;
+  bot::AttentionCard card;
+  stack.SetRoom(0);
+  stack.Put(card, nullptr);
+  std::string text = "The release checks need the build on the staging machine.";
+  for (int i = 0; i < 4; ++i) text += " It deletes what is there and not in the build.";
+  Action allow{"Allow", [] {}};
+  allow.approves = true;
+  card.Show("An agent asks", text, "", {{"Deny", [] {}}, allow}, true);
+  NarrowPage page(stack);
+  Gtk::Button* approve = ButtonNamed(card, "Allow");
+  Gtk::Button* refuse = ButtonNamed(card, "Deny");
+  Gtk::Button* more = ButtonNamed(card, "More below");
+  Expect(approve && !approve->get_sensitive() && refuse && refuse->get_sensitive() && more &&
+             more->get_mapped(),
+         "Allow waits for a card that has no room yet, and Deny doesn't");
+  if (!approve || !more) return;
+  stack.SetRoom(-1);
+  Settle();
+  Expect(approve->get_sensitive() && !more->get_mapped(), "and works once all of it stands");
+}
+
+void AColumnInAColumnStandsAtItsEdges() {
+  Column column;
+  Column part;
+  auto* over = column.AddNote("Over it");
+  column.AddBlock(part);
+  auto* in = part.AddNote("In it");
+  NarrowPage page(column);
+  double left = 0, top = 0;
+  Expect(in->translate_coordinates(*over, 0, 0, left, top) && left == 0 &&
+             in->get_width() == over->get_width(),
+         "a part of a page has the page's edges: " + std::to_string(left));
+}
+
 }  // namespace
 
 // The program's own main: the app's is linked too, and never called (meson.build).
@@ -1357,11 +1691,15 @@ extern "C" int __wrap_main(int, char**) {
   const auto settings = Gtk::Settings::get_default();
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
+  StopAskingStandsWhereItIsOffered();
   ALongRequestScrollsOverItsAnswers();
   InALowWindowARequestScrollsWithTheTranscript();
   ACommandWrapsByItsRuleAtEveryWidth();
   ACommandOfOtherLettersStandsWhole();
   ARowShowsAnExactTextWhole();
+  AMailThatWasReadStandsByWhoWroteIt();
+  AFileShowsItsFirstLinesBeforeItOpens();
+  AWayToAModelStandsWhereItLeadsSomewhere();
   ANumberToCompareReadsFromTheLeft();
   AYesOrNoHasNoFirst();
   AChoiceScrollsWithWhatIsAsked();
@@ -1371,6 +1709,14 @@ extern "C" int __wrap_main(int, char**) {
   ANoticeIsAcceptedOnceItsEndWasSeen();
   WhatIsCutEndsOnAWholeLine();
   ATabInAChangeKeepsTheColumns();
+  ACardOnAPageStandsWhole();
+  AFieldStandsWholeWhereItScrolls();
+  ACardWithoutRoomWasNotSeen();
+  AnEffectShowsWhatItQuotes();
+  AFoldedPartIsNamedOnOneLine();
+  AFileOpensWhereItsCursorIs();
+  AFieldLetsTheWindowShrink();
+  AColumnInAColumnStandsAtItsEdges();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

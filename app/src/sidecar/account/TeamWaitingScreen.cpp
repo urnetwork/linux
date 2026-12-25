@@ -3,7 +3,6 @@
 // lets in the person's own new device, from Other devices.
 // SPDX-License-Identifier: MPL-2.0
 #include "I18n.hpp"
-#include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
@@ -64,18 +63,6 @@ std::string Reads(const std::string& id) {
   return {};
 }
 
-// Three lines of four groups, read left to right in every language and never in other
-// digits: the person compares them with the ones on the device.
-std::string NumberLines(const std::vector<std::string>& groups) {
-  constexpr size_t kPerLine = 4;
-  std::string lines;
-  for (size_t i = 0; i < groups.size(); ++i) {
-    if (i) lines += i % kPerLine ? " " : "\n";
-    lines += groups[i];
-  }
-  return lines;
-}
-
 // One request on a page: whose device it is, the number, and what follows from it.
 class RequestParts {
  public:
@@ -83,10 +70,7 @@ class RequestParts {
     column.AddCard(device_);
     column.AddCard(warning_);
     waits_ = column.AddNote({});
-    number_ = MakeParagraph({});
-    number_->add_css_class("ur-sc-code");
-    number_->set_direction(Gtk::TextDirection::LTR);
-    number_->set_halign(Gtk::Align::START);
+    number_ = MakeSafetyNumber();
     column.AddBlock(*number_);
     question_ = MakeParagraph(T_("team_wait_question", "Does the new device show this number?"));
     column.AddBlock(*question_);
@@ -123,9 +107,7 @@ class RequestParts {
     Set(*waits_, mismatch ? std::string() : WaitsFor(device.reason_id));
     const std::string number =
         shown && !mismatch ? NumberLines(ValuesOf(request->safety_number)) : std::string();
-    Set(*number_, number);
-    urnw::kit::SetAccessibleLabel(
-        *number_, std::string(T_("team_wait_number", "Safety number")) + " " + number);
+    ShowSafetyNumber(*number_, number);
     asked_ = offered
                  ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" + request->reads_id
                  : std::string();
@@ -177,6 +159,25 @@ std::vector<FootButton> RequestButtons(const Request* request, const RequestActs
       {ButtonKind::Primary, approve, request->state_id == urnet::SidecarTeamStepSending}};
 }
 
+// What came of an approval, "" for none yet. A card of its own: words alone would head the
+// list of those who still wait.
+void ShowApproved(KeyedGroup& card, const std::string& id) {
+  card.Show(id.empty() ? std::vector<std::string>{} : std::vector<std::string>{id},
+            [&id](Row& row, size_t) {
+              const bool waits = id == urnet::SidecarTeamApprovedSigned;
+              row.SetTitle(waits ? T_("other_device_pending", "Waiting for another admin")
+                                 : T_("bot_run_approved", "Approved"));
+              row.ShowWhole();
+              row.SetNoteLines(-1);
+              row.SetNote(id == urnet::SidecarTeamApprovedColleague
+                              ? T_("team_wait_confirm_own",
+                                   "Each person confirms the new device on one of their own "
+                                   "before it can read their personal projects.")
+                              : "");
+              row.SetIcon(*MakeStatus(waits ? Dot::Waiting : Dot::Good, {}));
+            });
+}
+
 class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
  public:
   explicit TeamWaitingScreen(const ScreenContext& context)
@@ -203,7 +204,7 @@ class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
     ShowRows(snapshot, TeamReadWords(snapshot && snapshot->read ? snapshot->read->error_id : "",
                                      T_("team_wait_empty",
                                         "No device admissions were verified for this sign-in.")));
-    ShowApproved(snapshot ? snapshot->approved_id : "");
+    ShowApproved(approved_, snapshot ? snapshot->approved_id : "");
     const Request* request = snapshot && snapshot->request ? &*snapshot->request : nullptr;
     request_.Show(request, snapshot && snapshot->refuse_reason_id.empty());
     SetFootRequest(request_.asked());
@@ -225,24 +226,6 @@ class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
   }
 
  private:
-  // A card of its own: words alone would head the list of those who still wait.
-  void ShowApproved(const std::string& id) {
-    approved_.Show(id.empty() ? std::vector<std::string>{} : std::vector<std::string>{id},
-                   [&id](Row& row, size_t) {
-                     const bool waits = id == urnet::SidecarTeamApprovedSigned;
-                     row.SetTitle(waits ? T_("other_device_pending", "Waiting for another admin")
-                                        : T_("bot_run_approved", "Approved"));
-                     row.ShowWhole();
-                     row.SetNoteLines(-1);
-                     row.SetNote(id == urnet::SidecarTeamApprovedColleague
-                                     ? T_("team_wait_confirm_own",
-                                          "Each person confirms the new device on one of their own "
-                                          "before it can read their personal projects.")
-                                     : "");
-                     row.SetIcon(*MakeStatus(waits ? Dot::Waiting : Dot::Good, {}));
-                   });
-  }
-
   KeyedGroup approved_;
   RequestParts request_;
 };
@@ -256,6 +239,7 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
         request_(column()) {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
+    column().AddCard(approved_);
     const std::string& device = route().argument;
     const size_t slash = device.find('/');
     const std::string approval = device.substr(0, slash);
@@ -268,13 +252,16 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     const Request* request = snapshot && snapshot->request ? &*snapshot->request : nullptr;
+    const std::string approved = snapshot ? snapshot->approved_id : std::string();
+    // signed here and not in yet: the page says so, and goes only with the person
+    const bool waits = approved == urnet::SidecarTeamApprovedSigned;
+    ShowApproved(approved_, waits ? approved : std::string());
     ReadView view = UnavailableView({});
-    if (request) {
+    if (request || waits) {
       view.body = ReadBody::Content;
     } else if (snapshot) {
       // before the device is asked for there is nothing to say of it yet
-      view = snapshot->opening ? ReadViewOf(*snapshot->opening, TeamReadWords(snapshot->opening),
-                                            UnavailableLine({}), LockedLine())
+      view = snapshot->opening ? ReadViewOf(*snapshot->opening, TeamReadWords(snapshot->opening))
                                : ReadView{};
     }
     read_.Show(view);
@@ -284,13 +271,17 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
       if (!left_) context().back();
       left_ = true;
     };
+    if (waits) {
+      ShowFoot({{ButtonKind::Primary, {T_("done", "Done"), leave}}});
+      return;
+    }
     const int64_t id = request ? request->id : 0;
     ShowFoot(RequestButtons(
                  request,
                  {[this, id] { Act([id](const Controller& c) { c.approve(id); }); },
                   [this, id] { Act([id](const Controller& c) { c.sayMismatch(id); }); }, leave}),
              request ? RefusalText(request->error_id, request->error_message) : "");
-    if (snapshot && !snapshot->approved_id.empty()) {
+    if (!approved.empty()) {
       // not within the drawing of the page that goes
       Glib::signal_idle().connect_once(sigc::track_object(leave, *this));
     }
@@ -298,6 +289,7 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
 
  private:
   HeadRead read_;
+  KeyedGroup approved_;
   RequestParts request_;
   bool left_ = false;
 };

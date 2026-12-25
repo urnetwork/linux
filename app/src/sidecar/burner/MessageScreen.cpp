@@ -14,6 +14,7 @@
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/LinkSheet.hpp"
 #include "sidecar/burner/MailFileSheet.hpp"
+#include "sidecar/burner/RuleWords.hpp"
 #include "sidecar/burner/SentBody.hpp"
 #include "sidecar/burner/Written.hpp"
 #include "urnetwork_sdk.hpp"
@@ -180,7 +181,8 @@ class MessageScreen : public Screen {
                  : AddressText(message.address.substr(0, message.address.find('@')) + "@"));
     DrawFrom(message);
     DrawStanding(message);
-    DrawUnsubscribe(snapshot->unsubscribe.value_or(urnet::SidecarMailUnsubscribe{}));
+    DrawUnsubscribe(snapshot->unsubscribe.value_or(urnet::SidecarMailUnsubscribe{}),
+                    snapshot->unsubscribed_rule_id);
     code_.set_visible(!message.code.empty());
     if (!message.code.empty()) code_.Show(message.code, message.code_text);
     DrawPictures(snapshot->web_pictures);
@@ -342,15 +344,20 @@ class MessageScreen : public Screen {
     shipped::SetTextOrCollapse(*statement_, SanitizeExternalDisplayText(message.label_statement));
   }
 
-  void DrawUnsubscribe(const urnet::SidecarMailUnsubscribe& list) {
-    const Glib::ustring words = Say_(UnsubscribeWords(list.state, list.error_id));
+  // `ruleId`: the rule that used this message's link, "" for none.
+  void DrawUnsubscribe(const urnet::SidecarMailUnsubscribe& list, const std::string& ruleId) {
+    const std::string byRule = ByRuleWords(ruleId);
+    const Glib::ustring words =
+        byRule.empty() ? Say_(UnsubscribeWords(list.state, list.error_id))
+                       : Glib::ustring(JoinFacts(
+                             {T_("burner_cleanup_unsubscribed", "Unsubscribed"), byRule}));
     if (unsubscribeLine_->get_text() != words) {
       unsubscribeLine_->set_text(words);
       Announce(*unsubscribeLine_, words);
     }
     unsubscribeLine_->set_visible(!words.empty());
     const bool sending = list.state == urnet::SidecarMailUnsubscribeSending;
-    unsubscribe_->set_visible(list.can_send || sending);
+    unsubscribe_->set_visible(byRule.empty() && (list.can_send || sending));
     SetButtonBusy(*unsubscribe_, sending);
   }
 

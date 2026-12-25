@@ -33,8 +33,9 @@ constexpr const char* kNotYet = "not_yet";
 
 }  // namespace
 
-std::string ReviewProblemWords(const std::string& problem) {
+std::string ReviewProblemWords(const std::string& problem, const std::string& device) {
   if (problem.empty()) return {};
+  if (const std::string storage = StorageLine(problem, device); !storage.empty()) return storage;
   if (problem == urnet::SidecarReviewProblemRefused)
     return T_("review_refused", "This can’t be done as it is. Check what you entered.");
   if (problem == urnet::SidecarReviewProblemExpired)
@@ -133,7 +134,8 @@ ReviewFoot::ReviewFoot(Acts acts, const SeenToEnd* read)
 
 bool ReviewFoot::Show(const urnet::SidecarReview* review, const Glib::ustring& act, bool danger) {
   version_ = review ? review->version : 0;
-  problem_.Show(review ? ReviewProblemWords(review->problem) : std::string());
+  problem_.Show(review ? ReviewProblemWords(review->problem, review->problem_device_name)
+                       : std::string());
   const bool over = Is(review, urnet::SidecarReviewStagePending) ||
                     Is(review, urnet::SidecarReviewStageDone);
   if (!review || over) {

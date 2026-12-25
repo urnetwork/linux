@@ -10,11 +10,13 @@ namespace urnw::sidecar::settings {
 
 void AddApprovals(Areas& areas);
 void AddAutoApprovals(Areas& areas);
+void AddLastingApprovals(Areas& areas);
 void AddDisclosures(Areas& areas);
 void AddOtherDevices(Areas& areas);
 void AddConnections(Areas& areas);
 void AddMemory(Areas& areas);
 void AddPrivacy(Areas& areas);
+void AddPrivateInput(Areas& areas);
 
 // Why a change of what is remembered was not made (SidecarMemory*), "" for no reason.
 std::string MemoryProblemWords(const std::string& reason);

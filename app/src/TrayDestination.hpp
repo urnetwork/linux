@@ -243,7 +243,10 @@ class Page : public std::enable_shared_from_this<Page> {
       const auto& groups = threadReview_.at("groups");
       size_t count = 0;
       for (const auto& group : groups) count += group.at("rows").size();
-      Line(networkmenu::ThreadIndicator(snapshot, words_), snapshot.threadAmber ? "warning" : "title-3");
+      if (snapshot.threadQuestions || snapshot.threadWork || snapshot.threadProblems) {
+        Line(networkmenu::ThreadIndicator(snapshot, words_),
+             snapshot.threadAmber ? "warning" : "title-3");
+      }
       const auto settings = DefaultThreadViewSettings();
       const bool large = count > settings.searchAfter;
       if (!large) threadFilter_.clear();

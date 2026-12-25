@@ -22,7 +22,10 @@ InstructionsScreen::InstructionsScreen(const ScreenContext& context, BotLinkPtr 
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
   text_ = Gtk::make_managed<AnswerField>(
       T_("agent_prefs_instructions", "Instructions"),
-      [this](const std::string& text) { Act([text](const Controller& c) { c.setDraft(text); }); });
+      [this](const std::string& text) {
+        isTyped_ = true;
+        Act([text](const Controller& c) { c.setDraft(text); });
+      });
   content_.append(*text_);
   size_ = MakeNote({});
   content_.append(*size_);
@@ -56,7 +59,13 @@ void InstructionsScreen::Draw(const urnet::SidecarAgentInstructionsSnapshot* sna
     return;
   }
   const bool drafts = now->has_draft;
-  text_->Set(drafts ? now->draft : now->text);
+  if (drafts || text_->text() == now->text) isTyped_ = false;
+  if (drafts) {
+    text_->Set(now->draft);
+  } else if (!isTyped_) {
+    // a draft that was let go, or what another device saved
+    text_->Replace(now->text);
+  }
   text_->set_sensitive(now->can_edit);
   std::vector<std::string> facts = {Format(T_("agent_prefs_byte_count", "{0} / {1} B"),
                                            CountText(now->byte_count),

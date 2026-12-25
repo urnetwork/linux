@@ -2,6 +2,7 @@
 #include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
 
+#include "sidecar/KitControls.hpp"
 #include "sidecar/Navigation.hpp"
 
 #include <chrono>
@@ -59,6 +60,7 @@ list.ur-sc-group.segment.last, list.ur-sc-group.segment.last > row:only-child { 
 list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:only-child { border-radius: 12px; }
 .ur-sc-row { min-height: 32px; padding: 8px 16px; }
 .ur-sc-row.off .ur-sc-body { color: $textMuted; }
+.ur-sc-body.danger { color: $danger; }
 .ur-sc-icon { color: $textMuted; }
 .ur-sc-chevron { color: $textFaint; }
 /* a sheet is raised over the page, and its cards are sunk into it in light */
@@ -123,6 +125,13 @@ button.ur-sc-iconbutton:active, .ur-sc-iconbutton > button:active { background-c
 .ur-sc-chip.good { color: $green; background-color: alpha($green, .14); }
 .ur-sc-chip.caution { color: $amber; background-color: alpha($amber, .14); }
 .ur-sc-chip.danger { color: $danger; background-color: alpha($danger, .14); }
+
+.ur-sc-pill {
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; border-radius: 999px; padding: 1px 8px;
+  color: $text; border: 1px solid $textMuted;
+}
+.ur-sc-pill.good { color: $green; border-color: $green; }
+.ur-sc-pill.quiet { color: $textMuted; border-color: $controlLine; }
 
 .ur-sc-dot { color: $textFaint; }
 .ur-sc-dot.working { color: $blueText; }
@@ -357,6 +366,13 @@ void WrapButton(Gtk::Button& button) {
   }
 }
 
+void SetButtonContent(Gtk::Button& button, Gtk::Widget& content, const Glib::ustring& name) {
+  button.set_child(content);
+  // GTK named it by the label that is gone now, and asks that one first
+  gtk_accessible_reset_relation(GTK_ACCESSIBLE(button.gobj()), GTK_ACCESSIBLE_RELATION_LABELLED_BY);
+  shipped::SetAccessibleLabel(button, name);
+}
+
 void SetButtonBusy(Gtk::Button& button, bool busy) {
   button.set_sensitive(!busy);
   shipped::SetBusy(button, busy);
@@ -402,13 +418,16 @@ Gtk::MenuButton* MakeMenuButton(const std::vector<Action>& actions) {
 }
 
 Gtk::Widget* MakeActions(const std::vector<Action>& actions) {
-  auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  // one under the other where a line has no room for both, and never wider than the page
+  auto* box = Gtk::make_managed<WrapBox>();
   const size_t shown = ActionsShown(actions.size());
   for (size_t i = 0; i < shown; ++i) {
-    box->append(*MakeButton(i == 0 ? ButtonKind::Secondary : ButtonKind::Text, actions[i]));
+    auto* button = MakeButton(i == 0 ? ButtonKind::Secondary : ButtonKind::Text, actions[i]);
+    WrapButton(*button);
+    box->Append(*button);
   }
   if (shown < actions.size()) {
-    box->append(*MakeMenuButton({actions.begin() + static_cast<std::ptrdiff_t>(shown),
+    box->Append(*MakeMenuButton({actions.begin() + static_cast<std::ptrdiff_t>(shown),
                                  actions.end()}));
   }
   return box;
@@ -433,6 +452,16 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone) {
   chip->set_valign(Gtk::Align::CENTER);
   chip->set_halign(Gtk::Align::START);
   return chip;
+}
+
+Gtk::Label* MakePill(const Pill& pill) {
+  auto* label = Gtk::make_managed<Gtk::Label>(pill.text);
+  label->add_css_class("ur-sc-pill");
+  if (pill.tone == PillTone::Good) label->add_css_class("good");
+  if (pill.tone == PillTone::Quiet) label->add_css_class("quiet");
+  label->set_valign(Gtk::Align::CENTER);
+  label->set_halign(Gtk::Align::START);
+  return label;
 }
 
 // ---- rows ----------------------------------------------------------------------
@@ -643,16 +672,17 @@ Row::Row(const Glib::ustring& title) {
   chevron_.add_css_class("ur-sc-chevron");
   chevron_.set_visible(false);
   shipped::MarkDecorative(chevron_);
-  line_.append(chevron_);
   spinner_.set_visible(false);
   line_.append(spinner_);
+  line_.append(chevron_);
   set_child(line_);
   SetTitle(title);
 }
 
 void Row::Read() {
   Glib::ustring reading = title_.get_text();
-  for (const Glib::ustring& part : {note_.get_text(), endReading_}) {
+  for (const Glib::ustring& part :
+       {pill_ ? pill_->get_text() : Glib::ustring(), note_.get_text(), endReading_}) {
     if (!part.empty()) reading += ". " + part;
   }
   shipped::SetAccessibleLabel(*this, reading);
@@ -668,7 +698,11 @@ void Row::SetTitle(const Glib::ustring& title) {
 void Row::SetExact(const Glib::ustring& text) {
   if (!exact_) {
     exact_ = Gtk::make_managed<CodeText>();
-    words_.insert_child_after(*exact_, title_);
+    if (heading_) {
+      words_.insert_child_after(*exact_, *heading_);
+    } else {
+      words_.insert_child_after(*exact_, title_);
+    }
   }
   exact_->SetText(text);
   exact_->set_visible(true);
@@ -681,6 +715,28 @@ void Row::SetExact(const Glib::ustring& text) {
 void Row::SetNote(const Glib::ustring& note) {
   line_.remove_css_class("off");
   shipped::SetTextOrCollapse(note_, note);
+  Read();
+}
+
+void Row::SetPill(const std::optional<Pill>& pill) {
+  const std::string id =
+      pill ? std::to_string(static_cast<int>(pill->tone)) + pill->text.raw() : std::string();
+  if (id == pillId_) return;
+  pillId_ = id;
+  if (pill_) {
+    pill_->unparent();
+    pill_ = nullptr;
+  }
+  if (pill) {
+    if (!heading_) {
+      heading_ = Gtk::make_managed<WrapBox>();
+      words_.remove(title_);
+      heading_->Append(title_);
+      words_.prepend(*heading_);
+    }
+    pill_ = MakePill(*pill);
+    heading_->Append(*pill_);
+  }
   Read();
 }
 
@@ -795,7 +851,8 @@ void Row::SetSwitch(bool on, std::function<void(bool on)> onToggled) {
       const bool turned = !switch_->get_active();
       switch_->set_active(turned);
       SetChecked(turned);
-      if (onToggled_) onToggled_(turned);
+      // its own copy: what it does may set this switch again
+      if (const auto toggled = onToggled_) toggled(turned);
     });
   }
   switch_->set_active(on);
@@ -1043,6 +1100,11 @@ ReadBox::ReadBox(Gtk::Widget& content, int skeletonRows)
                                           }});
   action_->set_halign(Gtk::Align::CENTER);
   message_.append(*action_);
+  other_ = MakeButton(ButtonKind::Text, {{}, [this] {
+                                           if (const auto run = runOther_) run();
+                                         }});
+  other_->set_halign(Gtk::Align::CENTER);
+  message_.append(*other_);
   stack_.add(message_, "message");
   append(stack_);
 }
@@ -1083,13 +1145,17 @@ void ReadBox::ShowStaleness(const ReadView& view) {
   stale_.set_visible(!line.empty());
 }
 
-void ReadBox::ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action) {
+void ReadBox::ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action,
+                          const std::optional<Action>& other) {
   const bool isNew = stack_.get_visible_child() != &message_ || sentence_.get_text() != sentence;
   stale_.set_visible(false);
   sentence_.set_text(sentence);
   run_ = action ? action->run : nullptr;
   action_->set_label(action ? action->label : Glib::ustring());
   action_->set_visible(action && !action->label.empty());
+  runOther_ = other ? other->run : nullptr;
+  other_->set_label(other ? other->label : Glib::ustring());
+  other_->set_visible(other && !other->label.empty());
   stack_.set_visible_child(message_);
   if (isNew) Announce(*this, sentence);
 }

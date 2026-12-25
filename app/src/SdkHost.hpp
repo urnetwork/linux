@@ -35,6 +35,7 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "AccountSignIn.hpp"
 #include "ClientEvents.hpp"
 #include "ClientLimitNotice.hpp"
 #include "ConnectCommandQueue.hpp"
@@ -636,10 +637,15 @@ class SdkHost {
   // App page worker only. Opens a distinct handle for the signed-in
   // device. Its owner closes it with the page or the session.
   urnet::Sidecar OpenDesktopSidecar(uint64_t epoch);
-  // The app's one hold on this computer's `ur daemon` for the sign-in `epoch`, or
-  // none where that is no longer the signed-in one. The caller closes it. Off the
-  // main loop.
+  // The app's one hold on the sidecar daemon for the sign-in `epoch`, or none where
+  // that is no longer the signed-in one. It runs in this process, unless the person's
+  // own `ur daemon` runs. The caller closes it; the daemon goes on until EndSidecar.
+  // Off the main loop.
   urnet::SidecarDaemon OpenSidecarDaemon(uint64_t epoch);
+  // One while nobody is signed in, or none where somebody is: for the page of an account
+  // that was deleted while this computer has its data (sidecar/account/DeletedNetwork.hpp).
+  // It starts nothing by itself. The caller closes it. Off the main loop.
+  urnet::SidecarDaemon OpenSignedOutSidecarDaemon();
   // This app's own device, if it has one, as what forwards for the sidecar. Off the
   // main loop.
   void GiveDeviceToSidecar(const urnet::Sidecar& sidecar);
@@ -1068,6 +1074,10 @@ class SdkHost {
   // The stored jwt itself, which the sdk's Pro decision reads its claim from
   // (urnet::SubscriptionProTracker); "" when none was read. Never logged.
   std::string StoredByJwt();
+  // The jwt that names who is signed in: the stored one, and this device's
+  // client where the account's sign-in isn't stored (AccountSignIn.hpp). ""
+  // for none. Never logged.
+  std::string StoredClaimsJwt();
   // The low-data warning's two decisions for a balance just loaded, made in
   // this order for the same balance: the warning to show (nullopt for none,
   // and while signed out; urnet::lowDataWarningForBalance over this sign-in's
@@ -1116,6 +1126,16 @@ class SdkHost {
   // in its rpc, and the main loop must not (QuitSequence.hpp). Once only; a
   // second call runs nothing. Joined in ~SdkHost. Main loop.
   void ShutdownOffMainLoop(std::function<void()> done);
+  // Ends the sidecar daemon this process runs, on a thread of its own, then `done` on
+  // the main loop: it takes no new work, finishes the act under way and closes its
+  // files, within the sdk's bound (urnet::SidecarInAppCloseMillis). At once where none
+  // runs. For good, and once only. Joined in ~SdkHost. Main loop.
+  void EndSidecar(std::function<void()> done);
+  // Whether quitting now loses an enclave that is being made in the person's cloud. False
+  // while the person's own `ur daemon` runs, which goes on.
+  bool QuitLosesEnclave();
+  // The same for a mail that this computer is still sending, which then waits for the next start.
+  bool QuitStopsMail();
 
   // Daemon session: connect → hello (protocol enforced both ways) →
   // start_tunnel → bind the DeviceRemote to the daemon's device RPC. The
@@ -1124,8 +1144,10 @@ class SdkHost {
   // `destination` is where the connect after it goes (nullopt or a best
   // available one: best available): the daemon sets it on its device before
   // the first captured packet (owner rule 2026-12-16; SessionDestination.hpp).
+  // `prompt` is the target's (ConnectTarget::prompt).
   TunnelStartResult StartTunnel(const char* reason,
-                                const std::optional<urnet::ConnectLocation>& destination);
+                                const std::optional<urnet::ConnectLocation>& destination,
+                                ctl::Prompt prompt);
   // Human-readable detail for the last non-Started result ("" when none).
   std::string LastTunnelError();
   // The device rpc's host:port this session dialed, "" with none.
@@ -1144,6 +1166,9 @@ class SdkHost {
   struct ConnectTarget {
     bool selection = true;
     std::optional<urnet::ConnectLocation> location;
+    // Press for a start that the person has just pressed for: only that one may
+    // bring up the system's password window (owner decision 1233).
+    ctl::Prompt prompt = ctl::Prompt::Never;
   };
   // What a queued start came to, read on the worker right after it, so each
   // field describes that start: the result, the authorization verdict its own
@@ -1519,7 +1544,9 @@ class SdkHost {
   // Also tells the tray menu's network rows the session they belong to
   // (SetNetworkMenuSessionHandler) before the handler hears it.
   void SetAuthStateHandler(AuthStateHandler h);
-  bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }
+  bool AuthEpochCurrent(uint64_t epoch) const {
+    return account_sign_in::Current(epoch, signInEpoch_.load(), accountSignIn_.load());
+  }
   // The session the window shows now: a launch is in one before any change is reported.
   uint64_t AuthEpoch() const { return signInEpoch_.load(); }
   void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
@@ -1692,6 +1719,16 @@ class SdkHost {
   void SetNetworkMenuChangedHandler(std::function<void()> handler) {
     onNetworkMenuChanged_ = std::move(handler);
   }
+  // ---- the account's sign-in beside this device's (AccountSignIn.hpp) ----
+  // Whether the calls that administer the account have a sign-in. Main loop.
+  bool HasAccountSignIn() const { return !api_ || api_->hasNetworkCredential(); }
+  // From here every sign-in of the screens is for the account's pages: its
+  // answer is kept beside the device's client, which stays as it is, and
+  // AuthResult::ok says so. Main loop.
+  void BeginAccountSignIn() { accountSignIn_.store(++accountSignIns_); }
+  // The screens are the app's own sign-in again. An attempt still out is
+  // dropped. Main loop.
+  void EndAccountSignIn() { accountSignIn_.store(0); }
   // A sign-in the network's client limit refused is kept, so its device list
   // can run its registration again after a removal (RegisterNetworkClient):
   // true while there is one. A sign-in that goes through, another refused
@@ -2324,6 +2361,18 @@ class SdkHost {
   // has moved on, so it carries its own staleness guard.
   bool RequestDaemonStatus(std::function<void(std::optional<ctl::StatusReply>)> done);
 
+  // How the control session stood when the status was last asked for, and the
+  // service's version where it said one: what the service's banner goes by
+  // (ServiceSetup.hpp). Told before each RequestDaemonStatus's `done`. Main loop.
+  struct ServiceSession {
+    DaemonSessionState state = DaemonSessionState::Unreachable;
+    DaemonUnreachableReason unreachableReason = DaemonUnreachableReason::None;
+    std::string version;
+  };
+  void SetServiceSessionHandler(std::function<void(const ServiceSession&)> handler) {
+    onServiceSession_ = std::move(handler);
+  }
+
   // The daemon's runs (DaemonRuns.hpp), from the health poll's read: whether
   // its status read reached the daemon. Reports them to the sdk's tunnel start
   // backoff, wanted while signed in, and returns whether the connect page says
@@ -2457,6 +2506,9 @@ class SdkHost {
   bool NetworkServerChangeAllowed();
   void RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
                              uint64_t authEpoch);
+  // The same for an attempt made for the account's pages.
+  void KeepAccountSignIn(const std::string& byJwt, std::function<void(AuthResult)> done,
+                         uint64_t authEpoch);
   void FinishNetworkClientRegistration(const std::string& byClientJwt,
                                         const std::optional<std::string>& clientId,
                                         std::function<void(AuthResult)> done, uint64_t authEpoch);
@@ -2470,7 +2522,8 @@ class SdkHost {
   // without re-entering a non-recursive lock. Every outcome logs, and the
   // failing ones leave a renderable sentence in lastTunnelError_.
   TunnelStartResult StartTunnelLocked(const char* reason,
-                                      const std::optional<urnet::ConnectLocation>& destination);
+                                      const std::optional<urnet::ConnectLocation>& destination,
+                                      ctl::Prompt prompt = ctl::Prompt::Never);
   // The json of the destination a start sends (StartTunnelRequest::
   // connect_location_json): `target`, or best available, stamped with the
   // excluded exit locations as the connect view controller stamps its connect
@@ -2489,7 +2542,7 @@ class SdkHost {
   // failures can leave the user unable to connect. A value means the door was
   // taken and is the whole result of the start. Requires mutex_.
   std::optional<TunnelStartResult> TryAttachRememberedSessionLocked(
-      const std::string& clientJwt, const ctl::StatusReply& status);
+      const std::string& clientJwt, const ctl::StatusReply& status, ctl::Prompt prompt);
   // The DeviceRemote half, shared by BOTH doors: the 12025 reservation, the
   // pinned construction, the listeners and the bind watchdog. On failure it has
   // already torn down every partial resource and stopped the daemon-side
@@ -2741,7 +2794,8 @@ class SdkHost {
     std::string byJwt;        // LocalState.getByJwt: the network's sign-in token
     std::string byClientJwt;  // LocalState.getByClientJwt: this device's client token
     std::string instanceId;   // LocalState.getInstanceId
-    std::optional<urnet::ByJwt> claims;  // LocalState.parseByJwt
+    // LocalState.parseByJwt, and the client's where byJwt isn't stored
+    std::optional<urnet::ByJwt> claims;
   };
   // One read of the stored sign-in from `localState`, waiting on its auth lock
   // and the disk: one snapshot of the envelope, its claims parsed from it. A
@@ -2845,6 +2899,8 @@ class SdkHost {
   ConnectCommandQueue commands_;
   // ShutdownOffMainLoop's thread, joined in ~SdkHost before the queue stops.
   std::thread shutdownWorker_;
+  // EndSidecar's thread, joined there too.
+  std::thread sidecarEnder_;
   std::function<void(ConnectReading)> onCommandsSettled_;
   std::function<void(ConnectReading)> onTapSettled_;
   // The reading the last command's worker took, and the sign-in it was taken
@@ -2854,6 +2910,9 @@ class SdkHost {
   // Advanced by each sign-out (Logout), so a reading taken before one is
   // never handed on as the next account's.
   std::atomic<uint64_t> signInEpoch_{0};
+  // The open sign-in for the account's pages, 0 for none (BeginAccountSignIn).
+  std::atomic<uint64_t> accountSignIn_{0};
+  uint64_t accountSignIns_ = 0;  // main loop
   // Only fast in-memory auth publication belongs under this lock. Logout
   // takes it on GTK's loop, so SDK calls, storage and callbacks stay outside.
   std::mutex authStateMutex_;
@@ -3157,6 +3216,7 @@ class SdkHost {
   std::thread reliabilityWorker_;
   // RequestDaemonStatus' worker, guarded the same two ways.
   std::atomic<bool> daemonStatusBusy_{false};
+  std::function<void(const ServiceSession&)> onServiceSession_;
   std::mutex daemonStatusWorkerMutex_;
   std::thread daemonStatusWorker_;
   // ObserveDaemonRun's state, main loop only: the runs the health poll saw,

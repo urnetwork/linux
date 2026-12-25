@@ -36,6 +36,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <atomic>
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
@@ -123,7 +124,7 @@ class BittensorKeyHost {
   void SetUpPayouts(bool replaceConfirmed);
   void SaveFirst(bool replaceConfirmed);
   void FinishSetup(bool replaceConfirmed);
-  // the store again (Retry, and every visit)
+  // the store again, for the person's Retry
   void Reload();
   // the Key screen for the stored key, now, or once the flow is made
   void OpenScreen();
@@ -161,6 +162,10 @@ class BittensorKeyHost {
   // loop, after the mirror is read again.
   void OnWorker(std::function<void(urnet::BittensorLocalKeyFlow& flow)> call,
                 std::function<void()> done = {});
+  // The person pressed: until the next visit the store may ask the desktop to
+  // unlock the keyring. A page that opens never does.
+  void Pressed() { *mayAsk_ = true; }
+  void Read();
   void Retire();
   void ApplyReminder(const std::optional<urnet::BittensorLocalKeyReminder>& reminder);
   bool PostReminder();
@@ -170,6 +175,7 @@ class BittensorKeyHost {
   // ended flows, kept for the callbacks their goroutines may still make
   std::vector<std::shared_ptr<FlowBox>> retired_;
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  std::shared_ptr<std::atomic<bool>> mayAsk_ = std::make_shared<std::atomic<bool>>(false);
   urnet::BittensorLocalKeyCard card_;
   urnet::BittensorLocalKeyScreen screen_;
   std::vector<std::string> words_;

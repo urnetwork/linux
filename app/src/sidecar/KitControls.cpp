@@ -32,7 +32,7 @@ void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
 }
 
 // A bar with round ends, `width` long from `x`.
-void Pill(const Cairo::RefPtr<Cairo::Context>& cr, double x, double width, double height) {
+void RoundBar(const Cairo::RefPtr<Cairo::Context>& cr, double x, double width, double height) {
   const double r = std::min(width, height) / 2;
   if (r <= 0) return;
   cr->begin_new_path();
@@ -177,6 +177,7 @@ int WrapBox::Wrap(int width, bool place) const {
   int x = 0, y = 0, line = 0;
   for (Gtk::Widget* child = const_cast<WrapBox*>(this)->get_first_child(); child;
        child = child->get_next_sibling()) {
+    if (!child->get_visible()) continue;
     const int wide =
         std::max(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, false),
                  std::min(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, true), width));
@@ -208,6 +209,7 @@ void WrapBox::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mini
     return;
   }
   for (const Gtk::Widget* child = get_first_child(); child; child = child->get_next_sibling()) {
+    if (!child->get_visible()) continue;
     minimum = std::max(minimum, MeasureOf(*child, orientation, -1, false));
     natural += MeasureOf(*child, orientation, -1, true) + kGapTight;
   }
@@ -254,11 +256,36 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
 
 // ---- a field that grows -----------------------------------------------------------
 
-GrowingField::GrowingField(int most) {
+GrowingField::GrowingField(int most) : most_(most) {
   set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   set_propagate_natural_height(true);
   set_max_content_height(most);
   get_vadjustment()->signal_changed().connect(sigc::mem_fun(*this, &GrowingField::Laid));
+}
+
+void GrowingField::GiveWay() {
+  gives_ = true;
+  queue_resize();
+}
+
+// A page or a sheet that scrolls gives each thing its least. A scrolled window's is the
+// height of its bar, which cuts even the first line.
+void GrowingField::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum,
+                                 int& natural, int& minimumBaseline, int& naturalBaseline) const {
+  Gtk::ScrolledWindow::measure_vfunc(orientation, forSize, minimum, natural, minimumBaseline,
+                                     naturalBaseline);
+  const auto* text = dynamic_cast<const Gtk::TextView*>(get_child());
+  if (orientation != Gtk::Orientation::VERTICAL || !text) return;
+  // a text that wasn't laid out yet doesn't know that it has a line
+  PangoLayout* first =
+      gtk_widget_create_pango_layout(const_cast<GtkWidget*>(text->Gtk::Widget::gobj()), "X");
+  int line = 0;
+  pango_layout_get_pixel_size(first, nullptr, &line);
+  g_object_unref(first);
+  line = std::min(line + text->get_top_margin() + text->get_bottom_margin(), most_);
+  natural = std::max(natural, line);
+  minimum = std::max(minimum, gives_ ? line : natural);
+  natural = std::max(natural, minimum);
 }
 
 // A text knows its height once it is laid out at its width, which is after the field
@@ -321,7 +348,7 @@ void Progress::Draw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int heig
   const Rgba track = Rgba(kUrTextFaint).WithAlpha(0.3);
   if (shown_.form == ProgressBar::Form::Indefinite) {
     // work with no end: stripes that never move
-    Pill(cr, 0, width, height);
+    RoundBar(cr, 0, width, height);
     cr->clip();
     SetSource(cr, track);
     cr->paint();
@@ -340,7 +367,7 @@ void Progress::Draw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int heig
     const ProgressPart& part = shown_.parts[i];
     const double x = static_cast<double>(i) * (each + kSegmentGap);
     cr->save();
-    Pill(cr, x, each, height);
+    RoundBar(cr, x, each, height);
     cr->clip();
     SetSource(cr, track);
     cr->paint();
@@ -369,7 +396,7 @@ Gtk::Widget* MakeCountStrip(const std::vector<std::pair<int64_t, Tone>>& counts)
       cr->translate(width, 0);
       cr->scale(-1, 1);
     }
-    Pill(cr, 0, width, height);
+    RoundBar(cr, 0, width, height);
     cr->clip();
     double x = 0;
     for (size_t i = 0; i < shares.size(); ++i) {
@@ -390,6 +417,8 @@ FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
   title_.add_css_class("ur-sc-detail");
   title_.set_xalign(0);
   title_.set_wrap(true);
+  // on one line where there is room: a label that may wrap asks for less than that
+  title_.set_natural_wrap_mode(Gtk::NaturalWrapMode::NONE);
   count_.add_css_class("ur-sc-detail");
   chevron_.set_from_icon_name("pan-end-symbolic");
   chevron_.add_css_class("ur-sc-chevron");
@@ -412,6 +441,13 @@ FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
   revealer_.set_child(rows);
   append(revealer_);
   SetOpen(true, false);
+}
+
+void FoldSection::SetTitle(const Glib::ustring& title) {
+  name_ = title;
+  title_.set_text(title);
+  count_.set_text({});
+  shipped::SetAccessibleLabel(header_, name_);
 }
 
 void FoldSection::SetCount(int64_t count) {
@@ -655,6 +691,9 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
       new std::function<void()>(std::move(confirmed)),
       +[](gpointer data, GClosure*) { delete static_cast<std::function<void()>*>(data); },
       GConnectFlags{});
+  // its page may go while it asks: what it would do goes with it
+  g_signal_connect_object(over.gobj(), "destroy", G_CALLBACK(gtk_window_destroy), dialog,
+                          G_CONNECT_SWAPPED);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

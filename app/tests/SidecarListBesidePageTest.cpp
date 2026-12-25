@@ -13,6 +13,7 @@
 #include <gtkmm.h>
 #include <gtkmm/init.h>
 
+#include "DrawnFrames.hpp"
 #include "sidecar/InSight.hpp"
 #include "sidecar/ListBesidePage.hpp"
 #include "sidecar/Measure.hpp"
@@ -36,6 +37,7 @@ void Settle() {
   bool over = false;
   Glib::signal_timeout().connect_once([&over] { over = true; }, 250);
   while (!over) g_main_context_iteration(nullptr, TRUE);
+  urnw::testing::DrawFrames(4);  // on a busy machine that time is over before the first
 }
 
 // Gives its child a width, as a window's edge does.

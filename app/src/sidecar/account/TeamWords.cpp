@@ -49,6 +49,10 @@ std::string PersonId(const std::string& email, const std::string& id) {
   return email.empty() ? ShortId(id) : std::string();
 }
 
+std::string NewerVersion() {
+  return T_("sidecar_update_required", "This network needs a newer version of URnetwork");
+}
+
 std::string TeamReason(const std::string& id) {
   if (id.empty()) return {};
   if (id == urnet::SidecarTeamNotRole)
@@ -56,12 +60,17 @@ std::string TeamReason(const std::string& id) {
   if (id == urnet::SidecarTeamNotUnsigned)
     return T_("team_reason_unsigned", "Needs a device that can approve changes.");
   if (id == urnet::SidecarTeamNotOffline) return T_("bot_agent_status_offline", "Offline");
+  if (id == urnet::SidecarTeamRoleNotAdmitted)
+    return T_("team_role_not_let_in",
+              "Nobody has let them into the team yet, so their role can’t be changed.");
   if (id == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
+  if (id == urnet::SidecarViewUpdateRequired) return NewerVersion();
   return T_("sidecar_state_unavailable", "Not available right now");
 }
 
 std::string RefusalText(const std::string& errorId, const std::string& message) {
   if (errorId.empty()) return {};
+  if (errorId == urnet::SidecarViewUpdateRequired) return NewerVersion();
   if (!message.empty()) return Outside(message);
   if (errorId == urnet::SidecarTeamErrorUnknown)
     return T_("product_updates_email_outcome_unknown",
@@ -79,11 +88,22 @@ ReadWords TeamReadWords(const std::string& errorId, const std::string& empty) {
   if (errorId == urnet::SidecarTeamErrorSignedOut)
     words.unavailable = T_("sidecar_state_not_signed_in", "Sign in to use this");
   if (errorId == urnet::SidecarViewNotBuilt) words.unavailable = T_("coming_soon", "Coming soon");
+  if (errorId == urnet::SidecarViewUpdateRequired) words.unavailable = NewerVersion();
   return words;
 }
 
 std::string DayAndTime(int64_t atMillis) {
   return atMillis <= 0 ? std::string() : InOwnDigits(LocalDateTime(atMillis / 1000));
+}
+
+std::string NumberLines(const std::vector<std::string>& groups) {
+  constexpr size_t kPerLine = 4;
+  std::string lines;
+  for (size_t i = 0; i < groups.size(); ++i) {
+    if (i) lines += i % kPerLine ? " " : "\n";
+    lines += groups[i];
+  }
+  return lines;
 }
 
 }  // namespace urnw::sidecar::account

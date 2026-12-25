@@ -20,6 +20,7 @@
 #include "sidecar/bot/RemoteScreen.hpp"
 #include "sidecar/bot/RunScreen.hpp"
 #include "sidecar/bot/SessionsScreen.hpp"
+#include "sidecar/bot/compute/ComputePreviews.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -52,6 +53,9 @@ class ThreadSample {
     urnet::SidecarThreadStatusView status;
     status.model = "Claude Opus 5.5";
     status.label = "A1";
+    status.tier_id = urnet::SidecarModelTierLight;
+    status.provider_name = "NEAR AI";
+    status.holder_text = "On a machine of Hippius";
     status.nano_usd = answer;
     status.run_nano_usd = run;
     Add(urnet::SidecarThreadStatus).status = status;
@@ -119,6 +123,22 @@ urnet::SidecarThreadSnapshot ShortThread() {
   return thread.Take();
 }
 
+// An email that the agent read, and one that is still being read.
+urnet::SidecarThreadSnapshot MailThread() {
+  ThreadSample thread;
+  thread.Person("Has Marta sent the lease yet? Tell me when it starts.");
+  auto& read = thread.Tool("mail_read", "m-1", urnet::SidecarThreadToolDone,
+                           "Hi Sam,\nHere is the lease, signed by both of us.\nIt starts on "
+                           "1 February.\nThe keys are with the neighbor.\nCall me when you are "
+                           "there.\nMarta\n");
+  read.mail.emplace();
+  read.mail->address = "sam@mail.example.com";
+  read.mail->sender = "Marta";
+  read.mail->subject = "Your lease";
+  thread.Tool("mail_read", "m-2", urnet::SidecarThreadToolRunning);
+  return thread.Take();
+}
+
 // Every kind of row, more of them than a page holds.
 urnet::SidecarThreadSnapshot LongThread() {
   ThreadSample thread;
@@ -146,6 +166,8 @@ urnet::SidecarThreadSnapshot LongThread() {
   auto& search = thread.Tool(kSearchTool, "sliding window restart", urnet::SidecarThreadToolDone);
   search.search.emplace();
   search.search->disclosure_id = kSearchTool;
+  search.search->provider_name = "Parallel";
+  search.search->tier_id = urnet::SidecarModelTierNotPrivate;
   search.search->nano_usd = 4 * kCent / 10;
   search.search->results = urnet::SidecarThreadSearchResultList{
       {"Sliding windows that survive a restart", "https://example.com/windows", "example.com", "",
@@ -242,6 +264,8 @@ urnet::SidecarLeftOpenSnapshot LeftOpenOf(int64_t questions, int64_t work, bool 
   open.work_count = work;
   open.open_count = questions + work;
   open.amber = amber;
+  open.kept_id = urnet::SidecarLeftOpenKeptNone;
+  open.nothing_left = open.open_count == 0;
   return open;
 }
 
@@ -330,6 +354,7 @@ urnet::SidecarRunRequest LimitRequest() {
   paid.model = "Qwen 3.5 Coder 480B Instruct in a trusted execution environment";
   paid.input_nano_usd_per_million = 1 * kDollar + 25 * kCent;
   paid.output_nano_usd_per_million = 6 * kDollar + 75 * kCent;
+  paid.tier_id = urnet::SidecarModelTierEnterprise;
   urnet::SidecarRunRequestOption wait;
   wait.option = "wait";
   wait.choice = urnet::SidecarRunChoiceWaitForReset;
@@ -337,6 +362,63 @@ urnet::SidecarRunRequest LimitRequest() {
   stop.option = "stop";
   stop.choice = urnet::SidecarRunChoiceStop;
   request.options = urnet::SidecarRunRequestOptionList{paid, wait, stop};
+  return request;
+}
+
+// A run that stopped at one of the person's own provider keys.
+urnet::SidecarRunRequest KeyRequest() {
+  urnet::SidecarRunRequest request = LimitRequest();
+  request.key = "key";
+  request.purpose = urnet::SidecarRunPurposeProviderKey;
+  request.plan.clear();
+  request.reset_millis = 0;
+  request.can_always_wait = false;
+  request.provider_key = "anthropic";
+  request.provider_key_name = "Anthropic";
+  request.provider_key_stop = urnet::SidecarRunKeyStopProviderLimit;
+  request.provider_text = "Your credit balance is too low to access this model.";
+  urnet::SidecarRunRequestOption retry;
+  retry.option = "retry";
+  retry.choice = urnet::SidecarRunChoiceRetry;
+  urnet::SidecarRunRequestOption local;
+  local.option = "local";
+  local.choice = urnet::SidecarRunChoiceLocalModel;
+  urnet::SidecarRunRequestOption paid;
+  paid.option = "paid";
+  paid.choice = urnet::SidecarRunChoicePaidModel;
+  request.options = urnet::SidecarRunRequestOptionList{retry, local, paid};
+  return request;
+}
+
+// A call to the model whose answer was lost: it may have been paid for already.
+urnet::SidecarRunRequest ChargedRequest() {
+  urnet::SidecarRunRequest request;
+  request.key = "charged";
+  request.version = 1;
+  request.kind = urnet::SidecarRunRequestSelect;
+  request.purpose = urnet::SidecarRunPurposeModelFailure;
+  request.title = "The model call failed";
+  request.message = "The connection to the provider broke off.";
+  request.model_name = "Claude Opus 5.5";
+  request.code = urnet::SidecarThreadFailedEngineFailed;
+  request.buyer = "Dana";
+  request.maybe_charged = true;
+  request.can_answer = request.can_cancel = true;
+  urnet::SidecarRunRequestOption retry;
+  retry.option = "retry";
+  retry.choice = urnet::SidecarRunChoiceRetry;
+  urnet::SidecarRunRequestOption other;
+  other.option = "model";
+  other.label = "Pick another model";
+  other.choice = urnet::SidecarRunChoiceAnotherModel;
+  urnet::SidecarRunRequestOption budget;
+  budget.option = "budget";
+  budget.label = "Raise it";
+  budget.choice = urnet::SidecarRunChoiceRaiseBudget;
+  urnet::SidecarRunRequestOption stop;
+  stop.option = "stop";
+  stop.choice = urnet::SidecarRunChoiceStop;
+  request.options = urnet::SidecarRunRequestOptionList{retry, other, budget, stop};
   return request;
 }
 
@@ -571,17 +653,19 @@ urnet::SidecarComputePlansSnapshot LaunchOf() {
   launch.seller_count = 7;
   launch.layout = urnet::SidecarComputeLayoutSmall;
   plans.shapes = urnet::StringList{"cpu-1", "cpu-4", "gpu-1"};
-  const auto seller = [](const char* provider, const char* region, int64_t hour, int64_t more) {
+  const auto seller = [](const char* provider, const char* name, const char* region, int64_t hour,
+                         int64_t more) {
     urnet::SidecarComputeSellerRow row;
     row.key = row.provider = provider;
+    row.provider_name = name;
     row.region_claim = region;
     row.hour_nano_usd = hour;
     row.more_nano_usd = more;
     return row;
   };
   plans.sellers = urnet::SidecarComputeSellerRowList{
-      seller("northwind", "Oregon", 12 * kCent, 0),
-      seller("cathedral", "", 12 * kCent + kCent / 2, 3 * kDollar + 60 * kCent)};
+      seller("northwind", "Northwind", "Oregon", 12 * kCent, 0),
+      seller("cathedral", "Cathedral", "", 12 * kCent + kCent / 2, 3 * kDollar + 60 * kCent)};
   plans.sellers->front().chosen = true;
   auto& button = plans.button.emplace();
   button.act = urnet::SidecarComputeActReview;
@@ -602,20 +686,9 @@ urnet::SidecarComputePlansSnapshot TermsOf() {
   terms.hour_nano_usd = 12 * kCent;
   terms.reserve = true;
   terms.reserve_nano_usd = 86 * kDollar + 40 * kCent;
-  auto& notice = launch.disclosure.emplace();
-  notice.id = "TEE-1";
-  notice.version = 3;
-  notice.asks =
-      "This machine belongs to somebody else. Read what they could do before you start it.";
-  notice.summary =
-      "The chip keeps what runs there from its holder, as far as the chip itself holds.";
-  notice.exposed_lines = urnet::StringList{
-      "What your agents read and write there, if the holder breaks the chip's protection.",
-      "How much the machine is used, and when."};
-  notice.private_lines = urnet::StringList{"Your sign-in and your keys on this device."};
-  plans.button->act = urnet::SidecarComputeActAcknowledge;
-  plans.button->state = urnet::SidecarComputeButtonOff;
-  plans.button->reason = urnet::SidecarComputeReasonDisclosure;
+  terms.tier_id = urnet::SidecarModelTierEnterprise;
+  plans.button->act = urnet::SidecarComputeActStart;
+  plans.button->nano_usd = terms.reserve_nano_usd;
   return plans;
 }
 
@@ -740,6 +813,7 @@ void AddBotPreviews(Areas& areas) {
   };
 
   run("bot-run", [] { return Running(ShortThread()); });
+  run("bot-run-mail", [] { return Running(MailThread()); });
   run("bot-new", [] {
     Sample sample;
     sample.run = RunOf();
@@ -747,6 +821,29 @@ void AddBotPreviews(Areas& areas) {
     sample.run->can_queue = sample.run->can_stop = false;
     sample.run->next.emplace();
     sample.leftOpen = LeftOpenOf(0, 0, false);
+    return sample;
+  });
+  // folders with unsaved work beside the counts, and alone; and where nobody knows of any
+  const auto kept = [&run](const char* name, int64_t questions, const char* id) {
+    run(name, [questions, id] {
+      Sample sample = Running(ShortThread());
+      sample.leftOpen = LeftOpenOf(questions, 0, false);
+      sample.leftOpen->kept_id = id;
+      sample.leftOpen->kept_count = 2;
+      sample.leftOpen->nothing_left = false;
+      return sample;
+    });
+  };
+  kept("bot-kept", 2, urnet::SidecarLeftOpenKeptWork);
+  kept("bot-kept-unread", 0, urnet::SidecarLeftOpenKeptUnread);
+  kept("bot-kept-unknown", 0, urnet::SidecarLeftOpenKeptUnknown);
+  // the app closed while the agent was at work, and while an enclave was being made
+  run("bot-cut-off", [] {
+    Sample sample = Running(ShortThread());
+    sample.thread->running = false;
+    sample.run->session->cut_off = sample.run->can_go_on = true;
+    sample.run->can_queue = sample.run->can_stop = false;
+    sample.unfinished.emplace().unfinished_count = 1;
     return sample;
   });
   run("bot-long", [] { return Running(LongThread()); });
@@ -786,6 +883,26 @@ void AddBotPreviews(Areas& areas) {
     WordedMail(detail);
     return sample;
   });
+  // a device that was offline when the person went on here may have done it already
+  run("bot-approval-away", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->agents_wait = true;
+    sample.approvals = ApprovalOf("the core's own text, which isn't drawn beside the parts");
+    auto& detail = *sample.approvals->approvals->front().detail;
+    detail.kind_id = "request";
+    detail.action_id = "mail_send";
+    WordedMail(detail);
+    urnet::SidecarApprovalNoteValue device;
+    device.id = "device";
+    device.kind_id = urnet::SidecarApprovalValueDevice;
+    device.text = "workstation in the back office";
+    urnet::SidecarApprovalNote away;
+    away.id = urnet::SidecarApprovalNoteActOffline;
+    away.values = urnet::SidecarApprovalNoteValueList{device};
+    detail.warnings->push_back(away);
+    sample.thread->stop_asking_id = urnet::SidecarThreadStopAskingFailed;
+    return sample;
+  });
   // this device may not decide it: where it can be, and never that one of them is on
   run("bot-approval-elsewhere", [] {
     Sample sample = Running(ShortThread());
@@ -805,9 +922,19 @@ void AddBotPreviews(Areas& areas) {
     sample.thread->waiting = urnet::SidecarThreadRowList{row};
     return sample;
   });
+  run("bot-charged", [] {
+    Sample sample = Running(ShortThread());
+    sample.requests = RequestsOf({ChargedRequest()});
+    return sample;
+  });
   run("bot-limit", [] {
     Sample sample = Running(ShortThread());
     sample.requests = RequestsOf({LimitRequest()});
+    return sample;
+  });
+  run("bot-key-stop", [] {
+    Sample sample = Running(ShortThread());
+    sample.requests = RequestsOf({KeyRequest()});
     return sample;
   });
   run("bot-question", [] {
@@ -880,9 +1007,38 @@ void AddBotPreviews(Areas& areas) {
     sample.run->draft = "And run the whole suite once more.";
     return sample;
   });
+  run("bot-pick-model", [] {
+    Sample sample;
+    sample.run = RunOf();
+    sample.run->session.reset();
+    sample.run->model.reset();
+    sample.run->can_queue = false;
+    sample.run->can_stop = false;
+    sample.run->notice.emplace();
+    sample.run->notice->id = urnet::SidecarBotNoticeSendFailed;
+    sample.run->notice->failed_id = urnet::SidecarBotFailedPickModel;
+    sample.run->draft = "Fix the test that fails now and then.";
+    sample.run->can_send = true;
+    return sample;
+  });
+  run("bot-no-model", [] {
+    Sample sample;
+    sample.run = RunOf();
+    sample.run->session.reset();
+    sample.run->model.reset();
+    sample.run->can_queue = sample.run->can_stop = false;
+    sample.run->draft = "Fix the test that fails now and then.";
+    sample.run->no_model = NoModelOf();
+    return sample;
+  });
+  run("bot-stop-charged", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->model->stop_charged = true;
+    return sample;
+  });
   run("bot-hold", [] {
     Sample sample = Running(ShortThread());
-    sample.run->model->hold_reason = urnet::SidecarBotHoldTeeOnly;
+    sample.run->model->hold_reason = urnet::SidecarBotHoldTierOff;
     sample.run->model->local_model = "Gemma 4 E4B";
     sample.run->draft = "/";
     sample.run->commands = urnet::StringList{"new", "compact", "model"};
@@ -939,6 +1095,11 @@ void AddBotPreviews(Areas& areas) {
 
   sessions("bot-sessions", SessionsOf);
   sessions("bot-sessions-joined", JoinedOf);
+  sessions("bot-sessions-cut-off", [] {
+    urnet::SidecarSessionsSnapshot cut = SessionsOf();
+    cut.rows->front().cut_off = true;
+    return cut;
+  });
   sessions("bot-sessions-switch", SwitchOf);
   // the team's policy: the sessions stand, and none of another device can be joined
   sessions("bot-sessions-denied", [] {
@@ -1012,6 +1173,20 @@ void AddBotPreviews(Areas& areas) {
   harnesses("bot-create", [] {
     HarnessesScreen::Sample sample = HarnessesOf(4);
     sample.plans = LaunchOf();
+    return sample;
+  });
+  // a network whose storage is on its own devices
+  harnesses("bot-create-no-room", [] {
+    HarnessesScreen::Sample sample = HarnessesOf(4);
+    sample.plans = LaunchOf();
+    auto& launch = *sample.plans->launch;
+    launch.provider.clear();
+    launch.reserve_nano_usd = launch.shape_more_nano_usd = launch.seller_count = 0;
+    launch.sellers_reason = urnet::SidecarComputeReasonNoRoom;
+    sample.plans->sellers.reset();
+    sample.plans->shapes = urnet::StringList{launch.shape};
+    sample.plans->button->state = urnet::SidecarComputeButtonOff;
+    sample.plans->button->reason = urnet::SidecarComputeReasonNoRoom;
     return sample;
   });
   harnesses("bot-create-terms", [] {
@@ -1145,7 +1320,17 @@ void AddBotPreviews(Areas& areas) {
     urnet::SidecarLeftOpenSnapshot none;
     none.version = 1;
     none.read = SampleRead<urnet::SidecarReadState>("empty");
+    none.kept_id = urnet::SidecarLeftOpenKeptNone;
+    none.nothing_left = true;
     return none;
+  });
+  leftOpen("bot-left-open-kept", [] {
+    urnet::SidecarLeftOpenSnapshot kept;
+    kept.version = 1;
+    kept.read = SampleRead<urnet::SidecarReadState>("empty");
+    kept.kept_id = urnet::SidecarLeftOpenKeptWork;
+    kept.kept_count = 2;
+    return kept;
   });
   const auto attached = [&areas](const char* name,
                                  std::function<urnet::SidecarAttachedRunsSnapshot()> make) {
@@ -1161,9 +1346,9 @@ void AddBotPreviews(Areas& areas) {
   attached("bot-attached-ask", [] { return AttachedOf(1); });
   attached("bot-attached-run", [] { return AttachedOf(2); });
   attached("bot-attached-queued", [] { return AttachedOf(3); });
-  // what a task for an open session needs first (T20, T22)
+  // what a task for an open session needs first (T20, T86)
   for (const auto& [name, step] :
-       {std::pair("bot-attached-choose", "choose"), std::pair("bot-attached-terms", "disclosure"),
+       {std::pair("bot-attached-choose", "choose"), std::pair("bot-attached-tiers", "tiers"),
         std::pair("bot-attached-failed", "failed"), std::pair("bot-attached-none", "no_session")}) {
     areas.AddPreview(
         name,
@@ -1220,6 +1405,14 @@ void AddBotPreviews(Areas& areas) {
     return thread;
   };
   remote("bot-session-asks", [asking] { return asking(urnet::SidecarRunRequestSelect); });
+  remote("bot-session-charged", [asking] {
+    urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestSelect);
+    auto& request = *thread.waiting->front().request;
+    request.message = "The connection to the provider broke off.";
+    request.options = urnet::StringList{"Retry", "Stop"};
+    request.maybe_charged = true;
+    return thread;
+  });
   // the answer didn't go out, and neither did a message, for all that is known
   remote("bot-session-unsure", [asking] {
     urnet::SidecarThreadSnapshot thread = asking(urnet::SidecarRunRequestInput);

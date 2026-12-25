@@ -13,6 +13,7 @@ sidecar_sources += files(
   'ModelRows.cpp',
   'ModelSettingsScreen.cpp',
   'ModelWords.cpp',
+  'NoModel.cpp',
   'OwnPlanPreviews.cpp',
   'PersonalPlansScreen.cpp',
   'PickerScreen.cpp',
@@ -20,7 +21,20 @@ sidecar_sources += files(
   'PlanSheet.cpp',
   'PlanWords.cpp',
   'Plans.cpp',
+  'ProviderKeyPreviews.cpp',
+  'ProviderKeyScreen.cpp',
+  'ProviderKeySheet.cpp',
+  'ProviderKeyWords.cpp',
+  'ProviderKeysPart.cpp',
+  'ProviderNotices.cpp',
   'ProviderParts.cpp',
   'ProvidersScreen.cpp',
+  'TierParts.cpp',
+  'TierPreviews.cpp',
+  'TiersPage.cpp',
   'WaysView.cpp',
+)
+sidecar_test_sources += files(
+  '../../../../tests/SidecarProviderKeysTest.cpp',
+  '../../../../tests/SidecarProviderNoticesTest.cpp',
 )

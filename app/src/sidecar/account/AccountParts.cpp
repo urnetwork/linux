@@ -24,10 +24,12 @@ LineField::LineField(const Glib::ustring& label, Kind kind)
   name->set_wrap(true);
   append(*name);
   entry_.add_css_class("ur-input");
+  entry_.add_css_class("ur-sc-input");
   urnw::kit::SetAccessibleLabel(entry_, label);
   if (kind != Kind::Text) entry_.set_input_hints(Gtk::InputHints::NO_SPELLCHECK);
   // written left to right in every language
-  if (kind == Kind::Address || kind == Kind::Email) entry_.set_direction(Gtk::TextDirection::LTR);
+  if (kind == Kind::Address || kind == Kind::Email || kind == Kind::Exact)
+    entry_.set_direction(Gtk::TextDirection::LTR);
   if (kind == Kind::Address) entry_.set_input_purpose(Gtk::InputPurpose::URL);
   if (kind == Kind::Email) entry_.set_input_purpose(Gtk::InputPurpose::EMAIL);
   if (kind == Kind::Number) entry_.set_input_purpose(Gtk::InputPurpose::DIGITS);
@@ -96,6 +98,24 @@ void LineField::SetWrong(bool wrong, const Glib::ustring& why) {
   why_.set_visible(wrong && !why.empty());
 }
 
+Gtk::PasswordEntry* MakeSecretEntry(const Glib::ustring& name) {
+  auto* entry = Gtk::make_managed<Gtk::PasswordEntry>();
+  entry->set_show_peek_icon(true);
+  entry->add_css_class("ur-input");
+  entry->add_css_class("ur-sc-input");
+  entry->set_direction(Gtk::TextDirection::LTR);
+  urnw::kit::SetAccessibleLabel(*entry, name);
+  // an input method learns nothing from it, shown or hidden
+  if (GtkEditable* inside = gtk_editable_get_delegate(GTK_EDITABLE(entry->gobj()));
+      GTK_IS_TEXT(inside)) {
+    gtk_text_set_input_hints(
+        GTK_TEXT(inside),
+        static_cast<GtkInputHints>(GTK_INPUT_HINT_PRIVATE | GTK_INPUT_HINT_NO_SPELLCHECK |
+                                   GTK_INPUT_HINT_NO_EMOJI));
+  }
+  return entry;
+}
+
 // ---- a code for a camera ---------------------------------------------------------------
 
 CodePicture::CodePicture(const std::string& text, const Glib::ustring& name) {
@@ -129,6 +149,22 @@ CodePicture::CodePicture(const std::string& text, const Glib::ustring& name) {
     }
     cr->fill();
   });
+}
+
+Gtk::Label* MakeSafetyNumber() {
+  auto* number = MakeParagraph({});
+  number->add_css_class("ur-sc-code");
+  number->set_direction(Gtk::TextDirection::LTR);
+  number->set_halign(Gtk::Align::START);
+  number->set_visible(false);
+  return number;
+}
+
+void ShowSafetyNumber(Gtk::Label& number, const std::string& lines) {
+  number.set_text(lines);
+  number.set_visible(!lines.empty());
+  urnw::kit::SetAccessibleLabel(
+      number, std::string(T_("team_wait_number", "Safety number")) + " " + lines);
 }
 
 void ShowCopyRow(Row& row, const Glib::ustring& name, const std::string& text,
@@ -170,7 +206,9 @@ bool ActSheet::Show(const std::optional<Face>& face) {
   }
   if (act_) {
     SetButtonBusy(*act_, busy_);
-    act_->set_sensitive(face->act->enabled && !busy_);
+    // what is still read has another phase than what it is asked with, so its end doesn't count
+    sheet_->SetAccept(*act_, face->act->approves ? shown_ : std::string(),
+                      face->act->enabled && !busy_);
     leave_->set_sensitive(!busy_);
   }
   return made;
@@ -193,6 +231,8 @@ void ActSheet::Fill(const Face& face) {
         false);
   }
   Gtk::Box& words = sheet_->column();
+  // the heading of what waited for its end stands among the words, and stays
+  if (!opens) sheet_->SetAccept(*leave_, {}, true);
   while (Gtk::Widget* child = words.get_first_child()) words.remove(*child);
   auto* foot = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   foot->set_homogeneous(true);
@@ -202,7 +242,7 @@ void ActSheet::Fill(const Face& face) {
     Action act = *face.act;
     act.enabled = true;
     act.run = [this] {
-      if (const auto run = run_; run && !busy_) run();
+      if (const auto run = run_; run && !busy_ && sheet_->isRead()) run();
     };
     act_ = MakeButton(ButtonKind::Primary, act);
   } else {

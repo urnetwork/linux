@@ -148,6 +148,26 @@ textview.ur-input-multi > text { background: none; color: $textInput; }
   border-radius: 12px; padding: 16px;
 }
 
+/* what URnetwork's service on this computer needs (ServiceSetup.cpp), as the web
+   app's extension banner: tinted with the failure's color, one action. The same
+   words stand in its dialog. */
+.ur-service-banner {
+  background-color: alpha($coral, .1); border: 1px solid alpha($coral, .35);
+  border-radius: 12px; padding: 12px;
+}
+.ur-service-title { font-family: "PP Neue Montreal"; font-size: 14px; font-weight: 600; color: $text; }
+.ur-service-body { font-family: "PP Neue Montreal"; font-size: 13px; color: $textMuted; }
+.ur-service-error { font-family: "PP Neue Montreal"; font-size: 13px; color: $coral; }
+.ur-service-banner button.ur-pane-primary { margin: 8px 0 0 0; min-height: 32px; }
+.ur-service-dialog .ur-service-title { font-size: 18px; }
+.ur-service-dialog .ur-service-body, .ur-service-dialog .ur-service-error { font-size: 14px; }
+.ur-service-dialog button.ur-pane-primary, .ur-service-dialog button.ur-pane-secondary { margin: 0; }
+.ur-service-round { background-color: alpha($coral, .1); border-radius: 999px; padding: 14px; }
+.ur-service-command {
+  font-family: monospace; font-size: 12px; color: $text;
+  background-color: $card; border-radius: 8px; padding: 12px;
+}
+
 /* the quiet text affordance (Change Network API): a real button rendering
    as muted 12px text — focusable, unlike a bare label */
 button.ur-quiet-link {

@@ -200,6 +200,10 @@ class AccountPage : public Gtk::Box {
   // the same reason: its view controller lives only while a device does.
   void RefreshClientId();
 
+  // Sign out, with the warning while the network's one-tap key isn't backed up.
+  // The window asks it too, from the card in this page's place.
+  void RequestSignOut();
+
   // The spec's pane-fold table (window width in dip): 1500 / 900.
   void ApplyBreakpoint(int widthDip);
 
@@ -278,6 +282,15 @@ class AccountPage : public Gtk::Box {
   // The window asks a guest that has paid before the sign-out goes on, and
   // calls `signOut` at once for anyone else (MainWindow::AskBeforeSignOut).
   std::function<void(std::function<void()> signOut)> before_sign_out;
+  // The person signs out: true where the window asks them first and signs out itself.
+  std::function<bool()> on_sign_out;
+  // The account's deletion went out, and it failed or was never answered: true where the
+  // server has said meanwhile that the network is gone.
+  std::function<void()> on_deletion_sent;
+  std::function<bool()> on_deletion_failed;
+  // The account was deleted: what this computer keeps of `networkId` goes, and `then`
+  // signs out. Called once, on the main loop, also where something stayed.
+  std::function<void(const std::string& networkId, std::function<void()> then)> on_erase_deleted;
   // The window's one-modal-at-a-time gate (§0.8): every sheet path asks first
   // and reports both edges.
   std::function<bool()> sheet_open;
@@ -361,9 +374,8 @@ class AccountPage : public Gtk::Box {
   void ShowEmailChangeSheet();
   void ShowAuthCodeSheet();
   void ShowDeleteAccountSheet();
-  // Sign out, with the warning while the network's one-tap key isn't backed up
-  void RequestSignOut();
   void SignOutUnlessKeyNeedsBackup();
+  void SignOut();
   void ShowKeySignOutWarning();
   void ShowExtenderShareSheet();
   void ShowExtenderImportSheet();

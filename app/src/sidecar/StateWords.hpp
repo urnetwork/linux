@@ -1,7 +1,9 @@
 // The words for where the sidecar stands: the state and reason ids the sdk
 // answers, to the catalog line that says each. Android's sidecarStateWords,
-// line for line, and a desktop's own: why `ur daemon` can't be reached, and what
-// helps (sidecar plan/DESKTOP-DAEMON.md).
+// line for line, and a desktop's own: why the daemon can't be reached, and what
+// helps (sidecar plan/DESKTOP-DAEMON.md). The app runs that daemon itself, or uses
+// the person's own `ur` where that runs: only then do the words speak of ur
+// (`inApp`, the snapshot's in_app).
 //
 // Ids to words, nothing more: which state holds, and what may be done in it, is
 // the sdk's to decide. An id the app does not know reads as not available,
@@ -13,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace urnw::sidecar {
 
@@ -54,6 +57,25 @@ inline constexpr Row kRows[] = {
     {"unenrolled", "keystore_lost",
      {"sidecar_state_keystore_lost", "This device lost its keys for this network"}},
     {"unenrolled", "", {"sidecar_state_unenrolled", "Not set up on this device"}},
+    // attached, and not in the person's network yet (StandingOf)
+    {"set_up", "asked", {"sidecar_state_setting_up", "Setting up this device…"}},
+    {"set_up", "", {"set_up_title", "Set up Burner and Bot"}},
+    {"waiting", "device", {"waiting_line_device", "Another of your devices must let this one in."}},
+    {"waiting", "admin", {"waiting_line_admin", "An admin must let this device in."}},
+    {"waiting", "code", {"waiting_code_now", "Your recovery code lets this device in."}},
+    {"waiting", "nobody",
+     {"waiting_nobody",
+      "Nobody can let this device in: no other device is signed in, and there is no recovery "
+      "code. The rest of the app works as before."}},
+    {"waiting", "removed",
+     {"waiting_code_removed",
+      "This device was removed from your network. Sign in on it again, then enter your 12 "
+      "words."}},
+    {"waiting", "restore",
+     {"storage_restore_under_way", "A restore from an export is under way."}},
+    {"waiting", "restore_words",
+     {"storage_restore_needs_you", "The restore from an export is waiting for you."}},
+    {"waiting", "", {"waiting_for_approval", "Waiting for approval"}},
     {"unavailable", "not_preview",
      {"sidecar_state_not_preview", "Not available for this network yet"}},
     {"unavailable", "enroll_refused",
@@ -89,17 +111,36 @@ inline constexpr Row kRows[] = {
     {"unavailable", "not_paired",
      {"ur_not_set_up", "This computer isn't set up for this network"}},
     {"unavailable", "other_sign_in",
-     {"ur_other_sign_in", "This computer is set up under another sign-in"}},
+     {"ur_other_sign_in",
+      "ur on this computer belongs to another person in your network. Sign in to the computer "
+      "with your own account to use yours."}},
     {"unavailable", "revoked",
      {"sidecar_state_revoked", "This device was removed from this network"}},
     {"unavailable", "failed", {"ur_no_answer", "ur didn't answer"}},
     {"unavailable", "", {"sidecar_state_unavailable", "Not available right now"}},
 };
 
+// In place of the ones above where the app itself runs the daemon: there is no ur to
+// speak of.
+inline constexpr Row kInAppRows[] = {
+    {"unavailable", "no_daemon", {"sidecar_state_unavailable", "Not available right now"}},
+    {"unavailable", "start_failed", {"sidecar_state_open_failed", "Couldn’t start on this device"}},
+    {"unavailable", "no_sidecar", {"sidecar_state_open_failed", "Couldn’t start on this device"}},
+    {"unavailable", "refused", {"sidecar_state_unavailable", "Not available right now"}},
+    {"unavailable", "failed", {"sidecar_state_unavailable", "Not available right now"}},
+    {"unavailable", "other_sign_in",
+     {"sidecar_state_other_sign_in", "This device is set up for another person in your network"}},
+};
+
 }  // namespace state_words
 
 inline Words WordsForState(std::string_view state, std::string_view reason,
-                           std::string_view action = {}) {
+                           std::string_view action = {}, bool inApp = false) {
+  if (inApp) {
+    for (const state_words::Row& row : state_words::kInAppRows) {
+      if (state == row.state && reason == row.reason) return row.words;
+    }
+  }
   const Words* stateLine = nullptr;
   for (const state_words::Row& row : state_words::kRows) {
     if (state != row.state) continue;
@@ -115,6 +156,34 @@ inline Words WordsForState(std::string_view state, std::string_view reason,
 // gap has none, and says nothing. The screens stay, with why over them.
 inline bool IsUrLost(std::string_view daemonState, std::string_view reason, std::string_view busy) {
   return daemonState == "reconnecting" && !reason.empty() && busy.empty();
+}
+
+// Where an attached sidecar stands: as it says itself, but on a computer that isn't in the
+// person's network yet. Then Burner, Bot and Storage have nothing to show, though it may be
+// online: nobody started the network (`networkStart`, the daemon's), or this computer
+// `waits` to be let in, and `waitsFor` says who can do that, or that a restore from an
+// export brings the network back.
+struct Standing {
+  std::string state;
+  std::string reason;
+};
+inline bool IsRestore(std::string_view reason) {
+  return reason == "restore" || reason == "restore_words";
+}
+inline Standing StandingOf(std::string state, std::string reason, std::string_view networkStart,
+                           bool waits, const std::string& waitsFor) {
+  // what stands in the way of the sidecar itself comes first
+  if (state != "online" && state != "offline" && state != "starting")
+    return {std::move(state), std::move(reason)};
+  // in the set-up's place, so also while there is no network
+  if (waits && IsRestore(waitsFor)) return {"waiting", waitsFor};
+  if (networkStart == "absent") return {"set_up", ""};
+  if (networkStart == "asked" || networkStart == "return") return {"set_up", "asked"};
+  if (waits) return {"waiting", waitsFor};
+  return {std::move(state), std::move(reason)};
+}
+inline bool IsOutsideNetwork(std::string_view state) {
+  return state == "set_up" || state == "waiting";
 }
 
 namespace state_words {
@@ -141,15 +210,51 @@ inline constexpr IdRow kBusy[] = {
     {"start", {"ur_starting", "Starting ur…"}},
     {"restart", {"ur_restarting", "Restarting ur…"}},
     {"pair", {"sidecar_state_setting_up", "Setting up this device…"}},
+    // another person pressed something that still runs: neither what nor whose
+    {"other", {"ur_busy_other", "This computer is busy for a moment"}},
 };
 inline constexpr IdRow kErrors[] = {
     {"pair_refused", {"sidecar_state_enroll_refused", "Couldn’t set this up on this device"}},
     {"failed", {"sidecar_state_enroll_refused", "Couldn’t set this up on this device"}},
     {"pair_limit", {"ur_set_up_limit", "This network has as many devices as its plan allows"}},
+    // a team that nobody has bought the Team plan for yet
+    {"team_unpaid",
+     {"sidecar_state_team_unpaid",
+      "This team isn’t paid for yet. Once it has a Team plan, you can set up this device."}},
     {"pair_unready",
      {"ur_set_up_unready", "This computer is set up. ur is still starting."}},
     {"restart_failed", {"ur_restart_failed", "Couldn't restart ur"}},
     {"daemon_lost", {"ur_ended", "ur stopped before this was done"}},
+};
+inline constexpr IdRow kInAppBusy[] = {
+    {"start", {"sidecar_state_starting", "Starting…"}},
+};
+inline constexpr IdRow kInAppErrors[] = {
+    {"pair_unready", {"sidecar_state_starting", "Starting…"}},
+    {"daemon_lost", {"sidecar_state_unavailable", "Not available right now"}},
+};
+// why the person's storage can't be used now (SidecarVault*, SidecarStorageSwitching*)
+inline constexpr IdRow kStorage[] = {
+    {"vault_not_ready",
+     {"storage_being_set_up",
+      "Your private storage is still being set up. Try again in a moment."}},
+    {"vault_other_device",
+     {"storage_finish_first_device",
+      "Open URnetwork on the device you set up first. It finishes setting up your private "
+      "storage."}},
+    {"vault_key_waiting",
+     {"storage_key_other_device",
+      "Open URnetwork on another of your devices. It gives this one the key to your private "
+      "storage."}},
+    {"vault_key_no_device",
+     {"storage_key_no_device",
+      "No other device of yours is known to hold the key to your private storage. Open your "
+      "other devices: one of them may still have it."}},
+    {"storage_switching", {"storage_moving", "Your storage is moving. Try again in a moment."}},
+    // where the device's name isn't known; with it StorageLine (Page.hpp) says it
+    {"storage_switching_waits",
+     {"storage_moving_waits_unnamed",
+      "Your storage is still moving. It continues when the device that holds it is online."}},
 };
 
 }  // namespace state_words
@@ -161,13 +266,24 @@ inline std::optional<Words> WordsForAction(std::string_view action) {
 }
 
 // What is being done about it now, or none.
-inline std::optional<Words> WordsForBusy(std::string_view busy) {
+inline std::optional<Words> WordsForBusy(std::string_view busy, bool inApp = false) {
+  if (inApp) {
+    if (const auto words = state_words::Find(state_words::kInAppBusy, busy)) return words;
+  }
   return state_words::Find(state_words::kBusy, busy);
 }
 
+// Why the person's storage can't be used now, or none for any other id.
+inline std::optional<Words> WordsForStorage(std::string_view id) {
+  return state_words::Find(state_words::kStorage, id);
+}
+
 // Why the last action failed, or none.
-inline std::optional<Words> WordsForActionError(std::string_view error) {
+inline std::optional<Words> WordsForActionError(std::string_view error, bool inApp = false) {
   if (error.empty()) return std::nullopt;
+  if (inApp) {
+    if (const auto words = state_words::Find(state_words::kInAppErrors, error)) return words;
+  }
   if (const auto words = state_words::Find(state_words::kErrors, error)) return words;
   return Words{"sidecar_state_unavailable", "Not available right now"};
 }

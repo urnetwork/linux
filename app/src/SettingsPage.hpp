@@ -154,6 +154,7 @@ class SettingsPage : public Gtk::Box {
   // PUBLIC because the Network destination's detail pane is a SECOND door to
   // the same sheet; the blocked list is a network-API read this page owns.
   void ShowBlockedLocationsSheet();
+  void OpenBlockedLocationsSheet();  // once the account's sign-in is there
   void SetBlockedLocationsAuthEpoch(uint64_t epoch);
   // `over`: a sheet it opens over (the Advanced editor's Excluded locations
   // row); none is the window
@@ -199,6 +200,10 @@ class SettingsPage : public Gtk::Box {
   // "Notify me when my internet is slow" changed (already saved): the window
   // applies it to the notification at once.
   std::function<void(bool on)> on_slow_internet_notify;
+
+  // Whether the system service is there for what was just pressed. False brings the
+  // dialog that sets it up in its place (ServiceSetup.hpp).
+  std::function<bool()> on_require_service;
   // Both doors to Blocked locations use the window's sheet guard.
   std::function<bool()> sheet_open;
   std::function<void(bool open)> on_sheet_open_changed;
@@ -228,10 +233,16 @@ class SettingsPage : public Gtk::Box {
   // Device > Manage devices: the window's device list (ManageDevicesSheet),
   // where a removal frees a slot of the network's concurrent client limit.
   std::function<void()> on_open_manage_devices;
+  // Runs what it is given once the app has the account's sign-in, which the window asks
+  // for where there is none (AccountSignIn.hpp).
+  std::function<void(std::function<void()> then)> with_account_sign_in;
   // Stay in touch > Rate URnetwork: the feedback page. The row shows while the
   // sidecar's shell has Support's place for the conversation (ShowSurveyRow).
   std::function<void()> on_open_survey;
   void ShowSurveyRow(bool shown);
+  // Whether the app itself receives this computer's mail and runs Bot here: what quitting
+  // it ends then stands under the switch that starts it with the computer.
+  void ShowStartupLine(bool runsHere);
   // The sidecar's rows, in their titled groups after Connections: which there are is
   // its shell's to say (sidecar/settings/SettingsRows.hpp). None without it.
   void ShowSidecarRows(std::vector<sidecar::SettingsGroup> groups);
@@ -393,6 +404,8 @@ class SettingsPage : public Gtk::Box {
   // the template.
   Gtk::Switch* launchAtStartup_ = nullptr;
   Gtk::Widget* launchAtStartupRow_ = nullptr;
+  Gtk::Widget* startupLineRow_ = nullptr;
+  bool runsHere_ = false;
   bool applyingLaunchAtStartup_ = false;  // echo guard
   void ApplyLaunchAtStartup();
   void OnLaunchAtStartupToggled();

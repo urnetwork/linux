@@ -111,6 +111,7 @@ ProgramPage::ProgramPage(Column& into, Screen screen)
   content_.AddCard(about_);
 
   read_.OnRetry([this] { screen_.act([](const Controller& c) { c.refresh(); }); });
+  read_.set_visible(false);
   into.AddBlock(read_);
 
   // back from the picker with a model: what refining with it means is shown before it is on
@@ -139,12 +140,15 @@ void ProgramPage::Enter(const std::string& program, const std::string& name) {
   Leave();
   program_ = program;
   name_ = name;
+  read_.set_visible(true);
   read_.Show(ReadView{});
 }
 
 void ProgramPage::Leave() {
   program_.clear();
   name_.clear();
+  // the pane may show something else
+  read_.set_visible(false);
   shown_.reset();
   memory_.reset();
   runs_.Clear();
@@ -411,14 +415,18 @@ void ProgramPage::DrawHow() {
     } else if (key == "schedule") {
       const int64_t saved = shown.times ? shown.times->month_saving_nano_usd : 0;
       row.SetTitle(T_("programs_schedule", "Schedule"));
-      row.SetNote(JoinFacts(
-          {shown.times ? ProgramNextWords(shown.times->paused, shown.times->next_run_at_millis)
-                       : std::string(),
+      // the sentence below says what paused it, where that is known
+      const bool next = shown.times && shown.times->paused_for.empty();
+      const std::string facts = JoinFacts(
+          {next ? ProgramNextWords(shown.times->paused, shown.times->next_run_at_millis)
+                : std::string(),
            saved == 0
                ? std::string()
                : Format(T_("programs_local_month_saving",
                            "Saved {} by waiting on this device this month (UTC)"),
-                        MoneyText(saved, Money::Balance))}));
+                        MoneyText(saved, Money::Balance))});
+      row.SetNote(
+          JoinLines({facts, shown.times ? ScheduleOutcomeWords(*shown.times) : std::string()}));
       const std::string none = shown.times ? "" : T_("none", "None");
       if (shown.can_schedule) {
         row.SetGo(none);

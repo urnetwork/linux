@@ -180,6 +180,7 @@ install -d "${APPDIR}/usr/bin" "${APPDIR}/usr/lib/urnetwork" "${APPDIR}/usr/shar
 
 install -m 0755 "${GUI_BIN}" "${APPDIR}/usr/bin/urnetwork-gui"
 install -m 0644 "${SDK_SO}" "${APPDIR}/usr/lib/urnetwork/libURnetworkSdk.so"
+stage_app_helpers "${APPDIR}/usr/lib/urnetwork" "${ARCH}"
 
 # App data: globe outlines + tray art (resolved via $APPDIR + UR_PKGDATADIR).
 cp -R "${STAGING}/usr/share/urnetwork" "${APPDIR}/usr/share/urnetwork"

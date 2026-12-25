@@ -148,3 +148,22 @@ UR_TEST(bot_file_puts_only_what_differs_in_place) {
   UR_EXPECT_EQ(none.start, none.endOfOld);
   UR_EXPECT_EQ(none.start, none.endOfNew);
 }
+
+UR_TEST(bot_file_marks_the_words_of_a_mail_in_its_line) {
+  // the name before them holds the same word, and the marks count in UTF-16
+  const std::string words = "the \U0001F3E8 h\u00f4tel by the river";
+  const std::string line = "h\u00f4tel wrote \u201c" + words + "\u201d on Dec 14";
+  const auto parts = MarkedIn(line, words, {4, 6, 7, 12});
+  UR_EXPECT_EQ(parts.size(), 2u);
+  UR_EXPECT_TRUE(line.substr(parts[0].first, parts[0].second - parts[0].first) ==
+                 "\U0001F3E8");
+  UR_EXPECT_TRUE(line.substr(parts[1].first, parts[1].second - parts[1].first) ==
+                 "h\u00f4tel");
+  // to the end of the words, and nothing past it or before it
+  const auto last = MarkedIn("a b", "a b", {2, 3, -1, 1, 2, 9, 1});
+  UR_EXPECT_EQ(last.size(), 1u);
+  UR_EXPECT_EQ(last[0].first, 2u);
+  UR_EXPECT_EQ(last[0].second, 3u);
+  UR_EXPECT_TRUE(MarkedIn("another line", words, {4, 6}).empty());
+  UR_EXPECT_TRUE(MarkedIn(line, "", {0, 1}).empty());
+}

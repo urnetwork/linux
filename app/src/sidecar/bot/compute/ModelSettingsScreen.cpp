@@ -8,6 +8,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/bot/compute/ModelWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -70,7 +71,11 @@ ModelResetSheet::ModelResetSheet(Gtk::Widget& over, ModelSettingsAct act,
   FootButtonOf(foot_, ButtonKind::Secondary, T_("cancel", "Cancel"), [this] { close(); });
   reset_ = FootButtonOf(
       foot_, ButtonKind::Primary, T_("picker_reset", "Reset to recommended"),
-      [this] { act_([revision = revision_](const Controller& c) { c.confirmReset(revision); }); });
+      [this] {
+        // the press asks again: rows that have just changed weren't laid out yet
+        if (!isRead()) return;
+        act_([revision = revision_](const Controller& c) { c.confirmReset(revision); });
+      });
   SetFoot(foot_);
 }
 
@@ -79,16 +84,20 @@ void ModelResetSheet::Show(const urnet::SidecarModelResetReview& review) {
   const auto& rows = ValuesOf(review.rows);
   std::vector<std::string> keys;
   for (const auto& row : rows) keys.push_back(row.task);
+  // each model with its price and who would see the work: all of it is agreed to
+  std::string asked;
   rows_.Show(keys, [&](Row& line, size_t index) {
     const auto& row = rows[index];
     std::vector<std::string> facts = {
         Shown(row.name),
         row.local && row.free ? std::string(T_("picker_free", "Local · free")) : Shown(row.price),
-        row.local ? std::string() : Shown(row.privacy)};
+        row.local ? std::string() : WithoutTier(row.tier_id, Shown(row.privacy))};
     for (const std::string& told : ShownNames(row.disclosures)) facts.push_back(told);
     line.SetTitle(ModelTaskWords(row.task));
+    SetTier(line, row.tier_id);
     line.SetNote(JoinFacts(facts));
     line.SetNoteLines(-1);
+    asked += row.task + "\n" + row.tier_id + "\n" + JoinFacts(facts) + "\n";
   });
   // rows that were read stay to be read, whatever became of the next read
   read_.set_visible(rows.empty());
@@ -103,7 +112,7 @@ void ModelResetSheet::Show(const urnet::SidecarModelResetReview& review) {
   changed_.Show(
       review.changed ? T_("models_changed", "This model changed. Check it and choose again.") : "");
   SetButtonBusy(*reset_, review.saving);
-  reset_->set_sensitive(!review.revision.empty() && !review.saving);
+  SetAccept(*reset_, asked, !review.revision.empty() && !review.saving);
 }
 
 // ---- the page --------------------------------------------------------------------------------
@@ -148,8 +157,18 @@ void ModelSettingsScreen::MakeList() {
   default_.Add(*effort_);
   content_.AddCard(default_);
 
-  teeOnly_ = Gtk::make_managed<Row>(T_("models_tee_only", "TEE only"));
-  teeOnly_->SetNoteLines(-1);
+  // who can read the work, with a switch for each tier
+  privacy_ = Gtk::make_managed<Row>(T_("model_tiers_page", "Model privacy"));
+  privacy_->SetGo();
+  privacy_->OnPress([this] {
+    const auto drop = [this, alive = alive()] {
+      // it calls this from within itself
+      Glib::signal_idle().connect_once([this, alive] {
+        if (!alive.expired()) tiers_.reset();
+      });
+    };
+    tiers_ = std::make_unique<TiersTask>(*this, context().host, false, drop, drop);
+  });
   ways_ = Gtk::make_managed<Row>(T_("models_exits_row", "Leaves from"));
   ways_->SetNoteLines(-1);
   ways_->SetGo();
@@ -164,7 +183,7 @@ void ModelSettingsScreen::MakeList() {
   allow_ = Gtk::make_managed<Row>(T_("models_allow", "Allowed models"));
   allow_->SetGo();
   allow_->OnPress([this] { Act([](const Controller& c) { c.editAllowed(); }); });
-  for (Row* row : {teeOnly_, ways_, where_, allow_}) rules_.Add(*row);
+  for (Row* row : {privacy_, ways_, where_, allow_}) rules_.Add(*row);
   content_.AddCard(rules_);
 
   cacheTitle_ = content_.AddTitle(T_("models_cache_longer", "Longer cache where it pays"));
@@ -180,6 +199,10 @@ void ModelSettingsScreen::MakeList() {
   content_.AddBlock(*cache_);
 
   auto* more = content_.AddGroup();
+  auto* tuning = Gtk::make_managed<Row>(T_("tuning_title", "Tuning"));
+  tuning->SetGo();
+  tuning->OnPress([this] { context().open(TuningRoute()); });
+  more->Add(*tuning);
   auto* plans = Gtk::make_managed<Row>(T_("account_plans", "Plans"));
   plans->SetGo();
   plans->OnPress([this] { context().open(PersonalPlansRoute()); });
@@ -247,10 +270,12 @@ void ModelSettingsScreen::MakeAllowed() {
     row.ShowWhole();
     row.SetNoteLines(-1);
     row.SetTitle(Shown(model.name));
+    SetTier(row, model.tier_id);
     row.SetNote(ModelLines(model.full_names,
                            {JoinFacts({Shown(model.provider_name),
                                        model.local ? std::string(T_("picker_free", "Local · free"))
-                                                   : Shown(model.label)})}));
+                                                   : WithoutTier(model.tier_id,
+                                                                 Shown(model.label))})}));
     row.SetChoice(model.allowed);
     row.OnPress([this, key = model.key, on = !model.allowed] {
       Act([key, on](const Controller& c) { c.setAllowed(key, on); });
@@ -306,6 +331,7 @@ void ModelSettingsScreen::DrawList(const Snapshot* snapshot) {
   picks_.Show(keys, [&](Row& row, size_t index) {
     const auto& pick = picks[index];
     row.SetTitle(ModelTaskWords(pick.task));
+    SetTier(row, pick.tier_id);
     row.SetNote(ModelPickWords(pick));
     row.SetNoteLines(-1);
     row.SetGo();
@@ -326,6 +352,7 @@ void ModelSettingsScreen::DrawDefault(const Snapshot& snapshot) {
           ? std::string(T_("models_allow_none", "No model"))
           : JoinFacts({Shown(model.name), model.local ? T_("picker_free", "Local · free") : "",
                        model.unavailable ? T_("picker_group_gone", "No longer offered") : ""}));
+  SetTier(*model_, model.tier_id);
   model_->set_sensitive(snapshot.can_change);
 
   const auto& efforts = ValuesOf(model.efforts);
@@ -351,20 +378,7 @@ void ModelSettingsScreen::DrawDefault(const Snapshot& snapshot) {
 
 // Who may read the work, how calls leave, and where and which models may run.
 void ModelSettingsScreen::DrawRules(const Snapshot& snapshot) {
-  teeOnly_->SetNote(snapshot.team_tee_only ? T_("models_team_tee_floor",
-                                                "Your team allows models in a TEE or on your "
-                                                "device")
-                                           : T_("models_tee_only_scope",
-                                                "Only models on your devices and in verified "
-                                                "hardware read your work through sidecar. Your "
-                                                "plans aren’t used, no task goes to your own "
-                                                "harnesses, your harnesses get your files and "
-                                                "mail through ur only when their model calls go "
-                                                "through ur, and your agents ask before they "
-                                                "write to support."));
-  teeOnly_->SetSwitch(snapshot.tee_only || snapshot.team_tee_only,
-                      [this](bool on) { Act([on](const Controller& c) { c.setTeeOnly(on); }); });
-  teeOnly_->set_sensitive(snapshot.can_change && !snapshot.team_tee_only);
+  privacy_->SetNote(TiersOffWords(snapshot.tiers_off_count));
 
   const auto& exits = ValuesOf(snapshot.exits);
   ways_->set_visible(!exits.empty());

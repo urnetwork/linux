@@ -54,13 +54,16 @@ class MailListScreen : public Screen {
     senders_->Add(*review);
     unreadable_ =
         head_->AddNote(T_("burner_unreadable", "Some mail here can’t be read on this device."));
-    for (Gtk::Label* note : {facts_, unreadable_}) {
+    trash_ = head_->AddNote({});
+    unerased_ = head_->AddNote({});
+    for (Gtk::Label* note : {facts_, unreadable_, trash_, unerased_}) {
       // at the edge of the rows, which are on no card here
       note->set_margin_start(0);
       note->set_margin_end(0);
     }
     for (Gtk::Widget* part :
-         std::initializer_list<Gtk::Widget*>{filters_, facts_, senders_, unreadable_}) {
+         std::initializer_list<Gtk::Widget*>{filters_, facts_, senders_, unreadable_, trash_,
+                                             unerased_}) {
       part->set_visible(false);
     }
 
@@ -217,6 +220,7 @@ class MailListScreen : public Screen {
     DrawFacts(*snapshot);
     senders_->set_visible(folder_ == urnet::SidecarMailFolderSpam && manages_);
     unreadable_->set_visible(snapshot->unreadable);
+    DrawTrash(snapshot->trash.value_or(urnet::SidecarMailTrash{}));
     DrawRows(*snapshot);
 
     const bool told = notice_->Show(snapshot->notice);
@@ -364,6 +368,24 @@ class MailListScreen : public Screen {
     facts_->set_visible(!facts.empty());
   }
 
+  // What wasn't erased for good in time, over the messages of Trash.
+  void DrawTrash(const urnet::SidecarMailTrash& trash) {
+    const Words words = TrashWords(trash.state, trash.elsewhere, !trash.device_name.empty());
+    trash_->set_visible(words.key != nullptr);
+    if (words.key)
+      trash_->set_text(
+          Format(Say_(words).c_str(), InSentence(SanitizeExternalDisplayText(trash.device_name))));
+    unerased_->set_visible(trash.unerased_count > 0);
+    unerased_->set_text(
+        Format(TN_("burner_trash_unerased",
+                   "{} deleted message couldn’t be erased completely. The app tries again every "
+                   "day.",
+                   "{} deleted messages couldn’t be erased completely. The app tries again every "
+                   "day.",
+                   trash.unerased_count),
+               CountText(trash.unerased_count)));
+  }
+
   void DrawRows(const MailSnapshot& snapshot) {
     if (!snapshot.list) return;
     std::optional<std::vector<std::string>> keys;
@@ -400,6 +422,8 @@ class MailListScreen : public Screen {
   Gtk::Label* facts_ = nullptr;
   Group* senders_ = nullptr;
   Gtk::Label* unreadable_ = nullptr;
+  Gtk::Label* trash_ = nullptr;
+  Gtk::Label* unerased_ = nullptr;
   WindowedList<urnet::SidecarMailRow>* list_ = nullptr;
   ReadBox* read_ = nullptr;
   GtkWidget* place_ = nullptr;

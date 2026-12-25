@@ -2,6 +2,7 @@
 // do with each, connecting one, and ending one.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <utility>
 
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
@@ -9,6 +10,7 @@
 #include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/SignInPage.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -78,6 +80,7 @@ std::string Notice(const Snapshot& snapshot) {
               "You have the most services you can connect. Disconnect one first.");
   if (error == urnet::SidecarConnectionErrorChanged)
     return T_("connections_changed", "This connection changed. Review it again.");
+  if (error == urnet::SidecarConnectionErrorReplaced) return SignInReplacedText();
   if (error == urnet::SidecarConnectionErrorNoBrowser)
     return T_("connections_no_browser",
               "This app can’t open a service’s sign-in. Connect it from another device.");
@@ -111,6 +114,10 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
     inner().AddCard(facts_);
     featuresTitle_ = inner().AddTitle(T_("connections_features", "What agents may do"));
     inner().AddCard(features_);
+    // back from what was read, where the sign-in still waits for its answer
+    signal_map().connect([this] {
+      if (std::exchange(isReading_, false) && signIn_) signIn_->present();
+    });
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openConnectionsViewController(api);
     });
@@ -209,8 +216,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
       const ReadWords words{
           T_("connections_no_services", "Your network offers no services to connect."),
           T_("connections_services_failed", "Couldn’t load the available services.")};
-      const ReadView view = shown_->services_read ? ReadViewOf(*shown_->services_read, words,
-                                                               UnavailableLine(words), LockedLine())
+      const ReadView view = shown_->services_read ? ReadViewOf(*shown_->services_read, words)
                                                   : UnavailableView(words);
       servicesRead_.Show(view);
       content = view.body == ReadBody::Content;
@@ -248,10 +254,21 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
 
   bool Idle() const { return shown_->act_id.empty(); }
 
+  // Why it doesn't work, or that its sign-in waits in the browser.
+  void ShowState(const std::string& words) {
+    if (shown_->sign_in_page_id == urnet::SidecarSignInPageNone) {
+      state_.Show(words);
+    } else {
+      state_.Show(SignInPageText(), OpenSignInPageAgain([this] {
+                    Act([](const Controller& c) { c.openSignInPageAgain(); });
+                  }));
+    }
+  }
+
   void ShowConnection(const Connection& connection) {
     const std::string key = connection.key;
     const bool idle = Idle();
-    state_.Show(StateDetail(connection.state_id));
+    ShowState(StateDetail(connection.state_id));
     summary_->set_visible(false);
     FactsCard::Facts facts = {{T_("connections_service", "Service"), ServiceName(connection)}};
     if (!connection.account_name.empty()) {
@@ -307,7 +324,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
   // What an agent may do with it is the person's choice, none at first.
   void ShowConnect(const Service& service) {
     const bool connecting = shown_->act_id == urnet::SidecarConnectionActConnect;
-    state_.Show({});
+    ShowState({});
     facts_.Show({});
     summary_->set_text(service.summary);
     summary_->set_visible(!service.summary.empty());
@@ -365,7 +382,13 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
                           "Acknowledge this service’s disclosure, then continue to the sign-in.")));
     signIn_->column().append(*MakeButton(
         ButtonKind::Text, {T_("settings_auto_approval_review", "Review disclosures"),
-                           [this, id] { this->context().open(Route{"disclosures", id}); }}));
+                           [this, id] {
+                             // it is read on a page in this one's place, which a sheet
+                             // would stand over
+                             isReading_ = true;
+                             signIn_->Finish();
+                             this->context().open(Route{"disclosures", id});
+                           }}));
     signIn_->SetFoot({T_("continue_txt", "Continue"), [this] {
                         signIn_->Finish();
                         Act([](const Controller& c) { c.continueSignIn(); });
@@ -431,6 +454,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
   std::string open_;  // the open connection's key
   std::string asked_;
   std::unique_ptr<LiveSheet> signIn_;
+  bool isReading_ = false;  // the sheet stepped aside for what it asks to be read
   std::unique_ptr<LiveSheet> ending_;
   Gtk::Label* endingWords_ = nullptr;
 
@@ -511,6 +535,9 @@ void AddConnections(Areas& areas) {
   Snapshot unavailable;
   unavailable.read = SampleRead<urnet::SidecarReadState>("unavailable");
   add("connections-unavailable", unavailable, "");
+  connect.act_id = urnet::SidecarConnectionActConnect;
+  connect.sign_in_page_id = urnet::SidecarSignInPageOpened;
+  add("connect-service-browser", connect, "");
 #endif
 }
 

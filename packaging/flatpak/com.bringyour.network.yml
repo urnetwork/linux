@@ -97,6 +97,13 @@ finish-args:
   # secret portal holds in the host's Secret Service (no talk-name needed).
   - --system-talk-name=org.freedesktop.PolicyKit1
 
+  # ur-unlock, the host package's helper that asks for the person's password
+  # before the app shows a saved login, uses a passkey or approves what an
+  # agent asks for (sidecar DESIGN.md, owner decision 1102). It answers yes or
+  # no, never the password. On a computer without that package the app says
+  # that the service has to be installed (owner decision 1233).
+  - --system-talk-name=network.ur.Unlock1
+
 cleanup:
   - /include
   - /lib/pkgconfig
@@ -106,8 +113,11 @@ cleanup:
   - /share/devhelp
   - /share/doc
   - /share/man
-  - '*.a'
-  - '*.la'
+  # In /app/lib alone, where the modules below put theirs. A bare '*.a' would
+  # take every library of go-apps too (make-flatpak.sh), which the app compiles
+  # a person's Go app with.
+  - '/lib/*.a'
+  - '/lib/*.la'
 
 # EVERY MESON MODULE BELOW MUST INSTALL INTO /app/lib, NOT /app/lib64.
 # meson's default libdir on this SDK resolves to lib64, and flatpak-builder's

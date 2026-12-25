@@ -103,7 +103,7 @@ void Plans::OpenController() {
     // whoever signs in next has a state of their own
     kept_ = std::make_shared<Kept>();
     asked_ = {};
-    sheet_.reset();
+    DropSheet();
     holder_.Close();
     changed_.emit();
     return;
@@ -136,7 +136,7 @@ void Plans::TellAccount() {
 
 void Plans::Ask(std::function<void(const Controller&)> open) {
   // one the person closed a moment ago is asked for again
-  if (sheet_ && !sheet_->get_visible()) sheet_.reset();
+  if (sheet_ && !sheet_->get_visible()) DropSheet();
   if (host_.attached().sidecar) {
     holder_.Act(std::move(open));
   } else {
@@ -149,7 +149,8 @@ void Plans::Open(const std::string& sheet, const std::string& action) {
   Ask([sheet, action](const Controller& c) { c.open(sheet, action); });
 }
 
-void Plans::OpenEnclave(bool indexer) {
+void Plans::OpenEnclave(bool indexer, const std::string& why) {
+  why_ = why;
   Ask([indexer](const Controller& c) {
     c.openEnclave(indexer ? urnet::SidecarComputeSheetIndexer : urnet::SidecarComputeSheetTask);
   });
@@ -189,13 +190,19 @@ void Plans::Draw(const std::shared_ptr<const Snapshot>& snapshot) {
 void Plans::DrawSheet() {
   const Snapshot* now = snapshot();
   if (!now || now->sheet.empty()) {
-    sheet_.reset();
+    DropSheet();
     return;
   }
   // closed, and another one follows: what a plan was bought for
-  if (sheet_ && !sheet_->get_visible() && sheet_->kind() != now->sheet) sheet_.reset();
+  if (sheet_ && !sheet_->get_visible() && sheet_->kind() != now->sheet) DropSheet();
+  const auto tiers = [this, now] {
+    KeepTiers(tiers_, now->launch && now->launch->needs_tiers && sheet_->get_visible(), *sheet_,
+              host_, [this] { holder_.Act([](const Controller& c) { c.cancelStart(); }); });
+  };
   if (sheet_) {
+    sheet_->SetLaunchWhy(why_);
     sheet_->Show(*now);
+    tiers();
     return;
   }
   Gtk::Window* window = TopWindow();
@@ -220,29 +227,43 @@ void Plans::DrawSheet() {
                                   [this] {
                                     if (follow_) follow_(Section::Support, {});
                                   }});
+  sheet_->SetLaunchWhy(why_);
   sheet_->Show(*now);
   sheet_->present();
+  tiers();
 }
 
-// Each handoff is answered, so that no press waits for nothing. This app sells through no
-// store: what one would do has failed.
+// What stands over the sheet goes first.
+void Plans::DropSheet() {
+  tiers_.reset();
+  sheet_.reset();
+}
+
 void Plans::Run(const urnet::SidecarComputeHandoff& handoff) {
-  const auto done = [this, id = handoff.handoff_id, kind = handoff.kind](const char* outcome) {
-    holder_.Act([id, kind, outcome = std::string(outcome)](const Controller& c) {
-      c.handoffDone(id, kind, outcome);
-    });
-  };
+  RunHandoff(host_, handoff,
+             [this, alive = std::weak_ptr<bool>(alive_), id = handoff.handoff_id,
+              kind = handoff.kind](const char* outcome) {
+               if (alive.expired()) return;
+               holder_.Act([id, kind, outcome = std::string(outcome)](const Controller& c) {
+                 c.handoffDone(id, kind, outcome);
+               });
+             });
+}
+
+// Each is answered, so that no press waits for nothing. This app sells through no store:
+// what one would do has failed.
+void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
+                std::function<void(const char* outcome)> done) {
   if (handoff.kind == urnet::SidecarComputeHandoffOpenUrl) {
     done(ext_launch::OpenUri(handoff.url) ? urnet::SidecarComputeOutcomeDone
                                           : urnet::SidecarComputeOutcomeFailed);
   } else if (handoff.kind == urnet::SidecarComputeHandoffAddSignIn) {
     // the payment goes on by itself once a sign-in is added
-    host_.AddSignIn([done, alive = std::weak_ptr<bool>(alive_)](bool added) {
-      if (alive.expired()) return;
+    host.AddSignIn([done](bool added) {
       done(added ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
     });
   } else if (handoff.kind == urnet::SidecarComputeHandoffCheckGuest) {
-    host_.ReadAccount();
+    host.ReadAccount();
   } else if (handoff.kind == urnet::SidecarComputeHandoffReadStore ||
              handoff.kind == urnet::SidecarComputeHandoffBuyInStore) {
     done(urnet::SidecarComputeOutcomeFailed);

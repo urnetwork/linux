@@ -63,6 +63,8 @@ std::string BotFailedWords(const std::string& failedId) {
   if (failedId == urnet::SidecarBotFailedNotReady || failedId == urnet::SidecarBotFailedNoVault)
     return T_("storage_being_set_up",
               "Your private storage is still being set up. Try again in a moment.");
+  if (failedId == urnet::SidecarBotFailedPickModel)
+    return T_("bot_run_pick_model", "Pick a model to start.");
   if (failedId == urnet::SidecarBotFailedNothingToCompact)
     return T_("bot_run_compact_nothing", "Nothing to compact");
   return {};
@@ -111,6 +113,13 @@ std::string OfText(int64_t done, int64_t total) {
 
 std::string NameOfModel(const std::string& name, const std::string& id) {
   return SanitizeExternalDisplayText(name.empty() ? id : name);
+}
+
+std::string KeptWords(const std::string& keptId) {
+  if (keptId == urnet::SidecarLeftOpenKeptWork) return T_("kept_title", "Unsaved work");
+  if (keptId == urnet::SidecarLeftOpenKeptUnread)
+    return T_("bot_thr_kept_unread", "Couldn’t check for unsaved work");
+  return {};
 }
 
 std::string AnswerOn(const std::vector<std::string>& devices, bool more) {

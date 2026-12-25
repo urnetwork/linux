@@ -21,8 +21,8 @@ std::string DraftOf(const Gtk::TextView& text) { return text.get_buffer()->get_t
 
 }  // namespace
 
-SupportComposer::SupportComposer()
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), scroller_(kFieldMaxHeight) {
+SupportComposer::SupportComposer(bool attaches)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), attaches_(attaches), scroller_(kFieldMaxHeight) {
   unread_ = MakeButton(ButtonKind::Text, {"", [this] {
                                             if (onUnread) onUnread();
                                           }});
@@ -30,7 +30,7 @@ SupportComposer::SupportComposer()
   line->append(unreadWords_);
   line->append(unreadWay_);
   kit::MarkDecorative(unreadWay_);
-  unread_->set_child(*line);
+  SetButtonContent(*unread_, *line, {});  // named by the words it shows, once there are some
   unread_->set_halign(Gtk::Align::CENTER);
   unread_->set_visible(false);
   append(*unread_);
@@ -85,6 +85,7 @@ SupportComposer::SupportComposer()
       [this](guint key, guint, Gdk::ModifierType state) { return Pressed(key, state); }, false);
   text_.add_controller(keys_);
   scroller_.set_child(text_);
+  scroller_.GiveWay();
   hint_.set_text(T_("support_write", "Write to support"));
   hint_.add_css_class("ur-sc-body");
   hint_.set_opacity(0.6);
@@ -169,7 +170,7 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   firstWords_.set_text(draft.empty() ? std::string(T_("support_write", "Write to support"))
                                      : draft);
   stack_.set_visible_child(asksFirst ? static_cast<Gtk::Widget&>(first_) : field_);
-  attach_->set_visible(!asksFirst);
+  attach_->set_visible(attaches_ && !asksFirst);
   attach_->set_sensitive(!snapshot.sending);
   text_.set_editable(!snapshot.sending);
   send_->set_visible(!snapshot.sending && !asksFirst);
@@ -278,6 +279,8 @@ void SupportComposer::SetDraft(const std::string& draft) {
   text_.get_buffer()->set_text(draft);
   setting_ = false;
 }
+
+std::string SupportComposer::Draft() const { return DraftOf(text_); }
 
 void SupportComposer::Focus() { text_.grab_focus(); }
 

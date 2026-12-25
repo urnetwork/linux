@@ -18,6 +18,7 @@
 #include "sidecar/Host.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/compute/PlanSheet.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -41,8 +42,9 @@ class Plans {
 
   // Opens a sheet (SidecarComputeSheet*), or with "" the one that `action` needs.
   void Open(const std::string& sheet, const std::string& action = "enclave");
-  // T67: a machine for the network's mail, or for its agents.
-  void OpenEnclave(bool indexer);
+  // T67: a machine for the network's mail, or for its agents. `why` stands first in it:
+  // why it opened where a press elsewhere should have been enough.
+  void OpenEnclave(bool indexer, const std::string& why = {});
   // What a member asked for. It shows a plan and approves nothing.
   void OpenRequest(const std::string& key);
   void Act(std::function<void(const Controller&)> action) { holder_.Act(std::move(action)); }
@@ -55,6 +57,7 @@ class Plans {
   void Ask(std::function<void(const Controller&)> open);
   void Draw(const std::shared_ptr<const Snapshot>& snapshot);
   void DrawSheet();
+  void DropSheet();
   void Run(const urnet::SidecarComputeHandoff& handoff);
   void TellAccount();
 
@@ -65,6 +68,8 @@ class Plans {
   std::shared_ptr<Kept> kept_;
   ControllerHolder<Controller, Snapshot> holder_;
   std::unique_ptr<PlanSheet> sheet_;
+  std::string why_;  // of the enclave's form that was opened last
+  std::unique_ptr<TiersTask> tiers_;  // over the sheet, for an enclave that waits for it
   Gtk::Window* window_ = nullptr;
   // a sheet that is asked for while the sidecar still opens isn't lost
   std::function<void(const Controller&)> asked_;
@@ -74,6 +79,11 @@ class Plans {
   sigc::connection active_;
   int64_t paid_ = 0;  // the purchase that the account was read again for
 };
+
+// Does what a controller asks of the app on the way of a payment, a compute plan's or the
+// Team's, and tells `done` what came of it (SidecarComputeOutcome*), at once or later.
+void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
+                std::function<void(const char* outcome)> done);
 
 // The controller of the plans, told what this build is. On the worker.
 urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar,

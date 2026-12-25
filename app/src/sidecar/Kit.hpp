@@ -35,6 +35,7 @@
 namespace urnw::sidecar {
 
 class CodeText;
+class WrapBox;
 
 // Installs the parts' stylesheet, once. The shell calls it as it opens: an app
 // whose gate stays closed never loads it.
@@ -67,11 +68,15 @@ enum class ButtonKind {
 
 Gtk::Button* MakeButton(ButtonKind kind, const Action& action);
 
-// Busy keeps the button's size and words and takes no second press.
+// Busy keeps the button's size and words and takes no second press. Not busy, it can be
+// pressed: whether it may be is set after this.
 void SetButtonBusy(Gtk::Button& button, bool busy);
 
 // Lets a button's words take more than one line: for buttons that share a width.
 void WrapButton(Gtk::Button& button);
+// Other content in place of the words of a MakeButton, whose name for a screen reader went
+// with them.
+void SetButtonContent(Gtk::Button& button, Gtk::Widget& content, const Glib::ustring& name);
 
 // An icon alone, named to a screen reader and by its tooltip.
 Gtk::Button* MakeIconButton(const char* iconName, const Glib::ustring& name,
@@ -104,6 +109,15 @@ Gtk::Widget* MakeStatus(Dot dot, const Glib::ustring& words);
 
 // One or two words that mark a thing. Not a button.
 Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone = Tone::Neutral);
+
+// A class that a thing belongs to, as words in an outline: who can read what a model is
+// given. Whole, on one line. Its words say what its color does. Not a button.
+enum class PillTone { Good, Plain, Quiet };
+struct Pill {
+  Glib::ustring text;
+  PillTone tone = PillTone::Plain;
+};
+Gtk::Label* MakePill(const Pill& pill);
 
 // ---- rows ----------------------------------------------------------------------
 
@@ -178,6 +192,8 @@ class Row : public Gtk::ListBoxRow {
   // confirms: whole, and wrapped as CodeText does.
   void SetExact(const Glib::ustring& text);
   void SetNote(const Glib::ustring& note);  // "" for none
+  // After the title, or under it where a line has no room for both; none for no pill.
+  void SetPill(const std::optional<Pill>& pill);
   // Its title is what the person decides by, such as an answer or a price: it wraps
   // to as many lines as it needs, at every text size.
   void ShowWhole();
@@ -231,6 +247,9 @@ class Row : public Gtk::ListBoxRow {
   Gtk::Box words_{Gtk::Orientation::VERTICAL, 2};
   Gtk::Label title_;
   CodeText* exact_ = nullptr;
+  WrapBox* heading_ = nullptr;  // the title and its pill, once there was one
+  Gtk::Label* pill_ = nullptr;
+  std::string pillId_;
   Gtk::Label note_;
   Gtk::Image chevron_;
   Gtk::Spinner spinner_;
@@ -292,8 +311,10 @@ class ReadBox : public Gtk::Box {
   // The controller's read, in the screen's words. `empty` may carry the one thing
   // to do about it.
   void Show(const ReadView& view, const std::optional<Action>& empty = {});
-  // One sentence of the caller's: where the sidecar stands, with no controller.
-  void ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action = {});
+  // One sentence of the caller's: where the sidecar stands, with no controller. `other` is
+  // the second thing that can be done about it.
+  void ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action = {},
+                   const std::optional<Action>& other = {});
   void OnRetry(std::function<void()> retry) { retry_ = std::move(retry); }
 
  private:
@@ -306,7 +327,9 @@ class ReadBox : public Gtk::Box {
   Gtk::Box message_{Gtk::Orientation::VERTICAL, 8};
   Gtk::Label sentence_;
   Gtk::Button* action_ = nullptr;
+  Gtk::Button* other_ = nullptr;
   std::function<void()> run_;
+  std::function<void()> runOther_;
   std::function<void()> retry_;
 };
 

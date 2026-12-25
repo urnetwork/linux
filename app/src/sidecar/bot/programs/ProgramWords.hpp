@@ -17,6 +17,7 @@ struct SidecarProgramNode;
 struct SidecarProgramPlace;
 struct SidecarProgramReviewAgent;
 struct SidecarProgramRow;
+struct SidecarProgramTimes;
 struct SidecarWorkStatus;
 struct SidecarWorkWait;
 }  // namespace urnet
@@ -41,6 +42,9 @@ std::string ProgramFromWords(const std::string& kind, const std::string& source)
 std::string ProgramPlaceWords(const urnet::SidecarProgramPlace& place);
 // When its schedule runs it next, or that the schedule is paused. "" for no schedule.
 std::string ProgramNextWords(bool paused, int64_t nextRunAtMillis);
+// What came of the schedule's last time, or what paused it and what to do. "" for a run
+// that ended well, for none, and for a pause this version has no word for.
+std::string ScheduleOutcomeWords(const urnet::SidecarProgramTimes& times);
 // The line under a program's name in the list.
 std::string ProgramRowWords(const urnet::SidecarProgramRow& row);
 // Whether its run has a bar and a plan to open (T26); else its words stand in the line.

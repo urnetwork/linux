@@ -28,7 +28,9 @@
 #include "sidecar/bot/files/AnswerFiles.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "sidecar/bot/WorkLine.hpp"
+#include "sidecar/bot/compute/NoModel.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -50,6 +52,7 @@ class RunScreen final : public Screen, private BotLink::Run {
     std::optional<urnet::SidecarAgentApprovalsSnapshot> approvals;
     std::optional<urnet::SidecarDeliveriesSnapshot> deliveries;
     std::optional<urnet::SidecarLeftOpenSnapshot> leftOpen;
+    std::optional<urnet::SidecarCloudUnfinishedSnapshot> unfinished;
     std::optional<urnet::SidecarPrivacySnapshot> secrets;
     std::optional<urnet::SidecarAttachedRunsSnapshot> attached;
     // beside the run, where the window has room for it
@@ -100,6 +103,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   void Fit();
   Gtk::Widget* FirstWaiting() const;
   void DrawFoot();
+  void DrawUnfinished();
   void DrawSheets();
   void DrawSheetsLater();
   void FollowDraft();
@@ -144,6 +148,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   std::optional<urnet::SidecarAgentApprovalsSnapshot> approvals_;
   std::optional<urnet::SidecarDeliveriesSnapshot> deliveries_;
   std::optional<urnet::SidecarLeftOpenSnapshot> leftOpen_;
+  int64_t unfinishedCount_ = 0;  // enclaves whose making was cut off
   bool runKnown_ = false;  // the run's controller has answered
   bool threadKnown_ = false;
   int64_t draftVersion_ = 0;
@@ -156,18 +161,21 @@ class RunScreen final : public Screen, private BotLink::Run {
   Gtk::Box body_{Gtk::Orientation::VERTICAL, 0};
   SizeWatch watched_{body_};
   Gtk::Box overPlace_{Gtk::Orientation::VERTICAL, 0};  // where over_ stands but in a low window
+  KeyedGroup unfinished_;  // they may cost money, so it stands here until they are gone
   FirstSuggestion* suggestion_ = nullptr;
   Gtk::Box over_{Gtk::Orientation::VERTICAL, 8};       // under the bar, over the transcript
   Gtk::Widget* overColumn_ = nullptr;
   WorkLine* work_ = nullptr;
   std::unique_ptr<DeadlineCard> due_;
   ThreadList* list_ = nullptr;
+  NoModelView* noModel_ = nullptr;  // in the place of a transcript that isn’t begun
   std::unique_ptr<ThreadPage> page_;
   Gtk::Box waitingPlace_{Gtk::Orientation::VERTICAL, 0};
   Gtk::ScrolledWindow waitingRoom_;
   Gtk::Box waiting_{Gtk::Orientation::VERTICAL, 12};
   // what the run waits for before it goes on, then what it only tells, then what it asks
   RunCards* cards_ = nullptr;
+  StopAskingRow* stopAsking_ = nullptr;
   AttachedCards* attached_ = nullptr;
   std::unique_ptr<RunSecrets> secrets_;
   RunCards* asks_ = nullptr;
@@ -187,11 +195,13 @@ class RunScreen final : public Screen, private BotLink::Run {
   // what the person opened, over the snapshots' own sheets
   bool detailsOpen_ = false;
   std::string noticeKey_;
+  std::string tiersLeft_;  // the request whose page the person left
   std::optional<urnet::SidecarRunCard> changing_;
   std::string delivery_;  // the whole request of a held one
   std::unique_ptr<CompactSheet> compactSheet_;
   std::unique_ptr<ModelChangeSheet> modelSheet_;
   std::unique_ptr<NoticeSheet> noticeSheet_;
+  std::unique_ptr<TiersTask> tiers_;
   std::unique_ptr<OutputSheet> outputSheet_;
   std::unique_ptr<DueSheet> dueSheet_;
   std::unique_ptr<LiveSheet> detailsSheet_;

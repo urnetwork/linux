@@ -65,18 +65,22 @@ RemoteScreen::RemoteScreen(const ScreenContext& context, BotLinkPtr link)
   auto* holder = MakeWords(
       Format(T_("bot_sessions_join_holder", "In use on {}"), InSentence(NameOf(session_))),
       "ur-sc-detail");
-  files_.add_css_class("ur-sc-detail");
-  files_.set_xalign(0);
-  files_.set_wrap(true);
-  files_.set_visible(false);
+  for (Gtk::Label* line : {&work_, &files_}) {
+    line->add_css_class("ur-sc-detail");
+    line->set_xalign(0);
+    line->set_wrap(true);
+    line->set_visible(false);
+  }
   auto* over = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   over->set_margin_top(12);
   over->set_margin_bottom(8);
   over->append(*holder);
+  over->append(work_);
   over->append(files_);
   body_.append(*InColumn(*over));
 
   auto links = std::make_shared<ThreadLinks>();
+  links->device = session_.name;
   links->link = [](const std::string& url) {
     // a page of the web alone, in the person's own browser
     if (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0) ext_launch::OpenUri(url);
@@ -159,6 +163,7 @@ void RemoteScreen::Draw(const urnet::SidecarThreadSnapshot* snapshot) {
     cards_.End();
     under_.set_visible(false);
     stop_->set_visible(false);
+    work_.set_visible(false);
     files_.set_visible(false);
     output_.reset();
     rest_ = {};
@@ -242,6 +247,7 @@ std::optional<urnet::SidecarRunRequest> RemoteScreen::Offered(
   request.untrusted = row.untrusted;
   request.title = asked.title;
   request.message = asked.message;
+  request.maybe_charged = asked.maybe_charged;
   request.placeholder = asked.placeholder;
   urnet::SidecarRunRequestOptionList options;
   for (const std::string& option : ValuesOf(asked.options)) {
@@ -279,6 +285,8 @@ void RemoteScreen::DrawHead(const urnet::SidecarThreadSnapshot& snapshot) {
   const std::string why = snapshot.read && snapshot.read->state == urnet::SidecarReadUnavailable
                               ? LinkWords(snapshot.read->error_id, NameOf(session_))
                               : "";
+  PasswordRefused(snapshot.link_error_id == urnet::SidecarUnlockNotInstalled ||
+                  (snapshot.read && snapshot.read->error_id == urnet::SidecarUnlockNotInstalled));
   list_->ShowRead(ReadViewFor(&snapshot, ReadWords{gone, gone, why.empty() ? gone : why}),
                   [this] { Act([](const auto& c) { c.refresh(); }); });
   list_->ShowNote(
@@ -298,6 +306,13 @@ void RemoteScreen::DrawHead(const urnet::SidecarThreadSnapshot& snapshot) {
                            "The files of this session are on {}. Open them there."),
                         InSentence(NameOf(session_))));
   files_.set_visible(snapshot.files_elsewhere);
+  // its plan too, and whether there is one isn't known here
+  SetWords(work_, session_.name.empty()
+                      ? std::string(T_("bot_work_on_other_device",
+                                       "Any plan for this session is on another device."))
+                      : Format(T_("bot_work_on_device", "Any plan for this session is on {}."),
+                               InSentence(NameOf(session_))));
+  work_.set_visible(snapshot.follow == urnet::SidecarThreadLive);
   stop_->set_visible(snapshot.running && can_.stop);
   stop_->set_sensitive(!told_.stopping);
 }

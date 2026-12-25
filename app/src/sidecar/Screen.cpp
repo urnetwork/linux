@@ -3,6 +3,8 @@
 
 #include <adwaita.h>
 
+#include <utility>
+
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
@@ -10,6 +12,7 @@
 #include "sidecar/MoreBelow.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/StateWords.hpp"
+#include "sidecar/account/Account.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -63,6 +66,11 @@ Gtk::Label* Column::AddNote(const Glib::ustring& text) {
 }
 
 void Column::Add(Block block, Gtk::Widget& widget) {
+  // a column in this one stands at its edges
+  if (dynamic_cast<Column*>(&widget)) {
+    widget.set_margin_start(0);
+    widget.set_margin_end(0);
+  }
   blocks_.emplace_back(block, &widget);
   append(widget);
   widget.property_visible().signal_changed().connect(sigc::mem_fun(*this, &Column::Space));
@@ -101,7 +109,10 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   adw_clamp_set_tightening_threshold(hostClamp, kReadableWidth - 2 * kFootMargin);
   hostCard_ = Gtk::make_managed<MessageCard>();
   hostCard_->set_margin_top(16);
-  adw_clamp_set_child(hostClamp, hostCard_->Gtk::Widget::gobj());
+  auto* over = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+  over->append(*hostCard_);
+  over->append(passwordSlot_);
+  adw_clamp_set_child(hostClamp, over->Gtk::Widget::gobj());
   auto* hostSlot = Glib::wrap(GTK_WIDGET(hostClamp));
   hostSlot->set_margin_start(kFootMargin);
   hostSlot->set_margin_end(kFootMargin);
@@ -150,9 +161,29 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   ShowHostState();
 }
 
+void Screen::AsksPassword(bool asks) {
+  passwordSlot_.set_visible(asks);
+  if (!asks || passwordSlot_.get_first_child() || !context_.host.window().passwordBanner) return;
+  Gtk::Widget* banner = context_.host.window().passwordBanner();
+  banner->set_margin_top(16);
+  passwordSlot_.append(*banner);
+}
+
+bool Screen::CanAskPassword() const {
+  const auto& can = context_.host.window().passwordWindow;
+  return !can || can();
+}
+
+void Screen::PasswordRefused(bool refused) {
+  AsksPassword(refused);
+  if (refused && !passwordRefused_) CanAskPassword();
+  passwordRefused_ = refused;
+}
+
 Screen::~Screen() {
   g_clear_weak_pointer(&openedFrom_);
   for (sigc::connection& connection : connections_) connection.disconnect();
+  footShown_.disconnect();
   held_.clear();
 }
 
@@ -218,12 +249,14 @@ void Screen::SetCanGoBack(bool can) {
 void Screen::ShowPanes() {
   const bool open = static_cast<bool>(closeInner_);
   panes_.SetOpen(open && (!needsSidecar_ || context_.host.attached().sidecar));
-  back_->set_visible(canGoBack_ || open || stepBack_);
+  back_->set_visible(!isListBeside_ && (canGoBack_ || open || stepBack_));
 }
 
 void Screen::OnForm(ListAndDetail::Form form) {
+  form_ = form;
   // beside the list, the list's own Back is the one
   innerBack_->set_visible(form != ListAndDetail::Form::Beside);
+  if (beside_) beside_->SetListBeside(form == ListAndDetail::Form::Beside);
   if (form != ListAndDetail::Form::Detail) return;
   // the keyboard was in the list, which is out of sight now
   GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(gobj()));
@@ -321,15 +354,35 @@ void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
     innerBody_.add(*page);
   }
   innerBody_.set_visible_child(*page);
-  if (opens) {
+  if (another) {
+    // the row that it was opened from: beside the list each one after it too
     GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(gobj()));
-    g_set_weak_pointer(&openedFrom_, root ? gtk_root_get_focus(root) : nullptr);
-    MoveParts(innerBar_, detail_);
+    GtkWidget* focus = root ? gtk_root_get_focus(root) : nullptr;
+    if (opens || (focus && gtk_widget_is_ancestor(focus, GTK_WIDGET(list_.gobj()))))
+      g_set_weak_pointer(&openedFrom_, focus);
+  }
+  if (opens) {
+    innerBar_.set_visible(!beside_);
+    if (!beside_) MoveParts(innerBar_, detail_);
     ShowPanes();
   }
   if (!another) return;
   OnInner();
   Announce(*this, title);
+}
+
+void Screen::OpenBeside(const std::string& key, const Glib::ustring& name, Screen& page,
+                        std::function<void()> back) {
+  // one at a time: the one before it was asked for its end
+  if (beside_ && beside_ != &page) innerBody_.remove(*beside_);
+  beside_ = &page;
+  page.SetListBeside(isInnerBeside());
+  OpenInner(key, name, std::move(back), &page);
+}
+
+void Screen::SetListBeside(bool beside) {
+  isListBeside_ = beside;
+  ShowHostState();
 }
 
 void Screen::CloseInner() {
@@ -341,6 +394,7 @@ void Screen::CloseInner() {
   innerKey_.clear();
   MoveParts(bar_, list_);
   ShowPanes();
+  if (Screen* page = std::exchange(beside_, nullptr)) innerBody_.remove(*page);
   OnInner();
   // the row it was opened from, where it is still there
   if (inside && openedFrom_ && gtk_widget_is_ancestor(openedFrom_, GTK_WIDGET(list_.gobj()))) {
@@ -358,13 +412,17 @@ void Screen::SetMenu(const std::vector<Action>& actions) {
   if (!actions.empty()) menuSlot_.append(*MakeMenuButton(actions));
 }
 
+// The bar goes with what stands in it: an empty one is a line and a strip.
 void Screen::SetFoot(Gtk::Widget* foot) {
+  footShown_.disconnect();
   while (auto* child = footSlot_.get_first_child()) footSlot_.remove(*child);
   if (foot) {
     footSlot_.append(footWarning_);
     footSlot_.append(*foot);
+    footShown_ = foot->property_visible().signal_changed().connect(
+        [this, foot] { foot_.set_visible(foot->get_visible()); });
   }
-  foot_.set_visible(foot != nullptr);
+  foot_.set_visible(foot && foot->get_visible());
 }
 
 void Screen::SetFootWarning(const Glib::ustring& text) {
@@ -446,32 +504,67 @@ void Screen::ShowsWithoutSidecar() {
   ShowHostState();
 }
 
+void Screen::SetOutside(OutsideForm outside) {
+  outside_ = outside;
+  ShowHostState();
+}
+
 void Screen::ShowHostState() {
   ShowPanes();
   const ShellState& state = context_.host.state();
-  const Words words = WordsForState(state.state, state.reason, state.action);
+  const Words words = WordsForState(state.state, state.reason, state.action, state.inApp);
   const Glib::ustring line = T_(words.key, words.english);
   const bool attached = context_.host.attached().sidecar != nullptr;
   // Over content only what stands in the way of all of it. A controller says for
   // its own read when it is old or offline, and nothing is said twice.
+  const bool outside = attached && IsOutsideNetwork(state.state);
+  const bool inPlace = outside && needsSidecar_ && outside_ == OutsideForm::InPlace;
   const bool said =
-      state.state == "online" || state.state == "offline" || state.state == "starting";
+      state.state == "online" || state.state == "offline" || state.state == "starting" ||
+      inPlace || (outside && outside_ == OutsideForm::Unsaid);
   std::optional<Action> action;
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
+  } else if (state.reason == "keystore_lost") {
+    // what opens them, or starting new
+    action = Action{T_("continue_txt", "Continue"), [this] { context_.open({account::kLostKeys}); }};
+  } else if (state.state == "set_up" && state.reason.empty()) {
+    action = Action{T_("set_up_action", "Set up"), [this] { context_.open({account::kSetUp}); }};
+  } else if (state.state == "waiting" && state.reason != "removed") {
+    // the restore, or the number to compare and the recovery code
+    const char* way = IsRestore(state.reason) ? account::kRestore : account::kWaiting;
+    action = Action{T_("continue_txt", "Continue"), [this, way] { context_.open({way}); }};
   }
-  const bool over = needsSidecar_ && attached && !said;
+  // and beside its list the list says it for both
+  const bool over = needsSidecar_ && attached && !said && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
-  if (!needsSidecar_ || attached) {
+  if (!needsSidecar_ || (attached && !inPlace)) {
+    if (context_.host.needsAccountSignIn() && account::NeedsAccountSignIn(route().screen)) {
+      page_.ShowMessage(
+          Glib::ustring(T_("account_sign_in_title", "Sign in to your account")) + "\n" +
+              T_("account_sign_in_body",
+                 "Sign in again to see or change your account. This device stays connected, and "
+                 "you stay signed in to your account until you close the app."),
+          Action{T_("sign_in", "Sign in"), [this] { context_.host.SignInToAccount(); }});
+      return;
+    }
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
-  } else if (const auto busy = WordsForBusy(state.busy)) {
+  } else if (const auto busy = WordsForBusy(state.busy, state.inApp)) {
     page_.ShowMessage(T_(busy->key, busy->english), std::nullopt);
   } else if (state.state == "starting") {
     page_.Show(ReadView{});
   } else {
     Glib::ustring sentence = line;
-    if (const auto error = WordsForActionError(state.actionError)) {
+    if (const auto error = WordsForActionError(state.actionError, state.inApp)) {
       sentence += Glib::ustring("\n") + T_(error->key, error->english);
+    }
+    if (state.actionError == "team_unpaid") {
+      // the plan's own page: unlike the Team's, it opens while this computer isn't set up
+      page_.ShowMessage(sentence,
+                        Action{T_("team_plan_buy", "Buy the Team plan"),
+                               [this] { context_.open({account::kTeamPlan}); }},
+                        action);
+      return;
     }
     page_.ShowMessage(sentence, action);
   }

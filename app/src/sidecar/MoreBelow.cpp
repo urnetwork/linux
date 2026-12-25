@@ -14,6 +14,8 @@ Gtk::Button* MakeMoreBelow(std::function<void()> run) {
   const Glib::ustring words = T_("approval_more_below", "More below");
   auto* button = MakeButton(ButtonKind::Text, {words, std::move(run)});
   button->add_css_class("ur-sc-more");
+  // over all of the place it is given: centred, it left a strip of the cut line above it
+  button->set_valign(Gtk::Align::FILL);
   auto* label = Gtk::make_managed<Gtk::Label>(words);
   auto* down = Gtk::make_managed<Gtk::Image>();
   down->set_from_icon_name("pan-down-symbolic");
@@ -24,8 +26,7 @@ Gtk::Button* MakeMoreBelow(std::function<void()> run) {
   line->set_halign(Gtk::Align::CENTER);
   // the button may be higher than its line, by a cut line of the words under it
   line->set_valign(Gtk::Align::END);
-  button->set_child(*line);
-  kit::SetAccessibleLabel(*button, words);
+  SetButtonContent(*button, *line, words);
   return button;
 }
 

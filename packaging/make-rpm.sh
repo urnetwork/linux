@@ -376,8 +376,8 @@ if command -v rpm >/dev/null 2>&1; then
         /usr/share/selinux/packages/urnetwork/urnetwork.te ; do
         grep -Fxq "${want}" "${_contents}" || { warn "MISSING from the rpm payload: ${want}"; fail=1; }
     done
-    if [ -f "${PKGROOT}/usr/lib/urnetwork/ur" ]; then
-        for want in /usr/lib/urnetwork/ur /usr/lib/urnetwork/ur-engine /usr/lib/urnetwork/ur-unlock \
+    if [ -f "${PKGROOT}/usr/lib/urnetwork/ur-unlock" ]; then
+        for want in /usr/lib/urnetwork/ur-unlock \
             /usr/share/polkit-1/actions/network.ur.unlock.policy /usr/share/dbus-1/system.d/network.ur.Unlock1.conf \
             /usr/share/dbus-1/system-services/network.ur.Unlock1.service /usr/lib/systemd/system/ur-unlock.service; do
             grep -Fxq "${want}" "${_contents}" || { warn "MISSING from the rpm payload: ${want}"; fail=1; }

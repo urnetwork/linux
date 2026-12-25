@@ -80,6 +80,14 @@ class WindowedListBase : public Gtk::Box {
   // changes: what is made ready past the edge is not among them. For read marks.
   std::function<void(const std::vector<std::string>& keys)> onInSight;
 
+  // For what is decided by all of the rows (SeenToEnd.hpp): where the view of them ends, how
+  // high they are, and whether they were gone through. After each layout and each move, and
+  // when Measure asks.
+  std::function<void(double viewEnd, double height, bool isThrough)> onPlace;
+  void Measure();
+  // To the foot of the rows it holds, at the person's ask.
+  void JumpToFoot();
+
   // A list shorter than its place stands at the foot of it, by the field it is
   // answered in.
   void StandAtFoot();
@@ -185,6 +193,7 @@ class WindowedListBase : public Gtk::Box {
   std::string toTop_;  // the row on its way there, "" for none
   int steps_ = 0;      // how often it may still be put right
   AfterPaint looking_;
+  AfterPaint placing_;
 };
 
 template <typename RowT>

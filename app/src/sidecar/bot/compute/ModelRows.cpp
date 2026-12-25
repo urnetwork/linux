@@ -5,6 +5,7 @@
 #include "I18n.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/compute/ModelWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -19,6 +20,7 @@ std::string FixWords(const std::string& fix) {
   if (fix == urnet::SidecarModelFixPlans || fix == urnet::SidecarModelFixGoogle) {
     return T_("plans_connect", "Connect");
   }
+  if (fix == urnet::SidecarModelFixKey) return T_("migration_bar_open", "Open");
   return {};
 }
 
@@ -81,6 +83,7 @@ void ModelCard::Show(const urnet::SidecarModelRow& model, const ModelActs& acts,
     }
   }
   row_.SetTitle(Shown(model.name));
+  SetTier(row_, model.tier_id);
   row_.SetSelected(model.picked || open);
   if (model.session) {
     ShowSession(model, acts);
@@ -90,14 +93,17 @@ void ModelCard::Show(const urnet::SidecarModelRow& model, const ModelActs& acts,
       model.full_names,
       {why ? ModelWhyWords(model.why_id) : std::string(),
        JoinFacts(
-           {ModelPriceWords(model), model.local ? std::string() : Shown(model.privacy),
+           {ModelPriceWords(model),
+            model.local ? std::string() : WithoutTier(model.tier_id, Shown(model.privacy)),
             Shown(model.holder),
             model.any_seller ? T_("models_any_seller", "Any verified seller") : "",
             model.label_signed ? "" : T_("models_unsigned", "Not vouched for by a signed source")}),
        Shown(model.reason)}));
   const std::string fix = model.can_pick ? std::string() : FixWords(model.fix);
   if (!fix.empty()) {
-    row_.SetAction({fix, [open = acts.fix, id = model.fix] { open(id); }});
+    row_.SetAction({fix, [open = acts.fix, id = model.fix, provider = model.provider] {
+                      open(id, provider);
+                    }});
   } else if (model.can_pick) {
     const bool tells = model.tag && !model.tag->detail.empty();
     row_.SetAction(

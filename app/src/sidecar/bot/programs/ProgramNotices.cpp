@@ -16,6 +16,12 @@ using Controller = urnet::SidecarProgramNoticesViewController;
 std::string EndWords(const std::string& reason) {
   if (reason == urnet::SidecarProgramNoticeDone) return T_("program_status_completed", "Done");
   if (reason == urnet::SidecarProgramNoticeStopped) return T_("program_status_stopped", "Stopped");
+  // of a schedule, which has no run of its own to open
+  if (reason == urnet::SidecarProgramNoticeScheduleFailed)
+    return T_("programs_schedule_notice_failed", "A scheduled run failed. The schedule goes on.");
+  if (reason == urnet::SidecarProgramNoticeSchedulePaused)
+    return T_("programs_schedule_notice_paused",
+              "The schedule is paused. Open the program to see what to do.");
   return T_("program_status_failed", "Failed");
 }
 

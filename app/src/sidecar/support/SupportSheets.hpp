@@ -61,6 +61,7 @@ class AttachSheet : public LiveSheet {
   Gtk::Button* more_ = nullptr;
   Gtk::Label* refused_ = nullptr;
   KeyedGroup bundle_;
+  KeyedGroup logs_;
   Foot foot_;
 };
 

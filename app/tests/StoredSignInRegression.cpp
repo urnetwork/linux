@@ -146,6 +146,7 @@ class LocalAuthStateSnapshot {
   std::string getByClientJwt() const { return byClientJwt_; }
   std::string getInstanceId() const { return instanceId_; }
   std::optional<ByJwt> parseByJwt() const { return ParseFakeJwt(byJwt_); }
+  std::optional<ByJwt> parseByClientJwt() const { return ParseFakeJwt(byClientJwt_); }
 
  private:
   std::string byJwt_;
@@ -458,6 +459,15 @@ int main() {
       host.ReadStoredSignInNow();
     });
     Expect(MainLoopNetworkId(host) == "network-b", "a sign-in's stored sign-in is not answered when it is told");
+    DrainReader(host);
+
+    // The account's sign-in isn't stored beside a client (AccountSignIn.hpp): the client
+    // names the network.
+    OnWorker([&] {
+      replaced->Set("", "jwt:network-d:delta", "instance-d");
+      host.ReadStoredSignInNow();
+    });
+    Expect(MainLoopNetworkId(host) == "network-d", "this device's client alone names no network");
     DrainReader(host);
 
     // A sign-out (Logout on the main loop), then a listener's read asked

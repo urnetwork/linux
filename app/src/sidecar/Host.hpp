@@ -1,10 +1,11 @@
 // The app's one sidecar, for the shell and every screen: which sign-in it belongs
 // to, whether the shell is open, the attached Sidecar, and the thread its
-// controllers run on. A desktop attaches to `ur daemon` (DESIGN.md §18.4,
-// sidecar plan/DESKTOP-DAEMON.md) through the sdk's SidecarDaemon, which finds,
-// starts and follows it: the app holds no key, no token and no state of its own,
-// so it needs no key store, and nothing to do at a wake or a clock change, which
-// the daemon follows itself.
+// controllers run on. The daemon runs in this app's own process (DESIGN.md §18.4,
+// sidecar plan/INAPP.md): the sdk's SidecarDaemon starts it where none runs, and
+// attaches to it over its socket as it does to the person's own `ur daemon`, which
+// it uses where that runs already. So this file holds no key and no state, and has
+// nothing to do at a wake or a clock change, which the daemon follows itself. It is
+// the process's and not a sign-in's: it ends with the app (SdkHost::EndSidecar).
 //
 // One Host for the app's life, on SdkHost's session, and one SidecarDaemon for
 // each sign-in. A sign-in, a sign-out or another server closes what belonged to
@@ -28,16 +29,24 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <sigc++/sigc++.h>
 
 #include "OrderedWorker.hpp"
 #include "sidecar/ControllerHolder.hpp"
+#include "sidecar/Navigation.hpp"
 #include "sidecar/ShellState.hpp"
+
+namespace Gtk {
+class Widget;
+}
 
 namespace urnet {
 class Api;
 class Sidecar;
+class SidecarDaemon;
+class SidecarSignOutViewController;
 }  // namespace urnet
 
 namespace urnw {
@@ -70,6 +79,11 @@ class Host {
   // Each answers in the state.
   void Restart();
   void Pair();
+  // Erases what this computer keeps of a network whose deletion the person confirmed here,
+  // before they are signed out. `then` hears once, on the main loop, the refusal's code: ""
+  // where nothing is left, and see EraseRules.hpp.
+  void EraseDeletedNetwork(const std::string& networkId,
+                           std::function<void(const std::string& code)> then);
   // The app's own tunnel may have another device, which forwards for the sidecar.
   void DeviceChanged();
   // Whether the window shows. The shell's icons are followed only while it does.
@@ -86,6 +100,10 @@ class Host {
   // The Api in use, or none: for a controller that opens before there is a sidecar,
   // on loops().worker.
   std::function<urnet::Api()> api() const;
+  // `ur daemon` itself, for a controller that opens while no sidecar is attached, as with
+  // lost keys: `use` gets it, and is not called where there is none. On loops().worker.
+  using UseDaemon = std::function<void(const urnet::SidecarDaemon&)>;
+  std::function<void(const UseDaemon& use)> daemon() const;
   // Who is signed in, for a controller that has to be told (its SetMember): the network,
   // and the member of it, or its own user. On loops().worker, as api().
   struct Member {
@@ -93,6 +111,9 @@ class Host {
     std::string memberId;
   };
   std::function<std::optional<Member>()> member() const;
+  // The question before this computer is signed out (account/SignOutAsk.hpp): also where
+  // the daemon has no sidecar. A false handle where nobody is there to ask.
+  std::function<urnet::SidecarSignOutViewController()> SignOutOpener() const;
   // What the app itself knows of the person's account and a payment depends on
   // (MainWindow tells it).
   struct Account {
@@ -113,6 +134,8 @@ class Host {
   struct AccountSteps {
     std::function<void(std::function<void(bool added)> then)> addSignIn;
     std::function<void()> read;
+    // the sign-in for the account's pages (AccountSignIn.hpp)
+    std::function<void()> signIn;
   };
   void SetAccountSteps(AccountSteps steps) { accountSteps_ = std::move(steps); }
   void AddSignIn(std::function<void(bool added)> then) {
@@ -122,6 +145,17 @@ class Host {
       then(false);
     }
   }
+  void SignInToAccount() {
+    if (accountSteps_.signIn) accountSteps_.signIn();
+  }
+  // Whether the account's own calls wait for that sign-in: the pages that need them ask
+  // for it in their content's place (Screen::ShowHostState).
+  void SetNeedsAccountSignIn(bool needs) {
+    if (needs == needsAccountSignIn_) return;
+    needsAccountSignIn_ = needs;
+    stateChanged_.emit();
+  }
+  bool needsAccountSignIn() const { return needsAccountSignIn_; }
   void ReadAccount() {
     if (accountSteps_.read) accountSteps_.read();
   }
@@ -130,9 +164,32 @@ class Host {
 
   // What the app's window does for a screen: it shows the list of the network's devices,
   // and signs this app in to another of the person's networks, in place of the one now.
+  // The person is asked first about what this computer would lose, and may have `stayed`.
+  // Where the sign-in went through, `arrive` says which page of Account opens there. It
+  // runs after the screen that gave it is gone.
   struct Window {
     std::function<void()> showDevices;
-    std::function<void(const std::string& byJwt)> switchNetwork;
+    std::function<void(const std::string& byJwt, std::function<void()> stayed,
+                       std::function<std::vector<Route>()> arrive)>
+        switchNetwork;
+    // Whether an act that asks for this computer's password can go on. False brings the
+    // dialog that sets it up in its place (ServiceSetup.hpp).
+    std::function<bool()> passwordWindow;
+    // the same as a banner, for a page with such acts
+    std::function<Gtk::Widget*()> passwordBanner;
+    // The Team in use is being deleted from its page, by this sign-in: called as it is
+    // confirmed. `gone` hears from the sdk's thread, also after the page went: what this
+    // computer keeps of the Team goes, and then this sign-in, never one made since. `failed`
+    // is the page's own.
+    struct TeamDeletion {
+      std::function<void(const std::string& networkId)> gone;
+      std::function<void()> failed;
+    };
+    std::function<TeamDeletion()> deleteTeam;
+    // Whether this computer has the network's key and its words aren't known to be saved,
+    // and the page that saves them.
+    std::function<void(std::function<void(bool atRisk)> then)> keyAtRisk;
+    std::function<void()> backUpKey;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }
@@ -170,6 +227,7 @@ class Host {
   std::optional<uint64_t> signIn_;
   Account account_;
   AccountSteps accountSteps_;
+  bool needsAccountSignIn_ = false;
   sigc::signal<void()> accountChanged_;
   // one read of the shell at a time: what is asked meanwhile is one more
   bool reading_ = false;

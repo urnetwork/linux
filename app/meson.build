@@ -232,6 +232,7 @@ gui = executable('urnetwork-gui',
   sources : [
     'src/main.cpp',
     'src/StartupFailure.cpp',
+    'src/QuitQuestion.cpp',
     'src/SingleInstance.cpp',
     'src/ControlClient.cpp',
     'src/RpcSessionStore.cpp',
@@ -251,6 +252,7 @@ gui = executable('urnetwork-gui',
     'src/AdvancedSheet.cpp',
     'src/ProgressRing.cpp',
     'src/PaneKit.cpp',
+    'src/AccountSignInGate.cpp',
     'src/ReferralRoyalty.cpp',
     'src/ReferralPanel.cpp',
     'src/ReferralsPage.cpp',
@@ -263,6 +265,7 @@ gui = executable('urnetwork-gui',
     # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
     'src/SsoButtons.cpp',
     'src/SeedphraseSheet.cpp',
+    'src/ServiceSetup.cpp',
     'src/NetworkServerSheet.cpp',
     'src/ConnectCanvas.cpp',
     'src/ConnectPage.cpp',
@@ -411,6 +414,35 @@ sidecar_sheet_tests = executable('sidecar-sheet-tests',
   build_rpath : sdk_root,
   install : false)
 test('sidecar-sheet', sidecar_sheet_tests, protocol : 'exitcode', timeout : 90)
+
+# The pages of Go apps, the same way: the sdk's functions they call are the program's own.
+# The values it draws are a developer's build's, so it is there with that alone.
+if developer_shell
+  sidecar_go_apps_tests = executable('sidecar-go-apps-tests',
+    sources : ['tests/SidecarGoAppsWidgetTest.cpp'],
+    objects : gui.extract_all_objects(recursive : false),
+    include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+    dependencies : gui_deps,
+    cpp_args : sdk_warn_args + i18n_args + developer_shell_args + webkit_args + zxing_args +
+               exhaustive_switch_args,
+    link_args : '-Wl,--wrap=main',
+    build_rpath : sdk_root,
+    install : false)
+  test('sidecar-go-apps', sidecar_go_apps_tests, protocol : 'exitcode', timeout : 120)
+
+  # Pages where a person agrees to something for good, drawn from their previews.
+  sidecar_pages_tests = executable('sidecar-pages-tests',
+    sources : ['tests/SidecarPagesTest.cpp'],
+    objects : gui.extract_all_objects(recursive : false),
+    include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+    dependencies : gui_deps,
+    cpp_args : sdk_warn_args + i18n_args + developer_shell_args + webkit_args + zxing_args +
+               exhaustive_switch_args,
+    link_args : '-Wl,--wrap=main',
+    build_rpath : sdk_root,
+    install : false)
+  test('sidecar-pages', sidecar_pages_tests, protocol : 'exitcode', timeout : 90)
+endif
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +
           '(pass -Dgui=enabled to require the GUI)')
@@ -779,6 +811,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PotfilesTest.cpp',
     'tests/TransportStatusPresentationTest.cpp',
     'tests/DaemonUnreachableCopyTest.cpp',
+    'tests/ServiceSetupWiringTest.cpp',
     'tests/CheckoutEnvelopeTest.cpp',
     'tests/SsoBridgeTest.cpp',
     'tests/PricePresentationTest.cpp',
@@ -1373,6 +1406,17 @@ if icu_for_tests.found() and icu_uc_for_tests.found()
   test('duration-words', duration_words_tests, protocol : 'exitcode')
 endif
 
+# The words of the service's banner and dialog, by the ids of the sdk's snapshot; the
+# sdk's header keeps it out of the unit binary.
+service_words_tests = executable('service-words-tests',
+  sources : ['tests/main.cpp', 'tests/ServiceWordsTest.cpp'],
+  include_directories : [include_directories('src', 'tests'), sdk_inc],
+  dependencies : [sdk_lib],
+  cpp_args : sdk_warn_args + exhaustive_switch_args,
+  build_rpath : sdk_root,
+  install : false)
+test('service-words', service_words_tests, protocol : 'exitcode')
+
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
 auth_session_python = find_program('python3')
@@ -1493,8 +1537,9 @@ test('appimage-gsettings-schema-closure',
      protocol : 'exitcode')
 
 # make-flatpak.sh installs the runtime and SDK the manifest names, whatever
-# RUNTIME_VERSION the pipeline passes. Fake flatpak and flatpak-builder, no
-# network.
+# RUNTIME_VERSION the pipeline passes, and gives the build ur-engine and go-apps
+# with a module that keeps them as they are. Fake flatpak and flatpak-builder,
+# no network.
 test('flatpak-runtime',
      find_program('../packaging/flatpak-runtime.test.sh'),
      protocol : 'exitcode')
@@ -1526,12 +1571,13 @@ test('exclude-launcher',
      find_program('../packaging/urnetwork-exclude.test.sh'),
      protocol : 'exitcode')
 
-# The daemon packages carry the app's own ur and ur-engine, runnable and of the
-# package's arch; install.sh and uninstall.sh place and remove them in both
-# layouts; a build without them is refused where the release requires them.
-# Synthetic staging tree, --prefix installs, nothing on the host touched.
-test('packaging-app-ur',
-     find_program('../packaging/app-ur.test.sh'),
+# No package carries ur. The daemon packages carry the unlock helper, and
+# install.sh and uninstall.sh place and remove it in both layouts; the AppImage
+# and the Flatpak get ur-engine and go-apps as they were given. A build without
+# them is refused where the release requires them. Synthetic staging tree,
+# --prefix installs, nothing on the host touched.
+test('packaging-app-helpers',
+     find_program('../packaging/app-helpers.test.sh'),
      protocol : 'exitcode')
 
 # /usr/bin/urnetwork: the autostart entry's --autostart reaches the GUI as

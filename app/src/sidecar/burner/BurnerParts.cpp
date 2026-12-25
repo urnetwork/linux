@@ -272,13 +272,28 @@ std::string WhenText(int64_t millis) {
   return LocalDay(millis) == LocalDay(NowMillis()) ? TimeText(millis, "%R") : DateText(millis);
 }
 
+std::string StartsAtText(int64_t millis) {
+  if (millis <= 0) return {};
+  return Format(T_("burner_mail_starts_at",
+                   "Mail comes in from {}. Until then, senders try again."),
+                TimeText(millis, "%R"));
+}
+
+std::string MailOffText(bool turnedOff, bool asks) {
+  std::string text = Say_(MailOffWords(turnedOff));
+  if (turnedOff && asks) {
+    text += std::string("\n") +
+            T_("burner_mail_turned_off_ask", "An Owner or Admin can turn it on again.");
+  }
+  return text;
+}
+
 ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWords& words) {
   const std::string unavailable = T_("sidecar_state_unavailable", "Not available right now");
   // no read state is a build that has no such surface
   if (!read)
     return {ReadBody::Message, words.unavailable.empty() ? unavailable : words.unavailable};
-  return ReadViewOf(*read, words, unavailable,
-                    T_("sidecar_state_locked", "Unlock this device to use this"));
+  return ReadViewOf(*read, words);
 }
 
 Column* MakeInner() {
@@ -943,6 +958,11 @@ void ShowSaid(Gtk::Label& label, const Glib::ustring& words) {
   if (isNew) Announce(label, words);
 }
 
+std::string BouncesWords() {
+  return T_("burner_address_bounces",
+            "Mail to this address will bounce from now on. You can’t undo this.");
+}
+
 std::string VaultText(const std::string& errorId) {
   return errorId == urnet::SidecarMailErrorNotConsented
              ? T_("burner_logins_not_consented", "This device can’t read your logins.")
@@ -975,6 +995,8 @@ void WrapWhole(Gtk::Label& label) {
 void SetSheetDone(Sheet& sheet, const Action& done) {
   sheet.SetFoot(done);
   if (auto* cancel = sheet.primary()->get_prev_sibling()) cancel->set_visible(false);
+  // alone it stands at both edges of what is over it
+  sheet.primary()->set_margin_start(sheet.primary()->get_margin_end());
 }
 
 }  // namespace urnw::sidecar::burner

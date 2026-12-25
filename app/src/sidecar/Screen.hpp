@@ -149,6 +149,13 @@ class Screen : public Gtk::Box {
   Column& inner() { return inner_; }
   void OpenInner(const std::string& key, const Glib::ustring& title, std::function<void()> back,
                  Gtk::Widget* page = nullptr);
+  // The same for a screen of its own, such as the editor beside a list of errors: it keeps
+  // its bar and its foot, and this one's stay with the list. `back` is asked for its end as
+  // for a page. CloseInner lets it go.
+  void OpenBeside(const std::string& key, const Glib::ustring& name, Screen& page,
+                  std::function<void()> back);
+  // Whether the open page stands beside the first, and not over it.
+  bool isInnerBeside() const { return form_ == ListAndDetail::Form::Beside; }
   void CloseInner();
   // For pages named after an address: where that is too long for the bar, its end stays,
   // which says whose it is.
@@ -162,8 +169,22 @@ class Screen : public Gtk::Box {
   void SetStepBack(std::function<void()> back);
   // Another step starts at the top of the page.
   void ShowTop();
+  // Whether what it shows has acts that ask for this computer's password: while no window
+  // can, the banner that sets it up stands at the top. Each such act starts with
+  // CanAskPassword().
+  void AsksPassword(bool asks);
+  // False where the dialog came in the act's place.
+  bool CanAskPassword() const;
+  // Whether an act came back because no window could ask, where that isn't known before
+  // it: the dialog comes once for each such answer, and the banner stays with it.
+  void PasswordRefused(bool refused);
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
+  // All it shows is the network's: on a computer that isn't in the network yet, why and
+  // the way in take the content's place. Over any other page they stand as a card.
+  void ShowsNetwork() { SetOutside(OutsideForm::InPlace); }
+  // The page is such a way in itself, so nothing of it stands over the page.
+  void LeadsIntoNetwork() { SetOutside(OutsideForm::Unsaid); }
 
   // ---- its data ----
   // `open` gets the sidecar and the signed-in member's Api. `draw` gets each
@@ -198,6 +219,21 @@ class Screen : public Gtk::Box {
     });
     return holder;
   }
+  // The same on `ur daemon` itself, for what is there only while no sidecar is attached.
+  template <typename Controller, typename Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldByDaemon(
+      std::function<Controller(const urnet::SidecarDaemon&)> open,
+      std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    ControllerHolder<Controller, Snapshot>& holder = Hold<Controller, Snapshot>(
+        {}, std::move(draw), std::move(beforeStart));
+    holder.Open([with = context_.host.daemon(), open = std::move(open)] {
+      Controller made;
+      with([&](const urnet::SidecarDaemon& daemon) { made = open(daemon); });
+      return made;
+    });
+    return holder;
+  }
 
  private:
   struct HeldBase {
@@ -216,7 +252,7 @@ class Screen : public Gtk::Box {
             draw(snapshot.get());
           }, std::move(beforeStart)) {}
     void Attach(const Attached& attached) override {
-      if (!open) return;  // HoldByApi's
+      if (!open) return;  // HoldByApi's and HoldByDaemon's
       if (attached.sidecar) {
         holder.Open([attached, open = open] { return open(*attached.sidecar, *attached.api); });
       } else {
@@ -242,11 +278,12 @@ class Screen : public Gtk::Box {
   };
   void MakePage(ReadPage& page);
   // the one that is asked about: the open page, and without one the first
-  const ReadPage& ReadNow() const { return closeInner_ ? open_ : first_; }
+  const ReadPage& ReadNow() const { return closeInner_ && !beside_ ? open_ : first_; }
   void MeasureAfterLayout();
   void Measure();
   double RequestEnd(const ReadPage& page) const;
   void OnForm(ListAndDetail::Form form);
+  void SetListBeside(bool beside);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
   void ActOnHost(const std::string& action);
@@ -257,7 +294,10 @@ class Screen : public Gtk::Box {
   Gtk::Box menuSlot_;
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
+  sigc::connection footShown_;
   Gtk::Label footWarning_;
+  Gtk::Box passwordSlot_{Gtk::Orientation::VERTICAL, 0};
+  bool passwordRefused_ = false;
   SeenToEnd request_;
   std::string asked_;
   Gtk::Box list_{Gtk::Orientation::VERTICAL, 0};
@@ -280,12 +320,19 @@ class Screen : public Gtk::Box {
   AfterPaint measuring_;
   Gtk::Widget* afterRequest_ = nullptr;  // on it, or null: the request is all of it
   ListAndDetail panes_{list_, detail_};
+  ListAndDetail::Form form_ = ListAndDetail::Form::List;
   std::function<void()> closeInner_;  // while the inner page is open
+  Screen* beside_ = nullptr;          // that page, where it is a screen of its own
+  bool isListBeside_ = false;         // this one is such a page, and its list is in sight
   std::function<void()> stepBack_;
   std::string innerKey_;
   GtkWidget* openedFrom_ = nullptr;  // what had the focus then, held weakly
   bool canGoBack_ = false;
   bool needsSidecar_ = true;
+  // where it says that this computer isn't in the network yet
+  enum class OutsideForm { Card, InPlace, Unsaid };
+  void SetOutside(OutsideForm outside);
+  OutsideForm outside_ = OutsideForm::Card;
   std::vector<std::unique_ptr<HeldBase>> held_;
   InSight inSight_{*this, [this](bool shown) {
                      for (const auto& held : held_) held->SetShown(shown);

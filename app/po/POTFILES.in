@@ -28,6 +28,7 @@ src/LocationOverrideGuide.cpp
 src/LocationsSheet.cpp
 src/LoginCarousel.cpp
 src/MainWindow.cpp
+src/QuitQuestion.cpp
 src/SsoButtons.cpp
 src/NetworkPage.cpp
 src/NetworkServerSheet.cpp
@@ -36,6 +37,7 @@ src/ProviderLocationsSheet.cpp
 src/ManageDevicesSheet.cpp
 src/RedeemCodeSheet.cpp
 src/SeedphraseSheet.cpp
+src/ServiceSetup.cpp
 src/DeveloperPage.cpp
 src/SettingsPage.cpp
 src/VlessSheet.cpp
@@ -58,6 +60,8 @@ src/EarningsPage.cpp
 src/ProtocolBoard.cpp
 src/StartupFailure.cpp
 src/AccountPage.cpp
+src/AccountSignIn.hpp
+src/AccountSignInGate.cpp
 src/AdvancedSheet.cpp
 src/ReferralRoyalty.cpp
 src/ReferralCodeBox.cpp
@@ -108,6 +112,7 @@ src/sidecar/Page.cpp
 src/sidecar/Screen.cpp
 src/sidecar/SectionTabs.cpp
 src/sidecar/ShellFrame.cpp
+src/sidecar/SignInPage.hpp
 src/sidecar/WindowedList.cpp
 # the sidecar's Burner
 src/sidecar/burner/BlockedScreen.cpp
@@ -121,6 +126,7 @@ src/sidecar/burner/GroupScreen.cpp
 src/sidecar/burner/HomeScreen.cpp
 src/sidecar/burner/IndexerScreen.cpp
 src/sidecar/burner/LinkSheet.hpp
+src/sidecar/burner/LoginEnd.cpp
 src/sidecar/burner/MailFileSheet.cpp
 src/sidecar/burner/MailListScreen.cpp
 src/sidecar/burner/MailRow.cpp
@@ -131,10 +137,13 @@ src/sidecar/burner/NewGroupScreen.cpp
 src/sidecar/burner/OutboxScreen.cpp
 src/sidecar/burner/PeoplePicker.cpp
 src/sidecar/burner/RecordsScreen.cpp
+src/sidecar/burner/RuleWords.hpp
+src/sidecar/burner/RulesScreen.cpp
 src/sidecar/burner/SearchScreen.cpp
 src/sidecar/burner/SentBody.cpp
 # the sidecar's Bot
 src/sidecar/bot/AgentScreen.cpp
+src/sidecar/bot/ApprovalParts.cpp
 src/sidecar/bot/AttachedParts.cpp
 src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
@@ -147,6 +156,7 @@ src/sidecar/bot/HarnessesScreen.cpp
 src/sidecar/bot/InstructionsScreen.cpp
 src/sidecar/bot/LeftOpenScreen.cpp
 src/sidecar/bot/QuestionParts.cpp
+src/sidecar/bot/RemoteScreen.cpp
 src/sidecar/bot/RunCards.cpp
 src/sidecar/bot/RunComposer.cpp
 src/sidecar/bot/RunDeadline.cpp
@@ -171,16 +181,43 @@ src/sidecar/bot/compute/LaunchBody.cpp
 src/sidecar/bot/compute/ModelRows.cpp
 src/sidecar/bot/compute/ModelSettingsScreen.cpp
 src/sidecar/bot/compute/ModelWords.cpp
+src/sidecar/bot/compute/NoModel.cpp
 src/sidecar/bot/compute/PersonalPlansScreen.cpp
 src/sidecar/bot/compute/PickerScreen.cpp
 src/sidecar/bot/compute/PlanParts.cpp
 src/sidecar/bot/compute/PlanSheet.cpp
 src/sidecar/bot/compute/PlanWords.cpp
+src/sidecar/bot/compute/ProviderKeyScreen.cpp
+src/sidecar/bot/compute/ProviderKeySheet.cpp
+src/sidecar/bot/compute/ProviderKeyWords.cpp
+src/sidecar/bot/compute/ProviderKeysPart.cpp
+src/sidecar/bot/compute/ProviderNotices.cpp
 src/sidecar/bot/compute/ProviderParts.cpp
 src/sidecar/bot/compute/ProvidersScreen.cpp
+src/sidecar/bot/compute/TierParts.cpp
+src/sidecar/bot/compute/TiersPage.cpp
 src/sidecar/bot/compute/WaysView.cpp
 src/sidecar/bot/files/FileCard.cpp
 src/sidecar/bot/files/FileScreen.cpp
+# the Bot's git and other sign-ins
+src/sidecar/bot/git/GitScreen.cpp
+src/sidecar/bot/git/GitSheet.cpp
+src/sidecar/bot/git/GitWords.cpp
+src/sidecar/bot/git/KeyForm.cpp
+src/sidecar/bot/git/PersonWait.hpp
+# the Bot's Go apps
+src/sidecar/bot/goapps/GoAppAsks.cpp
+src/sidecar/bot/goapps/GoAppBuildScreen.cpp
+src/sidecar/bot/goapps/GoAppLog.cpp
+src/sidecar/bot/goapps/GoAppNew.cpp
+src/sidecar/bot/goapps/GoAppPage.cpp
+src/sidecar/bot/goapps/GoAppParts.cpp
+src/sidecar/bot/goapps/GoAppsGroup.cpp
+src/sidecar/bot/goapps/GoAppSheets.cpp
+src/sidecar/bot/goapps/GoAppsScreen.cpp
+src/sidecar/bot/goapps/GoAppWords.cpp
+# the Bot's unsaved work
+src/sidecar/bot/kept/KeptScreen.cpp
 # the Bot's programs, templates and skills
 src/sidecar/bot/programs/ArchiveScreen.cpp
 src/sidecar/bot/programs/FormParts.cpp
@@ -204,32 +241,62 @@ src/sidecar/bot/programs/SkillParts.cpp
 src/sidecar/bot/programs/SkillsScreen.cpp
 src/sidecar/bot/programs/TemplateResultsScreen.cpp
 src/sidecar/bot/programs/TemplatesScreen.cpp
+# which settings of a model solve more for less
+src/sidecar/bot/tuning/ModelTuningScreen.cpp
+src/sidecar/bot/tuning/TuningScreen.cpp
+src/sidecar/bot/tuning/TuningWords.cpp
 # the sidecar's Support
 src/sidecar/support/MessageRow.cpp
 src/sidecar/support/SupportComposer.cpp
+src/sidecar/support/SupportForm.cpp
 src/sidecar/support/SupportScreen.cpp
 src/sidecar/support/SupportSheets.cpp
 src/sidecar/support/SupportWords.cpp
 # the sidecar's Account
 src/sidecar/account/AccountParts.cpp
+src/sidecar/account/BridgeNetwork.cpp
 src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
+src/sidecar/account/DeletedNetwork.cpp
+src/sidecar/account/LostKeysScreen.cpp
+src/sidecar/account/RestoreScreen.cpp
+src/sidecar/account/SetUpScreen.cpp
+src/sidecar/account/SignOutAsk.cpp
+src/sidecar/account/TakeBackScreen.cpp
 src/sidecar/account/TeamAccessScreen.cpp
+src/sidecar/account/TeamAccessWords.cpp
+src/sidecar/account/TeamAskScreen.cpp
 src/sidecar/account/TeamAuditScreen.cpp
+src/sidecar/account/TeamCheckPart.cpp
+src/sidecar/account/TeamDelete.cpp
 src/sidecar/account/TeamDomainsScreen.cpp
+src/sidecar/account/TeamGroupScreen.cpp
 src/sidecar/account/TeamJoinScreen.cpp
+src/sidecar/account/TeamOwnRoleParts.cpp
+src/sidecar/account/TeamOwnRoleScreen.cpp
 src/sidecar/account/TeamPeopleScreen.cpp
+src/sidecar/account/TeamPlanScreen.cpp
+src/sidecar/account/TeamRoleChange.cpp
+src/sidecar/account/TeamRolesScreen.cpp
+src/sidecar/account/TeamRuleEditor.cpp
+src/sidecar/account/TeamRuleWords.cpp
+src/sidecar/account/TeamRulesChange.cpp
+src/sidecar/account/TeamRulesScreen.cpp
 src/sidecar/account/TeamScreen.cpp
 src/sidecar/account/TeamSignInScreen.cpp
 src/sidecar/account/TeamWaitingScreen.cpp
 src/sidecar/account/TeamWords.cpp
+src/sidecar/account/WaitingScreen.cpp
 # the sidecar's Storage
+src/sidecar/storage/GoCompiler.cpp
+src/sidecar/storage/LeftStorage.cpp
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp
 src/sidecar/storage/StorageWords.hpp
 # the sidecar's Settings
+src/sidecar/settings/ApprovalKey.cpp
 src/sidecar/settings/ApprovalLines.cpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
@@ -237,7 +304,9 @@ src/sidecar/settings/AutoApprovalsScreen.cpp
 src/sidecar/settings/ConnectionsScreen.cpp
 src/sidecar/settings/DisclosureView.cpp
 src/sidecar/settings/DisclosuresScreen.cpp
+src/sidecar/settings/LastingApprovalsScreen.cpp
 src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyScreen.cpp
+src/sidecar/settings/PrivateInput.cpp
 src/sidecar/settings/SettingsRows.cpp

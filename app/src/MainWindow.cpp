@@ -15,11 +15,13 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <utility>
 
 #include <glibmm/datetime.h>
 
 #include "AppPrefs.hpp"
 #include "AppSplit.hpp"
+#include "BittensorKeyHost.hpp"
 #include "BittensorWalletChooser.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "ReferralRoyalty.hpp"
@@ -32,6 +34,7 @@
 #include "FailsafeNotice.hpp"
 #include "Formatters.hpp"
 #include "UrTheme.hpp"
+#include "WalletBridgeRoute.hpp"
 #include "I18n.hpp"
 #include "KeyedFlow.hpp"
 #include "RecoveryPhraseNotice.hpp"
@@ -46,12 +49,29 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "WindowGeometry.hpp"
+#include "sidecar/EraseRules.hpp"
 #include "sidecar/NoticeTarget.hpp"
+#include "sidecar/account/JoinedInvite.hpp"
+
+// meson passes the release's version to both binaries; the same fallback as in SdkHost.cpp
+#ifndef UR_APP_VERSION
+#define UR_APP_VERSION "0.0.0"
+#endif
 
 namespace urnw {
 
 namespace {
+
+#ifdef UR_DEVELOPER_SHELL
+// A preview with this computer's own service, set up as the app of this release would.
+constexpr const char* kPreviewServiceVersion = "URNETWORK_PREVIEW_SERVICE_VERSION";
+#endif
 constexpr const char* kOnboardingPendingKey = "onboarding_pending";
+// `ur` asks the server whether the network is gone, removes its data and answers. After this
+// long the sign-out goes on, and the sign-in page says that something may have stayed.
+constexpr int kEraseTimeoutMs = 120000;
+// a Team's deletion asks the server twice: who its Owner is, and then for the deletion
+constexpr int kTeamDeletionTimeoutMs = 90000;
 // the auth code sign-in's line for a sign-in whose outcome is unknown
 constexpr ApiLine kCodeSignInUnconfirmedLine{
     "auth_code_outcome_unknown",
@@ -106,6 +126,8 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
 }
 
 Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
+  // a sign-in the person left, or signed out from: its answer is nobody's
+  if (bridge::IsSuperseded(r.error)) return {};
   // a busy server, or a call that needs a sign-in, by the sdk's kind of the
   // call's error (linux audit LIN-12); a sign-in whose outcome is unknown
   // keeps the screen's line, since its retry sends a fresh request
@@ -152,14 +174,13 @@ static_assert(!WindowPresentationShouldRun(false, true));
 
 // The copy for a daemon that ANSWERED and refused on authorization grounds.
 //
-// THE POINT OF THIS FUNCTION: none of these may ever reach the user as "The
-// URnetwork system service is not running. Install or start it, then try
-// again." The service is running — it is running well enough to have made a
-// policy decision about this account and told us so. Sending the user to
-// `systemctl start` for a polkit denial is the single worst outcome available
-// here, which is why the authorization verdict is checked BEFORE the generic
-// failure copy and why it is carried on its own enum rather than folded into
-// DaemonUnreachableReason (ControlClient.hpp says why at length).
+// THE POINT OF THIS FUNCTION: none of these may ever reach the user as a
+// service that is not running or not installed. The service is running — it is
+// running well enough to have made a policy decision about this account and
+// told us so. Sending the user to `systemctl start` for a polkit denial is the
+// single worst outcome available here, which is why the authorization verdict
+// is checked BEFORE the generic failure copy and why it is carried on its own
+// enum rather than folded into DaemonUnreachableReason (ControlClient.hpp says why at length).
 //
 // `detail` is the daemon's own message, appended only where it adds a fact the
 // sentence cannot carry.
@@ -372,6 +393,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // the Sessions controller's foreground (its visibility is the page's map)
     if (sessionsPage_) sessionsPage_->SetPresentationActive(windowVisible_);
     if (developerPage_) developerPage_->SetPresenting(windowVisible_);
+    if (deletedNetwork_) deletedNetwork_->SetShown(windowVisible_);
     // the slow numbers are read sooner while the window shows the pill's
     ScheduleSlowRefresh();
     // a window back in front reads the network's proxies again
@@ -412,7 +434,10 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // to finish whenever it shows
   stack_.property_visible_child_name().signal_changed().connect([this] {
     UpdateCarouselRunning();
-    if (stack_.get_visible_child_name() == "login") RefreshFinishSigningIn();
+    if (stack_.get_visible_child_name() == "login") {
+      RefreshFinishSigningIn();
+      ShowDeletedNetwork();
+    }
   });
 
   // Balance/plan changes land on the GTK loop already (the store marshals);
@@ -846,6 +871,15 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         }
 #endif
         if (shell_ && !tag.empty() && tag != "1") shell_->Navigate(tag);
+#ifdef UR_DEVELOPER_SHELL
+        // the service of the machine that takes the pictures is on none of them
+        if (g_getenv(kPreviewServiceVersion) == nullptr) {
+          const char* sample = g_getenv("URNETWORK_PREVIEW_SERVICE");
+          service_->ShowSample(sample
+                                   ? nlohmann::json::parse(sample).get<urnet::LinuxServiceSnapshot>()
+                                   : urnet::LinuxServiceSnapshot{});
+        }
+#endif
         if (tag == "account" && accountPage_) accountPage_->ShowPreviewState();
         if (tag == "referrals" && referralsPage_) referralsPage_->ShowPreviewState();
         if (tag == "sessions" && sessionsPage_) sessionsPage_->ShowPreviewState();
@@ -871,12 +905,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   }
 }
 
-// StartTunnel + render the daemon session state. Each failure is a DISTINCT
-// actionable line (MIGRATION.md; APPIMAGE.md §11b): "service not running",
-// "service out of date", "app out of date" and "builds differ" are different
-// problems with different fixes, and none of them may render as a blank or a
-// zero — the same doctrine as the gray "discovery disabled" the RPC-hosted
-// stats use.
+// StartTunnel + render the daemon session state. "Service not installed", "not
+// running", "out of date", "app out of date" and "builds differ" are different
+// problems with different fixes (MIGRATION.md; APPIMAGE.md §11b). Each has its
+// own words and its own next step in the service's banner (ServiceSetup.hpp);
+// the notice below has the rest. None may render as a blank or a zero — the same
+// doctrine as the gray "discovery disabled" the RPC-hosted stats use.
 //
 // A REFUSAL IS NOT AN ABSENCE. "The service is not running" and "the service
 // ran your request and said no" are opposite facts, and the second one arrives
@@ -884,6 +918,13 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
 // control client (DaemonAuthOutcome). It is rendered from its own copy table
 // below and never through the DaemonUnreachable arm.
 void MainWindow::StartTunnelUi(const char* reason) {
+  if (accountSignInOpen_) {
+    // every sign-in screen ends here: this one was for the account's pages, and
+    // the connection is as the person left it
+    g_message("auth: the account's sign-in was kept (%s)", reason);
+    CloseAccountSignIn(true);
+    return;
+  }
   StartTunnelUi(reason, urnet::ConnectGestureConnectButton, SdkHost::ConnectTarget{});
 }
 
@@ -892,6 +933,7 @@ void MainWindow::StartTunnelUi(const char* reason,
   SdkHost::ConnectTarget to;
   to.selection = false;
   to.location = target;
+  to.prompt = ctl::Prompt::Press;  // a row the person picked
   StartTunnelUi(reason, urnet::ConnectGestureLocation, to);
 }
 
@@ -907,8 +949,19 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
       })) {
     return;
   }
+  // Without the service nothing can start: the press brings its dialog, and a
+  // start of the app's own leaves it at the banner (ServiceSetup.hpp).
+  if (target.prompt == ctl::Prompt::Press && service_ &&
+      !service_->Require(urnet::LinuxServiceNeedConnect)) {
+    // nothing starts, so the hold its balance read had is lifted
+    host_.ReleaseStartGateHold();
+    return;
+  }
   // what the daemon said about the last session does not describe this one
   ForgetDaemonStatus();
+  SdkHost::ConnectTarget start = target;
+  // a press that waited on its balance runs without a new one
+  if (retryingRefusedConnect_) start.prompt = ctl::Prompt::Never;
   // The start and its connect are ONE queued command
   // (SdkHost::StartAndConnect), off the GTK thread: a start_tunnel waits on
   // the control socket, and each device write holds the device's state lock
@@ -936,7 +989,7 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
   // while the provider row above it named their choice. Only no choice, or a
   // choice of best available, asks the SDK to pick.
   NoteTap(connect_tap::Pending::Connect);
-  if (!host_.StartAndConnect(reason, target,
+  if (!host_.StartAndConnect(reason, start,
                              [this](SdkHost::StartOutcome outcome) { ShowStartOutcome(outcome); })) {
     // a sign-out runs: nothing connects the account that is leaving, and a
     // hold its balance read had is lifted with it
@@ -954,38 +1007,25 @@ void MainWindow::ShowStartOutcome(const SdkHost::StartOutcome& outcome) {
     case TunnelStartResult::Started:
       break;  // an empty notice clears it
     case TunnelStartResult::DaemonUnreachable:
-      // "Unreachable" is three different problems with three different fixes.
-      // Collapsing them into "not running" actively misleads: against a
-      // group-gated daemon the service IS running and the user simply is not
-      // in the urnetwork group, and telling them to start a running service
-      // sends them nowhere. Every arm here is a transport failure — the daemon
-      // was never reached — which is what separates them from the
-      // authorization refusals under Failed.
-      {
-        const auto reason = outcome.unreachableReason;
-        const auto copy = CopyForDaemonUnreachableReason(reason);
+      // A service that is missing, stopped or refusing is the banner's to say:
+      // it tells them apart and leads through each (ServiceSetup.hpp). A
+      // failure of another kind has only its words, here.
+      if (outcome.unreachableReason == DaemonUnreachableReason::Other) {
+        const auto copy = CopyForDaemonUnreachableReason(outcome.unreachableReason);
         notice = T_(copy.key, copy.english);
-        if (reason == DaemonUnreachableReason::Other) {
-          // LastTunnelError() is EnsureSession's own out-param, which already
-          // carries strerror for this case.
-          const std::string detail = outcome.lastError;
-          if (!detail.empty()) notice += " (" + detail + ")";
-        }
+        // LastTunnelError() is EnsureSession's own out-param, which already
+        // carries strerror for this case.
+        const std::string detail = outcome.lastError;
+        if (!detail.empty()) notice += " (" + detail + ")";
+        break;
       }
+      PollDaemonHealth();
       break;
     case TunnelStartResult::DaemonTooOld:
-      notice = T_("daemon_too_old",
-                  "The URnetwork system service is out of date. Update it to connect.");
-      break;
     case TunnelStartResult::AppTooOld:
-      notice = T_("app_too_old_for_daemon",
-                  "This app is older than the installed URnetwork system service. Update "
-                  "the app to connect.");
-      break;
     case TunnelStartResult::SdkMismatch:
-      notice = T_("daemon_sdk_mismatch",
-                  "The app and the URnetwork system service are different builds. Update "
-                  "both to the same version.");
+      // the banner's as well
+      PollDaemonHealth();
       break;
     case TunnelStartResult::Failed: {
       const std::string error = outcome.lastError;
@@ -1011,11 +1051,6 @@ void MainWindow::ShowStartOutcome(const SdkHost::StartOutcome& outcome) {
   // required behaviour, not an accident: no banner AND no g_warning for a user
   // who closed the password dialog themselves.
   if (!notice.empty()) g_warning("connect: %s", notice.c_str());
-  // A service that answers again ends this one (ApplyDaemonHealth). One that
-  // was reached and failed, or gave no reason, stays: it says what the press
-  // came to.
-  serviceDownShown_ = outcome.result == TunnelStartResult::DaemonUnreachable &&
-                      outcome.unreachableReason != DaemonUnreachableReason::Other;
   if (connectPage_) connectPage_->SetDaemonNotice(notice);
 }
 
@@ -1052,6 +1087,7 @@ void MainWindow::BuildChrome() {
 }
 
 namespace {
+Gtk::Label* MakeStepHeading(const Glib::ustring& text);
 
 // URButton (android URButton.kt via windows UrButtonBaseStyle): one component,
 // two styles. PRIMARY = BlueMedium/white; SECONDARY = white/black.
@@ -1136,6 +1172,28 @@ void MainWindow::BuildLogin() {
   heroBin_->set_size_request(-1, 200);  // the narrow slot's cap
   loginPanel_->append(*heroBin_);
 
+  // ---- for the account's pages (OpenAccountSignIn) --------------------------
+  accountSignInHead_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  auto* leaveSignIn = Gtk::make_managed<Gtk::Button>();
+  leaveSignIn->set_icon_name("go-previous-symbolic");
+  leaveSignIn->add_css_class("flat");
+  leaveSignIn->set_halign(Gtk::Align::START);
+  leaveSignIn->set_tooltip_text(T_("back", "Back"));
+  leaveSignIn->signal_clicked().connect([this] { CloseAccountSignIn(false); });
+  accountSignInHead_->append(*leaveSignIn);
+  accountSignInHead_->append(
+      *MakeStepHeading(T_("account_sign_in_title", "Sign in to your account")));
+  auto* whySignIn = Gtk::make_managed<Gtk::Label>(
+      T_("account_sign_in_body",
+         "Sign in again to see or change your account. This device stays connected, and you stay "
+         "signed in to your account until you close the app."));
+  whySignIn->add_css_class("dim-label");
+  whySignIn->set_wrap(true);
+  whySignIn->set_xalign(0);
+  accountSignInHead_->append(*whySignIn);
+  accountSignInHead_->set_visible(false);
+  loginPanel_->append(*accountSignInHead_);
+
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   // a sign-in to finish comes first: its account exists, and only this
@@ -1179,6 +1237,7 @@ void MainWindow::BuildLogin() {
     stack_.set_visible_child("instant");
   });
   pillGroup->append(*instant);
+  createInstantBtn_ = instant;
   walletBin_ = WrapInBin(*pillGroup);
   loginPanel_->append(*walletBin_);
 
@@ -1295,6 +1354,7 @@ void MainWindow::BuildLogin() {
     networkServerSheet_->present();
   });
   loginPanel_->append(*networkServerLink);
+  networkServerLink_ = networkServerLink;
 
   loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana,
                        finishSignInBtn_};
@@ -1373,6 +1433,8 @@ void MainWindow::ApplyLoginBreakpoint(bool wide) {
     loginFormColumn_->set_size_request(-1, -1);
   }
   g_object_unref(heroBin_->gobj());
+  // the account's sign-in says why it is there in the narrow column's first lines
+  heroBin_->set_visible(wide || !accountSignInOpen_);
   carousel_->HostReparented();
 }
 
@@ -1432,12 +1494,6 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   // the strip's Routes, with a session or without one, when the kill
   // switch's floor can be armed with no tunnel
   if (status) {
-    // The service answers: the notice that it is not running has stopped being
-    // true (the user started it, or it came back).
-    if (serviceDownShown_) {
-      serviceDownShown_ = false;
-      if (connectPage_) connectPage_->SetDaemonNotice({});
-    }
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();
@@ -1643,7 +1699,8 @@ void MainWindow::ForceTunnelOff() {
   if (connected_ || !trayRecovery_.forceTunnelOff) return;
   g_message("tray: forcing the daemon's tunnel off (recovery)");
   std::string error;
-  if (!host_.Control().StopTunnel(&error)) {
+  if (!host_.Control().StopTunnel(&error, /*disconnect=*/false, /*hold=*/false,
+                                  ctl::Prompt::Press)) {
     g_warning("tray: stop_tunnel failed: %s", error.empty() ? "no detail" : error.c_str());
   }
   // A status read that started before the stop describes the tunnel it
@@ -1699,7 +1756,7 @@ void MainWindow::ApplySections() {
         }
         shell_->ShowPage(route.screen);
       },
-      [this](int widthDip) { FoldPages(widthDip); });
+      [this](int widthDip) { FoldPages(widthDip); }, [this] { ShowUpdate(); });
   HomeShell::Sections sections;
   sections.side = &sections_->side();
   sections.content = &sections_->content();
@@ -1713,6 +1770,12 @@ void MainWindow::ApplySections() {
   if (settingsPage_) settingsPage_->ShowSurveyRow(true);
   ApplyPageBreakpoint(pageWidthDip_);
   sections_->OpenAppPage(tag);
+  OpenArrival();
+}
+
+void MainWindow::ShowUpdate() {
+  if (updates_) updates_->CheckNow();
+  if (shell_) shell_->Navigate("settings");
 }
 
 // Settings has the sidecar's rows while its shell is open.
@@ -1725,6 +1788,7 @@ void MainWindow::ApplySidecarSettings() {
         [this](const sidecar::Route& route) { return sections_->HasScreen(route); });
   }
   settingsPage_->ShowSidecarRows(std::move(groups));
+  settingsPage_->ShowStartupLine(sections_ != nullptr && sidecar_->state().inApp);
 }
 
 #ifdef UR_DEVELOPER_SHELL
@@ -1761,6 +1825,7 @@ MainWindow::~MainWindow() {
   // their controllers, and the sidecar
   if (sections_) shell_->CloseSections();
   sections_.reset();
+  signOut_.reset();
   sidecar_.reset();
   // the Pro features controller's posts carry `this`: none lands after it
   CloseProFeatures();
@@ -1868,7 +1933,7 @@ void MainWindow::OnAppReturned(int64_t awayMillis) {
 }
 
 void MainWindow::RefreshFinishSigningIn() {
-  const bool finish = host_.CanFinishSigningIn();
+  const bool finish = !accountSignInOpen_ && host_.CanFinishSigningIn();
   if (finishSignInBtn_) finishSignInBtn_->set_visible(finish);
   if (finishSignInNotice_) finishSignInNotice_->set_visible(finish);
 }
@@ -1881,27 +1946,149 @@ void MainWindow::OnFinishSigningIn() {
   });
 }
 
+// ---- the account's sign-in, once per start (AccountSignIn.hpp) ----------------
+
+void MainWindow::OpenAccountSignIn(std::function<void()> then) {
+  if (!signedIn_) return;
+  accountSignInThen_ = std::move(then);
+  if (accountSignInOpen_) return;
+  accountSignInOpen_ = true;
+  host_.BeginAccountSignIn();
+  SetAccountSignInForm(true);
+  stack_.set_visible_child("login");
+}
+
+void MainWindow::CloseAccountSignIn(bool kept) {
+  if (!accountSignInOpen_) return;
+  accountSignInOpen_ = false;
+  host_.EndAccountSignIn();
+  SetAccountSignInForm(false);
+  stack_.set_visible_child("home");
+  const auto then = std::exchange(accountSignInThen_, {});
+  RefreshAccountSignIn();
+  if (!kept) return;
+  // what stands behind the cards reads for the first time, and the server can
+  // say again whether this network has the sidecar
+  if (shell_ && shell_->on_navigate && !shell_->CurrentTag().empty()) {
+    shell_->on_navigate(shell_->CurrentTag());
+  }
+  if (sidecar_) sidecar_->Retry();
+  if (then) then();
+}
+
+// The login page as it is for an account that this device is signed in to
+// already, or as the app's own. Its fields start empty either way.
+void MainWindow::SetAccountSignInForm(bool on) {
+  accountSignInHead_->set_visible(on);
+  createInstantBtn_->set_visible(!on);
+  networkServerLink_->set_visible(!on);
+  heroBin_->set_visible(!on || wideLogin_);
+  email_.set_text("");
+  loginUserAuth_.clear();
+  password_.set_text("");
+  passwordError_.set_text("");
+  loginError_.set_text("");
+  if (seedphraseView_) seedphraseView_->get_buffer()->set_text("");
+  browserSignIn_.Settle();
+  discoveringLogin_ = false;
+  signingIn_ = false;
+  if (signInBtn_) signInBtn_->set_sensitive(true);
+  SetLoginBusy(false);
+}
+
+void MainWindow::WithAccountSignIn(std::function<void()> then) {
+  if (!signedIn_ || host_.HasAccountSignIn()) {
+    then();
+    return;
+  }
+  OpenAccountSignIn(std::move(then));
+}
+
+void MainWindow::RefreshAccountSignIn() {
+  const bool needed = signedIn_ && !host_.HasAccountSignIn();
+  for (AccountSignInGate* gate : accountGates_) gate->SetNeeded(needed);
+  if (sidecar_) sidecar_->SetNeedsAccountSignIn(needed);
+}
+
 // Team's network switcher (DESIGN-UI.md A3, TM2): this network is signed out as Sign out
 // does it, and the person's other one is signed in with the token the server gave for it.
 // The sign-in page shows meanwhile, and one that fails is finished from there.
-void MainWindow::SwitchNetwork(const std::string& byJwt) {
+void MainWindow::SwitchNetwork(const std::string& byJwt, std::function<void()> stayed,
+                               std::function<std::vector<sidecar::Route>()> arrive) {
   if (byJwt.empty()) return;
-  host_.Logout();
-  // after the sign-out has shown the sign-in page
-  PostToMain([this, byJwt] {
-    FinishSignIn([this, byJwt](std::function<void(AuthResult)> done) {
-      host_.SignInWith(byJwt, std::move(done));
+  const auto go = [this, byJwt, arrive = std::move(arrive)] {
+    host_.Logout();
+    // after the sign-out has shown the sign-in page
+    PostToMain([this, byJwt, arrive] {
+      FinishSignIn(
+          [this, byJwt](std::function<void(AuthResult)> done) {
+            host_.SignInWith(byJwt, std::move(done));
+          },
+          arrive);
     });
-  });
+  };
+  if (!AskToSignOut({true, go, std::move(stayed)})) go();
 }
 
-void MainWindow::FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask) {
+// Its page may be gone before the answer, so all that comes of it is here. The Team's end
+// ends the sign-in it was confirmed in, and never one made since.
+sidecar::Host::Window::TeamDeletion MainWindow::DeleteTeam() {
+  const auth_logout::Report signIn = host_.SignInNow("team deleted");
+  const auto claims = host_.ParseByJwt();
+  const std::string networkId =
+      claims ? claims->NetworkId.value_or(std::string()) : std::string();
+  accountPage_->on_deletion_sent();
+  const auto over = std::make_shared<bool>(false);
+  const auto gone = [this, signIn, networkId, over](const std::string& deleted) {
+    if (*over || deleted.empty() || deleted != networkId || !host_.SignsOut(signIn)) return;
+    *over = true;
+    teamDeletion_.Abandon();
+    accountPage_->on_erase_deleted(networkId, [this, signIn, networkId] {
+      BittensorKeyForgetNetwork(networkId, nullptr);
+      host_.LogoutIfStill(signIn);
+    });
+  };
+  const auto failed = [this, gone, networkId, over] {
+    if (*over) return;
+    teamDeletion_.Abandon();
+    // an answer that was lost, while the server says that the Team is gone
+    if (accountPage_->on_deletion_failed()) gone(networkId);
+  };
+  // without a page nobody hears that it failed, and a sign-out would wait for good
+  teamDeletion_.Begin(kTeamDeletionTimeoutMs, [failed] { PostToMain(failed); });
+  return {[gone](const std::string& deleted) { PostToMain([gone, deleted] { gone(deleted); }); },
+          [failed] { PostToMain(failed); }};
+}
+
+// Where the network has the sidecar, the person is asked first about what this computer
+// would lose (sidecar/account/SignOutAsk.hpp), and the start's `signedOut` signs the app
+// out. False where there is nothing to ask, and nothing was done. A sign-in that ended by
+// itself doesn't come here.
+bool MainWindow::AskToSignOut(sidecar::account::SignOutStart start) {
+  if (!sidecar_->state().open) return false;
+  if (!signOut_) signOut_ = std::make_unique<sidecar::account::SignOutAsk>(*this, *sidecar_);
+  signOut_->Begin(std::move(start));
+  return true;
+}
+
+// The page that a sign-in was for, once both the sign-in and the shell are there.
+void MainWindow::OpenArrival() {
+  if (arrival_.empty() || !sections_) return;
+  std::vector<sidecar::Route> routes;
+  routes.swap(arrival_);
+  sections_->Follow(sidecar::Section::Account, std::move(routes));
+}
+
+void MainWindow::FinishSignIn(const std::function<void(std::function<void(AuthResult)>)>& ask,
+                              std::function<std::vector<sidecar::Route>()> arrive) {
   SetLoginBusy(true);
   loginError_.set_text("");
-  ask([this](AuthResult r) {
-    PostToMain([this, r] {
+  ask([this, arrive = std::move(arrive)](AuthResult r) {
+    PostToMain([this, r, arrive] {
       SetLoginBusy(false);
       if (r.ok) {
+        if (arrive) arrival_ = arrive();
+        OpenArrival();
         StartTunnelUi("finish signing in");  // auth handler flips the view
         return;
       }
@@ -2743,6 +2930,14 @@ void MainWindow::BuildHome() {
     page->append(*kit::MakePaneEmptyLine(title));
     shell_->SetPage(tag, *page);
   };
+  // a page that shows or changes the account: its card stands in for it until the
+  // app has the account's sign-in
+  const auto gate = [this](Gtk::Widget& page, std::function<void()> signOut = {}) {
+    auto* made = Gtk::make_managed<AccountSignInGate>(
+        page, [this] { OpenAccountSignIn(); }, std::move(signOut));
+    accountGates_.push_back(made);
+    return made;
+  };
   networkPage_ = Gtk::make_managed<NetworkPage>(host_);
   shell_->SetPage("network", *networkPage_);
   earningsPage_ = Gtk::make_managed<EarningsPage>(host_);
@@ -2762,7 +2957,7 @@ void MainWindow::BuildHome() {
     if (shell_) shell_->Navigate("connect");
     if (connectPage_) connectPage_->RevealProvideControls();
   };
-  shell_->SetPage("earnings", *earningsPage_);
+  shell_->SetPage("earnings", *gate(*earningsPage_));
   accountPage_ = Gtk::make_managed<AccountPage>(host_);
   accountPage_->on_snackbar = [this](const Glib::ustring& message, bool error) {
     if (shell_) {
@@ -2841,7 +3036,7 @@ void MainWindow::BuildHome() {
     // the success that held the Pro celebration was closed
     PlayHeldProCelebration();
   });
-  shell_->SetPage("account", *accountPage_);
+  shell_->SetPage("account", *gate(*accountPage_, [this] { accountPage_->RequestSignOut(); }));
   // The "Refer and earn" page: a destination without a rail item, reached from
   // Account's Referrals row and left through its own "‹ Account".
   referralsPage_ = Gtk::make_managed<ReferralsPage>(host_, balance_);
@@ -2882,10 +3077,18 @@ void MainWindow::BuildHome() {
   sessionsPage_->before_own_sign_out = [this](std::function<void()> signOut) {
     AskBeforeSignOut(std::move(signOut));
   };
+  // and where the sidecar is, this computer leaves its network with it: the app's own
+  // sign-out then, which ends the session too
+  sessionsPage_->on_sign_out_here = [this] {
+    return AskToSignOut({true, [this] { host_.Logout(); }, {}});
+  };
+  accountPage_->on_sign_out = [this] {
+    return AskToSignOut({false, [this] { host_.Logout(); }, {}});
+  };
   accountPage_->on_open_sessions = [this] {
     if (shell_) shell_->Navigate("sessions");
   };
-  shell_->SetPage("sessions", *sessionsPage_);
+  shell_->SetPage("sessions", *gate(*sessionsPage_));
   // the window may already be presenting: the page's foreground starts there
   sessionsPage_->SetPresentationActive(windowVisible_);
   // Account -> API keys: a destination without a rail item too, reached from
@@ -2907,7 +3110,42 @@ void MainWindow::BuildHome() {
   };
   // Back up first, from the sign-out and account-deletion warnings
   accountPage_->on_back_up_bittensor_key = [this] { OpenEarningsKeyScreen(); };
-  shell_->SetPage("api_keys", *apiKeysPage_);
+  accountPage_->on_deletion_sent = [this] {
+    deletingHere_ = true;
+    heldSignOut_.reset();
+  };
+  accountPage_->on_deletion_failed = [this] {
+    // the report that waits says what became of an answer that was lost
+    if (heldSignOut_ && heldSignOut_->cause == auth_logout::kNetworkDeleted) return true;
+    deletingHere_ = false;
+    if (const auto held = std::exchange(heldSignOut_, std::nullopt)) OnAuthLogout(*held);
+    return false;
+  };
+  // the account was deleted here: what this computer keeps of it goes before the sign-out,
+  // which would end `ur`'s way to ask the server whether it is gone (D-UI-141)
+  accountPage_->on_erase_deleted = [this](const std::string& networkId,
+                                          std::function<void()> then) {
+    const auto finish = [this, networkId, then = std::move(then)](const std::string& code) {
+      deletingHere_ = false;
+      heldSignOut_.reset();
+      if (signedIn_ && sidecar::SaysSomethingStayed(code)) {
+        g_warning("account: the deleted network wasn't erased from this computer (%s)",
+                  code.c_str());
+        signInNotice_.ArmEraseFailed();
+        // so its page can offer it again
+        const auto claims = host_.ParseByJwt();
+        sidecar::account::KeepDeletedNetwork(
+            {networkId, claims ? claims->NetworkName : std::string()});
+      }
+      then();
+    };
+    const uint32_t flow =
+        eraseFlow_.Begin(kEraseTimeoutMs, [finish] { finish(sidecar::kEraseNoAnswer); });
+    sidecar_->EraseDeletedNetwork(networkId, [this, flow, finish](const std::string& code) {
+      if (eraseFlow_.Settle(flow, "erase deleted network")) finish(code);
+    });
+  };
+  shell_->SetPage("api_keys", *gate(*apiKeysPage_));
   supportPage_ = Gtk::make_managed<SupportPage>(host_);
   supportPage_->on_snackbar = [this](const Glib::ustring& message, bool error) {
     if (shell_) {
@@ -2925,6 +3163,9 @@ void MainWindow::BuildHome() {
                                              : kit::Snackbar::Severity::Success);
     }
   };
+  settingsPage_->on_require_service = [this] {
+    return service_->Require(urnet::LinuxServiceNeedConnect);
+  };
   settingsPage_->on_slow_internet_notify = [this](bool on) { SetSlowInternetNotify(on); };
   // "Trial reminder" changed (already saved): the sdk's plan for it, now
   settingsPage_->on_trial_reminder = [this](bool) { ApplyTrialReminder(); };
@@ -2939,6 +3180,10 @@ void MainWindow::BuildHome() {
   };
   // Connection reminders: the sdk has the switch; the reminders are planned again
   settingsPage_->on_reminders_changed = [this](bool on) { reengage_.RemindersChanged(on); };
+  // the blocked locations are the network's, on every device
+  settingsPage_->with_account_sign_in = [this](std::function<void()> then) {
+    WithAccountSignIn(std::move(then));
+  };
   // Settings > Device: the account's device list
   settingsPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   settingsPage_->on_open_survey = [this] { shell_->Navigate("support"); };
@@ -2959,6 +3204,7 @@ void MainWindow::BuildHome() {
   // the windows tag->load mapping: each destination loads on selection (and
   // again on auth change, through ApplyAuthState)
   shell_->on_navigate = [this](const std::string& tag) {
+    RefreshAccountSignIn();
     // A destination's load must never take the window down: the SDK surface
     // throws urnet::Error on a no-session read, and the preview harness runs
     // with no session by design.
@@ -2997,13 +3243,30 @@ void MainWindow::BuildHome() {
     }
   };
   shell_->Navigate("connect");
+  std::string serviceVersion = UR_APP_VERSION;
+#ifdef UR_DEVELOPER_SHELL
+  if (const char* version = g_getenv(kPreviewServiceVersion)) serviceVersion = version;
+#endif
+  service_ = std::make_unique<ServiceSetup>(
+      *this, serviceVersion,
+      ServiceSetup::Window{[this] { ShowUpdate(); },
+                           [this] {
+                             if (on_quit) on_quit();
+                           },
+                           [this] { PollDaemonHealth(); }});
   sidecar_ = std::make_unique<sidecar::Host>(host_);
+  deletedNetwork_ = std::make_unique<sidecar::account::DeletedNetworkPane>(
+      *sidecar_, [this] { return host_.OpenSignedOutSidecarDaemon(); },
+      [this] { ShowDeletedNetwork(); });
+  deletedNetwork_->SetShown(windowVisible_);
+  stack_.add(deletedNetwork_->page(), "deleted_network");
   sidecar_->SetAccountSteps({[this](std::function<void(bool added)> then) {
                                signInAdded_ = false;
                                signInThen_ = std::move(then);
                                OpenGuestConversion();
                              },
-                             [this] { balance_.FetchNow(); }});
+                             [this] { balance_.FetchNow(); },
+                             [this] { OpenAccountSignIn(); }});
   TellSidecarAccount();
   sidecar_->signal_state().connect([this] {
     ApplySections();
@@ -3011,14 +3274,32 @@ void MainWindow::BuildHome() {
   });
   // a press on a screen that either of these takes away: after it
   sidecar_->SetWindow({[this] { PostToMain([this] { ShowManageDevicesSheet(false, {}); }); },
-                       [this](const std::string& byJwt) {
-                         PostToMain([this, byJwt] { SwitchNetwork(byJwt); });
-                       }});
+                       [this](const std::string& byJwt, std::function<void()> stayed,
+                              std::function<std::vector<sidecar::Route>()> arrive) {
+                         PostToMain([this, byJwt, stayed = std::move(stayed),
+                                     arrive = std::move(arrive)] {
+                           SwitchNetwork(byJwt, stayed, arrive);
+                         });
+                       },
+                       [this] { return service_->Require(urnet::LinuxServiceNeedUnlock); },
+                       [this] { return service_->MakeBanner(urnet::LinuxServiceNeedUnlock); },
+                       [this] { return DeleteTeam(); },
+                       [this](std::function<void(bool)> then) {
+                         const auto claims = host_.ParseByJwt();
+                         BittensorKeyNeedsBackup(
+                             claims ? claims->NetworkId.value_or(std::string()) : std::string(),
+                             std::move(then));
+                       },
+                       [this] { PostToMain([this] { OpenEarningsKeyScreen(); }); }});
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();
 #endif
+  connectPage_->SetServiceBanner(*service_->MakeBanner(urnet::LinuxServiceNeedConnect));
+  host_.SetServiceSessionHandler(
+      [this](const SdkHost::ServiceSession& session) { service_->NoteSession(session); });
   // 5s: slow enough to cost nothing on a local socket, fast enough that a
-  // protective teardown is not sat on.
+  // protective teardown is not sat on. Once now, so the banner doesn't come late.
+  PollDaemonHealth();
   Glib::signal_timeout().connect(sigc::mem_fun(*this, &MainWindow::PollDaemonHealth), 5000);
 
   // The in-app updater. Bind-then-replay, like Advanced Mode below: the
@@ -3107,7 +3388,8 @@ void MainWindow::BuildAuthPages() {
 
   verifyPage_ = Gtk::make_managed<VerifyPage>(host_);
   verifyPage_->on_success = [this] {
-    prefs::Set(kOnboardingPendingKey, true);  // a verified sign-up is a new network
+    // a verified sign-up is a new network
+    if (!accountSignInOpen_) prefs::Set(kOnboardingPendingKey, true);
     StartTunnelUi("sign-up verified");  // auth handler flips the view
   };
   verifyPage_->on_back = [this] { stack_.set_visible_child("login"); };
@@ -3169,6 +3451,12 @@ void MainWindow::OnGetStarted() {
           password_.grab_focus();
           break;
         case LoginRoute::Create:
+          if (accountSignInOpen_) {
+            // nobody's yet, so not this device's account
+            SetLoginError(T_(account_sign_in::kOtherAccount.key,
+                             account_sign_in::kOtherAccount.english));
+            break;
+          }
           // a new user: continue into sign-up with the user auth prefilled
           NavigateCreate(CreateNetworkPage::Mode::Password, routing.userAuth,
                          /*fromHome=*/false);
@@ -3183,6 +3471,7 @@ void MainWindow::OnGetStarted() {
                      routing.authAllowed));
           break;
         case LoginRoute::Error: {
+          if (bridge::IsSuperseded(routing.error)) break;
           // too many tries (the api's attempt limit, a 429) and no answer by
           // the sdk's sign-in kind of the call's error, else this step's line
           const ApiLine kindLine = SignInFailureKindLine(routing.signInFailureKind);
@@ -3550,7 +3839,11 @@ void MainWindow::OnWalletAuth(const AuthResult& result) {
   PostToMain([this, result] {
     browserSignIn_.Settle();
     SetLoginBusy(false);
-    if (result.wallet_needs_network) {
+    if (accountSignInOpen_ && (result.wallet_needs_network || result.sso_needs_network)) {
+      // it has no network, so it isn't this device's account
+      SetLoginError(T_(account_sign_in::kOtherAccount.key,
+                       account_sign_in::kOtherAccount.english));
+    } else if (result.wallet_needs_network) {
       // wallet authenticated but has no network: the host kept the signed
       // wallet_auth; finish sign-up on the create page (name + terms)
       loginError_.set_text("");
@@ -3717,9 +4010,20 @@ void MainWindow::OnAuthLogout(const auth_logout::Report& report) {
               report.cause.c_str());
     return;
   }
+  if (deletingHere_) {
+    g_message("auth: a sign-out waits for the account's deletion (cause \"%s\")",
+              report.cause.c_str());
+    heldSignOut_ = report;
+    return;
+  }
   g_message("auth: the server rejected this sign-in (cause \"%s\"); signing out",
             report.cause.c_str());
   signInNotice_.Arm(report.cause);
+  // the page of what is left here is about it, at the next starts too
+  if (report.cause == auth_logout::kNetworkDeleted) {
+    if (const auto claims = host_.ParseByJwt(); claims && claims->NetworkId)
+      sidecar::account::KeepDeletedNetwork({*claims->NetworkId, claims->NetworkName});
+  }
   host_.Logout();
 }
 
@@ -3747,6 +4051,7 @@ void MainWindow::OnAccountSignInRequired(const auth_logout::Report& report) {
       g_message("auth: the server rejected the account's sign-in (cause \"%s\"); this device "
                 "stays signed in",
                 report.cause.c_str());
+      RefreshAccountSignIn();
       if (shell_) {
         const auto lookup = [](const auth_logout::Text& text) {
           return std::string(T_(text.key, text.english));
@@ -3762,12 +4067,31 @@ void MainWindow::OnAccountSignInRequired(const auth_logout::Report& report) {
   }
 }
 
+void MainWindow::ShowDeletedNetwork() {
+  const bool shows = deletedNetwork_ && deletedNetwork_->shows();
+  const Glib::ustring page = stack_.get_visible_child_name();
+  if (!shows) {
+    if (page == "deleted_network") stack_.set_visible_child("login");
+    return;
+  }
+  // only in the sign-in page's place, and never in the middle of a step after it
+  if (page != "login") return;
+  // it says what the notice says, and more
+  for (const auto& text : {auth_logout::kNetworkDeletedText, auth_logout::kEraseFailedText}) {
+    if (loginError_.get_text() == T_(text.key, text.english)) loginError_.set_text("");
+  }
+  stack_.set_visible_child("deleted_network");
+}
+
 void MainWindow::ApplyAuthState(bool loggedIn) {
+  // a sign-in or a sign-out ends the one for the account's pages
+  CloseAccountSignIn(false);
   // the tray offers its Connect/Disconnect only with a status to act on
   if (signedIn_ != loggedIn) {
     signedIn_ = loggedIn;
     readingApplied_ = false;
   }
+  RefreshAccountSignIn();
   // Home's first entrance (windows homeRevealed_): the first time Home shows
   // in this window, a sign-in made in it crossfades the login flow into Home,
   // as the shell crossfades its destinations. Every other swap is instant: a
@@ -3904,12 +4228,20 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     passwordError_.set_text("");
     loginError_.set_text("");
     // ...saying why, once, when the server confirmed another device signed
-    // this session out (OnAuthLogout); the line goes with the next gesture
-    if (signInNotice_.Take()) {
-      SetLoginNotice(
-          T_("sessions_signed_out_remotely", "This session was signed out from another device."));
+    // this session out or that the account is gone (OnAuthLogout), or what stayed
+    // here of one deleted here; the line goes with the next gesture
+    deletingHere_ = false;
+    heldSignOut_.reset();
+    if (const auto notice = signInNotice_.Take()) {
+      SetLoginNotice(T_(notice->key, notice->english));
     }
   }
+  // one that shows at once finds the notice there
+  if (!loggedIn) {
+    arrival_.clear();
+    sidecar::account::JoinedInvite::Held().Drop();
+  }
+  if (deletedNetwork_) deletedNetwork_->SetSignedOut(!loggedIn);
 }
 
 // The tray has no button in front of the user, so it must ask the page — the
@@ -3979,7 +4311,9 @@ void MainWindow::ToggleConnect(bool disconnect) {
   // (ConnectBlockedByBalance) and this press opens the upgrade path instead.
   // It is immediate, and supersedes a location row click still settling.
   host_.CancelRowConnect("connect press");
-  StartTunnelUi("connect press");
+  SdkHost::ConnectTarget selection;
+  selection.prompt = ctl::Prompt::Press;
+  StartTunnelUi("connect press", urnet::ConnectGestureConnectButton, selection);
   // the connect-reading feed reflects the real state as it changes
 }
 
@@ -4001,7 +4335,9 @@ void MainWindow::RetryConnect() {
   // floor and, with the kill switch off, let the traffic out between the two.
   host_.RestartHeld();
   ForgetDaemonStatus();
-  StartTunnelUi("retry", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});
+  SdkHost::ConnectTarget selection;
+  selection.prompt = ctl::Prompt::Press;
+  StartTunnelUi("retry", urnet::ConnectGestureRetry, selection);
 }
 
 // THE DAEMON'S OWN VERDICT, WRITTEN INTO THE READING. The status poll has just
@@ -4983,6 +5319,10 @@ void MainWindow::DropTrialReminder() {
 // ---- the device list (ManageDevicesSheet) ---------------------------------------
 
 void MainWindow::ShowManageDevicesSheet(bool forSignIn, const Glib::ustring& message) {
+  if (!forSignIn && signedIn_ && !host_.HasAccountSignIn()) {
+    OpenAccountSignIn([this] { ShowManageDevicesSheet(false, {}); });
+    return;
+  }
   if (!manageDevicesSheet_) {
     manageDevicesSheet_ = std::make_unique<ManageDevicesSheet>(*this, host_);
     // the Pro features notice above the list: its Get Pro is every Get Pro's

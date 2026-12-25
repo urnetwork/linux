@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/burner/BurnerRules.hpp"
 
@@ -23,6 +24,7 @@
 
 using namespace urnw::sidecar;
 using namespace urnw::sidecar::burner;
+namespace wiring = urnw::testing::wiring;
 
 namespace {
 
@@ -137,11 +139,33 @@ UR_TEST(BurnerDaysMarkOnlyTheRowsThatChanged) {
 UR_TEST(BurnerUnknownIdsNeverReadAsDoneOrAsNothing) {
   // it may have gone out: never "Not sent", which would have it sent twice
   UR_EXPECT_TRUE(std::string(OutboxState("new_state").words.key) == "burner_state_maybe_sent");
+  // it may have arrived, so nothing calls it a failure
+  UR_EXPECT_TRUE(OutboxState("unconfirmed").say == Say::Caution);
+  UR_EXPECT_TRUE(std::string(OutboxState("cancelled").words.key) == "burner_state_cancelled");
+  UR_EXPECT_TRUE(std::string(AddressResult("refused", "MAIL_NOT_ALLOWED").words.key) ==
+                 "burner_create_not_allowed");
   UR_EXPECT_TRUE(std::string(IndexerWords("new_state").key) == "burner_indexer_unknown");
   UR_EXPECT_TRUE(std::string(AddressResult("new_state", "").words.key) ==
                  "burner_create_unreadable");
   UR_EXPECT_TRUE(std::string(AddressCheck("new_state").words.key) == "burner_check_not_available");
   UR_EXPECT_TRUE(!LabelWords("new_state"));
+}
+
+UR_TEST(BurnerSaysWhoTurnedMailOffAndWhatTurnsItOnAgain) {
+  UR_EXPECT_TRUE(std::string(MailOffWords(false).key) == "burner_mail_off");
+  UR_EXPECT_TRUE(std::string(TurnOnMailWords(false).key) == "burner_records_enable");
+  // for the whole network, by an Owner or Admin
+  UR_EXPECT_TRUE(std::string(MailOffWords(true).key) == "burner_mail_turned_off");
+  UR_EXPECT_TRUE(std::string(TurnOnMailWords(true).key) == "burner_mail_turn_on_again");
+}
+
+UR_TEST(BurnerNamesTheNetworksOwnDomainsAndHowManyMore) {
+  UR_EXPECT_TRUE(DomainsText({}).empty());
+  UR_EXPECT_TRUE(DomainsText({"shop.example", "team.example"}) ==
+                 AddressText("shop.example") + ", " + AddressText("team.example"));
+  const std::vector<std::string> many(11, "a.example");
+  const std::string text = DomainsText(many);
+  UR_EXPECT_TRUE(text.size() > 4 && text.substr(text.size() - 4) == ", +3");
 }
 
 UR_TEST(BurnerSaysWhatAMessageLeavesOut) {
@@ -165,6 +189,21 @@ UR_TEST(BurnerImagesFromTheWebAreOfferedWithWhatTheirSenderLearns) {
     UR_EXPECT_TRUE(WebPictureWords(state).words.key == nullptr);
     UR_EXPECT_TRUE(WebPictureWords(state).act.key == nullptr);
   }
+}
+
+// A message past its 30 days in Trash: why it is still there, and which device can help.
+UR_TEST(TrashSaysWhyItKeepsAMessageLonger) {
+  const auto key = [](const char* state, bool elsewhere, bool named) {
+    const Words words = TrashWords(state, elsewhere, named);
+    return std::string(words.key ? words.key : "");
+  };
+  UR_EXPECT_TRUE(key("", true, true).empty());
+  UR_EXPECT_TRUE(key("clock", false, false) == "burner_trash_clock");
+  UR_EXPECT_TRUE(key("clock", true, false) == "burner_trash_clock_other");
+  UR_EXPECT_TRUE(key("offline", true, true) == "burner_trash_offline_device");
+  UR_EXPECT_TRUE(key("busy", false, false) == "burner_trash_busy");
+  // a reason that this app does not know is never silence
+  UR_EXPECT_TRUE(key("something_new", false, false) == "burner_trash_failed");
 }
 
 UR_TEST(BurnerNamesTwoKindsOfAFileOnlyWhereBothHaveOne) {
@@ -385,4 +424,16 @@ UR_TEST(BurnerMailSaysItsTimeItsWeekdayOrItsDate) {
     unsetenv("TZ");
   }
   tzset();
+}
+
+// A chip's press ends before its address is taken away, and by then the page may be closed.
+UR_TEST(BurnerAddressIsTakenAwayOnlyWhileItsPageIsThere) {
+  const std::string compose = wiring::ReadCode("sidecar/burner/ComposeScreen.cpp");
+  const size_t from = compose.find("field->onRemove = [");
+  const size_t to = compose.find("compose.removeRecipient(", from);
+  UR_EXPECT_TRUE(from != std::string::npos && to != std::string::npos);
+  if (from == std::string::npos || to == std::string::npos) return;
+  const std::string remove = compose.substr(from, to - from);
+  UR_EXPECT_TRUE(wiring::Contains(remove, "std::weak_ptr<bool>(alive_)"));
+  UR_EXPECT_TRUE(wiring::Contains(remove, "if (alive.expired()) return;"));
 }

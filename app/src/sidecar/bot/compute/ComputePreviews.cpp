@@ -117,11 +117,15 @@ urnet::SidecarComputePlansSnapshot PlansOf(const std::string& sheet) {
   };
   auto small = plan("Compute Pro", "compute_pro", 20, 15);
   auto large = plan("Compute Max", "compute_max", 100, 90);
+  small.storage_byte_count = large.storage_byte_count = 10'000'000'000;
   large.chosen = true;
   sample.chosen_plan = large.plan;
   sample.choices = urnet::SidecarComputePlanRowList{small, large};
-  sample.plans = urnet::SidecarComputePlanRowList{plan("Pro", "pro", 10, 0), small, large,
-                                                  plan("Team", "team", 50, 0)};
+  constexpr int64_t kGigabyte = 1'000'000'000;
+  auto pro = plan("Pro", "network_pro", 10, 0);
+  auto team = plan("Team", "team", 50, 0);
+  pro.storage_byte_count = team.storage_byte_count = 10 * kGigabyte;
+  sample.plans = urnet::SidecarComputePlanRowList{pro, small, large, team};
   sample.enclave_month_nano_usd = 6 * kDollar;
   sample.storage_gb_month_nano_usd = 3 * kCent;
   sample.search_nano_usd = kCent / 2;
@@ -130,7 +134,9 @@ urnet::SidecarComputePlansSnapshot PlansOf(const std::string& sheet) {
   sample.credits_max = 500;
   sample.credits_step = 5;
   sample.credits_method = "card";
-  sample.methods = urnet::StringList{"card", "usdc", "btc", "tao"};
+  sample.methods = urnet::StringList{
+      urnet::PaymentMethodCard, urnet::CryptoAssetUsdcSolana, urnet::CryptoAssetBtc,
+      urnet::CryptoAssetTao};
   auto& button = sample.button.emplace();
   button.act = sheet == urnet::SidecarComputeSheetCredits ? urnet::SidecarComputeActCredits
                                                           : urnet::SidecarComputeActPlan;
@@ -211,6 +217,14 @@ urnet::SidecarComputePlansSnapshot RequestOf() {
   return sample;
 }
 
+// The network's settings and files are at home, so no plan can start.
+urnet::SidecarComputePlansSnapshot OwnStorageOf() {
+  auto sample = PlansOf(urnet::SidecarComputeSheetPlans);
+  sample.button->state = urnet::SidecarComputeButtonOff;
+  sample.button->reason = urnet::SidecarComputeReasonOwnStorage;
+  return sample;
+}
+
 // A sheet of the plans over the balance.
 void AddSheet(Areas& areas, const char* name,
               std::function<urnet::SidecarComputePlansSnapshot()> sample) {
@@ -268,6 +282,7 @@ void AddComputePreviews(Areas& areas) {
   AddSheet(areas, "compute-unsettled", UnsettledOf);
   AddSheet(areas, "compute-paid", PaidOf);
   AddSheet(areas, "compute-request", RequestOf);
+  AddSheet(areas, "compute-own-storage", OwnStorageOf);
 }
 
 }  // namespace urnw::sidecar::bot

@@ -226,9 +226,14 @@ UR_TEST(TrayPolicyWiring_OnlyTheFirstHideToTheTraySaysSo) {
     ++calls;
   }
   UR_EXPECT_EQ(1, calls);
-  const std::string quit = TrayPolicySpan(main, "tray->on_quit = [&] {", "\n    };\n");
-  UR_EXPECT_TRUE(!quit.empty());
-  UR_EXPECT_FALSE(TrayPolicyHas(quit, "NoteHiddenToTray"));
+  // a Quit hides the window too, and says nothing of the tray
+  UR_EXPECT_TRUE(TrayPolicyHas(main, "tray->on_quit = personQuits;"));
+  for (const char* const start :
+       {"const auto personQuits = [&] {", "const auto endApp = [&](bool teardown) {"}) {
+    const std::string quit = TrayPolicySpan(main, start, "\n  };\n");
+    UR_EXPECT_TRUE(!quit.empty());
+    UR_EXPECT_FALSE(TrayPolicyHas(quit, "NoteHiddenToTray"));
+  }
   const std::string window = ReadTrayPolicySource("MainWindow.cpp");
   const std::string notice = TrayPolicyBody(window, "void MainWindow::NoteHiddenToTray() {");
   UR_EXPECT_TRUE(TrayPolicyInOrder(

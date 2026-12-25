@@ -63,6 +63,7 @@ struct Values {
   std::optional<std::string> platform_url;
   std::optional<std::string> alt_url;
   std::optional<nlohmann::json> vless;
+  bool session_only_network_credential = false;
 };
 
 template <class T>
@@ -89,6 +90,8 @@ void from_json(const nlohmann::json& j, Values& values) {
   TakeField(j, "platform_url", values.platform_url);
   TakeField(j, "alt_url", values.alt_url);
   if (auto it = j.find("vless"); it != j.end() && !it->is_null()) values.vless = *it;
+  if (auto it = j.find("session_only_network_credential"); it != j.end() && !it->is_null())
+    values.session_only_network_credential = it->get<bool>();
 }
 
 // A space handle: its key, and its toJson() document ("" = no space).
@@ -283,6 +286,8 @@ UR_TEST(theLaunchRefreshKeepsWhatTheSpaceStores) {
   UR_EXPECT_TRUE(v.migration_host_name == std::optional<std::string>(""));
   UR_EXPECT_TRUE(v.wallet == std::optional<std::string>("circle"));
   UR_EXPECT_TRUE_MSG("a bundled space carries no url overrides", !v.api_url && !v.platform_url);
+  UR_EXPECT_TRUE_MSG("a space that stored the account's sign-in stops doing so",
+                     v.session_only_network_credential);
 }
 
 // With nothing stored (a first launch) the refresh is exactly the official set.
@@ -296,6 +301,8 @@ UR_TEST(aFirstLaunchBuildsTheOfficialValues) {
   UR_EXPECT_TRUE(manager.built->link_host_name == official.link_host_name);
   UR_EXPECT_TRUE(manager.built->wallet == official.wallet);
   UR_EXPECT_TRUE(manager.built->sso_google == official.sso_google);
+  UR_EXPECT_TRUE(manager.built->session_only_network_credential &&
+                 official.session_only_network_credential);
   UR_EXPECT_TRUE(!manager.built->vless && !manager.built->alt_url);
 }
 

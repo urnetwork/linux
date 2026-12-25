@@ -7,9 +7,12 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/compute/CloudWords.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -27,6 +30,19 @@ class CloudDelete : public LiveSheet {
   KeyedGroup store_;
 };
 
+// Takes a machine off the list that the person deleted in the cloud's own console. It deletes
+// nothing, so it names the machine: nothing here shows one that still runs and costs money.
+class CloudRemoved : public LiveSheet {
+ public:
+  CloudRemoved(Gtk::Widget& over, const urnet::SidecarCloudMachine& machine,
+               std::function<void(bool withStore)> confirmed, std::function<void()> left);
+
+ private:
+  bool withStore_ = false;
+  FactsCard facts_;
+  KeyedGroup store_;
+};
+
 class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesViewController,
                                                    urnet::SidecarCloudMachinesSnapshot> {
  public:
@@ -39,6 +55,7 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
  private:
   using Snapshot = urnet::SidecarCloudMachinesSnapshot;
 
+  void DrawUnfinished(const Snapshot* snapshot);
   void DrawList(const Snapshot* snapshot);
   void DrawMachine(const Snapshot& snapshot);
   void DrawSize(const Snapshot& snapshot);
@@ -48,6 +65,11 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
   bool asked_ = false;
   std::optional<Snapshot> shown_;
 
+  // each enclave whose making was cut off, with its Delete until it is gone
+  Gtk::Box unfinished_{Gtk::Orientation::VERTICAL, 12};
+  std::vector<std::pair<std::string, AttentionCard*>> cards_;
+  std::string said_;  // what a card said last of the machine that is open
+
   MessageCard notice_;
   HeadRead read_;
   KeyedGroup machines_;
@@ -55,6 +77,7 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
 
   MessageCard openNotice_;
   MessageCard signIn_;
+  KeyedGroup gone_;
   Gtk::Label* stoppedBy_ = nullptr;
   HeadRead machineRead_;
   KeyedGroup state_;
@@ -65,8 +88,13 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
 
   std::string picking_;
   std::unique_ptr<CloudPick> pick_;
+  // the machine that is asked about, "" for none
+  std::string deletes_;
   std::unique_ptr<CloudDelete> deleting_;
-  bool asksDelete_ = false;
+  std::string removes_;
+  std::unique_ptr<CloudRemoved> removing_;
+  // over the start of an enclave, until the page of the privacy tiers is accepted
+  std::unique_ptr<TiersTask> tiers_;
   std::string menu_;
 };
 

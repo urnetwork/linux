@@ -14,6 +14,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/KitRules.hpp"
 #include "sidecar/MoreBelow.hpp"
+#include "sidecar/Screen.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -62,12 +63,30 @@ button.ur-bot-session, button.ur-bot-line {
   background: none; background-image: none; border: none; box-shadow: none; border-radius: 8px;
   min-height: 32px; padding: 0 8px; font-weight: 400;
 }
+/* a file on a card: its words stand in line with the rows around it */
+button.ur-bot-filecard {
+  background-image: none; border-radius: 8px; margin: -4px -8px; padding: 4px 8px; font-weight: 400;
+}
 button.ur-bot-session { margin-left: -8px; }
 button.ur-bot-session:dir(rtl) { margin-left: 0; margin-right: -8px; }
 /* its words stand in line with the cards around it, and its ground goes past them */
 button.ur-bot-line { margin-left: -8px; margin-right: -8px; }
 button.ur-bot-session:hover, button.ur-bot-line:hover { background-color: $liftHover; }
 button.ur-bot-session:active, button.ur-bot-line:active { background-color: $liftPress; }
+
+/* one name of a line of names, which opens what it says of itself */
+button.ur-bot-name-button {
+  background: none; background-image: none; border: none; box-shadow: none; border-radius: 8px;
+  min-height: 32px; padding: 0 4px; margin: 0 -4px; font-weight: 400;
+}
+/* a pill that a press tells more of */
+.ur-bot-told > button {
+  background: none; background-image: none; border: none; box-shadow: none; border-radius: 999px;
+  min-height: 0; min-width: 0; padding: 0;
+}
+.ur-bot-told > button:hover { background-color: $liftHover; }
+button.ur-bot-name-button:hover { background-color: $liftHover; }
+button.ur-bot-name-button:active { background-color: $liftPress; }
 
 button.ur-bot-agent {
   background-image: none; background-color: $card; border: none; box-shadow: none;
@@ -298,6 +317,17 @@ int LinesHigh(int lines) {
   return static_cast<int>(lines * kLine * TextScale());
 }
 
+namespace {
+// Whether it stands on a page that scrolls, not among cards that share a height.
+bool OnPage(const Gtk::Widget& widget) {
+  for (const auto* over = widget.get_parent(); over; over = over->get_parent()) {
+    if (dynamic_cast<const CardStack*>(over)) return false;
+    if (dynamic_cast<const Column*>(over)) return true;
+  }
+  return false;
+}
+}  // namespace
+
 GivingWay::GivingWay() {
   scroller_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   scroller_.add_css_class("ur-bot-gives");
@@ -401,7 +431,9 @@ void GivingWay::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mi
   minimum = MeasureOf(words_, orientation, forSize, false);
   natural = MeasureOf(words_, orientation, forSize, true);
   if (orientation == Gtk::Orientation::VERTICAL) {
-    minimum = std::min(natural, LinesHigh(2) + MeasureOf(*more_, orientation, forSize, true));
+    // a page gives each thing its least, so there that is all of it
+    const int least = LinesHigh(2) + MeasureOf(*more_, orientation, forSize, true);
+    minimum = OnPage(*this) ? natural : std::min(natural, least);
   } else {
     minimum = std::max(minimum, MeasureOf(*more_, orientation, forSize, false));
   }
@@ -597,9 +629,9 @@ AnswerField::AnswerField(const Glib::ustring& name,
   // a word half typed by an input method isn't in the buffer yet
   OnHalfTyped(text_, [this](bool typing) { hint_.set_visible(!typing && told_.empty()); });
 
-  auto* scroller = Gtk::make_managed<GrowingField>(kFieldMaxHeight);
-  scroller->set_child(text_);
-  scroller->set_hexpand(true);
+  scroller_ = Gtk::make_managed<GrowingField>(kFieldMaxHeight);
+  scroller_->set_child(text_);
+  scroller_->set_hexpand(true);
 
   hint_.set_text(name);
   hint_.add_css_class("ur-sc-body");
@@ -614,12 +646,14 @@ AnswerField::AnswerField(const Glib::ustring& name,
   kit::MarkDecorative(hint_);  // the field is named by the same words
 
   auto* field = Gtk::make_managed<Gtk::Overlay>();
-  field->set_child(*scroller);
+  field->set_child(*scroller_);
   field->add_overlay(hint_);
   field->add_css_class("ur-sc-field");
   field->set_overflow(Gtk::Overflow::HIDDEN);
   append(*field);
 }
+
+void AnswerField::GiveWay() { scroller_->GiveWay(); }
 
 void AnswerField::Set(const std::string& text) {
   if (text == told_) return;
@@ -627,8 +661,14 @@ void AnswerField::Set(const std::string& text) {
   told_ = text;
   // cleared, or restored: what is typed meanwhile is on its way to the controller
   if (typed == text || (!text.empty() && !typed.empty())) return;
+  Replace(text);
+}
+
+void AnswerField::Replace(const std::string& now) {
+  told_ = now;
+  if (text() == now) return;
   setting_ = true;
-  text_.get_buffer()->set_text(text);
+  text_.get_buffer()->set_text(now);
   setting_ = false;
   ShowHint();
 }

@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "sidecar/ReadState.hpp"
 
@@ -28,6 +29,9 @@ std::string PersonId(const std::string& email, const std::string& id);
 
 // Why a thing can't be done now, "" where nothing is in the way.
 std::string TeamReason(const std::string& id);
+// Where the URnetwork program behind the app is older than what the page asks of it. It isn't
+// still to come: that is another answer.
+std::string NewerVersion();
 // What a refusal says: the server's words where it gave some, else the app's own. "" for
 // none.
 std::string RefusalText(const std::string& errorId, const std::string& message);
@@ -38,6 +42,10 @@ template <typename Read>
 ReadWords TeamReadWords(const Read& read, const std::string& empty = {}) {
   return TeamReadWords(read ? read->error_id : std::string(), empty);
 }
+
+// A safety number: three lines of four groups, read left to right in every language and
+// never in other digits. The person compares them with the ones on the other device.
+std::string NumberLines(const std::vector<std::string>& groups);
 
 // A day and a time, "" for 0.
 std::string DayAndTime(int64_t atMillis);

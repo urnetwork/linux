@@ -118,6 +118,7 @@ The Windows app uses the same SDK surface. Build: meson + ninja.
 | `packaging/{deb,rpm,arch}/` | nfpm configs and maintainer scripts |
 | `packaging/tarball/` | `install.sh` / `uninstall.sh` for distros without a native package |
 | `packaging/flatpak/` | Flatpak manifest (GUI only) |
+| `packaging/ur-engine-start.sh` | asks the `ur-engine` of a built AppImage or an installed Flatpak whether it starts there, confined |
 | `packaging/polkit/`, `packaging/selinux/` | polkit actions and SELinux policy module |
 | `build.sh` | local smoketest of the full release build |
 | `docs/` | distro support matrix, testing guides, parity notes |

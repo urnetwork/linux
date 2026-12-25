@@ -156,13 +156,18 @@ else
     # is the authority here" -- see kPolkitPolicyPath in ControlProtocol.hpp.
     MANIFEST="${LIB_DIR}/urnetworkd
 ${LIB_DIR}/libURnetworkSdk.so
-${LIB_DIR}/ur
-${LIB_DIR}/ur-engine
+${LIB_DIR}/ur-unlock
 ${BIN_DIR}/urnetwork
 ${BIN_DIR}/urnetwork-exclude
 /lib/systemd/system/urnetworkd.service
 /usr/lib/systemd/system/urnetworkd.service
 /etc/systemd/system/urnetworkd.service
+/lib/systemd/system/ur-unlock.service
+/usr/lib/systemd/system/ur-unlock.service
+/etc/systemd/system/ur-unlock.service
+/usr/share/dbus-1/system.d/network.ur.Unlock1.conf
+/etc/dbus-1/system.d/network.ur.Unlock1.conf
+${SHARE_DIR}/dbus-1/system-services/network.ur.Unlock1.service
 ${SHARE_DIR}/applications/com.bringyour.network.desktop
 ${SHARE_DIR}/metainfo/com.bringyour.network.metainfo.xml
 ${SHARE_DIR}/icons/hicolor/48x48/apps/com.bringyour.network.png
@@ -171,6 +176,7 @@ ${SHARE_DIR}/icons/hicolor/128x128/apps/com.bringyour.network.png
 ${SHARE_DIR}/icons/hicolor/256x256/apps/com.bringyour.network.png
 ${SHARE_DIR}/icons/hicolor/512x512/apps/com.bringyour.network.png
 ${SHARE_DIR}/polkit-1/actions/com.bringyour.network.policy
+${SHARE_DIR}/polkit-1/actions/network.ur.unlock.policy
 /etc/urnetwork/autostart/com.bringyour.network.desktop
 /etc/NetworkManager/conf.d/95-urnetwork.conf
 /etc/udev/rules.d/85-urnetwork-unmanaged.rules"
@@ -182,6 +188,8 @@ fi
 if [ -z "${PREFIX}" ] && [ -d /run/systemd/system ]; then
     run systemctl stop "${UNIT}" || true
     run systemctl disable "${UNIT}" || true
+    # the unlock helper, which the system bus started for a prompt
+    run systemctl stop ur-unlock.service >/dev/null 2>&1 || true
 fi
 
 # LIFT THE FIREWALL BEFORE DELETING THE ONLY THING THAT CAN LIFT IT.
@@ -285,6 +293,8 @@ fi
 
 if [ -z "${PREFIX}" ] && [ -d /run/systemd/system ]; then
     run systemctl daemon-reload
+    # dbus-broker forgets the unlock helper's name only when told
+    run systemctl reload dbus.service >/dev/null 2>&1 || true
 fi
 
 # Rerun what dpkg triggers would have: without this, mimeinfo.cache keeps

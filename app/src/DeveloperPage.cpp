@@ -1836,8 +1836,7 @@ Glib::ustring DeveloperPage::SessionLogStatusText(const Snapshot& snap) const {
   switch (snap.logState) {
     case DaemonSessionState::Unreachable:
       return T_("daemon_unreachable",
-                "The URnetwork system service is not running. Install or start it, then "
-                "try again.");
+                "The URnetwork system service isn't running. Open Connect to set it up.");
     case DaemonSessionState::DaemonTooOld:
       return T_("daemon_too_old",
                 "The URnetwork system service is out of date. Update it to connect.");

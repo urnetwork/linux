@@ -18,6 +18,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "DisplayText.hpp"
@@ -277,6 +278,17 @@ inline std::string InAppDirection(const std::string& sentence) {
   if (sentence.empty()) return sentence;
   if (ReadsFromRight()) return "\u200F" + sentence;
   return StartsFromRight(sentence) ? "\u200E" + sentence : sentence;
+}
+
+// A sentence that is one fact of several in a line has no full stop there.
+inline std::string WithoutFullStop(std::string sentence) {
+  for (const std::string_view stop : {".", "\u3002", "\u0964"}) {
+    if (sentence.size() < stop.size()) continue;
+    if (sentence.compare(sentence.size() - stop.size(), stop.size(), stop) != 0) continue;
+    sentence.resize(sentence.size() - stop.size());
+    break;
+  }
+  return sentence;
 }
 
 // The facts of a row's one supporting line, the blank ones left out:

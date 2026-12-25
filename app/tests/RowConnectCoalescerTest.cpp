@@ -223,5 +223,5 @@ UR_TEST(RowConnectCoalescer_TheHostCoalescesEveryRowClick) {
       CoalescerBody(window, "void MainWindow::ToggleConnect(bool disconnect) {");
   UR_EXPECT_TRUE(
       CoalescerInOrder(toggle, {"host_.CancelRowConnect(\"connect press\");",
-                                "StartTunnelUi(\"connect press\");"}));
+                                "StartTunnelUi(\"connect press\", urnet::ConnectGestureConnectButton, selection);"}));
 }

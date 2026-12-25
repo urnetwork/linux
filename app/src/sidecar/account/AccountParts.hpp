@@ -24,7 +24,8 @@ namespace urnw::sidecar::account {
 // person's from its first letter on: what a controller makes of it never moves the cursor.
 class LineField : public Gtk::Box {
  public:
-  enum class Kind { Text, Address, Email, Number, Secret };
+  // Exact is a name or an amount that goes on as it is typed, left to right.
+  enum class Kind { Text, Address, Email, Number, Exact, Secret };
   explicit LineField(const Glib::ustring& label, Kind kind = Kind::Text);
 
   std::function<void(const std::string& text)> onEdit;
@@ -34,6 +35,8 @@ class LineField : public Gtk::Box {
   std::string text() const { return entry_.get_text(); }
   void Clear();
   void Fill(const std::string& text);
+  // What counts while nothing is typed.
+  void SetPlaceholder(const Glib::ustring& text) { entry_.set_placeholder_text(text); }
   // Marked as wrong, with why where there are words for it.
   void SetWrong(bool wrong, const Glib::ustring& why = {});
 
@@ -46,11 +49,20 @@ class LineField : public Gtk::Box {
   bool filling_ = false;
 };
 
+// A secret to type in, dots until the person looks: in GTK's own password buffer, which
+// overwrites what it drops, written left to right, and nothing for an input method to learn.
+Gtk::PasswordEntry* MakeSecretEntry(const Glib::ustring& name);
+
 // Dark on light for a camera, in either look. Hidden where the text is too long for a code.
 class CodePicture : public Gtk::DrawingArea {
  public:
   CodePicture(const std::string& text, const Glib::ustring& name);
 };
+
+// The safety number, as both devices show it: read left to right in every language and never
+// in other digits. Hidden for "".
+Gtk::Label* MakeSafetyNumber();
+void ShowSafetyNumber(Gtk::Label& number, const std::string& lines);
 
 // A row that copies `text`, which is shown only where `shown` says so.
 void ShowCopyRow(Row& row, const Glib::ustring& name, const std::string& text,
@@ -67,7 +79,8 @@ class ActSheet {
     int64_t id = 0;
     std::string phase;
     Glib::ustring title;
-    // beside Cancel; without one there is Done alone
+    // beside Cancel; without one there is Done alone. One that `approves` waits until the
+    // end of the words of this phase was on screen.
     std::optional<Action> act;
     bool busy = false;
     // Cancel, Done, Escape

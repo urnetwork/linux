@@ -51,10 +51,11 @@ bool WasRead(const Read& read) {
 }
 
 // `Read` is the sdk's SidecarReadState. `unavailableLine` and `lockedLine` are the
-// common words, translated.
+// common words, translated. `storageLine` is why the person's storage can't be used now,
+// where that is the reason: it says more than the page's own words.
 template <typename Read>
 ReadView ReadViewOf(const Read& read, const ReadWords& words, const std::string& unavailableLine,
-                    const std::string& lockedLine) {
+                    const std::string& lockedLine, const std::string& storageLine = {}) {
   const auto orElse = [](const std::string& own, const std::string& common) {
     return own.empty() ? common : own;
   };
@@ -69,17 +70,20 @@ ReadView ReadViewOf(const Read& read, const ReadWords& words, const std::string&
     return view;
   }
   view.body = ReadBody::Message;
+  const std::string& failed = storageLine.empty() ? words.failed : storageLine;
   if (read.state == "empty" && words.emptyMustBeNew && view.stale != Staleness::None) {
-    view.message = words.failed;
+    view.message = failed;
     view.retry = true;
   } else if (read.state == "empty") {
     view.message = words.empty;
   } else if (read.state == "failed") {
-    view.message = words.failed;
+    view.message = failed;
   } else if (read.state == "locked") {
     view.message = orElse(words.locked, lockedLine);
   } else if (read.state == "not_allowed") {
     view.message = orElse(words.notAllowed, unavailableLine);
+  } else if (!storageLine.empty()) {
+    view.message = storageLine;
   } else {
     view.message = orElse(words.unavailable, unavailableLine);
   }

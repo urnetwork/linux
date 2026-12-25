@@ -29,6 +29,10 @@
 //                                    (once a local day each; DataPlanAlerts.hpp)
 //   "pro_ending_notified_end" int    the Pro end (unix seconds) the Pro ending
 //                                    notification was posted for
+//   "deleted_network_id", "deleted_network_name"
+//                             string   the network whose sign-in ended because it was
+//                                    deleted, until its data is erased here
+//                                    (sidecar/account/DeletedNetwork.hpp)
 //   "dns_settings_mirrored:<host>/<env>"
 //                             bool   one network space's dns settings mirror
 //                                    holds every write since it last matched

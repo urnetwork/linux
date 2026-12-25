@@ -17,9 +17,11 @@ std::string GroupTitle(const std::string& id) {
 std::string RowTitle(const std::string& id) {
   if (id == "pending_approvals") return T_("settings_pending_approvals", "Pending approvals");
   if (id == "automatic_approvals") return T_("settings_auto_approval_title", "Automatic approvals");
+  if (id == "lasting_approvals") return T_("approvals_lasting_title", "Lasting approvals");
   if (id == "privacy") return T_("private_title", "Privacy");
   if (id == "disclosures") return T_("disclosures_title", "Disclosures");
   if (id == "other_devices") return T_("other_device_title", "Other devices");
+  if (id == "recovery_code") return T_("recovery_code", "Recovery code");
   if (id == "connected_services") return T_("settings_connected_services", "Connected services");
   if (id == "calendars") return T_("calendar_links_title", "Calendars");
   if (id == "agents") return T_("bot_agents_title", "Agents");

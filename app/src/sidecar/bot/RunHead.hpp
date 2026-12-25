@@ -24,6 +24,7 @@ struct HeadRoutes {
   std::function<void()> agents;
   std::function<void()> balance;
   std::function<void()> leftOpen;
+  std::function<void()> kept;
 };
 
 // What's left open, in words: amber once something waited on the person for a week.
@@ -31,6 +32,7 @@ struct LeftOpenFact {
   std::string parts;  // by name, "" for none known
   std::string count;  // of all of them, where the parts don't fit
   bool amber = false;
+  std::string kept;  // of folders with unsaved work, beside the counts
 };
 
 // Holds its child at no more than a width, whatever it would like.
@@ -101,7 +103,7 @@ class RunHead {
   void ShowAgents();
   void ShowFade();
   void Narrow();
-  // The last pill names its parts where every pill then stands whole on the line.
+  // What is left open names its parts where every pill then stands whole on the line.
   void ShowOpen();
   bool PartsFit() const;
 
@@ -113,7 +115,7 @@ class RunHead {
   Gtk::Box under_{Gtk::Orientation::HORIZONTAL, 0};
   Gtk::ScrolledWindow scroller_;
   Gtk::Box pills_{Gtk::Orientation::HORIZONTAL, 8};
-  Pill harness_, model_, agents_, balance_, leftOpen_;
+  Pill harness_, model_, agents_, balance_, leftOpen_, kept_;
   bool wide_ = true;
   bool low_ = false;
   bool counted_ = false;

@@ -67,6 +67,8 @@ class PlanSheet : public LiveSheet {
   PlanSheet(Gtk::Widget& over, Actions actions);
   // A snapshot with a sheet.
   void Show(const urnet::SidecarComputePlansSnapshot& snapshot);
+  // Why the form of an enclave opened, over it; "" for none.
+  void SetLaunchWhy(const std::string& why) { launch_.SetWhy(why); }
   // Which of them it shows.
   const std::string& kind() const { return kind_; }
 
@@ -100,6 +102,7 @@ class PlanSheet : public LiveSheet {
   Gtk::Label* includes_ = nullptr;
   KeyedGroup plans_;
   KeyedGroup elsewhere_;
+  Gtk::Label* beyond_ = nullptr;
   Gtk::Label* prorated_ = nullptr;
   FactsCard comparison_;
   Gtk::Label* shared_ = nullptr;

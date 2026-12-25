@@ -1,12 +1,11 @@
 // The start of an enclave of the person's own (T3, T67): a saved one or a new one, its
 // machine, who runs it and whether its month is set aside, and then the terms that this
-// device was answered, with what has to be read first. In a sheet of its own (T3) and in
-// the plans' (T67). GTK main loop only.
+// device was answered. In a sheet of its own (T3) and in the plans' (T67). GTK main loop
+// only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <functional>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -27,16 +26,15 @@ class LaunchBody : public Column {
   explicit LaunchBody(Actions actions);
   // A snapshot whose `launch` is there.
   void Show(const urnet::SidecarComputePlansSnapshot& snapshot);
-  // All that the person accepts there, "" while nothing asks. The page says once its end
-  // was on the screen, and only then can it be accepted.
-  const std::string& request() const { return request_; }
-  void TellSeen();
+  // Why it opened where a press elsewhere should have been enough; "" for none.
+  void SetWhy(const std::string& why);
 
  private:
+  Gtk::Label* why_ = nullptr;
   void MakeChoice();
   void DrawEnclaves(const urnet::SidecarComputePlansSnapshot& snapshot, bool shows);
   void DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, bool shows);
-  void DrawTerms(const urnet::SidecarComputeLaunch& launch);
+  void DrawTerms(const urnet::SidecarComputeLaunchTerms& terms);
 
   const Actions actions_;
   Gtk::Widget* loading_ = nullptr;
@@ -63,9 +61,6 @@ class LaunchBody : public Column {
 
   Column terms_;
   std::string termsDigest_;
-  std::string request_;
-  std::optional<urnet::SidecarComputeDisclosure> asks_;
-  std::string told_;  // the disclosure that the controller was told was seen
 };
 
 }  // namespace urnw::sidecar::bot

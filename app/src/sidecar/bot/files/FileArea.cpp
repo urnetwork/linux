@@ -8,8 +8,9 @@
 namespace urnw::sidecar::bot {
 
 void AddFiles(Areas& areas) {
-  // a file by its path, a draft of one, and what the person's own words may mean
-  for (const char* name : {"T43", "T44", "T46"}) {
+  // a file by its path, a draft of one, what the person's own words may mean, and a line of
+  // a Go app's source
+  for (const char* name : {"T43", "T44", "T46", "file_line"}) {
     areas.AddScreen(name, [](const ScreenContext& context) -> Screen* {
       return Gtk::make_managed<FileScreen>(context);
     });

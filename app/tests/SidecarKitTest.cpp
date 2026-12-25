@@ -173,6 +173,15 @@ UR_TEST(ASupportingLineReadsInTheAppsDirection) {
   UR_EXPECT_TRUE(none.empty());
 }
 
+UR_TEST(ASentenceAmongFactsHasNoFullStop) {
+  UR_EXPECT_TRUE(JoinFacts({WithoutFullStop("Sends mail."), "nas"}) == "Sends mail · nas");
+  UR_EXPECT_TRUE(WithoutFullStop("\u904B\u884C\u3002") == "\u904B\u884C");
+  UR_EXPECT_TRUE(WithoutFullStop("\u091A\u0932\u093E\u0964") == "\u091A\u0932\u093E");
+  // what ends in another way stays, and so does a stop inside it
+  UR_EXPECT_TRUE(WithoutFullStop("On ur.io") == "On ur.io");
+  UR_EXPECT_TRUE(WithoutFullStop("") == "");
+}
+
 UR_TEST(ASentenceThatBeginsWithANameReadsInTheAppsDirection) {
   const std::string arabic = InSentence("\u0645\u062D\u0645\u062F");
   // read from the left, only a name read from the right would turn the sentence

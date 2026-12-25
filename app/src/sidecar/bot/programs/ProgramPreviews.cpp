@@ -57,6 +57,22 @@ void AddProgramPreviews(Areas& areas) {
            [](ProgramsScreen& screen) { screen.ShowSample(ProgramsOf(), ProgramOf()); });
   programs("bot-program-agents",
            [](ProgramsScreen& screen) { screen.ShowSample(ProgramsOf(), ProgramOf(23)); });
+  // what came of its schedule: paused until the person does something, and a time that failed
+  programs("bot-program-paused", [](ProgramsScreen& screen) {
+    auto program = ProgramOf();
+    auto& times = *program.page->times;
+    times.next_run_at_millis = 0;
+    times.paused = true;
+    times.paused_for = urnet::SidecarSchedulePausedBudget;
+    screen.ShowSample(ProgramsOf(), program);
+  });
+  programs("bot-program-failed", [](ProgramsScreen& screen) {
+    auto program = ProgramOf();
+    auto& times = *program.page->times;
+    times.failed = urnet::SidecarScheduleFailedProvider;
+    times.failed_at_millis = times.next_run_at_millis - 48 * 3'600'000;
+    screen.ShowSample(ProgramsOf(), program);
+  });
   programs("bot-program-run", [](ProgramsScreen& screen) {
     screen.ShowSample(ProgramsOf(), ProgramSheetOf(urnet::SidecarProgramSheetRun));
   });
@@ -165,6 +181,9 @@ void AddProgramPreviews(Areas& areas) {
   });
   templates("bot-template-installed", TemplatesRoute(), TemplateReceiptOf);
   templates("bot-template-drafts", TemplateDraftsRoute("limiter"), TemplateDraftsOf);
+  templates("bot-template-teach", TemplatesRoute(), TemplateTeachOf);
+  templates("bot-template-teach-plan", TemplatesRoute(), TemplateTeachPlanOf);
+  templates("bot-template-teach-few", TemplatesRoute(), TemplateTeachFewOf);
 
   const auto results = [&add](const char* name, bool reports,
                               std::function<urnet::SidecarTemplateResultsSnapshot()> make) {
@@ -178,6 +197,9 @@ void AddProgramPreviews(Areas& areas) {
   };
   results("bot-template-checks", false, TemplateChecksOf);
   results("bot-template-report", true, TemplateReportOf);
+  results("bot-template-report-skill", true, TemplateSkillReportOf);
+  results("bot-template-report-taught", true, TemplateTaughtOf);
+  results("bot-template-report-not-needed", true, TemplateNotNeededOf);
 
   const auto skills = [&add](const char* name, std::function<void(SkillsScreen& screen)> show) {
     add(name, [show = std::move(show)](ScreenContext context) -> Screen* {

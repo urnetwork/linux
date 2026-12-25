@@ -44,10 +44,18 @@ std::string MonthText(int64_t year, int64_t month);
 ReadView UnavailableView(const ReadWords& words);
 std::string UnavailableLine(const ReadWords& words);
 std::string LockedLine();
+// Why the person's storage can't be used now, by the id of a read's error or a review's
+// problem; `device` is what its move waits for. "" for any other id.
+std::string StorageLine(const std::string& id, const std::string& device = {});
+template <typename Read>
+ReadView ReadViewOf(const Read& read, const ReadWords& words) {
+  return ReadViewOf(read, words, UnavailableLine({}), LockedLine(),
+                    StorageLine(read.error_id, read.error_device_name));
+}
 template <typename Snapshot>
 ReadView ReadViewFor(const Snapshot* snapshot, const ReadWords& words) {
   if (!snapshot || !snapshot->read) return UnavailableView(words);
-  return ReadViewOf(*snapshot->read, words, UnavailableLine({}), LockedLine());
+  return ReadViewOf(*snapshot->read, words);
 }
 
 // The values of one of the sdk's lists, which are absent where they are empty.
@@ -169,6 +177,9 @@ template <typename Controller>
 auto LoadNewer(const Controller& c, long) -> decltype(c.loadEarlier()) {
   c.loadEarlier();
 }
+// A list that is always read from its first row has none before it.
+template <typename Controller>
+void LoadNewer(const Controller&, ...) {}
 
 template <typename Controller, typename Snapshot>
 class ControllerScreen : public Screen {
@@ -200,6 +211,14 @@ class ControllerScreen : public Screen {
                  std::function<void(const Controller&)> beforeStart = {}) {
     ShowsWithoutSidecar();
     holder_ = &HoldByApi<Controller, Snapshot>(
+        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
+        std::move(beforeStart));
+  }
+  // The same on `ur daemon` itself (Screen::HoldByDaemon).
+  void OpenByDaemon(std::function<Controller(const urnet::SidecarDaemon&)> open,
+                    std::function<void(const Controller&)> beforeStart = {}) {
+    ShowsWithoutSidecar();
+    holder_ = &HoldByDaemon<Controller, Snapshot>(
         std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
         std::move(beforeStart));
   }

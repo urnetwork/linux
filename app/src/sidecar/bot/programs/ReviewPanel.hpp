@@ -27,7 +27,7 @@ struct SidecarReviewAsk;
 namespace urnw::sidecar::bot {
 
 // Why a review or its act stopped (SidecarReviewProblem*). "" for nothing.
-std::string ReviewProblemWords(const std::string& problem);
+std::string ReviewProblemWords(const std::string& problem, const std::string& device = {});
 // Whether what is entered can still be changed: nothing is under review or done.
 bool ReviewsForm(const urnet::SidecarReview* review);
 

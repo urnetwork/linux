@@ -35,7 +35,8 @@ a known follow-up, do not silently pretend loopback is private.
 |---|---|---|
 | `/usr/lib/urnetwork/urnetworkd` | daemon pkg | the daemon binary |
 | `/usr/lib/urnetwork/libURnetworkSdk.so` | daemon pkg | rpath `$ORIGIN` |
-| `/usr/lib/urnetwork/ur`, `ur-engine` | daemon pkg | the app's own `ur`, not on PATH: the app starts it as the person signed in (`packaging/lib/common.sh` `stage_ur`; sidecar DESIGN.md 18.4). No unit and no service. The separate `ur` package's files are elsewhere |
+| `/usr/lib/urnetwork/ur-unlock` | daemon pkg | the helper that has the system ask for the person's password, with `/lib/systemd/system/ur-unlock.service`, `/usr/share/dbus-1/system-services/network.ur.Unlock1.service`, `/usr/share/dbus-1/system.d/network.ur.Unlock1.conf` and `/usr/share/polkit-1/actions/network.ur.unlock.policy` (`packaging/lib/common.sh` `stage_ur_unlock`). On an immutable layout the bus policy goes to `/etc/dbus-1/system.d`: the bus reads none in `/usr/local/share` |
+| `lib/urnetwork/ur-engine`, `lib/urnetwork/go-apps/` | AppImage, Flatpak | beside the window's program, below its own prefix; never installed on the computer (`stage_app_helpers`). No package carries `ur`: the app runs Burner, Bot and Storage in its own process, and `ur` is a package of its own |
 | `/usr/bin/urnetwork` | daemon pkg | **launcher script**, the stable `Exec=` target |
 | `/usr/bin/urnetwork-exclude` | daemon pkg | per-app split tunnel launcher (`urnetwork-exclude <command>`) |
 | `/lib/systemd/system/urnetworkd.service` | daemon pkg | `/lib`, in every release's load path |

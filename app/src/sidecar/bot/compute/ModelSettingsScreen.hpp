@@ -13,6 +13,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "sidecar/bot/compute/WaysView.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -80,7 +81,7 @@ class ModelSettingsScreen final : public BotScreen<urnet::SidecarModelSettingsVi
   Row* effort_ = nullptr;
   std::string effortDigest_;
   Group rules_;
-  Row* teeOnly_ = nullptr;
+  Row* privacy_ = nullptr;
   Row* ways_ = nullptr;
   Row* where_ = nullptr;
   Row* allow_ = nullptr;
@@ -119,6 +120,7 @@ class ModelSettingsScreen final : public BotScreen<urnet::SidecarModelSettingsVi
   WindowedList<urnet::SidecarModelAllowRow> allowed_;
 
   std::unique_ptr<ModelResetSheet> resetSheet_;
+  std::unique_ptr<TiersTask> tiers_;
 };
 
 }  // namespace urnw::sidecar::bot

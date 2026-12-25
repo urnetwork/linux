@@ -33,6 +33,9 @@ namespace urnw::sidecar::bot {
 // What the person may answer. An answer names the version that was shown.
 struct CardActions {
   std::function<void(const std::string& key, int64_t version, bool approve)> decide;
+  // whether the system can ask for this computer's password; false brings the dialog that
+  // sets it up in the act's place
+  std::function<bool()> canAskPassword;
 
   std::function<void(const std::string& key, int64_t revision)> sendDelivery;
   std::function<void(const std::string& key, int64_t revision)> refuseDelivery;
@@ -46,7 +49,10 @@ struct CardActions {
   std::function<void(const std::string& key)> sendText;
   std::function<void(const std::string& key)> cancel;
   std::function<void(const std::string& key)> readNotice;
+  std::function<void(const std::string& key)> seeTiers;  // who can read the work (T86)
   std::function<void(const std::string& plan, bool wait)> setAlwaysWait;
+  // the page of one of the person's own provider keys
+  std::function<void(const std::string& key)> openKey;
 
   std::function<void(const std::string& key, int64_t part, int64_t option, bool chosen)> choosePart;
   std::function<void(const std::string& key, int64_t part, bool chosen, const std::string& text)>
@@ -80,6 +86,18 @@ class RunCards : public CardStack {
   std::vector<std::pair<std::string, Gtk::Widget*>> cards_;
   std::vector<std::pair<std::string, Gtk::Widget*>> kept_;
   bool came_ = false;
+};
+
+// Under the approvals that say a device was offline when the person went on here: from
+// now on nothing waits for them because of that. It answers none of the cards.
+class StopAskingRow : public Gtk::Box {
+ public:
+  explicit StopAskingRow(std::function<void()> stop);
+  void Show(const std::string& stopAskingId);  // the thread's, "" for no such row
+
+ private:
+  FailedLine failed_;
+  Gtk::Button* stop_ = nullptr;
 };
 
 }  // namespace urnw::sidecar::bot

@@ -53,14 +53,17 @@ std::vector<ApprovalSentence> WarningsOf(const Detail& detail) {
   return warnings;
 }
 
+bool OfCalendar(const Detail& detail) { return detail.action_id == "calendar_write"; }
+
 // The item's lines, or those that say to support which item it was: a proposal's id is
 // one of them.
-std::vector<ApprovalLine> LinesOf(const ApprovalFields& fields, bool support) {
+std::vector<ApprovalLine> LinesOf(const ApprovalFields& fields, bool support,
+                                  bool calendar = false) {
   urnet::SidecarApprovalFieldList chosen;
   for (const Field& field : ValuesOf(fields)) {
     if ((field.label_id == urnet::SidecarApprovalFieldProposal) == support) chosen.push_back(field);
   }
-  return ApprovalLinesOf(chosen);
+  return ApprovalLinesOf(chosen, calendar);
 }
 
 void AddLine(std::vector<ApprovalLine>& lines, const char* label, const std::string& value,
@@ -75,7 +78,8 @@ std::vector<ApprovalLine> AboutOf(const Detail& detail) {
           UnnamedApprovalAct(detail.kind_id, detail.action_id));
   if (detail.template_ || detail.use_count > 1)
     AddLine(lines, T_("settings_approval_uses", "Number of uses"), CountText(detail.use_count));
-  for (ApprovalLine& line : LinesOf(detail.fields, false)) lines.push_back(std::move(line));
+  for (ApprovalLine& line : LinesOf(detail.fields, false, OfCalendar(detail)))
+    lines.push_back(std::move(line));
   if (detail.asks_presence) {
     AddLine(lines, T_("approval_field_confirm", "Confirmation"),
             T_("other_device_presence_required", "Presence check required"));
@@ -83,6 +87,16 @@ std::vector<ApprovalLine> AboutOf(const Detail& detail) {
   AddLine(lines, T_("device", "Device"), Name(detail.device_name));
   if (detail.at_millis)
     AddLine(lines, T_("approval_field_raised", "Requested"), AgoText(detail.at_millis));
+  return lines;
+}
+
+// The name that a new device gave itself, and whose it is said to be.
+std::vector<ApprovalLine> ClaimsOf(const Detail& detail) {
+  std::vector<ApprovalLine> lines;
+  AddLine(lines, T_("name_label", "Name"), Name(detail.claimed_device_name));
+  AddLine(lines, T_("approval_claims_whose", "Whose device"),
+          detail.claimed_member_mine ? T_("approval_claims_yours", "It’s yours")
+                                     : SanitizeExternalDisplayText(detail.claimed_member_email));
   return lines;
 }
 
@@ -151,6 +165,9 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     // before what they are about, so they are read first
     inner().AddBlock(warnings_);
     inner().AddCard(about_);
+    claimsNote_ = inner().AddNote(T_(
+        "approval_claims_note", "The request says this about the device. Nobody has checked it."));
+    inner().AddCard(claims_);
     safetyTitle_ = inner().AddTitle(T_("team_wait_number", "Safety number"));
     inner().AddCard(safety_);
     inner().AddCard(compare_);
@@ -173,10 +190,15 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                     T_("approvals_failed", "Couldn’t load approvals.")};
     words.emptyMustBeNew = true;
     ShowRows(snapshot, words);
+    const bool notUnlocked =
+        snapshot && snapshot->outcome_id == urnet::SidecarApprovalsOutcomeUnlock;
     const std::string outcome =
-        snapshot
+        notUnlocked ? ApprovalUnlockWords(snapshot->outcome_unlock_id)
+        : snapshot
             ? ApprovalOutcome(snapshot->outcome_id, snapshot->outcome_text, snapshot->closed_id)
             : "";
+    PasswordRefused(notUnlocked && snapshot->outcome_unlock_id == urnet::SidecarUnlockNotInstalled);
+    if (snapshot && snapshot->detail && snapshot->detail->asks_unlock) AsksPassword(true);
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }};
     outcome_.Show(outcome, dismiss);
@@ -198,6 +220,9 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     meanings_.Show(ApprovalSentencesOf(detail.meanings));
     warnings_.Show(WarningsOf(detail));
     about_.Show(AboutOf(detail));
+    const std::vector<ApprovalLine> claims = ClaimsOf(detail);
+    claimsNote_->set_visible(!claims.empty());
+    claims_.Show(claims);
     safety_.Show(detail.safety_number);
     safetyTitle_->set_visible(!detail.safety_number.empty());
     compare_.Show(
@@ -266,7 +291,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
           warnings->Show(sentences);
           card->AddBlock(*warnings);
         }
-        const auto lines = ApprovalLinesOf(event.fields);
+        const auto lines = ApprovalLinesOf(event.fields, true);
         if (!lines.empty()) card->AddBlock(*MakeApprovalLines(lines));
         events_.append(*card);
         eventRows_.push_back(row);
@@ -290,12 +315,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       const auto& worker = workers[index];
       row.SetTitle(worker.device_id);
       row.ShowWhole();
-      row.SetNote(JoinFacts({Format(T_("approval_device_added", "Added {}"),
-                                    InSentence(AgoText(worker.admitted_at_millis))),
-                             worker.changed_at_millis
-                                 ? Format(T_("bot_sessions_last_active", "Last active {}"),
-                                          InSentence(AgoText(worker.changed_at_millis)))
-                                 : std::string()}));
+      row.SetNote(Format(T_("approval_device_added", "Added {}"),
+                         InSentence(AgoText(worker.admitted_at_millis))));
     });
   }
 
@@ -316,7 +337,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                           deciding == urnet::SidecarDecisionDeny};
     const FootButton approve{ButtonKind::Primary,
                              {T_("bot_run_approve", "Approve"),
-                              [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
+                              [this, version, unlocks = detail.asks_unlock] {
+                                if (unlocks && !CanAskPassword()) return;
+                                Decide(version, urnet::SidecarDecisionApprove);
+                              },
                               false,
                               detail.can_approve && idle,
                               {},
@@ -339,7 +363,14 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       if (detail.can_deny) buttons.push_back(deny);
       if (detail.offers_approve) buttons.push_back(approve);
     }
-    ShowReasons(ApprovalSentencesOf(detail.reasons), buttons);
+    std::vector<ApprovalSentence> reasons = ApprovalReasonsOf(detail);
+    // the system's prompt, which follows Approve, has the same code
+    if (detail.asks_unlock && detail.offers_approve) {
+      const std::string ask = ApprovalAskWords(
+          detail.unlock_code, detail.asks_key && deciding == urnet::SidecarDecisionApprove);
+      if (!ask.empty()) reasons.push_back({ask, {}});
+    }
+    ShowReasons(std::move(reasons), buttons);
   }
 
   // Why this device takes no approval of it stands where Approve would be, over what is
@@ -370,6 +401,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   ApprovalSentences meanings_;
   ApprovalSentences warnings_{true};
   ApprovalLinesCard about_;
+  Gtk::Label* claimsNote_ = nullptr;
+  ApprovalLinesCard claims_;
   Gtk::Label* safetyTitle_ = nullptr;
   TextCard safety_{true};
   KeyedGroup compare_;
@@ -572,6 +605,38 @@ void AddPreviews(Areas& areas) {
   newer.detail->offers_approve = newer.detail->can_approve = false;
   add("approval-newer", newer);
 
+  // what this computer's own agent asks: the system's prompt follows Approve, with this code
+  Snapshot unlock = mail;
+  unlock.detail->asks_unlock = true;
+  unlock.detail->unlock_code = "K7Q2M4";
+  add("approval-unlock", unlock);
+  unlock.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
+  unlock.outcome_unlock_id = urnet::SidecarUnlockTooMany;
+  add("approval-unlock-too-many", unlock);
+  unlock.outcome_unlock_id = urnet::SidecarUnlockNotInstalled;
+  add("approval-unlock-no-service", unlock);
+  // one that the approval key approves, while the key waits for the finger
+  Snapshot keyed = unlock;
+  keyed.outcome_id.clear();
+  keyed.outcome_unlock_id.clear();
+  keyed.detail->asks_key = true;
+  keyed.detail->meanings =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteKeyLasting)};
+  add("approval-key", keyed);
+  keyed.deciding_id = urnet::SidecarDecisionApprove;
+  add("approval-key-waits", keyed);
+  keyed.deciding_id.clear();
+  keyed.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
+  keyed.outcome_unlock_id = urnet::SidecarUnlockNoKey;
+  add("approval-key-none", keyed);
+  // one that lasts, for which the unlock is not enough here
+  Snapshot lasting = record;
+  lasting.detail->reasons =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteUnlockLasting)};
+  lasting.detail->instead = SampleNote(urnet::SidecarApprovalNoteInsteadDeviceKey);
+  lasting.detail->offers_approve = lasting.detail->can_approve = false;
+  add("approval-unlock-lasting", lasting);
+
   Snapshot calendar = Sample(5);
   calendar.detail = SampleDetail("request", "calendar_write");
   calendar.detail->asks_presence = true;
@@ -602,10 +667,27 @@ void AddPreviews(Areas& areas) {
       urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesAdmitDevice)};
   admission.detail->safety_number =
       "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
+  admission.detail->claimed_device_name = "sam-laptop";
+  admission.detail->claimed_member_email = "sam@example.com";
   admission.detail->asks_compare = true;
   admission.detail->can_approve = false;
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
   add("approval-admission", admission);
+
+  // somebody used the recovery code of this person, who can stop it until its time
+  Snapshot recovery = Sample(5);
+  recovery.detail = SampleDetail("recovery_window", "");
+  recovery.detail->meanings = urnet::SidecarApprovalNoteList{
+      SampleNote("does_recover_mine"), SampleNote("does_recover_owner"),
+      SampleNote("does_recover_from", {SampleValue(urnet::SidecarApprovalValueTime, "", "time",
+                                                   1'766'259'200'000)})};
+  recovery.detail->claimed_device_name = "sam-laptop";
+  recovery.detail->claimed_member_mine = true;
+  recovery.detail->offers_approve = false;
+  add("approval-recovery", recovery);
+  // the same on a device that this code let in earlier, which can't stop it
+  recovery.detail->meanings->at(1) = SampleNote("does_recover_same_code");
+  add("approval-recovery-same-code", recovery);
 
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail("recovery_unseen", "");

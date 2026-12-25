@@ -117,7 +117,7 @@ UR_TEST(connectCommandsRunOnTheQueue) {
   }
   // the start in front of a connect is one queued connect with it
   const std::string start = wiring::FunctionBody(host, "bool SdkHost::StartAndConnect(");
-  UR_EXPECT_TRUE(wiring::Before(start, "ConnectCommandQueue::Kind::Connect", "StartTunnel(reason, location)"));
+  UR_EXPECT_TRUE(wiring::Before(start, "ConnectCommandQueue::Kind::Connect", "StartTunnel(reason, location, target.prompt)"));
   // and the presentation's controllers open and close behind the commands
   const std::string presentation =
       wiring::FunctionBody(host, "void SdkHost::SetPresentationActive(bool active) {");
@@ -133,7 +133,7 @@ UR_TEST(connectTapIsShownBeforeTheCommandIsQueued) {
       window, "void MainWindow::StartTunnelUi(const char* reason, const char* gesture,\n"
               "                               const SdkHost::ConnectTarget& target) {");
   UR_EXPECT_TRUE(wiring::Before(start, "NoteTap(connect_tap::Pending::Connect);",
-                                "host_.StartAndConnect(reason, target,"));
+                                "host_.StartAndConnect(reason, start,"));
   // no start, and no read of the selection, on the GTK thread
   for (const char* signature :
        {"void MainWindow::StartTunnelUi(const char* reason) {",

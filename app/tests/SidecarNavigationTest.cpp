@@ -69,6 +69,7 @@ struct SdkShell {
   std::optional<std::vector<SdkTab>> tabs;
   std::optional<std::vector<SdkRow>> settings_rows;
   std::optional<SdkBar> bar;
+  bool update_required = false;
 };
 
 }  // namespace
@@ -166,6 +167,22 @@ UR_TEST(TodaysPagesOpenUnderAccount) {
   nav.Reset();
   UR_EXPECT_TRUE(nav.section() == Section::Connect);
   UR_EXPECT_TRUE(nav.screens(Section::Account).empty());
+}
+
+UR_TEST(ALinkToASectionsFirstScreenOpensNothingOverIt) {
+  Navigator nav = TwoPanes();
+  // beside the list it would be the list once more
+  nav.Follow(Section::Burner, {{"B1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, {}, false}));
+  nav.Follow(Section::Burner, {{"B1"}, {"B5", "m1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, Route{"B5", "m1"}, false}));
+  // and with one pane, Back would lead from it to itself
+  nav.SetTwoPanes(false);
+  nav.Follow(Section::Bot, {{"T1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Bot, true, {}, false}));
+  // one of its things is a screen of its own
+  nav.Follow(Section::Bot, {{"T1", "run1"}});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Bot, false, Route{"T1", "run1"}, true}));
 }
 
 UR_TEST(TheShellFoldsWithTheWindow) {
@@ -385,6 +402,21 @@ UR_TEST(ANewestFirstListTurnsBothEndsAround) {
 
 // The kit's "shown" cases (Android's kit-vectors.json), from the state on: which
 // state a read is in is decided and tested in the sdk.
+UR_TEST(AListIsGoneThroughAtItsFootOrHundredsOfRowsOn) {
+  ListWindow window(ListWindow::Newest::Top);
+  window.SetEnds(ListEnd::None, ListEnd::None);
+  UR_EXPECT_FALSE(window.isThrough(false));
+  UR_EXPECT_TRUE(window.isThrough(true));
+  // more rows are still to come under the last one
+  for (const ListEnd below : {ListEnd::More, ListEnd::Loading, ListEnd::Failed}) {
+    window.SetEnds(below, ListEnd::None);
+    UR_EXPECT_FALSE(window.isThrough(true));
+  }
+  // so far on that its first rows are no longer held
+  window.SetEnds(ListEnd::More, ListEnd::More);
+  UR_EXPECT_TRUE(window.isThrough(false));
+}
+
 UR_TEST(EachStateOfAReadHasItsOwnWords) {
   const ReadWords words{"No sessions yet", "Sessions couldn't be read", "", "Only an admin can see this", ""};
   const auto view = [&words](const Read& read) {
@@ -410,6 +442,17 @@ UR_TEST(EachStateOfAReadHasItsOwnWords) {
     UR_EXPECT_TRUE(old.stale != Staleness::None);
     UR_EXPECT_TRUE(view({"empty", stale}).message == "No sessions yet");
   }
+  // what is wrong with the person's storage says more than the page's own words, but not
+  // than who may see it
+  const std::string storage = WordsForStorage("storage_switching")->english;
+  const auto moving = [&](const char* state) {
+    return ReadViewOf(Read{state}, words, "Not available right now", "Unlock this device", storage);
+  };
+  UR_EXPECT_TRUE(moving("failed").message == storage && moving("unavailable").message == storage);
+  UR_EXPECT_TRUE(moving("not_allowed").message == "Only an admin can see this");
+  UR_EXPECT_TRUE(moving("locked").message == "Unlock this device");
+  UR_EXPECT_TRUE(moving("empty").message == "No sessions yet");
+  UR_EXPECT_FALSE(WordsForStorage("something_new").has_value());
   // a state this app does not know is never drawn as empty
   for (const char* state : {"unavailable", "", "something_new"}) {
     UR_EXPECT_TRUE(view({state}).message == "Not available right now");
@@ -452,6 +495,15 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
                                            {"survey", "", true}}));
   UR_EXPECT_TRUE(state.bar.skippedRepoNames == (std::vector<std::string>{"notes", "photos"}));
   UR_EXPECT_TRUE(state.bar.action == "review" && state.bar.screen == "storage_move");
+  // that the network needs a newer version is said until the sdk says otherwise (1264)
+  UR_EXPECT_FALSE(state.updateRequired);
+  shell.update_required = true;
+  const ShellState before = state;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state.updateRequired && state != before);
+  shell.update_required = false;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state == before);
   // what the snapshot has no word on stays
   UR_EXPECT_TRUE(state.state == "online" && state.developer);
   // the bar goes when the sdk says none, with all that was in it

@@ -111,7 +111,7 @@ const char* PaySheet(const std::string& act) {
 }
 
 ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWords& words) {
-  return read ? ReadViewOf(*read, words, UnavailableLine({}), LockedLine())
+  return read ? ReadViewOf(*read, words)
               : UnavailableView(words);
 }
 

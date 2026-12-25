@@ -19,6 +19,7 @@ sidecar_sources = files(
 )
 sidecar_test_sources = files(
   '../../tests/SidecarCodeBreaksTest.cpp',
+  '../../tests/SidecarEraseTest.cpp',
   '../../tests/SidecarSectionMotionTest.cpp',
   '../../tests/SidecarSeenToEndTest.cpp',
 )

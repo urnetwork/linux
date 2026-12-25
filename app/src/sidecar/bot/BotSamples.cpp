@@ -235,6 +235,12 @@ urnet::SidecarLeftOpenSnapshot LeftOpenListOf() {
   closed.can_finish = closed.can_drop = false;
   closed.can_restore = true;
   closed.restore_until_millis = Now() + 20LL * 24 * 60 * kMinuteMillis;
+  auto& dropped = row("open6", "closed", urnet::SidecarLeftOpenQuestion,
+                      "Send the release notes to the mailing list", 45);
+  dropped.state = urnet::SidecarLeftOpenStateDropped;
+  dropped.closed_millis = Now() - 20 * kMinuteMillis;
+  dropped.closed_by = "started";
+  dropped.can_finish = dropped.can_drop = dropped.can_restore = false;
   SampleRows(open.list, open.rows, rows);
   open.open_count = 4;
   return open;
@@ -286,6 +292,8 @@ urnet::SidecarLeftOpenSnapshot LeftOpenReviewOf(const std::string& verb) {
         effect(urnet::SidecarLeftOpenEffectFile, "services/limiter/internal/window/clock.go");
     change.change = "untracked";
     change.byte_count = 2'410;
+    change.preview =
+        "package window\n\n// A clock that a test can set.\ntype Clock func() time.Time";
     effect(urnet::SidecarLeftOpenEffectIgnoredFile, "services/limiter/coverage.out").byte_count =
         1'240'000;
   } else {
@@ -333,7 +341,8 @@ urnet::SidecarAttachedRunsSnapshot AttachedOf(size_t open) {
     made.session = "api";
     made.project = "example/limiter";
     made.harness = "Codex";
-    made.model = "GPT-5.5";
+    made.model = "gpt-5.5";
+    made.model_name = "GPT-5.5";
     made.effort = "high";
     made.task = task;
     made.state = state;
@@ -390,10 +399,12 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
       made.device = "dana-laptop";
       made.project = project;
       made.harness = "Codex";
-      made.model = "GPT-5.5";
+      made.model = "gpt-5.5";
+      made.model_name = "GPT-5.5";
       made.effort = "high";
       made.permission = permission;
       made.busy = busy;
+      made.tier_id = urnet::SidecarModelTierNotPrivate;
       return made;
     };
     send.sessions = urnet::SidecarAttachedSessionList{
@@ -403,23 +414,8 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
                 true)};
     send.session_count = 24;
     send.has_more = send.can_search = true;
-  } else if (step == "disclosure") {
-    send.session.emplace();
-    send.session->harness = "Codex";
-    send.disclosure.emplace();
-    auto& text = *send.disclosure;
-    text.id = "codex";
-    text.text_version = 1;
-    text.summary =
-        "The task goes to a session of another program, under that program's own account.";
-    text.exposed = urnet::StringList{
-        "The whole task, and each file that the session reads for it, go to the company behind the "
-        "program",
-        "The company keeps them as its own terms say, which may include training its models",
-        "Everyone who can read the session on dana-laptop reads the task too"};
-    text.private_ = urnet::StringList{"Your other sessions and your vault are not read"};
-    text.asks = true;
-    text.asks_text = "Send tasks of this network to sessions of this program?";
+  } else if (step == "tiers") {
+    send.needs_tiers = true;
   } else if (step == "failed") {
     send.failed_reason = "unsure";
     send.can_resend = true;

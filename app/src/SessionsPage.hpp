@@ -88,6 +88,9 @@ class SessionsPage : public Gtk::Box {
   // signed out, and calls `signOut` at once for anyone else
   // (MainWindow::AskBeforeSignOut).
   std::function<void(std::function<void()> signOut)> before_own_sign_out;
+  // The same where the app has to ask what this computer would lose: true, and then the
+  // app's own sign-out ends the session, not this page.
+  std::function<bool()> on_sign_out_here;
 
  private:
   // One session's row. Its callbacks name the session by ID, never by place.

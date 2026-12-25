@@ -53,7 +53,10 @@ void AddBurner(Areas& areas) {
   areas.AddScreen(place::kGroup, burner::MakeGroup);
   areas.AddScreen(place::kNewGroup, burner::MakeNewGroup);
   areas.AddScreen(place::kMailTools, burner::MakeMailTools);
-  areas.AddScreen(place::kIndexer, burner::MakeIndexer);
+  areas.AddScreen(place::kRules, burner::MakeRules);
+  areas.AddScreen(place::kIndexer, [link = areas.bot](const ScreenContext& context) {
+    return burner::MakeIndexer(context, link);
+  });
   areas.AddScreen(place::kRecords, burner::MakeRecords);
   areas.AddScreen(place::kSearch, burner::MakeSearchScreen);
   for (const char* senders : {place::kCleanup, place::kBlockSender, place::kChangeSender}) {

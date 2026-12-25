@@ -25,6 +25,8 @@ std::string ModelWhyWords(const std::string& whyId);
 std::string ModelErrorWords(const std::string& act, const std::string& error);
 // Why a download ended.
 std::string ModelFileErrorWords(const std::string& error);
+// Why this computer has no model of its own to pick, "" where it has one.
+std::string ModelLocalNoneWords(const std::string& none);
 std::string ModelSessionWords(const urnet::SidecarModelSession& session);
 
 // "20× · projected", or the words of a tag that has no number.

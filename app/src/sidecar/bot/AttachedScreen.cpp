@@ -108,7 +108,8 @@ AttachedScreen::AttachedScreen(const ScreenContext& context, BotLinkPtr link)
   words_.onSend = [this] {
     if (!run_) return;
     Act([key = run_->key, text = words_.text()](const Controller& c) { c.steer(key, text); });
-    // it comes back where it wasn't taken
+    // it comes back where it wasn't taken, also the second time
+    run_->unsent_text.clear();
     words_.SetText("");
     DrawFoot();
   };
@@ -186,7 +187,7 @@ void AttachedScreen::DrawRun() {
       JoinFacts({AttachedStateWords(run), ended ? std::string() : Shown(run.tool)}));
   add(T_("bot_wait_holds_session", "Session"), JoinFacts({Shown(run.session), Shown(run.project)}));
   add(T_("bot_agent_model", "Model"),
-      JoinFacts({Shown(run.model), Shown(run.effort)}));
+      JoinFacts({NameOfModel(run.model_name, run.model), Shown(run.effort)}));
   add(T_("claim_sent", "Sent"), ClockText(run.sent_millis));
   facts_.Show(facts);
 

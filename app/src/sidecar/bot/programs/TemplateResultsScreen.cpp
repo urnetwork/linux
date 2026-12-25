@@ -8,6 +8,7 @@
 #include "sidecar/bot/FeedParts.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
 #include "sidecar/bot/programs/ReviewPanel.hpp"
+#include "sidecar/bot/programs/TemplateScores.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -44,9 +45,62 @@ std::string VerdictWords(const urnet::SidecarTemplateEffect& effect) {
   }
   if (effect.verdict == urnet::SidecarTemplateCostsMore)
     return T_("templates_costs", "Costs more without a benefit");
+  // too few runs opened it to judge its text
+  if (effect.verdict == urnet::SidecarTemplateRarelyOpened)
+    return T_("templates_rarely_opened", "Rarely opened: its text wasn't judged");
   return Format(T_("templates_verdict_none",
                    "No detectable difference: it may help or hurt by up to {} points"),
                 CountText(effect.up_to_points));
+}
+
+std::string DroppedWords() {
+  return T_("templates_draft_dropped", "Not measured: a command in the draft fails here.");
+}
+
+// The verdict, or why nothing was judged: a library may need no skill, or its draft was
+// dropped.
+std::string ReportWords(const urnet::SidecarTemplateReport& report) {
+  if (report.effect) return VerdictWords(*report.effect);
+  if (report.teach_state_id == urnet::SidecarTemplateTeachNotNeeded)
+    return T_("templates_teach_not_needed",
+              "Your agents managed without a skill, so none was written.");
+  if (report.teach_state_id == urnet::SidecarTemplateTeachDropped) return DroppedWords();
+  return {};
+}
+
+// "Opened in 31 of 36 runs", with the runs it isn't known of beside the rate.
+std::string OpenedWords(const std::optional<urnet::SidecarTemplateOpenings>& openings) {
+  if (!openings) return {};
+  std::vector<std::string> facts;
+  if (openings->known_count > 0) {
+    facts.push_back(Format(T_("templates_opened", "Opened in {0} of {1} runs"),
+                           CountText(openings->opened_count), CountText(openings->known_count)));
+  }
+  if (openings->not_known_count > 0) {
+    facts.push_back(Format(TN_("templates_opened_not_known", "{} run left no record",
+                               "{} runs left no record",
+                               static_cast<unsigned long>(openings->not_known_count)),
+                           CountText(openings->not_known_count)));
+  }
+  return JoinFacts(facts);
+}
+
+// What the runs that opened it gained: beside the rate, and never the verdict.
+std::string OpenedGainWords(const std::optional<urnet::SidecarTemplateOpenings>& openings) {
+  if (!openings || !openings->has_gain) return {};
+  return JoinLines(
+      {Format(T_("templates_opened_gain", "In the runs that opened it: {} points"),
+              SignedText(openings->gain_points)),
+       T_("templates_opened_gain_note",
+          "The model chose those runs, so this decides nothing.")});
+}
+
+std::string DraftTitle(const std::string& kind) {
+  if (kind == urnet::SidecarTemplateDraftAgents)
+    return T_("templates_agents", "Draft: how the agents work");
+  if (kind == urnet::SidecarTemplateDraftDescription)
+    return T_("templates_draft_description", "Draft: its description");
+  return T_("templates_repo_draft", "Draft: what this repository needs");
 }
 
 }  // namespace
@@ -246,28 +300,41 @@ void TemplateResultsScreen::DrawFast() {
 
 // ---- the evaluation --------------------------------------------------------------------------
 
-// The verdict in words first, then with and without the rule, then how it was measured.
+// The verdict in words first, then with and without the rule or skill, then how it was
+// measured.
 void TemplateResultsScreen::DrawReport() {
   const auto& report = *shown_->report;
   const std::string digest = Digest(report);
   if (std::exchange(reportShown_, digest) == digest) return;
   report_.Clear();
-  static const urnet::SidecarTemplateEffect kNone;
-  const auto& effect = report.effect ? *report.effect : kNone;
+  // a rule file is in every prompt; a skill is opened by some of the runs
+  const bool skill = !report.skill.empty();
   auto* verdict = report_.AddGroup();
-  AddRow(*verdict, VerdictWords(effect), Shown(report.path));
-  if (report.removal)
-    AddPull(*verdict, *report.removal, T_("templates_removes_rule", "Removes the rule"));
+  // where nothing was measured no file was written, though the path it would have had is there
+  AddRow(*verdict, ReportWords(report), Shown(report.effect ? report.path : report.library));
+  if (report.effect && report.effect->clearer_description)
+    AddRow(*verdict, T_("templates_opened_clearer", "A clearer description may help more"));
+  if (report.removal) {
+    AddPull(*verdict, *report.removal,
+            skill ? T_("templates_removes_skill", "Removes the skill")
+                  : T_("templates_removes_rule", "Removes the rule"));
+  }
+  if (report.effect && report.teach_state_id == urnet::SidecarTemplateTeachMeasured)
+    AddTaught(*verdict, report);
 
-  report_.AddTitle(T_("templates_wordings", "With and without the rule"));
+  report_.AddTitle(skill ? T_("templates_skill_wordings", "With and without the skill")
+                         : T_("templates_wordings", "With and without the rule"));
   auto* scores = report_.AddGroup();
-  bool first = true;
+  size_t at = 0;
   for (const auto& score : ValuesOf(report.scores)) {
     // the rule's own words are a sentence or more: the figure is the title, and they
     // stand whole under it
-    const std::string wording = std::exchange(first, false)
-                                    ? std::string(T_("templates_without_rule", "Without the rule"))
-                                    : Shown(score.text);
+    const size_t index = at++;
+    const Words words = ScoreWords(skill, index);
+    const std::string wording = words.key ? T_(words.key, words.english) : Shown(score.text);
+    const std::string opened = index == 1 && report.always_read
+                                   ? std::string(T_("templates_always_read", "Always read"))
+                                   : OpenedWords(score.openings);
     std::string solved;
     if (score.has_per_pass) {
       solved = std::string(T_("templates_per_pass", "Per solved task")) + " " +
@@ -278,50 +345,87 @@ void TemplateResultsScreen::DrawReport() {
            JoinLines({wording, JoinFacts({Format(T_("templates_pass_all",
                                                     "every run passes in {} of tasks"),
                                                  ShareText(score.pass_all)),
-                                          solved})}));
+                                          solved}),
+                      opened, OpenedGainWords(score.openings)}));
   }
   for (const auto& draft : ValuesOf(report.drafts)) AddDraft(draft);
+  // without a verdict that is said in its place already
+  if (report.dropped_draft_count > 0 && report.effect) report_.AddNote(DroppedWords());
 
   report_.AddTitle(T_("templates_how_measured", "How it was measured"));
   auto* measured = report_.AddGroup();
-  AddRow(*measured, T_("templates_interval", "95% interval"), {},
-         ShareText(effect.low) + " \u2013 " + ShareText(effect.high));
-  AddRow(*measured, T_("templates_margin", "Planned margin"), {}, ShareText(effect.margin));
-  AddRow(*measured, T_("templates_minimum", "Smallest detectable effect"), {},
-         PercentText(effect.minimum_points));
-  AddRow(*measured, T_("templates_spread", "Wording spread"), {}, ShareText(effect.wording_spread));
+  if (report.effect) {
+    const auto& effect = *report.effect;
+    AddRow(*measured, T_("templates_interval", "95% interval"), {},
+           ShareText(effect.low) + " \u2013 " + ShareText(effect.high));
+    AddRow(*measured, T_("templates_margin", "Planned margin"), {}, ShareText(effect.margin));
+    AddRow(*measured, T_("templates_minimum", "Smallest detectable effect"), {},
+           PercentText(effect.minimum_points));
+    AddRow(*measured, T_("templates_spread", "Wording spread"), {},
+           ShareText(effect.wording_spread));
+  }
   AddRow(*measured, T_("templates_runs", "Runs measured"), {}, CountText(report.total_run_count));
   AddRow(*measured, T_("bot_run_models_title", "Model"), Shown(report.cli), Shown(report.model));
   AddRow(*measured, T_("templates_tasks", "Tasks"), NamesText(ValuesOf(report.tasks)));
+  if (report.sha256.empty()) return;
   measured->AddBlock(*MakeWords(T_("programs_file_digest", "SHA-256"), "ur-sc-detail"));
   measured->AddBlock(*MakeExact(report.sha256));
 }
 
-// A change of the rule that a model drafted, and what it measured.
+// The skill that was written for a library: its text whole, and the pull request that adds it.
+void TemplateResultsScreen::AddTaught(Group& card, const urnet::SidecarTemplateReport& report) {
+  const auto& from = ValuesOf(report.drafted_from);
+  const auto& on = ValuesOf(report.tasks);
+  auto* text = AddRow(
+      card, Shown(report.skill),
+      JoinLines({Shown(report.library),
+                 Format(T_("templates_teach_split", "Written from {0} tasks, measured on {1}"),
+                        CountText(static_cast<int64_t>(from.size())),
+                        CountText(static_cast<int64_t>(on.size())))}));
+  text->SetGo();
+  text->OnPress([this, name = Shown(report.skill), lines = ValuesOf(report.skill_lines), from,
+                 on] { OpenLines(name, lines, from, on); });
+  if (report.addition) {
+    AddPull(card, *report.addition,
+            JoinLines({T_("templates_adds_skill", "Adds the skill"),
+                       T_("templates_draft_pull", "A draft pull request is open for it")}));
+  }
+}
+
+// A change of the rule or skill that a model drafted, and what it measured.
 void TemplateResultsScreen::AddDraft(const urnet::SidecarTemplateDraft& draft) {
   static const urnet::SidecarTemplateEffect kNoEffect;
   static const urnet::SidecarTemplateScore kNoScore;
-  report_.AddTitle(draft.for_agents
-                       ? T_("templates_agents", "Draft: how the agents work")
-                       : T_("templates_repo_draft", "Draft: what this repository needs"));
+  report_.AddTitle(DraftTitle(draft.kind_id));
   auto* card = report_.AddGroup();
   AddRow(*card, VerdictWords(draft.effect ? *draft.effect : kNoEffect), Shown(draft.model));
-  AddRow(*card, T_("templates_pass_rate", "Pass rate"), {},
-         ShareText((draft.before ? *draft.before : kNoScore).pass) + " \u2192 " +
-             ShareText((draft.after ? *draft.after : kNoScore).pass));
+  const auto& before = draft.before ? *draft.before : kNoScore;
+  const auto& after = draft.after ? *draft.after : kNoScore;
+  std::string opened = OpenedWords(before.openings);
+  const std::string opens = OpenedWords(after.openings);
+  if (!opens.empty()) opened += (opened.empty() ? "" : " \u2192 ") + opens;
+  AddRow(*card, T_("templates_pass_rate", "Pass rate"), opened,
+         ShareText(before.pass) + " \u2192 " + ShareText(after.pass));
   auto* change = AddRow(*card, T_("templates_changed_rule", "What the draft changes"));
   change->SetGo();
   change->OnPress([this, draft] {
-    sheet_ = std::make_unique<LiveSheet>(
-        *this, T_("templates_changed_rule", "What the draft changes"), [] {});
-    sheet_->column().append(*MakeDiff(ValuesOf(draft.lines)));
-    sheet_->column().append(*MakeNote(std::string(T_("templates_drafted", "Drafted from")) + ": " +
-                                      NamesText(ValuesOf(draft.drafted_from))));
-    sheet_->column().append(*MakeNote(std::string(T_("templates_measured", "Measured on")) + ": " +
-                                      NamesText(ValuesOf(draft.measured_on))));
-    sheet_->present();
+    OpenLines(T_("templates_changed_rule", "What the draft changes"), ValuesOf(draft.lines),
+              ValuesOf(draft.drafted_from), ValuesOf(draft.measured_on));
   });
   if (draft.pull) AddPull(*card, *draft.pull, {});
+}
+
+void TemplateResultsScreen::OpenLines(const std::string& title,
+                                      const std::vector<urnet::SidecarDiffLine>& lines,
+                                      const std::vector<std::string>& draftedFrom,
+                                      const std::vector<std::string>& measuredOn) {
+  sheet_ = std::make_unique<LiveSheet>(*this, title, [] {});
+  sheet_->column().append(*MakeDiff(lines));
+  sheet_->column().append(*MakeNote(std::string(T_("templates_drafted", "Drafted from")) + ": " +
+                                    NamesText(draftedFrom)));
+  sheet_->column().append(*MakeNote(std::string(T_("templates_measured", "Measured on")) + ": " +
+                                    NamesText(measuredOn)));
+  sheet_->present();
 }
 
 }  // namespace urnw::sidecar::bot

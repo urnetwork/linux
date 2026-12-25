@@ -212,7 +212,8 @@ void ImportScreen::DrawProblem() {
     problem_.Show(T_("programs_import_unreadable", "This file isn’t a program this version can read."),
                   Action{T_("programs_import_file", "Import from a file"), [this] { Pick(); }});
   } else {
-    problem_.Show(ReviewProblemWords(problem), Action{T_("retry", "Retry"), [this] {
+    const std::string device = shown_ && shown_->review ? shown_->review->problem_device_name : "";
+    problem_.Show(ReviewProblemWords(problem, device), Action{T_("retry", "Retry"), [this] {
                     reader_->Act([](const Controller& c) { c.review(); });
                   }});
   }

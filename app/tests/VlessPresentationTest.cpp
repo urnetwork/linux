@@ -85,6 +85,7 @@ struct NetworkSpaceValues {
   std::optional<std::string> store;
   std::optional<std::string> wallet;
   std::optional<bool> sso_google;
+  std::optional<bool> session_only_network_credential;
   std::optional<std::string> api_url;
   std::optional<std::string> platform_url;
   std::optional<std::string> alt_url;
@@ -217,6 +218,7 @@ void to_json(nlohmann::json& j, const NetworkSpaceValues& v) {
   Put(j, "store", v.store);
   Put(j, "wallet", v.wallet);
   Put(j, "sso_google", v.sso_google);
+  Put(j, "session_only_network_credential", v.session_only_network_credential);
   Put(j, "api_url", v.api_url);
   Put(j, "platform_url", v.platform_url);
   Put(j, "alt_url", v.alt_url);
@@ -242,6 +244,7 @@ void from_json(const nlohmann::json& j, NetworkSpaceValues& v) {
   Take(j, "store", v.store);
   Take(j, "wallet", v.wallet);
   Take(j, "sso_google", v.sso_google);
+  Take(j, "session_only_network_credential", v.session_only_network_credential);
   Take(j, "api_url", v.api_url);
   Take(j, "platform_url", v.platform_url);
   Take(j, "alt_url", v.alt_url);
@@ -797,6 +800,8 @@ UR_TEST(StoredSpace_ReapplyingTheServerKeepsVless) {
   UR_EXPECT_TRUE(values.extender_hosts ==
                  std::optional<std::vector<std::string>>(std::vector<std::string>{
                      "ext1.example.test"}));
+  // the account's sign-in stays out of the files of a space that kept it there before
+  UR_EXPECT_TRUE(values.session_only_network_credential == std::optional<bool>(true));
   // ...and what the sheet decides is what it says
   UR_EXPECT_TRUE(values.link_host_name == std::optional<std::string>("example.test"));
   UR_EXPECT_TRUE(values.migration_host_name == std::optional<std::string>(""));

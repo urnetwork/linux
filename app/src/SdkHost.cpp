@@ -37,6 +37,7 @@
 #include "DnsMirror.hpp"
 #include "DnsSettingsEqual.hpp"
 #include "ExitLocationEdit.hpp"
+#include "I18n.hpp"
 #include "LocationSelection.hpp"
 #include "LogText.hpp"
 #include "NetworkSpaceConfig.hpp"
@@ -44,6 +45,7 @@
 // The Secret Service backend for the remembered rpc session. GUI-ONLY: this is
 // the one translation unit that links libsecret, and urnetworkd (which builds
 // in a container that has no libsecret at all) never sees this header.
+#include "RuntimePaths.hpp"
 #include "SecretServiceRpcSessionStore.hpp"
 #include "SessionDestination.hpp"
 #include "SsoBridge.hpp"
@@ -522,6 +524,9 @@ logupload::PassedLogFiles OpenGuiLogFiles() {
 static_assert(std::string_view(auth_logout::kSessionRevoked) ==
                   std::string_view(urnet::AuthLogoutCauseSessionRevoked),
               "the sign-in page's notice reads the sdk's session-revoked cause");
+static_assert(std::string_view(auth_logout::kNetworkDeleted) ==
+                  std::string_view(urnet::AuthLogoutCauseNetworkDeleted),
+              "the sign-in page's notice reads the sdk's network-deleted cause");
 
 static_assert(std::string_view(session_limit::kRefusalCode) ==
                   std::string_view(urnet::SessionErrorCodeLimitReached),
@@ -578,9 +583,10 @@ SdkHost::StoredSignIn SdkHost::ReadStoredSignIn(const urnet::LocalState& localSt
     read.byJwt = snapshot.getByJwt();
     read.byClientJwt = snapshot.getByClientJwt();
     read.instanceId = snapshot.getInstanceId();
-    if (!read.byJwt.empty()) {
+    if (!read.byJwt.empty() || !read.byClientJwt.empty()) {
       try {
-        read.claims = snapshot.parseByJwt();
+        // the account's sign-in isn't stored beside a client (AccountSignIn.hpp)
+        read.claims = read.byJwt.empty() ? snapshot.parseByClientJwt() : snapshot.parseByJwt();
       } catch (const std::exception& e) {
         std::fprintf(stderr, "[sdk] parse by jwt failed: %s\n", e.what());
       }
@@ -737,6 +743,8 @@ SdkHost::~SdkHost() {
   // A quit's teardown first: it holds `this` and takes mutex_, which a
   // command may still hold. Unbounded, the trade the joins below make too.
   if (shutdownWorker_.joinable()) shutdownWorker_.join();
+  // The sidecar daemon's end holds nothing of this, and is bounded.
+  if (sidecarEnder_.joinable()) sidecarEnder_.join();
   // Then the connect commands' worker: its work holds `this` and takes
   // mutex_. Queued commands are dropped, and the one running finishes.
   commands_.Stop();
@@ -1001,7 +1009,7 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     RenewStartGateLocked();
     // RESTORE THE API'S AUTHORIZATION FROM THE PERSISTED SESSION.
     //
-    // Otherwise api_->setByJwt is called by a fresh sign-in
+    // Otherwise the Api gets a credential from a fresh sign-in
     // (RegisterNetworkClient), by the space re-derivation
     // (ApplyNetworkServer), by RestoreApiAuthorizationLocked
     // after a device teardown that leaves the person signed in, and by
@@ -1015,9 +1023,9 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // renders that as its own failure state. The Windows host already carries
     // this restore (urnetwork-windows/app/src/App/SdkHost.cpp:353-357).
     //
-    // byJwt is the USER jwt the Api authorizes with; byClientJwt is the device
-    // credential the tunnel session needs — they are not the same.
-    if (!launch.byJwt.empty()) api_->setByJwt(launch.byJwt);
+    // It is this device's client, and the account's sign-in only where an older
+    // version stored it: the account's pages ask for one (AccountSignIn.hpp).
+    networkSpace_->restoreApiAuthorization();
     // sign-up name availability rides the SDK's shared view controller (the
     // apple CreateNetworkViewModel binds the same one)
     OpenNetworkNameVcLocked();
@@ -1255,6 +1263,8 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
   plain.threadProblems = snapshot->ThreadProblems;
   plain.threadAmber = snapshot->ThreadAmber;
   plain.threadVersion = snapshot->ThreadVersion;
+  plain.threadKept = snapshot->KeptId;
+  plain.threadNothingLeft = snapshot->NothingLeft;
   if (snapshot->Programs) {
     for (const urnet::NetworkMenuProgram& program : *snapshot->Programs) {
       networkmenu::Program row;
@@ -1317,6 +1327,37 @@ urnet::Sidecar SdkHost::OpenDesktopSidecar(uint64_t epoch) {
   return owner;
 }
 
+namespace {
+
+// Where the AppImage and the Flatpak ship what the sidecar daemon runs besides itself:
+// ur-engine, for local models, and go-apps, the compiler of a person's Go app
+// (packaging/lib/common.sh stage_app_helpers). Beside the program that runs and never
+// from the environment, which is not to name a program. "" where there is none, as in a
+// build tree.
+std::string SidecarHelperDirectory() {
+  const std::string programs = ExecutableDir();
+  if (programs.empty()) return {};
+  gchar* path = g_canonicalize_filename("../lib/urnetwork", programs.c_str());
+  std::string directory = path;
+  g_free(path);
+  return g_file_test(directory.c_str(), G_FILE_TEST_IS_DIR) ? directory : std::string();
+}
+
+urnet::SidecarDaemon OpenDaemon(const urnet::Api& api, const urnet::LocalState& local) {
+  urnet::SidecarDaemonSettings settings;
+  if (const auto defaults = urnet::defaultSidecarDaemonSettings()) settings = *defaults;
+  // Burner, Bot and Storage run in this process: the app starts no `ur` (sidecar
+  // owner decisions 1226 and 1227)
+  settings.in_app = true;
+  if (const std::string helpers = SidecarHelperDirectory(); !helpers.empty()) {
+    settings.helper_directory = helpers;
+  }
+  // no presence signer: on Linux the daemon's own authenticator holds the key
+  return api.openSidecarDaemon(local, {}, settings);
+}
+
+}  // namespace
+
 urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
   urnet::Api api;
   urnet::LocalState local;
@@ -1326,8 +1367,19 @@ urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
     api = networkSpace_->getApi();
     local = asyncLocalState_->getLocalState();
   }
-  // no presence signer: on Linux the daemon's own authenticator holds the key
-  return api.openSidecarDaemon(local, {}, urnet::defaultSidecarDaemonSettings());
+  return OpenDaemon(api, local);
+}
+
+urnet::SidecarDaemon SdkHost::OpenSignedOutSidecarDaemon() {
+  urnet::Api api;
+  urnet::LocalState local;
+  {
+    std::scoped_lock lock(mutex_);
+    if (IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
+    api = networkSpace_->getApi();
+    local = asyncLocalState_->getLocalState();
+  }
+  return OpenDaemon(api, local);
 }
 
 void SdkHost::GiveDeviceToSidecar(const urnet::Sidecar& sidecar) {
@@ -1367,8 +1419,10 @@ void SdkHost::ResetTrayNetworkMenu(std::optional<uint64_t> epoch) {
 
 uint64_t SdkHost::CaptureAuthEpoch() {
   std::scoped_lock lock(authStateMutex_);
-  authAttemptSinceLogout_ = true;
-  return signInEpoch_.load();
+  const uint64_t attempt = accountSignIn_.load();
+  // one for the account's pages starts no session that a sign-out would end
+  if (attempt == 0) authAttemptSinceLogout_ = true;
+  return account_sign_in::WithAttempt(signInEpoch_.load(), attempt);
 }
 
 // Account discovery for the email-first login flow (Windows SdkHost::StartLogin,
@@ -2333,7 +2387,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // freshly derived Api carries no token, so switching to a space this
             // device is ALREADY signed in to would leave every authenticated read
             // 401ing while the app still looked signed in.
-            if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
+            networkSpace_->restoreApiAuthorization();
             OpenNetworkNameVcLocked();
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
@@ -2956,6 +3010,49 @@ std::optional<urnet::ByJwt> SdkHost::ParseByJwt() {
 std::string SdkHost::StoredByJwt() {
   if (OnMainLoop()) return PublishedStoredSignIn().byJwt;
   return ReadStoredSignInNow().byJwt;
+}
+
+std::string SdkHost::StoredClaimsJwt() {
+  const StoredSignIn stored = OnMainLoop() ? PublishedStoredSignIn() : ReadStoredSignInNow();
+  return stored.byJwt.empty() ? stored.byClientJwt : stored.byJwt;
+}
+
+// ---- the account's sign-in beside this device's (AccountSignIn.hpp) ----------
+
+void SdkHost::KeepAccountSignIn(const std::string& byJwt, std::function<void(AuthResult)> done,
+                                uint64_t authEpoch) {
+  // The sdk compares it with the device's client and changes the stored sign-in
+  // under its auth lock: on the command queue, as every write of a sign-in.
+  auto outcome = std::make_shared<std::string>();
+  PostToMain([this, byJwt, done = std::move(done), authEpoch, outcome] {
+    RunCommand(
+        ConnectCommandQueue::Kind::Device,
+        [this, byJwt, authEpoch, outcome] {
+          std::scoped_lock lock(mutex_);
+          if (!AuthEpochCurrent(authEpoch) || !networkSpace_) return;
+          try {
+            *outcome = networkSpace_->keepAccountSignIn(byJwt);
+          } catch (const std::exception& e) {
+            g_warning("sdkhost: the account's sign-in was not kept: %s", e.what());
+            *outcome = urnet::AccountSignInNotStored;
+          }
+        },
+        [this, done, authEpoch, outcome] {
+          if (!AuthEpochCurrent(authEpoch)) {
+            done({false, false, "superseded by closing the sign-in"});
+            return;
+          }
+          AuthResult answer;
+          answer.ok = *outcome == urnet::AccountSignInKept;
+          if (!answer.ok) {
+            const account_sign_in::Text text = account_sign_in::RefusalText(*outcome);
+            answer.error = *outcome;
+            answer.apiFailed = true;
+            answer.refusalText = g_dpgettext2(GETTEXT_PACKAGE, text.key, text.english);
+          }
+          done(answer);
+        });
+  });
 }
 
 void SdkHost::DecideLowDataWarning(urnet::SubscriptionBalanceResult result,
@@ -4327,6 +4424,11 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
 
 void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> answer,
                                     uint64_t authEpoch) {
+  if (account_sign_in::AttemptOf(authEpoch) != 0) {
+    // for the account's pages: this device has its client
+    KeepAccountSignIn(byJwt, std::move(answer), authEpoch);
+    return;
+  }
   // The account answered with its token, so it exists: a client step that
   // fails keeps the token to register this device again (RetryClientStep),
   // never to create or verify the account again (linux audit LIN-2, LIN-3).
@@ -4386,6 +4488,9 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
         urnet::AuthNetworkClientArgs args;
         args.description = UrDeviceDescription();
         args.device_spec = UrDeviceSpec();
+        // what is stored of the sign-in is this client, which another program of
+        // the person may read: it can't administer the account
+        args.admin_refused = true;
         AuthNetworkClientWithLocale(args, [this, byJwt, done, authEpoch](
             std::optional<urnet::AuthNetworkClientResult> result, std::optional<std::string> err) {
           // the kind of the very error the sdk handed this callback, read
@@ -4445,6 +4550,12 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
               return;
             }
             if (!result->by_client_jwt) { done(SignInCallFailed("no client jwt")); return; }
+            if (!result->admin_refused.value_or(false)) {
+              // never stored: whoever read it could administer the account
+              NoteAbandonedClient(result->client_id);
+              done(SignInCallFailed("the client may administer the account"));
+              return;
+            }
             FinishNetworkClientRegistration(*result->by_client_jwt, result->client_id, done,
                                             authEpoch);
           });
@@ -4532,9 +4643,10 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
 // remote unchanged.
 
 TunnelStartResult SdkHost::StartTunnel(const char* reason,
-                                       const std::optional<urnet::ConnectLocation>& destination) {
+                                       const std::optional<urnet::ConnectLocation>& destination,
+                                       ctl::Prompt prompt) {
   std::scoped_lock lock(mutex_);
-  return StartTunnelLocked(reason, destination);
+  return StartTunnelLocked(reason, destination, prompt);
 }
 
 std::string SdkHost::StartDestinationJsonLocked(
@@ -4573,7 +4685,8 @@ std::string SdkHost::StartDestinationJsonLocked(
 }
 
 TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
-                                             const std::optional<urnet::ConnectLocation>& destination) {
+                                             const std::optional<urnet::ConnectLocation>& destination,
+                                             ctl::Prompt prompt) {
   lastTunnelError_.clear();
   // A new start makes any previous "the daemon stopped it" verdict obsolete.
   // This is the ONLY thing that clears the latch.
@@ -4728,7 +4841,9 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
   //     triple CanAdopt compares are the daemon's half of the material, which
   //     upstream's record deliberately does not keep.
   if (daemonTunnelUp) {
-    if (auto attached = TryAttachRememberedSessionLocked(clientJwt, *status)) return *attached;
+    if (auto attached = TryAttachRememberedSessionLocked(clientJwt, *status, prompt)) {
+      return *attached;
+    }
   }
 
   // ---- 2c) a FRESH session --------------------------------------------------
@@ -4821,6 +4936,7 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
   // The kill switch the user has standing. The daemon reports back what it
   // ACTUALLY installed; nothing here assumes the request took.
   options.kill_switch = KillSwitchRequestedLocked();
+  options.prompt = prompt;
   options.rpc_server_pem = rpcServerPem;
   options.rpc_client_cert_pem = rpcClientCertPem;
   options.rpc_listen_hostport = session.host_port;
@@ -4910,7 +5026,7 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
 //   * a daemon that does not persist rpc sessions          -> the daemon, with
 //     kCodeRpcSessionNotPersisted
 std::optional<TunnelStartResult> SdkHost::TryAttachRememberedSessionLocked(
-    const std::string& clientJwt, const ctl::StatusReply& status) {
+    const std::string& clientJwt, const ctl::StatusReply& status, ctl::Prompt prompt) {
   auto remembered = LoadRpcSession();
   if (!remembered) return std::nullopt;  // LoadRpcSession has already said why
 
@@ -4932,7 +5048,7 @@ std::optional<TunnelStartResult> SdkHost::TryAttachRememberedSessionLocked(
             "attaching to it instead of rebuilding it");
   const ControlClient::StartTunnelOutcome outcome = control_.AttachTunnel(
       remembered->instance_id, remembered->rpc_session_id,
-      ctl::RpcPortFromHostPort(remembered->host_port));
+      ctl::RpcPortFromHostPort(remembered->host_port), prompt);
   if (!outcome.ok) {
     g_warning("connect: attach_tunnel was refused (code=%s): %s; starting a fresh session",
               outcome.code.empty() ? "none" : outcome.code.c_str(),
@@ -5671,23 +5787,25 @@ void SdkHost::OpenManageDevicesLocked(uint64_t generation) {
 
 bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {
   if (!api_) return false;
+  if (!forSignIn) {
+    // no device to add again: the account's sign-in that the Api holds, and no
+    // retry. The window asks for one before it opens the list (AccountSignIn.hpp)
+    if (signedOut_.load() || !api_->hasNetworkCredential()) return false;
+    manageDevicesVc_ = api_->openManageDevicesViewController();
+    manageDevicesOwner_ = ManageDevicesOwner::Api;
+    return static_cast<bool>(manageDevicesVc_);
+  }
   std::string byJwt;
-  urnet::ManageDevicesSignInRetry retry;
-  if (forSignIn) {
+  {
     std::scoped_lock lock(refusedSignInMutex_);
     if (!refusedSignIn_) return false;
     byJwt = refusedSignIn_->byJwt;
-    // a removal freed a slot: the refused sign-in registers again
-    retry = [this] { RetryRefusedSignIn(); };
-  } else {
-    // no device to add again: the stored sign-in token, and no retry; a
-    // teardown on the main loop takes the published one (StoredSignIn)
-    if (signedOut_.load() || !localState_) return false;
-    byJwt = StoredSignInLocked().byJwt;
   }
   if (byJwt.empty()) return false;
-  manageDevicesVc_ = urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry));
-  manageDevicesOwner_ = forSignIn ? ManageDevicesOwner::SignIn : ManageDevicesOwner::Api;
+  // a removal freed a slot: the refused sign-in registers again
+  manageDevicesVc_ = urnet::newSignInManageDevicesViewController(
+      *api_, byJwt, [this] { RetryRefusedSignIn(); });
+  manageDevicesOwner_ = ManageDevicesOwner::SignIn;
   return static_cast<bool>(manageDevicesVc_);
 }
 
@@ -8548,8 +8666,12 @@ bool SdkHost::RequestDaemonStatus(std::function<void(std::optional<ctl::StatusRe
   if (daemonStatusWorker_.joinable()) daemonStatusWorker_.join();
   daemonStatusWorker_ = std::thread([this, done = std::move(done)]() mutable {
     std::optional<ctl::StatusReply> status;
+    ServiceSession session;
     try {
       status = control_.Status();
+      // here, since each of these waits for a request that is out
+      session = {control_.LastSessionState(), control_.LastUnreachableReason(),
+                 control_.DaemonVersion()};
     } catch (const std::exception& e) {
       g_warning("sdkhost: daemon status read threw: %s", e.what());
     } catch (...) {
@@ -8558,7 +8680,9 @@ bool SdkHost::RequestDaemonStatus(std::function<void(std::optional<ctl::StatusRe
     // cleared here, before the marshal, so a main loop that never runs the
     // completion cannot wedge the next read
     daemonStatusBusy_.store(false);
-    PostToMain([done = std::move(done), status = std::move(status)]() mutable {
+    PostToMain([this, done = std::move(done), status = std::move(status),
+                session = std::move(session)]() mutable {
+      if (onServiceSession_) onServiceSession_(session);
       done(std::move(status));
     });
   });
@@ -8746,7 +8870,7 @@ bool SdkHost::StartAndConnect(const char* reason, const ConnectTarget& target,
             target.selection ? SelectedLocation() : target.location;
         // only a verdict this start's own replies produced counts
         const uint64_t replySerialBefore = control_.ReplySerial();
-        outcome->result = StartTunnel(reason, location);
+        outcome->result = StartTunnel(reason, location, target.prompt);
         outcome->authOutcome = control_.ReplySerial() != replySerialBefore
                                    ? control_.LastAuthOutcome()
                                    : DaemonAuthOutcome::None;
@@ -9924,7 +10048,8 @@ void SdkHost::OnRpcBindDeadline() {
   }
   ++rpcRebinds_;
   const std::optional<urnet::ConnectLocation> location = SelectedLocation();
-  if (StartTunnel("re-establish the service link", location) != TunnelStartResult::Started) {
+  if (StartTunnel("re-establish the service link", location, ctl::Prompt::Never) !=
+      TunnelStartResult::Started) {
     return;
   }
   if (IsBestAvailableSelected(location)) {
@@ -9970,10 +10095,19 @@ void SdkHost::TeardownDeviceLocked() {
 }
 
 void SdkHost::RestoreApiAuthorizationLocked() {
-  if (!api_ || !localState_) return;
-  // a stale device the health poll drops on the main loop takes the published
-  // stored sign-in (StoredSignIn)
-  if (const std::string byJwt = StoredSignInLocked().byJwt; !byJwt.empty()) api_->setByJwt(byJwt);
+  if (!networkSpace_ || !localState_) return;
+  if (!OnMainLoop()) {
+    networkSpace_->restoreApiAuthorization();
+    return;
+  }
+  // a stale device the health poll drops on the main loop: the sdk reads the
+  // stored sign-in, which the main loop never waits for (StoredSignIn). A
+  // sign-out, or a device that started meanwhile, has its own credential.
+  storedSignInReader_.Post([this, epoch = signInEpoch_.load()] {
+    std::scoped_lock lock(mutex_);
+    if (epoch != signInEpoch_.load() || signedOut_.load() || device_ || !networkSpace_) return;
+    networkSpace_->restoreApiAuthorization();
+  });
 }
 
 void SdkHost::Shutdown() {
@@ -10014,6 +10148,40 @@ void SdkHost::ShutdownOffMainLoop(std::function<void()> done) {
     }
     if (done) PostToMain(done);
   });
+}
+
+void SdkHost::EndSidecar(std::function<void()> done) {
+  if (sidecarEnder_.joinable()) return;
+  sidecarEnder_ = std::thread([done = std::move(done)] {
+    try {
+      if (!urnet::closeSidecarInApp(urnet::SidecarInAppCloseMillis)) {
+        g_warning("sdkhost: the sidecar did not end in time; the end of the process ends it");
+      }
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: ending the sidecar threw: %s", e.what());
+    } catch (...) {
+      g_warning("sdkhost: ending the sidecar threw");
+    }
+    if (done) PostToMain(done);
+  });
+}
+
+bool SdkHost::QuitLosesEnclave() {
+  try {
+    return urnet::quitLosesEnclave();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: whether quitting loses an enclave threw: %s", e.what());
+  }
+  return false;
+}
+
+bool SdkHost::QuitStopsMail() {
+  try {
+    return urnet::quitStopsMail();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: whether quitting stops a mail threw: %s", e.what());
+  }
+  return false;
 }
 
 urnet::DeviceRemote* SdkHost::LockedDevice(std::unique_lock<std::mutex>& lock) {
@@ -10188,11 +10356,11 @@ void SdkHost::LogoutNow() {
   {
     std::scoped_lock lock(mutex_);
     const uint64_t authEpoch = signInEpoch_.load();
-    if (walletAuthEpoch_ < authEpoch) {
+    if (account_sign_in::EpochOf(walletAuthEpoch_) < authEpoch) {
       authDone = std::move(walletAuthDone_);
       walletAuthDone_ = nullptr;
     }
-    if (pendingWalletAuthEpoch_ < authEpoch) {
+    if (account_sign_in::EpochOf(pendingWalletAuthEpoch_) < authEpoch) {
       createDone = std::move(walletCreateDone_);
       walletCreateDone_ = nullptr;
     }
@@ -10216,11 +10384,11 @@ void SdkHost::LogoutNow() {
   // account that is leaving, were done on the main loop, in Logout)
   std::scoped_lock lock(mutex_);
   const uint64_t authEpoch = signInEpoch_.load();
-  if (pendingWalletAuthEpoch_ < authEpoch) pendingWalletAuth_.reset();
+  if (account_sign_in::EpochOf(pendingWalletAuthEpoch_) < authEpoch) pendingWalletAuth_.reset();
   // so are sign-in flows left unfinished before this session (an sso identity
   // with no network, an instant account never confirmed): they belong to no
   // account, and the next sign-in starts clean (Windows' Logout drops them too)
-  if (pendingSsoAuthEpoch_ < authEpoch) {
+  if (account_sign_in::EpochOf(pendingSsoAuthEpoch_) < authEpoch) {
     pendingSsoAuth_ = false;
     pendingSsoType_.clear();
     pendingSsoJwt_.clear();

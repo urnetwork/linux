@@ -64,7 +64,7 @@ UR_TEST(ExtenderReset_TheRequestSentAgainAsksForNoDialog) {
       owed.TakeIfSettled(StatusIn(ctl::TunnelState::Up));
   UR_EXPECT_TRUE(again.has_value());
   UR_EXPECT_TRUE(again && !again->interactive);
-  UR_EXPECT_TRUE(again && !ctl::ResetExtendersAllowsInteraction(nlohmann::json(*again)));
+  UR_EXPECT_TRUE(again && !ctl::RequestAllowsInteraction(nlohmann::json(*again)));
 }
 
 // Any state but starting is a settled bring-up, another user's redacted status

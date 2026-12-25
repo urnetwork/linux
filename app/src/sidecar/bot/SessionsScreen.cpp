@@ -302,13 +302,18 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
   const bool denied = !value.holder_device_id.empty() && !joinDeniedBy_.empty();
   const bool unknown = value.action == urnet::SidecarSessionActionUnavailable && !denied;
   row.SetNoteLines(-1);
-  row.SetNote(JoinFacts(
+  std::string note = JoinFacts(
       {AgoText(value.last_millis), value.current ? T_("bot_sessions_current", "Current") : "",
        unknown ? T_("remote_harnesses_state_unknown", "Status unknown") : "", where,
        // how full its context is shows only once it is a reason to compact
        value.context_near_full ? Format(T_("bot_sessions_context_used", "{} of its context used"),
                                         PercentText(value.context_percent))
-                               : ""}));
+                               : ""});
+  if (value.cut_off) {
+    if (!note.empty()) note += "\n";
+    note += T_("bot_session_cut_off", "This stopped when the app closed.");
+  }
+  row.SetNote(note);
 
   std::function<void()> press;
   std::string act;
@@ -384,6 +389,7 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
   join_ = snapshot ? snapshot->join : std::nullopt;
   if (!join_) {
     if (before.empty()) return;
+    PasswordRefused(false);
     joined_.Empty();
     prompt_.SetText("");
     CloseInner();
@@ -425,6 +431,8 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
     view.message = denied.empty() ? ended : denied;
   }
   joined_.ShowRead(view, {});
+  PasswordRefused(join_->state == urnet::SidecarSessionJoinEnded &&
+                  join_->error_id == urnet::SidecarUnlockNotInstalled);
   joined_.ShowNote(join_->state == urnet::SidecarSessionJoinLive ? T_("bot_sessions_join_scope",
                                                                       "Watch messages and send "
                                                                       "prompts. If the agent is "
