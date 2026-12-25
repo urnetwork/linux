@@ -108,3 +108,15 @@ UR_TEST(SidecarTeamPlan_WaitsOnlyForTheNotesThatThereAre) {
   UR_EXPECT_TRUE(wiring::Contains(
       plan, "proceed.approves = Buys(button) && !ValuesOf(now.notes).empty();"));
 }
+
+// The page of the person's own new device goes once that is in. Where another admin has to
+// sign too it isn't, and a page that went without a word would say that it is.
+UR_TEST(SidecarTeamSign_AnApprovalThatStillWaitsIsSaid) {
+  const std::string code = wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp");
+  const size_t page = code.find("class DeviceApprovalScreen");
+  UR_EXPECT_TRUE(page != std::string::npos);
+  const std::string draws = wiring::FunctionBody(code.substr(page), "void Draw(");
+  UR_EXPECT_TRUE(
+      wiring::Contains(draws, "const bool waits = approved == urnet::SidecarTeamApprovedSigned;"));
+  UR_EXPECT_TRUE(wiring::Before(draws, "if (waits) {", "signal_idle()"));
+}
