@@ -17,6 +17,7 @@ struct SidecarProgramNode;
 struct SidecarProgramPlace;
 struct SidecarProgramReviewAgent;
 struct SidecarProgramRow;
+struct SidecarProgramTimes;
 struct SidecarWorkStatus;
 struct SidecarWorkWait;
 }  // namespace urnet

@@ -360,6 +360,16 @@ Gtk::Button* ButtonOf(Gtk::Widget& from, const Glib::ustring& label) {
 }
 Gtk::Button* DeleteOf(Gtk::Widget& from) { return ButtonOf(from, "Delete"); }
 
+// The row to press that says `words`.
+Gtk::ListBoxRow* RowSaying(Gtk::Widget& from, const Glib::ustring& words) {
+  if (auto* row = dynamic_cast<Gtk::ListBoxRow*>(&from))
+    return row->get_mapped() && row->get_activatable() && Says(*row, words) ? row : nullptr;
+  for (Gtk::Widget* child = from.get_first_child(); child; child = child->get_next_sibling()) {
+    if (auto* row = RowSaying(*child, words)) return row;
+  }
+  return nullptr;
+}
+
 // Presses the row's Delete, and answers the question that it opens.
 void PressDelete(Gtk::Widget& from, const Glib::ustring& body, const char* answer) {
   auto* button = DeleteOf(from);
@@ -392,8 +402,10 @@ void StorageThatIsNotInUse() {
   Column column;
   window.set_child(column);
   std::vector<std::string> deleted;
-  storage::LeftStorage left(column, [&](const std::string& key) { deleted.push_back(key); },
-                            [](const std::string&) {});
+  std::vector<std::string> used;
+  storage::LeftStorage left(
+      column, [&](const std::string& key) { deleted.push_back(key); },
+      [&](const std::string& device) { used.push_back(device); });
   window.present();
   Settle();
   Expect(!Says(column, "On this device"), "where nothing was left nothing is said");
@@ -456,6 +468,17 @@ void StorageThatIsNotInUse() {
       "storage stays here until you open it again or delete it.";
   Expect(!DeleteOf(column) && !Says(column, started),
          "where it can't be deleted, nothing says that it can");
+  Expect(!RowSaying(column, "Storage of the old device"),
+         "without the old device there is nothing to go back to");
+
+  kept.rows->front().old_sidecar_id = "old-device";
+  left.Show(&kept);
+  Settle();
+  auto* line = RowSaying(column, "Storage of the old device");
+  Expect(line != nullptr, "one that this device can go back to is there to press");
+  if (line) line->activate();
+  Settle();
+  Expect(used == std::vector<std::string>{"old-device"}, "and leads to its device");
 }
 
 void TheGoCompilerGoesWithoutAQuestion() {
