@@ -68,7 +68,8 @@ inline TuningFoot TuningFootOf(const std::string& state, bool canGoOn, bool goes
                                bool canStart) {
   const TuningAct start = canStart ? TuningAct::Start : TuningAct::None;
   if (state == "running") return {TuningAct::None, TuningAct::Stop};
-  if (state == "paused" && (canGoOn || goesOn)) return {TuningAct::None, TuningAct::GoOn};
+  // a person may start anew instead
+  if (state == "paused" && (canGoOn || goesOn)) return {start, TuningAct::GoOn};
   // what it found stands above another try
   if (state == "better" && !isUsed) return {start, TuningAct::Use};
   return {TuningAct::None, start};

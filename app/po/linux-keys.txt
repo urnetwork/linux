@@ -3565,6 +3565,7 @@ models_holder
 models_local_none
 models_local_none_missing
 models_local_none_system
+models_local_none_unread
 models_not_allowed
 models_part
 models_picks_title
@@ -4703,6 +4704,7 @@ sidecar_state_off
 sidecar_state_offline
 sidecar_state_online
 sidecar_state_open_failed
+sidecar_state_other_sign_in
 sidecar_state_paused
 sidecar_state_revoked
 sidecar_state_session_ended
