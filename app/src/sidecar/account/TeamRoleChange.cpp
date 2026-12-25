@@ -35,6 +35,11 @@ std::string SignatureError(const std::string& errorId, const std::string& presen
   if (errorId == urnet::SidecarTeamErrorTooFewAdmins)
     return T_("team_role_change_too_few", "There aren’t enough other admins who can sign this.");
   if (errorId == urnet::SidecarTeamErrorAddressUnconfirmed) return AddressWords(errorId);
+  if (errorId == urnet::SidecarTeamRoleNotAdmitted) return TeamReason(errorId);
+  // no answer came, so it may be signed all the same: a second one isn't the way to find out
+  if (errorId == urnet::SidecarTeamErrorUnknown)
+    return T_("connections_check",
+              "It may have been done. Check the list before you try again.");
   // the sdk's message is for a log
   return RefusalText(errorId, {});
 }

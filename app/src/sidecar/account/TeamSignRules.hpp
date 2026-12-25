@@ -18,6 +18,7 @@ class SignSteps {
     std::string key;
     bool sending = false;
     bool failed = false;
+    bool unsure = false;  // no answer came: it may be signed all the same
   };
 
   // Whether to open one now. `key` is the change on the page that the person may sign, ""
@@ -31,8 +32,8 @@ class SignSteps {
     }
     if (mine && open->sending) return false;
     // a try of the person's that failed may be made again; one that never opened is not
-    // asked for over and over
-    const bool again = mine && open->failed && open->id == confirmed_;
+    // asked for over and over, and one that may be signed not before the page is opened anew
+    const bool again = mine && open->failed && !open->unsure && open->id == confirmed_;
     if (key == key_ && request == request_ && !again) return false;
     key_ = key;
     request_ = request;

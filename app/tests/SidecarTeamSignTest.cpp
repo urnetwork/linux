@@ -42,6 +42,17 @@ UR_TEST(SidecarTeamSign_AFailedTryIsOfferedAgainAndAFailedOpeningIsNot) {
   UR_EXPECT_TRUE(!steps.Opens("1", "a", &open));
 }
 
+UR_TEST(SidecarTeamSign_WhatMayBeSignedIsNotOfferedAgainAtOnce) {
+  SignSteps steps;
+  steps.Opens("1", "a", nullptr);
+  steps.Confirmed(7);
+  const Open open{7, "1", false, true, true};
+  UR_EXPECT_TRUE(!steps.Opens("1", "a", &open));
+  // the page was left, and the list was looked at
+  UR_EXPECT_TRUE(!steps.Opens("", "", &open));
+  UR_EXPECT_TRUE(steps.Opens("1", "a", &open));
+}
+
 UR_TEST(SidecarTeamSign_WhatIsOnItsWayIsLeftAlone) {
   SignSteps steps;
   steps.Opens("1", "a", nullptr);

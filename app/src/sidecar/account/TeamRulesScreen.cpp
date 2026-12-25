@@ -606,7 +606,8 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
     if (!now_.sign) return std::nullopt;
     return SignSteps::Open{now_.sign->id, now_.sign->key,
                            now_.sign->state_id == urnet::SidecarTeamStepSending,
-                           now_.sign->state_id == urnet::SidecarTeamStepFailed};
+                           now_.sign->state_id == urnet::SidecarTeamStepFailed,
+                           now_.sign->error_id == urnet::SidecarTeamErrorUnknown};
   }
 
   // Another admin's change, which this person may sign: the whole of it stands over the
