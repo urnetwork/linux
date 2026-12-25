@@ -1,7 +1,7 @@
 // A run in a session of another harness (T19 to T22), in the parts that the chat, the
 // list of all and the picker share: a card for each prompt that waits for the person
 // here, whole; a row for each other run; and the sheet with what a task needs before it
-// goes to an open session, which one and the disclosure of its harness. No rule is made
+// goes to an open session: which one, and once the page of who can read it. No rule is made
 // here: a control stands only where its field says so. GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -21,7 +21,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
-#include "sidecar/bot/RunSheets.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -50,7 +50,7 @@ class AttachedAsk : public AttentionCard {
   const AttachedAct act_;
 };
 
-// T20 and T22: which session, the harness's disclosure, or why it couldn't be sent.
+// T20: which session, or why it couldn't be sent.
 class AttachedSendSheet : public LiveSheet {
  public:
   AttachedSendSheet(Gtk::Widget& over, const urnet::SidecarAttachedSend& send, AttachedAct act);
@@ -68,7 +68,6 @@ class AttachedSendSheet : public LiveSheet {
   MessageCard none_;
   KeyedGroup sessions_;
   KeyedGroup harnesses_;
-  NoticeText notice_;
   Gtk::Label* task_ = nullptr;
   Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* go_ = nullptr;
@@ -114,6 +113,7 @@ class AttachedTask {
   void Finish();
 
   Gtk::Widget& over_;
+  Host& host_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   const std::string offer_;
   const std::function<void()> done_;
@@ -128,6 +128,7 @@ class AttachedTask {
   std::unique_ptr<LiveSheet> task_;
   std::unique_ptr<AttachedSendSheet> needs_;
   std::string needsTitle_;
+  std::unique_ptr<TiersTask> tiers_;
   std::unique_ptr<AttachedRunsHolder> holder_;
 };
 

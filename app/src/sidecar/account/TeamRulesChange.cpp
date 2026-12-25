@@ -1,0 +1,396 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/account/TeamRulesChange.hpp"
+
+#include "I18n.hpp"
+#include "sidecar/KitRules.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
+#include "sidecar/account/TeamRuleWords.hpp"
+#include "sidecar/account/TeamWords.hpp"
+
+namespace urnw::sidecar::account {
+namespace {
+
+using Change = urnet::SidecarTeamRulesChange;
+using Effect = urnet::SidecarTeamRulesEffect;
+using Subjects = std::optional<urnet::SidecarTeamAccessSubjectList>;
+
+// The person's own edits, or the first policy of the Team's own: said rule by rule, and by who
+// gains and who loses.
+bool IsEdit(const Change& change) {
+  return change.change_id == urnet::SidecarTeamRulesEdits ||
+         change.change_id == urnet::SidecarTeamRulesPeople ||
+         change.change_id == urnet::SidecarTeamRulesStart;
+}
+
+// What the switch for people's own Bot sessions does, "" for another change.
+std::string OwnSessionsWords(const Change& change) {
+  if (change.change_id == urnet::SidecarTeamRulesOwnSessionsOn)
+    return T_("team_rules_own_sessions",
+              "People can open their own Bot sessions on their other devices and cloud "
+              "computers.");
+  if (change.change_id == urnet::SidecarTeamRulesOwnSessionsOff)
+    return T_("team_rules_own_sessions_off",
+              "When this is off, a person can’t watch or steer a session that runs on another of "
+              "their devices or cloud computers. Their devices still sync their own sessions, so "
+              "they can read them and continue them there.");
+  return {};
+}
+
+Glib::ustring TitleOf(const Change& change) {
+  if (change.change_id == urnet::SidecarTeamRulesStart)
+    return T_("team_rules_start", "Give the team its own policy");
+  if (IsEdit(change)) return T_("team_rules_review", "Review your changes");
+  return T_("team_rules_change", "Change the access rules?");
+}
+
+// Why nothing was saved.
+std::string RefusedWords(const std::string& errorId) {
+  if (errorId == urnet::SidecarTeamRulesErrorDevice)
+    return T_("team_rules_not_here",
+              "This device can’t save the team’s access rules. Use another device.");
+  if (errorId == urnet::SidecarTeamErrorRole)
+    return T_("team_reason_role", "Your role doesn’t include this.");
+  if (errorId == urnet::SidecarTeamOwnSessionsEnclavesOff ||
+      errorId == urnet::SidecarTeamRulesNoPolicy)
+    return OwnSessionsReason(errorId);
+  if (errorId == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
+  return T_("storage_act_refused", "That change didn’t go through.");
+}
+
+std::string OutcomeWords(const Change& change) {
+  const std::string& step = change.state_id;
+  if (step == urnet::SidecarTeamRulesStepDone)
+    return T_("team_rules_saved",
+              "Saved. Each device follows the new rules as soon as it has them.");
+  if (step == urnet::SidecarTeamRulesStepSame)
+    return T_("team_rules_same", "The rules already say this. There was nothing to save.");
+  if (step == urnet::SidecarTeamRulesStepChanged)
+    return IsEdit(change) ? T_("team_rules_changed_draft",
+                               "Someone else saved the access rules first, so nothing was saved. "
+                               "Your changes are still here.")
+                          : T_("team_rules_changed",
+                               "Nothing was saved. The access rules changed, or they already say "
+                               "this. Check them again.");
+  if (change.error_id == urnet::SidecarTeamErrorPresence)
+    return SignatureError(change.error_id, change.presence_id);
+  return RefusedWords(change.error_id);
+}
+
+std::string LeftOutTitle(const std::string& recordId) {
+  if (recordId == "service_settings") return T_("team_rules_left_services", "Service settings");
+  if (recordId == "versioning_rules")
+    return T_("team_rules_left_versions", "Rules for earlier versions");
+  return T_("team_rules_left_other", "Other settings");
+}
+
+// The first of them by name, and how many more there are.
+std::string SubjectsLine(const Subjects& subjects, int64_t count) {
+  std::string names;
+  const auto& shown = ValuesOf(subjects);
+  for (const urnet::SidecarTeamAccessSubject& subject : shown)
+    names += (names.empty() ? "" : ", ") + SubjectTitle(subject);
+  const int64_t more = count - static_cast<int64_t>(shown.size());
+  return more <= 0 ? names
+                   : Format(T_("team_rules_and_more", "{0} and {1} more"), InSentence(names),
+                            CountText(more));
+}
+
+// What somebody gains or loses, "" for one that this version has no words for.
+std::string EffectWords(const Effect& effect) {
+  const std::string& id = effect.kind_id;
+  const std::string to = InSentence(SubjectsLine(effect.to, effect.to_count));
+  const std::string ports = PortsLine(effect.ports);
+  if (id == urnet::SidecarTeamRulesEffectReach)
+    return JoinFacts({Format(T_("team_rules_effect_reach", "Reach {}"), to), ports});
+  if (id == urnet::SidecarTeamRulesEffectRoute)
+    return Format(T_("team_rules_effect_route", "Reach other networks through {}"), to);
+  if (id == urnet::SidecarTeamRulesEffectOwn)
+    return JoinFacts({T_("team_rules_effect_own", "Reach their own devices"), ports});
+  if (id == urnet::SidecarTeamRulesEffectOwnRoute)
+    return T_("team_rules_effect_own_route", "Reach other networks through their own devices");
+  const std::string what = InSentence(effect.what ? PartTitle(*effect.what) : to);
+  const std::string ways = InSentence(WaysLine(effect.ways));
+  if (id == urnet::SidecarTeamRulesEffectResource)
+    return JoinFacts({Format(T_("team_rules_effect_resource", "{0}: {1}"), what, ways), ports});
+  if (id == urnet::SidecarTeamRulesEffectAsk)
+    return JoinFacts({Format(T_("team_rules_effect_ask", "Ask for {0}: {1}"), what, ways), ports});
+  if (id == urnet::SidecarTeamRulesEffectTag)
+    return Format(T_("team_rules_effect_tag", "Let devices in with the tag {}"), what);
+  if (id == urnet::SidecarTeamRulesEffectApprove)
+    return Format(T_("team_rules_effect_approve", "Approve requests for {0}: {1}"), what, ways);
+  if (id == urnet::SidecarTeamRulesEffectApproveOwn)
+    return Format(T_("team_rules_effect_approve_own", "Approve their own requests for {0}: {1}"),
+                  what, ways);
+  return {};
+}
+
+std::string WarningWords(const urnet::SidecarTeamRulesWarning& warning) {
+  const std::string& id = warning.warning_id;
+  std::string who = SubjectsLine(warning.subjects, warning.subject_count);
+  if (who.empty()) who = PartsLine(warning.parts);
+  who = InSentence(who);
+  if (id == urnet::SidecarTeamRulesWarnYou)
+    return T_("team_rules_warn_you", "You lose access that you have now.");
+  if (id == urnet::SidecarTeamRulesWarnAdmins)
+    return Format(T_("team_rules_warn_admins", "No admin can reach these anymore: {}"), who);
+  if (id == urnet::SidecarTeamRulesWarnNobody)
+    return T_("team_rules_warn_nobody", "No rule is left, so nobody can reach anything.");
+  if (id == urnet::SidecarTeamRulesWarnOwn)
+    return Format(T_("team_rules_warn_own", "They can’t reach their own devices anymore: {}"),
+                  who);
+  if (id == urnet::SidecarTeamRulesWarnOutside)
+    return Format(T_("team_rules_warn_outside", "Someone outside the team gets access: {}"), who);
+  if (id == urnet::SidecarTeamRulesWarnEveryone)
+    return T_("team_rules_warn_everyone", "Everyone in the team can reach every device.");
+  if (id == urnet::SidecarTeamRulesWarnApprover)
+    return Format(T_("team_rules_warn_approver", "People can ask, but nobody can approve: {}"),
+                  who);
+  return {};
+}
+
+// Whether this version of the app has words for all that it does. Nobody confirms another here.
+bool SaysAll(const Change& change) {
+  if (!IsEdit(change) && OwnSessionsWords(change).empty()) return false;
+  for (const auto* effects : {&change.gains, &change.loses}) {
+    for (const Effect& effect : ValuesOf(*effects)) {
+      if (EffectWords(effect).empty()) return false;
+    }
+  }
+  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(change.warnings)) {
+    if (WarningWords(warning).empty()) return false;
+  }
+  return true;
+}
+
+std::string CheckWords(const urnet::SidecarTeamRulesFailedCheck& failed) {
+  const std::string check = InSentence(failed.check);
+  if (failed.unknown)
+    return Format(T_("team_rules_test_unknown", "This device can’t run a test: {}"), check);
+  const std::string who = InSentence(failed.asker ? PartTitle(*failed.asker) : std::string());
+  return failed.wants_allowed
+             ? Format(T_("team_rules_test_allow", "A test wants this allowed: {0}, {1}"), who,
+                      check)
+             : Format(T_("team_rules_test_refuse", "A test wants this refused: {0}, {1}"), who,
+                      check);
+}
+
+// A line that is read whole, with an action under it or none.
+Row* AddLine(Group& card, const std::string& title, const std::string& note = {}) {
+  auto* row = Gtk::make_managed<Row>(title);
+  row->ShowWhole();
+  row->SetNoteLines(-1);
+  row->SetNote(note);
+  card.Add(*row);
+  return row;
+}
+
+void AddEffects(Gtk::Box& words, const char* title,
+                const std::optional<urnet::SidecarTeamRulesEffectList>& effects) {
+  Group* card = nullptr;
+  for (const Effect& effect : ValuesOf(effects)) {
+    if (!card) {
+      words.append(*MakeSectionTitle(title));
+      card = Gtk::make_managed<Group>();
+      words.append(*card);
+    }
+    // of a kind without words here, what it is about alone
+    std::string about = EffectWords(effect);
+    if (about.empty() && effect.what) about = PartTitle(*effect.what);
+    AddLine(*card, SubjectsLine(effect.who, effect.who_count), about);
+  }
+}
+
+// Exactly as the policy has it.
+void AddText(Gtk::Box& words, const char* title, const std::string& text) {
+  if (text.empty()) return;
+  words.append(*MakeNote(title));
+  words.append(*MakeCode(text));
+}
+
+void AddItem(Gtk::Box& words, const urnet::SidecarTeamRulesChangeItem& item) {
+  words.append(*MakeSectionTitle(MarkWords(item.mark_id)));
+  if (!item.email.empty()) {
+    words.append(*MakeFacts({{Outside(item.email), Outside(item.group)}}));
+    return;
+  }
+  AddText(words, T_("team_rules_before", "Before"), item.before);
+  AddText(words, T_("team_rules_after", "After"), item.after);
+}
+
+}  // namespace
+
+std::string OwnSessionsReason(const std::string& id) {
+  if (id == urnet::SidecarTeamOwnSessionsEnclavesOff)
+    return T_("team_rules_enclaves_off",
+              "The network hasn’t turned on cloud computers, which this needs.");
+  if (id == urnet::SidecarTeamRulesNoPolicy)
+    return T_("team_rules_no_policy",
+              "The policy that every team starts with allows this. It can be changed once the "
+              "team has a policy of its own.");
+  return TeamReason(id);
+}
+
+RulesChangeSheet::RulesChangeSheet(Gtk::Widget& over, Calls calls)
+    : calls_(std::move(calls)), sheet_(over) {}
+
+void RulesChangeSheet::Show(const std::optional<Change>& change) {
+  if (!change) {
+    sheet_.Show(std::nullopt);
+    return;
+  }
+  const std::string& step = change->state_id;
+  const bool reading = step == urnet::SidecarTeamRulesStepReading;
+  const bool saving = step == urnet::SidecarTeamRulesStepSaving;
+  const bool asks = saving || step == urnet::SidecarTeamRulesStepConfirm;
+  ActSheet::Face face;
+  const int64_t id = face.id = change->id;
+  face.phase = asks ? "confirm" : step;
+  face.title = TitleOf(*change);
+  if (asks || reading) {
+    face.act = Action{T_("save", "Save"), [this, id] { calls_.confirm(id); }, false,
+                      asks && !saving && change->can_confirm && SaysAll(*change)};
+    face.act->approves = asks;
+    face.busy = saving;
+  }
+  face.left = [this, id] { calls_.close(id); };
+  if (sheet_.Show(face)) Fill(*change);
+}
+
+void RulesChangeSheet::Fill(const Change& change) {
+  const std::string& step = change.state_id;
+  if (step == urnet::SidecarTeamRulesStepReading) {
+    sheet_.column().append(*MakeSkeletonRows(2));
+  } else if (step == urnet::SidecarTeamRulesStepBlocked) {
+    FillBlocked(change);
+  } else if (step == urnet::SidecarTeamRulesStepConfirm ||
+             step == urnet::SidecarTeamRulesStepSaving) {
+    FillAsked(change);
+  } else {
+    sheet_.column().append(*MakeParagraph(OutcomeWords(change)));
+  }
+}
+
+// What has to be put right first. A press works the change out again, under another id.
+void RulesChangeSheet::FillBlocked(const Change& change) {
+  Gtk::Box& words = sheet_.column();
+  const auto& problems = ValuesOf(change.problems);
+  const auto& failed = ValuesOf(change.failed);
+  words.append(*MakeSectionTitle(T_("team_rules_blocked", "This can’t be saved yet")));
+  if (!problems.empty() || !failed.empty()) {
+    auto* card = Gtk::make_managed<Group>();
+    for (const urnet::SidecarTeamRuleProblem& problem : problems)
+      AddLine(*card, ProblemWords(problem),
+              problem.row_key.empty() ? std::string() : calls_.rowTitle(problem.row_key));
+    for (const urnet::SidecarTeamRulesFailedCheck& check : failed)
+      AddLine(*card, CheckWords(check))
+          ->SetAction({T_("team_rules_test_remove", "Remove the test"),
+                       [this, id = change.id, key = check.key] { calls_.removeCheck(id, key); }});
+    words.append(*card);
+  }
+  const auto& departed = ValuesOf(change.departed);
+  if (departed.empty()) return;
+  words.append(*MakeSectionTitle(
+      T_("team_rules_departed", "The rules name people who left the team")));
+  auto* left = Gtk::make_managed<Group>();
+  for (const std::string& email : departed) AddLine(*left, Outside(email));
+  words.append(*left);
+  words.append(*MakeButton(ButtonKind::Secondary,
+                           {T_("team_rules_departed_drop", "Take them out of the rules"),
+                            [this, id = change.id] { calls_.dropDeparted(id); }}));
+}
+
+// Everything that a yes agrees to, what to think of twice first.
+void RulesChangeSheet::FillAsked(const Change& change) {
+  Gtk::Box& words = sheet_.column();
+  if (!SaysAll(change)) {
+    words.append(*MakeParagraph(T_("team_change_not_shown",
+                                   "This app can’t show all of this change, so you can’t agree "
+                                   "to it here. Update the app.")));
+    return;
+  }
+  if (change.change_id == urnet::SidecarTeamRulesStart)
+    words.append(*MakeParagraph(T_("team_rules_start_about",
+                                   "The rules stay the same. After that they can be changed.")));
+  if (const std::string own = OwnSessionsWords(change); !own.empty())
+    words.append(*MakeParagraph(own));
+
+  Group* warned = nullptr;
+  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(change.warnings)) {
+    if (!warned) {
+      warned = Gtk::make_managed<Group>();
+      words.append(*warned);
+    }
+    AddLine(*warned, WarningWords(warning))->SetIcon("dialog-warning-symbolic");
+  }
+  if (change.needs_understood) {
+    auto* card = Gtk::make_managed<Group>();
+    AddLine(*card, T_("bot_run_understand", "I understand"))
+        ->SetSwitch(change.understood,
+                    [this, id = change.id](bool on) { calls_.understand(id, on); });
+    words.append(*card);
+  }
+
+  AddEffects(words, T_("team_rules_gains", "Who gets access"), change.gains);
+  AddEffects(words, T_("team_rules_loses", "Who loses access"), change.loses);
+  if (0 < change.more_effect_count)
+    words.append(*MakeNote(Format(T_("team_rules_effects_more", "Not all of them are listed. {} more"),
+                                  CountText(change.more_effect_count))));
+
+  if (const auto& people = ValuesOf(change.people); !people.empty()) {
+    words.append(*MakeSectionTitle(T_("team_rules_people", "Named for the first time")));
+    auto* card = Gtk::make_managed<Group>();
+    for (const urnet::SidecarTeamRulesPerson& person : people)
+      AddLine(*card, PersonName(person.email),
+              JoinFacts({TeamRole(person.role_id),
+                         Format(TN_("team_roles_devices", "{} device", "{} devices",
+                                    person.device_count),
+                                CountText(person.device_count))}));
+    words.append(*card);
+  }
+  if (0 < change.repo_count)
+    words.append(*MakeNote(Format(
+        T_("team_rules_repos", "Repositories that other devices can read after this: {}"),
+        CountText(change.repo_count))));
+
+  for (const urnet::SidecarTeamRulesChangeItem& item : ValuesOf(change.items))
+    AddItem(words, item);
+  const auto rules = [&words](const char* title, const std::optional<urnet::StringList>& list) {
+    if (!list || list->empty()) return;
+    words.append(*MakeSectionTitle(title));
+    for (const std::string& rule : *list) words.append(*MakeCode(rule));
+  };
+  rules(T_("team_rules_added", "Rules added"), change.added);
+  rules(T_("team_rules_removed", "Rules removed"), change.removed);
+
+  if (!change.left_out || change.left_out->empty()) return;
+  words.append(*MakeSectionTitle(T_("approval_field_left_out", "Left out")));
+  std::vector<std::pair<Glib::ustring, Glib::ustring>> left;
+  for (const urnet::SidecarTeamLeftOut& record : *change.left_out)
+    left.emplace_back(LeftOutTitle(record.record_id),
+                      record.signer ? SubjectTitle(*record.signer) : std::string());
+  words.append(*MakeFacts(left));
+  words.append(*MakeNote(T_("team_rules_left_out",
+                            "These settings aren’t saved again, because the person who signed "
+                            "them may no longer change them.")));
+}
+
+std::vector<FootButton> DraftFoot(Gtk::Widget& over, int64_t edits,
+                                  const std::string& reviewReasonId,
+                                  std::function<void()> discard, std::function<void()> review) {
+  if (edits <= 0) return {};
+  return {{ButtonKind::Secondary,
+           {T_("programs_discard", "Discard"),
+            [&over, discard = std::move(discard)] {
+              Confirm(over,
+                      {T_("team_rules_discard_title", "Discard your changes?"),
+                       T_("team_rules_discard_body", "The team’s access rules stay as they are."),
+                       T_("programs_discard", "Discard"), true},
+                      discard);
+            }}},
+          {ButtonKind::Primary,
+           {T_("bot_thr_review", "Review"), std::move(review), false, reviewReasonId.empty()}}};
+}
+
+}  // namespace urnw::sidecar::account

@@ -236,11 +236,13 @@ int main(int argc, char** argv) {
     host->WhenCommandsDrained([&] { applyQuitStep(quit.OnDrained()); });
   };
   // The person's Quit, from the tray or a page: at once, but for an enclave being
-  // made, which it would lose (QuitQuestion.hpp).
+  // made, which it would lose, and a mail being sent (QuitQuestion.hpp).
   urnw::QuitQuestion quitQuestion;
   const auto personQuits = [&] {
-    if (!quit.Begun() && window && host->QuitLosesEnclave()) {
-      quitQuestion.Ask(*window, [&] { endApp(/*teardown=*/true); });
+    urnw::QuitQuestion::Stops stops;
+    if (!quit.Begun() && window) stops = {host->QuitLosesEnclave(), host->QuitStopsMail()};
+    if (stops.enclave || stops.mail) {
+      quitQuestion.Ask(*window, stops, [&] { endApp(/*teardown=*/true); });
       return;
     }
     endApp(/*teardown=*/true);

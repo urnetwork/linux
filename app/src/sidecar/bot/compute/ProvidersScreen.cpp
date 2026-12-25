@@ -6,6 +6,7 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -116,6 +117,7 @@ void ProvidersScreen::DrawList(const urnet::SidecarModelProvidersSnapshot* snaps
     state.rows->Show(keys, [&](Row& line, size_t index) {
       const ProviderRow& row = *held[index];
       line.SetTitle(Shown(row.name));
+      SetTier(line, row.tier_id);
       // the state on its own line, then what it cost
       const std::string total = ProviderTotalWords(row);
       line.SetNote(ProviderStateWords(row.state) + (total.empty() ? "" : "\n" + total));

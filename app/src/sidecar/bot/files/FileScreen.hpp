@@ -6,8 +6,10 @@
 
 #include <functional>
 #include <memory>
+#include <set>
 #include <string>
 
+#include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/files/FileEditorView.hpp"
@@ -39,6 +41,8 @@ class FileScreen final : public Screen {
   void Draw(const FileShown* shown);
   void DrawFiles(const urnet::FileEditorView& view);
   void ShowCards(const urnet::FileEditorView& view);
+  void AddCards(Gtk::Box& into, const urnet::FileEditorCardList& cards, bool reads);
+  void ShowDeleted(const urnet::FileEditorView& view);
   void DrawEditor(const urnet::FileEditorView& view);
   void DrawConflict(const urnet::FileEditorView& view);
   void SetPart(int part);
@@ -63,6 +67,13 @@ class FileScreen final : public Screen {
   Gtk::Label* none_ = nullptr;
   Gtk::Box files_{Gtk::Orientation::VERTICAL, 16};
   std::string filesShown_;
+  std::set<std::string> linesShown_;  // the files whose first lines the person asked for
+  Gtk::Box deleted_{Gtk::Orientation::VERTICAL, 16};  // what only deleted mail names
+  FoldSection deletedFold_{{}, deleted_};
+  std::string deletedShown_;
+  std::string searched_;  // the words that these are the answer to
+  bool settingWords_ = false;
+  bool typed_ = false;
   KeyedGroup more_;
 
   // T45

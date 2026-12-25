@@ -58,6 +58,45 @@ FileShown FilesOf() {
   return shown;
 }
 
+// A file that an email is about, and what only deleted mail names.
+FileShown MailOf() {
+  FileShown shown = FilesOf();
+  auto& view = shown.view;
+  view.words = "hotel";
+  view.more_count = 0;
+  view.coverage.reset();
+  auto trip = CardOf("travel/BOOKING.md", "");
+  trip.why_kind_id = urnet::FileEditorWhyMail;
+  trip.why_from = "Dana";
+  trip.why_words = "the hotel by the river";
+  trip.why_millis = kChanged;
+  trip.why_message_id = "m1";
+  trip.why_marks = urnet::IntList{4, 9};
+  trip.changed_by_id = urnet::FileEditorByAgent;
+  trip.writer = "Codex";
+  trip.writer_device = "laptop";
+  auto own = trip;
+  own.key = own.path = "travel/COSTS.md";
+  own.name = "COSTS.md";
+  own.why_kind_id = urnet::FileEditorWhyMailYou;
+  own.changed_by_id = urnet::FileEditorByYou;
+  own.changed_now = true;
+  own.writer.clear();
+  own.writer_device.clear();
+  view.cards = urnet::FileEditorCardList{trip, own};
+  view.deleted_cards = urnet::FileEditorCardList{CardOf("travel/OLD.md", "")};
+  view.deleted_count = 1;
+  return shown;
+}
+
+FileShown ReadingOf() {
+  FileShown shown = FilesOf();
+  shown.view.reading = true;
+  shown.view.more_count = 0;
+  for (auto& card : *shown.view.cards) card.preview.clear();
+  return shown;
+}
+
 FileShown NamesOf() {
   FileShown shown = FilesOf();
   shown.view.names_only = true;
@@ -152,6 +191,8 @@ void AddFilePreviews(Areas& areas) {
                             }});
   };
   add("file-which", FilesOf);
+  add("file-mail", MailOf);
+  add("file-reading", ReadingOf);
   add("file-names", NamesOf);
   add("file-editor", EditorOf);
   add("file-draft", DraftOf);

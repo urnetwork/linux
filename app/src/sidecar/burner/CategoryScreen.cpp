@@ -1,6 +1,7 @@
 // A category (B6): its address and the ones before it, the login of each site with its
 // password, code and notes, and the latest of its mail. Rotate password (B7), Rotate
-// address (B13), a login's form (B8), who sent to a login's address, pause and burn.
+// address (B13), a login's form (B8), who sent to a login's address, pause and burn, and
+// "Done with this login" with the logins in Trash (LoginEnd.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #include <memory>
 #include <set>
@@ -14,6 +15,8 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
+#include "sidecar/burner/LinkSheet.hpp"
+#include "sidecar/burner/LoginEnd.hpp"
 #include "sidecar/burner/MailRow.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -192,6 +195,9 @@ class AddressSheet : public Sheet {
     before_ = Gtk::make_managed<Row>();
     card_->Add(*before_);
     column().append(*card_);
+    bounces_ = SaidLine();
+    bounces_->set_text(BouncesWords());
+    column().append(*bounces_);
     said_ = SaidLine();
     column().append(*said_);
     SetFoot({T_("burner_category_rotate_address", "Rotate address"), [this] {
@@ -209,6 +215,7 @@ class AddressSheet : public Sheet {
     stop_->set_visible(!done);
     now_->set_visible(done);
     before_->set_visible(done);
+    bounces_->set_visible(!done && rotation.stop_now);
     if (done) {
       now_->SetTitle(AddressText(rotation.address));
       before_->SetTitle(AddressText(rotation.previous_address));
@@ -239,6 +246,7 @@ class AddressSheet : public Sheet {
   Row* stop_ = nullptr;
   Row* now_ = nullptr;
   Row* before_ = nullptr;
+  Gtk::Label* bounces_ = nullptr;
   Gtk::Label* said_ = nullptr;
   bool done_ = false;
 };
@@ -491,6 +499,11 @@ class CategoryScreen : public Screen {
     more_ = Gtk::make_managed<MoreRows>(
         [this] { Act([](const Category& category) { category.loadMoreLogins(); }); });
     page_->AddBlock(*more_);
+    trash_ = Gtk::make_managed<TrashedLogins>([this](const std::string& entry) {
+      returned_ = entry;
+      Act([entry](const Category& category) { category.putBack(entry); });
+    });
+    page_->AddBlock(*trash_);
     inbox_ = page_->AddTitle(T_("burner_folder_inbox", "Inbox"));
     mail_ = Gtk::make_managed<MailCard>();
     mail_->onOpen = [this](const std::string& key) {
@@ -605,6 +618,7 @@ class CategoryScreen : public Screen {
       if (rotation->drawn) ids.push_back(rotation->drawn->error_id);
       if (rotation->task) ids.push_back(rotation->task->error_id);
     }
+    if (held_.end && held_.end->task) ids.push_back(held_.end->task->error_id);
     lost_.Look(context().host, ids, [this] {
       DrawLogins();
       DrawSheets();
@@ -636,7 +650,9 @@ class CategoryScreen : public Screen {
     Confirm(
         *this,
         {T_("burner_category_burn", "Burn address"),
-         T_("burner_category_burn_line", "Stops it for good. The site cards stay, marked burned."),
+         std::string(T_("burner_category_burn_line",
+                        "Stops it for good. The site cards stay, marked burned.")) +
+             "\n" + BouncesWords(),
          T_("burner_category_burn", "Burn address"), true},
         [this, label, alive = std::weak_ptr<bool>(alive_)] {
           if (!alive.expired()) Act([label](const Category& category) { category.burn(label); });
@@ -726,6 +742,13 @@ class CategoryScreen : public Screen {
     }
     logins_->Show(rows);
     more_->Show(vault ? loginRows_.end() : ListEnd::None);
+    // one that was put back at an address that was burned gets no mail there
+    bool burned = false;
+    for (const auto& login : loginRows_.rows()) {
+      burned = burned ||
+               (login.key == returned_ && login.group == urnet::SidecarMailLoginArchived);
+    }
+    trash_->Show(vault ? held_.trash : std::nullopt, held_.trash_task, burned);
   }
 
   // One login: its secrets, one shown at a time, and what can be changed of it.
@@ -763,6 +786,14 @@ class CategoryScreen : public Screen {
         (held_.reveal && held_.reveal->entry_id == login.key &&
          held_.reveal->secret == urnet::SidecarMailSecretNotes)) {
       AddSecret(rows, login.key, urnet::SidecarMailSecretNotes, T_("burner_notes", "Notes"));
+    }
+    if (login.can_end) {
+      rows.push_back({login.key + "\nend", "", [this, key = login.key](Row& row) {
+                        row.SetTitle(T_("burner_login_done", "Done with this login"));
+                        row.OnPress([this, key] {
+                          Act([key](const Category& category) { category.reviewEnd(key); });
+                        });
+                      }});
     }
   }
 
@@ -925,6 +956,18 @@ class CategoryScreen : public Screen {
       }
       password_.get()->Show(*held_.password_rotation);
     }
+    if (!held_.end) {
+      end_.Drop();
+    } else {
+      if (!end_.get() || end_.get()->entry() != held_.end->entry_id) {
+        end_.Open([this] { Act([](const Category& category) { category.closeEnd(); }); }, *this,
+                  act, [this] { return CanAskPassword(); },
+                  [this](const std::string& url) {
+                    link_.Open({}, *end_.get(), url, std::string());
+                  });
+      }
+      end_.get()->Show(*held_.end);
+    }
     if (!held_.used_read) {
       uses_.Drop();
     } else {
@@ -953,6 +996,7 @@ class CategoryScreen : public Screen {
   // the logins' secrets that nothing here can unlock
   std::set<std::pair<std::string, std::string>> locked_;
   std::string formEntry_;
+  std::string returned_;  // the login that the person last put back
 
   Gtk::Label* said_ = nullptr;
   Column* page_ = nullptr;
@@ -964,6 +1008,7 @@ class CategoryScreen : public Screen {
   Gtk::SearchEntry* search_ = nullptr;
   KeyedRows* logins_ = nullptr;
   MoreRows* more_ = nullptr;
+  TrashedLogins* trash_ = nullptr;
   MailCard* mail_ = nullptr;
   Gtk::Label* inbox_ = nullptr;
   Group* allCard_ = nullptr;
@@ -972,6 +1017,8 @@ class CategoryScreen : public Screen {
   SheetSlot<AddressSheet> rotation_;
   SheetSlot<PasswordSheet> password_;
   SheetSlot<UsesSheet> uses_;
+  SheetSlot<LoginEndSheet> end_;
+  SheetSlot<LinkSheet> link_;  // over it
   Drawn<std::pair<bool, bool>> drawnMenu_;
 };
 

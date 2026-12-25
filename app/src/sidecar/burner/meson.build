@@ -10,6 +10,7 @@ sidecar_sources += files(
   'GroupScreen.cpp',
   'HomeScreen.cpp',
   'IndexerScreen.cpp',
+  'LoginEnd.cpp',
   'MailFileSheet.cpp',
   'MailListScreen.cpp',
   'MailRow.cpp',
@@ -20,6 +21,7 @@ sidecar_sources += files(
   'OutboxScreen.cpp',
   'PeoplePicker.cpp',
   'RecordsScreen.cpp',
+  'RulesScreen.cpp',
   'SearchScreen.cpp',
   'SentBody.cpp',
 )

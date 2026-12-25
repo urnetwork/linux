@@ -9,6 +9,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "urnetwork_sdk.hpp"
@@ -500,9 +501,14 @@ class IndexerScreen : public Screen {
       card.Add(*row);
       return row;
     };
+    const std::string off = bot::TierOffWords(machine.tier_off);
     Row* head = add(MachineName(machine),
                     JoinFacts({Say_(MachineWords(machine)), TheirText(machine.shape),
-                               TheirText(machine.provider), TheirText(machine.label)}));
+                               TheirText(machine.provider),
+                               bot::WithoutTier(machine.tier_id, TheirText(machine.label))}) +
+                        (off.empty() ? "" : "\n" + off));
+    head->SetNoteLines(-1);
+    bot::SetTier(*head, machine.tier_id);
     if (busy) {
       head->SetBusy(true);
     } else {

@@ -5993,6 +5993,46 @@ msgctxt "bot_file_changed_by"
 msgid "Changed {0} by {1}"
 msgstr "Змінено {0}, автор: {1}"
 
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. {time} is an age or a day, such as "5 minutes ago", {name} is an AI agent or a person, {device} is the device's name.
+msgctxt "bot_file_changed_by_on"
+msgid "Changed {0} by {1} on {2}"
+msgstr "Змінено {0}, автор: {1}, пристрій: {2}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago, and nothing says who it was.
+msgctxt "bot_file_changed_now"
+msgid "Changed just now"
+msgstr "Змінено щойно"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person.
+msgctxt "bot_file_changed_now_by"
+msgid "Changed just now by {}"
+msgstr "Змінено щойно, автор: {}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person, {device} is the device's name.
+msgctxt "bot_file_changed_now_by_on"
+msgid "Changed just now by {0} on {1}"
+msgstr "Змінено щойно, автор: {0}, пристрій: {1}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device less than a minute ago.
+msgctxt "bot_file_changed_now_you"
+msgid "Changed just now by you"
+msgstr "Змінено вами щойно"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs less than a minute ago. {device} is the device's name.
+msgctxt "bot_file_changed_now_you_on"
+msgid "Changed just now by you on {}"
+msgstr "Змінено вами щойно на пристрої {}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device. {time} is an age or a day, such as "5 minutes ago".
+msgctxt "bot_file_changed_you"
+msgid "Changed {} by you"
+msgstr "Змінено вами {}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.
+msgctxt "bot_file_changed_you_on"
+msgid "Changed {0} by you on {1}"
+msgstr "Змінено вами {0} на пристрої {1}"
+
 #. Bot file editor (T43–T46). Changed while you edited
 msgctxt "bot_file_conflict"
 msgid "Changed while you edited"
@@ -6007,6 +6047,14 @@ msgstr "Зберегти мою версію як копію"
 msgctxt "bot_file_copy_line"
 msgid "Yours goes in a new file beside it. Theirs stays."
 msgstr "Ваша версія потрапить у новий файл поруч. Інша залишиться."
+
+#. The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.
+msgctxt "bot_file_deleted_mail"
+msgid "{} more from deleted mail"
+msgid_plural "{} more from deleted mail"
+msgstr[0] "Ще {} з видалених листів"
+msgstr[1] "Ще {} з видалених листів"
+msgstr[2] "Ще {} з видалених листів"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The body of the question before the member's unsaved edits of a file are thrown away.
 msgctxt "bot_file_discard_body"
@@ -6122,6 +6170,16 @@ msgstr "Експортовані файли більше не захищені U
 msgctxt "bot_file_which"
 msgid "Which file?"
 msgstr "Який файл?"
+
+#. The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: somebody wrote about it in an email. {name} is the sender, {words} are the words of the email that name what was searched for, {date} is a day such as "Dec 14". A tap opens the email.
+msgctxt "bot_file_why_mail"
+msgid "{0} wrote “{1}” on {2}"
+msgstr "{0}: «{1}», {2}"
+
+#. The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: the person wrote about it in an email of their own. {words} are the words of that email, {date} is a day such as "Dec 14". A tap opens the email.
+msgctxt "bot_file_why_mail_you"
+msgid "You wrote “{0}” on {1}"
+msgstr "Ви написали «{0}», {1}"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".
 msgctxt "bot_file_yours"
@@ -10625,6 +10683,166 @@ msgstr "Змініть адресу на цьому сайті"
 msgctxt "burner_rotate_update_sites"
 msgid "Change your address at these sites"
 msgstr "Змініть адресу на цих сайтах"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that button: what the person agrees to beyond the lists that show.
+msgctxt "burner_rule_after"
+msgid "After that it looks once a day and doesn’t ask again. You can turn it off at any time."
+msgstr "Потім воно перевіряє пошту раз на день і більше не питає. Його можна вимкнути будь-коли."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Beside Unsubscribed, on a message and in the history: {rule} is the rule's name (burner_rule_unopened_lists).
+msgctxt "burner_rule_by"
+msgid "Your rule: {}"
+msgstr "Ваше правило: {}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. After Turn on was refused: a list was opened or left since they showed. The lists that show now are new.
+msgctxt "burner_rule_changed"
+msgid "Your lists changed. Look again before you turn it on."
+msgstr "Ваші розсилки змінилися. Перегляньте їх ще раз, перш ніж вмикати."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While the device's model reads the lists, one after another: {checked} of {total} lists were read.
+msgctxt "burner_rule_checking"
+msgid "Looking through your mail: {0} of {1}"
+msgstr "Перегляд вашої пошти: {0} з {1}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.
+msgctxt "burner_rule_done"
+msgid "Unsubscribed from {} list"
+msgid_plural "Unsubscribed from {} lists"
+msgstr[0] "Підписку скасовано на {} розсилку"
+msgstr[1] "Підписку скасовано на {} розсилки"
+msgstr[2] "Підписку скасовано на {} розсилок"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Turning the rule on or off didn't work.
+msgctxt "burner_rule_failed"
+msgid "That didn’t work. Try again."
+msgstr "Не вдалося. Спробуйте ще раз."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history of Blocked senders: shows only what a rule decided.
+msgctxt "burner_rule_filter"
+msgid "By a rule"
+msgstr "За правилом"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button on a rule that needs a model this device hasn't downloaded: it opens the page of models on the device.
+msgctxt "burner_rule_get_model"
+msgid "Download a model for this device"
+msgstr "Завантажити модель на цей пристрій"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the rule left: the rule leaves it alone from then on. It doesn't subscribe again by itself.
+msgctxt "burner_rule_keep"
+msgid "Keep this list"
+msgstr "Залишити цю розсилку"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person keeps from the rule.
+msgctxt "burner_rule_kept"
+msgid "You keep this list"
+msgstr "Ви залишили цю розсилку"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: when it last looked through the mail, on any of the person's devices. {time} is a time as the app writes it.
+msgctxt "burner_rule_last_run"
+msgid "Last checked: {}"
+msgstr "Остання перевірка: {}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. What a list's switch does, as a screen reader says it: on, the rule unsubscribes from that list.
+msgctxt "burner_rule_leave"
+msgid "Unsubscribe from this list"
+msgstr "Відписатися від цієї розсилки"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person kept from the rule: takes that back, so the rule may leave it later.
+msgctxt "burner_rule_let"
+msgid "Let the rule decide"
+msgstr "Нехай вирішує правило"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule, when the device's models couldn't be read. With a button to try again.
+msgctxt "burner_rule_model_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "Не вдалося перевірити, чи можуть моделі ШІ працювати на цьому пристрої."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page: what the rule leaves alone, whatever the model says. Categories are Burner's addresses for one purpose each, and groups are shared inboxes.
+msgctxt "burner_rule_never"
+msgid "It never touches mail from people, receipts, sign-in codes, categories or groups."
+msgstr "Правило ніколи не чіпає листів від людей, чеків, кодів входу, категорій і груп."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is off, on a device that can't run an AI model: it can only be turned on from another of the person's devices.
+msgctxt "burner_rule_no_model"
+msgid "This device can’t run a model. Turn the rule on from one of your devices that can."
+msgstr "Цей пристрій не може запустити модель. Увімкніть правило на тому зі своїх пристроїв, який може."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on, on a device that can't run its AI model, or has none downloaded: it runs on the person's other devices. The rule can be turned off here.
+msgctxt "burner_rule_no_model_on"
+msgid "The rule doesn’t run on this device. It runs on your other devices."
+msgstr "На цьому пристрої правило не працює. Воно працює на інших ваших пристроях."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In place of the lists when there is none. The rule can be turned on all the same.
+msgctxt "burner_rule_none_today"
+msgid "There’s no list to leave today."
+msgstr "Сьогодні немає від чого відписуватися."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title: each list has a switch, and the rule never leaves one that was taken out.
+msgctxt "burner_rule_preview_line"
+msgid "Take out the ones you want to keep."
+msgstr "Приберіть ті, які хочете залишити."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The title over the lists the rule would unsubscribe from today.
+msgctxt "burner_rule_preview_title"
+msgid "Lists it would leave today"
+msgstr "Розсилки, від яких воно відписалося б сьогодні"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page, above the lists: an AI model on the person's own device decides, never one of a company.
+msgctxt "burner_rule_private"
+msgid "A model on your own device decides. Nothing of your mail leaves the device for this."
+msgstr "Вирішує модель на вашому власному пристрої. Для цього нічого з вашої пошти не залишає пристрій."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that shows the lists the rule would leave today, before it is turned on.
+msgctxt "burner_rule_see_lists"
+msgid "See lists"
+msgstr "Показати розсилки"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.
+msgctxt "burner_rule_sender_line"
+msgid "{0} email, the last on {1}"
+msgid_plural "{0} emails, the last on {1}"
+msgstr[0] "{0} лист, останній {1}"
+msgstr[1] "{0} листи, останній {1}"
+msgstr[2] "{0} листів, останній {1}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.
+msgctxt "burner_rule_today"
+msgid "{} today"
+msgid_plural "{} today"
+msgstr[0] "{} сьогодні"
+msgstr[1] "{} сьогодні"
+msgstr[2] "{} сьогодні"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).
+msgctxt "burner_rule_turn_on_count"
+msgid "Turn on and leave {} list"
+msgid_plural "Turn on and leave {} lists"
+msgstr[0] "Увімкнути й відписатися від {} розсилки"
+msgstr[1] "Увімкнути й відписатися від {} розсилок"
+msgstr[2] "Увімкнути й відписатися від {} розсилок"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The rule's name, in the person's own voice.
+msgctxt "burner_rule_unopened_lists"
+msgid "Unsubscribe from lists I never open"
+msgstr "Відписуватися від розсилок, які я ніколи не відкриваю"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the rule's name: which lists it leaves. {messages} is 4, {days} is 60 and {most} is 10, fixed limits of the rule, so the words round them are the plural.
+msgctxt "burner_rule_unopened_lists_line"
+msgid "Lists that sent you at least {0} emails in {1} days and you opened none of. At most {2} a day."
+msgstr "Розсилки, з яких ви не відкрили жодного листа (днів: {1}, листів: від {0}). Не більше {2} на день."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.
+msgctxt "burner_rules"
+msgid "Rules"
+msgstr "Правила"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.
+msgctxt "burner_rules_on"
+msgid "{} on"
+msgid_plural "{} on"
+msgstr[0] "{} увімкнено"
+msgstr[1] "{} увімкнено"
+msgstr[2] "{} увімкнено"
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
@@ -26405,6 +26623,16 @@ msgctxt "quit_keep_open"
 msgid "Keep open"
 msgstr "Залишити відкритим"
 
+#. Under quit_mail_title. Also a paragraph of its own under quit_enclave_line, when an enclave is being made as well. The mail isn't lost: it goes out once the app runs again.
+msgctxt "quit_mail_line"
+msgid "If you quit, mail that this computer is still sending waits until URnetwork is open again."
+msgstr "Якщо вийти, листи, які цей комп’ютер ще надсилає, чекатимуть, доки URnetwork не буде знову відкрито."
+
+#. Desktop, the question as the person quits the app while this computer is still sending a mail of theirs to somebody outside the network. Over quit_mail_line and the buttons quit_keep_open and quit_anyway.
+msgctxt "quit_mail_title"
+msgid "Quit now? A mail is still being sent"
+msgstr "Вийти зараз? Лист ще надсилається"
+
 #. Used in NetworkApp.swift.
 msgctxt "quit_urnetwork"
 msgid "Quit URnetwork"
@@ -32724,6 +32952,11 @@ msgstr "Вимкнути це потім не можна."
 msgctxt "team_own_roles_turn_on_devices"
 msgid "These devices pause until they’re updated"
 msgstr "Ці пристрої призупиняться до оновлення"
+
+#. A team’s own roles (TM5 and TM6 in DESIGN-UI.md), in the question that turns them on: under the list of devices that pause until they’re updated, where the list was cut and nobody knows how many more there are.
+msgctxt "team_own_roles_turn_on_more"
+msgid "More devices pause than are listed here."
+msgstr "Призупиняться й інші пристрої, яких тут немає."
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In “Turn on the team’s own roles?” (team_own_roles_turn_on), right under the list of devices headed team_own_roles_turn_on_devices: what it means that they pause.
 msgctxt "team_own_roles_turn_on_removals"

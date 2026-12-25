@@ -72,6 +72,32 @@ class FileOffsets {
   std::vector<int> wide_;  // in characters, in order
 };
 
+// Where in `line` the marked parts of `words` stand, each from its first byte to the one
+// after its last. `marks` are the starts and ends in `words`, in UTF-16. A language puts the
+// words where it likes, and a name before them can hold the same, so the last ones count.
+inline std::vector<std::pair<size_t, size_t>> MarkedIn(const std::string& line,
+                                                       const std::string& words,
+                                                       const std::vector<int64_t>& marks) {
+  std::vector<std::pair<size_t, size_t>> parts;
+  const size_t start = words.empty() ? std::string::npos : line.rfind(words);
+  if (start == std::string::npos) return parts;
+  FileOffsets units;
+  units.Reset(words);
+  std::vector<size_t> bytes;  // where each character starts, and the end
+  for (size_t at = 0; at < words.size(); ++at) {
+    if ((static_cast<unsigned char>(words[at]) & 0xc0) != 0x80) bytes.push_back(at);
+  }
+  bytes.push_back(words.size());
+  for (size_t each = 0; each + 1 < marks.size(); each += 2) {
+    const int from = marks[each] < 0 ? -1 : units.FromUnits(marks[each]);
+    const int to = units.FromUnits(marks[each + 1]);
+    if (from < 0 || to <= from || static_cast<size_t>(to) >= bytes.size()) continue;
+    parts.emplace_back(start + bytes[static_cast<size_t>(from)],
+                       start + bytes[static_cast<size_t>(to)]);
+  }
+  return parts;
+}
+
 // The changes of one act of the person's, a paste over what was selected as well, as one.
 class FileTyping {
  public:

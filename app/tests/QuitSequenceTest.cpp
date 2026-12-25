@@ -104,11 +104,17 @@ UR_TEST(quitSequenceBeginsOnce) {
 UR_TEST(quitQuestionKeepsTheAppOpenUnlessThePersonSaysSo) {
   const std::string ask = wiring::FunctionBody(
       wiring::ReadCode("QuitQuestion.cpp"),
-      "void QuitQuestion::Ask(Gtk::Window& window, std::function<void()> quit) {");
+      "void QuitQuestion::Ask(Gtk::Window& window, const Stops& stops, "
+      "std::function<void()> quit) {");
   UR_EXPECT_TRUE(wiring::Before(ask, "window.present();", "adw_message_dialog_new("));
   UR_EXPECT_TRUE(wiring::Contains(ask, "adw_message_dialog_set_default_response(message, \"stay\");"));
   UR_EXPECT_TRUE(wiring::Contains(ask, "adw_message_dialog_set_close_response(message, \"stay\");"));
   UR_EXPECT_TRUE(wiring::Contains(ask, "if (g_strcmp0(response, \"quit\") == 0 && run) run();"));
+  // both at once: the enclave names the question, and its line stands before the mail's (1319)
+  UR_EXPECT_TRUE(wiring::Before(ask, "? T_(\"quit_enclave_title\"", ": T_(\"quit_mail_title\""));
+  UR_EXPECT_TRUE(wiring::Before(ask, "if (stops.enclave) {", "if (stops.mail) {"));
+  UR_EXPECT_TRUE(wiring::Before(ask, "body = T_(\"quit_enclave_line\"",
+                                "body += T_(\"quit_mail_line\""));
 }
 
 UR_TEST(quitSequenceIsWhatEveryEndingRuns) {
@@ -117,10 +123,13 @@ UR_TEST(quitSequenceIsWhatEveryEndingRuns) {
   UR_EXPECT_TRUE(wiring::Contains(app, "tray->on_quit = personQuits;"));
   UR_EXPECT_TRUE(wiring::Contains(app, "window->on_quit = personQuits;"));
   const std::string person = wiring::FunctionBody(app, "const auto personQuits = [&] {");
-  // the one question first (owner decision 1260), and none once the end has begun
-  UR_EXPECT_TRUE(wiring::Before(person,
-                                "if (!quit.Begun() && window && host->QuitLosesEnclave()) {",
-                                "quitQuestion.Ask(*window, [&] { endApp("));
+  // the one question first (owner decisions 1260 and 1319), and none once the end has begun
+  UR_EXPECT_TRUE(wiring::Before(
+      person,
+      "if (!quit.Begun() && window) stops = {host->QuitLosesEnclave(), host->QuitStopsMail()};",
+      "if (stops.enclave || stops.mail) {"));
+  UR_EXPECT_TRUE(wiring::Before(person, "if (stops.enclave || stops.mail) {",
+                                "quitQuestion.Ask(*window, stops, [&] { endApp("));
   UR_EXPECT_EQ(2, wiring::CountOf(person, "endApp("));
   UR_EXPECT_EQ(1, wiring::CountOf(person, "return;"));
   UR_EXPECT_FALSE(wiring::Contains(person, "false"));
@@ -130,6 +139,7 @@ UR_TEST(quitSequenceIsWhatEveryEndingRuns) {
   UR_EXPECT_TRUE(wiring::Before(session, "quitQuestion.Close();", "endApp("));
   UR_EXPECT_TRUE(wiring::Contains(session, "false);"));
   UR_EXPECT_FALSE(wiring::Contains(session, "QuitLosesEnclave"));
+  UR_EXPECT_FALSE(wiring::Contains(session, "QuitStopsMail"));
   UR_EXPECT_TRUE(wiring::Contains(app, "for (const int signum : {SIGTERM, SIGINT, SIGHUP}) {"));
   UR_EXPECT_TRUE(wiring::Contains(app, "&onSessionEnd);"));
   // which refuses connects first (a tray Connect during the ending would start

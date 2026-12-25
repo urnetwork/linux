@@ -37,10 +37,14 @@ class MailToolsScreen : public Screen {
           return tools;
         },
         [this](const ToolsSnapshot* snapshot) { Draw(snapshot); });
-    // the person's cleanup may have ended on the page they come back from
+    // the person's cleanup may have ended, or a rule been turned on, on the page they come
+    // back from
     signal_map().connect([this] {
       if (std::exchange(seen_, true) && chosen_) {
-        Act([](const Tools& tools) { tools.countCleanup(); });
+        Act([](const Tools& tools) {
+          tools.countCleanup();
+          tools.countRules();
+        });
       }
     });
   }
@@ -127,6 +131,11 @@ class MailToolsScreen : public Screen {
     unsubscribe->SetNote(T_("burner_cleanup_from_list", "Open a list message to unsubscribe"));
     senders_->Add(*unsubscribe);
 
+    ruling_ = page_->AddGroup();
+    rules_ = Gtk::make_managed<Row>(T_("burner_rules", "Rules"));
+    rules_->OnPress([this] { this->context().open({place::kRules}); });
+    ruling_->Add(*rules_);
+
     page_->AddTitle(T_("calendar_links_title", "Calendars"));
     calendars_ = Gtk::make_managed<KeyedRows>();
     read_ = Gtk::make_managed<ReadBox>(*calendars_, 1);
@@ -166,6 +175,11 @@ class MailToolsScreen : public Screen {
     if (!available) return;
     senders_->set_visible(snapshot.can_clean);
     if (snapshot.can_clean) DrawWizard(snapshot);
+    ruling_->set_visible(snapshot.can_rule);
+    rules_->SetGo(snapshot.rules_on_count == 0
+                      ? std::string()
+                      : Format(TN_("burner_rules_on", "{} on", "{} on", snapshot.rules_on_count),
+                               CountText(snapshot.rules_on_count)));
 
     ReadWords words;
     words.empty = T_("calendar_links_empty", "No linked calendars");
@@ -234,6 +248,8 @@ class MailToolsScreen : public Screen {
   Row* events_ = nullptr;
   Group* senders_ = nullptr;
   Row* wizard_ = nullptr;
+  Group* ruling_ = nullptr;
+  Row* rules_ = nullptr;
   KeyedRows* calendars_ = nullptr;
   Drawn<std::string> drawnWizard_;
 };

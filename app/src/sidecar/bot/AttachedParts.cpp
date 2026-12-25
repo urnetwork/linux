@@ -8,7 +8,7 @@
 #include "sidecar/Host.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/BotWords.hpp"
-#include "sidecar/settings/DisclosureView.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -59,6 +59,7 @@ bool AttachedAsks(const Run& run) { return run.prompt && run.prompt->state == "a
 
 void DrawAttachedRow(Row& row, const Run& run, std::function<void()> open) {
   row.SetTitle(Shown(run.task.empty() ? run.session : run.task));
+  SetTier(row, run.tier_id);
   row.SetNote(JoinFacts({Shown(run.device), Shown(run.harness),
                          run.state == "working" ? Shown(run.tool) : std::string()}));
   row.SetStatus(DotOf(run), AttachedStateWords(run));
@@ -79,14 +80,13 @@ void AttachedAsk::Set(const Run& run) {
        true);
 }
 
-// ---- what a send needs first (T20, T22) --------------------------------------------------
+// ---- what a send needs first (T20) -------------------------------------------------------
 
 bool AttachedSendSheet::Shows(const std::optional<Send>& send) {
   return send && !send->step.empty() && send->step != "reading" && send->step != "sending";
 }
 
 std::string AttachedSendSheet::Title(const Send& send) {
-  if (send.step == "disclosure" && send.session) return Shown(send.session->harness);
   // more than are listed: the search finds the others
   if (send.has_more) {
     return Format(T_("bot_sessions_group_count", "{0} ({1})"),
@@ -98,8 +98,7 @@ std::string AttachedSendSheet::Title(const Send& send) {
 AttachedSendSheet::AttachedSendSheet(Gtk::Widget& over, const Send& send, AttachedAct act)
     : LiveSheet(over, Title(send), [act] { act([](const Controller& c) { c.cancelSend(); }); }),
       act_(std::move(act)),
-      query_(send.query),
-      notice_([this] { act_([](const Controller& c) { c.retryDisclosure(); }); }) {
+      query_(send.query) {
   column().append(failed_);
   search_ =
       MakeSearch(T_("bot_sessions_search_action", "Search"), [this](const std::string& query) {
@@ -111,21 +110,19 @@ AttachedSendSheet::AttachedSendSheet(Gtk::Widget& over, const Send& send, Attach
   column().append(none_);
   column().append(sessions_);
   column().append(harnesses_);
-  column().append(notice_);
   task_ = MakeOutside({}, "ur-sc-detail");
   column().append(*task_);
   foot_.set_homogeneous(true);
   FootButtonOf(foot_, ButtonKind::Secondary, T_("cancel", "Cancel"),
                [this] { act_([](const Controller& c) { c.cancelSend(); }); });
-  go_ = FootButtonOf(foot_, ButtonKind::Primary, T_("bot_run_understand", "I understand"), [this] {
-    if (onGo_ && isRead()) onGo_();
+  go_ = FootButtonOf(foot_, ButtonKind::Primary, T_("try_again", "Try again"), [this] {
+    if (onGo_) onGo_();
   });
   SetFoot(foot_);
 }
 
 void AttachedSendSheet::Show(const Send& send) {
   const bool chooses = send.step == "choose";
-  const bool discloses = send.step == "disclosure";
   const bool none = send.step == "no_session";
   failed_.Show(AttachedFailureWords(send.failed_reason));
 
@@ -141,6 +138,7 @@ void AttachedSendSheet::Show(const Send& send) {
     const auto& session = sessions[index];
     row.SetTitle(JoinFacts({Shown(session.device),
                             Shown(session.project.empty() ? session.session : session.project)}));
+    SetTier(row, session.tier_id);
     row.ShowWhole();
     // what the run may do there is part of the choice: all of it, always
     row.SetNote(JoinFacts({Shown(session.harness), NameOfModel(session.model_name, session.model),
@@ -159,29 +157,15 @@ void AttachedSendSheet::Show(const Send& send) {
   harnesses_.Show(harnesses,
                   [&](Row& row, size_t index) { row.SetTitle(Shown(harnesses[index])); });
 
-  notice_.set_visible(discloses);
-  // a notice is headed by its subject
-  SetHeading(discloses && send.disclosure
-                 ? DisclosureTitle(send.disclosure->id, send.disclosure->label_text)
-                 : std::string(Title(send)));
-  if (discloses) notice_.Show(send.disclosure, send.disclosure_read, get_title());
-  const bool failed = !chooses && !discloses && !none;
+  SetHeading(Title(send));
+  const bool failed = !chooses && !none;
   SetWords(*task_, failed ? Shown(send.task) : "");
   task_->set_visible(failed);
 
-  go_->set_visible(discloses || failed);
-  go_->set_label(discloses ? T_("bot_run_understand", "I understand")
-                           : T_("try_again", "Try again"));
-  SetAccept(*go_, discloses && send.disclosure ? notice_.digest() : "",
-            discloses ? send.disclosure.has_value() : send.can_resend);
-  onGo_ = [this, discloses, version = send.version] {
-    act_([=](const Controller& c) {
-      if (discloses) {
-        c.understand(version);
-      } else {
-        c.resend(version);
-      }
-    });
+  go_->set_visible(failed);
+  go_->set_sensitive(send.can_resend);
+  onGo_ = [this, version = send.version] {
+    act_([version](const Controller& c) { c.resend(version); });
   };
 }
 
@@ -285,6 +269,7 @@ void AttachedCards::ShowSample(const urnet::SidecarAttachedRunsSnapshot& sample)
 AttachedTask::AttachedTask(Gtk::Widget& over, const ScreenContext& context, std::string offer,
                            std::function<void()> done)
     : over_(over),
+      host_(context.host),
       offer_(std::move(offer)),
       done_(std::move(done)),
       act_([this](std::function<void(const Controller&)> act) {
@@ -344,6 +329,17 @@ void AttachedTask::Finish() {
 }
 
 void AttachedTask::Draw() {
+  // nothing goes off this computer before the person saw who can read it
+  const bool tiers = send_ && send_->needs_tiers;
+  KeepTiers(tiers_, tiers, over_, host_, [this] {
+    act_([](const Controller& c) { c.cancelSend(); });
+    Finish();
+  });
+  if (tiers) {
+    needs_.reset();
+    task_->set_visible(false);
+    return;
+  }
   if (AttachedSendSheet::Shows(send_)) {
     const std::string title = AttachedSendSheet::Title(*send_);
     const bool opens = !needs_ || title != needsTitle_;

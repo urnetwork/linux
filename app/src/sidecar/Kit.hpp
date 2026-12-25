@@ -35,6 +35,7 @@
 namespace urnw::sidecar {
 
 class CodeText;
+class WrapBox;
 
 // Installs the parts' stylesheet, once. The shell calls it as it opens: an app
 // whose gate stays closed never loads it.
@@ -109,6 +110,15 @@ Gtk::Widget* MakeStatus(Dot dot, const Glib::ustring& words);
 // One or two words that mark a thing. Not a button.
 Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone = Tone::Neutral);
 
+// A class that a thing belongs to, as words in an outline: who can read what a model is
+// given. Whole, on one line. Its words say what its color does. Not a button.
+enum class PillTone { Good, Plain, Quiet };
+struct Pill {
+  Glib::ustring text;
+  PillTone tone = PillTone::Plain;
+};
+Gtk::Label* MakePill(const Pill& pill);
+
 // ---- rows ----------------------------------------------------------------------
 
 // For a part that lays out its own, in its constructor: its children go as GTK lets go of
@@ -182,6 +192,8 @@ class Row : public Gtk::ListBoxRow {
   // confirms: whole, and wrapped as CodeText does.
   void SetExact(const Glib::ustring& text);
   void SetNote(const Glib::ustring& note);  // "" for none
+  // After the title, or under it where a line has no room for both; none for no pill.
+  void SetPill(const std::optional<Pill>& pill);
   // Its title is what the person decides by, such as an answer or a price: it wraps
   // to as many lines as it needs, at every text size.
   void ShowWhole();
@@ -235,6 +247,9 @@ class Row : public Gtk::ListBoxRow {
   Gtk::Box words_{Gtk::Orientation::VERTICAL, 2};
   Gtk::Label title_;
   CodeText* exact_ = nullptr;
+  WrapBox* heading_ = nullptr;  // the title and its pill, once there was one
+  Gtk::Label* pill_ = nullptr;
+  std::string pillId_;
   Gtk::Label note_;
   Gtk::Image chevron_;
   Gtk::Spinner spinner_;

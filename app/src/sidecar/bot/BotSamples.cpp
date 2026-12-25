@@ -404,6 +404,7 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
       made.effort = "high";
       made.permission = permission;
       made.busy = busy;
+      made.tier_id = urnet::SidecarModelTierNotPrivate;
       return made;
     };
     send.sessions = urnet::SidecarAttachedSessionList{
@@ -413,23 +414,8 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
                 true)};
     send.session_count = 24;
     send.has_more = send.can_search = true;
-  } else if (step == "disclosure") {
-    send.session.emplace();
-    send.session->harness = "Codex";
-    send.disclosure.emplace();
-    auto& text = *send.disclosure;
-    text.id = "codex";
-    text.text_version = 1;
-    text.summary =
-        "The task goes to a session of another program, under that program's own account.";
-    text.exposed = urnet::StringList{
-        "The whole task, and each file that the session reads for it, go to the company behind the "
-        "program",
-        "The company keeps them as its own terms say, which may include training its models",
-        "Everyone who can read the session on dana-laptop reads the task too"};
-    text.private_ = urnet::StringList{"Your other sessions and your vault are not read"};
-    text.asks = true;
-    text.asks_text = "Send tasks of this network to sessions of this program?";
+  } else if (step == "tiers") {
+    send.needs_tiers = true;
   } else if (step == "failed") {
     send.failed_reason = "unsure";
     send.can_resend = true;

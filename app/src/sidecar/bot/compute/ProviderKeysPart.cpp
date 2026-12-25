@@ -8,6 +8,7 @@
 #include "I18n.hpp"
 #include "sidecar/bot/compute/ProviderKeyRules.hpp"
 #include "sidecar/bot/compute/ProviderKeyWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -83,6 +84,7 @@ void ProviderKeysPart::DrawRow(Row& row, const KeyRow& key, bool free) {
   row.ShowWhole();
   row.SetNoteLines(-1);
   row.SetTitle(Shown(key.name));
+  SetTier(row, key.tier_id);
   if (key.can_connect) {
     row.SetNote(KeyStateWords(key));
     row.OnPress({});

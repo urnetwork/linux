@@ -52,6 +52,9 @@ class ThreadSample {
     urnet::SidecarThreadStatusView status;
     status.model = "Claude Opus 5.5";
     status.label = "A1";
+    status.tier_id = urnet::SidecarModelTierLight;
+    status.provider_name = "NEAR AI";
+    status.holder_text = "On a machine of Hippius";
     status.nano_usd = answer;
     status.run_nano_usd = run;
     Add(urnet::SidecarThreadStatus).status = status;
@@ -119,6 +122,22 @@ urnet::SidecarThreadSnapshot ShortThread() {
   return thread.Take();
 }
 
+// An email that the agent read, and one that is still being read.
+urnet::SidecarThreadSnapshot MailThread() {
+  ThreadSample thread;
+  thread.Person("Has Marta sent the lease yet? Tell me when it starts.");
+  auto& read = thread.Tool("mail_read", "m-1", urnet::SidecarThreadToolDone,
+                           "Hi Sam,\nHere is the lease, signed by both of us.\nIt starts on "
+                           "1 February.\nThe keys are with the neighbor.\nCall me when you are "
+                           "there.\nMarta\n");
+  read.mail.emplace();
+  read.mail->address = "sam@mail.example.com";
+  read.mail->sender = "Marta";
+  read.mail->subject = "Your lease";
+  thread.Tool("mail_read", "m-2", urnet::SidecarThreadToolRunning);
+  return thread.Take();
+}
+
 // Every kind of row, more of them than a page holds.
 urnet::SidecarThreadSnapshot LongThread() {
   ThreadSample thread;
@@ -146,6 +165,8 @@ urnet::SidecarThreadSnapshot LongThread() {
   auto& search = thread.Tool(kSearchTool, "sliding window restart", urnet::SidecarThreadToolDone);
   search.search.emplace();
   search.search->disclosure_id = kSearchTool;
+  search.search->provider_name = "Parallel";
+  search.search->tier_id = urnet::SidecarModelTierNotPrivate;
   search.search->nano_usd = 4 * kCent / 10;
   search.search->results = urnet::SidecarThreadSearchResultList{
       {"Sliding windows that survive a restart", "https://example.com/windows", "example.com", "",
@@ -332,6 +353,7 @@ urnet::SidecarRunRequest LimitRequest() {
   paid.model = "Qwen 3.5 Coder 480B Instruct in a trusted execution environment";
   paid.input_nano_usd_per_million = 1 * kDollar + 25 * kCent;
   paid.output_nano_usd_per_million = 6 * kDollar + 75 * kCent;
+  paid.tier_id = urnet::SidecarModelTierEnterprise;
   urnet::SidecarRunRequestOption wait;
   wait.option = "wait";
   wait.choice = urnet::SidecarRunChoiceWaitForReset;
@@ -801,6 +823,7 @@ void AddBotPreviews(Areas& areas) {
   };
 
   run("bot-run", [] { return Running(ShortThread()); });
+  run("bot-run-mail", [] { return Running(MailThread()); });
   run("bot-new", [] {
     Sample sample;
     sample.run = RunOf();
@@ -1010,7 +1033,7 @@ void AddBotPreviews(Areas& areas) {
   });
   run("bot-hold", [] {
     Sample sample = Running(ShortThread());
-    sample.run->model->hold_reason = urnet::SidecarBotHoldTeeOnly;
+    sample.run->model->hold_reason = urnet::SidecarBotHoldTierOff;
     sample.run->model->local_model = "Gemma 4 E4B";
     sample.run->draft = "/";
     sample.run->commands = urnet::StringList{"new", "compact", "model"};
@@ -1304,9 +1327,9 @@ void AddBotPreviews(Areas& areas) {
   attached("bot-attached-ask", [] { return AttachedOf(1); });
   attached("bot-attached-run", [] { return AttachedOf(2); });
   attached("bot-attached-queued", [] { return AttachedOf(3); });
-  // what a task for an open session needs first (T20, T22)
+  // what a task for an open session needs first (T20, T86)
   for (const auto& [name, step] :
-       {std::pair("bot-attached-choose", "choose"), std::pair("bot-attached-terms", "disclosure"),
+       {std::pair("bot-attached-choose", "choose"), std::pair("bot-attached-tiers", "tiers"),
         std::pair("bot-attached-failed", "failed"), std::pair("bot-attached-none", "no_session")}) {
     areas.AddPreview(
         name,

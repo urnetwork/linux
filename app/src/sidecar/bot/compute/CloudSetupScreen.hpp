@@ -10,6 +10,7 @@
 
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/compute/CloudWords.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -81,6 +82,7 @@ class CloudSetupScreen final
   Gtk::Label* price_ = nullptr;
   Foot buttons_;
   bool footShown_ = false;
+  std::unique_ptr<TiersTask> tiers_;
 };
 
 }  // namespace urnw::sidecar::bot

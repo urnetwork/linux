@@ -383,9 +383,7 @@ void PlanSheet::MakeFoot() {
     notes_.back()->set_margin_end(0);
     foot_.append(*notes_.back());
   }
-  onRead = [this] { launch_.TellSeen(); };
   const auto proceed = [this] {
-    if (!isRead()) return;
     actions_.act([offer = offer_](const Controller& c) { c.proceed(offer); });
   };
   next_ = MakeButton(ButtonKind::Primary, {T_("continue_txt", "Continue"), proceed});
@@ -815,9 +813,7 @@ void PlanSheet::DrawFoot(const Snapshot& snapshot) {
   next_->set_label(ButtonWords(snapshot));
   WrapButton(*next_);
   SetButtonBusy(*next_, busy || button.reason == urnet::SidecarComputeReasonLoading);
-  SetAccept(*next_, launch_.get_visible() ? launch_.request() : "", ready);
-  // the same text again, which was read before
-  if (launch_.get_visible() && !launch_.request().empty() && isRead()) launch_.TellSeen();
+  next_->set_sensitive(ready);
   url_ = purchase.url;
   copy_->set_visible(!checks && !url_.empty());
   leave_->set_visible(!checks);

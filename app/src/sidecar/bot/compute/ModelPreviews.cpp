@@ -27,11 +27,10 @@ urnet::SidecarModelRow ModelOf(const std::string& name, const std::string& provi
   row.key = "model:" + name;
   row.version = 1;
   row.revision = "1";
-  row.group = urnet::SidecarModelGroupProviders;
+  row.group = row.tier_id = urnet::SidecarModelTierNotPrivate;
   row.name = name;
   row.provider = provider;
   row.provider_name = provider;
-  row.label = "Verified TEE";
   row.label_signed = true;
   row.input_nano_usd_per_million = inputNanoUsd;
   row.output_nano_usd_per_million = outputNanoUsd;
@@ -49,10 +48,9 @@ urnet::SidecarModelPickerSnapshot PickerOf() {
   sample.task = urnet::SidecarModelTaskBuild;
   sample.read = ReadOf();
   sample.settings_read = ReadOf();
-  sample.can_set_tee_only = true;
+  sample.tiers_off_count = 1;
   auto pair = ModelOf("qwen3-coder-30b", "Tinfoil", 24 * kCent, 96 * kCent);
   pair.key = "pair:qwen-opus";
-  pair.group = urnet::SidecarModelGroupTee;
   pair.name = "qwen3-coder-30b + claude-opus-4.8";
   pair.worker = "qwen3-coder-30b";
   pair.mentor = "claude-opus-4.8";
@@ -60,15 +58,12 @@ urnet::SidecarModelPickerSnapshot PickerOf() {
   pair.price = "$0.31 / $1.40";
   auto own = ModelOf("gpt-5.5-codex", "ChatGPT", 0, 0);
   own.key = "plan:chatgpt:gpt-5.5-codex";
-  own.group = urnet::SidecarModelGroupPlans;
   own.own = true;
   own.price = "Your ChatGPT plan";
-  own.label = "Company sees it";
   auto local = ModelOf("qwen3-4b-instruct-q4", "", 0, 0);
   local.key = "local:qwen3-4b";
-  local.group = urnet::SidecarModelGroupDevice;
+  local.group = local.tier_id = urnet::SidecarModelTierEnterprise;
   local.local = local.free = true;
-  local.label = "Never leaves this device";
   local.on_device = urnet::SidecarModelLocal{};
   local.on_device->state = urnet::SidecarModelFileAbsent;
   local.on_device->byte_count = 2'620'000'000;
@@ -77,12 +72,11 @@ urnet::SidecarModelPickerSnapshot PickerOf() {
   local.on_device->rate_device = "ThinkPad X1";
   sample.recommended = urnet::SidecarModelRowList{pair, own, local};
   auto opus = ModelOf("claude-opus-4.8", "Anthropic", 5 * kDollar, 25 * kDollar);
-  opus.label = "Company sees it";
   opus.picked = true;
   sample.pick_key = opus.key;
   sample.pick_name = opus.name;
   auto deep = ModelOf("deepseek-v4.1-flash", "NEAR AI", 14 * kCent, 28 * kCent);
-  deep.group = urnet::SidecarModelGroupTee;
+  deep.group = deep.tier_id = urnet::SidecarModelTierEnterprise;
   auto refused =
       ModelOf("grok-4.3-long-context-with-a-name-that-goes-on", "xAI", 3 * kDollar, 15 * kDollar);
   refused.can_pick = false;
@@ -99,18 +93,19 @@ urnet::SidecarModelPickerSnapshot ConfirmOf() {
   confirm.revision = "1";
   confirm.name = "qwen3-coder-30b + claude-opus-4.8";
   confirm.price = "$0.31 / $1.40";
-  confirm.privacy = "Company sees it";
+  // of a pair the lower one
+  confirm.tier_id = urnet::SidecarModelTierNotPrivate;
   urnet::SidecarModelMember worker;
   worker.name = worker.full_name = "qwen3-coder-30b";
   worker.provider = worker.provider_name = "Tinfoil";
-  worker.label = "Verified TEE";
+  worker.tier_id = urnet::SidecarModelTierEnterprise;
   worker.label_signed = true;
   worker.disclosure = "Runs in a TEE that this device checked. Tinfoil can’t read what you send.";
   worker.harness = "claude";
   urnet::SidecarModelMember mentor = worker;
   mentor.name = mentor.full_name = "claude-opus-4.8";
   mentor.provider = mentor.provider_name = "Anthropic";
-  mentor.label = "Company sees it";
+  mentor.tier_id = urnet::SidecarModelTierNotPrivate;
   mentor.disclosure =
       "Anthropic sees what is sent to it, keeps it for up to 30 days, and doesn’t train on it.";
   confirm.members = urnet::SidecarModelMemberList{worker, mentor};
@@ -123,6 +118,8 @@ urnet::SidecarModelPickRow PickOf(const std::string& task, const std::string& wo
   pick.task = task;
   pick.uses = "own";
   pick.key = "model:" + worker;
+  pick.tier_id = mentor.empty() ? urnet::SidecarModelTierEnterprise
+                                : urnet::SidecarModelTierNotPrivate;
   pick.worker = worker;
   pick.mentor = mentor;
   return pick;
@@ -226,6 +223,7 @@ urnet::SidecarMentorSnapshot MentorTermsOf() {
   sample.terms->price = "$5 in, $25 out per million tokens";
   sample.terms->label = "Company sees it";
   sample.terms->worker_label = "Verified TEE";
+  sample.terms->worker_tier_id = urnet::SidecarModelTierEnterprise;
   sample.review->stage = urnet::SidecarReviewStageReview;
   urnet::SidecarReviewAsk ask;
   ask.key = "mentor";

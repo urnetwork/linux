@@ -56,6 +56,9 @@ std::string TeamReason(const std::string& id) {
   if (id == urnet::SidecarTeamNotUnsigned)
     return T_("team_reason_unsigned", "Needs a device that can approve changes.");
   if (id == urnet::SidecarTeamNotOffline) return T_("bot_agent_status_offline", "Offline");
+  if (id == urnet::SidecarTeamRoleNotAdmitted)
+    return T_("team_role_not_let_in",
+              "Nobody has let them into the team yet, so their role can’t be changed.");
   if (id == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
   return T_("sidecar_state_unavailable", "Not available right now");
 }

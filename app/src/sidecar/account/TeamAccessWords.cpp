@@ -4,9 +4,10 @@
 #include "I18n.hpp"
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Page.hpp"
-#include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamOwnRoleParts.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
+#include "sidecar/account/TeamRuleWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
-#include "sidecar/bot/BotParts.hpp"
 
 namespace urnw::sidecar::account {
 namespace {
@@ -20,11 +21,6 @@ std::string Listed(const std::optional<urnet::StringList>& names) {
   std::string listed;
   for (const std::string& name : ValuesOf(names)) listed += (listed.empty() ? "" : ", ") + name;
   return Outside(listed);
-}
-
-std::string AtMost(int64_t millis) {
-  constexpr int64_t kDay = 24 * 60 * 60 * 1000;
-  return millis % kDay == 0 ? DaysText(millis / kDay) : bot::WaitText(millis);
 }
 
 // Why this device doesn't say what the policy has, "" for another reason.
@@ -51,9 +47,13 @@ bool IsPolicyTag(const urnet::SidecarTeamAccessRoleRow& role) {
   return role.kind_id == urnet::SidecarTeamAccessTag;
 }
 
+bool IsOwnRole(const urnet::SidecarTeamAccessRoleRow& role) {
+  return role.kind_id == urnet::SidecarTeamAccessOwn;
+}
+
 bool IsKnownRole(const urnet::SidecarTeamAccessRoleRow& role) {
-  return role.kind_id == urnet::SidecarTeamAccessBuiltIn || IsPolicyGroup(role) ||
-         IsPolicyTag(role);
+  return role.kind_id == urnet::SidecarTeamAccessBuiltIn || IsOwnRole(role) ||
+         IsPolicyGroup(role) || IsPolicyTag(role);
 }
 
 std::string RoleTitle(const urnet::SidecarTeamAccessRoleRow& role) {
@@ -62,12 +62,17 @@ std::string RoleTitle(const urnet::SidecarTeamAccessRoleRow& role) {
 }
 
 std::string RoleFacts(const urnet::SidecarTeamAccessRoleRow& role) {
-  const int64_t held = IsPolicyTag(role) ? role.device_count : role.person_count;
+  const std::string people = Format(
+      TN_("burner_group_people", "{} person", "{} people", role.person_count),
+      CountText(role.person_count));
+  const std::string devices = Format(
+      TN_("team_roles_devices", "{} device", "{} devices", role.device_count),
+      CountText(role.device_count));
+  // an own role is held by either
   return JoinFacts(
-      {IsPolicyTag(role) ? T_("team_role_tag", "Tag") : "",
-       Format(IsPolicyTag(role) ? TN_("team_roles_devices", "{} device", "{} devices", held)
-                                : TN_("burner_group_people", "{} person", "{} people", held),
-              CountText(held)),
+      {MarkWords(role.mark_id), IsPolicyTag(role) ? T_("team_role_tag", "Tag") : "",
+       IsPolicyTag(role) ? std::string() : people,
+       IsPolicyTag(role) || (IsOwnRole(role) && 0 < role.device_count) ? devices : std::string(),
        Format(TN_("team_roles_rule_count", "{} rule", "{} rules", role.rule_count),
               CountText(role.rule_count)),
        role.directory ? T_("team_role_directory", "Kept by the identity provider") : ""});
@@ -141,7 +146,7 @@ AccessFacts RuleFacts(const urnet::SidecarTeamAccessRuleRow& rule) {
   if (1 < rule.approver_count)
     add(T_("team_rules_approvals_needed", "Approvals needed"), CountText(rule.approver_count));
   if (0 < rule.max_duration_millis)
-    add(T_("team_rules_at_most", "For at most"), AtMost(rule.max_duration_millis));
+    add(T_("team_rules_at_most", "For at most"), LastsText(rule.max_duration_millis));
   return facts;
 }
 
@@ -219,6 +224,8 @@ std::string DeviceOutWords(const std::string& reasonId) {
 std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change) {
   const std::string& id = change.change_id;
   if (id == urnet::SidecarTeamChangeRoles) return T_("team_change_roles", "Change roles");
+  if (id == urnet::SidecarTeamChangeRoleRights)
+    return T_("team_change_role_rights", "Rights of a role");
   if (id == urnet::SidecarTeamChangeMemberAdmit)
     return T_("team_change_member_admit", "Let a person in");
   if (id == urnet::SidecarTeamChangeMemberRemove)
@@ -238,6 +245,8 @@ std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change) {
                 CountText(change.signed_count), CountText(change.needed_count));
 }
 
+std::string OwnerSigns() { return T_("team_sign_owner_needed", "An Owner has to sign it too."); }
+
 std::string ChangeLine(const urnet::SidecarTeamAccessChange& change) {
   std::string whom;
   if (change.subject) {
@@ -245,6 +254,8 @@ std::string ChangeLine(const urnet::SidecarTeamAccessChange& change) {
   } else if (change.roles && change.roles->size() == 1 && change.roles->front().person) {
     // of several people the change's own page names each
     whom = SubjectTitle(*change.roles->front().person);
+  } else if (!change.role_name.empty()) {
+    whom = Outside(change.role_name);
   }
   return JoinFacts({whom, ChangeSignatures(change)});
 }
@@ -268,13 +279,25 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
     facts.emplace_back(T_("team_change_tags", "Tags"), tags);
   if (change.roles) {
     for (const urnet::SidecarTeamAccessRoleChange& role : *change.roles) {
+      std::string lines = Format(T_("team_change_from_to", "Now {0}, then {1}"),
+                                 InSentence(TeamRole(role.before_role_id)),
+                                 InSentence(TeamRole(role.after_role_id)));
+      // who that is: an address alone can name the wrong person
+      for (const std::string& line : {DeviceNames(role.devices), AddressWords(role.address_id)})
+        if (!line.empty()) lines += "\n" + line;
       facts.emplace_back(role.person ? SubjectTitle(*role.person)
                                      : std::string(T_("approval_field_member", "Member")),
-                         Format(T_("team_change_from_to", "Now {0}, then {1}"),
-                                InSentence(TeamRole(role.before_role_id)),
-                                InSentence(TeamRole(role.after_role_id))));
+                         lines);
     }
   }
+  // an own role's rights: whom it gives which, and from whom it takes them
+  if (!change.role_name.empty())
+    facts.emplace_back(T_("team_change_role", "Role"), Outside(change.role_name));
+  if (const std::string role = RightsMovedLines(change.rights_before, change.rights_after);
+      !role.empty())
+    facts.emplace_back(T_("team_role_manages", "Can manage"), role);
+  for (const urnet::SidecarTeamRightsPerson& person : ValuesOf(change.people))
+    facts.emplace_back(PersonName(person.email), RightsLines(person));
   if (0 < change.needed_after && change.needed_before != change.needed_after) {
     facts.emplace_back(
         T_("team_change_needed", "Admins who must sign"),
@@ -286,6 +309,7 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
 
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change) {
   std::vector<std::string> notes;
+  if (change.needs_owner) notes.push_back(OwnerSigns());
   if (change.compromised)
     notes.push_back(T_("team_change_compromised",
                        "The device was lost or stolen, so what it signed is held back too."));
@@ -299,15 +323,29 @@ std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& chang
   return notes;
 }
 
+bool ShowsWhole(const urnet::SidecarTeamAccessChange& change) {
+  return change.change_id != urnet::SidecarTeamChangeRoleRights ||
+         SaysRights(change.rights_before, change.rights_after, change.people);
+}
+
 std::string ChangeReason(const urnet::SidecarTeamAccessChange& change) {
   if (change.reason_id == urnet::SidecarTeamChangeSigned)
     return T_("team_change_signed", "You signed this on this device.");
   if (change.reason_id == urnet::SidecarTeamChangeNotCounted)
     return T_("team_change_not_counted", "Your signature doesn’t count for this change.");
-  if (change.reason_id == urnet::SidecarTeamChangeNotShown)
+  if (change.reason_id == urnet::SidecarTeamChangeNotShown ||
+      (change.reason_id.empty() && !ShowsWhole(change)))
     return T_("team_change_not_shown",
               "This app can’t show all of this change, so you can’t agree to it here. Update the "
               "app.");
+  if (change.reason_id == urnet::SidecarTeamChangeSuperseded)
+    return T_("team_sign_superseded", "A newer change is waiting. Sign that one instead.");
+  if (change.reason_id == urnet::SidecarTeamChangeAllAdmins)
+    return T_("team_sign_all_admins",
+              "After this, every admin would have to sign each later change of the admins. None of "
+              "them could then be removed, so this can’t be signed.");
+  if (change.reason_id == urnet::SidecarTeamChangeOnApprovals)
+    return T_("team_sign_on_approvals", "Approve or deny this device in Approvals.");
   return TeamReason(change.reason_id);
 }
 

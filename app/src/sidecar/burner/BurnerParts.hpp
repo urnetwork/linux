@@ -366,6 +366,9 @@ std::optional<Snapshot> SnapshotOf(const std::string& json) {
 // What became of the last try, over the button that tries again.
 void ShowSaid(Gtk::Label& label, const Glib::ustring& words);
 
+// What burning an address does to the mail that comes after it, wherever one is burned.
+std::string BouncesWords();
+
 // A login that this device can't read, in words.
 std::string VaultText(const std::string& errorId);
 // What a login, or a category's logins, hold, never a value: "Password, Code, Notes".

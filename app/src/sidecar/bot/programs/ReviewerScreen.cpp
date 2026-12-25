@@ -6,6 +6,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/bot/programs/FormParts.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
 
@@ -148,6 +149,7 @@ void ReviewerScreen::DrawChoice() {
     } else {
       row.SetTitle(T_("programs_reviewer", "Reviewer"));
       row.SetGo(ChoiceWords(*choice));
+      SetTier(row, choice->tier_id);
       row.OnPress([this] { PickModel(); });
     }
     row.SetBusy(busy);
@@ -163,9 +165,12 @@ void ReviewerScreen::DrawTerms(const urnet::SidecarReviewerTerms& terms) {
   if (std::exchange(termsShown_, digest) == digest) return;
   terms_.Clear();
   auto* card = terms_.AddGroup();
-  AddRow(*card, T_("delivery_review_title", "Independent review before delivery"),
-         terms.label.empty() ? std::string() : EvidenceWords(terms.label),
-         terms.choice ? ChoiceWords(*terms.choice) : std::string());
+  auto* what = AddRow(*card, T_("delivery_review_title", "Independent review before delivery"),
+                      terms.label.empty()
+                          ? std::string()
+                          : WithoutTier(terms.tier_id, EvidenceWords(terms.label)),
+                      terms.choice ? ChoiceWords(*terms.choice) : std::string());
+  SetTier(*what, terms.tier_id);
   if (terms.check_nano_usd != 0) {
     AddRow(*card, T_("delivery_review_check", "Reviewer · 1 check"),
            Format(T_("programs_review_hold", "Two checks reserve {}"),

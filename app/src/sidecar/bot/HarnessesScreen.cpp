@@ -9,6 +9,7 @@
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/FeedParts.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -45,7 +46,8 @@ bool KeyShows(const urnet::SidecarHarnessKey& key) {
 HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("bot_harnesses_title", "Harnesses"), std::move(link)),
       plans_(&PlansFor(link_, context)),
-      rows_(ListWindow::Newest::Top, T_("remote_harnesses_devices", "Your other devices")) {
+      rows_(ListWindow::Newest::Top, T_("remote_harnesses_devices", "Your other devices")),
+      asked_(context.route.argument) {
   auto* here = head_.AddGroup();
   here_ = Gtk::make_managed<Row>(T_("bot_run_this_device", "This device"));
   here_->SetIcon(kComputer);
@@ -98,6 +100,8 @@ HarnessesScreen::~HarnessesScreen() { plansChanged_.disconnect(); }
 
 void HarnessesScreen::Draw(const Snapshot* snapshot) {
   if (snapshot) rows_.Show(*snapshot);
+  // the harness that the page was opened at, once it is listed
+  if (!asked_.empty() && rows_.Find(asked_)) open_ = std::exchange(asked_, {});
   const bool content =
       snapshot && snapshot->read && snapshot->read->state == urnet::SidecarReadContent;
   DrawHere(snapshot);
@@ -182,7 +186,11 @@ void HarnessesScreen::DrawRow(Row& row, const RowT& value) {
   row.SetIcon(value.kind == urnet::SidecarHarnessEnclave ? kMachine : kComputer);
   row.SetTitle(HarnessName(value));
   row.SetNoteLines(-1);
-  row.SetNote(JoinFacts({count == 0 ? "" : AgentsText(count), DeniedWords(value.denied_by)}));
+  SetTier(row, value.tier_id);
+  const std::string facts =
+      JoinFacts({count == 0 ? "" : AgentsText(count), DeniedWords(value.denied_by)});
+  const std::string off = TierOffWords(value.tier_off);
+  row.SetNote(facts + (facts.empty() || off.empty() ? "" : "\n") + off);
   if (value.status == urnet::SidecarHarnessWorking) {
     row.SetStatus(Dot::Working, T_("bot_harnesses_working", "Working"));
   } else if (value.status == urnet::SidecarHarnessReady) {

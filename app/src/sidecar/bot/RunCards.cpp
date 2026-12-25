@@ -12,6 +12,7 @@
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/QuestionParts.hpp"
 #include "sidecar/bot/VerdictView.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -335,6 +336,9 @@ std::string ModelTitle(const urnet::SidecarRunRequest& request) {
   return {};
 }
 
+// Why another model is asked for: the tier of the one it had was switched off.
+constexpr const char* kTierOff = "tier";
+
 // Why the model failed, and who can add credit where the person can't.
 std::string FailureWords(const urnet::SidecarRunRequest& request) {
   const std::string cause = ThreadFailedWords(request.code);
@@ -476,6 +480,13 @@ class RequestCard : public Card {
                [this, key = request.key] { actions_.readNotice(key); }, false, !request.sending},
               later};
     }
+    if (kind == urnet::SidecarRunRequestModelTiers) {
+      Action later = Cancel(request);
+      later.label = T_("not_now", "Not now");
+      return {{T_("model_tiers_see", "See who can read it"),
+               [this, key = request.key] { actions_.seeTiers(key); }, false, !request.sending},
+              later};
+    }
     return {Cancel(request)};
   }
 
@@ -493,6 +504,7 @@ class RequestCard : public Card {
     const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
     const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
     const bool failed = request.purpose == urnet::SidecarRunPurposeModelFailure;
+    const bool tiers = kind == urnet::SidecarRunRequestModelTiers;
     const std::string ofModel = ModelTitle(request);
     title_ = review  ? T_("delivery_review_failed", "Didn’t pass review")
              : !ofModel.empty() ? ofModel
@@ -504,6 +516,8 @@ class RequestCard : public Card {
     std::string last;
     if (kind == urnet::SidecarRunRequestDisclosure) {
       last = T_("bot_run_notice_asks", "The run needs you to read a notice before it goes on");
+    } else if (tiers) {
+      last = T_("model_tiers_waits", "Your agent is waiting for you to see who can read your work.");
     } else if (kind != urnet::SidecarRunRequestSelect && kind != urnet::SidecarRunRequestConfirm &&
                kind != urnet::SidecarRunRequestInput) {
       // a connection is made on its own page, and one this build does not know is
@@ -515,7 +529,11 @@ class RequestCard : public Card {
             ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
                           // of a key the title says it, in the person's language
-                          ofKey    ? std::string()
+                          ofKey || tiers ? std::string()
+                          : request.reason == kTierOff
+                              ? std::string(T_("model_tiers_run_stopped",
+                                               "This model’s privacy tier is off. Pick another "
+                                               "model."))
                           : failed ? FailureWords(request)
                                    : Shown(request.message),
                           limit ? LimitWords(request) : "",
@@ -577,8 +595,9 @@ class RequestCard : public Card {
     }
     for (const auto& option : options) {
       auto* row = Gtk::make_managed<Row>(ChoiceWords(option));
-      // an answer is chosen by its words, and a paid model by its price
+      // an answer is chosen by its words, a paid model by its price, and any by who reads it
       row->ShowWhole();
+      SetTier(*row, option.tier_id);
       row->SetGo();
       const bool waits = Decides(request, option);
       row->OnPress([this, waits, key = request.key, answer = option.option] {

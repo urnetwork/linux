@@ -16,6 +16,7 @@
 namespace urnw::sidecar::bot {
 
 void AddModelPreviews(Areas& areas);
+void AddTierPreviews(Areas& areas);
 void AddComputePreviews(Areas& areas);
 void AddOwnPlanPreviews(Areas& areas);
 void AddProviderKeyPreviews(Areas& areas);
