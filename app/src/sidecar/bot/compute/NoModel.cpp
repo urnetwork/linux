@@ -29,13 +29,12 @@ std::string WhyWords(const std::string& whyId) {
 
 }  // namespace
 
-NoModelView::NoModelView(Acts acts, bool page)
+NoModelView::NoModelView(Acts acts)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 8), acts_(std::move(acts)) {
-  why_ = MakeWords({}, page ? "ur-sc-body" : "ur-sc-detail");
+  why_ = MakeWords({});
   g_object_set(why_->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
   append(*why_);
-  const Glib::ustring heading = T_("model_none_ways", "What you can use now:");
-  heading_ = page ? MakeSectionTitle(heading) : MakeWords(heading, "ur-sc-detail");
+  heading_ = MakeSectionTitle(T_("model_none_ways", "What you can use now:"));
   append(*heading_);
   append(ways_);
   set_visible(false);

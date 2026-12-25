@@ -1,6 +1,7 @@
 // A person without a model: why URnetwork offers them none, and what gives them one. A state,
-// not an error. It stands in the place of the list of models (T4), and over the field of a new
-// session (T1). GTK main loop only.
+// not an error. It stands in the place of the list of models (T4), and of the transcript of a
+// session that isn't begun (T1), where it scrolls and the field under it keeps its room. GTK
+// main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -28,8 +29,7 @@ class NoModelView : public Gtk::Box {
     std::function<void()> computers;
   };
 
-  // `page`: on a page of its own, and not in small words over a field.
-  NoModelView(Acts acts, bool page);
+  explicit NoModelView(Acts acts);
 
   // Hidden for a person who has a model.
   void Show(const std::optional<urnet::SidecarNoModel>& state);

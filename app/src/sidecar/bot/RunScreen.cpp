@@ -234,6 +234,12 @@ void RunScreen::MakeParts() {
   body_.append(*(overColumn_ = InColumn(overPlace_)));
 
   list_ = Gtk::make_managed<ThreadList>(links_);
+  NoModelView::Acts ways;
+  ways.models = [this] { this->context().open({"T4"}); };
+  ways.plans = [this] { this->context().open(PersonalPlansRoute()); };
+  ways.computers = [this] { this->context().open({"T2"}); };
+  noModel_ = Gtk::make_managed<NoModelView>(std::move(ways));
+  list_->AddOver(*noModel_);
   list_->set_vexpand(true);
   list_->rows().onOlder = [this] { ActThread([](const auto& c) { c.loadOlder(); }); };
   list_->rows().onNewer = [this] { ActThread([](const auto& c) { c.loadNewer(); }); };
@@ -342,8 +348,6 @@ void RunScreen::MakeParts() {
   RunFoot::Actions foot;
   foot.dismissNotice = [this] { ActRun([](const auto& c) { c.dismissNotice(); }); };
   foot.models = [this] { context().open({"T4"}); };
-  foot.plans = [this] { context().open(PersonalPlansRoute()); };
-  foot.computers = [this] { context().open({"T2"}); };
   foot.goOn = [this](const std::string& words) {
     ActRun([words](const auto& c) { c.goOn(words); });
   };
@@ -751,6 +755,9 @@ void RunScreen::DrawTranscriptHead() {
     ActRequests([](const auto& c) { c.retry(); });
   };
   std::string note;
+  // what the person writes under it stays in its field
+  const bool none = HasContent(bot_) && agent_.empty() && bot_->no_model;
+  noModel_->Show(none ? bot_->no_model : std::nullopt);
   if (!HasContent(bot_)) {
     // what the device can't do is said over a transcript that is still here to read
     ReadView view;  // on its way
@@ -761,10 +768,10 @@ void RunScreen::DrawTranscriptHead() {
     }
     list_->ShowRead(view, retry);
   } else if (agent_.empty()) {
-    ReadView none;
-    none.body = ReadBody::Content;
-    list_->ShowRead(none, {});
-    note = empty;
+    ReadView whole;
+    whole.body = ReadBody::Content;
+    list_->ShowRead(whole, {});
+    if (!none) note = empty;
   } else {
     ReadView view;
     if (threadKnown_) {

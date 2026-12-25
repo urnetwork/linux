@@ -159,7 +159,7 @@ PickerScreen::PickerScreen(const ScreenContext& context, BotLinkPtr link)
   // where a session runs is the person's own choice, and not a program's or a caller's
   if (use_ == urnet::SidecarModelUsePersonal)
     ways.computers = [this] { this->context().open({"T2"}); };
-  noModel_ = Gtk::make_managed<NoModelView>(std::move(ways), true);
+  noModel_ = Gtk::make_managed<NoModelView>(std::move(ways));
   column().AddCard(noModelFailed_);
   column().AddBlock(*noModel_);
 

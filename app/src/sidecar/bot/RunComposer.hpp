@@ -15,7 +15,6 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
-#include "sidecar/bot/compute/NoModel.hpp"
 
 namespace urnet {
 struct SidecarBotRunSnapshot;
@@ -80,9 +79,6 @@ class RunFoot : public Gtk::Box {
     std::function<void()> dismissNotice;
     // the list of models, where a message waits for the person to pick one
     std::function<void()> models;
-    // for a person who has none: a plan or key of their own, and the place a session runs
-    std::function<void()> plans;
-    std::function<void()> computers;
     // `words` are the button's own, which go to the agent as the person's message
     std::function<void(const std::string& words)> goOn;
     std::function<void(const std::string& model)> chooseLocalModel;
@@ -108,7 +104,6 @@ class RunFoot : public Gtk::Box {
   const Actions actions_;
   Gtk::Label offline_;
   MessageCard cutOff_;  // the app closed while the agent was at work
-  NoModelView* noModel_ = nullptr;
   Gtk::Button notice_;
   Gtk::Label noticeWords_;
   std::string noticeId_;
