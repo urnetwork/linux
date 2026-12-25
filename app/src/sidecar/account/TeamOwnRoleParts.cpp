@@ -205,6 +205,7 @@ void RightsChangeSheet::Fill(const Change& change) {
         Format(T_("team_role_change_signatures",
                   "Admins who must sign: {}, including you. Nothing changes until they have."),
                CountText(change.signatures_needed))));
+  if (change.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
   if (change.replaces_waiting)
     words.append(*MakeParagraph(
         T_("team_role_change_replaces",

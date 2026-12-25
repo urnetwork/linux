@@ -156,6 +156,7 @@ void RoleChangeSheet::Fill(const Change& change, bool told) {
         Format(T_("team_role_change_signatures",
                   "Admins who must sign: {}, including you. Nothing changes until they have."),
                CountText(change.signatures_needed))));
+  if (change.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
   if (change.ends_invites)
     words.append(*MakeParagraph(
         T_("team_role_change_invites", "Open invites they sent end too.")));

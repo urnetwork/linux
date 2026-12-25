@@ -652,11 +652,14 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
                 }};
     sign.enabled = mine && now_.sign->state_id == urnet::SidecarTeamStepConfirm;
     sign.approves = true;
-    const std::string comes =
-        found->completes
-            ? std::string(T_("team_sign_completes", "The change takes effect with your signature."))
-            : Format(T_("team_sign_missing", "Signatures still missing after yours: {}"),
-                     CountText(MissingAfter(found->needed_count, found->signed_count)));
+    // none missing and still not in effect: an Owner's is, and the change's notes say so
+    const int64_t missing = MissingAfter(found->needed_count, found->signed_count);
+    std::string comes;
+    if (found->completes)
+      comes = T_("team_sign_completes", "The change takes effect with your signature.");
+    else if (0 < missing)
+      comes = Format(T_("team_sign_missing", "Signatures still missing after yours: {}"),
+                     CountText(missing));
     ShowFoot({{ButtonKind::Primary, sign, mine && open->sending}},
              signError_.empty() ? comes : signError_);
   }

@@ -245,6 +245,8 @@ std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change) {
                 CountText(change.signed_count), CountText(change.needed_count));
 }
 
+std::string OwnerSigns() { return T_("team_role_owner_signs", "An Owner has to sign this too."); }
+
 std::string ChangeLine(const urnet::SidecarTeamAccessChange& change) {
   std::string whom;
   if (change.subject) {
@@ -304,6 +306,7 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
 
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change) {
   std::vector<std::string> notes;
+  if (change.needs_owner) notes.push_back(OwnerSigns());
   if (change.compromised)
     notes.push_back(T_("team_change_compromised",
                        "The device was lost or stolen, so what it signed is held back too."));

@@ -6,6 +6,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -240,6 +241,7 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
       facts.emplace_back(T_("other_device_signatures", "Signatures required"),
                          CountText(removal.signatures_needed));
     words.append(*MakeFacts(facts));
+    if (removal.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
   }
 
   Gtk::Box owed_{Gtk::Orientation::VERTICAL, 12};
@@ -343,6 +345,10 @@ void AddPreviews(Areas& areas) {
   add("team-role-choose", SampleRoleChange(urnet::SidecarTeamStepEdit));
   add("team-role-confirm", SampleRoleChange(urnet::SidecarTeamStepConfirm));
   add("team-role-signed", SampleRoleChange(urnet::SidecarTeamStepDone));
+  Snapshot ownerSigns = SampleRoleChange(urnet::SidecarTeamStepConfirm);
+  ownerSigns.role_change->to_role_id = urnet::SidecarTeamRoleOwner;
+  ownerSigns.role_change->needs_owner = true;
+  add("team-role-owner-signs", ownerSigns);
   Snapshot lastOwner = SampleRoleChange(urnet::SidecarTeamStepFailed);
   lastOwner.role_change->error_id = urnet::SidecarTeamErrorLastOwner;
   add("team-role-last-owner", lastOwner);

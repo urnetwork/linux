@@ -57,6 +57,8 @@ std::string DeviceOutWords(const std::string& reasonId);
 std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change);
 std::string ChangeLine(const urnet::SidecarTeamAccessChange& change);
 std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change);
+// Where no signature is an Owner's yet and the change needs one, whatever their number.
+std::string OwnerSigns();
 AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change);
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change);
 // Whether this version of the app shows all of it. Nobody signs another here.

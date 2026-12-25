@@ -77,3 +77,15 @@ UR_TEST(SidecarTeamSign_NothingIsSignedBeforeItsEndWasSeen) {
   // the sdk's own message is for a log
   UR_EXPECT_TRUE(!wiring::Contains(role, "error_message"));
 }
+
+UR_TEST(SidecarTeamSign_SaysWhereAnOwnerHasToSign) {
+  for (const char* sheet : {"TeamRoleChange.cpp", "TeamOwnRoleParts.cpp", "TeamPeopleScreen.cpp"}) {
+    const std::string page = wiring::ReadCode(std::string("sidecar/account/") + sheet);
+    UR_EXPECT_TRUE(wiring::Contains(page, "needs_owner) words.append(*MakeParagraph(OwnerSigns()))"));
+  }
+  const std::string words = wiring::ReadCode("sidecar/account/TeamAccessWords.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(words, "if (change.needs_owner) notes.push_back(OwnerSigns());"));
+  // "still missing: 0" is no answer where an Owner's signature is
+  const std::string rules = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(rules, "else if (0 < missing)"));
+}
