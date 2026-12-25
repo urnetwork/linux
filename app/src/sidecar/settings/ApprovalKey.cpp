@@ -138,11 +138,18 @@ void ApprovalKeyPart::ShowOthers(const Snapshot& now) {
 }
 
 void ApprovalKeyPart::AskToAdd() {
+  // The network counts on a lost key until another device removes it or its year is over. An
+  // agent's single request still takes the computer's password then, so not everything ends.
+  const std::string lost =
+      T_("approval_key_security_lost",
+         "If you lose this security key, only another device can replace it. If this is your "
+         "only device, it then can’t let in another one for up to a year.");
   Confirm(*this,
           {T_("private_add_key", "Add an approval key"),
-           T_("approval_key_none_security",
-              "With a security key that has a fingerprint reader, this computer can approve "
-              "changes itself. Plug it in, then add it."),
+           std::string(T_("approval_key_none_security",
+                          "With a security key that has a fingerprint reader, this computer can "
+                          "approve changes itself. Plug it in, then add it.")) +
+               "\n" + lost,
            T_("add", "Add"), false},
           [this] { Act([](const ApprovalKeyController& c) { c.add(); }); });
 }
