@@ -35,6 +35,7 @@ class TeamAskScreen : public ControllerScreen<Controller, Snapshot> {
   explicit TeamAskScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("team_ask", "Ask to be let in")),
         invite_(T_("team_join_invitation", "Invitation"), LineField::Kind::Address) {
+    LeadsIntoNetwork();
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     stands_ = MakeParagraph({});
