@@ -150,7 +150,7 @@ inline Words MoveDeviceWords(std::string_view step, bool mine, bool phone, bool 
 // that moves, whose numbers stand there, and for an id that isn't known.
 inline Words MovePartWords(std::string_view state, std::string_view waitsFor) {
   if (state == "waiting" && waitsFor == "device")
-    return {"storage_move_device_waits", "Starts when URnetwork is open there"};
+    return {"storage_move_device_waits", "Starts once you agree there"};
   if (state == "waiting")
     return {"storage_move_device_waits_payment", "Starts once you’ve paid"};
   if (state == "paused") return {"burner_paused", "Paused"};

@@ -268,9 +268,9 @@ std::vector<std::string> OfferLines(const Move& move) {
   for (const MoveDevice& device : devices) {
     if (device.this_device || device.state_id != urnet::SidecarStorageMoveDeviceWaiting) continue;
     lines.push_back(Format(T_("storage_move_offer_follows",
-                              "What’s on {0} follows as soon as URnetwork is open there. Until "
-                              "then, everything on it goes on working as before. What was deleted "
-                              "on {0} in the last 7 days can’t be restored after that."),
+                              "What’s on {0} follows once you open URnetwork there and agree. "
+                              "Until then, everything on it goes on working as before. What was "
+                              "deleted on {0} in the last 7 days can’t be restored after that."),
                            TheirDevice(device.name)));
   }
   for (const MoveDevice& device : devices) {
