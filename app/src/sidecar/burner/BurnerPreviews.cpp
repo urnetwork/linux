@@ -122,6 +122,9 @@ void AddPreviews(Areas& areas) {
           off + R"(,"query":"zebra","login_count":14,"add_login_key":"logins"})");
   AddHome(areas, "home-off-never", off + R"(,"logins_need_mail":true})", {},
           R"({"version":1,"need_count":0,"can_turn_on":true})");
+  AddHome(areas, "home-rules",
+          off + R"(,"rules":{"state_id":"turn_on","is_admin":true,"can_turn_on":true,"pausing_count":2,"error_id":"failed"}})");
+  AddHome(areas, "home-rules-ask", off + R"(,"rules":{"state_id":"ask_admin"}})");
   AddHome(areas, "home-off-not-read", off + R"(,"logins_error_id":"MAIL_OFFLINE"})");
   AddHome(areas, "home-off-not-consented", off + R"(,"logins_error_id":"MAIL_NOT_CONSENTED"})");
   std::string beside = FullHome();
