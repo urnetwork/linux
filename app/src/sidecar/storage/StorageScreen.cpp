@@ -112,6 +112,10 @@ std::vector<std::string> About(const Snapshot& storage) {
                         "sealed: Google sees its sizes and timing, never what’s in it."),
                InSentence(where.account_name)));
   }
+  if (0 < storage.included_byte_count)
+    lines.push_back(Format(T_("storage_included", "{0} of {1} included"),
+                           SizeInSentence(storage.hosted_byte_count),
+                           SizeInSentence(storage.included_byte_count)));
   const int64_t ends = where.ends_at_millis ? where.ends_at_millis : where.grace_ends_at_millis;
   if (ends)
     lines.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it."),
@@ -221,6 +225,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     notice_.Show(notice, dismiss);
     moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     innerNotice_.Show(notice, dismiss);
+    PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
     if (snapshot) {
       DrawAttention(*snapshot);
       DrawWhere(*snapshot);
@@ -343,11 +348,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
 
   void DrawMore(const Snapshot& storage) {
     std::vector<std::string> keys;
+    if (storage.can_move_to_hosted) keys.push_back("move");
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
     if (storage.can_export) keys.push_back("export");
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
-      if (keys[index] == "pair") {
+      if (keys[index] == "move") {
+        row.SetTitle(T_("storage_move_to_urnetwork", "Move to URnetwork"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST7", kMoveForPro}); });
+      } else if (keys[index] == "pair") {
         row.SetTitle(T_("storage_pair_title", "Paired devices"));
         row.SetGo(storage.paired_count ? CountText(storage.paired_count) : std::string());
         row.OnPress([this] { context().open(Route{"ST18"}); });
@@ -618,6 +628,16 @@ void AddPreviews(Areas& areas) {
   };
   compiler("storage-compiler", {});
   compiler("storage-compiler-busy", urnet::SidecarGoAppErrorNotAllowed);
+
+  Snapshot pro = island;
+  pro.included_byte_count = 10'000'000'000;
+  pro.can_move_to_hosted = true;
+  add("storage-pro", MakesSample<StorageScreen>(pro));
+  Snapshot hosted = Sample(urnet::SidecarStorageWhereHosted);
+  hosted.part->id = "cache";
+  hosted.hosted_byte_count = 3'200'000'000;
+  hosted.included_byte_count = 10'000'000'000;
+  add("storage-included", MakesSample<StorageScreen>(hosted));
 
   Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
   indexer.part->id = "cache";

@@ -44,43 +44,99 @@ std::string KeyOf(const urnw::sidecar::Words& words) { return words.key ? words.
 
 UR_TEST(AMoveThatCantBeginSaysWhy) {
   using urnw::sidecar::storage::MoveBlockedWords;
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("")).empty());
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("device")) == "storage_move_blocked_device");
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("owner")) == "storage_move_blocked_owner");
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("update")) == "storage_move_blocked_update");
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("busy")) == "storage_move_blocked_busy");
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("connection")) == "storage_move_wait_connection");
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("server")) == "storage_move_wait_server");
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("refused")) == "storage_move_blocked_refused");
-  // one that a newer sdk has still stops the move
-  UR_EXPECT_TRUE(KeyOf(MoveBlockedWords("later")) == "storage_move_blocked_refused");
+  for (const bool pro : {false, true}) {
+    const auto key = [pro](const char* blocked, bool space = false) {
+      return KeyOf(MoveBlockedWords(blocked, pro, space));
+    };
+    UR_EXPECT_TRUE(key("").empty());
+    UR_EXPECT_TRUE(key("device") ==
+                   (pro ? "storage_move_blocked_device_pro" : "storage_move_blocked_device"));
+    UR_EXPECT_TRUE(key("owner") == "storage_move_blocked_owner");
+    UR_EXPECT_TRUE(key("update") == "storage_move_blocked_update");
+    UR_EXPECT_TRUE(key("let_in") == "storage_move_blocked_let_in");
+    UR_EXPECT_TRUE(key("repo_admin") == "storage_move_blocked_repo_admin");
+    UR_EXPECT_TRUE(key("room", true) == "storage_move_blocked_room");
+    UR_EXPECT_TRUE(key("room", false) == "storage_move_wait_room");
+    UR_EXPECT_TRUE(key("busy") == "storage_move_blocked_busy");
+    UR_EXPECT_TRUE(key("connection") == "storage_move_wait_connection");
+    UR_EXPECT_TRUE(key("server") == "storage_move_wait_server");
+    UR_EXPECT_TRUE(key("refused") == "storage_move_blocked_refused");
+    // one that a newer sdk has still stops the move
+    UR_EXPECT_TRUE(key("later") == "storage_move_blocked_refused");
+  }
 }
 
 UR_TEST(AMoveSaysWhatItWaitsForAndNothingOfThisComputerForAnother) {
   using urnw::sidecar::storage::MoveWaitWords;
+  const auto key = [](const char* waits, bool here, bool more = false) {
+    return KeyOf(MoveWaitWords(waits, here, more));
+  };
   for (const bool here : {true, false}) {
-    UR_EXPECT_TRUE(KeyOf(MoveWaitWords("", here)).empty());
-    UR_EXPECT_TRUE(KeyOf(MoveWaitWords("later", here)).empty());
-    UR_EXPECT_TRUE(KeyOf(MoveWaitWords("server", here)) == "storage_move_wait_server");
-    UR_EXPECT_TRUE(KeyOf(MoveWaitWords("credit", here)) == "storage_move_wait_credit");
+    UR_EXPECT_TRUE(key("", here).empty());
+    UR_EXPECT_TRUE(key("later", here).empty());
+    // each has its own place on the page
+    UR_EXPECT_TRUE(key("device", here).empty());
+    UR_EXPECT_TRUE(key("removed_device", here).empty());
+    UR_EXPECT_TRUE(key("server", here) == "storage_move_wait_server");
+    UR_EXPECT_TRUE(key("credit", here) == "storage_move_wait_credit");
+    UR_EXPECT_TRUE(key("payment", here) == "storage_move_wait_payment");
+    UR_EXPECT_TRUE(key("approval", here) == "storage_move_wait_approval");
   }
-  UR_EXPECT_TRUE(KeyOf(MoveWaitWords("connection", true)) == "storage_move_wait_connection");
-  UR_EXPECT_TRUE(KeyOf(MoveWaitWords("room", true)) == "storage_move_wait_room");
-  UR_EXPECT_TRUE(KeyOf(MoveWaitWords("unmetered", true)) == "storage_move_wait_unmetered");
-  for (const char* own : {"connection", "room", "unmetered"}) {
-    UR_EXPECT_TRUE(KeyOf(MoveWaitWords(own, false)).empty());
+  UR_EXPECT_TRUE(key("connection", true) == "storage_move_wait_connection");
+  UR_EXPECT_TRUE(key("unmetered", true) == "storage_move_wait_connection");
+  UR_EXPECT_TRUE(key("room", true) == "storage_move_wait_room");
+  UR_EXPECT_TRUE(key("room", false) == "storage_move_wait_room_there");
+  UR_EXPECT_TRUE(key("session", true) == "storage_move_wait_session");
+  UR_EXPECT_TRUE(key("session", true, true) == "storage_move_wait_session_more");
+  for (const char* own : {"connection", "unmetered", "session"}) {
+    UR_EXPECT_TRUE(key(own, false).empty());
+  }
+}
+
+UR_TEST(ASecondDevicesPartSaysWhatIsDone) {
+  using urnw::sidecar::storage::MovePartWords;
+  using urnw::sidecar::storage::MovePhaseWords;
+  UR_EXPECT_TRUE(KeyOf(MovePhaseWords("wait")) == "storage_move_wait_first");
+  UR_EXPECT_TRUE(KeyOf(MovePhaseWords("switch")) == "storage_move_switch");
+  UR_EXPECT_TRUE(KeyOf(MovePhaseWords("together")) == "storage_move_together");
+  for (const char* files : {"", "files", "later"}) {
+    UR_EXPECT_TRUE(KeyOf(MovePhaseWords(files)).empty());
+  }
+  UR_EXPECT_TRUE(KeyOf(MovePartWords("waiting", "device")) == "storage_move_device_waits");
+  UR_EXPECT_TRUE(KeyOf(MovePartWords("waiting", "")) == "storage_move_device_waits_payment");
+  UR_EXPECT_TRUE(KeyOf(MovePartWords("moved", "")) == "storage_repo_moved");
+  UR_EXPECT_TRUE(KeyOf(MovePartWords("paused", "")) == "burner_paused");
+  UR_EXPECT_TRUE(KeyOf(MovePartWords("failed", "")) == "storage_move_stopped");
+  for (const char* none : {"moving", "none", "later"}) {
+    UR_EXPECT_TRUE(KeyOf(MovePartWords(none, "")).empty());
   }
 }
 
 UR_TEST(AMoveOnAnotherDeviceSaysWhatThatOneNeeds) {
   using urnw::sidecar::storage::HasMover;
   using urnw::sidecar::storage::MoveDeviceWords;
-  UR_EXPECT_TRUE(KeyOf(MoveDeviceWords(false, false)) == "storage_move_done_by");
-  UR_EXPECT_TRUE(KeyOf(MoveDeviceWords(true, false)) == "storage_move_done_by_phone");
-  UR_EXPECT_TRUE(KeyOf(MoveDeviceWords(false, true)) == "storage_moving_waits");
-  UR_EXPECT_TRUE(KeyOf(MoveDeviceWords(true, true)) == "storage_move_open_there");
+  const auto key = [](const char* step, bool mine, bool phone, bool away) {
+    return KeyOf(MoveDeviceWords(step, mine, phone, away));
+  };
+  UR_EXPECT_TRUE(key("moving", false, false, false) == "storage_move_done_by");
+  UR_EXPECT_TRUE(key("moving", false, true, false) == "storage_move_done_by_phone");
+  UR_EXPECT_TRUE(key("moving", false, false, true) == "storage_moving_waits");
+  UR_EXPECT_TRUE(key("moving", false, true, true) == "storage_move_open_there");
+  UR_EXPECT_TRUE(key("paused", false, false, false) == "storage_move_open_there");
+  // a pause that this device can end isn't ended there
+  UR_EXPECT_TRUE(key("paused", true, false, false) == "storage_move_done_by");
+  UR_EXPECT_TRUE(key("failed", false, true, false) == "storage_move_stopped_there");
   for (const char* step : {"account", "moving", "paused", "lost"}) UR_EXPECT_TRUE(HasMover(step));
   for (const char* step : {"offer", "unpaid", "failed", "done"}) UR_EXPECT_FALSE(HasMover(step));
+}
+
+UR_TEST(TheCreditThatIsMissingIsNeverSaidTooSmall) {
+  using urnw::sidecar::storage::UpToCent;
+  UR_EXPECT_TRUE(UpToCent(0) == 0);
+  UR_EXPECT_TRUE(UpToCent(-5) == 0);
+  UR_EXPECT_TRUE(UpToCent(1) == 10'000'000);
+  UR_EXPECT_TRUE(UpToCent(10'000'000) == 10'000'000);
+  UR_EXPECT_TRUE(UpToCent(1'234'567'890) == 1'240'000'000);
 }
 
 UR_TEST(AStoppedMoveSaysWhyAndAnUnknownStepIsKnownAsOne) {
