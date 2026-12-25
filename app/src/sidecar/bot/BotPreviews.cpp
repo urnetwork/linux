@@ -985,6 +985,20 @@ void AddBotPreviews(Areas& areas) {
     sample.run->draft = "And run the whole suite once more.";
     return sample;
   });
+  run("bot-pick-model", [] {
+    Sample sample;
+    sample.run = RunOf();
+    sample.run->session.reset();
+    sample.run->model.reset();
+    sample.run->can_queue = false;
+    sample.run->can_stop = false;
+    sample.run->notice.emplace();
+    sample.run->notice->id = urnet::SidecarBotNoticeSendFailed;
+    sample.run->notice->failed_id = urnet::SidecarBotFailedPickModel;
+    sample.run->draft = "Fix the test that fails now and then.";
+    sample.run->can_send = true;
+    return sample;
+  });
   run("bot-hold", [] {
     Sample sample = Running(ShortThread());
     sample.run->model->hold_reason = urnet::SidecarBotHoldTeeOnly;
