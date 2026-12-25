@@ -604,6 +604,10 @@ class SdkHost {
   // own `ur daemon` runs. The caller closes it; the daemon goes on until EndSidecar.
   // Off the main loop.
   urnet::SidecarDaemon OpenSidecarDaemon(uint64_t epoch);
+  // One while nobody is signed in, or none where somebody is: for the page of an account
+  // that was deleted while this computer has its data (sidecar/account/DeletedNetwork.hpp).
+  // It starts nothing by itself. The caller closes it. Off the main loop.
+  urnet::SidecarDaemon OpenSignedOutSidecarDaemon();
   // This app's own device, if it has one, as what forwards for the sidecar. Off the
   // main loop.
   void GiveDeviceToSidecar(const urnet::Sidecar& sidecar);
