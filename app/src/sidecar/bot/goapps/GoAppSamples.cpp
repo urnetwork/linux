@@ -183,6 +183,13 @@ urnet::SidecarGoAppSnapshot GoAppAskingOf() {
       urnet::StringList{urnet::SidecarGoAppAccessReadWrite, urnet::SidecarGoAppAccessRead,
                         urnet::SidecarGoAppAccessDeny};
   folder.can_answer = true;
+  urnet::SidecarGoAppQuestion host = folder;
+  host.key = "q3";
+  host.digest = "d3";
+  host.area = urnet::SidecarGoAppArea{urnet::SidecarGoAppAreaOther, "internet"};
+  host.thing = "api.example.com";
+  host.access_ids =
+      urnet::StringList{urnet::SidecarGoAppAccessAllow, urnet::SidecarGoAppAccessDeny};
   urnet::SidecarGoAppQuestion publish;
   publish.key = "q2";
   publish.digest = "d2";
@@ -200,7 +207,7 @@ urnet::SidecarGoAppSnapshot GoAppAskingOf() {
   publish.durations_millis = urnet::Int64List{kDay / 24, kDay, 7 * kDay};
   publish.duration_millis = kDay;
   publish.strangers = publish.ends_with_app = publish.can_run_on = true;
-  app.questions = urnet::SidecarGoAppQuestionList{folder, publish};
+  app.questions = urnet::SidecarGoAppQuestionList{folder, host, publish};
   return app;
 }
 

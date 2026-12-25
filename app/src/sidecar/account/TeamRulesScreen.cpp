@@ -29,6 +29,7 @@ using Rule = urnet::SidecarTeamAccessRuleRow;
 using Change = urnet::SidecarTeamAccessChange;
 using RulesChange = urnet::SidecarTeamRulesChange;
 using OwnSessions = urnet::SidecarTeamOwnSessions;
+using Unlock = urnet::SidecarTeamComputerUnlock;
 
 // What is open beside the list: the check, a rule by its key, a waiting change by its, or the
 // editor.
@@ -200,6 +201,8 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
     head().AddCard(checkRow_);
     head().AddCard(own_);
     head().AddBlock(ownNotes_);
+    head().AddCard(unlock_);
+    head().AddBlock(unlockNotes_);
     head().AddCard(start_);
     rulesTitle_ = head().AddTitle(T_("team_rules_rules", "Rules"));
     head().AddCard(of_);
@@ -256,6 +259,7 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
     ShowWaiting();
     ShowCheckRow();
     ShowOwnSessions();
+    ShowUnlock();
     ShowRulesHead(shown);
     ShowEditing(shown);
     if (!shown) open_.clear();
@@ -354,6 +358,44 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
              "their devices or cloud computers. Their devices still sync their own sessions, so "
              "they can read them and continue them there."));
     ownNotes_.Show(notes);
+  }
+
+  // Whether a computer's own unlock approves what an agent on it asks for. Where only some rules
+  // take it, the switch is off and says so: it changes none of them.
+  void ShowUnlock() {
+    const Unlock unlock = now_.computer_unlock ? *now_.computer_unlock : Unlock{};
+    const bool shown = !unlock.state_id.empty();
+    const bool on = unlock.state_id == urnet::SidecarTeamUnlockOn;
+    // a row that was off stays off, so one that can be turned again is another
+    const std::string key = unlock.state_id + " " + unlock.edit_reason_id;
+    unlock_.Show(shown ? std::vector<std::string>{key} : std::vector<std::string>{},
+                 [this, &unlock, on](Row& row, size_t) {
+                   row.SetTitle(T_("team_rules_unlock",
+                                   "People can approve what an agent on their own computer asks "
+                                   "for with that computer’s unlock."));
+                   row.ShowWhole();
+                   row.SetNoteLines(-1);
+                   row.SetSwitch(on, [this](bool wanted) {
+                     Act([wanted](const Controller& c) { c.openComputerUnlock(wanted); });
+                   });
+                   if (!unlock.edit_reason_id.empty())
+                     row.SetOff(OwnSessionsReason(unlock.edit_reason_id));
+                 });
+    std::vector<std::string> notes;
+    if (unlock.state_id == urnet::SidecarTeamUnlockSome)
+      notes.push_back(T_("team_rules_unlock_some",
+                         "Some rules still take a computer’s unlock. The switch doesn’t change "
+                         "them."));
+    if (on && 0 < unlock.rule_count)
+      notes.push_back(T_("team_rules_unlock_on_except",
+                         "Some rules name their own proofs, and those take no unlock. The switch "
+                         "doesn’t change them."));
+    if (shown)
+      notes.push_back(T_("team_rules_unlock_note",
+                         "This is Windows Hello, Touch ID or the computer’s password, for one "
+                         "request at a time. When it’s off, another device of the person has to "
+                         "approve."));
+    unlockNotes_.Show(notes);
   }
 
   bool MayEdit() const { return now_.read && now_.edit_reason_id.empty(); }
@@ -707,6 +749,8 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
   KeyedGroup own_;
   std::string shownOwn_ = "?";
   Sentences ownNotes_;
+  KeyedGroup unlock_;
+  Sentences unlockNotes_;
   Gtk::Label* rulesTitle_ = nullptr;
   KeyedGroup of_;
   Gtk::SearchEntry* search_ = nullptr;
@@ -761,6 +805,7 @@ Snapshot Sample() {
   snapshot.needed_count = 2;
   snapshot.admin_count = 3;
   snapshot.own_sessions = OwnSessions{urnet::SidecarTeamOwnSessionsOn, ""};
+  snapshot.computer_unlock = Unlock{urnet::SidecarTeamUnlockOff, "", 0};
   snapshot.check = urnet::SidecarTeamAccessCheck{};
   snapshot.check->protocol_id = urnet::SidecarTeamAccessTcp;
   snapshot.check->state_id = urnet::SidecarTeamAccessCheckEdit;
@@ -970,9 +1015,11 @@ void AddPreviews(Areas& areas) {
   Snapshot plain = Sample();
   plain.has_policy = false;
   plain.own_sessions->edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
+  plain.computer_unlock->edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
   add("team-rules-default", plain);
   Snapshot some = Sample();
   some.own_sessions->state_id = urnet::SidecarTeamOwnSessionsSome;
+  some.computer_unlock = Unlock{urnet::SidecarTeamUnlockSome, "", 2};
   some.waiting = urnet::SidecarTeamAccessChangeList{SampleWaiting()};
   add("team-rules-waiting", some);
   add("team-rules-change-waiting", some, std::string(kChange) + "1");
@@ -1027,6 +1074,18 @@ void AddPreviews(Areas& areas) {
   add("team-rules-change", change);
   change.change->state_id = urnet::SidecarTeamRulesStepDone;
   add("team-rules-changed", change);
+  Snapshot unlock = Sample();
+  unlock.computer_unlock = Unlock{urnet::SidecarTeamUnlockOn, "", 2};
+  add("team-rules-unlock-on", unlock);
+  unlock.change = RulesChange{};
+  unlock.change->id = 1;
+  unlock.change->change_id = urnet::SidecarTeamRulesUnlockOff;
+  unlock.change->state_id = urnet::SidecarTeamRulesStepConfirm;
+  unlock.change->can_confirm = true;
+  add("team-rules-unlock-ask", unlock);
+  unlock.change->state_id = urnet::SidecarTeamRulesStepFailed;
+  unlock.change->error_id = urnet::SidecarTeamRulesErrorTests;
+  add("team-rules-unlock-tests", unlock);
   AddEditingPreviews(add);
 }
 #endif

@@ -206,6 +206,37 @@ std::string NamesText(const std::optional<urnet::StringList>& names) {
   return text;
 }
 
+// The folder whose changes wait too while the move waits, "" for none.
+std::string ClosedText(const Move& move) {
+  return move.closed_name.empty()
+             ? std::string()
+             : Format(T_("storage_move_closed",
+                         "Changes to {} wait until then. You can read it."),
+                      TheirDevice(move.closed_name));
+}
+
+// What it waits for, and what can't be changed until then.
+std::string MarkText(const Move& move) {
+  const std::string waits = WaitText(move);
+  const std::string closed = waits.empty() ? waits : ClosedText(move);
+  return closed.empty() ? waits : waits + "\n" + closed;
+}
+
+// The folders whose changes wait until all of them has arrived, which is said before the yes,
+// "" for none.
+std::string WholeArrivalText(const std::optional<urnet::SidecarStorageMoveRepoRowList>& rows) {
+  urnet::StringList names;
+  for (const Repo& repo : ValuesOf(rows)) {
+    if (repo.whole_arrival && !repo.name.empty()) names.push_back(repo.name);
+  }
+  return names.empty()
+             ? std::string()
+             : Format(T_("storage_move_whole_arrival",
+                         "While these move, you can read them, and changes to them wait until all "
+                         "of it has arrived: {}"),
+                      NamesText(names));
+}
+
 // What can't be brought back once this device has changed over, "" for nothing.
 std::string TrashText(const Move& move) {
   const std::string names = NamesText(move.trash_names);
@@ -277,7 +308,7 @@ bool LetsIn(const Move& move) {
 
 // The offer in its own lines, one under the other: what comes when, what it costs, and what
 // the yes does to each of the person's devices.
-std::vector<std::string> OfferLines(const Move& move) {
+std::vector<std::string> OfferLines(const Move& move, const std::string& whole) {
   std::vector<std::string> lines = {
       T_("storage_move_offer_settings",
          "Your settings and your list of devices move now. It usually takes about a minute. "
@@ -294,6 +325,7 @@ std::vector<std::string> OfferLines(const Move& move) {
   lines.push_back(T_("storage_move_offer_plan_end",
                      "When your plan ends, what you’ve stored stays readable, but new mail and "
                      "files need credit."));
+  if (!whole.empty()) lines.push_back(whole);
   const auto& devices = ValuesOf(move.devices);
   for (const MoveDevice& device : devices) {
     if (device.this_device || device.state_id != urnet::SidecarStorageMoveDeviceWaiting) continue;
@@ -601,6 +633,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     ShowRows(snapshot, {T_("storage_move_none", "Nothing to move"),
                         T_("storage_unread", "Your storage couldn’t be read.")});
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    wholeArrival_ = snapshot ? WholeArrivalText(snapshot->rows) : std::string();
     // the rows are the list's
     if (shown_) shown_->rows.reset();
     for (MessageCard* notice : {&notice_, &offerNotice_}) {
@@ -675,8 +708,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     blocked_.Show(blocked, Action{T_("retry", "Retry"), [this] {
                                     Act([](const Controller& c) { c.refresh(); });
                                   }});
-    SetLines(offerLines_, offerShown_, whole    ? OfferLines(*offer)
-                                       : second ? std::vector<std::string>{KeepOnText(*second)}
+    SetLines(offerLines_, offerShown_, whole    ? OfferLines(*offer, wholeArrival_)
+                                       : second ? AskLines(*second)
                                                 : std::vector<std::string>{});
     SetText(*offerEnd_, whole ? OfferEnd(*offer) : std::string());
     for (Gtk::Button* button : {offerSupport_, support_})
@@ -687,6 +720,12 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                    : second && second->can_start
                        ? "ask " + std::to_string(second->plan_version)
                        : std::string());
+  }
+
+  std::vector<std::string> AskLines(const Move& second) const {
+    std::vector<std::string> lines = {KeepOnText(second)};
+    if (!wholeArrival_.empty()) lines.push_back(wholeArrival_);
+    return lines;
   }
 
   static void SetText(Gtk::Label& label, const std::string& text) {
@@ -900,7 +939,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
       progress = true;
       if (move->step_id == urnet::SidecarStorageMoveStepAccount) {
         // it says no number: about a minute, or what it waits for
-        mark = WaitText(*move);
+        mark = MarkText(*move);
         progress_.Show({}, T_("storage_move_account",
                               "Moving your settings and your list of devices"));
       } else if (move->step_id == urnet::SidecarStorageMoveStepUnpaid) {
@@ -916,7 +955,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                                "Team. Everything works as before."),
                             TheirDevice(move->done_by_name));
       } else if (move->step_id == urnet::SidecarStorageMoveStepMoving) {
-        mark = WaitText(*move);
+        mark = MarkText(*move);
         // this device's part waits until the first one's has moved
         if (mark.empty() && move->phase_id == urnet::SidecarStorageMovePhaseWait)
           mark = PhaseText(*move);
@@ -1155,6 +1194,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   MessageCard blocked_;
   Gtk::Box offerLines_{Gtk::Orientation::VERTICAL, kGapTight};
   std::vector<std::string> offerShown_;
+  std::string wholeArrival_;  // the folders that can't be changed while they move
   Gtk::Label* offerEnd_ = nullptr;
   Gtk::Button* offerSupport_ = nullptr;
   MessageCard askTrash_;
@@ -1359,6 +1399,14 @@ void AddTeamPreviews(Areas& areas) {
   ask.move->reconnect_names = urnet::StringList{"claude", "build-server"};
   ask.move->keep_open = false;
   add("ask-names", ask);
+  Snapshot whole = TeamSample(urnet::SidecarStorageMoveStepAsk);
+  whole.move->can_start = true;
+  whole.rows->front().whole_arrival = true;
+  add("ask-whole", whole);
+  Snapshot closed = TeamSample(urnet::SidecarStorageMoveStepMoving);
+  closed.move->waits_for_id = urnet::SidecarStorageMoveWaitsForServer;
+  closed.move->closed_name = "limiter-fix";
+  add("moving-closed", closed);
   Snapshot done = TeamSample(urnet::SidecarStorageMoveStepDone);
   done.move->devices = DevicesSample();
   done.move->devices->front().state_id = urnet::SidecarStorageMoveDeviceMoved;

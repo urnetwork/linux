@@ -25,8 +25,17 @@ bool IsEdit(const Change& change) {
          change.change_id == urnet::SidecarTeamRulesStart;
 }
 
-// What the switch for people's own Bot sessions does, "" for another change.
-std::string OwnSessionsWords(const Change& change) {
+// What the page's own switches do, for people's own Bot sessions and for a computer's own
+// unlock, "" for another change.
+std::string SwitchWords(const Change& change) {
+  if (change.change_id == urnet::SidecarTeamRulesUnlockOn)
+    return T_("team_rules_unlock_ask_on",
+              "People can then approve with their computer’s unlock. It counts for the one request "
+              "that they see.");
+  if (change.change_id == urnet::SidecarTeamRulesUnlockOff)
+    return T_("team_rules_unlock_ask_off",
+              "A computer’s unlock then approves nothing, open requests included. Those stay open "
+              "for the person’s other devices.");
   if (change.change_id == urnet::SidecarTeamRulesOwnSessionsOn)
     return T_("team_rules_own_sessions",
               "People can open their own Bot sessions on their other devices and cloud "
@@ -52,6 +61,10 @@ std::string RefusedWords(const std::string& errorId) {
   if (errorId == urnet::SidecarTeamRulesErrorDevice)
     return T_("team_rules_not_here",
               "This device can’t save the team’s access rules. Use another device.");
+  if (errorId == urnet::SidecarTeamRulesErrorTests)
+    return T_("team_rules_tests_fail",
+              "A test in the policy fails, so nothing can be saved. Change the test or the rule "
+              "first.");
   if (errorId == urnet::SidecarTeamErrorRole)
     return T_("team_reason_role", "Your role doesn’t include this.");
   if (errorId == urnet::SidecarTeamOwnSessionsEnclavesOff ||
@@ -148,7 +161,7 @@ std::string WarningWords(const urnet::SidecarTeamRulesWarning& warning) {
 
 // Whether this version of the app has words for all that it does. Nobody confirms another here.
 bool SaysAll(const Change& change) {
-  if (!IsEdit(change) && OwnSessionsWords(change).empty()) return false;
+  if (!IsEdit(change) && SwitchWords(change).empty()) return false;
   for (const auto* effects : {&change.gains, &change.loses}) {
     for (const Effect& effect : ValuesOf(*effects)) {
       if (EffectWords(effect).empty()) return false;
@@ -260,7 +273,12 @@ void RulesChangeSheet::Show(const std::optional<Change>& change) {
   face.phase = asks ? "confirm" : step;
   face.title = TitleOf(*change);
   if (asks || reading) {
-    face.act = Action{T_("save", "Save"), [this, id] { calls_.confirm(id); }, false,
+    const bool unlock = change->change_id == urnet::SidecarTeamRulesUnlockOn;
+    face.act = Action{unlock ? T_("turn_on", "Turn on")
+                      : change->change_id == urnet::SidecarTeamRulesUnlockOff
+                          ? T_("turn_off", "Turn off")
+                          : T_("save", "Save"),
+                      [this, id] { calls_.confirm(id); }, false,
                       asks && !saving && change->can_confirm && SaysAll(*change)};
     face.act->approves = asks;
     face.busy = saving;
@@ -324,8 +342,8 @@ void RulesChangeSheet::FillAsked(const Change& change) {
   if (change.change_id == urnet::SidecarTeamRulesStart)
     words.append(*MakeParagraph(T_("team_rules_start_about",
                                    "The rules stay the same. After that they can be changed.")));
-  if (const std::string own = OwnSessionsWords(change); !own.empty())
-    words.append(*MakeParagraph(own));
+  if (const std::string turns = SwitchWords(change); !turns.empty())
+    words.append(*MakeParagraph(turns));
 
   Group* warned = nullptr;
   for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(change.warnings)) {

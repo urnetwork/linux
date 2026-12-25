@@ -148,6 +148,7 @@ src/sidecar/bot/AttachedParts.cpp
 src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
 src/sidecar/bot/BotWords.cpp
+src/sidecar/bot/DeliveryNotices.cpp
 src/sidecar/bot/DiffLines.cpp
 src/sidecar/bot/ExitsScreen.cpp
 src/sidecar/bot/FeedParts.cpp

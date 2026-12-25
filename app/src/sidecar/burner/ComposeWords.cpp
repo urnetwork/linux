@@ -55,6 +55,13 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
   const std::string& outcome = domain.outcome;
   if (outcome == urnet::SidecarMailOutcomeSent)
     return {T_("burner_state_sent", "Sent"), Tone::Good};
+  // this app sends it itself, while it is open
+  if (outcome == urnet::SidecarMailOutcomeQueuedHere)
+    return {domain.size ? Format(T_("burner_outcome_queued_here_size",
+                                    "Sending… About {} to upload."),
+                                 SizeText(domain.size))
+                        : T_("burner_outcome_queued_here", "Sending…"),
+            Tone::Caution};
   if (outcome == urnet::SidecarMailOutcomeQueued) {
     return {T_("burner_outcome_queued", "Waiting for another of your devices to send it."),
             Tone::Caution};

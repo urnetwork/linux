@@ -54,6 +54,11 @@ std::string ErrorText(const std::string& error) {
     return T_("set_up_error_no_unlock",
               "This computer can’t check that it’s you, and a recovery code needs that. Continue "
               "without the words for now, and make a code later on another device.");
+  if (error == urnet::SidecarSetUpErrorHostStore)
+    return T_("set_up_error_host_store",
+              "The URnetwork extension in your browser, or another URnetwork app on this computer, "
+              "keeps your account’s sign-in where other programs can read it. Update it, then try "
+              "again.");
   if (error == urnet::SidecarSetUpErrorOffline)
     return T_("sidecar_state_offline", "Offline. Reconnecting…");
   if (error == urnet::SidecarSetUpErrorSignIn)

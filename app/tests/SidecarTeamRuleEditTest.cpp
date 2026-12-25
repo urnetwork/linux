@@ -75,6 +75,30 @@ UR_TEST(SidecarTeamRuleEdit_ASaveWithoutAnAnswerIsNoRefusal) {
                                 "\"storage_act_refused\""));
 }
 
+// The switch for a computer's own unlock is asked for in words of its own, and a rule that says
+// otherwise is named beside it.
+UR_TEST(SidecarTeamRuleEdit_TheUnlockSwitchSaysWhatItDoes) {
+  const std::string turns = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/TeamRulesChange.cpp"), "std::string SwitchWords(");
+  UR_EXPECT_TRUE(wiring::Before(turns, "SidecarTeamRulesUnlockOn", "\"team_rules_unlock_ask_on\""));
+  UR_EXPECT_TRUE(
+      wiring::Before(turns, "SidecarTeamRulesUnlockOff", "\"team_rules_unlock_ask_off\""));
+  const std::string shown = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp"), "void ShowUnlock(");
+  UR_EXPECT_TRUE(wiring::Contains(shown, "SidecarTeamUnlockSome"));
+  UR_EXPECT_TRUE(wiring::Contains(shown, "if (on && 0 < unlock.rule_count)"));
+}
+
+// A device that the storage still comes from isn't removed the ordinary way: the page offers
+// the two ways that work.
+UR_TEST(SidecarOtherDevices_ARemovalWhileTheStorageMovesOffersTwoWays) {
+  const std::string page = wiring::ReadCode("sidecar/settings/OtherDevicesScreen.cpp");
+  const std::string ways = wiring::FunctionBody(page, "void ShowWays(");
+  UR_EXPECT_TRUE(wiring::Contains(ways, "Route{\"ST7\"}"));
+  UR_EXPECT_TRUE(wiring::Before(ways, "c.back();", "c.answer(urnet::SidecarRevokeCompromise);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "ShowWays(refused && IsStillMoving(revocation));"));
+}
+
 UR_TEST(SidecarTeamRuleEdit_NobodySavesWhatWasntRead) {
   const std::string sheet = wiring::ReadCode("sidecar/account/TeamRulesChange.cpp");
   UR_EXPECT_TRUE(wiring::Contains(sheet, "face.act->approves = asks;"));

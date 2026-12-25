@@ -8,6 +8,7 @@
 #include "sidecar/bot/AttachedScreen.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/BotPreviews.hpp"
+#include "sidecar/bot/DeliveryNotices.hpp"
 #include "sidecar/bot/ExitsScreen.hpp"
 #include "sidecar/bot/FeedScreen.hpp"
 #include "sidecar/bot/HarnessesScreen.hpp"
@@ -43,6 +44,9 @@ Areas::Factory Linked(const bot::BotLinkPtr& link) {
 
 void AddBot(Areas& areas) {
   const bot::BotLinkPtr link = areas.bot;
+  areas.AddFollower([](Host& host, Notices& notices) -> std::shared_ptr<void> {
+    return std::make_shared<bot::DeliveryNotices>(host, notices);
+  });
   areas.AddScreen("T1", Linked<bot::RunScreen>(link));
   areas.AddScreen("T2", Linked<bot::HarnessesScreen>(link));
   areas.AddScreen("T5", Linked<bot::FeedScreen>(link));

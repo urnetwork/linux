@@ -8,6 +8,7 @@ sidecar_sources += files(
   'BotPreviews.cpp',
   'BotSamples.cpp',
   'BotWords.cpp',
+  'DeliveryNotices.cpp',
   'DiffLines.cpp',
   'ExitsScreen.cpp',
   'FeedParts.cpp',
@@ -35,7 +36,10 @@ sidecar_sources += files(
   'WorkLine.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
-sidecar_test_sources += files('../../../tests/SidecarBotThreadTest.cpp')
+sidecar_test_sources += files(
+  '../../../tests/SidecarBotThreadTest.cpp',
+  '../../../tests/SidecarDeliveryNoticesTest.cpp',
+)
 subdir('compute')
 subdir('files')
 subdir('git')

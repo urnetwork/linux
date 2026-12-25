@@ -602,9 +602,9 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "another device of this person stops it.");
   if (id == "does_recover_same_code")
     return T_("approval_note_does_recover_same_code",
-              "This device got in with the same recovery code, so denying doesn’t stop this "
-              "recovery. The new device then also needs an admin’s signature. Another Owner can "
-              "stop it.");
+              "This device got in with one of this person’s recovery codes, so denying doesn’t "
+              "stop this recovery. The new device then also needs an admin’s signature. Another "
+              "Owner can stop it, or a device of this person that got in another way.");
   if (id == "does_recover_signed")
     return T_("approval_note_does_recover_signed",
               "The new device gets in once three days have passed and enough admins have "

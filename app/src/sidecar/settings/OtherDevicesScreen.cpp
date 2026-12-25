@@ -83,7 +83,20 @@ std::string KindWords(const std::string& kind) {
   return kind;
 }
 
+// The ordinary removal is refused while the network's storage still comes from this device.
+// The sdk has no name for the code, and `ur daemon`'s refusal has it in its text alone.
+bool IsStillMoving(const Revocation& revocation) {
+  constexpr const char* kMoving = "REVOKE_MOVING";
+  return revocation.refusal_id == kMoving ||
+         revocation.refusal_text.find(kMoving) != std::string::npos;
+}
+
 std::string RefusalWords(const Revocation& revocation) {
+  if (IsStillMoving(revocation))
+    return Format(T_("other_device_moving",
+                     "Your storage is still moving from {}. What hasn’t arrived yet is only there, "
+                     "so it can’t be removed now."),
+                  InSentence(DeviceName(revocation.device_name)));
   if (revocation.refusal_id == urnet::SidecarCodeRevokeParksSelf)
     return revocation.another_can_revoke
                ? T_("other_device_parks_self_another",
@@ -234,6 +247,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
 
     // whether the person still has it, and for one that is lost or stolen, since when
     inner().AddCard(refusal_);
+    inner().AddCard(ways_);
     reading_ = MakeSkeletonRows(4);
     inner().AddBlock(*reading_);
     question_ = inner().AddTitle({});
@@ -342,6 +356,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
                      [this] { Act([](const Controller& c) { c.previewAgain(); }); }};
     }
     refusal_.Show(refused ? RefusalWords(revocation) : "", again);
+    ShowWays(refused && IsStillMoving(revocation));
     ShowReason(revocation, asks);
     OpenInner(device_, title_, Leave());
   }
@@ -358,6 +373,35 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
 
   void ActOnWaiting(std::function<void(const WaitingController&)> act) {
     if (waitingHolder_) waitingHolder_->Act(std::move(act));
+  }
+
+  // What the person can do about a device that their storage still comes from: go on without
+  // it, or remove it as lost or stolen, which always works and asks since when.
+  void ShowWays(bool shown) {
+    ways_.Show(shown ? std::vector<std::string>{"without", "gone"} : std::vector<std::string>{},
+               [this](Row& row, size_t index) {
+                 row.ShowWhole();
+                 row.SetNoteLines(-1);
+                 row.SetGo();
+                 if (index == 0) {
+                   row.SetTitle(T_("storage_move_lost_go_on", "Continue without it"));
+                   row.SetNote(Format(
+                       T_("storage_move_lost_gone",
+                          "What was only on {} is gone: mail, sessions and files that no other "
+                          "device of yours has."),
+                       InSentence(title_)));
+                   row.OnPress([this] { context().open(Route{"ST7"}); });
+                   return;
+                 }
+                 row.SetTitle(T_("other_device_gone", "Lost or stolen"));
+                 row.SetNote(GoneEffect());
+                 row.OnPress([this] {
+                   Act([](const Controller& c) {
+                     c.back();
+                     c.answer(urnet::SidecarRevokeCompromise);
+                   });
+                 });
+               });
   }
 
   // The controller holds the answers: none is chosen before the person gives it. Of a device
@@ -507,6 +551,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   std::string approval_;  // the request whose page was opened
 
   MessageCard refusal_;
+  KeyedGroup ways_;
   Gtk::Widget* reading_ = nullptr;
   Gtk::Label* question_ = nullptr;
   Gtk::Label* gone_ = nullptr;
@@ -643,6 +688,9 @@ void AddOtherDevices(Areas& areas) {
   parks.revocation->refusal_id = urnet::SidecarCodeRevokeParksSelf;
   parks.revocation->another_can_revoke = true;
   add("device-refused-here", parks);
+  Snapshot moving = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);
+  moving.revocation->refusal_id = "REVOKE_MOVING";
+  add("device-refused-moving", moving);
 #endif
 }
 
