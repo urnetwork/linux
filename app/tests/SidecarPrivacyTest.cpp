@@ -19,6 +19,15 @@ UR_TEST(SidecarPrivacy_ActsNameTheRowByItsOwnIndex) {
   UR_EXPECT_FALSE(wiring::Contains(page, "static_cast<int64_t>(i)"));
 }
 
+// A redaction doesn't reach commits. It is said wherever one is offered, and once it is made.
+UR_TEST(SidecarPrivacy_SaysThatCommitsStayAsTheyAre) {
+  const std::string page = wiring::ReadCode("sidecar/settings/PrivacyScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "leaves_->set_text(NoteWords(found.NoteId));"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "NoteWords(now.NoteId)}"));
+  const std::string run = wiring::ReadCode("sidecar/bot/RunSecrets.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(run, "one.first->NoteId == urnet::SidecarPrivacyNoteCommits"));
+}
+
 // The sheet that asks for a disclosure is modal: it stands aside for the page that shows it,
 // and is back with its own page.
 UR_TEST(SidecarConnections_ADisclosureIsReadBeforeItsSheet) {

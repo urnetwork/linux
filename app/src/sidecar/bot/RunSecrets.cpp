@@ -154,6 +154,10 @@ RunSecrets::RunSecrets(Gtk::Widget& over, const ScreenContext& context)
   head_.Add(*title_);
   append(head_);
   append(questions_);
+  leaves_ = MakeNote(T_("private_commits",
+                        "Commits aren’t changed. If this text is in one, change the password or "
+                        "key."));
+  append(*leaves_);
   local_ = MakeNote(T_("private_local", "Only on this device"));
   append(*local_);
   page_ = MakeButton(ButtonKind::Text,
@@ -265,6 +269,9 @@ void RunSecrets::Draw() {
   for (const auto& [key, card] : cards_) card->unparent();
   cards_ = std::move(kept);
   questions_.set_visible(open_);
+  leaves_->set_visible(open_ && std::any_of(asked.begin(), asked.end(), [](const auto& one) {
+                         return one.first->NoteId == urnet::SidecarPrivacyNoteCommits;
+                       }));
   local_->set_visible(open_ && reading_->DeviceOnly);
   page_->set_visible(open_);
 }
