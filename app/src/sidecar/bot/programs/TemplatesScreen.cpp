@@ -16,6 +16,9 @@ using Controller = urnet::SidecarTemplatesViewController;
 
 constexpr const char* kUpdate = "update/";
 constexpr const char* kDrafts = "drafts/";
+// the two that the eval suite does
+constexpr const char* kMeasure = "measure";
+constexpr const char* kTeach = "teach";
 
 template <typename Value>
 std::string Digest(const Value& value) {
@@ -51,6 +54,17 @@ std::string BlockedWords(const urnet::SidecarTemplatePlan& plan) {
     return T_("templates_no_runner", "You have no enclave to run it on yet.");
   if (plan.blocked == urnet::SidecarTemplateNoModel)
     return T_("templates_no_model", "No model is allowed for this work.");
+  if (plan.blocked == urnet::SidecarTemplateTeachTooFew) {
+    return Format(T_("templates_teach_few",
+                     "Only {0} tasks could be measured. {1} are needed to tell whether a skill "
+                     "helps."),
+                  CountText(plan.teach ? plan.teach->measured_on_count : 0),
+                  CountText(plan.teach ? plan.teach->needed_count : 0));
+  }
+  if (plan.blocked == urnet::SidecarTemplateTeachNotUsed)
+    return T_("templates_teach_not_used", "This repository doesn’t use that library.");
+  if (plan.blocked == urnet::SidecarTemplateTeachHasSkill)
+    return T_("templates_teach_has_skill", "This repository has a skill for that library already.");
   return T_("templates_unavailable", "Unavailable");
 }
 
@@ -138,11 +152,28 @@ std::string TemplatesScreen::FormTitle() const {
 void TemplatesScreen::MakeForm() {
   summary_ = form_.AddNote({});
   form_.AddCard(needs_);
+  teaches_ = Gtk::make_managed<Choice>(
+      T_("programs_new_template", "New from template"),
+      std::vector<Option>{{kMeasure, T_("templates_measure", "Measure what’s here")},
+                          {kTeach, T_("templates_teach", "Teach your agents a library")}},
+      [this](const std::string& id) {
+        Act([on = id == kTeach](const Controller& c) { c.setTeach(on); });
+      });
+  form_.AddBlock(*teaches_);
+  teachLine_ = form_.AddNote(
+      T_("templates_teach_line",
+         "A model writes a skill for a library this repository uses, and it is measured before "
+         "you add it."));
   repository_ = Gtk::make_managed<FormField>(
       T_("programs_repository", "Repository"), [this](const std::string& path) {
         Act([path](const Controller& c) { c.setRepository(path); });
       });
   form_.AddBlock(*repository_);
+  library_ = Gtk::make_managed<FormField>(
+      T_("templates_teach_library", "Library"), [this](const std::string& library) {
+        Act([library](const Controller& c) { c.setLibrary(library); });
+      });
+  form_.AddBlock(*library_);
   form_.AddCard(fixed_);
   whenTitle_ = form_.AddTitle(T_("programs_when", "When"));
   every_ = Gtk::make_managed<Choice>(
@@ -167,8 +198,6 @@ void TemplatesScreen::MakeForm() {
   drafting_ = form_.AddGroup();
   drafts_ = Gtk::make_managed<Row>(T_("templates_drafts", "Drafts"));
   drafts_->SetNoteLines(-1);
-  drafts_->SetNote(
-      T_("templates_draft_hint", "Choose a frontier model to draft changes to your rules."));
   drafts_->OnPress([this] { PickDraftModel(); });
   drafting_->Add(*drafts_);
   draftsOnly_ = form_.AddNote(
@@ -240,7 +269,10 @@ void TemplatesScreen::DrawForm() {
   const bool drafting = form.change == urnet::SidecarTemplateDrafts;
   // another template's fields begin at its own values
   const std::string of = form.change + " " + (form.template_ ? form.template_->key : "");
-  if (std::exchange(formOf_, of) != of) repository_->Clear();
+  if (std::exchange(formOf_, of) != of) {
+    repository_->Clear();
+    library_->Clear();
+  }
 
   static const urnet::SidecarTemplate kNone;
   const auto& each = form.template_ ? *form.template_ : kNone;
@@ -257,15 +289,27 @@ void TemplatesScreen::DrawForm() {
                            : T_("templates_checks", "Checks"));
     row.SetNote(NamesText(ValuesOf(languages ? each.languages : each.installs)));
   });
+  const bool offers = installing && each.can_teach;
+  const bool teaches = offers && form.teach;
+  teaches_->set_visible(offers);
+  if (offers) teaches_->Set(form.teach ? kTeach : kMeasure);
+  teachLine_->set_visible(teaches);
   repository_->set_visible(installing);
   if (installing) repository_->Set(form.repository);
-  fixed_.Show(installing ? std::vector<std::string>{} : std::vector<std::string>{"repository"},
-              [&](Row& row, size_t) {
-                row.ShowWhole();
-                row.SetNoteLines(-1);
-                row.SetTitle(T_("programs_repository", "Repository"));
-                row.SetNote(Shown(form.repository));
-              });
+  library_->set_visible(teaches);
+  if (teaches) library_->Set(form.library);
+  // an installed program keeps both
+  std::vector<std::string> fixed;
+  if (!installing) fixed.push_back("repository");
+  if (!installing && form.teach && !form.library.empty()) fixed.push_back("library");
+  fixed_.Show(fixed, [&](Row& row, size_t index) {
+    const bool library = fixed[index] == "library";
+    row.ShowWhole();
+    row.SetNoteLines(-1);
+    row.SetTitle(library ? T_("templates_teach_library", "Library")
+                         : T_("programs_repository", "Repository"));
+    row.SetNote(Shown(library ? form.library : form.repository));
+  });
 
   const bool timed = form.when && !drafting;
   for (Gtk::Widget* part : {whenTitle_, static_cast<Gtk::Widget*>(every_),
@@ -282,8 +326,13 @@ void TemplatesScreen::DrawForm() {
                row.SetValue(form.when->zone.empty() ? T_("programs_place_enclave", "Enclave")
                                                     : Shown(form.when->zone));
              });
-  drafting_->set_visible(HasDrafts(form, form.change));
-  drafts_->SetGo(OrOff(form.draft_model));
+  drafting_->set_visible(form.teach || HasDrafts(form, form.change));
+  drafts_->SetNote(form.needs_draft_model
+                       ? T_("templates_teach_model", "Choose the model that writes the skill.")
+                       : T_("templates_draft_hint",
+                            "Choose a frontier model to draft changes to your rules."));
+  // a skill isn't written without one, so "Off" isn't said of it
+  drafts_->SetGo(form.teach ? Shown(form.draft_model) : OrOff(form.draft_model));
   draftsOnly_->set_visible(drafting);
 }
 
@@ -298,6 +347,7 @@ void TemplatesScreen::DrawPlan() {
     planRest_.Clear();
     changes_.clear();
     MakeWhat(plan);
+    MakeTeach(plan);
     if (shown_->form->change != urnet::SidecarTemplateDrafts) MakeWork(plan);
     MakeRuns(plan);
   }
@@ -310,6 +360,10 @@ void TemplatesScreen::MakeWhat(const urnet::SidecarTemplatePlan& plan) {
     auto* why = Gtk::make_managed<MessageCard>();
     why->Show(BlockedWords(plan));
     plan_.AddCard(*why);
+    if (plan.blocked == urnet::SidecarTemplateTeachTooFew && plan.teach) {
+      plan_.AddNote(Format(T_("templates_teach_add", "Add tasks of your own under {}."),
+                           Shown(plan.teach->own_tasks_path)));
+    }
   }
   auto* what = plan_.AddGroup();
   AddRow(*what, Shown(plan.repository), Shown(plan.base));
@@ -323,6 +377,33 @@ void TemplatesScreen::MakeWhat(const urnet::SidecarTemplatePlan& plan) {
                     Listed(T_("templates_unsupported", "Unsupported"), ValuesOf(plan.unsupported)),
                     Listed(T_("templates_missing_pins", "Missing verified tools"),
                            ValuesOf(plan.missing_pins))}));
+}
+
+// The library, the tasks its skill is drafted from and measured on, what that costs, and the
+// files it would propose. Too few tasks stop it: then nothing is spent and nothing proposed.
+void TemplatesScreen::MakeTeach(const urnet::SidecarTemplatePlan& plan) {
+  if (!plan.teach) return;
+  const auto& teach = *plan.teach;
+  plan_.AddTitle(T_("templates_teach", "Teach your agents a library"));
+  auto* card = plan_.AddGroup();
+  AddRow(*card, Shown(teach.library),
+         JoinLines({Format(T_("templates_teach_tasks",
+                              "{0} tasks from merged pull requests, {1} of your own"),
+                           CountText(teach.mined_count), CountText(teach.own_count)),
+                    Format(T_("templates_teach_split", "Drafted from {0}, measured on {1} others"),
+                           CountText(teach.drafted_from_count),
+                           CountText(teach.measured_on_count))}));
+  if (plan.blocked == urnet::SidecarTemplateTeachTooFew) return;
+  AddRow(*card,
+         Format(T_("templates_teach_cost", "{0} for {1} runs"),
+                MoneyText(teach.cost_nano_usd, Money::Exact), CountText(teach.run_count)),
+         teach.asks_over_nano_usd > 0
+             ? Format(T_("templates_teach_asks", "It asks you before it spends more than {}."),
+                      MoneyText(teach.asks_over_nano_usd, Money::Exact))
+             : std::string());
+  std::vector<std::string> paths;
+  for (const auto& path : ValuesOf(teach.skill_paths)) paths.push_back(Shown(path));
+  AddRow(*card, T_("templates_teach_proposal", "It proposes"), JoinLines(paths));
 }
 
 // The checks, the files and the instructions it writes.
@@ -399,10 +480,10 @@ void TemplatesScreen::MakeRuns(const urnet::SidecarTemplatePlan& plan) {
          plan.runner_name.empty() ? std::string(T_("none", "None")) : Shown(plan.runner_name));
   if (plan.when) AddRow(*runs, ScheduleWords(*plan.when), Shown(plan.when->zone));
   AddRow(*runs, T_("bot_run_models_title", "Model"), {}, Shown(plan.model));
-  if (HasDrafts(plan, shown_->form->change)) {
+  if (plan.teach || HasDrafts(plan, shown_->form->change)) {
     auto* drafts = AddRow(*runs, T_("templates_drafts", "Drafts"),
                           plan.draft_model.empty() ? "" : EvidenceWords(plan.draft_label));
-    drafts->SetGo(OrOff(plan.draft_model));
+    drafts->SetGo(plan.teach ? Shown(plan.draft_model) : OrOff(plan.draft_model));
     drafts->OnPress([this] { PickDraftModel(); });
     changes_.push_back(drafts);
   }
