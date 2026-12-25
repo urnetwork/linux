@@ -6267,7 +6267,8 @@ void EarningsPage::OpenConvertScreen() {
   auto alive = alive_;
   SdkHost* host = &host_;
   host_.OpenBittensorConvert(
-      NewBittensorKeyStore(),
+      // the person pressed Convert, so the desktop may ask to unlock the collection
+      NewBittensorKeyStore([] { return true; }),
       [this, alive, host, weakScreen](
           std::shared_ptr<urnet::BittensorConvertViewController> controller) {
         const auto open = weakScreen.lock();

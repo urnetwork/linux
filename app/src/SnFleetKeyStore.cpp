@@ -206,7 +206,7 @@ urnet::SnFleetClaimStore NewSnFleetClaimStore(std::function<bool()> mayAskToUnlo
     return fleet_key::Save(SecretServiceKeyring(mayAsk()), networkId, seedHex);
   };
   store.load_sn_fleet_coldkey_phrase = [mayAsk](std::string networkId) {
-    return NewBittensorKeyStore(mayAsk()).key_phrase(std::move(networkId));
+    return NewBittensorKeyStore(mayAsk).key_phrase(std::move(networkId));
   };
   return store;
 }
