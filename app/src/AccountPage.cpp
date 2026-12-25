@@ -2470,9 +2470,11 @@ class AccountDeleteSheet : public Gtk::Window {
               g_warning("account: networkDelete failed: %s",
                         err ? err->c_str()
                             : (serverError ? result->error->message.c_str() : "(no result)"));
-              Failed(account::DeleteAccountErrorText(
+              std::string why = account::DeleteAccountErrorText(
                   T_("error_deleting_account", "Sorry, there was an error deleting your account."),
-                  outcome.detail));
+                  outcome.detail);
+              if (serverError) why += LastOwnerWords(*result->error);
+              Failed(why);
               return;
             }
             // the network the server says it deleted
@@ -2482,6 +2484,20 @@ class AccountDeleteSheet : public Gtk::Window {
             Erase(signIn);
           });
         });
+  }
+
+  // A Team whose only Owner the person is stands in the way: which one, and what helps.
+  static std::string LastOwnerWords(const urnet::ApiError& error) {
+    const std::string team =
+        SanitizeExternalDisplayText(error.team_network_name.value_or(std::string()));
+    const std::string id =
+        SanitizeExternalDisplayText(error.team_network_id.value_or(std::string()));
+    if (error.code.value_or(std::string()) != "last_team_owner" || team.empty() || id.empty())
+      return {};
+    return "\n" + Format(T_("delete_account_last_owner",
+                            "Open {0} ({1}) and make another member an Owner before deleting "
+                            "your account."),
+                         team, id);
   }
 
   // Still signed in: the sheet stays open and the gate re-arms for a retry. Where the server

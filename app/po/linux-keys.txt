@@ -2534,6 +2534,7 @@ days_count
 default_daily_data
 delete
 delete_account_2
+delete_account_last_owner
 delete_account_subscription_app_store
 delete_account_subscription_cancelled
 delete_account_subscription_google_play
