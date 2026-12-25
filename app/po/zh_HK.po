@@ -5977,6 +5977,46 @@ msgctxt "bot_file_changed_by"
 msgid "Changed {0} by {1}"
 msgstr "{1} 更改於 {0}"
 
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. {time} is an age or a day, such as "5 minutes ago", {name} is an AI agent or a person, {device} is the device's name.
+msgctxt "bot_file_changed_by_on"
+msgid "Changed {0} by {1} on {2}"
+msgstr "{1} 更改於 {0}，裝置：{2}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago, and nothing says who it was.
+msgctxt "bot_file_changed_now"
+msgid "Changed just now"
+msgstr "剛剛更改"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person.
+msgctxt "bot_file_changed_now_by"
+msgid "Changed just now by {}"
+msgstr "{} 剛剛更改"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person, {device} is the device's name.
+msgctxt "bot_file_changed_now_by_on"
+msgid "Changed just now by {0} on {1}"
+msgstr "{0} 剛剛更改，裝置：{1}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device less than a minute ago.
+msgctxt "bot_file_changed_now_you"
+msgid "Changed just now by you"
+msgstr "你剛剛更改"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs less than a minute ago. {device} is the device's name.
+msgctxt "bot_file_changed_now_you_on"
+msgid "Changed just now by you on {}"
+msgstr "你剛剛更改，裝置：{}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device. {time} is an age or a day, such as "5 minutes ago".
+msgctxt "bot_file_changed_you"
+msgid "Changed {} by you"
+msgstr "你更改於 {}"
+
+#. On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.
+msgctxt "bot_file_changed_you_on"
+msgid "Changed {0} by you on {1}"
+msgstr "你更改於 {0}，裝置：{1}"
+
 #. Bot file editor (T43–T46). Changed while you edited
 msgctxt "bot_file_conflict"
 msgid "Changed while you edited"
@@ -5991,6 +6031,12 @@ msgstr "將我的版本另存為副本"
 msgctxt "bot_file_copy_line"
 msgid "Yours goes in a new file beside it. Theirs stays."
 msgstr "你的版本會存到旁邊的新檔案。對方的版本會保留。"
+
+#. The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.
+msgctxt "bot_file_deleted_mail"
+msgid "{} more from deleted mail"
+msgid_plural "{} more from deleted mail"
+msgstr[0] "已刪除電郵中還有 {} 個"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The body of the question before the member's unsaved edits of a file are thrown away.
 msgctxt "bot_file_discard_body"
@@ -6106,6 +6152,16 @@ msgstr "匯出的檔案將不再受 URnetwork 保護。"
 msgctxt "bot_file_which"
 msgid "Which file?"
 msgstr "哪個檔案？"
+
+#. The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: somebody wrote about it in an email. {name} is the sender, {words} are the words of the email that name what was searched for, {date} is a day such as "Dec 14". A tap opens the email.
+msgctxt "bot_file_why_mail"
+msgid "{0} wrote “{1}” on {2}"
+msgstr "{0}於 {2} 寫道：「{1}」"
+
+#. The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: the person wrote about it in an email of their own. {words} are the words of that email, {date} is a day such as "Dec 14". A tap opens the email.
+msgctxt "bot_file_why_mail_you"
+msgid "You wrote “{0}” on {1}"
+msgstr "你於 {1} 寫道：「{0}」"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".
 msgctxt "bot_file_yours"
