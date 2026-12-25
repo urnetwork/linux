@@ -46,7 +46,7 @@ std::optional<ApprovalParts> PartsOf(const urnet::SidecarApprovalDetail& detail)
   parts.name = NameOf(detail.action_id);
   parts.meanings = settings::ApprovalSentencesOf(detail.meanings);
   parts.warnings = settings::ApprovalSentencesOf(detail.warnings);
-  parts.reasons = settings::ApprovalSentencesOf(detail.reasons);
+  parts.reasons = settings::ApprovalReasonsOf(detail);
   AddLine(parts.lines, T_("approval_field_act", "Action"),
           settings::UnnamedApprovalAct(detail.kind_id, detail.action_id));
   AddUses(parts.lines, detail.template_, detail.use_count);

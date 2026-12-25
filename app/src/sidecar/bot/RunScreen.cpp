@@ -4,7 +4,9 @@
 #include <adwaita.h>
 
 #include <algorithm>
+#include <functional>
 #include <mutex>
+#include <optional>
 #include <utility>
 
 #include "ExternalLaunch.hpp"
@@ -63,6 +65,33 @@ template <typename Snapshot>
 bool HasContent(const std::optional<Snapshot>& snapshot) {
   return snapshot && snapshot->read && snapshot->read->state == urnet::SidecarReadContent;
 }
+
+// The enclaves whose making was cut off, from the network's own record. Its controller reads
+// again only when it is asked.
+class CloudsLeft {
+ public:
+  using Controller = urnet::SidecarCloudUnfinishedViewController;
+  using Snapshot = urnet::SidecarCloudUnfinishedSnapshot;
+
+  CloudsLeft() = default;
+  explicit CloudsLeft(Controller controller) : controller_(std::move(controller)) {}
+
+  explicit operator bool() const { return static_cast<bool>(controller_); }
+  auto addListener(std::function<void()> changed) const {
+    return controller_.addListener(std::move(changed));
+  }
+  // each time the page shows: the machines' page may have deleted one since
+  void start() const {
+    controller_.start();
+    controller_.refresh();
+  }
+  void stop() const { controller_.stop(); }
+  void close() const { controller_.close(); }
+  std::optional<Snapshot> getSnapshot() const { return controller_.getSnapshot(); }
+
+ private:
+  Controller controller_;
+};
 
 }  // namespace
 
@@ -193,6 +222,7 @@ void RunScreen::MakeParts() {
   work_ = Gtk::make_managed<WorkLine>([this] { context().open(PlanRoute(agent_, run_)); });
   due_ = std::make_unique<DeadlineCard>(due);
   over_.append(head_->under());
+  over_.append(unfinished_);
   suggestion_ = Gtk::make_managed<FirstSuggestion>(context(), link_,
                                                    urnet::SidecarComputeSuggestionBot, open("T4"));
   over_.append(*suggestion_);
@@ -222,6 +252,7 @@ void RunScreen::MakeParts() {
       });
     }
   };
+  act.canAskPassword = [this] { return CanAskPassword(); };
   act.sendDelivery = [this](const std::string& key, int64_t revision) {
     if (deliveriesHolder_) {
       deliveriesHolder_->Act(
@@ -307,6 +338,9 @@ void RunScreen::MakeParts() {
   RunFoot::Actions foot;
   foot.dismissNotice = [this] { ActRun([](const auto& c) { c.dismissNotice(); }); };
   foot.models = [this] { context().open({"T4"}); };
+  foot.goOn = [this](const std::string& words) {
+    ActRun([words](const auto& c) { c.goOn(words); });
+  };
   foot.chooseLocalModel = [this](const std::string& model) {
     ActRun([model](const auto& c) { c.chooseLocalModel(model); });
   };
@@ -378,6 +412,14 @@ void RunScreen::HoldAll() {
         if (leftOpen_) leftOpen_->rows.reset();
         DrawHead();
       });
+  Hold<CloudsLeft, urnet::SidecarCloudUnfinishedSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return CloudsLeft(sidecar.openCloudUnfinishedViewController(api));
+      },
+      [this](const urnet::SidecarCloudUnfinishedSnapshot* snapshot) {
+        unfinishedCount_ = snapshot ? snapshot->unfinished_count : 0;
+        DrawUnfinished();
+      });
 
   files_.SetHolder(&Hold<FileNames, FileNames::Snapshot>(
       [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -409,6 +451,7 @@ void RunScreen::HoldAll() {
     approvals_.reset();
     deliveries_.reset();
     leftOpen_.reset();
+    unfinishedCount_ = 0;
     runKnown_ = false;
     draftVersion_ = 0;
     detailsOpen_ = false;
@@ -614,6 +657,7 @@ void RunScreen::DrawAll() {
                    bot_ && bot_->session);
   DrawMenu();
   DrawHead();
+  DrawUnfinished();
   DrawTranscriptHead();
   DrawFoot();
   DrawDeadline();
@@ -657,6 +701,17 @@ LeftOpenFact RunScreen::LeftOpenWords() const {
 }
 
 void RunScreen::DrawHead() { head_->Show(bot_ ? &*bot_ : nullptr, LeftOpenWords()); }
+
+void RunScreen::DrawUnfinished() {
+  unfinished_.Show(partsShown_ && unfinishedCount_ > 0 && !low_ ? std::vector<std::string>{"left"}
+                                                                : std::vector<std::string>{},
+                   [this](Row& row, size_t) {
+                     row.ShowWhole();
+                     row.SetTitle(T_("cloud_unfinished_title", "An unfinished enclave is left"));
+                     row.SetGo();
+                     row.OnPress([this] { context().open(CloudMachinesRoute()); });
+                   });
+}
 
 void RunScreen::DrawMenu() {
   const std::string id = !partsShown_ ? "none" : agent_.empty() ? "no session" : "session";
@@ -1052,7 +1107,7 @@ void RunScreen::SetForm() {
   const bool isShort = height / scale < kShortHeight;
   const bool words = std::exchange(wide_, wide) != wide;
   head_->SetForm(wide, low && across >= kOneLineHead);
-  low_ = low;
+  if (std::exchange(low_, low) != low) DrawUnfinished();
   work_->SetLow(low);
   if (std::exchange(short_, isShort) != isShort) {
     due_->SetFolded(isShort);
@@ -1108,6 +1163,7 @@ void RunScreen::ShowSample(const Sample& sample) {
   approvals_ = sample.approvals;
   deliveries_ = sample.deliveries;
   leftOpen_ = sample.leftOpen;
+  unfinishedCount_ = sample.unfinished ? sample.unfinished->unfinished_count : 0;
   feedSample_ = sample.feed;
   if (bot_ && bot_->session) {
     agent_ = bot_->session->agent_id;

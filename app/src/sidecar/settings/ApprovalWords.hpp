@@ -31,5 +31,17 @@ std::string ApprovalOperation(const std::string& operation);
 // nothing to say.
 std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
                             const std::string& closed);
+// Why this computer was not unlocked for an approval (SidecarUnlock*), and that nothing was
+// approved. "" where the person closed the prompt, who knows.
+std::string ApprovalUnlockWords(const std::string& unlock);
+// What stands beside Approve where the system's own prompt follows it: the code it shows.
+std::string ApprovalUnlockCode(const std::string& code);
+
+// Why this computer's approval key signed nothing, a SidecarPresenceKey* value.
+std::string ApprovalKeyWords(const std::string& key);
+
+// What stands beside Approve where the system asks for the person: the code, and what to do
+// with the approval key while that is asked too.
+std::string ApprovalAskWords(const std::string& code, bool key);
 
 }  // namespace urnw::sidecar::settings

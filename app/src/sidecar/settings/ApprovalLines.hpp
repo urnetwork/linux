@@ -43,6 +43,8 @@ struct ApprovalSentence {
   std::vector<ApprovalLine> lines;
 };
 std::vector<ApprovalSentence> ApprovalSentencesOf(const ApprovalNotes& notes);
+// Why this device takes no approval of it, and what the person can use in its place.
+std::vector<ApprovalSentence> ApprovalReasonsOf(const urnet::SidecarApprovalDetail& detail);
 // The sentences alone, each on a line of its own.
 std::string ApprovalWordsOf(const std::vector<ApprovalSentence>& sentences);
 

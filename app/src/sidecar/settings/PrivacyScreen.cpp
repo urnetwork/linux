@@ -9,6 +9,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/settings/ApprovalKey.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -84,6 +85,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     savedTitle_ = column().AddTitle(T_("private_saved", "Saved secrets"));
     column().AddCard(savedNone_);
     column().AddCard(saved_);
+    column().AddBlock(key_);
 
     recommended_ = inner().AddNote({});
     inner().AddCard(facts_);
@@ -94,9 +96,16 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api&) {
       return Controller(sidecar.openPrivacyViewController());
     });
+    if (!ApprovalKeyPart::CanBeHere()) return;
+    key_.SetHolder(Hold<ApprovalKeyController, ApprovalKeyPart::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return ApprovalKeyController(sidecar.openPresenceKeyViewController(api));
+        },
+        [this](const ApprovalKeyPart::Snapshot* snapshot) { key_.Show(snapshot); }));
   }
 
 #ifdef UR_DEVELOPER_SHELL
+  void ShowKey(const ApprovalKeyPart::Snapshot& key) { key_.Show(&key); }
   void OpenSample(const std::string& key) {
     open_ = key;
     ShowInner();
@@ -345,6 +354,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard savedNone_;
   KeyedGroup saved_;
   Gtk::SearchEntry* search_ = nullptr;
+  ApprovalKeyPart key_;
 
   Gtk::Label* recommended_ = nullptr;
   FactsCard facts_;
@@ -426,6 +436,38 @@ void AddPrivacy(Areas& areas) {
   none.version = none.now.Version = 1;
   none.now.SavedUnavailable = true;
   add("privacy-none", none, "");
+  const auto addKey = [&areas](const std::string& name, const ApprovalKeyPart::Snapshot& key) {
+    areas.AddPreview(name, {Section::Account, {}, [key](const ScreenContext& context) -> Screen* {
+                              auto* screen = Gtk::make_managed<PrivacyScreen>(context);
+                              screen->ShowSample(Sample());
+                              screen->ShowKey(key);
+                              return screen;
+                            }});
+  };
+  ApprovalKeyPart::Snapshot key;
+  key.version = 1;
+  key.state_id = urnet::SidecarPresenceKeyNone;
+  key.can_add = true;
+  addKey("privacy-key-none", key);
+  key.can_add = false;
+  key.changing_id = urnet::SidecarPresenceActAddKey;
+  addKey("privacy-key-adding", key);
+  key.changing_id.clear();
+  key.can_add = true;
+  key.outcome_id = urnet::SidecarPresenceKeyOutcomeNotConfirmed;
+  key.outcome_presence_id = urnet::SidecarPresenceKeyUnsupported;
+  addKey("privacy-key-no-security-key", key);
+  key.outcome_id.clear();
+  key.state_id = urnet::SidecarPresenceKeyOk;
+  key.can_add = false;
+  key.can_remove = true;
+  key.expires_at_millis = 1'797'000'000'000;
+  urnet::SidecarPresenceKeyRow phone;
+  phone.key = "a1";
+  phone.device_name = "sam-phone";
+  phone.expires_at_millis = 1'790'000'000'000;
+  key.others = urnet::SidecarPresenceKeyRowList{phone};
+  addKey("privacy-key", key);
 #endif
 }
 
