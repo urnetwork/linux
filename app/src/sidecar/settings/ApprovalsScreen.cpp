@@ -674,20 +674,35 @@ void AddPreviews(Areas& areas) {
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
   add("approval-admission", admission);
 
-  // somebody used the recovery code of this person, who can stop it until its time
-  Snapshot recovery = Sample(5);
-  recovery.detail = SampleDetail("recovery_window", "");
-  recovery.detail->meanings = urnet::SidecarApprovalNoteList{
-      SampleNote("does_recover_mine"), SampleNote("does_recover_owner"),
-      SampleNote("does_recover_from", {SampleValue(urnet::SidecarApprovalValueTime, "", "time",
-                                                   1'766'259'200'000)})};
-  recovery.detail->claimed_device_name = "sam-laptop";
-  recovery.detail->claimed_member_mine = true;
-  recovery.detail->offers_approve = false;
-  add("approval-recovery", recovery);
-  // the same on a device that this code let in earlier, which can't stop it
-  recovery.detail->meanings->at(1) = SampleNote("does_recover_same_code");
-  add("approval-recovery-same-code", recovery);
+  // somebody used a recovery code: whose, what becomes of it and who can stop it, in the
+  // combinations that the sdk makes. Approve only takes the card away.
+  const auto recovers = [&add](const std::string& name, const char* becomes, bool mine) {
+    constexpr int64_t kAt = 1'735'819'200'000;
+    Snapshot recovery = Sample(5);
+    Item& row = recovery.rows->front();
+    row.kind_id = "recovery_window";
+    row.action_id.clear();
+    row.subject.clear();
+    row.at_millis = kAt;
+    recovery.detail = SampleDetail("recovery_window", "");
+    recovery.detail->device_name.clear();
+    recovery.detail->at_millis = kAt;
+    recovery.detail->meanings = urnet::SidecarApprovalNoteList{
+        SampleNote(mine ? "does_recover_mine" : "does_recover_ask"), SampleNote(becomes),
+        SampleNote("does_recover_from", {SampleValue(urnet::SidecarApprovalValueTime, "", "time",
+                                                     kAt + 72 * 3'600'000)})};
+    recovery.detail->claimed_device_name = "Noor’s new phone";
+    recovery.detail->claimed_member_email = "noor@example.org";
+    recovery.detail->claimed_member_mine = mine;
+    recovery.detail->can_deny = mine;
+    add("settings-approval-recovery-" + name, recovery);
+  };
+  recovers("mine", "does_recover_owner", true);
+  recovers("owner", "does_recover_owner", false);
+  recovers("cosign", "does_recover_cosign", false);
+  recovers("signed", "does_recover_signed", false);
+  // on a device that this code let in earlier, which can't stop it
+  recovers("same-code", "does_recover_same_code", true);
 
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail("recovery_unseen", "");

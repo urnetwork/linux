@@ -63,6 +63,18 @@ UR_TEST(SidecarTeamRuleEdit_WhatARuleSaysIsAmongTheChoices) {
   UR_EXPECT_EQ(size_t{7}, LastsOptions(0, kNoEnd).size());
 }
 
+// A save without an answer may have gone through, so nobody is told that it didn't.
+UR_TEST(SidecarTeamRuleEdit_ASaveWithoutAnAnswerIsNoRefusal) {
+  const std::string refused = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/TeamRulesChange.cpp"), "std::string RefusedWords(");
+  const std::string said = "SidecarTeamErrorUnknown) return RefusalText(errorId, {});";
+  UR_EXPECT_TRUE(wiring::Before(refused, said, "\"storage_act_refused\""));
+  const std::string words = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/TeamWords.cpp"), "std::string RefusalText(");
+  UR_EXPECT_TRUE(wiring::Before(words, "\"product_updates_email_outcome_unknown\"",
+                                "\"storage_act_refused\""));
+}
+
 UR_TEST(SidecarTeamRuleEdit_NobodySavesWhatWasntRead) {
   const std::string sheet = wiring::ReadCode("sidecar/account/TeamRulesChange.cpp");
   UR_EXPECT_TRUE(wiring::Contains(sheet, "face.act->approves = asks;"));

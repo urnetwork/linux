@@ -54,3 +54,13 @@ UR_TEST(SidecarMemory_AChangeFromElsewhereIsShownOverThePersonsWords) {
   const std::string shows = wiring::FunctionBody(page, "void ShowEntry(const Entry& entry");
   UR_EXPECT_TRUE(wiring::Before(shows, "TakeText(entry);", "now_.Show("));
 }
+
+// What the loss of the security key means is read before there is one, not after.
+UR_TEST(SidecarApprovalKey_TheQuestionSaysWhatItsLossMeans) {
+  const std::string part = wiring::ReadCode("sidecar/settings/ApprovalKey.cpp");
+  const std::string asks = wiring::FunctionBody(part, "void ApprovalKeyPart::AskToAdd(");
+  UR_EXPECT_TRUE(wiring::Before(asks, "\"approval_key_security_lost\"", "Confirm("));
+  UR_EXPECT_TRUE(wiring::Before(asks, " + lost,", "c.add();"));
+  // the only call that makes a key
+  UR_EXPECT_TRUE(wiring::CountOf(part, "c.add()") == 1);
+}
