@@ -384,7 +384,8 @@ void TemplatesScreen::MakeWhat(const urnet::SidecarTemplatePlan& plan) {
 }
 
 // The library, the tasks its skill is drafted from and measured on, what that costs, and the
-// files it would propose. Too few tasks stop it: then nothing is spent and nothing proposed.
+// files it would propose. Where something stops it nothing runs: then nothing is spent and
+// nothing proposed.
 void TemplatesScreen::MakeTeach(const urnet::SidecarTemplatePlan& plan) {
   if (!plan.teach) return;
   const auto& teach = *plan.teach;
@@ -398,7 +399,7 @@ void TemplatesScreen::MakeTeach(const urnet::SidecarTemplatePlan& plan) {
                     Format(T_("templates_teach_split", "Written from {0} tasks, measured on {1}"),
                            CountText(teach.drafted_from_count),
                            CountText(teach.measured_on_count))}));
-  if (plan.blocked == urnet::SidecarTemplateTeachTooFew) return;
+  if (teach.run_count == 0) return;
   AddRow(*card,
          Format(T_("templates_teach_cost", "About {0} for {1} runs"),
                 MoneyText(teach.cost_nano_usd, Money::Exact), CountText(teach.run_count)),

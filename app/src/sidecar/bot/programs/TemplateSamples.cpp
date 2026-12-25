@@ -208,12 +208,13 @@ urnet::SidecarTemplatesSnapshot TemplateTeachPlanOf() {
                                         ".agents/skills/ratelimit/SKILL.md"};
   teach.mined_count = 21;
   teach.own_count = 3;
-  teach.drafted_from_count = 12;
-  teach.measured_on_count = 12;
+  // a quarter of them, and three runs of each: once for those, twice for the others
+  teach.drafted_from_count = 6;
+  teach.measured_on_count = 18;
   teach.needed_count = 10;
-  teach.run_count = 72;
+  teach.run_count = 126;
   teach.cost_nano_usd = 6 * kDollar + 40 * kCent;
-  teach.asks_over_nano_usd = 5 * kDollar;
+  teach.asks_over_nano_usd = plan.run_budget_nano_usd;
   teach.own_tasks_path = ".ur/evals/tasks/";
   return shown;
 }
@@ -224,8 +225,9 @@ urnet::SidecarTemplatesSnapshot TemplateTeachFewOf() {
   auto& teach = *shown.plan->teach;
   teach.mined_count = 5;
   teach.own_count = 0;
-  teach.drafted_from_count = 2;
-  teach.measured_on_count = 3;
+  teach.drafted_from_count = 1;
+  teach.measured_on_count = 4;
+  teach.run_count = teach.cost_nano_usd = teach.asks_over_nano_usd = 0;
   shown.review->can_act = false;
   return shown;
 }
@@ -343,7 +345,9 @@ urnet::SidecarTemplateResultsSnapshot TemplateSkillReportOf() {
   report.always_read = false;
   report.effect->verdict = urnet::SidecarTemplateRarelyOpened;
   auto& with = report.scores->at(1);
-  with.text.clear();
+  with.text =
+      "---\nname: ratelimit\ndescription: Notes on the limiter.\n---\n\nOpen one window for each "
+      "client, and close it in a defer.";
   auto& openings = with.openings.emplace();
   openings.opened_count = 5;
   openings.known_count = 35;
