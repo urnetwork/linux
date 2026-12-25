@@ -113,7 +113,7 @@ class ModelTuningScreen::StartSheet : public LiveSheet {
                                      MoneyText(start.most_nano_usd, Money::Balance)));
       if (start.likely_seconds > 0)
         facts.emplace_back(
-            T_("programs_time", "Time"),
+            T_("tuning_duration", "Time"),
             Format(T_("tuning_about", "About {}"), WaitText(start.likely_seconds * 1000)));
       facts.emplace_back(T_("bot_runs", "Runs"),
                          AboutMost(CountText(start.likely_runs), CountText(start.most_runs)));
