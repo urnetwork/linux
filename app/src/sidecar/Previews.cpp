@@ -398,7 +398,11 @@ void AddShellPreviews(Areas& areas) {
   outside.reason = "not_paired";
   outside.action = "pair";
   outside.actionError = "team_unpaid";
-  areas.AddPreview("outside-team-unpaid", {Section::Burner, {}, {}, outside});
+  areas.AddPreview("team-unpaid-buy", {Section::Account,
+                                       MakesSample<AccountList>(AccountRows(true)),
+                                       {},
+                                       outside,
+                                       {Route{"pending_approvals"}}});
   ShellState working;
   working.working = {"bot", "burner"};
   working.badges = {{"bot", 3}};

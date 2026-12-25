@@ -45,8 +45,9 @@ Glib::ustring TitleOf(const Change& change) {
   return T_("team_rules_change", "Change the access rules?");
 }
 
-// Why nothing was saved.
+// Why nothing was saved, or that no answer came, when it may have been.
 std::string RefusedWords(const std::string& errorId) {
+  if (errorId == urnet::SidecarTeamErrorUnknown) return RefusalText(errorId, {});
   if (errorId == urnet::SidecarTeamRulesErrorDevice)
     return T_("team_rules_not_here",
               "This device can’t save the team’s access rules. Use another device.");
