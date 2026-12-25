@@ -49,7 +49,7 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
   if (outcome == urnet::SidecarMailOutcomeSent)
     return {T_("burner_state_sent", "Sent"), Tone::Good};
   if (outcome == urnet::SidecarMailOutcomeQueued) {
-    return {T_("burner_outcome_queued", "Waiting for one of your computers to send it."),
+    return {T_("burner_outcome_queued", "Waiting for another of your devices to send it."),
             Tone::Caution};
   }
   if (outcome == urnet::SidecarMailOutcomeQueuedNeedsComputer)
