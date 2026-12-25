@@ -374,7 +374,7 @@ class MailListScreen : public Screen {
     trash_->set_visible(words.key != nullptr);
     if (words.key)
       trash_->set_text(
-          Format(Say_(words), InSentence(SanitizeExternalDisplayText(trash.device_name))));
+          Format(Say_(words).c_str(), InSentence(SanitizeExternalDisplayText(trash.device_name))));
     unerased_->set_visible(trash.unerased_count > 0);
     unerased_->set_text(
         Format(TN_("burner_trash_unerased",
