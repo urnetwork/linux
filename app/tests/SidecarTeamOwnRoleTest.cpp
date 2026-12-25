@@ -25,6 +25,12 @@ UR_TEST(SidecarTeamOwnRole_OneReasonForAllIsSaidOnce) {
   UR_EXPECT_TRUE(CommonReason({}) == "");
 }
 
+UR_TEST(SidecarTeamOwnRole_TheQuestionIsMadeAnewOnceItsDevicesAreKnown) {
+  // both sheets are open while the controller still checks, with nothing to agree to
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(wiring::ReadCode(kParts), "face.phase = asks ? \"confirm\" : "));
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(wiring::ReadCode(kParts), "face.act->approves = asks;"));
+}
+
 UR_TEST(SidecarTeamOwnRole_ARoleOfNobodyCanGetRights) {
   const std::string parts = wiring::ReadCode(kParts);
   // no person moves then, so what the role itself gets is said, and is enough to sign

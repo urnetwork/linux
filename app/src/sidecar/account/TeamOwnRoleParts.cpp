@@ -135,14 +135,16 @@ void TurnOnSheet::Show(const std::optional<urnet::SidecarTeamRolesTurnOn>& quest
   const int64_t id = question->id;
   const bool sending = question->state_id == urnet::SidecarTeamStepSending;
   const bool failed = question->state_id == urnet::SidecarTeamStepFailed;
+  const bool asks = sending || question->state_id == urnet::SidecarTeamStepConfirm;
   ActSheet::Face face;
   face.id = id;
-  face.phase = failed ? "failed" : "confirm";
+  // the devices that pause are known once it asks, so the words are made anew then
+  face.phase = asks ? "confirm" : question->state_id;
   face.title = T_("team_own_roles_turn_on", "Turn on the team’s own roles?");
   if (!failed) {
     face.act = Action{T_("turn_on", "Turn on"), [this, id] { acts_.confirm(id); }, false,
                       question->state_id == urnet::SidecarTeamStepConfirm};
-    face.act->approves = true;
+    face.act->approves = asks;
     face.busy = sending;
   }
   face.left = [this, id] { acts_.cancel(id); };
@@ -153,6 +155,11 @@ void TurnOnSheet::Fill(const urnet::SidecarTeamRolesTurnOn& question) {
   Gtk::Box& words = sheet_.column();
   if (question.state_id == urnet::SidecarTeamStepFailed) {
     words.append(*MakeParagraph(SignatureError(question.error_id, question.presence_id)));
+    return;
+  }
+  if (question.state_id != urnet::SidecarTeamStepConfirm &&
+      question.state_id != urnet::SidecarTeamStepSending) {
+    words.append(*MakeSkeletonRows(2));
     return;
   }
   words.append(*MakeParagraph(
