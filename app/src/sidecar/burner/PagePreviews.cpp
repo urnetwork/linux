@@ -172,7 +172,7 @@ std::string Category(const std::string& more) {
       Ago(60 * 24 * 3) + R"(,"ends_millis":)" + Ago(-60 * 24 * 27) + R"(}],
     "login_count":2,"login_list":)" +
       List(2) + R"(,"logins":[
-      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true},
+      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true,"can_end":true},
       {"key":"e2","version":1,"name":"Market","url":"https://market.example","address":"shop@p4k2.lee.ur.xyz","has_passkey":true}],
     "mail_read":{"state":"content","stale":"none"},"mail_unread":{"count":3},"mail_list":)" +
       List(1) + R"(,"mail":[)" +
@@ -603,6 +603,21 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("category-login", category, drawCategory,
       Category(
           R"(,"form":{"entry_id":"e1","address":"shop@p4k2.lee.ur.xyz","name":"Shop","username":"sam","has_password":true,"notes":{"state":"content","stale":"none"},"can_save":true})"));
+  const auto end = [](const std::string& more) {
+    return Category(
+        R"(,"end":{"entry_id":"e1","version":2,"read":{"state":"content","stale":"none"},"site":"Shop","site_url":"https://shop.example",
+    "address":"shop@p4k2.lee.ur.xyz","list_count":1,)" +
+        more + "}");
+  };
+  add("category-end", category, drawCategory,
+      end(R"("unsubscribe":"waiting","burn":"waiting","delete":"waiting","can_end":true)"));
+  add("category-end-kept", category, drawCategory,
+      end(R"("unsubscribe":"skipped","burn":"skipped","delete":"waiting","kept_for":["Market","Garden"],"can_end":true)"));
+  add("category-end-runs", category, drawCategory,
+      end(R"("unsubscribe":"failed","unsubscribe_reason_id":"no_answer","burn":"working","delete":"waiting","task":{"state":"running"})"));
+  add("category-trash", category, drawCategory,
+      Category(R"(,"trash":[{"key":"e9","version":1,"name":"Garden","address":"g@p4k2.lee.ur.xyz","ends_millis":)" +
+               Ago(-60 * 24 * 20) + R"(,"can_put_back":true}])"));
   add("category-rotate", category, drawCategory,
       Category(
           R"(,"address_rotation":{"can_rotate":true,"previous_address":"shop@p4k2.lee.ur.xyz"})"));

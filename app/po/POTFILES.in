@@ -116,6 +116,7 @@ src/sidecar/burner/GroupScreen.cpp
 src/sidecar/burner/HomeScreen.cpp
 src/sidecar/burner/IndexerScreen.cpp
 src/sidecar/burner/LinkSheet.hpp
+src/sidecar/burner/LoginEnd.cpp
 src/sidecar/burner/MailFileSheet.cpp
 src/sidecar/burner/MailListScreen.cpp
 src/sidecar/burner/MailRow.cpp

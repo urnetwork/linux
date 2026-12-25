@@ -10,6 +10,7 @@ sidecar_sources += files(
   'GroupScreen.cpp',
   'HomeScreen.cpp',
   'IndexerScreen.cpp',
+  'LoginEnd.cpp',
   'MailFileSheet.cpp',
   'MailListScreen.cpp',
   'MailRow.cpp',

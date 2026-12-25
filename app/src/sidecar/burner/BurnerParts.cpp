@@ -942,6 +942,11 @@ void ShowSaid(Gtk::Label& label, const Glib::ustring& words) {
   if (isNew) Announce(label, words);
 }
 
+std::string BouncesWords() {
+  return T_("burner_address_bounces",
+            "Mail to this address will bounce from now on. You can’t undo this.");
+}
+
 std::string VaultText(const std::string& errorId) {
   return errorId == urnet::SidecarMailErrorNotConsented
              ? T_("burner_logins_not_consented", "This device can’t read your logins.")
