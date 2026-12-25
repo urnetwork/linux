@@ -13265,6 +13265,11 @@ msgctxt "confirm_save_access_rule"
 msgid "This adds an access rule to your network."
 msgstr "Då lägger du till en åtkomstregel i ditt nätverk."
 
+#. On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.
+msgctxt "confirm_save_access_rules"
+msgid "This changes your team’s access rules."
+msgstr "Då ändrar du ditt teams åtkomstregler."
+
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.
 msgctxt "confirm_save_deadline"
 msgid "All of your agents may take more time."
@@ -13335,10 +13340,20 @@ msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "Det här ändrar vem som kontrollerar dina agenters resultat innan de skickas ut."
 
+#. On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.
+msgctxt "confirm_save_team_change"
+msgid "This signs the change to your team that’s shown above."
+msgstr "Då signerar du ändringen i ditt team som visas ovan."
+
 #. On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.
 msgctxt "confirm_save_team_delete"
 msgid "This deletes the Team for everyone in it."
 msgstr "Då tas teamet bort för alla medlemmar."
+
+#. On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.
+msgctxt "confirm_save_team_roles"
+msgid "This turns on the team’s own roles for good."
+msgstr "Då slår du på teamets egna roller för gott."
 
 #. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
 msgctxt "confirm_with_passkey"
@@ -32963,6 +32978,11 @@ msgstr "Medlemmarnas egna leverantörsnycklar"
 msgctxt "team_own_keys_about"
 msgid "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
 msgstr "Medlemmar kan köra agenter med en nyckel från sitt eget konto hos en leverantör. Leverantören debiterar då dem, inte teamet."
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.
+msgctxt "team_own_keys_elsewhere"
+msgid "An admin can change this on another device."
+msgstr "En administratör kan ändra detta på en annan enhet."
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.
 msgctxt "team_own_keys_off_effect"

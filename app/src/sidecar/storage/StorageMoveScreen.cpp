@@ -678,11 +678,11 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
 
   // Back to the purchase that the move was for. It reads anew what may be bought.
   void GoToPurchase() {
-    if (route().argument == kMoveForTeam) {
-      Leave();
-    } else if (route().argument == kMoveForPro || (move() && IsForPro(move()->plan_id))) {
+    if (move() && IsForPro(move()->plan_id)) {
       // UR Pro is bought on the account's own page
       context().follow(Section::Account, {});
+    } else if (route().argument == kMoveForTeam) {
+      Leave();
     } else {
       context().open(Route{account::kTeamPlan});
     }
