@@ -64,6 +64,13 @@ bool Asks(const Found& found) { return found.CanKeep || found.CanRedact; }
 
 std::string Text(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
+// What a redaction leaves as it is, before it and after it (T39).
+const char* NoteWords(const std::string& id) {
+  if (id != urnet::SidecarPrivacyNoteCommits) return "";
+  return T_("private_commits",
+            "Commits aren’t changed. If this text is in one, change the password or key.");
+}
+
 class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit PrivacyScreen(const ScreenContext& context)
@@ -88,6 +95,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddBlock(key_);
 
     recommended_ = inner().AddNote({});
+    leaves_ = inner().AddNote({});
     inner().AddCard(facts_);
     copiesTitle_ = inner().AddTitle(T_("private_recipients", "Sent to"));
     inner().AddCard(copies_);
@@ -152,7 +160,8 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   // What is still to be done, in full: an earlier copy is never said to be gone.
   void ShowNotices() {
     const Reading& now = shown_->now;
-    const std::array<std::pair<bool, const char*>, 4> notices = {{
+    const std::array<std::pair<bool, const char*>, 5> notices = {{
+        {*NoteWords(now.NoteId) != 0, NoteWords(now.NoteId)},
         {now.DeviceOnly, T_("private_local", "Only on this device")},
         {now.RewritePending,
          T_("private_copies", "Earlier copies and exports may still contain this value.")},
@@ -253,6 +262,8 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     recommended_->set_visible(found.Recommended);
     recommended_->set_text(std::string(T_("private_recommended", "Recommended")) + ": " +
                            T_("private_redact", "Redact"));
+    leaves_->set_text(NoteWords(found.NoteId));
+    leaves_->set_visible(!leaves_->get_text().empty());
     FactsCard::Facts facts;
     const auto add = [&facts](const char* label, const std::string& value) {
       if (!value.empty()) facts.emplace_back(label, value);
@@ -312,6 +323,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   // One the person saved: where it is used, and erasing it.
   void ShowSecret(const Found& secret) {
     recommended_->set_visible(false);
+    leaves_->set_visible(false);
     copiesTitle_->set_visible(false);
     copies_.Show({}, {});
     facts_.Show({{T_("bridge_destination", "Destination"), Text(secret.Destination)}});
@@ -346,7 +358,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   std::string open_;
   MessageCard unread_;
   Gtk::Widget* reading_ = nullptr;
-  std::array<Gtk::Label*, 4> notices_{};
+  std::array<Gtk::Label*, 5> notices_{};
   Gtk::Label* foundTitle_ = nullptr;
   MessageCard foundNone_;
   KeyedGroup found_;
@@ -357,6 +369,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   ApprovalKeyPart key_;
 
   Gtk::Label* recommended_ = nullptr;
+  Gtk::Label* leaves_ = nullptr;
   FactsCard facts_;
   Gtk::Label* copiesTitle_ = nullptr;
   KeyedGroup copies_;

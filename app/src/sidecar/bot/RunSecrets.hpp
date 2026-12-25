@@ -65,6 +65,7 @@ class RunSecrets : public Gtk::Box {
   Row* title_ = nullptr;
   CardStack questions_;
   std::vector<std::pair<std::string, AttentionCard*>> cards_;
+  Gtk::Label* leaves_ = nullptr;
   Gtk::Label* local_ = nullptr;
   Gtk::Button* page_ = nullptr;
 
