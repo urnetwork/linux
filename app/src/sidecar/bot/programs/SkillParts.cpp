@@ -166,7 +166,7 @@ void AddValueRows(Group& card, const urnet::SidecarSkillPreview& preview) {
          JoinFacts({Shown(values.harness),
                     values.harness == "claude"
                         ? T_("skills_claude",
-                             "Anthropic does not support this model in Claude Code. Sidecar tests "
+                             "Anthropic does not support this model in Claude Code. URnetwork tests "
                              "it each release.")
                         : ""}),
          Shown(values.model));

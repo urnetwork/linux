@@ -521,7 +521,7 @@ void FileScreen::Ask(bool discard) {
                         "files are "
                         "no longer "
                         "protected "
-                        "by sidecar."),
+                        "by URnetwork."),
            act, discard},
           [this, discard, alive = std::weak_ptr<bool>(alive_)] {
             if (alive.expired()) return;
