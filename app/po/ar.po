@@ -26903,6 +26903,16 @@ msgctxt "quit_keep_open"
 msgid "Keep open"
 msgstr "إبقاء التطبيق مفتوحًا"
 
+#. Under quit_mail_title. Also a paragraph of its own under quit_enclave_line, when an enclave is being made as well. The mail isn't lost: it goes out once the app runs again.
+msgctxt "quit_mail_line"
+msgid "If you quit, mail that this computer is still sending waits until URnetwork is open again."
+msgstr "إذا أنهيت التطبيق فستنتظر الرسائل التي ما زال هذا الكمبيوتر يرسلها حتى يُفتح URnetwork من جديد."
+
+#. Desktop, the question as the person quits the app while this computer is still sending a mail of theirs to somebody outside the network. Over quit_mail_line and the buttons quit_keep_open and quit_anyway.
+msgctxt "quit_mail_title"
+msgid "Quit now? A mail is still being sent"
+msgstr "هل تريد الإنهاء الآن؟ ما زالت رسالة قيد الإرسال"
+
 #. Used in NetworkApp.swift.
 msgctxt "quit_urnetwork"
 msgid "Quit URnetwork"
@@ -35340,6 +35350,11 @@ msgstr "لا يمكن إيقاف هذا لاحقًا."
 msgctxt "team_own_roles_turn_on_devices"
 msgid "These devices pause until they’re updated"
 msgstr "تتوقف هذه الأجهزة مؤقتًا إلى أن تُحدَّث"
+
+#. A team’s own roles (TM5 and TM6 in DESIGN-UI.md), in the question that turns them on: under the list of devices that pause until they’re updated, where the list was cut and nobody knows how many more there are.
+msgctxt "team_own_roles_turn_on_more"
+msgid "More devices pause than are listed here."
+msgstr "تتوقف مؤقتًا أجهزة أخرى غير المدرجة هنا."
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In “Turn on the team’s own roles?” (team_own_roles_turn_on), right under the list of devices headed team_own_roles_turn_on_devices: what it means that they pause.
 msgctxt "team_own_roles_turn_on_removals"

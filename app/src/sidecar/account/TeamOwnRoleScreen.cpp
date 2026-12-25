@@ -530,6 +530,8 @@ void AddPreviews(Areas& areas) {
   first.turn_on->devices = urnet::SidecarTeamAccessSubjectList{laptop, build};
   first.turn_on->device_count = 2;
   edit("team-own-role-turn-on", first);
+  first.turn_on->more_devices = true;
+  edit("team-own-role-turn-on-more", first);
 
   rights("team-role-rights", SampleRights());
   Snapshot chosen = SampleRights();

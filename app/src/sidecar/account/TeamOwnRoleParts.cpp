@@ -44,6 +44,15 @@ std::string GetsAndLoses(const std::optional<urnet::StringList>& gains,
   return lines;
 }
 
+// Why own roles weren't turned on.
+std::string NotTurnedOn(const urnet::SidecarTeamRolesTurnOn& question) {
+  if (question.error_id == urnet::SidecarTeamRolesOnNotYet)
+    return T_("sidecar_state_unavailable", "Not available right now");
+  if (question.error_id == urnet::SidecarTeamAccessUpgrade)
+    return T_("sidecar_update_required", "This network needs a newer version of URnetwork");
+  return SignatureError(question.error_id, question.presence_id);
+}
+
 Row* AddRow(Group& card, const std::string& title, const std::string& note = {}) {
   auto* row = Gtk::make_managed<Row>(title);
   row->ShowWhole();
@@ -154,7 +163,7 @@ void TurnOnSheet::Show(const std::optional<urnet::SidecarTeamRolesTurnOn>& quest
 void TurnOnSheet::Fill(const urnet::SidecarTeamRolesTurnOn& question) {
   Gtk::Box& words = sheet_.column();
   if (question.state_id == urnet::SidecarTeamStepFailed) {
-    words.append(*MakeParagraph(SignatureError(question.error_id, question.presence_id)));
+    words.append(*MakeParagraph(NotTurnedOn(question)));
     return;
   }
   if (question.state_id != urnet::SidecarTeamStepConfirm &&
@@ -165,15 +174,21 @@ void TurnOnSheet::Fill(const urnet::SidecarTeamRolesTurnOn& question) {
   words.append(*MakeParagraph(
       T_("team_own_roles_turn_on_about", "This can’t be turned off again.")));
   const auto& devices = ValuesOf(question.devices);
-  if (devices.empty()) return;
+  if (devices.empty() && question.device_count <= 0 && !question.more_devices) return;
   words.append(*MakeSectionTitle(
       T_("team_own_roles_turn_on_devices", "These devices pause until they’re updated")));
-  auto* card = Gtk::make_managed<Group>();
-  for (const urnet::SidecarTeamAccessSubject& device : devices)
-    AddRow(*card, SubjectTitle(device), Outside(device.email));
-  words.append(*card);
+  if (!devices.empty()) {
+    auto* card = Gtk::make_managed<Group>();
+    for (const urnet::SidecarTeamAccessSubject& device : devices)
+      AddRow(*card, SubjectTitle(device), Outside(device.email));
+    words.append(*card);
+  }
+  // the server's own list was cut: how many more there are, nobody knows
   const int64_t more = question.device_count - static_cast<int64_t>(devices.size());
-  if (0 < more)
+  if (question.more_devices)
+    words.append(*MakeNote(
+        T_("team_own_roles_turn_on_more", "More devices pause than are listed here.")));
+  else if (0 < more)
     words.append(*MakeNote(Format(
         T_("team_rules_effects_more", "Not all of them are listed. {} more"), CountText(more))));
   words.append(*MakeNote(
