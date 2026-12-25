@@ -31,6 +31,7 @@
 #include "LocationFeed.hpp"       // TrimLocationQuery
 #include "LocationSelection.hpp"  // IsLocationSelected
 #include "ManageDevicesPresentation.hpp"  // the Device pane's Manage devices row
+#include "NetworkSpaceConfig.hpp"
 #include "PaneKit.hpp"
 #include "PostQuantumIdentity.hpp"  // ProviderIdentitiesSheet (reused as-is)
 #include "ProductUpdatesFailure.hpp"
