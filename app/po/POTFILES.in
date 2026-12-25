@@ -179,6 +179,8 @@ src/sidecar/bot/compute/ProviderKeyWords.cpp
 src/sidecar/bot/compute/ProviderKeysPart.cpp
 src/sidecar/bot/compute/ProviderParts.cpp
 src/sidecar/bot/compute/ProvidersScreen.cpp
+src/sidecar/bot/compute/TierParts.cpp
+src/sidecar/bot/compute/TiersPage.cpp
 src/sidecar/bot/compute/WaysView.cpp
 src/sidecar/bot/files/FileCard.cpp
 src/sidecar/bot/files/FileScreen.cpp

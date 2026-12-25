@@ -17,6 +17,7 @@
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunSecrets.hpp"
 #include "sidecar/bot/ThreadText.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/bot/files/FileCard.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -495,19 +496,24 @@ class ToolPart : public FoldingPart {
     }
   }
 
-  // A search shows what it found only under the words the person accepted it with.
+  // Who searched, and who can read what was looked for. What it found shows only under the
+  // words the person accepted it with: the page of the tiers, or the search's own.
   void ShowSearch() {
     for (Gtk::Widget* row : found_) card_.remove(*row);
     found_.clear();
     if (!tool_.search) return;
     const auto& search = *tool_.search;
-    if (search.disclosure_id.empty()) return;
-    const auto disclosure =
-        links_.disclosure ? links_.disclosure(search.disclosure_id) : std::nullopt;
-    if (!disclosure) {
-      if (links_.readDisclosure) links_.readDisclosure(search.disclosure_id);
-      return;
+    if (!search.provider_name.empty()) {
+      auto* who = Gtk::make_managed<Row>(Shown(search.provider_name));
+      SetTier(*who, search.tier_id);
+      Found(*who);
     }
+    const auto disclosure = links_.disclosure && !search.disclosure_id.empty()
+                                ? links_.disclosure(search.disclosure_id)
+                                : std::nullopt;
+    if (!disclosure && !search.disclosure_id.empty() && links_.readDisclosure)
+      links_.readDisclosure(search.disclosure_id);
+    if (!disclosure && !TierPill(search.tier_id)) return;
     for (const auto& result : ValuesOf(search.results)) {
       auto* row = Gtk::make_managed<Row>(Shown(result.title.empty() ? result.url : result.title));
       std::string note = Shown(result.site);
@@ -520,9 +526,11 @@ class ToolPart : public FoldingPart {
       }
       Found(*row);
     }
+    const std::string said = JoinFacts(
+        {disclosure.value_or(""), search.nano_usd > 0 ? PriceText(search.nano_usd) : ""});
+    if (said.empty()) return;
     auto* note = Gtk::make_managed<Gtk::ListBoxRow>();
-    auto* words =
-        MakeNote(JoinFacts({*disclosure, search.nano_usd > 0 ? PriceText(search.nano_usd) : ""}));
+    auto* words = MakeNote(said);
     words->set_margin_top(8);
     words->set_margin_bottom(8);
     note->set_child(*words);
@@ -669,11 +677,14 @@ class SaidPart : public RowPart {
     append(*label);
   }
 
-  // After each answer: how its model was seen, what it cost and what the run did.
+  // After each answer: its model and who could read what it was given, what it cost and
+  // what the run did.
   void ShowStatus(const urnet::SidecarThreadStatusView& status) {
+    const auto pill = TierPill(status.tier_id);
+    const std::string model = NameOfModel(status.model_name, status.model);
     const std::string words = JoinFacts({
-        NameOfModel(status.model_name, status.model),
-        ModelSeenWords(status.label),
+        pill ? std::string() : model,
+        pill ? std::string() : ModelSeenWords(status.label),
         status.nano_usd > 0
             ? Format(T_("bot_run_cost_answer", "this answer {}"), PriceText(status.nano_usd))
             : "",
@@ -688,7 +699,38 @@ class SaidPart : public RowPart {
     auto* label = MakeWords(words, "ur-sc-detail");
     label->add_css_class("ur-bot-faint");
     label->set_visible(!words.empty());
-    append(*label);
+    if (!pill) {
+      append(*label);
+      return;
+    }
+    auto* line = Gtk::make_managed<WrapBox>();
+    if (!model.empty()) {
+      auto* name = MakeWords(model, "ur-sc-detail");
+      name->add_css_class("ur-bot-faint");
+      line->Append(*name);
+    }
+    line->Append(*MakeTold(*pill, JoinFacts({Shown(status.provider_name),
+                                             Shown(status.holder_text),
+                                             ModelSeenWords(status.label)})));
+    line->Append(*label);
+    append(*line);
+  }
+
+  // A pill that a press tells more of: who ran the model, and on whose machine.
+  static Gtk::Widget* MakeTold(const Pill& pill, const std::string& more) {
+    if (more.empty()) return MakePill(pill);
+    auto* words = MakeWords(more, "ur-sc-body", true);
+    words->set_max_width_chars(40);
+    auto* told = Gtk::make_managed<Gtk::Popover>();
+    told->set_child(*words);
+    auto* button = Gtk::make_managed<Gtk::MenuButton>();
+    button->add_css_class("ur-bot-told");
+    button->set_child(*MakePill(pill));
+    button->set_popover(*told);
+    button->set_valign(Gtk::Align::CENTER);
+    kit::SetAccessibleLabel(
+        *button, JoinFacts({pill.text.raw(), T_("model_tiers_see", "See who can read it")}));
+    return button;
   }
 
   // One that was decided, at the place it was asked. The ones that wait stand over the

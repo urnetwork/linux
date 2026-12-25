@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/SignInPage.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -168,6 +169,7 @@ void CloudMachinesScreen::DrawList(const Snapshot* snapshot) {
     const Machine& machine = machines[index];
     row.ShowWhole();
     row.SetTitle(CloudKindWords(machine.kind_id));
+    SetTier(row, machine.tier_id);
     row.SetNote(JoinFacts(
         {CloudName(machine.cloud_id), Shown(machine.region_id), Shown(machine.account_name)}));
     row.SetNoteLines(-1);
@@ -236,6 +238,9 @@ void CloudMachinesScreen::DrawMachine(const Snapshot& snapshot) {
   const std::vector<std::string> none;
   state_.Show(machine ? std::vector<std::string>{"state"} : none, [&](Row& row, size_t) {
     row.SetTitle(CloudName(cloud));
+    SetTier(row, machine->tier_id);
+    row.SetNote(TierOffWords(machine->tier_off));
+    row.SetNoteLines(-1);
     ShowCloudState(row, machine->state_id);
   });
   facts_.Show(machine ? CloudFacts(*machine, false) : FactsCard::Facts{});

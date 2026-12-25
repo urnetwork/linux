@@ -32,7 +32,7 @@ void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
 }
 
 // A bar with round ends, `width` long from `x`.
-void Pill(const Cairo::RefPtr<Cairo::Context>& cr, double x, double width, double height) {
+void RoundBar(const Cairo::RefPtr<Cairo::Context>& cr, double x, double width, double height) {
   const double r = std::min(width, height) / 2;
   if (r <= 0) return;
   cr->begin_new_path();
@@ -177,6 +177,7 @@ int WrapBox::Wrap(int width, bool place) const {
   int x = 0, y = 0, line = 0;
   for (Gtk::Widget* child = const_cast<WrapBox*>(this)->get_first_child(); child;
        child = child->get_next_sibling()) {
+    if (!child->get_visible()) continue;
     const int wide =
         std::max(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, false),
                  std::min(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, true), width));
@@ -208,6 +209,7 @@ void WrapBox::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mini
     return;
   }
   for (const Gtk::Widget* child = get_first_child(); child; child = child->get_next_sibling()) {
+    if (!child->get_visible()) continue;
     minimum = std::max(minimum, MeasureOf(*child, orientation, -1, false));
     natural += MeasureOf(*child, orientation, -1, true) + kGapTight;
   }
@@ -346,7 +348,7 @@ void Progress::Draw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int heig
   const Rgba track = Rgba(kUrTextFaint).WithAlpha(0.3);
   if (shown_.form == ProgressBar::Form::Indefinite) {
     // work with no end: stripes that never move
-    Pill(cr, 0, width, height);
+    RoundBar(cr, 0, width, height);
     cr->clip();
     SetSource(cr, track);
     cr->paint();
@@ -365,7 +367,7 @@ void Progress::Draw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int heig
     const ProgressPart& part = shown_.parts[i];
     const double x = static_cast<double>(i) * (each + kSegmentGap);
     cr->save();
-    Pill(cr, x, each, height);
+    RoundBar(cr, x, each, height);
     cr->clip();
     SetSource(cr, track);
     cr->paint();
@@ -394,7 +396,7 @@ Gtk::Widget* MakeCountStrip(const std::vector<std::pair<int64_t, Tone>>& counts)
       cr->translate(width, 0);
       cr->scale(-1, 1);
     }
-    Pill(cr, 0, width, height);
+    RoundBar(cr, 0, width, height);
     cr->clip();
     double x = 0;
     for (size_t i = 0; i < shares.size(); ++i) {

@@ -125,6 +125,13 @@ button.ur-sc-iconbutton:active, .ur-sc-iconbutton > button:active { background-c
 .ur-sc-chip.caution { color: $amber; background-color: alpha($amber, .14); }
 .ur-sc-chip.danger { color: $danger; background-color: alpha($danger, .14); }
 
+.ur-sc-pill {
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; border-radius: 999px; padding: 1px 8px;
+  color: $text; border: 1px solid $textMuted;
+}
+.ur-sc-pill.good { color: $green; border-color: $green; }
+.ur-sc-pill.quiet { color: $textMuted; border-color: $controlLine; }
+
 .ur-sc-dot { color: $textFaint; }
 .ur-sc-dot.working { color: $blueText; }
 .ur-sc-dot.waiting { color: $text; }
@@ -446,6 +453,16 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone) {
   return chip;
 }
 
+Gtk::Label* MakePill(const Pill& pill) {
+  auto* label = Gtk::make_managed<Gtk::Label>(pill.text);
+  label->add_css_class("ur-sc-pill");
+  if (pill.tone == PillTone::Good) label->add_css_class("good");
+  if (pill.tone == PillTone::Quiet) label->add_css_class("quiet");
+  label->set_valign(Gtk::Align::CENTER);
+  label->set_halign(Gtk::Align::START);
+  return label;
+}
+
 // ---- rows ----------------------------------------------------------------------
 
 SplitBox::SplitBox() {
@@ -663,7 +680,8 @@ Row::Row(const Glib::ustring& title) {
 
 void Row::Read() {
   Glib::ustring reading = title_.get_text();
-  for (const Glib::ustring& part : {note_.get_text(), endReading_}) {
+  for (const Glib::ustring& part :
+       {pill_ ? pill_->get_text() : Glib::ustring(), note_.get_text(), endReading_}) {
     if (!part.empty()) reading += ". " + part;
   }
   shipped::SetAccessibleLabel(*this, reading);
@@ -679,7 +697,11 @@ void Row::SetTitle(const Glib::ustring& title) {
 void Row::SetExact(const Glib::ustring& text) {
   if (!exact_) {
     exact_ = Gtk::make_managed<CodeText>();
-    words_.insert_child_after(*exact_, title_);
+    if (heading_) {
+      words_.insert_child_after(*exact_, *heading_);
+    } else {
+      words_.insert_child_after(*exact_, title_);
+    }
   }
   exact_->SetText(text);
   exact_->set_visible(true);
@@ -692,6 +714,28 @@ void Row::SetExact(const Glib::ustring& text) {
 void Row::SetNote(const Glib::ustring& note) {
   line_.remove_css_class("off");
   shipped::SetTextOrCollapse(note_, note);
+  Read();
+}
+
+void Row::SetPill(const std::optional<Pill>& pill) {
+  const std::string id =
+      pill ? std::to_string(static_cast<int>(pill->tone)) + pill->text.raw() : std::string();
+  if (id == pillId_) return;
+  pillId_ = id;
+  if (pill_) {
+    pill_->unparent();
+    pill_ = nullptr;
+  }
+  if (pill) {
+    if (!heading_) {
+      heading_ = Gtk::make_managed<WrapBox>();
+      words_.remove(title_);
+      heading_->Append(title_);
+      words_.prepend(*heading_);
+    }
+    pill_ = MakePill(*pill);
+    heading_->Append(*pill_);
+  }
   Read();
 }
 

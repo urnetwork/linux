@@ -13,6 +13,7 @@
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/compute/ModelRows.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -63,6 +64,7 @@ class PickerScreen final
   void DrawSheets();
   // The pick is saved, or the caller's model chosen: this page has nothing left to ask.
   void Finish(const Snapshot& snapshot);
+  void OpenTiers();
   void OpenFix(const std::string& fix, const std::string& provider = {});
   void OpenSession(const std::string& offer);
 
@@ -92,7 +94,7 @@ class PickerScreen final
   KeyedGroup searches_;
   Group options_;
   Row* showAll_ = nullptr;
-  Row* teeOnly_ = nullptr;
+  KeyedGroup tiersOff_;
   Row* methodRow_ = nullptr;
 
   Column methodPage_;
@@ -115,6 +117,7 @@ class PickerScreen final
 
   std::unique_ptr<PickSheet> pick_;
   std::unique_ptr<AttachedTask> session_;
+  std::unique_ptr<TiersTask> tiers_;
 };
 
 }  // namespace urnw::sidecar::bot

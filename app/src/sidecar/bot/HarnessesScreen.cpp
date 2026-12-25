@@ -9,6 +9,7 @@
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/FeedParts.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -182,7 +183,11 @@ void HarnessesScreen::DrawRow(Row& row, const RowT& value) {
   row.SetIcon(value.kind == urnet::SidecarHarnessEnclave ? kMachine : kComputer);
   row.SetTitle(HarnessName(value));
   row.SetNoteLines(-1);
-  row.SetNote(JoinFacts({count == 0 ? "" : AgentsText(count), DeniedWords(value.denied_by)}));
+  SetTier(row, value.tier_id);
+  const std::string facts =
+      JoinFacts({count == 0 ? "" : AgentsText(count), DeniedWords(value.denied_by)});
+  const std::string off = TierOffWords(value.tier_off);
+  row.SetNote(facts + (facts.empty() || off.empty() ? "" : "\n") + off);
   if (value.status == urnet::SidecarHarnessWorking) {
     row.SetStatus(Dot::Working, T_("bot_harnesses_working", "Working"));
   } else if (value.status == urnet::SidecarHarnessReady) {

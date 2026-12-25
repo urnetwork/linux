@@ -15,6 +15,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -59,6 +60,13 @@ std::string ModelTaskExample(const std::string& task) {
 }
 
 std::string ModelGroupWords(const std::string& group) {
+  // a tier's group is headed by the words of its pill
+  if (group == urnet::SidecarModelGroupEnterprise || group == urnet::SidecarModelGroupLight ||
+      group == urnet::SidecarModelGroupNotPrivate) {
+    const auto pill = TierPill(group);
+    return pill ? pill->text.raw() : std::string();
+  }
+  // the groups of a device that knows no tiers yet
   if (group == urnet::SidecarModelGroupDevice) return T_("picker_group_device", "On this device");
   if (group == urnet::SidecarModelGroupTee) return T_("picker_group_tee", "In verified hardware");
   if (group == urnet::SidecarModelGroupPlans) return T_("picker_group_plans", "On your plans");
@@ -117,8 +125,10 @@ std::string ModelSessionWords(const urnet::SidecarModelSession& session) {
     return T_("models_team_tee_floor",
               "Your team allows models in a "
               "TEE or on your device");
-  if (state == urnet::SidecarModelSessionTeeOnly)
-    return T_("models_tee_only_active", "TEE only is on");
+  if (state == urnet::SidecarModelSessionTeamTierOff)
+    return T_("model_tiers_model_off_team", "Your team turned its privacy tier off");
+  if (state == urnet::SidecarModelSessionTierOff)
+    return T_("model_tiers_model_off", "Its privacy tier is off");
   if (state == urnet::SidecarModelSessionTeamNotAllowed) {
     return Format(T_("models_team_unsupported_harness", "Your team doesn’t allow {}"),
                   InSentence(session.harness));
@@ -173,7 +183,7 @@ std::string ModelMemberWords(const urnet::SidecarModelMember& member, bool named
                                    : T_("models_default", "Default");
   }
   return JoinFacts({named ? Shown(member.name) : std::string(), Shown(member.provider_name),
-                    Shown(member.label),
+                    WithoutTier(member.tier_id, Shown(member.label)),
                     member.label_signed ? ""
                                         : T_("models_unsigned",
                                              "Not vouched for by a "

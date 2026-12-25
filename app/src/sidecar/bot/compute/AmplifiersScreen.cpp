@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "I18n.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
 #include "sidecar/settings/Settings.hpp"
 
@@ -185,8 +186,10 @@ void AmplifiersScreen::DrawTerms(const urnet::SidecarMentorSnapshot& snapshot) {
   termRows_->Show(keys, [&](Row& row, size_t index) {
     ShowAll(row);
     row.SetTitle(Shown(index == 0 ? terms.model : snapshot.worker));
-    row.SetNote(index == 0 ? JoinFacts({Shown(terms.label), Shown(terms.price)})
-                           : Shown(terms.worker_label));
+    SetTier(row, index == 0 ? terms.tier_id : terms.worker_tier_id);
+    row.SetNote(index == 0 ? JoinFacts({WithoutTier(terms.tier_id, Shown(terms.label)),
+                                        Shown(terms.price)})
+                           : WithoutTier(terms.worker_tier_id, Shown(terms.worker_label)));
   });
   asks_->Show(&review);
   foot_->Show(&review, T_("amp_add", "Add a mentor"));

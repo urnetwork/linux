@@ -9,6 +9,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/SignInPage.hpp"
 #include "sidecar/bot/compute/ModelWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -483,6 +484,7 @@ void PersonalPlansScreen::DrawPlan(PlanCard& card, const PlanRow& plan, const Sn
     ShowAll(row);
     if (line.kind == 'p') {
       row.SetTitle(name);
+      SetTier(row, plan.tier_id);
       row.SetNote(JoinFacts({Shown(plan.account), StateWords(plan)}));
       const bool sending = snapshot.step && snapshot.step->plan == plan.key &&
                            snapshot.step->kind == urnet::SidecarPersonalPlanStepSending;

@@ -46,6 +46,7 @@ struct CardActions {
   std::function<void(const std::string& key)> sendText;
   std::function<void(const std::string& key)> cancel;
   std::function<void(const std::string& key)> readNotice;
+  std::function<void(const std::string& key)> seeTiers;  // who can read the work (T86)
   std::function<void(const std::string& plan, bool wait)> setAlwaysWait;
   // the page of one of the person's own provider keys
   std::function<void(const std::string& key)> openKey;

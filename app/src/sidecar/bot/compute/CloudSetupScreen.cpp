@@ -206,6 +206,8 @@ void CloudSetupScreen::Draw(const Snapshot* snapshot) {
   } else {
     SetStepBack({});
   }
+  KeepTiers(tiers_, snapshot && snapshot->needs_tiers, *this, context().host,
+            [this] { Act([](const Controller& c) { c.back(); }); });
   // the machine goes on without the page, and another page finds it by its key
   const bool making = step == urnet::SidecarCloudSetupMaking;
   if (snapshot) {

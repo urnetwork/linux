@@ -253,6 +253,10 @@ void RunScreen::MakeParts() {
   act.cancel = [this](const std::string& key) {
     ActRequests([=](const auto& c) { c.cancel(key); });
   };
+  act.seeTiers = [this](const std::string&) {
+    tiersLeft_.clear();
+    DrawSheets();
+  };
   act.readNotice = [this](const std::string& key) {
     noticeKey_ = key;
     DrawSheets();
@@ -888,6 +892,22 @@ void RunScreen::DrawSheets() {
             [this] { ActRun([](const auto& c) { c.cancelModel(); }); });
       },
       [this](ModelChangeSheet& sheet) { sheet.Show(*bot_->model_change); });
+
+  // who can read the work, once, over the session that waits to know that it was seen
+  const urnet::SidecarRunRequest* asking = nullptr;
+  if (const auto* requests = Of(requests_)) {
+    for (const auto& request : ValuesOf(requests->requests)) {
+      if (request.kind == urnet::SidecarRunRequestModelTiers) asking = &request;
+    }
+  }
+  if (!asking) tiersLeft_.clear();
+  KeepTiers(tiers_, asking && asking->key != tiersLeft_ && (tiers_ || get_mapped()), *this,
+            context().host, [this, key = asking ? asking->key : std::string()] {
+              // its card stays until the run knows
+              tiersLeft_ = key;
+              ActRequests([key](const auto& c) { c.cancel(key); });
+              DrawSheetsLater();
+            });
 
   const urnet::SidecarRunRequest* notice = nullptr;
   if (const auto* requests = Of(requests_); requests && !noticeKey_.empty()) {

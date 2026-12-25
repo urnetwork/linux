@@ -64,7 +64,10 @@ std::string HoldWords(const std::string& reason) {
     return T_("models_team_tee_floor",
               "Your team allows models in a TEE or on "
               "your device");
-  if (reason == urnet::SidecarBotHoldTeeOnly) return T_("models_tee_only_active", "TEE only is on");
+  if (reason == urnet::SidecarBotHoldTeamTierOff)
+    return T_("model_tiers_model_off_team", "Your team turned its privacy tier off");
+  if (reason == urnet::SidecarBotHoldTierOff)
+    return T_("model_tiers_model_off", "Its privacy tier is off");
   if (reason == urnet::SidecarBotHoldRefused) return T_("models_not_allowed", "Not allowed");
   return {};
 }

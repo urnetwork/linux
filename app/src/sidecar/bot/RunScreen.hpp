@@ -29,6 +29,7 @@
 #include "sidecar/bot/Transcript.hpp"
 #include "sidecar/bot/WorkLine.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -188,11 +189,13 @@ class RunScreen final : public Screen, private BotLink::Run {
   // what the person opened, over the snapshots' own sheets
   bool detailsOpen_ = false;
   std::string noticeKey_;
+  std::string tiersLeft_;  // the request whose page the person left
   std::optional<urnet::SidecarRunCard> changing_;
   std::string delivery_;  // the whole request of a held one
   std::unique_ptr<CompactSheet> compactSheet_;
   std::unique_ptr<ModelChangeSheet> modelSheet_;
   std::unique_ptr<NoticeSheet> noticeSheet_;
+  std::unique_ptr<TiersTask> tiers_;
   std::unique_ptr<OutputSheet> outputSheet_;
   std::unique_ptr<DueSheet> dueSheet_;
   std::unique_ptr<LiveSheet> detailsSheet_;

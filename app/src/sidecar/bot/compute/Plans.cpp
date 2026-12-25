@@ -103,7 +103,7 @@ void Plans::OpenController() {
     // whoever signs in next has a state of their own
     kept_ = std::make_shared<Kept>();
     asked_ = {};
-    sheet_.reset();
+    DropSheet();
     holder_.Close();
     changed_.emit();
     return;
@@ -136,7 +136,7 @@ void Plans::TellAccount() {
 
 void Plans::Ask(std::function<void(const Controller&)> open) {
   // one the person closed a moment ago is asked for again
-  if (sheet_ && !sheet_->get_visible()) sheet_.reset();
+  if (sheet_ && !sheet_->get_visible()) DropSheet();
   if (host_.attached().sidecar) {
     holder_.Act(std::move(open));
   } else {
@@ -149,7 +149,8 @@ void Plans::Open(const std::string& sheet, const std::string& action) {
   Ask([sheet, action](const Controller& c) { c.open(sheet, action); });
 }
 
-void Plans::OpenEnclave(bool indexer) {
+void Plans::OpenEnclave(bool indexer, const std::string& why) {
+  why_ = why;
   Ask([indexer](const Controller& c) {
     c.openEnclave(indexer ? urnet::SidecarComputeSheetIndexer : urnet::SidecarComputeSheetTask);
   });
@@ -189,13 +190,19 @@ void Plans::Draw(const std::shared_ptr<const Snapshot>& snapshot) {
 void Plans::DrawSheet() {
   const Snapshot* now = snapshot();
   if (!now || now->sheet.empty()) {
-    sheet_.reset();
+    DropSheet();
     return;
   }
   // closed, and another one follows: what a plan was bought for
-  if (sheet_ && !sheet_->get_visible() && sheet_->kind() != now->sheet) sheet_.reset();
+  if (sheet_ && !sheet_->get_visible() && sheet_->kind() != now->sheet) DropSheet();
+  const auto tiers = [this, now] {
+    KeepTiers(tiers_, now->launch && now->launch->needs_tiers && sheet_->get_visible(), *sheet_,
+              host_, [this] { holder_.Act([](const Controller& c) { c.dismiss(); }); });
+  };
   if (sheet_) {
+    sheet_->SetLaunchWhy(why_);
     sheet_->Show(*now);
+    tiers();
     return;
   }
   Gtk::Window* window = TopWindow();
@@ -220,8 +227,16 @@ void Plans::DrawSheet() {
                                   [this] {
                                     if (follow_) follow_(Section::Support, {});
                                   }});
+  sheet_->SetLaunchWhy(why_);
   sheet_->Show(*now);
   sheet_->present();
+  tiers();
+}
+
+// What stands over the sheet goes first.
+void Plans::DropSheet() {
+  tiers_.reset();
+  sheet_.reset();
 }
 
 void Plans::Run(const urnet::SidecarComputeHandoff& handoff) {

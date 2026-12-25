@@ -74,6 +74,20 @@ button.ur-bot-line { margin-left: -8px; margin-right: -8px; }
 button.ur-bot-session:hover, button.ur-bot-line:hover { background-color: $liftHover; }
 button.ur-bot-session:active, button.ur-bot-line:active { background-color: $liftPress; }
 
+/* one name of a line of names, which opens what it says of itself */
+button.ur-bot-name-button {
+  background: none; background-image: none; border: none; box-shadow: none; border-radius: 8px;
+  min-height: 32px; padding: 0 4px; margin: 0 -4px; font-weight: 400;
+}
+/* a pill that a press tells more of */
+.ur-bot-told > button {
+  background: none; background-image: none; border: none; box-shadow: none; border-radius: 999px;
+  min-height: 0; min-width: 0; padding: 0;
+}
+.ur-bot-told > button:hover { background-color: $liftHover; }
+button.ur-bot-name-button:hover { background-color: $liftHover; }
+button.ur-bot-name-button:active { background-color: $liftPress; }
+
 button.ur-bot-agent {
   background-image: none; background-color: $card; border: none; box-shadow: none;
   border-radius: 12px; min-height: 32px; padding: 8px 12px; font-weight: 400;

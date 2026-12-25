@@ -5,6 +5,7 @@
 #include "I18n.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/compute/ModelWords.hpp"
+#include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -82,6 +83,7 @@ void ModelCard::Show(const urnet::SidecarModelRow& model, const ModelActs& acts,
     }
   }
   row_.SetTitle(Shown(model.name));
+  SetTier(row_, model.tier_id);
   row_.SetSelected(model.picked || open);
   if (model.session) {
     ShowSession(model, acts);
@@ -91,7 +93,8 @@ void ModelCard::Show(const urnet::SidecarModelRow& model, const ModelActs& acts,
       model.full_names,
       {why ? ModelWhyWords(model.why_id) : std::string(),
        JoinFacts(
-           {ModelPriceWords(model), model.local ? std::string() : Shown(model.privacy),
+           {ModelPriceWords(model),
+            model.local ? std::string() : WithoutTier(model.tier_id, Shown(model.privacy)),
             Shown(model.holder),
             model.any_seller ? T_("models_any_seller", "Any verified seller") : "",
             model.label_signed ? "" : T_("models_unsigned", "Not vouched for by a signed source")}),
