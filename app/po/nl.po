@@ -4299,6 +4299,176 @@ msgctxt "approvals_failed"
 msgid "Couldn’t load approvals."
 msgstr "Goedkeuringen konden niet worden geladen."
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where only an admin of the network can end the approval.
+msgctxt "approvals_lasting_admin"
+msgid "An admin of the network can take this back."
+msgstr "Een beheerder van het netwerk kan dit intrekken."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The question before an approval ends.
+msgctxt "approvals_lasting_ask"
+msgid "Take this approval back?"
+msgstr "Deze goedkeuring intrekken?"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a device's access: a port, a published name, a private network, a shell. The device is the one that loses it.
+msgctxt "approvals_lasting_ask_access"
+msgid "{} loses this access. To get it again, it has to ask you."
+msgstr "{} verliest deze toegang. Om die terug te krijgen, moet het apparaat het je vragen."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for several uses of one action and for finishing work without asking: what changes and what doesn't.
+msgctxt "approvals_lasting_ask_body"
+msgid "From now on, your agent asks you again. What it already did stays as it is."
+msgstr "Vanaf nu vraagt je agent het je opnieuw. Wat hij al heeft gedaan, blijft zoals het is."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.
+msgctxt "approvals_lasting_ask_network"
+msgid "The other network and yours can’t reach each other this way any more."
+msgstr "Het andere netwerk en dat van jou kunnen elkaar zo niet meer bereiken."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.
+msgctxt "approvals_lasting_cloud"
+msgid "Agents on your cloud computers can use it too"
+msgstr "Agents op je cloudcomputers kunnen hem ook gebruiken"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note under the list when older approvals stand than it can show.
+msgctxt "approvals_lasting_cut"
+msgid "You have older approvals that aren’t shown here."
+msgstr "Je hebt oudere goedkeuringen die hier niet worden getoond."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, on a device that may not end approvals.
+msgctxt "approvals_lasting_device"
+msgid "Take this back on another of your devices. This one can’t."
+msgstr "Trek dit in op een ander apparaat van jou. Op dit apparaat kan het niet."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After an approval was taken back.
+msgctxt "approvals_lasting_done"
+msgid "Taken back"
+msgstr "Ingetrokken"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After an approval was taken back, while the history that all devices read doesn't say so yet.
+msgctxt "approvals_lasting_done_untold"
+msgid "Taken back. Your other devices don’t show it yet."
+msgstr "Ingetrokken. Je andere apparaten tonen het nog niet."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where another device of the person's is the only one that can end the approval.
+msgctxt "approvals_lasting_elsewhere"
+msgid "Take this back on {}."
+msgstr "Trek dit in op {}."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. When nothing lasts.
+msgctxt "approvals_lasting_empty"
+msgid "Nothing is allowed for longer than one time."
+msgstr "Niets is voor langer dan één keer toegestaan."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The title of the list of approvals that were taken back.
+msgctxt "approvals_lasting_ended"
+msgid "No longer allowed"
+msgstr "Niet meer toegestaan"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that was taken back: the device it was taken back on, and when.
+msgctxt "approvals_lasting_ended_on"
+msgid "Taken back on {0}, {1}"
+msgstr "Ingetrokken op {0}, {1}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the device it was given for.
+msgctxt "approvals_lasting_for"
+msgid "For {}"
+msgstr "Voor {}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the approval had ended before.
+msgctxt "approvals_lasting_gone"
+msgid "This had already ended."
+msgstr "Dit was al beëindigd."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A group of the list and a filter: what is shared with another network, or by one.
+msgctxt "approvals_lasting_networks"
+msgid "Other networks"
+msgstr "Andere netwerken"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that never ends by itself.
+msgctxt "approvals_lasting_no_end"
+msgid "Until you take it back"
+msgstr "Tot je hem intrekt"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that no request asked for: the person set it up themselves, such as a repository they added to their list.
+msgctxt "approvals_lasting_no_record"
+msgid "You set this up yourself"
+msgstr "Je hebt dit zelf ingesteld"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.
+msgctxt "approvals_lasting_not_confirmed"
+msgid "Your key didn’t confirm this, so nothing was taken back."
+msgstr "Je sleutel heeft dit niet bevestigd, dus er is niets ingetrokken."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.
+msgctxt "approvals_lasting_note"
+msgid "What you allowed for longer than one time. Take one back, and your agents have to ask again."
+msgstr "Wat je voor langer dan één keer hebt toegestaan. Trek je iets in, dan moeten je agents het opnieuw vragen."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the device the person said yes on.
+msgctxt "approvals_lasting_on"
+msgid "Approved on {}"
+msgstr "Goedgekeurd op {}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the computer that asked also approved it, with the approval key it holds.
+msgctxt "approvals_lasting_own_key"
+msgid "Approved with the key on {}"
+msgstr "Goedgekeurd met de sleutel op {}"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. What was allowed: a device reaches a private network through another device.
+msgctxt "approvals_lasting_route"
+msgid "Reach a private network"
+msgstr "Een privénetwerk bereiken"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The hint of the search field over a long list.
+msgctxt "approvals_lasting_search"
+msgid "Search approvals"
+msgstr "Goedkeuringen zoeken"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A group of the list and a filter: approvals that cover several uses of one action, such as ten emails to one address.
+msgctxt "approvals_lasting_several"
+msgid "Several uses"
+msgstr "Meerdere keren"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. What was allowed: a device opens a command line on another device.
+msgctxt "approvals_lasting_shell"
+msgid "Open a shell"
+msgstr "Een shell openen"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note over the list while some kinds of approvals can't be read.
+msgctxt "approvals_lasting_some_unread"
+msgid "Some approvals can’t be read right now, so this list isn’t complete."
+msgstr "Sommige goedkeuringen kunnen nu niet worden gelezen, dus deze lijst is niet volledig."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the list was read again and the approval is still in it.
+msgctxt "approvals_lasting_still"
+msgid "This wasn’t taken back. Try again."
+msgstr "Dit is niet ingetrokken. Probeer het opnieuw."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The button that ends an approval, on its row's page and in the question.
+msgctxt "approvals_lasting_take_back"
+msgid "Take back"
+msgstr "Intrekken"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The page's title and the row that opens it from Settings, Approvals.
+msgctxt "approvals_lasting_title"
+msgid "Lasting approvals"
+msgstr "Blijvende goedkeuringen"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when what keeps the approval couldn't be read.
+msgctxt "approvals_lasting_unread"
+msgid "This can’t be read right now, so nothing was taken back. Try again."
+msgstr "Dit kan nu niet worden gelezen, dus er is niets ingetrokken. Probeer het opnieuw."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when no answer came. The page reads the list again and then says which it was.
+msgctxt "approvals_lasting_unsure"
+msgid "No answer came. This may or may not have ended."
+msgstr "Er kwam geen antwoord. Misschien is dit beëindigd, misschien niet."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that covers a number of uses: how many are left of how many.
+msgctxt "approvals_lasting_uses"
+msgid "Uses left: {0} of {1}"
+msgstr "Nog over: {0} van {1}"
+
 #. transfer stats and split rules; Linux: the header over the apps not yet excluded in Settings > Exclude apps from the VPN.
 msgctxt "apps"
 msgid "Apps"
@@ -31718,6 +31888,11 @@ msgctxt "team_change_role"
 msgid "Role"
 msgstr "Rol"
 
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A change that waits for another admin: the name of its kind, beside “Change roles” and “Remove a device”.
+msgctxt "team_change_role_rights"
+msgid "Rights of a role"
+msgstr "Rechten van een rol"
+
 #. A change by the team’s admins that waits for another admin (TM7): its name in the list. Some people get another role.
 msgctxt "team_change_roles"
 msgid "Change roles"
@@ -31888,6 +32063,31 @@ msgctxt "team_failed"
 msgid "The team couldn’t be read."
 msgstr "Het team kon niet worden gelezen."
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On a group’s page, and the title of its sheet.
+msgctxt "team_group_add"
+msgid "Add people"
+msgstr "Personen toevoegen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Row on a group’s role page, which opens the group’s people.
+msgctxt "team_group_edit"
+msgid "Change who is in it"
+msgstr "Wijzigen wie erin zit"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A group’s page without people.
+msgctxt "team_group_empty"
+msgid "Nobody is in this group."
+msgstr "Niemand zit in deze groep."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the sheet, when there is nobody to choose.
+msgctxt "team_group_none"
+msgid "Everyone in the team is in it already, or nobody matches."
+msgstr "Iedereen in het team zit er al in, of niemand komt overeen."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Its search field.
+msgctxt "team_group_search"
+msgid "Search people"
+msgstr "Personen zoeken"
+
 #. Android Team TM2 and TM8 identity provider
 msgctxt "team_identity_provider"
 msgid "Identity provider"
@@ -31992,6 +32192,81 @@ msgstr "Programma’s die dit gebruiken, werken niet meer met dit team."
 msgctxt "team_oauth_clients"
 msgid "OAuth clients"
 msgstr "OAuth-clients"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A size to choose for the role’s range of IP addresses.
+msgctxt "team_own_role_addresses"
+msgid "Room for {} devices"
+msgstr "Plaats voor {} apparaten"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the choice of the range. An address must not look like a proof.
+msgctxt "team_own_role_addresses_about"
+msgid "Devices of this role get an address from this range. It doesn’t prove the role, and gives no access."
+msgstr "Apparaten met deze rol krijgen een adres uit dit bereik. Het bewijst de rol niet en geeft geen toegang."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: devices with its tag have the role.
+msgctxt "team_own_role_devices"
+msgid "For devices"
+msgstr "Voor apparaten"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under “Can manage”. The most important sentence of the page: the access comes at once, the right to manage only once enough people have signed.
+msgctxt "team_own_role_halves"
+msgid "People added to the role get its access at once. They get its rights only when Owners and Admins have signed."
+msgstr "Wie aan de rol wordt toegevoegd, krijgt meteen de toegang. De rechten volgen pas als eigenaren en beheerders hebben ondertekend."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Why a role can’t be removed yet.
+msgctxt "team_own_role_has_rights"
+msgid "First take the rights from everyone who has them."
+msgstr "Neem eerst de rechten af van iedereen die ze heeft."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field: it has signs that no name can have, or is too long.
+msgctxt "team_own_role_name_bad"
+msgid "A role can’t have this name."
+msgstr "Een rol kan deze naam niet hebben."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field.
+msgctxt "team_own_role_name_taken"
+msgid "Another role has this name already."
+msgstr "Een andere rol heeft deze naam al."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under Roles (TM5): the button, and the title of the page that makes one.
+msgctxt "team_own_role_new"
+msgid "New role"
+msgstr "Nieuwe rol"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: people can have the role.
+msgctxt "team_own_role_people"
+msgid "For people"
+msgstr "Voor mensen"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Button on a role’s page. It takes the role away, not its people.
+msgctxt "team_own_role_remove"
+msgid "Remove role"
+msgstr "Rol verwijderen"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under name, people, devices and addresses: how these are saved.
+msgctxt "team_own_role_shared"
+msgid "Name, people, devices and addresses are saved together with your other changes to the access rules."
+msgstr "Naam, mensen, apparaten en adressen worden samen met je andere wijzigingen van de toegangsregels opgeslagen."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Heading over the roles that the team made itself, above “Built in”.
+msgctxt "team_own_roles"
+msgid "The team’s own roles"
+msgstr "Eigen rollen van het team"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Asked once, before the first own role of a team that existed before.
+msgctxt "team_own_roles_turn_on"
+msgid "Turn on the team’s own roles?"
+msgstr "Eigen rollen van het team aanzetten?"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question.
+msgctxt "team_own_roles_turn_on_about"
+msgid "This can’t be turned off again."
+msgstr "Dit kan niet meer worden uitgezet."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.
+msgctxt "team_own_roles_turn_on_devices"
+msgid "These devices pause until they’re updated"
+msgstr "Deze apparaten pauzeren tot ze zijn bijgewerkt"
 
 #. Team People (TM1): the Team overview's People navigation row, the destination heading, and the named directory-loading slot.
 msgctxt "team_people"
@@ -32293,6 +32568,116 @@ msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "Verwijderd. De toegang is beëindigd."
 
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who is in the role, but whose rights nobody has signed.
+msgctxt "team_right_access_only"
+msgid "Has the access, not the rights"
+msgstr "Heeft de toegang, niet de rechten"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_billing"
+msgid "See and change the plan, seats and payment"
+msgstr "Abonnement, plaatsen en betaling bekijken en wijzigen"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Title of the sheet on which a change of the rights is signed.
+msgctxt "team_right_change"
+msgid "Change who can manage what?"
+msgstr "Wijzigen wie wat kan beheren?"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_devices"
+msgid "Let devices in and remove them"
+msgstr "Apparaten toelaten en verwijderen"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under “Discard your changes?” (team_rules_discard_title), on leaving the page of the rights with something chosen.
+msgctxt "team_right_discard_body"
+msgid "Nobody’s rights change."
+msgstr "Niemands rechten veranderen."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. What came of it.
+msgctxt "team_right_done"
+msgid "The rights were changed."
+msgstr "De rechten zijn gewijzigd."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. On that sheet, under a person’s address. A list of rights follows.
+msgctxt "team_right_gains"
+msgid "Gets: {}"
+msgstr "Krijgt: {}"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Heading over the people of the role, each with a switch.
+msgctxt "team_right_holders"
+msgid "Who has these rights"
+msgstr "Wie deze rechten heeft"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch. To end a key is to revoke it.
+msgctxt "team_right_keys"
+msgid "Make and end auth keys, API keys and OAuth clients"
+msgstr "Authenticatiesleutels, API-sleutels en OAuth-clients maken en intrekken"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. On a role’s page, under “Who has these rights” (team_right_holders), the second line of a person who left the role while the rights that owners and admins signed for them still count. The other half of team_right_access_only.
+msgctxt "team_right_left_role"
+msgid "Not in the role anymore, but still has its rights"
+msgstr "Niet meer in de rol, maar heeft de rechten nog"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. On that sheet, under a person’s address. A list of rights follows.
+msgctxt "team_right_loses"
+msgid "Loses: {}"
+msgstr "Verliest: {}"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the right to see everything, which can’t be turned off while another right is on.
+msgctxt "team_right_needs_read"
+msgid "Comes with every other right."
+msgstr "Hoort bij elk ander recht."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off for this person.
+msgctxt "team_right_no_admin"
+msgid "Only Owners and Admins give rights."
+msgstr "Alleen eigenaren en beheerders geven rechten."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who can’t get the rights yet.
+msgctxt "team_right_no_device"
+msgid "None of their devices is in the team’s network yet."
+msgstr "Geen van hun apparaten zit al in het netwerk van het team."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In place of the rights.
+msgctxt "team_right_no_people"
+msgid "A role for devices only has no rights."
+msgstr "Een rol voor alleen apparaten heeft geen rechten."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off for this person. Their own role in the team doesn’t have the right.
+msgctxt "team_right_not_yours"
+msgid "You can’t change this, because your own role doesn’t have it."
+msgstr "Je kunt dit niet wijzigen, omdat je eigen rol dit recht niet heeft."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In place of the rights, in a team that existed before own roles did.
+msgctxt "team_right_off"
+msgid "The team has to turn on its own roles first."
+msgstr "Het team moet eerst eigen rollen aanzetten."
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch. Member is the built-in role.
+msgctxt "team_right_people"
+msgid "Invite people as Members, and remove people who manage nothing"
+msgstr "Mensen als lid uitnodigen, en mensen verwijderen die niets beheren"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_policy"
+msgid "Change the access rules, groups, tags, roles and DNS"
+msgstr "Toegangsregels, groepen, tags, rollen en DNS wijzigen"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
+msgctxt "team_right_read"
+msgid "See the team’s settings, devices and audit log"
+msgstr "Instellingen, apparaten en auditlogboek van het team bekijken"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. The button that shows what would change for whom, before it is signed.
+msgctxt "team_right_review"
+msgid "Review the rights"
+msgstr "Rechten controleren"
+
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off: with so few people, a change of it could never get enough signatures.
+msgctxt "team_right_too_few"
+msgid "Too few people in the team could sign this."
+msgstr "Te weinig mensen in het team zouden dit kunnen ondertekenen."
+
 #. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. The row that opens it, and its button.
 msgctxt "team_role_change"
 msgid "Change role"
@@ -32453,6 +32838,11 @@ msgctxt "team_roles_block_taken"
 msgid "{0} of {1} addresses taken"
 msgstr "{0} van {1} adressen bezet"
 
+#. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Heading over the seven roles that every team has, such as Owner and Admin.
+msgctxt "team_roles_built_in"
+msgid "Built in"
+msgstr "Ingebouwd"
+
 #. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. Nobody has written a policy for this team yet.
 msgctxt "team_roles_default_policy"
 msgid "This team uses the policy that every team starts with."
@@ -32512,6 +32902,331 @@ msgctxt "team_roles_upgrade"
 msgid "The team’s policy has rules that this version of the app can’t read. Update the app."
 msgstr "Het beleid van het team heeft regels die deze versie van de app niet kan lezen. Werk de app bij."
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule or a person that the person added and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_added"
+msgid "Added"
+msgstr "Toegevoegd"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: the Team’s admins.
+msgctxt "team_rule_admins"
+msgid "Admins"
+msgstr "Beheerders"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: the Team’s auditors.
+msgctxt "team_rule_auditors"
+msgid "Auditors"
+msgstr "Auditors"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_approvers"
+msgid "The team’s plan allows one approval, not two."
+msgstr "Het abonnement van het team staat één goedkeuring toe, geen twee."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, and on a group’s page in place of the ways to change it.
+msgctxt "team_rule_bad_directory"
+msgid "Your identity provider keeps this group."
+msgstr "Je identiteitsprovider beheert deze groep."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: one of the three is still empty.
+msgctxt "team_rule_bad_empty"
+msgid "Choose from whom, what they can reach and what it allows."
+msgstr "Kies voor wie de regel is, wat ze kunnen bereiken en wat de regel toestaat."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_group"
+msgid "The team has no such group: {}"
+msgstr "Het team heeft deze groep niet: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_limit"
+msgid "The team’s plan has no room for more rules or groups."
+msgstr "Het abonnement van het team heeft geen ruimte voor meer regels of groepen."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_network"
+msgid "The team knows no such network: {}"
+msgstr "Het team kent dit netwerk niet: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, for a reason without words of its own.
+msgctxt "team_rule_bad_other"
+msgid "The policy doesn’t take this."
+msgstr "Het beleid accepteert dit niet."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_person"
+msgid "Not in the team: {}"
+msgstr "Niet in het team: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: known to the policy, and of a kind that this field doesn’t take.
+msgctxt "team_rule_bad_place"
+msgid "This can’t stand here: {}"
+msgstr "Dit kan hier niet staan: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_ports"
+msgid "Ports only go with devices."
+msgstr "Poorten horen alleen bij apparaten."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_repo"
+msgid "The team has no such repository: {}"
+msgstr "Het team heeft deze repository niet: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_role"
+msgid "One of the team’s roles is made of this group."
+msgstr "Een van de rollen van het team bestaat uit deze groep."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_rule"
+msgid "These parts don’t go together."
+msgstr "Deze delen gaan niet samen."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_tag"
+msgid "The team has no such tag: {}"
+msgstr "Het team heeft deze tag niet: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor and in the review: why the policy doesn’t take a rule.
+msgctxt "team_rule_bad_text"
+msgid "A rule can’t name this: {}"
+msgstr "Een regel kan dit niet noemen: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rule_bad_too_long"
+msgid "The team’s plan doesn’t allow access for this long."
+msgstr "Het abonnement van het team staat zo lange toegang niet toe."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours. Only through is team_rules_via.
+msgctxt "team_rule_bad_via"
+msgid "“Only through” goes with other networks alone."
+msgstr "‘Alleen via’ hoort alleen bij andere netwerken."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule that the person changed and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_changed"
+msgid "Changed"
+msgstr "Gewijzigd"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over the comment that stands above the rule in the policy’s text. It is shown and can’t be changed here.
+msgctxt "team_rule_comment"
+msgid "Comment in the policy"
+msgstr "Opmerking in het beleid"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule that the person changed or removed while another admin did.
+msgctxt "team_rule_conflict"
+msgid "Changed by someone else too"
+msgstr "Ook door iemand anders gewijzigd"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with team_rule_conflict that the person changed.
+msgctxt "team_rule_conflict_changed"
+msgid "Someone else changed this rule too. This is your version. Theirs is in the list as well."
+msgstr "Iemand anders heeft deze regel ook gewijzigd. Dit is jouw versie. De andere staat ook in de lijst."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with team_rule_conflict that the person removed.
+msgctxt "team_rule_conflict_removed"
+msgid "You removed this rule, and someone else changed it meanwhile. Their version is still in force."
+msgstr "Je hebt deze regel verwijderd, en iemand anders heeft hem intussen gewijzigd. Die versie geldt nog steeds."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the sheet for when a rule expires, beside Never.
+msgctxt "team_rule_date"
+msgid "Choose a date"
+msgstr "Datum kiezen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor, where a rule names no port.
+msgctxt "team_rule_every_port"
+msgid "Every port"
+msgstr "Elke poort"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: every person in the Team.
+msgctxt "team_rule_everyone"
+msgid "Everyone in the team"
+msgstr "Iedereen in het team"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What a rule lets people reach through a device.
+msgctxt "team_rule_internet"
+msgid "The internet"
+msgstr "Het internet"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Button under team_rule_conflict_changed: the person’s version becomes a rule of its own, beside the other admin’s.
+msgctxt "team_rule_keep"
+msgid "Keep as a new rule"
+msgstr "Bewaren als nieuwe regel"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor. {parts} are the policy’s own keys.
+msgctxt "team_rule_kept"
+msgid "The rule also has parts that aren’t shown here. They stay as they are: {}"
+msgstr "De regel heeft ook delen die hier niet te zien zijn. Die blijven zoals ze zijn: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about: every device that somebody let into the team’s network.
+msgctxt "team_rule_let_in"
+msgid "Every device that was let in"
+msgstr "Elk apparaat dat is toegelaten"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor, when another admin saved the policy while the rule was open.
+msgctxt "team_rule_meanwhile"
+msgid "Someone else changed this rule meanwhile. Your version is kept beside theirs."
+msgstr "Iemand anders heeft deze regel intussen gewijzigd. Jouw versie blijft naast de andere staan."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In a rule’s menu, beside Move up (bot_deadline_move_up).
+msgctxt "team_rule_move_down"
+msgid "Move down"
+msgstr "Omlaag"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule that the person moved up or down and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_moved"
+msgid "Moved"
+msgstr "Verplaatst"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about: every device that uses the network, also one that nobody let in. An admin has to notice that before choosing it.
+msgctxt "team_rule_network"
+msgid "Every device, also ones that weren’t let in"
+msgstr "Elk apparaat, ook als het niet is toegelaten"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor: a free text that is kept with the rule.
+msgctxt "team_rule_note"
+msgid "Note"
+msgstr "Notitie"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule that was moved.
+msgctxt "team_rule_order"
+msgid "The order of the rules changes nobody’s access."
+msgstr "De volgorde van de regels verandert niemands toegang."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What a rule lets people reach, or whose approval it needs: the person’s own devices.
+msgctxt "team_rule_own"
+msgid "Their own devices"
+msgstr "Hun eigen apparaten"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Who approves a request.
+msgctxt "team_rule_owner"
+msgid "Whoever owns the device"
+msgstr "Wie het apparaat bezit"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Beside a person in a rule or a group who left the Team.
+msgctxt "team_rule_person_gone"
+msgid "Not in the team anymore"
+msgstr "Niet meer in het team"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The field for a rule’s ports.
+msgctxt "team_rule_port_label"
+msgid "Port or range, such as 8000-8100"
+msgstr "Poort of bereik, zoals 8000-8100"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about.
+msgctxt "team_rule_public"
+msgid "Anyone, also outside the team"
+msgstr "Iedereen, ook buiten het team"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule or a person that the person removed and hasn’t saved. Agrees with rule.
+msgctxt "team_rule_removed"
+msgid "Removed"
+msgstr "Verwijderd"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The field over what can be chosen for From, Can reach, Only through and Who can approve. A person who knows the policy may write group:design or an address.
+msgctxt "team_rule_search"
+msgid "Search, or write it as in the policy"
+msgstr "Zoek, of schrijf het zoals in het beleid"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Who approves a request for a device with a tag.
+msgctxt "team_rule_sponsor"
+msgid "Whoever added the device"
+msgstr "Wie het apparaat heeft toegevoegd"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about.
+msgctxt "team_rule_tagged"
+msgid "Devices with a tag"
+msgstr "Apparaten met een tag"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about.
+msgctxt "team_rule_temporary"
+msgid "Temporary devices"
+msgstr "Tijdelijke apparaten"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with one of the marks, over Undo.
+msgctxt "team_rule_unsaved"
+msgid "This isn’t saved yet."
+msgstr "Dit is nog niet opgeslagen."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about.
+msgctxt "team_rule_untagged"
+msgid "Devices without a tag"
+msgstr "Apparaten zonder tag"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word admin: manage a repository or a mailbox.
+msgctxt "team_rule_way_admin"
+msgid "Manage it"
+msgstr "Het beheren"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word attach: watch and steer agents there.
+msgctxt "team_rule_way_attach"
+msgid "Open Bot sessions there"
+msgstr "Daar Bot-sessies openen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word buy.
+msgctxt "team_rule_way_buy"
+msgid "Buy computing"
+msgstr "Rekenkracht kopen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word create.
+msgctxt "team_rule_way_create"
+msgid "Create cloud computers"
+msgstr "Cloudcomputers maken"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word deposit.
+msgctxt "team_rule_way_deposit"
+msgid "Add to it without reading it"
+msgstr "Er iets aan toevoegen zonder het te lezen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What a rule allows (the policy’s word dial): to connect to a device or a service.
+msgctxt "team_rule_way_dial"
+msgid "Connect to it"
+msgstr "Er verbinding mee maken"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word infer.
+msgctxt "team_rule_way_infer"
+msgid "Use AI models"
+msgstr "AI-modellen gebruiken"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word listen: to answer connections made to a name.
+msgctxt "team_rule_way_listen"
+msgid "Answer connections"
+msgstr "Verbindingen beantwoorden"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word publish.
+msgctxt "team_rule_way_publish"
+msgid "Publish at an address"
+msgstr "Op een adres publiceren"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word query.
+msgctxt "team_rule_way_query"
+msgid "Search it"
+msgstr "Erin zoeken"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word read: a repository or a mailbox.
+msgctxt "team_rule_way_read"
+msgid "Read"
+msgstr "Lezen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word route.
+msgctxt "team_rule_way_route"
+msgid "Carry traffic to other networks"
+msgstr "Verkeer naar andere netwerken doorgeven"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word send.
+msgctxt "team_rule_way_send"
+msgid "Send mail from it"
+msgstr "Er e-mail vandaan sturen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word ssh.
+msgctxt "team_rule_way_ssh"
+msgid "Sign in to it with SSH"
+msgstr "Er met SSH op inloggen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). The policy’s word write.
+msgctxt "team_rule_way_write"
+msgid "Read and write"
+msgstr "Lezen en schrijven"
+
 #. Check access (TM7): under an answer that was asked for a role, a group or a tag, and not for a device.
 msgctxt "team_rules_about_role"
 msgid "This answer is for someone who has only this role, group or tag. Others that they have can let them reach more."
@@ -32522,10 +33237,20 @@ msgctxt "team_rules_added"
 msgid "Rules added"
 msgstr "Toegevoegde regels"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Over the text of a rule as it will be.
+msgctxt "team_rules_after"
+msgid "After"
+msgstr "Na"
+
 #. Check access (TM7): the answer, over its reason.
 msgctxt "team_rules_allowed"
 msgid "Yes, this is allowed"
 msgstr "Ja, dit is toegestaan"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A list of people or devices that is cut.
+msgctxt "team_rules_and_more"
+msgid "{0} and {1} more"
+msgstr "{0} en nog {1}"
 
 #. Access rules (TM7), one rule that gives access only once somebody approved a request: the label before how many people must approve.
 msgctxt "team_rules_approvals_needed"
@@ -32542,6 +33267,16 @@ msgctxt "team_rules_at_most"
 msgid "For at most"
 msgstr "Voor maximaal"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Over the text of a rule as the policy has it now.
+msgctxt "team_rules_before"
+msgid "Before"
+msgstr "Voor"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over what has to be put right first.
+msgctxt "team_rules_blocked"
+msgid "This can’t be saved yet"
+msgstr "Dit kan nog niet worden opgeslagen"
+
 #. Access rules (TM7): the title of the question before a change is saved. What it does, and the rules it adds and removes, stand below.
 msgctxt "team_rules_change"
 msgid "Change the access rules?"
@@ -32551,6 +33286,11 @@ msgstr "De toegangsregels wijzigen?"
 msgctxt "team_rules_changed"
 msgid "Nothing was saved. The access rules changed, or they already say this. Check them again."
 msgstr "Er is niets opgeslagen. De toegangsregels zijn gewijzigd, of zeggen dit al. Bekijk ze opnieuw."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What came of a save.
+msgctxt "team_rules_changed_draft"
+msgid "Someone else saved the access rules first, so nothing was saved. Your changes are still here."
+msgstr "Iemand anders heeft de toegangsregels eerder opgeslagen, dus er is niets opgeslagen. Je wijzigingen staan er nog."
 
 #. Access rules (TM7): the row and the title of the page that answers whether somebody can reach a device.
 msgctxt "team_rules_check"
@@ -32592,10 +33332,70 @@ msgctxt "team_rules_check_who"
 msgid "Who"
 msgstr "Wie"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_unsaved. How many of the person’s changes concern a rule that another admin changed meanwhile; Review waits until none is left.
+msgctxt "team_rules_conflicts"
+msgid "Changed by someone else too: {}"
+msgstr "Ook door iemand anders gewijzigd: {}"
+
 #. Check access (TM7): the answer, over its reason.
 msgctxt "team_rules_denied"
 msgid "No, this isn’t allowed"
 msgstr "Nee, dit is niet toegestaan"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over their addresses.
+msgctxt "team_rules_departed"
+msgid "The rules name people who left the team"
+msgstr "De regels noemen mensen die het team hebben verlaten"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Button under them.
+msgctxt "team_rules_departed_drop"
+msgid "Take them out of the rules"
+msgstr "Uit de regels halen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_discard_title.
+msgctxt "team_rules_discard_body"
+msgid "The team’s access rules stay as they are."
+msgstr "De toegangsregels van het team blijven zoals ze zijn."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Asked before all unsaved changes are thrown away.
+msgctxt "team_rules_discard_title"
+msgid "Discard your changes?"
+msgstr "Je wijzigingen verwerpen?"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: what they may ask for.
+msgctxt "team_rules_effect_ask"
+msgid "Ask for {0}: {1}"
+msgstr "Om {0} vragen: {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_effect_own"
+msgid "Reach their own devices"
+msgstr "Hun eigen apparaten bereiken"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_effect_own_route"
+msgid "Reach other networks through their own devices"
+msgstr "Andere netwerken bereiken via hun eigen apparaten"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under them: which devices. A fact, not a request to the reader.
+msgctxt "team_rules_effect_reach"
+msgid "Reach {}"
+msgstr "{} bereiken"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: a repository, a mailbox or a model, and what they may do with it.
+msgctxt "team_rules_effect_resource"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_effect_route"
+msgid "Reach other networks through {}"
+msgstr "Andere netwerken bereiken via {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the two lists.
+msgctxt "team_rules_effects_more"
+msgid "Not all of them are listed. {} more"
+msgstr "Niet alles staat in de lijst. Nog {}"
 
 #. Access rules (TM7): in the place of the list, for a policy without a rule.
 msgctxt "team_rules_empty"
@@ -32606,6 +33406,16 @@ msgstr "Geen enkele regel geeft iemand toegang tot iets."
 msgctxt "team_rules_enclaves_off"
 msgid "The network hasn’t turned on cloud computers, which this needs."
 msgstr "Het netwerk heeft cloudcomputers niet aangezet, en die zijn hiervoor nodig."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people and devices and what they gain.
+msgctxt "team_rules_gains"
+msgid "Who gets access"
+msgstr "Wie toegang krijgt"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.
+msgctxt "team_rules_kept"
+msgid "The policy also has parts that aren’t shown here. They stay as they are: {}"
+msgstr "Het beleid heeft ook delen die hier niet te zien zijn. Die blijven zoals ze zijn: {}"
 
 #. Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.
 msgctxt "team_rules_left_other"
@@ -32632,10 +33442,30 @@ msgctxt "team_rules_line"
 msgid "{0} can reach {1}"
 msgstr "{0} kan {1} bereiken"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people and devices and what they lose.
+msgctxt "team_rules_loses"
+msgid "Who loses access"
+msgstr "Wie toegang verliest"
+
 #. Access rules (TM7): under a list of roles, groups, tags or devices to choose from, which has only the first that match.
 msgctxt "team_rules_more"
 msgid "There are more. Search to find the rest."
 msgstr "Er zijn er meer. Zoek om de rest te vinden."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Access rules (TM7). The plus in the bar, the title of the sheet with the two kinds, and the title of the editor for a rule that isn’t in the policy yet.
+msgctxt "team_rules_new"
+msgid "New rule"
+msgstr "Nieuwe regel"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In that sheet: a rule that gives access at once.
+msgctxt "team_rules_new_access"
+msgid "Let people reach something"
+msgstr "Mensen toegang tot iets geven"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In that sheet: a rule by which people may ask, and somebody approves each time. team_role_rule_request stands under it.
+msgctxt "team_rules_new_request"
+msgid "Let people ask for access"
+msgstr "Mensen om toegang laten vragen"
 
 #. Access rules (TM7): why the switch for people’s own Bot sessions can’t be changed: it is on.
 msgctxt "team_rules_no_policy"
@@ -32687,6 +33517,11 @@ msgctxt "team_rules_own_sessions_some"
 msgid "The rules let only some people do this."
 msgstr "De regels staan dit alleen voor sommige mensen toe."
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title over people whom the policy didn’t name before, with role and number of devices, so that a wrong address is noticed.
+msgctxt "team_rules_people"
+msgid "Named for the first time"
+msgstr "Voor het eerst genoemd"
+
 #. Access rules (TM7): one rule in the list, after whom it lets reach what. Port numbers of a network, separated by commas.
 msgctxt "team_rules_ports"
 msgid "Ports {}"
@@ -32702,30 +33537,125 @@ msgctxt "team_rules_removed"
 msgid "Rules removed"
 msgstr "Verwijderde regels"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review.
+msgctxt "team_rules_repos"
+msgid "Repositories that other devices can read after this: {}"
+msgstr "Repository’s die andere apparaten hierna kunnen lezen: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title of the page that shows what saving does.
+msgctxt "team_rules_review"
+msgid "Review your changes"
+msgstr "Controleer je wijzigingen"
+
 #. Access rules (TM7): over the list of the rules.
 msgctxt "team_rules_rules"
 msgid "Rules"
 msgstr "Regels"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What came of a review.
+msgctxt "team_rules_same"
+msgid "The rules already say this. There was nothing to save."
+msgstr "De regels zeggen dit al. Er was niets om op te slaan."
 
 #. Access rules (TM7): after a change was saved.
 msgctxt "team_rules_saved"
 msgid "Saved. Each device follows the new rules as soon as it has them."
 msgstr "Opgeslagen. Elk apparaat volgt de nieuwe regels zodra het ze heeft."
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Last line of Access rules: who saved the policy that is in force, an address or You, and when.
+msgctxt "team_rules_saved_by"
+msgid "Saved by {0}, {1}"
+msgstr "Opgeslagen door {0}, {1}"
+
 #. Access rules (TM7): the search field over the rules.
 msgctxt "team_rules_search"
 msgid "Search rules"
 msgstr "Regels zoeken"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A row on Access rules of a Team that still follows the policy every team starts with, and the title of what it shows before it is saved.
+msgctxt "team_rules_start"
+msgid "Give the team its own policy"
+msgstr "Het team een eigen beleid geven"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_start.
+msgctxt "team_rules_start_about"
+msgid "The rules stay the same. After that they can be changed."
+msgstr "De regels blijven hetzelfde. Daarna kun je ze wijzigen."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A test in the policy that would fail. {check} is the policy’s own text.
+msgctxt "team_rules_test_allow"
+msgid "A test wants this allowed: {0}, {1}"
+msgstr "Een test wil dat dit mag: {0}, {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
+msgctxt "team_rules_test_refuse"
+msgid "A test wants this refused: {0}, {1}"
+msgstr "Een test wil dat dit niet mag: {0}, {1}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Button beside it.
+msgctxt "team_rules_test_remove"
+msgid "Remove the test"
+msgstr "Test verwijderen"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: whether it passes can’t be told here.
+msgctxt "team_rules_test_unknown"
+msgid "This device can’t run a test: {}"
+msgstr "Dit apparaat kan een test niet uitvoeren: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. The policy can hold tests of itself; a save that fails one isn’t made.
+msgctxt "team_rules_tests"
+msgid "Tests that run before each save: {}"
+msgstr "Tests die vóór elke keer opslaan draaien: {}"
 
 #. Check access (TM7): the answer, over its reason: neither yes nor no.
 msgctxt "team_rules_unknown"
 msgid "This device can’t tell"
 msgstr "Dit apparaat kan het niet zeggen"
 
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Foot of Access rules and of a group’s page, over Discard and Review. The changes are on this device alone.
+msgctxt "team_rules_unsaved"
+msgid "Changes not saved: {}"
+msgstr "Niet opgeslagen wijzigingen: {}"
+
 #. Access rules (TM7), one rule: the label before the devices that this access must go through.
 msgctxt "team_rules_via"
 msgid "Only through"
 msgstr "Alleen via"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving. Devices or people.
+msgctxt "team_rules_warn_admins"
+msgid "No admin can reach these anymore: {}"
+msgstr "Geen enkele beheerder kan dit nog bereiken: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_approver"
+msgid "People can ask, but nobody can approve: {}"
+msgstr "Mensen kunnen het vragen, maar niemand kan het goedkeuren: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_everyone"
+msgid "Everyone in the team can reach every device."
+msgstr "Iedereen in het team kan elk apparaat bereiken."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_nobody"
+msgid "No rule is left, so nobody can reach anything."
+msgstr "Er is geen regel meer over, dus niemand kan iets bereiken."
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_outside"
+msgid "Someone outside the team gets access: {}"
+msgstr "Iemand buiten het team krijgt toegang: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving. People.
+msgctxt "team_rules_warn_own"
+msgid "They can’t reach their own devices anymore: {}"
+msgstr "Zij kunnen hun eigen apparaten niet meer bereiken: {}"
+
+#. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A warning before saving.
+msgctxt "team_rules_warn_you"
+msgid "You lose access that you have now."
+msgstr "Je verliest toegang die je nu hebt."
 
 #. Check access (TM7): why the answer is yes: no rule allows it for good, and somebody gave leave for a while.
 msgctxt "team_rules_why_approved"
