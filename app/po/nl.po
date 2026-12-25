@@ -2974,7 +2974,12 @@ msgctxt "approval_key_none_security"
 msgid "With a security key that has a fingerprint reader, this computer can approve changes itself. Plug it in, then add it."
 msgstr "Met een beveiligingssleutel met vingerafdruklezer kan deze computer wijzigingen zelf goedkeuren. Sluit hem aan en voeg hem dan toe."
 
-#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.
+#. Settings > Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.
+msgctxt "approval_key_only_computer"
+msgid "If this is your only device, it then can’t let in another one for up to a year."
+msgstr "Als dit je enige apparaat is, kan het daarna tot een jaar lang geen ander apparaat toelaten."
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).
 msgctxt "approval_key_only_device"
 msgid "If this is your only device, you then can’t approve anything for up to a year."
 msgstr "Als dit je enige apparaat is, kun je daarna tot een jaar lang niets goedkeuren."
