@@ -134,6 +134,8 @@ class Host {
   struct AccountSteps {
     std::function<void(std::function<void(bool added)> then)> addSignIn;
     std::function<void()> read;
+    // the sign-in for the account's pages (AccountSignIn.hpp)
+    std::function<void()> signIn;
   };
   void SetAccountSteps(AccountSteps steps) { accountSteps_ = std::move(steps); }
   void AddSignIn(std::function<void(bool added)> then) {
@@ -143,6 +145,17 @@ class Host {
       then(false);
     }
   }
+  void SignInToAccount() {
+    if (accountSteps_.signIn) accountSteps_.signIn();
+  }
+  // Whether the account's own calls wait for that sign-in: the pages that need them ask
+  // for it in their content's place (Screen::ShowHostState).
+  void SetNeedsAccountSignIn(bool needs) {
+    if (needs == needsAccountSignIn_) return;
+    needsAccountSignIn_ = needs;
+    stateChanged_.emit();
+  }
+  bool needsAccountSignIn() const { return needsAccountSignIn_; }
   void ReadAccount() {
     if (accountSteps_.read) accountSteps_.read();
   }
@@ -214,6 +227,7 @@ class Host {
   std::optional<uint64_t> signIn_;
   Account account_;
   AccountSteps accountSteps_;
+  bool needsAccountSignIn_ = false;
   sigc::signal<void()> accountChanged_;
   // one read of the shell at a time: what is asked meanwhile is one more
   bool reading_ = false;

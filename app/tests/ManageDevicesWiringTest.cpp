@@ -64,11 +64,18 @@ UR_TEST(ManageDevicesWiring_TheHostOpensTheListOnTheRightThing) {
   const std::string onApi =
       wiring::FunctionBody(host, "bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {");
   UR_EXPECT_TRUE(ManageDevicesInOrder(
-      onApi, {"if (forSignIn) {", "byJwt = refusedSignIn_->byJwt;",
-              "retry = [this] { RetryRefusedSignIn(); };", "} else {",
-              "if (signedOut_.load() || !localState_) return false;",
-              "byJwt = StoredSignInLocked().byJwt;",
-              "urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry));"}));
+      onApi, {"if (!forSignIn) {",
+              "if (signedOut_.load() || !api_->hasNetworkCredential()) return false;",
+              "manageDevicesVc_ = api_->openManageDevicesViewController();",
+              "manageDevicesOwner_ = ManageDevicesOwner::Api;", "byJwt = refusedSignIn_->byJwt;",
+              "urnet::newSignInManageDevicesViewController(",
+              "*api_, byJwt, [this] { RetryRefusedSignIn(); });",
+              "manageDevicesOwner_ = ManageDevicesOwner::SignIn;"}));
+  // and the window asks for the account's sign-in before it opens the account's list
+  UR_EXPECT_TRUE(ManageDevicesInOrder(
+      wiring::FunctionBody(wiring::ReadCode("MainWindow.cpp"), "void MainWindow::ShowManageDevicesSheet("),
+      {"if (!forSignIn && signedIn_ && !host_.HasAccountSignIn()) {", "OpenAccountSignIn(",
+       "return;", "manageDevicesSheet_->Open(forSignIn, message);"}));
   // the listener copies the handler, drops an older open's snapshot and takes
   // no lock of this host's (the list calls it from inside start too)
   const std::string start =

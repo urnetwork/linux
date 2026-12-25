@@ -58,6 +58,8 @@ src/EarningsPage.cpp
 src/ProtocolBoard.cpp
 src/StartupFailure.cpp
 src/AccountPage.cpp
+src/AccountSignIn.hpp
+src/AccountSignInGate.cpp
 src/AdvancedSheet.cpp
 src/ReferralRoyalty.cpp
 src/ReferralCodeBox.cpp

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 #include "sidecar/Areas.hpp"
 
@@ -50,6 +51,21 @@ inline constexpr const char* kTakeBack = "take_back";
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in, by its port and name: "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
+
+// The sites that the person signed in to.
+inline constexpr const char* kConnectedApps = "A5";
+
+// Whether a page shows or changes the account itself, or lets this device into the network:
+// the server answers only the account's sign-in there, never this device's own.
+inline bool NeedsAccountSignIn(std::string_view screen) {
+  for (const std::string_view page :
+       {kTeam, kTeamNetworks, kTeamPeople, kTeamAdd, kTeamJoin, kTeamAsk, kTeamWaiting,
+        kTeamAuthKeys, kTeamRoles, kTeamRules, kTeamOauthClients, kTeamSignIn, kTeamDomains,
+        kTeamAudit, kTeamWebhooks, kTeamPlan, kConnectedApps, kSetUp, kRestore, kTakeBack}) {
+    if (screen == page) return true;
+  }
+  return false;
+}
 
 // Whom a public name lets in, "" for one that is not known.
 std::string BridgeAudience(const std::string& id);

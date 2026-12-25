@@ -31,6 +31,7 @@
 #include "FailsafeNotice.hpp"
 #include "Formatters.hpp"
 #include "UrTheme.hpp"
+#include "WalletBridgeRoute.hpp"
 #include "I18n.hpp"
 #include "KeyedFlow.hpp"
 #include "RecoveryPhraseNotice.hpp"
@@ -139,6 +140,8 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
 }
 
 Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
+  // a sign-in the person left, or signed out from: its answer is nobody's
+  if (bridge::IsSuperseded(r.error)) return {};
   // a busy server, or a call that needs a sign-in, by the sdk's kind of the
   // call's error (linux audit LIN-12); a sign-in whose outcome is unknown
   // keeps the screen's line, since its retry sends a fresh request
@@ -897,6 +900,13 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
 // control client (DaemonAuthOutcome). It is rendered from its own copy table
 // below and never through the DaemonUnreachable arm.
 void MainWindow::StartTunnelUi(const char* reason) {
+  if (accountSignInOpen_) {
+    // every sign-in screen ends here: this one was for the account's pages, and
+    // the connection is as the person left it
+    g_message("auth: the account's sign-in was kept (%s)", reason);
+    CloseAccountSignIn(true);
+    return;
+  }
   StartTunnelUi(reason, urnet::ConnectGestureConnectButton, SdkHost::ConnectTarget{});
 }
 
@@ -1055,6 +1065,7 @@ void MainWindow::BuildChrome() {
 }
 
 namespace {
+Gtk::Label* MakeStepHeading(const Glib::ustring& text);
 
 // URButton (android URButton.kt via windows UrButtonBaseStyle): one component,
 // two styles. PRIMARY = BlueMedium/white; SECONDARY = white/black.
@@ -1139,6 +1150,28 @@ void MainWindow::BuildLogin() {
   heroBin_->set_size_request(-1, 200);  // the narrow slot's cap
   loginPanel_->append(*heroBin_);
 
+  // ---- for the account's pages (OpenAccountSignIn) --------------------------
+  accountSignInHead_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  auto* leaveSignIn = Gtk::make_managed<Gtk::Button>();
+  leaveSignIn->set_icon_name("go-previous-symbolic");
+  leaveSignIn->add_css_class("flat");
+  leaveSignIn->set_halign(Gtk::Align::START);
+  leaveSignIn->set_tooltip_text(T_("back", "Back"));
+  leaveSignIn->signal_clicked().connect([this] { CloseAccountSignIn(false); });
+  accountSignInHead_->append(*leaveSignIn);
+  accountSignInHead_->append(
+      *MakeStepHeading(T_("account_sign_in_title", "Sign in to your account")));
+  auto* whySignIn = Gtk::make_managed<Gtk::Label>(
+      T_("account_sign_in_body",
+         "Sign in again to see or change your account. This device stays connected, and you stay "
+         "signed in to your account until you close the app."));
+  whySignIn->add_css_class("dim-label");
+  whySignIn->set_wrap(true);
+  whySignIn->set_xalign(0);
+  accountSignInHead_->append(*whySignIn);
+  accountSignInHead_->set_visible(false);
+  loginPanel_->append(*accountSignInHead_);
+
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   // a sign-in to finish comes first: its account exists, and only this
@@ -1182,6 +1215,7 @@ void MainWindow::BuildLogin() {
     stack_.set_visible_child("instant");
   });
   pillGroup->append(*instant);
+  createInstantBtn_ = instant;
   walletBin_ = WrapInBin(*pillGroup);
   loginPanel_->append(*walletBin_);
 
@@ -1298,6 +1332,7 @@ void MainWindow::BuildLogin() {
     networkServerSheet_->present();
   });
   loginPanel_->append(*networkServerLink);
+  networkServerLink_ = networkServerLink;
 
   loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana,
                        finishSignInBtn_};
@@ -1376,6 +1411,8 @@ void MainWindow::ApplyLoginBreakpoint(bool wide) {
     loginFormColumn_->set_size_request(-1, -1);
   }
   g_object_unref(heroBin_->gobj());
+  // the account's sign-in says why it is there in the narrow column's first lines
+  heroBin_->set_visible(wide || !accountSignInOpen_);
   carousel_->HostReparented();
 }
 
@@ -1857,7 +1894,7 @@ void MainWindow::OnAppReturned(int64_t awayMillis) {
 }
 
 void MainWindow::RefreshFinishSigningIn() {
-  const bool finish = host_.CanFinishSigningIn();
+  const bool finish = !accountSignInOpen_ && host_.CanFinishSigningIn();
   if (finishSignInBtn_) finishSignInBtn_->set_visible(finish);
   if (finishSignInNotice_) finishSignInNotice_->set_visible(finish);
 }
@@ -1868,6 +1905,70 @@ void MainWindow::OnFinishSigningIn() {
   FinishSignIn([this](std::function<void(AuthResult)> done) {
     host_.FinishSigningIn(std::move(done));
   });
+}
+
+// ---- the account's sign-in, once per start (AccountSignIn.hpp) ----------------
+
+void MainWindow::OpenAccountSignIn(std::function<void()> then) {
+  if (!signedIn_) return;
+  accountSignInThen_ = std::move(then);
+  if (accountSignInOpen_) return;
+  accountSignInOpen_ = true;
+  host_.BeginAccountSignIn();
+  SetAccountSignInForm(true);
+  stack_.set_visible_child("login");
+}
+
+void MainWindow::CloseAccountSignIn(bool kept) {
+  if (!accountSignInOpen_) return;
+  accountSignInOpen_ = false;
+  host_.EndAccountSignIn();
+  SetAccountSignInForm(false);
+  stack_.set_visible_child("home");
+  const auto then = std::exchange(accountSignInThen_, {});
+  RefreshAccountSignIn();
+  if (!kept) return;
+  // what stands behind the cards reads for the first time, and the server can
+  // say again whether this network has the sidecar
+  if (shell_ && shell_->on_navigate && !shell_->CurrentTag().empty()) {
+    shell_->on_navigate(shell_->CurrentTag());
+  }
+  if (sidecar_) sidecar_->Retry();
+  if (then) then();
+}
+
+// The login page as it is for an account that this device is signed in to
+// already, or as the app's own. Its fields start empty either way.
+void MainWindow::SetAccountSignInForm(bool on) {
+  accountSignInHead_->set_visible(on);
+  createInstantBtn_->set_visible(!on);
+  networkServerLink_->set_visible(!on);
+  heroBin_->set_visible(!on || wideLogin_);
+  email_.set_text("");
+  loginUserAuth_.clear();
+  password_.set_text("");
+  passwordError_.set_text("");
+  loginError_.set_text("");
+  if (seedphraseView_) seedphraseView_->get_buffer()->set_text("");
+  browserSignIn_.Settle();
+  discoveringLogin_ = false;
+  signingIn_ = false;
+  if (signInBtn_) signInBtn_->set_sensitive(true);
+  SetLoginBusy(false);
+}
+
+void MainWindow::WithAccountSignIn(std::function<void()> then) {
+  if (!signedIn_ || host_.HasAccountSignIn()) {
+    then();
+    return;
+  }
+  OpenAccountSignIn(std::move(then));
+}
+
+void MainWindow::RefreshAccountSignIn() {
+  const bool needed = signedIn_ && !host_.HasAccountSignIn();
+  for (AccountSignInGate* gate : accountGates_) gate->SetNeeded(needed);
+  if (sidecar_) sidecar_->SetNeedsAccountSignIn(needed);
 }
 
 // Team's network switcher (DESIGN-UI.md A3, TM2): this network is signed out as Sign out
@@ -2688,6 +2789,14 @@ void MainWindow::BuildHome() {
     page->append(*kit::MakePaneEmptyLine(title));
     shell_->SetPage(tag, *page);
   };
+  // a page that shows or changes the account: its card stands in for it until the
+  // app has the account's sign-in
+  const auto gate = [this](Gtk::Widget& page, std::function<void()> signOut = {}) {
+    auto* made = Gtk::make_managed<AccountSignInGate>(
+        page, [this] { OpenAccountSignIn(); }, std::move(signOut));
+    accountGates_.push_back(made);
+    return made;
+  };
   networkPage_ = Gtk::make_managed<NetworkPage>(host_);
   shell_->SetPage("network", *networkPage_);
   earningsPage_ = Gtk::make_managed<EarningsPage>(host_);
@@ -2707,7 +2816,7 @@ void MainWindow::BuildHome() {
     if (shell_) shell_->Navigate("connect");
     if (connectPage_) connectPage_->RevealProvideControls();
   };
-  shell_->SetPage("earnings", *earningsPage_);
+  shell_->SetPage("earnings", *gate(*earningsPage_));
   accountPage_ = Gtk::make_managed<AccountPage>(host_);
   accountPage_->on_snackbar = [this](const Glib::ustring& message, bool error) {
     if (shell_) {
@@ -2773,7 +2882,7 @@ void MainWindow::BuildHome() {
     // the success that held the Pro celebration was closed
     PlayHeldProCelebration();
   });
-  shell_->SetPage("account", *accountPage_);
+  shell_->SetPage("account", *gate(*accountPage_, [this] { accountPage_->RequestSignOut(); }));
   // The "Refer and earn" page: a destination without a rail item, reached from
   // Account's Referrals row and left through its own "‹ Account".
   referralsPage_ = Gtk::make_managed<ReferralsPage>(host_, balance_);
@@ -2822,7 +2931,7 @@ void MainWindow::BuildHome() {
   accountPage_->on_open_sessions = [this] {
     if (shell_) shell_->Navigate("sessions");
   };
-  shell_->SetPage("sessions", *sessionsPage_);
+  shell_->SetPage("sessions", *gate(*sessionsPage_));
   // the window may already be presenting: the page's foreground starts there
   sessionsPage_->SetPresentationActive(windowVisible_);
   // Account -> API keys: a destination without a rail item too, reached from
@@ -2879,7 +2988,7 @@ void MainWindow::BuildHome() {
       if (eraseFlow_.Settle(flow, "erase deleted network")) finish(code);
     });
   };
-  shell_->SetPage("api_keys", *apiKeysPage_);
+  shell_->SetPage("api_keys", *gate(*apiKeysPage_));
   supportPage_ = Gtk::make_managed<SupportPage>(host_);
   supportPage_->on_snackbar = [this](const Glib::ustring& message, bool error) {
     if (shell_) {
@@ -2914,6 +3023,10 @@ void MainWindow::BuildHome() {
   };
   // Connection reminders: the sdk has the switch; the reminders are planned again
   settingsPage_->on_reminders_changed = [this](bool on) { reengage_.RemindersChanged(on); };
+  // the blocked locations are the network's, on every device
+  settingsPage_->with_account_sign_in = [this](std::function<void()> then) {
+    WithAccountSignIn(std::move(then));
+  };
   // Settings > Device: the account's device list
   settingsPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   settingsPage_->on_open_survey = [this] { shell_->Navigate("support"); };
@@ -2930,6 +3043,7 @@ void MainWindow::BuildHome() {
   // the windows tag->load mapping: each destination loads on selection (and
   // again on auth change, through ApplyAuthState)
   shell_->on_navigate = [this](const std::string& tag) {
+    RefreshAccountSignIn();
     // A destination's load must never take the window down: the SDK surface
     // throws urnet::Error on a no-session read, and the preview harness runs
     // with no session by design.
@@ -2990,7 +3104,8 @@ void MainWindow::BuildHome() {
                                signInThen_ = std::move(then);
                                OpenGuestConversion();
                              },
-                             [this] { balance_.FetchNow(); }});
+                             [this] { balance_.FetchNow(); },
+                             [this] { OpenAccountSignIn(); }});
   TellSidecarAccount();
   sidecar_->signal_state().connect([this] {
     ApplySections();
@@ -3112,7 +3227,8 @@ void MainWindow::BuildAuthPages() {
 
   verifyPage_ = Gtk::make_managed<VerifyPage>(host_);
   verifyPage_->on_success = [this] {
-    prefs::Set(kOnboardingPendingKey, true);  // a verified sign-up is a new network
+    // a verified sign-up is a new network
+    if (!accountSignInOpen_) prefs::Set(kOnboardingPendingKey, true);
     StartTunnelUi("sign-up verified");  // auth handler flips the view
   };
   verifyPage_->on_back = [this] { stack_.set_visible_child("login"); };
@@ -3174,6 +3290,12 @@ void MainWindow::OnGetStarted() {
           password_.grab_focus();
           break;
         case LoginRoute::Create:
+          if (accountSignInOpen_) {
+            // nobody's yet, so not this device's account
+            SetLoginError(T_(account_sign_in::kOtherAccount.key,
+                             account_sign_in::kOtherAccount.english));
+            break;
+          }
           // a new user: continue into sign-up with the user auth prefilled
           NavigateCreate(CreateNetworkPage::Mode::Password, routing.userAuth,
                          /*fromHome=*/false);
@@ -3188,6 +3310,7 @@ void MainWindow::OnGetStarted() {
                      routing.authAllowed));
           break;
         case LoginRoute::Error:
+          if (bridge::IsSuperseded(routing.error)) break;
           loginError_.set_text(SignInFailureText(
               routing.sessionLimit, routing.clientLimitPrompt, routing.refusalText,
               T_("there_was_an_error_logging_in", "There was an error logging in")));
@@ -3416,7 +3539,11 @@ void MainWindow::OnWalletAuth(const AuthResult& result) {
   PostToMain([this, result] {
     browserSignIn_.Settle();
     SetLoginBusy(false);
-    if (result.wallet_needs_network) {
+    if (accountSignInOpen_ && (result.wallet_needs_network || result.sso_needs_network)) {
+      // it has no network, so it isn't this device's account
+      SetLoginError(T_(account_sign_in::kOtherAccount.key,
+                       account_sign_in::kOtherAccount.english));
+    } else if (result.wallet_needs_network) {
       // wallet authenticated but has no network: the host kept the signed
       // wallet_auth; finish sign-up on the create page (name + terms)
       loginError_.set_text("");
@@ -3616,6 +3743,7 @@ void MainWindow::OnAccountSignInRequired(const auth_logout::Report& report) {
       g_message("auth: the server rejected the account's sign-in (cause \"%s\"); this device "
                 "stays signed in",
                 report.cause.c_str());
+      RefreshAccountSignIn();
       if (shell_) {
         const auto lookup = [](const auth_logout::Text& text) {
           return std::string(T_(text.key, text.english));
@@ -3648,11 +3776,14 @@ void MainWindow::ShowDeletedNetwork() {
 }
 
 void MainWindow::ApplyAuthState(bool loggedIn) {
+  // a sign-in or a sign-out ends the one for the account's pages
+  CloseAccountSignIn(false);
   // the tray offers its Connect/Disconnect only with a status to act on
   if (signedIn_ != loggedIn) {
     signedIn_ = loggedIn;
     readingApplied_ = false;
   }
+  RefreshAccountSignIn();
   // Home's first entrance (windows homeRevealed_): the first time Home shows
   // in this window, a sign-in made in it crossfades the login flow into Home,
   // as the shell crossfades its destinations. Every other swap is instant: a
@@ -4871,6 +5002,10 @@ void MainWindow::DropTrialReminder() {
 // ---- the device list (ManageDevicesSheet) ---------------------------------------
 
 void MainWindow::ShowManageDevicesSheet(bool forSignIn, const Glib::ustring& message) {
+  if (!forSignIn && signedIn_ && !host_.HasAccountSignIn()) {
+    OpenAccountSignIn([this] { ShowManageDevicesSheet(false, {}); });
+    return;
+  }
   if (!manageDevicesSheet_) {
     manageDevicesSheet_ = std::make_unique<ManageDevicesSheet>(*this, host_);
     // the Pro features notice above the list: its Get Pro is every Get Pro's

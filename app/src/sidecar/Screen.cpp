@@ -539,6 +539,15 @@ void Screen::ShowHostState() {
   const bool over = needsSidecar_ && attached && !said && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || (attached && !inPlace)) {
+    if (context_.host.needsAccountSignIn() && account::NeedsAccountSignIn(route().screen)) {
+      page_.ShowMessage(
+          Glib::ustring(T_("account_sign_in_title", "Sign in to your account")) + "\n" +
+              T_("account_sign_in_body",
+                 "Sign in again to see or change your account. This device stays connected, and "
+                 "you stay signed in to your account until you close the app."),
+          Action{T_("sign_in", "Sign in"), [this] { context_.host.SignInToAccount(); }});
+      return;
+    }
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
   } else if (const auto busy = WordsForBusy(state.busy, state.inApp)) {
     page_.ShowMessage(T_(busy->key, busy->english), std::nullopt);

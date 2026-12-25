@@ -77,6 +77,7 @@ parts = {
         definition(settings, signature)
         for signature in ('SettingsPage::~SettingsPage()', 'Gtk::Window* SettingsPage::RootWindow()',
                           'void SettingsPage::ShowBlockedLocationsSheet()',
+                          'void SettingsPage::OpenBlockedLocationsSheet()',
                           'void SettingsPage::SetBlockedLocationsAuthEpoch(')),
     'NETWORK_DOOR': piece(network, '  auto door = kit::MakePaneTwoLineRowButton(',
                           'detailHost_->append(*door.root);', 'void NetworkPage::RenderDetail()'),

@@ -31,6 +31,7 @@
 #include "LocationFeed.hpp"       // TrimLocationQuery
 #include "LocationSelection.hpp"  // IsLocationSelected
 #include "ManageDevicesPresentation.hpp"  // the Device pane's Manage devices row
+#include "NetworkSpaceConfig.hpp"
 #include "PaneKit.hpp"
 #include "PostQuantumIdentity.hpp"  // ProviderIdentitiesSheet (reused as-is)
 #include "ProductUpdatesFailure.hpp"
@@ -1143,6 +1144,15 @@ void SettingsPage::ShowProductUpdatesFromPrompt() {
   focusProductUpdatesEmail_ = true;
 }
 
+namespace {
+// This device's name in the network as it was read or set last, for a start without the
+// account's sign-in.
+constexpr const char* kDeviceNameKey = "device_name";
+void KeepDeviceName(const std::string& clientId, const std::string& name) {
+  prefs::Set(kDeviceNameKey, nlohmann::json{{"client_id", clientId}, {"name", name}});
+}
+}  // namespace
+
 void SettingsPage::LoadDeviceInfo() {
   if (clientId_.empty()) {
     // Signed in but the service is not up yet: "Attaching device controls…",
@@ -1153,12 +1163,25 @@ void SettingsPage::LoadDeviceInfo() {
     ApplyFieldState(*deviceSpecValue_, state);
     return;
   }
+  const std::string clientId = clientId_;
+  if (!host_.HasAccountSignIn()) {
+    // the network's list needs the account's sign-in, which this page doesn't ask for
+    // (AccountSignIn.hpp): the name read last, or the one this device was added with
+    const auto kept = prefs::Get<nlohmann::json>(kDeviceNameKey, {});
+    deviceName_ = kept.is_object() && kept.value("client_id", std::string()) == clientId
+                      ? kept.value("name", std::string())
+                      : UrDeviceDescription();
+    ApplyFieldState(*deviceNameRow_.value,
+                    deviceName_.empty() ? SettingsFieldState::Empty : SettingsFieldState::Loaded,
+                    deviceName_);
+    ApplyFieldState(*deviceSpecValue_, SettingsFieldState::Loaded, UrDeviceSpec());
+    return;
+  }
   ApplyFieldState(*deviceNameRow_.value, SettingsFieldState::Loading);
   ApplyFieldState(*deviceSpecValue_, SettingsFieldState::Loading);
 
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  const std::string clientId = clientId_;
   host_.api().getNetworkClients(
       [this, epoch, seen, clientId](std::optional<urnet::NetworkClientsResult> result,
                                     std::optional<std::string> err) {
@@ -1189,6 +1212,7 @@ void SettingsPage::LoadDeviceInfo() {
           std::string name = self->device_name;
           if (name.empty()) name = self->description;
           deviceName_ = name;
+          KeepDeviceName(clientId, name);
           ApplyFieldState(*deviceNameRow_.value,
                           name.empty() ? SettingsFieldState::Empty
                                        : SettingsFieldState::Loaded,
@@ -2800,6 +2824,7 @@ void SettingsPage::ShowDeviceNameSheet() {
     deviceNameSheet_->on_saved = [this](const std::string& name) {
       // One writer per surface: the page owns the cached name and the row.
       deviceName_ = name;
+      KeepDeviceName(clientId_, name);
       ApplyFieldState(*deviceNameRow_.value, SettingsFieldState::Loaded, name);
       Snack(T_("device_name_updated", "Device name updated"), false);
     };
@@ -2808,6 +2833,14 @@ void SettingsPage::ShowDeviceNameSheet() {
 }
 
 void SettingsPage::ShowBlockedLocationsSheet() {
+  if (with_account_sign_in) {
+    with_account_sign_in([this] { OpenBlockedLocationsSheet(); });
+  } else {
+    OpenBlockedLocationsSheet();
+  }
+}
+
+void SettingsPage::OpenBlockedLocationsSheet() {
   Gtk::Window* root = RootWindow();
   if (root == nullptr || !host_.AuthEpochCurrent(blockedLocationsAuthEpoch_) ||
       (sheet_open && sheet_open()) ||
