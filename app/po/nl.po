@@ -765,7 +765,7 @@ msgstr "Er is hier nu geen unieke exit beschikbaar."
 #. Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.
 msgctxt "advanced_providers_note"
 msgid "Web and Streaming use both. Auto uses only the most."
-msgstr "Web en Streamen gebruiken beide. Automatisch gebruikt alleen het maximum."
+msgstr "Web en Streamen gebruiken beide. Auto gebruikt alleen het maximum."
 
 #. Advanced provider settings, speed check: the accessibility label of the remove icon next to a provider row, which disconnects that provider.
 msgctxt "advanced_remove_provider"
@@ -1182,12 +1182,12 @@ msgstr "Weergave"
 #. One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row), and the default: the app follows the device's light or dark setting. Keep it short: the three choices share one row.
 msgctxt "appearance_auto"
 msgid "Auto"
-msgstr "Automatisch"
+msgstr "Auto"
 
 #. Line under the Appearance setting's three choices (Dark, Light and Auto) in Settings, saying what Auto does: the app's colors follow the device's light or dark setting (on a computer, the desktop's). Call Auto by the same word as the Auto choice.
 msgctxt "appearance_auto_note"
 msgid "Auto follows your device's light or dark setting."
-msgstr "Automatisch volgt de lichte of donkere instelling van je apparaat."
+msgstr "Auto volgt de lichte of donkere instelling van je apparaat."
 
 #. One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its dark colors. Keep it short: the three choices share one row.
 msgctxt "appearance_dark"
@@ -2802,7 +2802,7 @@ msgstr "Verbindingsopties"
 #. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
 msgctxt "connect_pill_auto_accessibility"
 msgid "Connection mode Auto, using Quality providers. Switch to Speed."
-msgstr "Verbindingsmodus Automatisch, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid."
+msgstr "Verbindingsmodus Auto, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid."
 
 #. The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.
 msgctxt "connect_pill_post_quantum"
@@ -2822,17 +2822,17 @@ msgstr "Snelheid"
 #. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
 msgctxt "connect_pill_speed_accessibility"
 msgid "Connection mode Speed. Switch back to Auto, which uses Quality."
-msgstr "Verbindingsmodus Snelheid. Terug naar Automatisch, dat Kwaliteit gebruikt."
+msgstr "Verbindingsmodus Snelheid. Terug naar Auto, dat Kwaliteit gebruikt."
 
 #. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.
 msgctxt "connect_pill_toast_auto"
 msgid "Auto: as a Pro member, Auto uses Quality providers."
-msgstr "Automatisch: als Pro-lid gebruikt Automatisch Kwaliteitsproviders."
+msgstr "Auto: als Pro-lid gebruikt Auto Kwaliteitsproviders."
 
 #. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.
 msgctxt "connect_pill_toast_speed"
 msgid "Speed: connects to more providers for the fastest setup. Tap again for Auto."
-msgstr "Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Automatisch."
+msgstr "Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Auto."
 
 #. Call to action
 msgctxt "connect_seeker_wallet"
@@ -11867,7 +11867,7 @@ msgstr "Abonnement beheren"
 #. Connect drawer: connection mode Auto
 msgctxt "site_app_mode_auto"
 msgid "Auto"
-msgstr "Automatisch"
+msgstr "Auto"
 
 #. Connect drawer: connection mode Streaming
 msgctxt "site_app_mode_streaming"
@@ -13757,6 +13757,16 @@ msgctxt "top200_sign_this_device"
 msgid "This device"
 msgstr "Dit apparaat"
 
+#. Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.
+msgctxt "top200_starts_epoch"
+msgid "Your spot starts with epoch {0}, around {1}."
+msgstr "Je plek begint met epoch {0}, rond {1}."
+
+#. top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.
+msgctxt "top200_starts_epoch_undated"
+msgid "Your spot starts with epoch {}."
+msgstr "Je plek begint met epoch {}."
+
 #. Headline of the Top 200 tile when eligible.
 msgctxt "top200_you_qualify"
 msgid "You qualify"
@@ -15018,7 +15028,7 @@ msgstr "Widgets"
 #. Connect drawer: the auto connection mode (no fixed window type).
 msgctxt "window_type_auto"
 msgid "Auto"
-msgstr "Automatisch"
+msgstr "Auto"
 
 #. A button label that says "Web".
 msgctxt "window_type_quality"
