@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
 #include <map>
+#include <utility>
 
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
@@ -11,6 +12,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamDelete.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -71,7 +73,19 @@ std::string Tally(const TeamRow& row) {
 class TeamScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit TeamScreen(const ScreenContext& context)
-      : ControllerScreen(context, T_("account_team", "Team")), charges_(*this) {
+      : ControllerScreen(context, T_("account_team", "Team")),
+        charges_(*this),
+        deletion_(*this, {[this](int64_t id, const std::string& name) {
+                            Act([id, name](const Controller& c) { c.setDeletionName(id, name); });
+                          },
+                          [this](int64_t id) { Delete(id); },
+                          [this](int64_t id) {
+                            Act([id](const Controller& c) { c.cancelDeletion(id); });
+                          },
+                          [this] {
+                            if (const auto& backUp = this->context().host.window().backUpKey)
+                              backUp();
+                          }}) {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(waits_);
@@ -95,6 +109,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       column().AddCard(*section.rows);
     }
     column().AddCard(more_);
+    column().AddCard(delete_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamViewController(api);
     });
@@ -152,6 +167,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     ShowTeam(now, member);
     ShowSections(now, member);
     ShowMore(now, &now == snapshot);
+    ShowDelete(now);
     std::vector<FootButton> foot;
     if (now.show_add)
       foot.push_back(
@@ -160,6 +176,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
             now.add_reason_id.empty()}});
     ShowFoot(foot, TeamReason(now.add_reason_id));
     AskCharges(now.charges ? now.charges->change : std::nullopt);
+    ShowDeletion(snapshot ? snapshot->deletion : std::nullopt);
   }
 
  private:
@@ -354,6 +371,52 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  // The Owner's alone. The sheet warns where the Team's key would go with it, so that is
+  // asked before it opens.
+  void ShowDelete(const Snapshot& now) {
+    const std::string& reason = now.delete_reason_id;
+    delete_.Show(now.show_delete ? std::vector<std::string>{reason.empty() ? "on" : "off"}
+                                 : std::vector<std::string>{},
+                 [&](Row& row, size_t) {
+                   row.SetTitle(T_("team_delete_action", "Delete Team"));
+                   if (!reason.empty()) {
+                     row.SetOff(TeamReason(reason));
+                     return;
+                   }
+                   row.SetGo();
+                   row.OnPress([this] {
+                     const auto open = [this, alive = alive()](bool atRisk) {
+                       if (alive.expired()) return;
+                       keyAtRisk_ = atRisk;
+                       Act([](const Controller& c) { c.openDeletion(); });
+                     };
+                     if (const auto& asks = this->context().host.window().keyAtRisk) {
+                       asks(open);
+                     } else {
+                       open(false);
+                     }
+                   });
+                 });
+  }
+
+  void ShowDeletion(const std::optional<urnet::SidecarTeamDeletion>& deletion) {
+    deletion_.Show(deletion, keyAtRisk_);
+    if (!deletion) deleting_ = 0;
+    if (deletion && deletion->id == deleting_ &&
+        deletion->state_id == urnet::SidecarTeamStepFailed && deletionFailed_)
+      std::exchange(deletionFailed_, {})();
+  }
+
+  // Sent once: the window keeps the sign-in it is sent by, and ends that one alone.
+  void Delete(int64_t id) {
+    const auto& begin = this->context().host.window().deleteTeam;
+    if (!begin || deleting_ == id) return;
+    deleting_ = id;
+    auto told = begin();
+    deletionFailed_ = std::move(told.failed);
+    Act([id, gone = std::move(told.gone)](const Controller& c) { c.confirmDeletion(id, gone); });
+  }
+
   HeadRead read_;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
   std::string shownWaits_ = "?";
@@ -368,7 +431,12 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup team_;
   std::map<std::string, Section> sections_;
   KeyedGroup more_;
+  KeyedGroup delete_;
   ActSheet charges_;
+  TeamDeleteSheet deletion_;
+  bool keyAtRisk_ = false;
+  int64_t deleting_ = 0;  // the deletion that was confirmed
+  std::function<void()> deletionFailed_;
 };
 
 // ---- the person's networks (A3) --------------------------------------------------------
@@ -478,7 +546,7 @@ Snapshot SampleTeam(const char* role) {
   snapshot.role_id = role;
   snapshot.tier_id = "team";
   snapshot.show_services = true;
-  snapshot.show_add = owner;
+  snapshot.show_add = snapshot.show_delete = owner;
   snapshot.sections.emplace();
   const auto add = [&snapshot](const char* id, urnet::SidecarTeamRowList rows) {
     urnet::SidecarTeamSection section;
@@ -551,6 +619,14 @@ void AddPreviews(Areas& areas) {
   off.charges->change = asks.charges->change;
   off.charges->change->state_id = urnet::SidecarTeamStepDone;
   add("team-offline", off);
+  Snapshot deletes = SampleTeam(urnet::SidecarTeamRoleOwner);
+  deletes.deletion = urnet::SidecarTeamDeletion{};
+  deletes.deletion->id = 1;
+  deletes.deletion->network_name = deletes.network_name;
+  deletes.deletion->state_id = urnet::SidecarTeamStepConfirm;
+  add("team-delete", deletes);
+  deletes.deletion->state_id = urnet::SidecarTeamStepFailed;
+  add("team-delete-failed", deletes);
   Snapshot personal = SampleOf(urnet::SidecarTeamAccountPersonal);
   personal.show_join = true;
   personal.show_services = true;
