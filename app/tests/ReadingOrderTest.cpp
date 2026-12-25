@@ -83,6 +83,49 @@ class Surface {
   int drawn = 0;
 };
 
+// The session as a reading finds it: its status is empty while nothing says
+// one, as with the window hidden.
+struct Session {
+  bool up = false;
+  std::string status;
+};
+
+// SdkHost::ReadConnectFacts in small: the status the session said last stands
+// for a reading that finds none, and goes with the session.
+class KeepingHost {
+ public:
+  // Runs once, inside the next question, before the old answer is given.
+  std::function<void()> onAsk;
+
+  std::string Change(Session session) {
+    session_ = std::move(session);
+    return Read();
+  }
+
+  std::string Read() {
+    const uint64_t readSequence = numbers_.Next();
+    const Session found = Ask();
+    if (!found.up) {
+      kept_.Keep(readSequence, "");
+      return "";
+    }
+    if (found.status.empty()) return kept_.Get();
+    kept_.Keep(readSequence, found.status);
+    return found.status;
+  }
+
+ private:
+  Session Ask() {
+    const Session answer = session_;
+    if (const auto ask = std::exchange(onAsk, nullptr)) ask();
+    return answer;
+  }
+
+  Session session_;
+  reading_order::Numbers numbers_;
+  reading_order::Kept<std::string> kept_{""};
+};
+
 bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
   size_t from = 0;
   for (const std::string& needle : needles) {
@@ -139,6 +182,27 @@ UR_TEST(ReadingOrder_TheHeldReadingCanBeDrawnAgain) {
   UR_EXPECT_EQ(uint64_t{5}, held.readSequence);
 }
 
+// With the window hidden nothing says a status, and the tray shows the one the
+// session said last: the newest, also when an older reading ends after it.
+UR_TEST(ReadingOrder_AnOlderReadingThatEndsLastLeavesNoOldStatus) {
+  KeepingHost host;
+  host.Change({true, "CONNECTING"});
+  host.onAsk = [&host] { host.Change({true, "CONNECTED"}); };
+  UR_EXPECT_TRUE(host.Read() == "CONNECTING");
+  UR_EXPECT_TRUE(host.Change({true, ""}) == "CONNECTED");
+}
+
+// The same for a session that ended meanwhile: the next one starts without the
+// status of the one before.
+UR_TEST(ReadingOrder_AnOlderReadingThatEndsLastLeavesNoStatusOfAnEndedSession) {
+  KeepingHost host;
+  host.Change({true, "CONNECTED"});
+  host.onAsk = [&host] { host.Change({false, ""}); };
+  UR_EXPECT_TRUE(host.Read() == "CONNECTED");
+  UR_EXPECT_TRUE(host.Change({true, ""}) == "");
+  UR_EXPECT_TRUE(host.Change({true, "CONNECTING"}) == "CONNECTING");
+}
+
 // The number is taken before the first read, and both surfaces draw by it. A
 // render that was asked for with an older reading (the queue settled) draws the
 // one the window holds.
@@ -158,6 +222,19 @@ UR_TEST(ReadingOrderWiring_TheWindowAndThePageDrawByTheNumber) {
                    "void ConnectPage::ApplyConnectReading(const ConnectReading& reading) {"),
       {"if (!reading_order::Admit(reading_, reading)) return;",
        "if (reading == reading_ && renderedApplied_) return;", "reading_ = reading;"}));
+}
+
+// Both parts of the session's last word are kept by the reading's number.
+UR_TEST(ReadingOrderWiring_TheLastKnownStatusIsKeptByTheNumber) {
+  const std::string facts =
+      FunctionBody(ReadCode("SdkHost.cpp"), "ConnectReading SdkHost::ReadConnectFacts() {");
+  UR_EXPECT_TRUE(InOrder(facts, {"r.readSequence = readNumbers_.Next();", "if (!sessionUp) {",
+                                 "lastKnownSdk_.Keep(r.readSequence, health::SdkStatus::Unknown);",
+                                 "lastKnownDisplay_.Keep(r.readSequence, health::Display::Unknown);",
+                                 "return r;", "lastKnownSdk_.Keep(r.readSequence, parsed);",
+                                 "r.sdk = lastKnownSdk_.Get();",
+                                 "lastKnownDisplay_.Keep(r.readSequence, display);",
+                                 "r.display = lastKnownDisplay_.Get();"}));
 }
 
 // A signed-out window's reading is numbered too: with no number it would be

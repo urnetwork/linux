@@ -5978,9 +5978,9 @@ ConnectReading SdkHost::ReadConnectFacts() {
   if (!sessionUp) {
     // THE LATCH DIES WITH THE SESSION IT DESCRIBES. Nothing here can outlive
     // its producer: the next reading over a new session starts from Unknown.
-    lastKnownSdk_.store(static_cast<int>(health::SdkStatus::Unknown));
+    lastKnownSdk_.Keep(r.readSequence, health::SdkStatus::Unknown);
     r.sdk = health::SdkStatus::Unknown;
-    lastKnownDisplay_.store(static_cast<int>(health::Display::Unknown));
+    lastKnownDisplay_.Keep(r.readSequence, health::Display::Unknown);
     r.display = health::Display::Unknown;
     // ... and so does the token the Advanced strip shows. Reporting the
     // controller's last word ("CONNECTING") beside a torn-down session is the
@@ -5994,22 +5994,22 @@ ConnectReading SdkHost::ReadConnectFacts() {
   }
   const health::SdkStatus parsed = health::ParseSdkStatus(r.rawStatus);
   if (parsed != health::SdkStatus::Unknown && parsed != health::SdkStatus::Disconnected) {
-    lastKnownSdk_.store(static_cast<int>(parsed));
+    lastKnownSdk_.Keep(r.readSequence, parsed);
     r.sdk = parsed;
   } else {
     // Nothing usable came back this time (a controller that has just been
     // reopened, or none at all): keep the last thing this session actually
     // said.
-    r.sdk = static_cast<health::SdkStatus>(lastKnownSdk_.load());
+    r.sdk = lastKnownSdk_.Get();
   }
   // the display state the same way: a reopened controller says Disconnected
   // until it has heard its window, and with none open the session's last word
   // stands
   if (display != health::Display::Unknown && display != health::Display::Disconnected) {
-    lastKnownDisplay_.store(static_cast<int>(display));
+    lastKnownDisplay_.Keep(r.readSequence, display);
     r.display = display;
   } else {
-    r.display = static_cast<health::Display>(lastKnownDisplay_.load());
+    r.display = lastKnownDisplay_.Get();
   }
   // With the presentation closed since before the session's first status
   // there is no evidence at all, and the tray keeps the session's claim. The

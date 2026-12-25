@@ -92,10 +92,10 @@ UR_TEST(ConnectionHealthWiring_EveryReadingCarriesTheSdksDisplayState) {
       facts, {"if (auto snapshot = connectVc_->getSnapshot()) display = "
               "health::ParseDisplay(snapshot->DisplayState);",
               "if (!sessionUp) {",
-              "lastKnownDisplay_.store(static_cast<int>(health::Display::Unknown));",
+              "lastKnownDisplay_.Keep(r.readSequence, health::Display::Unknown);",
               "r.display = health::Display::Unknown;", "return r;",
-              "lastKnownDisplay_.store(static_cast<int>(display));", "r.display = display;",
-              "r.display = static_cast<health::Display>(lastKnownDisplay_.load());"}));
+              "lastKnownDisplay_.Keep(r.readSequence, display);", "r.display = display;",
+              "r.display = lastKnownDisplay_.Get();"}));
   // the verdict is part of the reading: compared, and handed to the table
   const std::string header = ReadHealthWiringSource("SdkHost.hpp");
   UR_EXPECT_TRUE(HealthWiringHas(header, "display == o.display"));

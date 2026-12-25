@@ -3549,11 +3549,12 @@ class SdkHost {
   // the window is shown. It is SESSION-scoped, not sticky: ReadConnectReading
   // clears it the moment the session stops being up, so it can never outlive
   // the thing it describes.
-  std::atomic<int> lastKnownSdk_{static_cast<int>(health::SdkStatus::Unknown)};
+  // Kept by the reading's number (ReadingOrder.hpp).
+  reading_order::Kept<health::SdkStatus> lastKnownSdk_{health::SdkStatus::Unknown};
   // ...and its display state (ConnectSnapshot.DisplayState), latched the same
   // way for the same reason: the session's last word stands while the window
   // is hidden, and a reopened controller cannot regress it.
-  std::atomic<int> lastKnownDisplay_{static_cast<int>(health::Display::Unknown)};
+  reading_order::Kept<health::Display> lastKnownDisplay_{health::Display::Unknown};
   // The daemon stopped the tunnel underneath us (PollDaemonHealth saw it).
   // Forces tunnelBound false in EVERY subsequent reading until a new
   // start_tunnel clears it — see ReadConnectReading. Atomic because the poll

@@ -10,12 +10,17 @@
 // reading a surface holds is not drawn. The last change's report makes the
 // newest reading, so nothing is lost with it.
 //
+// The status a session said last is kept for the readings that find none
+// (Kept), such as those of a hidden window. It goes by the same number: the
+// older reading left its old status there for all of them.
+//
 // Pure (tests/ReadingOrderTest.cpp).
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <atomic>
 #include <cstdint>
+#include <mutex>
 
 namespace urnw::reading_order {
 
@@ -38,5 +43,33 @@ bool Admit(Reading& held, const Reading& reading) {
   held.readSequence = reading.readSequence;
   return true;
 }
+
+// A value one reading leaves for the ones after it. Readings run side by side,
+// so what counts is the newest that left one, not the last to do it. Safe for
+// concurrent use.
+template <class T>
+class Kept {
+ public:
+  explicit Kept(T none) : value_(none) {}
+
+  // The reading with the number `readSequence` found `value`, or that there is
+  // none any more.
+  void Keep(uint64_t readSequence, T value) {
+    std::scoped_lock lock(mutex_);
+    if (readSequence < readSequence_) return;
+    readSequence_ = readSequence;
+    value_ = value;
+  }
+
+  T Get() const {
+    std::scoped_lock lock(mutex_);
+    return value_;
+  }
+
+ private:
+  mutable std::mutex mutex_;
+  uint64_t readSequence_ = 0;
+  T value_;
+};
 
 }  // namespace urnw::reading_order
