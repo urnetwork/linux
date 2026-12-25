@@ -303,6 +303,11 @@ void AddModelPreviews(Areas& areas) {
   using Agents = urnet::SidecarAgentSettingsSnapshot;
   AddPage<PickerScreen, Picker>(areas, "compute-models", Section::Bot, PickerOf);
   AddPage<PickerScreen, Picker>(areas, "compute-pick", Section::Bot, ConfirmOf);
+  AddPage<PickerScreen, Picker>(areas, "compute-models-no-engine", Section::Bot, [] {
+    Picker sample = PickerOf();
+    sample.local_none_id = urnet::SidecarModelLocalNoneEngineMissing;
+    return sample;
+  });
   AddPage<PickerScreen, Picker>(areas, "compute-models-unavailable", Section::Bot, [] {
     Picker none;
     none.version = 1;
