@@ -96,11 +96,29 @@ std::string ModelErrorWords(const std::string& act, const std::string& error) {
   return T_("models_change_failed", "The change wasn’t saved. Try again.");
 }
 
+std::string ModelLocalNoneWords(const std::string& none) {
+  if (none.empty()) return {};
+  if (none == urnet::SidecarModelLocalNoneEngineMissing)
+    return T_("models_local_none_missing",
+              "The part of the app that runs AI models is missing. Install the app again.");
+  if (none == urnet::SidecarModelLocalNoneSystem)
+    return T_("models_local_none_system",
+              "AI models can’t run here, because this computer’s system can’t keep them away "
+              "from your files.");
+  // the read failed, and the next one may work
+  if (none == urnet::SidecarModelLocalNoneUnread)
+    return T_("models_local_none_unread",
+              "Couldn’t check whether AI models can run on this device.");
+  return T_("models_local_none", "AI models can’t run on this device.");
+}
+
 std::string ModelFileErrorWords(const std::string& error) {
   if (error == "download_corrupt")
     return T_("models_pull_corrupt", "The download was damaged. Try again.");
   if (error == "download_unavailable")
     return T_("models_pull_unavailable", "The model’s files can’t be reached right now.");
+  if (error == "download_absent")
+    return T_("models_pull_absent", "This model isn’t available yet. Try again later.");
   if (error == "download_no_space")
     return T_("models_pull_no_space_computer", "There isn’t enough space on this computer.");
   if (error == "model_refused")

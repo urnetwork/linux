@@ -13,6 +13,7 @@
 
 #include "sidecar/Kit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 
 namespace urnet {
@@ -78,6 +79,8 @@ class RunFoot : public Gtk::Box {
     std::function<void()> dismissNotice;
     // the list of models, where a message waits for the person to pick one
     std::function<void()> models;
+    // `words` are the button's own, which go to the agent as the person's message
+    std::function<void(const std::string& words)> goOn;
     std::function<void(const std::string& model)> chooseLocalModel;
     std::function<void(const std::string& id)> command;
     std::function<void()> queue;
@@ -100,6 +103,7 @@ class RunFoot : public Gtk::Box {
 
   const Actions actions_;
   Gtk::Label offline_;
+  MessageCard cutOff_;  // the app closed while the agent was at work
   Gtk::Button notice_;
   Gtk::Label noticeWords_;
   std::string noticeId_;

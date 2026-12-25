@@ -188,9 +188,10 @@ void PickerScreen::MakeHead() {
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
 }
 
-// What stands under the list: the web searches a run can use, what the list holds, and
-// how its tags are made.
+// What stands under the list: why no model of this computer is in it, the web searches a run
+// can use, what the list holds, and how its tags are made.
 void PickerScreen::MakeTail() {
+  localNone_ = tail_.AddNote({});
   tail_.AddCard(google_);
   tail_.AddCard(ownKey_);
   searchesTitle_ = tail_.AddTitle(T_("compute_service_web_search", "Web search"));
@@ -341,6 +342,11 @@ void PickerScreen::DrawTail(const Snapshot& snapshot) {
   const bool content = snapshot.read && snapshot.read->state == urnet::SidecarReadContent;
   const bool works = snapshot.read && snapshot.read->state != urnet::SidecarReadUnavailable;
   tail_.set_visible(works);
+
+  const std::string none =
+      content && query_.empty() ? ModelLocalNoneWords(snapshot.local_none_id) : std::string();
+  SetWords(*localNone_, none);
+  localNone_->set_visible(!none.empty());
 
   google_.Show(content && snapshot.can_connect_google ? std::vector<std::string>{"google"}
                                                       : std::vector<std::string>{},
