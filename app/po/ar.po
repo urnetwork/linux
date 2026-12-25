@@ -99,11 +99,6 @@ msgctxt "account_sign_in_not_kept"
 msgid "That sign-in couldn’t be saved. Try again."
 msgstr "تعذّر حفظ تسجيل الدخول هذا. حاول مرة أخرى."
 
-#. A sign-in to the account again, on a computer whose device stays signed in (AccountSignIn.swift): the person signed in to another account than this device's, or with a name that has none. The sign-in page stays open for another try, and the device keeps what it had.
-msgctxt "account_sign_in_other"
-msgid "That’s another account. Nothing changed."
-msgstr "هذا حساب آخر. لم يتغير شيء."
-
 #. The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The person signed in with another account than the one that this device is set up with, so nothing was changed. sign_out is the button that takes the device out of its account.
 msgctxt "account_sign_in_other_account"
 msgid "That’s a different account. Sign in with the account this device uses, or sign out first."
@@ -10792,6 +10787,181 @@ msgstr "غيّر عنوانك في هذا الموقع"
 msgctxt "burner_rotate_update_sites"
 msgid "Change your address at these sites"
 msgstr "غيّر عنوانك في هذه المواقع"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that button: what the person agrees to beyond the lists that show.
+msgctxt "burner_rule_after"
+msgid "After that it looks once a day and doesn’t ask again. You can turn it off at any time."
+msgstr "بعد ذلك تبحث مرة في اليوم ولا تسأل مجددًا. ويمكنك إيقافها في أي وقت."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Beside Unsubscribed, on a message and in the history: {rule} is the rule's name (burner_rule_unopened_lists).
+msgctxt "burner_rule_by"
+msgid "Your rule: {}"
+msgstr "قاعدتك: {}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. After Turn on was refused: a list was opened or left since they showed. The lists that show now are new.
+msgctxt "burner_rule_changed"
+msgid "Your lists changed. Look again before you turn it on."
+msgstr "تغيّرت قوائمك. ألقِ نظرة أخرى قبل التفعيل."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While the device's model reads the lists, one after another: {checked} of {total} lists were read.
+msgctxt "burner_rule_checking"
+msgid "Looking through your mail: {0} of {1}"
+msgstr "جارٍ فحص بريدك: {0} من {1}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.
+msgctxt "burner_rule_done"
+msgid "Unsubscribed from {} list"
+msgid_plural "Unsubscribed from {} lists"
+msgstr[0] "لم يُلغَ أي اشتراك بعد"
+msgstr[1] "أُلغي الاشتراك في قائمة واحدة"
+msgstr[2] "أُلغي الاشتراك في قائمتين"
+msgstr[3] "أُلغي الاشتراك في {} قوائم"
+msgstr[4] "أُلغي الاشتراك في {} قائمة"
+msgstr[5] "أُلغي الاشتراك في {} قائمة"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Turning the rule on or off didn't work.
+msgctxt "burner_rule_failed"
+msgid "That didn’t work. Try again."
+msgstr "لم ينجح ذلك. حاول مجددًا."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history of Blocked senders: shows only what a rule decided.
+msgctxt "burner_rule_filter"
+msgid "By a rule"
+msgstr "بقاعدة"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button on a rule that needs a model this device hasn't downloaded: it opens the page of models on the device.
+msgctxt "burner_rule_get_model"
+msgid "Download a model for this device"
+msgstr "تنزيل نموذج لهذا الجهاز"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the rule left: the rule leaves it alone from then on. It doesn't subscribe again by itself.
+msgctxt "burner_rule_keep"
+msgid "Keep this list"
+msgstr "الاحتفاظ بهذه القائمة"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person keeps from the rule.
+msgctxt "burner_rule_kept"
+msgid "You keep this list"
+msgstr "أنت تحتفظ بهذه القائمة"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: when it last looked through the mail, on any of the person's devices. {time} is a time as the app writes it.
+msgctxt "burner_rule_last_run"
+msgid "Last checked: {}"
+msgstr "آخر فحص: {}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. What a list's switch does, as a screen reader says it: on, the rule unsubscribes from that list.
+msgctxt "burner_rule_leave"
+msgid "Unsubscribe from this list"
+msgstr "إلغاء الاشتراك في هذه القائمة"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person kept from the rule: takes that back, so the rule may leave it later.
+msgctxt "burner_rule_let"
+msgid "Let the rule decide"
+msgstr "دع القاعدة تقرر"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule, when the device's models couldn't be read. With a button to try again.
+msgctxt "burner_rule_model_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "تعذّر التحقق مما إذا كان يمكن تشغيل نماذج الذكاء الاصطناعي على هذا الجهاز."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page: what the rule leaves alone, whatever the model says. Categories are Burner's addresses for one purpose each, and groups are shared inboxes.
+msgctxt "burner_rule_never"
+msgid "It never touches mail from people, receipts, sign-in codes, categories or groups."
+msgstr "لا تمس أبدًا بريد الأشخاص ولا الإيصالات ولا رموز تسجيل الدخول ولا الفئات ولا المجموعات."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is off, on a device that can't run an AI model: it can only be turned on from another of the person's devices.
+msgctxt "burner_rule_no_model"
+msgid "This device can’t run a model. Turn the rule on from one of your devices that can."
+msgstr "لا يمكن لهذا الجهاز تشغيل نموذج. فعّل القاعدة من أحد أجهزتك التي يمكنها ذلك."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on, on a device that can't run its AI model, or has none downloaded: it runs on the person's other devices. The rule can be turned off here.
+msgctxt "burner_rule_no_model_on"
+msgid "The rule doesn’t run on this device. It runs on your other devices."
+msgstr "لا تعمل القاعدة على هذا الجهاز، بل على أجهزتك الأخرى."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In place of the lists when there is none. The rule can be turned on all the same.
+msgctxt "burner_rule_none_today"
+msgid "There’s no list to leave today."
+msgstr "لا توجد قائمة لمغادرتها اليوم."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title: each list has a switch, and the rule never leaves one that was taken out.
+msgctxt "burner_rule_preview_line"
+msgid "Take out the ones you want to keep."
+msgstr "استبعد القوائم التي تريد الاحتفاظ بها."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The title over the lists the rule would unsubscribe from today.
+msgctxt "burner_rule_preview_title"
+msgid "Lists it would leave today"
+msgstr "القوائم التي ستغادرها اليوم"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page, above the lists: an AI model on the person's own device decides, never one of a company.
+msgctxt "burner_rule_private"
+msgid "A model on your own device decides. Nothing of your mail leaves the device for this."
+msgstr "يقرر ذلك نموذج على جهازك أنت. لا يغادر الجهازَ أي شيء من بريدك من أجل هذا."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that shows the lists the rule would leave today, before it is turned on.
+msgctxt "burner_rule_see_lists"
+msgid "See lists"
+msgstr "عرض القوائم"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.
+msgctxt "burner_rule_sender_line"
+msgid "{0} email, the last on {1}"
+msgid_plural "{0} emails, the last on {1}"
+msgstr[0] "لا رسائل، آخرها {1}"
+msgstr[1] "رسالة واحدة، في {1}"
+msgstr[2] "رسالتان، آخرهما في {1}"
+msgstr[3] "{0} رسائل، آخرها في {1}"
+msgstr[4] "{0} رسالة، آخرها في {1}"
+msgstr[5] "{0} رسالة، آخرها في {1}"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.
+msgctxt "burner_rule_today"
+msgid "{} today"
+msgid_plural "{} today"
+msgstr[0] "لا شيء اليوم"
+msgstr[1] "قائمة واحدة اليوم"
+msgstr[2] "قائمتان اليوم"
+msgstr[3] "{} قوائم اليوم"
+msgstr[4] "{} قائمة اليوم"
+msgstr[5] "{} قائمة اليوم"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).
+msgctxt "burner_rule_turn_on_count"
+msgid "Turn on and leave {} list"
+msgid_plural "Turn on and leave {} lists"
+msgstr[0] "تفعيل"
+msgstr[1] "تفعيل ومغادرة قائمة واحدة"
+msgstr[2] "تفعيل ومغادرة قائمتين"
+msgstr[3] "تفعيل ومغادرة {} قوائم"
+msgstr[4] "تفعيل ومغادرة {} قائمة"
+msgstr[5] "تفعيل ومغادرة {} قائمة"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The rule's name, in the person's own voice.
+msgctxt "burner_rule_unopened_lists"
+msgid "Unsubscribe from lists I never open"
+msgstr "إلغاء الاشتراك في القوائم التي لا أفتحها أبدًا"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the rule's name: which lists it leaves. {messages} is 4, {days} is 60 and {most} is 10, fixed limits of the rule, so the words round them are the plural.
+msgctxt "burner_rule_unopened_lists_line"
+msgid "Lists that sent you at least {0} emails in {1} days and you opened none of. At most {2} a day."
+msgstr "القوائم التي أرسلت إليك {0} رسائل على الأقل خلال {1} يومًا ولم تفتح أيًا منها. {2} قوائم في اليوم على الأكثر."
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.
+msgctxt "burner_rules"
+msgid "Rules"
+msgstr "القواعد"
+
+#. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.
+msgctxt "burner_rules_on"
+msgid "{} on"
+msgid_plural "{} on"
+msgstr[0] "لا قاعدة مفعّلة"
+msgstr[1] "قاعدة واحدة مفعّلة"
+msgstr[2] "قاعدتان مفعّلتان"
+msgstr[3] "{} قواعد مفعّلة"
+msgstr[4] "{} قاعدة مفعّلة"
+msgstr[5] "{} قاعدة مفعّلة"
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
@@ -23679,6 +23849,11 @@ msgctxt "plan_other"
 msgid "Other"
 msgstr "أخرى"
 
+#. In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.
+msgctxt "plan_own_storage"
+msgid "This network’s settings and files are on your own devices. This plan needs them with URnetwork, and moving them isn’t possible yet."
+msgstr "إعدادات هذه الشبكة وملفاتها موجودة على أجهزتك أنت. تحتاج هذه الخطة إلى أن تكون لدى URnetwork، ولا يمكن نقلها بعد."
+
 #. Monthly plan card label: the store-formatted price per month.
 msgctxt "plan_price_per_month"
 msgid "{}/month"
@@ -28070,6 +28245,11 @@ msgstr "وافق على هذا المتصفح من أحد أجهزتك الأخ�
 msgctxt "set_up_error_failed"
 msgid "Couldn’t set up Burner and Bot. Try again."
 msgstr "تعذّر إعداد Burner وBot. حاول مرة أخرى."
+
+#. The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.
+msgctxt "set_up_error_host_store"
+msgid "The URnetwork extension in your browser, or another URnetwork app on this computer, keeps your account’s sign-in where other programs can read it. Update it, then try again."
+msgstr "إضافة URnetwork في متصفحك، أو تطبيق URnetwork آخر على هذا الكمبيوتر، يحتفظ ببيانات تسجيل الدخول إلى حسابك في مكان يمكن لبرامج أخرى قراءته. حدّث الإضافة أو التطبيق، ثم حاول مرة أخرى."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
 msgctxt "set_up_error_no_unlock"
@@ -35091,6 +35271,11 @@ msgctxt "team_own_role_devices"
 msgid "For devices"
 msgstr "للأجهزة"
 
+#. Making or changing a team’s own role (Team, Roles): under the switch For people (team_own_role_people) or For devices (team_own_role_devices) while the other one is off. This one can’t be turned off then, since a role has to be for something.
+msgctxt "team_own_role_for_one"
+msgid "A role is for people, for devices or for both."
+msgstr "الدور مخصّص للأشخاص أو للأجهزة أو لكليهما."
+
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under “Can manage”. The most important sentence of the page: the access comes at once, the right to manage only once enough people have signed.
 msgctxt "team_own_role_halves"
 msgid "People added to the role get its access at once. They get its rights only when Owners and Admins have signed."
@@ -35670,6 +35855,11 @@ msgstr "يسري بعد حفظ السياسة مرة أخرى"
 msgctxt "team_role_not_in_team"
 msgid "Not in the team"
 msgstr "ليس في الفريق"
+
+#. Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.
+msgctxt "team_role_not_let_in"
+msgid "Nobody has let them into the team yet, so their role can’t be changed."
+msgstr "لم يسمح له أحد بدخول الفريق بعد، لذلك لا يمكن تغيير دوره."
 
 #. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. The heading over the people who have the role.
 msgctxt "team_role_people"
@@ -36802,6 +36992,11 @@ msgstr "لقد وقّعت. يسري التغيير عندما يوقّع عدد 
 msgctxt "team_standing"
 msgid "This network is a team now. Sign in again to see its people and settings."
 msgstr "أصبحت هذه الشبكة فريقًا. سجّل الدخول مجددًا لرؤية أعضائها وإعداداتها."
+
+#. The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.
+msgctxt "team_storage_first"
+msgid "A team keeps its settings, mail, sessions and files with URnetwork. Yours are on your own devices now. Your settings move first, and you pay nothing before they have arrived."
+msgstr "يحتفظ الفريق بإعداداته وبريده وجلساته وملفاته لدى URnetwork. وهي الآن على أجهزتك أنت. تُنقل إعداداتك أولًا، ولن تدفع شيئًا قبل وصولها."
 
 #. Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.
 msgctxt "team_switch_effect"
