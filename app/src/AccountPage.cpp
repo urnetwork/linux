@@ -2093,6 +2093,23 @@ class AccountDeleteSheet : public Gtk::Window {
                 "This permanently deletes your network, its data, and its earnings. This "
                 "cannot be undone."));
     box->append(*warning);
+    box->append(*MakeSizedLabel(
+        T_("delete_account_effect",
+           "You’ll lose your sign-in, your membership in every Team and your personal network if "
+           "you have one. The Teams will remain."),
+        13, "ur-body"));
+    // what the network keeps is lost for good (owner decision 1167), and an exported copy
+    // doesn't outlive the account (1172)
+    lost_ = MakeSizedLabel({}, 13, "ur-body");
+    saveFirst_ = MakeSizedLabel(
+        T_("delete_account_save_first",
+           "Save what you want to keep first. An exported copy stays encrypted, and nothing can "
+           "open it once the account is gone."),
+        13, "ur-body");
+    for (Gtk::Label* line : {lost_, saveFirst_}) {
+      line->set_visible(false);
+      box->append(*line);
+    }
 
     // the store subscriptions that will bill the network again, the sdk's
     // (ApplySubscriptions), and a cancel page that did not open
@@ -2330,11 +2347,34 @@ class AccountDeleteSheet : public Gtk::Window {
     openingPage_ = false;
   }
 
+  static std::string LostWords(const std::string& storage) {
+    if (storage == urnet::AccountDeletionStorageNone) return {};
+    if (storage == urnet::AccountDeletionStorageHosted)
+      return T_("delete_account_storage_hosted",
+                "Your mail, saved logins, bot sessions and files on URnetwork are deleted for "
+                "good. Nobody can bring them back.");
+    if (storage == urnet::AccountDeletionStorageOwnDevices)
+      return T_("delete_account_storage_own_devices",
+                "Your mail, saved logins, bot sessions and files are on your own devices, and "
+                "URnetwork has no copy. Deleting the account erases them on this device for good. "
+                "Your other devices keep theirs until you erase them there, but the app can’t open "
+                "them any more.");
+    return T_("delete_account_storage_either",
+              "If your personal network has mail, saved logins, bot sessions or files, you lose "
+              "them for good: what URnetwork stores and what is on this device is deleted, and the "
+              "app can’t open what is on your other devices any more.");
+  }
+
   // Draws the controller's snapshot: "checking" while the primary waits, the
   // general caution when the check failed, and each subscription's lines
   // with its Cancel subscription link.
   void ApplySubscriptions(const urnet::AccountDeletionSnapshot& snapshot) {
     checking_ = snapshot.checking;
+    // nothing while it is read, nor for a network with none of it
+    const std::string lost = snapshot.checking ? std::string() : LostWords(snapshot.storage);
+    lost_->set_text(lost);
+    lost_->set_visible(!lost.empty());
+    saveFirst_->set_visible(!lost.empty());
     while (Gtk::Widget* child = subscriptions_->get_first_child()) subscriptions_->remove(*child);
     if (snapshot.checking) {
       subscriptions_->append(*MakeSizedLabel(
@@ -2470,9 +2510,11 @@ class AccountDeleteSheet : public Gtk::Window {
               g_warning("account: networkDelete failed: %s",
                         err ? err->c_str()
                             : (serverError ? result->error->message.c_str() : "(no result)"));
-              Failed(account::DeleteAccountErrorText(
+              std::string why = account::DeleteAccountErrorText(
                   T_("error_deleting_account", "Sorry, there was an error deleting your account."),
-                  outcome.detail));
+                  outcome.detail);
+              if (serverError) why += LastOwnerWords(*result->error);
+              Failed(why);
               return;
             }
             // the network the server says it deleted
@@ -2482,6 +2524,20 @@ class AccountDeleteSheet : public Gtk::Window {
             Erase(signIn);
           });
         });
+  }
+
+  // A Team whose only Owner the person is stands in the way: which one, and what helps.
+  static std::string LastOwnerWords(const urnet::ApiError& error) {
+    const std::string team =
+        SanitizeExternalDisplayText(error.team_network_name.value_or(std::string()));
+    const std::string id =
+        SanitizeExternalDisplayText(error.team_network_id.value_or(std::string()));
+    if (error.code.value_or(std::string()) != "last_team_owner" || team.empty() || id.empty())
+      return {};
+    return "\n" + Format(T_("delete_account_last_owner",
+                            "Open {0} ({1}) and make another member an Owner before deleting "
+                            "your account."),
+                         team, id);
   }
 
   // Still signed in: the sheet stays open and the gate re-arms for a retry. Where the server
@@ -2522,6 +2578,8 @@ class AccountDeleteSheet : public Gtk::Window {
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
   AccountFlow nameFlow_;    // the fresh-name read
   AccountFlow deleteFlow_;  // the commit
+  Gtk::Label* lost_ = nullptr;
+  Gtk::Label* saveFirst_ = nullptr;
   Gtk::Label* nameLine_ = nullptr;
   Gtk::Entry* confirm_ = nullptr;
   Gtk::Label* error_ = nullptr;

@@ -78,7 +78,8 @@ std::vector<ApprovalLine> AboutOf(const Detail& detail) {
           UnnamedApprovalAct(detail.kind_id, detail.action_id));
   if (detail.template_ || detail.use_count > 1)
     AddLine(lines, T_("settings_approval_uses", "Number of uses"), CountText(detail.use_count));
-  for (ApprovalLine& line : LinesOf(detail.fields, false, OfCalendar(detail))) lines.push_back(std::move(line));
+  for (ApprovalLine& line : LinesOf(detail.fields, false, OfCalendar(detail)))
+    lines.push_back(std::move(line));
   if (detail.asks_presence) {
     AddLine(lines, T_("approval_field_confirm", "Confirmation"),
             T_("other_device_presence_required", "Presence check required"));

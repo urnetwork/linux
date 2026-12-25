@@ -1680,7 +1680,7 @@ void MainWindow::ApplySections() {
         }
         shell_->ShowPage(route.screen);
       },
-      [this](int widthDip) { FoldPages(widthDip); });
+      [this](int widthDip) { FoldPages(widthDip); }, [this] { ShowUpdate(); });
   HomeShell::Sections sections;
   sections.side = &sections_->side();
   sections.content = &sections_->content();
@@ -1697,6 +1697,11 @@ void MainWindow::ApplySections() {
   OpenArrival();
 }
 
+void MainWindow::ShowUpdate() {
+  if (updates_) updates_->CheckNow();
+  if (shell_) shell_->Navigate("settings");
+}
+
 // Settings has the sidecar's rows while its shell is open.
 void MainWindow::ApplySidecarSettings() {
   if (!settingsPage_) return;
@@ -1707,6 +1712,7 @@ void MainWindow::ApplySidecarSettings() {
         [this](const sidecar::Route& route) { return sections_->HasScreen(route); });
   }
   settingsPage_->ShowSidecarRows(std::move(groups));
+  settingsPage_->ShowStartupLine(sections_ != nullptr && sidecar_->state().inApp);
 }
 
 #ifdef UR_DEVELOPER_SHELL
@@ -2935,10 +2941,7 @@ void MainWindow::BuildHome() {
 #endif
   service_ = std::make_unique<ServiceSetup>(
       *this, serviceVersion,
-      ServiceSetup::Window{[this] {
-                             if (updates_) updates_->CheckNow();
-                             if (shell_) shell_->Navigate("settings");
-                           },
+      ServiceSetup::Window{[this] { ShowUpdate(); },
                            [this] {
                              if (on_quit) on_quit();
                            },

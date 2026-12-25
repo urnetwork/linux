@@ -9,6 +9,7 @@ namespace urnw::sidecar {
 void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
   account::AddSetUp(areas);
+  account::AddRestore(areas);
   account::AddWaiting(areas);
   account::AddLostKeys(areas);
   account::AddTakeBack(areas);
