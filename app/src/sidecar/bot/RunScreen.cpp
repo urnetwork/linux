@@ -337,6 +337,7 @@ void RunScreen::MakeParts() {
 
   RunFoot::Actions foot;
   foot.dismissNotice = [this] { ActRun([](const auto& c) { c.dismissNotice(); }); };
+  foot.models = [this] { context().open({"T4"}); };
   foot.goOn = [this](const std::string& words) {
     ActRun([words](const auto& c) { c.goOn(words); });
   };

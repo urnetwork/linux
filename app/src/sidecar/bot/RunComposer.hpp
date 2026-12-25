@@ -77,6 +77,8 @@ class RunFoot : public Gtk::Box {
  public:
   struct Actions {
     std::function<void()> dismissNotice;
+    // the list of models, where a message waits for the person to pick one
+    std::function<void()> models;
     // `words` are the button's own, which go to the agent as the person's message
     std::function<void(const std::string& words)> goOn;
     std::function<void(const std::string& model)> chooseLocalModel;
@@ -105,6 +107,7 @@ class RunFoot : public Gtk::Box {
   Gtk::Button notice_;
   Gtk::Label noticeWords_;
   std::string noticeId_;
+  Group pick_;
   // what the composer's menu has, for the run that shows
   std::string run_;
   std::string stopping_;  // the run whose end was asked for

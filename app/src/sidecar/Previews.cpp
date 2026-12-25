@@ -400,7 +400,7 @@ void AddShellPreviews(Areas& areas) {
   state.bar = {"moving", 3, 1'288'490'188, 429'496'729,   "sam-phone", "nas",
                {},       0, "open",        "storage_move"};
   for (const auto& [group, ids] : std::vector<std::pair<std::string, std::vector<std::string>>>{
-           {"approvals", {"pending_approvals", "automatic_approvals"}},
+           {"approvals", {"pending_approvals", "automatic_approvals", "lasting_approvals"}},
            {"privacy", {"privacy", "disclosures"}},
            {"devices", {"other_devices", "connected_services", "calendars"}},
            {"agents", {"agents", "models", "model_providers", "memory", "default_mentor"}}}) {

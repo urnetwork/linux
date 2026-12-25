@@ -253,6 +253,12 @@ RunFoot::RunFoot(Actions actions)
   notice_.signal_clicked().connect([this] { actions_.dismissNotice(); });
   notice_.set_visible(false);
   append(notice_);
+  auto* models = Gtk::make_managed<Row>(T_("models_title", "Models"));
+  models->SetGo();
+  models->OnPress([this] { actions_.models(); });
+  pick_.Add(*models);
+  pick_.set_visible(false);
+  append(pick_);
 
   Quiet(hold_);
   append(hold_);
@@ -327,7 +333,11 @@ void RunFoot::ShowMenu() {
 
 void RunFoot::ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot) {
   notice_.set_visible(snapshot.notice.has_value());
-  const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->text : "";
+  pick_.set_visible(snapshot.notice &&
+                    snapshot.notice->failed_id == urnet::SidecarBotFailedPickModel);
+  const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->failed_id +
+                                               " " + snapshot.notice->text
+                                         : "";
   if (id == noticeId_) return;
   noticeId_ = id;
   if (!snapshot.notice) return;

@@ -399,6 +399,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Button* createInstantBtn_ = nullptr;    // no new account in it
   Gtk::Button* networkServerLink_ = nullptr;   // ...and no other server
   // Signs in to another of the person's networks in place of this one.
+  // The Team in use is being deleted from its page: as Account does it for an account.
+  sidecar::Host::Window::TeamDeletion DeleteTeam();
   void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed,
                      std::function<std::vector<sidecar::Route>()> arrive);
   bool AskToSignOut(sidecar::account::SignOutStart start);
@@ -421,6 +423,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   bool deletingHere_ = false;
   std::optional<auth_logout::Report> heldSignOut_;
   AccountFlow eraseFlow_;
+  AccountFlow teamDeletion_;
   // The sign-in in which this app confirmed signing its own session out from
   // Sessions (SdkHost::SignInNow as it was sent); signIn 0 until then. A later
   // sign-in is another, so it never carries over (OnAccountSignInRequired).

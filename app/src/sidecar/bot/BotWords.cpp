@@ -63,6 +63,8 @@ std::string BotFailedWords(const std::string& failedId) {
   if (failedId == urnet::SidecarBotFailedNotReady || failedId == urnet::SidecarBotFailedNoVault)
     return T_("storage_being_set_up",
               "Your private storage is still being set up. Try again in a moment.");
+  if (failedId == urnet::SidecarBotFailedPickModel)
+    return T_("bot_run_pick_model", "Pick a model to start.");
   if (failedId == urnet::SidecarBotFailedNothingToCompact)
     return T_("bot_run_compact_nothing", "Nothing to compact");
   return {};

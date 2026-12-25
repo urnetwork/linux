@@ -6,6 +6,8 @@
 // that goes to a row and says what is in view (WindowedList.hpp). The storage that isn't in
 // use (storage/LeftStorage.hpp): another person's has no delete, and a delete asks first.
 // The app's Go compiler (storage/GoCompiler.hpp): it goes without a question.
+// Over the composer of a run (bot/RunComposer.hpp): where a message waits for a model, the
+// list of models is a press away, and what was typed stays.
 // The app's own objects draw them; a runner with no display skips it (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
@@ -22,6 +24,7 @@
 #include "sidecar/Kit.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/bot/RunComposer.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/DisclosureView.hpp"
@@ -481,6 +484,43 @@ void StorageThatIsNotInUse() {
   Expect(used == std::vector<std::string>{"old-device"}, "and leads to its device");
 }
 
+void AMessageThatWaitsForAModel() {
+  Gtk::Window window;
+  window.set_default_size(700, 500);
+  int opened = 0;
+  bot::RunFoot::Actions actions;
+  actions.models = [&] { ++opened; };
+  bot::RunFoot foot(std::move(actions));
+  window.set_child(foot);
+  window.present();
+  foot.composer().SetText("Fix the test");
+  urnet::SidecarBotRunSnapshot run;
+  run.can_send = true;
+  run.notice.emplace();
+  run.notice->id = urnet::SidecarBotNoticeSendFailed;
+  run.notice->failed_id = urnet::SidecarBotFailedNotReady;
+  foot.Show(run);
+  Settle();
+  Expect(!RowSaying(foot, "Models"), "another reason leads to no models");
+
+  run.notice->failed_id = urnet::SidecarBotFailedPickModel;
+  foot.Show(run);
+  Settle();
+  Expect(Says(foot, JoinFacts({"Your message wasn’t sent", "Pick a model to start."})),
+         "it says that a model has to be picked, in place of the reason before");
+  auto* models = RowSaying(foot, "Models");
+  Expect(models != nullptr, "with the way to the models under it");
+  if (models) models->activate();
+  Settle();
+  Expect(opened == 1, "which opens them");
+  Expect(foot.composer().text() == "Fix the test", "and what was typed is still there");
+
+  run.notice.reset();
+  foot.Show(run);
+  Settle();
+  Expect(!RowSaying(foot, "Models"), "and goes with the notice");
+}
+
 void TheGoCompilerGoesWithoutAQuestion() {
   Gtk::Window window;
   window.set_default_size(700, 500);
@@ -556,6 +596,7 @@ extern "C" int __wrap_main(int, char**) {
   ADisclosureIsNamed();
   AListGoesToARow();
   StorageThatIsNotInUse();
+  AMessageThatWaitsForAModel();
   TheGoCompilerGoesWithoutAQuestion();
   ActionsKeepToThePage();
   std::printf("\n%d failed\n", failures);

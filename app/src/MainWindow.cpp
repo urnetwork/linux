@@ -19,6 +19,7 @@
 #include <glibmm/datetime.h>
 
 #include "AppPrefs.hpp"
+#include "BittensorKeyHost.hpp"
 #include "BittensorWalletChooser.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "ReferralRoyalty.hpp"
@@ -66,6 +67,8 @@ constexpr const char* kOnboardingPendingKey = "onboarding_pending";
 // `ur` asks the server whether the network is gone, removes its data and answers. After this
 // long the sign-out goes on, and the sign-in page says that something may have stayed.
 constexpr int kEraseTimeoutMs = 120000;
+// a Team's deletion asks the server twice: who its Owner is, and then for the deletion
+constexpr int kTeamDeletionTimeoutMs = 90000;
 // the auth code sign-in's line for a sign-in whose outcome is unknown
 constexpr ApiLine kCodeSignInUnconfirmedLine{
     "auth_code_outcome_unknown",
@@ -1988,6 +1991,36 @@ void MainWindow::SwitchNetwork(const std::string& byJwt, std::function<void()> s
   if (!AskToSignOut({true, go, std::move(stayed)})) go();
 }
 
+// Its page may be gone before the answer, so all that comes of it is here. The Team's end
+// ends the sign-in it was confirmed in, and never one made since.
+sidecar::Host::Window::TeamDeletion MainWindow::DeleteTeam() {
+  const auth_logout::Report signIn = host_.SignInNow("team deleted");
+  const auto claims = host_.ParseByJwt();
+  const std::string networkId =
+      claims ? claims->NetworkId.value_or(std::string()) : std::string();
+  accountPage_->on_deletion_sent();
+  const auto over = std::make_shared<bool>(false);
+  const auto gone = [this, signIn, networkId, over](const std::string& deleted) {
+    if (*over || deleted.empty() || deleted != networkId || !host_.SignsOut(signIn)) return;
+    *over = true;
+    teamDeletion_.Abandon();
+    accountPage_->on_erase_deleted(networkId, [this, signIn, networkId] {
+      BittensorKeyForgetNetwork(networkId, nullptr);
+      host_.LogoutIfStill(signIn);
+    });
+  };
+  const auto failed = [this, gone, networkId, over] {
+    if (*over) return;
+    teamDeletion_.Abandon();
+    // an answer that was lost, while the server says that the Team is gone
+    if (accountPage_->on_deletion_failed()) gone(networkId);
+  };
+  // without a page nobody hears that it failed, and a sign-out would wait for good
+  teamDeletion_.Begin(kTeamDeletionTimeoutMs, [failed] { PostToMain(failed); });
+  return {[gone](const std::string& deleted) { PostToMain([gone, deleted] { gone(deleted); }); },
+          [failed] { PostToMain(failed); }};
+}
+
 // Where the network has the sidecar, the person is asked first about what this computer
 // would lose (sidecar/account/SignOutAsk.hpp), and the start's `signedOut` signs the app
 // out. False where there is nothing to ask, and nothing was done. A sign-in that ended by
@@ -3088,7 +3121,15 @@ void MainWindow::BuildHome() {
                          });
                        },
                        [this] { return service_->Require(urnet::LinuxServiceNeedUnlock); },
-                       [this] { return service_->MakeBanner(urnet::LinuxServiceNeedUnlock); }});
+                       [this] { return service_->MakeBanner(urnet::LinuxServiceNeedUnlock); },
+                       [this] { return DeleteTeam(); },
+                       [this](std::function<void(bool)> then) {
+                         const auto claims = host_.ParseByJwt();
+                         BittensorKeyNeedsBackup(
+                             claims ? claims->NetworkId.value_or(std::string()) : std::string(),
+                             std::move(then));
+                       },
+                       [this] { PostToMain([this] { OpenEarningsKeyScreen(); }); }});
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();
 #endif
