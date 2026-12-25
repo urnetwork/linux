@@ -25,6 +25,7 @@ class SupportComposer : public Gtk::Box {
   void Show(const urnet::SidecarSupportSnapshot& snapshot);
   // The draft in the field is the sdk's again: of another controller, or sent.
   void SetDraft(const std::string& draft);
+  std::string Draft() const;
   void Focus();
 
   std::function<void(const std::string& draft)> onDraft;

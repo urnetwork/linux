@@ -7,6 +7,7 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::storage {
 
@@ -18,7 +19,8 @@ inline std::string SizeInSentence(int64_t byteCount) { return InSentence(Size(by
 // What an act that did not simply succeed says, "" for nothing. The storage page,
 // its pairings and its moves share the ids.
 inline std::string NoticeText(const std::string& noticeId, const std::string& text) {
-  if (noticeId.empty()) return {};
+  // the dialog and the banner that set the password window up say this one
+  if (noticeId.empty() || noticeId == urnet::SidecarStorageNoticeNoUnlock) return {};
   if (noticeId == "refused")
     return text.empty() ? T_("storage_act_refused", "That change didn’t go through.") : text;
   return T_("storage_act_check", "No answer came for that change. Check what’s shown here.");

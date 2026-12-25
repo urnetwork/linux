@@ -18,7 +18,19 @@ std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(
 
 }  // namespace
 
+namespace {
+
+// The network's settings and files are at home, and can't be moved yet.
+std::string OwnStorageWords() {
+  return T_("plan_own_storage",
+            "This network’s settings and files are on your own devices. This plan needs them with "
+            "URnetwork, and moving them isn’t possible yet.");
+}
+
+}  // namespace
+
 std::string PlanErrorWords(const std::string& error, const std::string& other) {
+  if (error == urnet::SidecarComputeErrorOwnStorage) return OwnStorageWords();
   if (error.empty()) return {};
   if (error == urnet::SidecarComputeErrorOfferChanged)
     return T_("compute_pay_offer_changed",
@@ -101,6 +113,7 @@ std::string PlanErrorWords(const std::string& error, const std::string& other) {
 }
 
 std::string PlanReasonWords(const std::string& reason) {
+  if (reason == urnet::SidecarComputeReasonOwnStorage) return OwnStorageWords();
   if (reason == urnet::SidecarComputeReasonMayNotBuy)
     return T_("compute_may_not_buy",
               "Only an Owner or a Billing "

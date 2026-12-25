@@ -280,6 +280,8 @@ void SupportComposer::SetDraft(const std::string& draft) {
   setting_ = false;
 }
 
+std::string SupportComposer::Draft() const { return DraftOf(text_); }
+
 void SupportComposer::Focus() { text_.grab_focus(); }
 
 void SupportComposer::Changed() {

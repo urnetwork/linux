@@ -7,6 +7,7 @@
 #include <atomic>
 #include <set>
 #include <thread>
+#include <utility>
 
 #include <adwaita.h>
 
@@ -21,6 +22,7 @@
 #include "sidecar/support/SupportFormRules.hpp"
 #include "sidecar/support/SupportImages.hpp"
 #include "sidecar/support/SupportSheets.hpp"
+#include "sidecar/support/SupportText.hpp"
 #include "sidecar/support/SupportWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -103,10 +105,12 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     });
     signal_map().connect([this] {
       formHolder_.SetShown(true);
+      TakeLeftText();
       Later();
     });
     signal_unmap().connect([this] {
       Keep();
+      support::LeftText().clear();  // it was for this visit
       formHolder_.SetShown(false);
     });
     hostState_ = context.host.signal_state().connect([this] { FollowReason(); });
@@ -381,6 +385,18 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       composer_.SetDraft(snapshot.draft);
     }
     composer_.Show(snapshot);
+    TakeLeftText();
+  }
+
+  // The text that another page left goes into the field, once there is one to write in.
+  void TakeLeftText() {
+    if (!Writes() || !get_mapped() || support::LeftText().empty()) return;
+    const std::string left = std::exchange(support::LeftText(), {});
+    const std::string draft = composer_.Draft();
+    const std::string with = WithLeftText(draft, left);
+    if (with == draft) return;
+    composer_.SetDraft(with);
+    composer_.onDraft(with);
   }
 
   // Puts the message by, on the worker, where alone it is read.

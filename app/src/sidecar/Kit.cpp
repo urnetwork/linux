@@ -60,6 +60,7 @@ list.ur-sc-group.segment.last, list.ur-sc-group.segment.last > row:only-child { 
 list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:only-child { border-radius: 12px; }
 .ur-sc-row { min-height: 32px; padding: 8px 16px; }
 .ur-sc-row.off .ur-sc-body { color: $textMuted; }
+.ur-sc-body.danger { color: $danger; }
 .ur-sc-icon { color: $textMuted; }
 .ur-sc-chevron { color: $textFaint; }
 /* a sheet is raised over the page, and its cards are sunk into it in light */
