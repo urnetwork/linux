@@ -69,6 +69,7 @@ struct SdkShell {
   std::optional<std::vector<SdkTab>> tabs;
   std::optional<std::vector<SdkRow>> settings_rows;
   std::optional<SdkBar> bar;
+  bool update_required = false;
 };
 
 }  // namespace
@@ -494,6 +495,15 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
                                            {"survey", "", true}}));
   UR_EXPECT_TRUE(state.bar.skippedRepoNames == (std::vector<std::string>{"notes", "photos"}));
   UR_EXPECT_TRUE(state.bar.action == "review" && state.bar.screen == "storage_move");
+  // that the network needs a newer version is said until the sdk says otherwise (1264)
+  UR_EXPECT_FALSE(state.updateRequired);
+  shell.update_required = true;
+  const ShellState before = state;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state.updateRequired && state != before);
+  shell.update_required = false;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state == before);
   // what the snapshot has no word on stays
   UR_EXPECT_TRUE(state.state == "online" && state.developer);
   // the bar goes when the sdk says none, with all that was in it

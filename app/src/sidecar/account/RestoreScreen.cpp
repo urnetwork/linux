@@ -91,6 +91,7 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit RestoreScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("storage_restore", "Restore from an export")) {
+    LeadsIntoNetwork();
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     line_ = MakeParagraph({});

@@ -531,8 +531,9 @@ void Screen::ShowHostState() {
   } else if (state.state == "set_up" && state.reason.empty()) {
     action = Action{T_("set_up_action", "Set up"), [this] { context_.open({account::kSetUp}); }};
   } else if (state.state == "waiting" && state.reason != "removed") {
-    // the number to compare, or the recovery code
-    action = Action{T_("continue_txt", "Continue"), [this] { context_.open({account::kWaiting}); }};
+    // the restore, or the number to compare and the recovery code
+    const char* way = IsRestore(state.reason) ? account::kRestore : account::kWaiting;
+    action = Action{T_("continue_txt", "Continue"), [this, way] { context_.open({way}); }};
   }
   // and beside its list the list says it for both
   const bool over = needsSidecar_ && attached && !said && !isListBeside_;

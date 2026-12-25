@@ -1680,7 +1680,7 @@ void MainWindow::ApplySections() {
         }
         shell_->ShowPage(route.screen);
       },
-      [this](int widthDip) { FoldPages(widthDip); });
+      [this](int widthDip) { FoldPages(widthDip); }, [this] { ShowUpdate(); });
   HomeShell::Sections sections;
   sections.side = &sections_->side();
   sections.content = &sections_->content();
@@ -1695,6 +1695,11 @@ void MainWindow::ApplySections() {
   ApplyPageBreakpoint(pageWidthDip_);
   sections_->OpenAppPage(tag);
   OpenArrival();
+}
+
+void MainWindow::ShowUpdate() {
+  if (updates_) updates_->CheckNow();
+  if (shell_) shell_->Navigate("settings");
 }
 
 // Settings has the sidecar's rows while its shell is open.
@@ -2931,10 +2936,7 @@ void MainWindow::BuildHome() {
 #endif
   service_ = std::make_unique<ServiceSetup>(
       *this, serviceVersion,
-      ServiceSetup::Window{[this] {
-                             if (updates_) updates_->CheckNow();
-                             if (shell_) shell_->Navigate("settings");
-                           },
+      ServiceSetup::Window{[this] { ShowUpdate(); },
                            [this] {
                              if (on_quit) on_quit();
                            },

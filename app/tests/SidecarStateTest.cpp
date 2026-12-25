@@ -251,6 +251,11 @@ UR_TEST(AComputerOutsideTheNetworkSaysSo) {
   UR_EXPECT_TRUE(at("offline", "started", true, "") == "waiting/");
   // with no network there is nobody who could let it in
   UR_EXPECT_TRUE(at("online", "absent", true, "device") == "set_up/");
+  // but a restore brings one back, and takes the set-up's place
+  UR_EXPECT_TRUE(at("online", "absent", true, "restore") == "waiting/restore");
+  UR_EXPECT_TRUE(at("offline", "started", true, "restore_words") == "waiting/restore_words");
+  UR_EXPECT_TRUE(std::string(WordsForState("waiting", "restore_words").key) ==
+                 "storage_restore_needs_you");
   // what stands in the way of the sidecar itself comes first
   UR_EXPECT_TRUE(at("locked", "absent", true, "device") == "locked/");
   UR_EXPECT_TRUE(at("revoked", "started", true, "removed") == "revoked/");
