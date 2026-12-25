@@ -259,7 +259,11 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
           return;
         }
         row.SetTitle(Shown(seller.provider_name.empty() ? seller.provider : seller.provider_name));
-        row.SetNote(JoinFacts({hour, more, claim, HolderWords(seller.provider)}));
+        row.SetNote(JoinFacts({hour, more, claim, HolderWords(seller.provider),
+                               seller.tier_off ? std::string(T_("model_tiers_model_off",
+                                                                "Its privacy tier is off"))
+                                               : std::string()}));
+        row.set_sensitive(!seller.tier_off);
         row.SetChoice(seller.chosen);
         row.OnPress([this, provider = seller.provider] {
           actions_.act([provider](const Controller& c) { c.chooseSeller(provider); });

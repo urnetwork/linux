@@ -145,6 +145,7 @@ void AmplifiersScreen::DrawMentor(const urnet::SidecarMentorSnapshot& snapshot) 
               ? Format(T_("amp_projected", "{}, projected"), InSentence(Shown(suggestion.tag)))
               : Shown(suggestion.tag);
       row.SetTitle(Shown(suggestion.model));
+      SetTier(row, suggestion.tier_id);
       row.SetNote(JoinFacts(
           {tag, Shown(suggestion.reason), Shown(suggestion.tests), Shown(suggestion.price)}));
       row.SetAction(

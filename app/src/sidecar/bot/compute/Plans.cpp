@@ -197,7 +197,7 @@ void Plans::DrawSheet() {
   if (sheet_ && !sheet_->get_visible() && sheet_->kind() != now->sheet) DropSheet();
   const auto tiers = [this, now] {
     KeepTiers(tiers_, now->launch && now->launch->needs_tiers && sheet_->get_visible(), *sheet_,
-              host_, [this] { holder_.Act([](const Controller& c) { c.dismiss(); }); });
+              host_, [this] { holder_.Act([](const Controller& c) { c.cancelStart(); }); });
   };
   if (sheet_) {
     sheet_->SetLaunchWhy(why_);
