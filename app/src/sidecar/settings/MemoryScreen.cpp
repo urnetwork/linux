@@ -2,6 +2,8 @@
 // line for each, all of one a press away.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <optional>
+#include <string>
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -29,6 +31,14 @@ std::string KindWords(const std::string& kind) {
   if (kind == urnet::SidecarMemoryRepair)
     return T_("amp_repair", "What went wrong and how it was fixed");
   return T_("plan_other", "Other");
+}
+
+// As the sdk saves it.
+std::string Trimmed(const std::string& text) {
+  constexpr const char* kSpace = " \t\r\n";
+  const size_t first = text.find_first_not_of(kSpace);
+  if (first == std::string::npos) return {};
+  return text.substr(first, text.find_last_not_of(kSpace) - first + 1);
 }
 
 class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
@@ -76,6 +86,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     editor_.add_css_class("ur-sc-field");
     editor_.set_overflow(Gtk::Overflow::HIDDEN);
     editor_.set_child(text_);
+    inner().AddCard(refused_);
     inner().AddCard(editor_);
     inner().AddCard(words_);
     inner().AddCard(why_);
@@ -113,11 +124,17 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
         });
     ShowSearch(snapshot);
     if (open_.empty()) return;
-    if (const Entry* entry = list().Find(open_)) {
-      ShowEntry(*entry);
-    } else {
+    const Entry* entry = list().Find(open_);
+    // saved, or changed by another device meanwhile: either way the list has what holds now
+    if (!entry || (saved_ && (entry->version != drawn_ || entry->text == *saved_))) {
       CloseEntry();
+      return;
     }
+    const bool own = saved_ && snapshot;
+    saving_ = own && snapshot->act_key == open_;
+    refused_.Show(own && snapshot->failed_key == open_ ? MemoryProblemWords(snapshot->failed_reason)
+                                                       : std::string());
+    ShowEntry(*entry);
   }
 
  private:
@@ -179,12 +196,20 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     if (!entry) return;
     open_ = key;
     drawn_ = -1;  // no version: the field takes this one's text
+    ForgetSave();
     ShowMenu();
     ShowEntry(*entry);
   }
 
+  void ForgetSave() {
+    saved_.reset();
+    saving_ = false;
+    refused_.Show({});
+  }
+
   void CloseEntry() {
     open_.clear();
+    ForgetSave();
     ShowMenu();
     ShowFoot({});
     CloseInner();
@@ -224,12 +249,14 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
       ShowFoot({{ButtonKind::Primary,
                  {T_("save", "Save"),
                   [this, key, version, typed] {
+                    // it stays open until it is saved: one that is refused keeps the words
+                    saved_ = Trimmed(typed);
                     Act([key, version, typed](const Controller& c) {
                       c.changePreference(key, version, typed);
                     });
-                    CloseEntry();
                   },
-                  false, canAct_ && !blank}}});
+                  false, (canAct_ || saving_) && !blank},
+                 saving_}});
       return;
     }
     ShowFoot({{ButtonKind::Secondary,
@@ -243,6 +270,8 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
 
   bool canAct_ = false;
   bool setting_ = false;
+  bool saving_ = false;               // the change of the open one is on its way
+  std::optional<std::string> saved_;  // what the open one was last asked to say
   int64_t drawn_ = 0;
   std::string open_;
   std::string kind_;
@@ -251,6 +280,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
   std::string erasable_;  // what the menu now erases
   KeyedGroup enabled_;
   MessageCard problem_;
+  MessageCard refused_;  // over the open one
   Filters* kinds_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* none_ = nullptr;
