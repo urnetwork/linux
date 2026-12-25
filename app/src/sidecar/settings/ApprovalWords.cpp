@@ -549,6 +549,11 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
   if (id == "does_internet_open")
     return T_("approval_note_does_internet_open",
               "This device can reach the internet through URnetwork again.");
+  if (id == "does_mail_again")
+    return T_("approval_note_does_mail_again",
+              "After this, agents can send email from this address to these addresses outside "
+              "your network without asking you again, unless they have read text from outside. "
+              "Approving with a computer’s unlock allows this email only.");
   if (id == "does_mail_unverified")
     return T_("approval_note_does_mail_unverified",
               "Mail to this domain is sent even though its server can’t prove who it is. Someone "
@@ -573,6 +578,32 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_does_push_again", "This session has asked for this same push before.");
   if (id == "does_raise_budget")
     return T_("approval_note_does_raise_budget", "Up to the new budget can be spent after this.");
+  if (id == "does_recover_ask")
+    return T_("approval_note_does_recover_ask",
+              "Somebody used this person’s recovery code. Ask them in another way whether it "
+              "was them.");
+  if (id == "does_recover_cosign")
+    return T_("approval_note_does_recover_cosign",
+              "The new device gets in once three days have passed and enough admins have "
+              "signed, unless an Owner or another device of this person stops it.");
+  // without the time the core's own sentence stands
+  if (id == "does_recover_from")
+    return time.empty() ? std::string()
+                        : Format(T_("approval_note_does_recover_from",
+                                    "The device can get in from {}."),
+                                 InSentence(time));
+  if (id == "does_recover_mine")
+    return T_("approval_note_does_recover_mine",
+              "Somebody used your recovery code. If it wasn’t you, it has to be stopped before "
+              "the device gets in.");
+  if (id == "does_recover_owner")
+    return T_("approval_note_does_recover_owner",
+              "The new device gets in three days after the recovery started, unless an Owner or "
+              "another device of this person stops it.");
+  if (id == "does_recover_signed")
+    return T_("approval_note_does_recover_signed",
+              "The new device gets in once three days have passed and enough admins have "
+              "signed, unless an Owner or an admin stops it.");
   if (id == "does_replace_commits")
     return T_("approval_note_does_replace_commits",
               "This push replaces commits that the git host has now.");
