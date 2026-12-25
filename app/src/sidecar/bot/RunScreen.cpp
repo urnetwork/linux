@@ -306,6 +306,7 @@ void RunScreen::MakeParts() {
 
   RunFoot::Actions foot;
   foot.dismissNotice = [this] { ActRun([](const auto& c) { c.dismissNotice(); }); };
+  foot.models = [this] { context().open({"T4"}); };
   foot.chooseLocalModel = [this](const std::string& model) {
     ActRun([model](const auto& c) { c.chooseLocalModel(model); });
   };
