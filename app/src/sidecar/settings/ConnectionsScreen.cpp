@@ -2,6 +2,7 @@
 // do with each, connecting one, and ending one.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <utility>
 
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
@@ -113,6 +114,10 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
     inner().AddCard(facts_);
     featuresTitle_ = inner().AddTitle(T_("connections_features", "What agents may do"));
     inner().AddCard(features_);
+    // back from what was read, where the sign-in still waits for its answer
+    signal_map().connect([this] {
+      if (std::exchange(isReading_, false) && signIn_) signIn_->present();
+    });
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openConnectionsViewController(api);
     });
@@ -377,7 +382,13 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
                           "Acknowledge this service’s disclosure, then continue to the sign-in.")));
     signIn_->column().append(*MakeButton(
         ButtonKind::Text, {T_("settings_auto_approval_review", "Review disclosures"),
-                           [this, id] { this->context().open(Route{"disclosures", id}); }}));
+                           [this, id] {
+                             // it is read on a page in this one's place, which a sheet
+                             // would stand over
+                             isReading_ = true;
+                             signIn_->Finish();
+                             this->context().open(Route{"disclosures", id});
+                           }}));
     signIn_->SetFoot({T_("continue_txt", "Continue"), [this] {
                         signIn_->Finish();
                         Act([](const Controller& c) { c.continueSignIn(); });
@@ -443,6 +454,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
   std::string open_;  // the open connection's key
   std::string asked_;
   std::unique_ptr<LiveSheet> signIn_;
+  bool isReading_ = false;  // the sheet stepped aside for what it asks to be read
   std::unique_ptr<LiveSheet> ending_;
   Gtk::Label* endingWords_ = nullptr;
 
