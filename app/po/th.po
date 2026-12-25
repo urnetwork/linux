@@ -968,7 +968,7 @@ msgstr "เลือกวัน"
 #. Android T34, Agents settings for instructions, personal defaults and open work. A run with no deadline of its own takes this one. An agent may propose a shorter one from its estimate.
 msgctxt "agent_prefs_deadline_help"
 msgid "A run with no deadline of its own takes this one. An agent may propose a shorter one from its estimate."
-msgstr "ใช้เมื่อไม่มีเส้นตายของงานเอง ตัวแทนอาจเสนอเวลาที่สั้นกว่าจากการประเมิน"
+msgstr "ใช้เมื่อไม่มีเส้นตายของงานเอง เอเจนต์อาจเสนอเวลาที่สั้นกว่าจากการประเมิน"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open
 msgctxt "agent_prefs_digest"
@@ -993,7 +993,7 @@ msgstr "เวลา"
 #. Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.
 msgctxt "agent_prefs_explanation"
 msgid "Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs."
-msgstr "ทุกครั้งจะเริ่มด้วยคำสั่งของคุณ คำสั่งและค่ากำหนดจะส่งให้โมเดลที่ระบุไว้ ตัวแทนยังอ่าน AGENTS.md ของคลังโค้ดและเชื่อถือเฉพาะที่มาจากอุปกรณ์ของคุณหรือการทำงานที่ปลอดการปนเปื้อน"
+msgstr "ทุกครั้งจะเริ่มด้วยคำสั่งของคุณ คำสั่งและค่ากำหนดจะส่งให้โมเดลที่ระบุไว้ เอเจนต์ยังอ่าน AGENTS.md ของคลังโค้ดและเชื่อถือเฉพาะที่มาจากอุปกรณ์ของคุณหรือการทำงานที่ปลอดการปนเปื้อน"
 
 #. Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.
 msgctxt "agent_prefs_folder_refused"
@@ -12296,7 +12296,7 @@ msgstr "ยุบแล้ว"
 #. The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.
 msgctxt "coming_bot_line"
 msgid "A private AI that runs local models or models in secure enclaves, with every agent's work in view."
-msgstr "AI ส่วนตัวที่รันโมเดลในเครื่องหรือโมเดลใน enclave ที่ปลอดภัย พร้อมเห็นงานของเอเจนต์ทุกตัว"
+msgstr "AI ส่วนตัวที่รันโมเดลในเครื่องหรือโมเดลในเอนเคลฟที่ปลอดภัย พร้อมเห็นงานของเอเจนต์ทุกตัว"
 
 #. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
 msgctxt "coming_compute_balance_line"
@@ -12347,7 +12347,7 @@ msgstr "เพิ่มเครดิต"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "enclave {} รายการจะหยุดทำงานหากยอดคงเหลือหมด"
+msgstr[0] "เอนเคลฟ {} รายการจะหยุดทำงานหากยอดคงเหลือหมด"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -13069,7 +13069,7 @@ msgstr "การปรับปรุงยอด"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "Enclave"
+msgstr "เอนเคลฟ"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13109,7 +13109,7 @@ msgstr "บัญชีการประมวลผลของเครือ
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "ยอดคงเหลือหมดแล้ว: ระบบปฏิเสธการเรียกโมเดลและการค้นหาใหม่ และ enclave ที่ทำงานอยู่จะค่อย ๆ หยุด"
+msgstr "ยอดคงเหลือหมดแล้ว: ระบบปฏิเสธการเรียกโมเดลและการค้นหาใหม่ และเอนเคลฟที่ทำงานอยู่จะค่อย ๆ หยุด"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13119,7 +13119,7 @@ msgstr "ยอดคงเหลือเหลือน้อย"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "การประมวลผลถูกระงับ: ระบบปฏิเสธโมเดลระยะไกลและหยุด enclave จนกว่าจะเพิ่มเครดิต"
+msgstr "การประมวลผลถูกระงับ: ระบบปฏิเสธโมเดลระยะไกลและหยุดเอนเคลฟจนกว่าจะเพิ่มเครดิต"
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -23043,7 +23043,7 @@ msgstr "{} คิดเงินเกินงบอีกครั้ง"
 #. Android Model providers and the charge summary on Compute balance. Agent
 msgctxt "overrun_agent"
 msgid "Agent"
-msgstr "ตัวแทน"
+msgstr "เอเจนต์"
 
 #. Android Model providers and the charge summary on Compute balance. Already answered
 msgctxt "overrun_answered"
@@ -33835,7 +33835,7 @@ msgstr "มีสิทธิ์เข้าถึง ไม่มีสิท�
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
 msgctxt "team_right_billing"
 msgid "See and change the plan, seats and payment"
-msgstr "ดูและเปลี่ยนแผน ที่นั่ง และการชำระเงิน"
+msgstr "ดูและเปลี่ยนแพ็กเกจ ที่นั่ง และการชำระเงิน"
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Title of the sheet on which a change of the rights is signed.
 msgctxt "team_right_change"
@@ -34187,7 +34187,7 @@ msgstr "ผู้ตรวจสอบ"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_approvers"
 msgid "The team’s plan allows one approval, not two."
-msgstr "แผนของทีมอนุญาตการอนุมัติหนึ่งครั้ง ไม่ใช่สองครั้ง"
+msgstr "แพ็กเกจของทีมอนุญาตการอนุมัติหนึ่งครั้ง ไม่ใช่สองครั้ง"
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, and on a group’s page in place of the ways to change it.
 msgctxt "team_rule_bad_directory"
@@ -34207,7 +34207,7 @@ msgstr "ทีมไม่มีกลุ่มนี้: {}"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_limit"
 msgid "The team’s plan has no room for more rules or groups."
-msgstr "แผนของทีมไม่มีที่สำหรับกฎหรือกลุ่มเพิ่ม"
+msgstr "แพ็กเกจของทีมไม่มีที่สำหรับกฎหรือกลุ่มเพิ่ม"
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_network"
@@ -34262,7 +34262,7 @@ msgstr "กฎระบุสิ่งนี้ไม่ได้: {}"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_too_long"
 msgid "The team’s plan doesn’t allow access for this long."
-msgstr "แผนของทีมไม่อนุญาตการเข้าถึงที่นานขนาดนี้"
+msgstr "แพ็กเกจของทีมไม่อนุญาตการเข้าถึงที่นานขนาดนี้"
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours. Only through is team_rules_via.
 msgctxt "team_rule_bad_via"
@@ -35092,7 +35092,7 @@ msgstr "ที่นั่งที่ลดยังใช้ได้ถึง
 #. A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB
 msgctxt "team_seats_storage_less"
 msgid "From {0} on, {1} of storage is included. If more is stored, the rest is paid from compute credits. Without credits, new mail and files aren’t accepted."
-msgstr "ตั้งแต่ {0} แผนรวมพื้นที่เก็บข้อมูล {1} หากเก็บไว้มากกว่านั้น ส่วนที่เหลือจ่ายจากเครดิตประมวลผล หากไม่มีเครดิต จะไม่รับอีเมลและไฟล์ใหม่"
+msgstr "ตั้งแต่ {0} แพ็กเกจรวมพื้นที่เก็บข้อมูล {1} หากเก็บไว้มากกว่านั้น ส่วนที่เหลือจ่ายจากเครดิตประมวลผล หากไม่มีเครดิต จะไม่รับอีเมลและไฟล์ใหม่"
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.
 msgctxt "team_seats_title"

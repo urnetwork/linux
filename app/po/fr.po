@@ -12549,7 +12549,7 @@ msgstr "Donnez d’abord un nom à l’enclave."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.
 msgctxt "compute_launch_no_room"
 msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
-msgstr "Les réglages et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud."
+msgstr "Les paramètres et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -28214,17 +28214,17 @@ msgstr "Reconnectez-vous pour configurer Burner et Bot."
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
 msgctxt "set_up_free_plan"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
-msgstr "Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou supprimez l’application, ils sont perdus."
+msgstr "Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou supprimez l’application, ils sont perdus."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
 msgctxt "set_up_free_plan_browser"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
-msgstr "Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou effacez les données de ce site, ils sont perdus."
+msgstr "Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou effacez les données de ce site, ils sont perdus."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
-msgstr "Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet ordinateur, ils sont perdus."
+msgstr "Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet ordinateur, ils sont perdus."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
 msgctxt "set_up_intro"
@@ -33942,7 +33942,7 @@ msgstr "A l’accès, pas les droits"
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.
 msgctxt "team_right_billing"
 msgid "See and change the plan, seats and payment"
-msgstr "Voir et changer l’offre, les places et le paiement"
+msgstr "Voir et changer le forfait, les places et le paiement"
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Title of the sheet on which a change of the rights is signed.
 msgctxt "team_right_change"
@@ -34296,7 +34296,7 @@ msgstr "Auditeurs"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_approvers"
 msgid "The team’s plan allows one approval, not two."
-msgstr "L’offre de l’équipe permet une approbation, pas deux."
+msgstr "Le forfait de l’équipe permet une approbation, pas deux."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, and on a group’s page in place of the ways to change it.
 msgctxt "team_rule_bad_directory"
@@ -34316,7 +34316,7 @@ msgstr "L’équipe n’a pas ce groupe : {}"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_limit"
 msgid "The team’s plan has no room for more rules or groups."
-msgstr "L’offre de l’équipe ne permet pas plus de règles ou de groupes."
+msgstr "Le forfait de l’équipe ne permet pas plus de règles ou de groupes."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_network"
@@ -34371,7 +34371,7 @@ msgstr "Une règle ne peut pas nommer ceci : {}"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.
 msgctxt "team_rule_bad_too_long"
 msgid "The team’s plan doesn’t allow access for this long."
-msgstr "L’offre de l’équipe ne permet pas un accès aussi long."
+msgstr "Le forfait de l’équipe ne permet pas un accès aussi long."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours. Only through is team_rules_via.
 msgctxt "team_rule_bad_via"

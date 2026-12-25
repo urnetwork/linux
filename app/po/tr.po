@@ -970,7 +970,7 @@ msgstr "Gün seçin"
 #. Android T34, Agents settings for instructions, personal defaults and open work. A run with no deadline of its own takes this one. An agent may propose a shorter one from its estimate.
 msgctxt "agent_prefs_deadline_help"
 msgid "A run with no deadline of its own takes this one. An agent may propose a shorter one from its estimate."
-msgstr "Kendi süresi olmayan çalıştırmalarda geçerlidir. Aracı tahminine göre daha kısa bir süre önerebilir."
+msgstr "Kendi süresi olmayan çalıştırmalarda geçerlidir. Ajan, tahminine göre daha kısa bir süre önerebilir."
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open
 msgctxt "agent_prefs_digest"
@@ -995,7 +995,7 @@ msgstr "Saat"
 #. Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.
 msgctxt "agent_prefs_explanation"
 msgid "Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs."
-msgstr "Her çalıştırma talimatlarınızla başlar. Bunlar ve tercihleriniz belirtilen modele gönderilir. Aracı deponun AGENTS.md dosyasını da okur ve yalnızca kendi cihazlarınızdan veya temiz çalıştırmalardan geliyorsa güvenir."
+msgstr "Her çalıştırma talimatlarınızla başlar. Bunlar ve tercihleriniz belirtilen modele gönderilir. Ajan, deponun AGENTS.md dosyasını da okur ve yalnızca kendi cihazlarınızdan veya temiz çalıştırmalardan geliyorsa güvenir."
 
 #. Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.
 msgctxt "agent_prefs_folder_refused"
@@ -1263,7 +1263,7 @@ msgstr "Mentor × {}"
 #. The Bot shows how these amplifiers affect a run. Mentor line.
 msgctxt "amp_mentor_line"
 msgid "Pair a more powerful model with this one. It steps in when the agent gets stuck and checks the work before it’s delivered: a great way to get more from a smaller model at a small cost."
-msgstr "Daha güçlü bir modelle eşleştirin. Küçük bir ücretle takılan aracıya yardım eder ve işi teslimden önce denetler."
+msgstr "Daha güçlü bir modelle eşleştirin. Küçük bir ücretle takılan ajana yardım eder ve işi teslimden önce denetler."
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.
 msgctxt "amp_no_mentor"
@@ -2412,7 +2412,7 @@ msgstr "Yol"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number of minutes: how long a run that needs the person’s answer waits before it stops.
 msgctxt "approval_field_pause_limit"
 msgid "Waits for your answer (minutes)"
-msgstr "Yanıtını bekler (dakika)"
+msgstr "Yanıtınızı bekler (dakika)"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.
 msgctxt "approval_field_permissions"
@@ -3307,7 +3307,7 @@ msgstr "Onaylarsanız bu iş buradaki plana göre birleştirilip gönderilir."
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.
 msgctxt "approval_note_does_git_cloud"
 msgid "Agents on your cloud computers can read this repository from now on. What they read there can reach the internet."
-msgstr "Bulut bilgisayarlarındaki ajanlar bundan sonra bu depoyu okuyabilir. Orada okudukları internete ulaşabilir."
+msgstr "Bulut bilgisayarlarınızdaki ajanlar bundan sonra bu depoyu okuyabilir. Orada okudukları internete ulaşabilir."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.
 msgctxt "approval_note_does_git_list"
@@ -3397,7 +3397,7 @@ msgstr "Ajan bu adresi kendisi oluşturdu. Site, ajanın içine yazdığı her �
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.
 msgctxt "approval_note_does_own_cloud"
 msgid "Your own cloud account is billed for it."
-msgstr "Ücreti kendi bulut hesabından alınır."
+msgstr "Ücreti kendi bulut hesabınızdan alınır."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.
 msgctxt "approval_note_does_price_unknown"
@@ -3467,7 +3467,7 @@ msgstr "Program, değişene kadar, burada belirtilen sınırlar içinde bu saatl
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.
 msgctxt "approval_note_does_scheduled"
 msgid "The program’s schedule asks for your approval here."
-msgstr "Programın takvimi burada onayını istiyor."
+msgstr "Programın zamanlaması burada onayınızı istiyor."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.
 msgctxt "approval_note_does_send_device"
@@ -3507,12 +3507,12 @@ msgstr "Bundan sonra başka bir ağ burada adı geçenlere erişebilir."
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.
 msgctxt "approval_note_does_share_out"
 msgid "Your device can reach another network after this."
-msgstr "Bundan sonra cihazın başka bir ağa erişebilir."
+msgstr "Bundan sonra cihazınız başka bir ağa erişebilir."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.
 msgctxt "approval_note_does_share_program"
 msgid "People who have the link see the program as it is now, not what you change later."
-msgstr "Bağlantıya sahip olanlar programı şimdiki hâliyle görür, sonraki değişikliklerini görmez."
+msgstr "Bağlantıya sahip olanlar programı şimdiki hâliyle görür, sonraki değişikliklerinizi görmez."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.
 msgctxt "approval_note_does_straight"
@@ -4032,7 +4032,7 @@ msgstr "Pazartesi"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it: the members of the person’s URnetwork network, signed in.
 msgctxt "approval_word_network_members"
 msgid "Members of your network"
-msgstr "Ağının üyeleri"
+msgstr "Ağınızın üyeleri"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
 msgctxt "approval_word_new_session"
@@ -4242,7 +4242,7 @@ msgstr "Ajan çalıştırma"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for: this enclave, called the indexer, holds a copy of all the network’s data so that it can be searched.
 msgctxt "approval_word_runs_search"
 msgid "Searching your network’s data, of which it holds a copy"
-msgstr "Bir kopyasını tuttuğu ağ verilerinde arama"
+msgstr "Bir kopyasını tuttuğu ağınızın verilerinde arama"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work.
 msgctxt "approval_word_same_family"
@@ -4262,7 +4262,7 @@ msgstr "Cumartesi"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.
 msgctxt "approval_word_scheduled"
 msgid "The program’s schedule asks for your approval here"
-msgstr "Programın takvimi burada onayını istiyor"
+msgstr "Programın zamanlaması burada onayınızı istiyor"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: a weakness somebody could abuse.
 msgctxt "approval_word_security"
@@ -4412,12 +4412,12 @@ msgstr "Diğer ağ ve sizin ağınız artık bu yolla birbirine erişemez."
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.
 msgctxt "approvals_lasting_cloud"
 msgid "Agents on your cloud computers can use it too"
-msgstr "Bulut bilgisayarlarındaki ajanlar da kullanabilir"
+msgstr "Bulut bilgisayarlarınızdaki ajanlar da kullanabilir"
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note under the list when older approvals stand than it can show.
 msgctxt "approvals_lasting_cut"
 msgid "You have older approvals that aren’t shown here."
-msgstr "Burada gösterilmeyen daha eski onayların var."
+msgstr "Burada gösterilmeyen daha eski onaylarınız var."
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, on a device that may not end approvals.
 msgctxt "approvals_lasting_device"
@@ -4482,7 +4482,7 @@ msgstr "Bunu siz ayarladınız"
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.
 msgctxt "approvals_lasting_not_confirmed"
 msgid "Your key didn’t confirm this, so nothing was taken back."
-msgstr "Anahtarın bunu onaylamadı, bu yüzden hiçbir şey geri alınmadı."
+msgstr "Anahtarınız bunu onaylamadı, bu yüzden hiçbir şey geri alınmadı."
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.
 msgctxt "approvals_lasting_note"
@@ -5938,7 +5938,7 @@ msgstr "Daha sonra"
 #. The Bot tab shows the run's deadline. The upper limit on an automatically proposed deadline.
 msgctxt "bot_deadline_maximum"
 msgid "Longest deadline an agent may propose"
-msgstr "Aracının önerebileceği en uzun süre"
+msgstr "Ajanın önerebileceği en uzun süre"
 
 #. The Bot tab shows the run's deadline. Used and total memory on one host.
 msgctxt "bot_deadline_memory"
@@ -6185,7 +6185,7 @@ msgstr "Kaydetmeyi bekliyor"
 #. Bot file editor (T43–T46). An agent wants to change this file
 msgctxt "bot_file_wants"
 msgid "An agent wants to change this file"
-msgstr "Bir aracı bu dosyayı değiştirmek istiyor"
+msgstr "Bir ajan bu dosyayı değiştirmek istiyor"
 
 #. Bot file editor (T43–T46). Exported files are no longer protected by URnetwork.
 msgctxt "bot_file_warning"
@@ -7027,7 +7027,7 @@ msgstr "{} üzerinde kullanımda"
 #. Android Bot T9 and T2. Explain the limited actions on this session and what happens while busy.
 msgctxt "bot_sessions_join_scope"
 msgid "Watch messages and send prompts. If the agent is busy, your prompt waits."
-msgstr "Mesajları izleyin ve talimat gönderin. Aracı meşgulse talimatınız bekler."
+msgstr "Mesajları izleyin ve talimat gönderin. Ajan meşgulse talimatınız bekler."
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md). Last activity detail for a session result. {time} is a localized date and time.
 msgctxt "bot_sessions_last_active"
@@ -12381,8 +12381,8 @@ msgstr "Kredi ekle"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "Bakiye biterse {} enclave durur"
-msgstr[1] "Bakiye biterse {} enclave durur"
+msgstr[0] "Bakiye biterse {} enklav durur"
+msgstr[1] "Bakiye biterse {} enklav durur"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -13106,7 +13106,7 @@ msgstr "Düzeltmeler"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "Enclave'ler"
+msgstr "Enklavlar"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13146,7 +13146,7 @@ msgstr "Bu ağın hesaplama hesabı kapatıldı."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "Bakiye bitti: yeni model çağrıları ve aramalar reddediliyor, çalışan enclave'ler yavaşça duruyor."
+msgstr "Bakiye bitti: yeni model çağrıları ve aramalar reddediliyor, çalışan enklavlar kademeli olarak duruyor."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13156,7 +13156,7 @@ msgstr "Bakiye düşük."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "Hesaplama askıya alındı: kredi eklenene kadar uzak modeller reddedilir ve enclave'ler durdurulur."
+msgstr "Hesaplama askıya alındı: kredi eklenene kadar uzak modeller reddedilir ve enklavlar durdurulur."
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -18551,7 +18551,7 @@ msgstr "Kendi anahtarımı kullan"
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
 msgctxt "git_key_bring_note"
 msgid "A private key of your own, as a file or copied text."
-msgstr "Dosya veya kopyalanmış metin olarak kendi özel anahtarın."
+msgstr "Dosya veya kopyalanmış metin olarak kendi özel anahtarınız."
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a key the person already had.
 msgctxt "git_key_brought"
@@ -18576,7 +18576,7 @@ msgstr "Önce bir SSH anahtarı"
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text; {repository} is a repository's name.
 msgctxt "git_key_first_note"
 msgid "{} opens with an SSH key, and you have none yet."
-msgstr "{} bir SSH anahtarıyla açılır ve henüz bir anahtarın yok."
+msgstr "{} bir SSH anahtarıyla açılır ve henüz bir anahtarınız yok."
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {device} is a device's name.
 msgctxt "git_key_former"
@@ -18731,7 +18731,7 @@ msgstr "Ayarlanmadı"
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.
 msgctxt "git_person_note"
 msgid "Your agents’ commits carry this name and address. Everyone who can read a repository sees them."
-msgstr "Ajanlarının commit’leri bu adı ve adresi taşır. Bir depoyu okuyabilen herkes bunları görür."
+msgstr "Ajanlarınızın commit’leri bu adı ve adresi taşır. Bir depoyu okuyabilen herkes bunları görür."
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of a card in Bot: an agent's commit waits for the name.
 msgctxt "git_person_wait"
@@ -19672,7 +19672,7 @@ msgstr "Bu bilgisayarda oturum açık kalır. Çıkmak için bilgisayarda Antigr
 #. Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.
 msgctxt "google_plan_enclave_disconnect"
 msgid "This removes the plan’s login from the enclave."
-msgstr "Plan oturumunu güvenli alandan siler."
+msgstr "Plan oturumunu enklavdan siler."
 
 #. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.
 msgctxt "google_plan_footer"
@@ -19692,7 +19692,7 @@ msgstr "Antigravity bulunamadı"
 #. Android account plans and the Google AI connection screen. No eligible computer or enclave is available.
 msgctxt "google_plan_no_machine"
 msgid "No eligible computer or enclave is available."
-msgstr "Uygun bilgisayar veya güvenli alan yok."
+msgstr "Uygun bilgisayar veya enklav yok."
 
 #. Android account plans and the Google AI connection screen. Update Antigravity
 msgctxt "google_plan_old"
@@ -19722,7 +19722,7 @@ msgstr "Kalan {0} · Sıfırlama {1}"
 #. Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.
 msgctxt "google_plan_restart"
 msgid "Sign in again because your enclave restarted."
-msgstr "Güvenli alanınız yeniden başlatıldığı için tekrar oturum açın."
+msgstr "Enklavınız yeniden başlatıldığı için tekrar oturum açın."
 
 #. Android account plans and the Google AI connection screen. Sandbox {status} {status} is the localized On or Off value.
 msgctxt "google_plan_sandbox"
@@ -19737,7 +19737,7 @@ msgstr "Kur"
 #. Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.
 msgctxt "google_plan_setup_warning"
 msgid "Runs Google’s install command in your enclave."
-msgstr "Google kurulum komutunu güvenli alanınızda çalıştırır."
+msgstr "Google kurulum komutunu enklavınızda çalıştırır."
 
 #. Android account plans and the Google AI connection screen. Not signed in
 msgctxt "google_plan_signed_out"
@@ -22444,7 +22444,7 @@ msgstr "Ağ adı kullanılamıyor"
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_explained"
 msgid "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
-msgstr "Eşleşen cihazlar birbirlerinin hizmetlerine ve aracılarına erişir ve postayı alan cihazdan okur. Her cihaz kendi depolama alanını korur."
+msgstr "Eşleşen cihazlar birbirlerinin hizmetlerine ve ajanlarına erişir ve postayı alan cihazdan okur. Her cihaz kendi depolama alanını korur."
 
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_indexer"
@@ -23110,7 +23110,7 @@ msgstr "{} tekrar bütçeyi aştı"
 #. Android Model providers and the charge summary on Compute balance. Agent
 msgctxt "overrun_agent"
 msgid "Agent"
-msgstr "Aracı"
+msgstr "Ajan"
 
 #. Android Model providers and the charge summary on Compute balance. Already answered
 msgctxt "overrun_answered"
@@ -23767,7 +23767,7 @@ msgstr "Önceki adımlar"
 #. Android T33, a first-write summary by the agent working on a run. Agent’s proposal
 msgctxt "plan_agent_proposal"
 msgid "Agent’s proposal"
-msgstr "Aracının önerisi"
+msgstr "Ajanın önerisi"
 
 #. Android T33, a first-write summary by the agent working on a run. Assumption
 msgctxt "plan_assumption"
@@ -24445,7 +24445,7 @@ msgstr "Bu çalıştırmada dış içerik okundu. Hedefi kontrol edin."
 #. Android privacy settings and secure prompts. The prompt text.
 msgctxt "private_prompt"
 msgid "Your agent requests private input"
-msgstr "Aracınız özel bilgi istiyor"
+msgstr "Ajanınız özel bilgi istiyor"
 
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_prompt_agent"
@@ -24683,8 +24683,8 @@ msgstr "{} etkin"
 msgctxt "program_status_agents_running"
 msgid "{} agent running"
 msgid_plural "{} agents running"
-msgstr[0] "{} aracı çalışıyor"
-msgstr[1] "{} aracı çalışıyor"
+msgstr[0] "{} ajan çalışıyor"
+msgstr[1] "{} ajan çalışıyor"
 
 #. Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.
 msgctxt "program_status_completed"
@@ -25077,7 +25077,7 @@ msgstr "Dışa aktar"
 #. Android Programs, T13 through T18. External agents
 msgctxt "programs_external"
 msgid "External agents"
-msgstr "Harici aracılar"
+msgstr "Harici ajanlar"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The list could not be read; a Retry button sits beside it. The same words as the desktop menu's Programs (D4).
 msgctxt "programs_failed"
@@ -25319,7 +25319,7 @@ msgstr "Başka bir cihaz"
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: one of the person's enclaves, a protected computer in the cloud that runs agents.
 msgctxt "programs_place_enclave"
 msgid "Enclave"
-msgstr "Enclave"
+msgstr "Enklav"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.
 msgctxt "programs_place_this_device"
@@ -25495,8 +25495,8 @@ msgstr "Bu bağlantı iptal edilsin mi?"
 msgctxt "programs_row_agents"
 msgid "{0} of {1} agent running"
 msgid_plural "{0} of {1} agents running"
-msgstr[0] "{1} aracıdan {0} tanesi çalışıyor"
-msgstr[1] "{1} aracıdan {0} tanesi çalışıyor"
+msgstr[0] "{1} ajandan {0} tanesi çalışıyor"
+msgstr[1] "{1} ajandan {0} tanesi çalışıyor"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, when its schedule starts it next. {time} is a localized date and time.
 msgctxt "programs_row_next_run"
@@ -25576,12 +25576,12 @@ msgstr "{} için planlanan çalıştırma başarısız oldu: AI modeline ulaşı
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the most that the person allows their agents to spend in a day or a month left no room for it. The next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_spend_limit"
 msgid "The run due {} failed: it would have gone over your spending limit."
-msgstr "{} için planlanan çalıştırma başarısız oldu: Harcama sınırını aşacaktı."
+msgstr "{} için planlanan çalıştırma başarısız oldu: Harcama sınırınızı aşacaktı."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run asked the person something, for example an approval, and was ended after the time it may wait. The next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_unanswered"
 msgid "The run due {} was stopped: it waited too long for your answer."
-msgstr "{} için planlanan çalıştırma durduruldu: Yanıtını çok uzun süre bekledi."
+msgstr "{} için planlanan çalıştırma durduruldu: Yanıtınızı çok uzun süre bekledi."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run stopped for another reason before its work was done. The next run still comes. {time} is the localized date and time that this run was due.
 msgctxt "programs_schedule_failed_unfinished"
@@ -25616,7 +25616,7 @@ msgstr "Zamanlama duraklatıldı. Ne yapacağınızı görmek için programı a�
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.
 msgctxt "programs_schedule_paused_approval"
 msgid "Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again."
-msgstr "Duraklatıldı: Onayın artık bu programı kapsamıyor, örneğin program değiştiği için. Zamanlamayı aç ve yeniden onayla."
+msgstr "Duraklatıldı: Onayınız artık bu programı kapsamıyor, örneğin program değiştiği için. Zamanlamayı açın ve yeniden onaylayın."
 
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.
 msgctxt "programs_schedule_paused_balance"
@@ -25781,7 +25781,7 @@ msgstr "Hâlâ gerekli: {}"
 #. Android Programs, T13 through T18. Stop only the agents running on this device.
 msgctxt "programs_stop_local"
 msgid "Stop only the agents running on this device."
-msgstr "Yalnız bu cihazda çalışan aracıları durdur."
+msgstr "Yalnız bu cihazda çalışan ajanları durdur."
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a running program is stopped. The name of the program.
 msgctxt "programs_stop_title"
@@ -29791,7 +29791,7 @@ msgstr "İçe aktardıklarınız yüklenemedi."
 #. Android personal skill review, intro.
 msgctxt "skills_intro"
 msgid "Ready-made skills for your agents, each set up in its own enclave in one tap"
-msgstr "Aracılarınız için hazır beceriler. Her birini tek dokunuşla kendi güvenli alanında kurun."
+msgstr "Ajanlarınız için hazır beceriler. Her birini tek dokunuşla kendi enklavında kurun."
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.
 msgctxt "skills_items_off"
@@ -29926,7 +29926,7 @@ msgstr "İçe aktarılan öğenin erişebildikleri"
 #. Android personal skill review, remove.
 msgctxt "skills_remove"
 msgid "Remove its enclave and setup snapshot. Your program history, branches and open pull requests stay."
-msgstr "Güvenli alan ve kurulum anlık görüntüsü kaldırılır. Program geçmişi, dallar ve açık çekme istekleri korunur."
+msgstr "Enklavı ve kurulum anlık görüntüsü kaldırılır. Program geçmişi, dallar ve açık çekme istekleri korunur."
 
 #. Android personal skill review, retry.
 msgctxt "skills_retry"
@@ -31649,7 +31649,7 @@ msgstr "Eşleştirme sona erdi"
 #. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
 msgctxt "storage_pair_intro"
 msgid "Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
-msgstr "Eşleştirilen cihazlar birbirinin hizmet ve aracılarına erişebilir ve postayı alan cihazdan okuyabilir. Her cihaz kendi depolama alanını korur. Uygulamayı iki cihazda da açık tutun."
+msgstr "Eşleştirilen cihazlar birbirinin hizmet ve ajanlarına erişebilir ve postayı alan cihazdan okuyabilir. Her cihaz kendi depolama alanını korur. Uygulamayı iki cihazda da açık tutun."
 
 #. Paired devices: under the name of the device that receives the network's mail
 msgctxt "storage_pair_mail"
@@ -33162,7 +33162,7 @@ msgstr "İmzalaması gereken yönetici sayısı"
 #. A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it: their role has no say, or it is about them.
 msgctxt "team_change_not_counted"
 msgid "Your signature doesn’t count for this change."
-msgstr "İmzan bu değişiklik için sayılmıyor."
+msgstr "İmzanız bu değişiklik için sayılmıyor."
 
 #. A change by the team’s admins, or of the access rules (TM7): why the person can’t sign or save it.
 msgctxt "team_change_not_shown"
@@ -33212,7 +33212,7 @@ msgstr "{0}/{1} imza"
 #. A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it.
 msgctxt "team_change_signed"
 msgid "You signed this on this device."
-msgstr "Bunu bu cihazda imzaladın."
+msgstr "Bunu bu cihazda imzaladınız."
 
 #. A change by the team’s admins that waits for another admin (TM7): its name in the list. A person or a device has no access until somebody ends it.
 msgctxt "team_change_suspend"
@@ -33242,7 +33242,7 @@ msgstr "Başkalarının sitelerindeki veriler için öde"
 #. Team (TM1). Under the switch “Pay for data on other people’s sites”.
 msgctxt "team_charges_about"
 msgid "Some sites ask visitors to pay for their own data. When someone on your team agrees, the team pays. Your team’s own sites aren’t affected."
-msgstr "Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinden biri kabul ettiğinde ekip öder. Ekibinin kendi siteleri etkilenmez."
+msgstr "Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinizden biri kabul ettiğinde ekip öder. Ekibinizin kendi siteleri etkilenmez."
 
 #. Team (TM1). Under the switch, just after it was turned off.
 msgctxt "team_charges_off_done"
@@ -33252,7 +33252,7 @@ msgstr "Şu anda açık olan siteler yaklaşık 10 dakika içinde durur."
 #. Team (TM1). What turning it off does. Never say that it stops at once.
 msgctxt "team_charges_off_effect"
 msgid "Off also ends what members already agreed to. Turning it on again doesn’t bring that back. Sites that require visitors to pay won’t open for your team. A site that’s open now can take about 10 minutes to stop."
-msgstr "Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibin için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir."
+msgstr "Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibiniz için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir."
 
 #. Team (TM1). The question before the switch is turned off.
 msgctxt "team_charges_off_title"
@@ -33602,7 +33602,7 @@ msgstr "Rolü kaldır"
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under name, people, devices and addresses: how these are saved.
 msgctxt "team_own_role_shared"
 msgid "Name, people, devices and addresses are saved together with your other changes to the access rules."
-msgstr "Ad, kişiler, cihazlar ve adresler, erişim kurallarındaki diğer değişikliklerinle birlikte kaydedilir."
+msgstr "Ad, kişiler, cihazlar ve adresler, erişim kurallarındaki diğer değişikliklerinizle birlikte kaydedilir."
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Heading over the roles that the team made itself, above “Built in”.
 msgctxt "team_own_roles"
@@ -33792,17 +33792,17 @@ msgstr "UR Pro’nuz devam eder ve sayılmaz. Team planı açılınca onu sonlan
 #. The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
 msgctxt "team_plan_pro_ends"
 msgid "Your UR Pro ends. Its unused time, {}, comes off your next Team bill."
-msgstr "UR Pro’n sona erer. Kullanılmayan süresi, {}, bir sonraki Team faturandan düşülür."
+msgstr "UR Pro’nuz sona erer. Kullanılmayan süresi, {}, bir sonraki Team faturanızdan düşülür."
 
 #. The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.
 msgctxt "team_plan_pro_ends_no_amount"
 msgid "Your UR Pro ends. Its unused time comes off your next Team bill."
-msgstr "UR Pro’n sona erer. Kullanılmayan süresi bir sonraki Team faturandan düşülür."
+msgstr "UR Pro’nuz sona erer. Kullanılmayan süresi bir sonraki Team faturanızdan düşülür."
 
 #. The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.
 msgctxt "team_plan_pro_goes_on"
 msgid "The unused time of your UR Pro, {}, comes off your next Team bill. Apple keeps billing it until you end it in your Apple subscriptions."
-msgstr "UR Pro’nun kullanılmayan süresi, {}, bir sonraki Team faturandan düşülür. Apple aboneliklerinden sonlandırana kadar Apple ücretini almaya devam eder."
+msgstr "UR Pro’nuzun kullanılmayan süresi, {}, bir sonraki Team faturanızdan düşülür. Siz Apple aboneliklerinizden sonlandırana kadar Apple ücretini almaya devam eder."
 
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
@@ -34301,7 +34301,7 @@ msgstr "Ekibin planı iki değil, bir onaya izin veriyor."
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours, and on a group’s page in place of the ways to change it.
 msgctxt "team_rule_bad_directory"
 msgid "Your identity provider keeps this group."
-msgstr "Bu grubu kimlik sağlayıcın yönetiyor."
+msgstr "Bu grubu kimlik sağlayıcınız yönetiyor."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: one of the three is still empty.
 msgctxt "team_rule_bad_empty"
@@ -34401,7 +34401,7 @@ msgstr "Bu kuralı başkası da değiştirdi. Bu sizin sürümünüz. Diğeri de
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). On the page of a rule with team_rule_conflict that the person removed.
 msgctxt "team_rule_conflict_removed"
 msgid "You removed this rule, and someone else changed it meanwhile. Their version is still in force."
-msgstr "Bu kuralı kaldırdın, bu arada başkası onu değiştirdi. Diğer sürüm hâlâ geçerli."
+msgstr "Bu kuralı kaldırdınız, bu arada başkası onu değiştirdi. Diğer sürüm hâlâ geçerli."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the sheet for when a rule expires, beside Never.
 msgctxt "team_rule_date"
@@ -34666,7 +34666,7 @@ msgstr "Hiçbir şey kaydedilmedi. Erişim kuralları değişti ya da zaten böy
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). What came of a save.
 msgctxt "team_rules_changed_draft"
 msgid "Someone else saved the access rules first, so nothing was saved. Your changes are still here."
-msgstr "Erişim kurallarını önce başkası kaydetti, bu yüzden hiçbir şey kaydedilmedi. Değişikliklerin hâlâ burada."
+msgstr "Erişim kurallarını önce başkası kaydetti, bu yüzden hiçbir şey kaydedilmedi. Değişiklikleriniz hâlâ burada."
 
 #. Access rules (TM7): the row and the title of the page that answers whether somebody can reach a device.
 msgctxt "team_rules_check"
@@ -34676,7 +34676,7 @@ msgstr "Erişimi denetle"
 #. Check access (TM7): what the page does. A port is a network port.
 msgctxt "team_rules_check_about"
 msgid "See whether a role, group, tag or device can reach a port on a device. The answer follows the access rules this device last checked."
-msgstr "Bir rolün, grubun, etiketin veya cihazın bir cihazdaki bağlantı noktasına erişip erişemediğini gör. Yanıt, bu cihazın en son denetlediği erişim kurallarına göredir."
+msgstr "Bir rolün, grubun, etiketin veya cihazın bir cihazdaki bağlantı noktasına erişip erişemediğini görün. Yanıt, bu cihazın en son denetlediği erişim kurallarına göredir."
 
 #. Check access (TM7): no answer came.
 msgctxt "team_rules_check_failed"
@@ -34736,7 +34736,7 @@ msgstr "Ekibin erişim kuralları olduğu gibi kalır."
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Asked before all unsaved changes are thrown away.
 msgctxt "team_rules_discard_title"
 msgid "Discard your changes?"
-msgstr "Değişikliklerinden vazgeçilsin mi?"
+msgstr "Değişikliklerinizden vazgeçilsin mi?"
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may approve what others ask for. It goes with team_rules_effect_ask, “Ask for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.
 msgctxt "team_rules_effect_approve"
@@ -34951,7 +34951,7 @@ msgstr "Bundan sonra diğer cihazların okuyabileceği depolar: {}"
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Title of the page that shows what saving does.
 msgctxt "team_rules_review"
 msgid "Review your changes"
-msgstr "Değişikliklerini incele"
+msgstr "Değişikliklerinizi incele"
 
 #. Access rules (TM7): over the list of the rules.
 msgctxt "team_rules_rules"
@@ -35401,7 +35401,7 @@ msgstr "Bu cihazı bir sahip, yönetici veya BT yöneticisi onaylamalı."
 #. Team (TM3) and Other devices. The name of the person's own device that waits to be approved.
 msgctxt "team_wait_own_device"
 msgid "Your new device"
-msgstr "Yeni cihazın"
+msgstr "Yeni cihazınız"
 
 #. The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.
 msgctxt "team_wait_question"
@@ -35411,12 +35411,12 @@ msgstr "Yeni cihaz bu numarayı gösteriyor mu?"
 #. The approval of the person's own new device, in a network of their own. What it can read once it is approved.
 msgctxt "team_wait_reads_all"
 msgid "Whoever has that device can then read your mail, passwords and bot sessions."
-msgstr "O cihaz kimdeyse e-postalarını, parolalarını ve bot oturumlarını okuyabilir."
+msgstr "O cihaz kimdeyse e-postalarınızı, parolalarınızı ve bot oturumlarınızı okuyabilir."
 
 #. The approval of the person's own new device, in a team. What it can read once it is approved.
 msgctxt "team_wait_reads_mail"
 msgid "Whoever has that device can then read your mail and passwords."
-msgstr "O cihaz kimdeyse e-postalarını ve parolalarını okuyabilir."
+msgstr "O cihaz kimdeyse e-postalarınızı ve parolalarınızı okuyabilir."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"
@@ -35451,7 +35451,7 @@ msgstr "Beceriyi ekler"
 #. Android Programs private checks and evaluation report. Draft: how the agents work.
 msgctxt "templates_agents"
 msgid "Draft: how the agents work"
-msgstr "Taslak: aracıların çalışma şekli"
+msgstr "Taslak: ajanların çalışma şekli"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.
 msgctxt "templates_all_instructions"

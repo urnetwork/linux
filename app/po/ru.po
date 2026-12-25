@@ -3594,7 +3594,7 @@ msgstr "Тот, у кого находится эта машина, мог бы 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.
 msgctxt "approval_note_holder_reads_mail"
 msgid "Its holder could read every member’s mail it receives."
-msgstr "Владелец машины мог бы прочитать почту, которую она получает для каждого участника."
+msgstr "Держатель машины мог бы прочитать почту, которую она получает для каждого участника."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.
 msgctxt "approval_note_host_international"
@@ -4379,7 +4379,7 @@ msgstr "Да"
 #. Settings > Pending approvals: the list could not be read
 msgctxt "approvals_failed"
 msgid "Couldn’t load approvals."
-msgstr "Не удалось загрузить подтверждения."
+msgstr "Не удалось загрузить одобрения."
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where only an admin of the network can end the approval.
 msgctxt "approvals_lasting_admin"
@@ -6682,7 +6682,7 @@ msgstr "Платные вызовы моделей сейчас приостан
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.
 msgctxt "bot_run_failed_plan_limit"
 msgid "Your plan with the model’s company is used up until its limit resets."
-msgstr "Ваш план у компании этой модели исчерпан, пока его лимит не обновится."
+msgstr "Ваш тариф у компании этой модели исчерпан, пока его лимит не обновится."
 
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.
 msgctxt "bot_run_failed_unproved"
@@ -12627,7 +12627,7 @@ msgstr "По словам продавца, машина находится в �
 #. The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.
 msgctxt "compute_holder_indexer"
 msgid "Its holder could read every member’s mail it receives."
-msgstr "Владелец машины мог бы прочитать почту, которую она получает для каждого участника."
+msgstr "Держатель машины мог бы прочитать почту, которую она получает для каждого участника."
 
 #. The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.
 msgctxt "compute_holder_notice"
@@ -12890,7 +12890,7 @@ msgstr "Деньги не списаны."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.
 msgctxt "compute_pay_offer_changed"
 msgid "The price or the plan changed. Check it, then continue."
-msgstr "Цена или план изменились. Проверьте и продолжайте."
+msgstr "Цена или тариф изменились. Проверьте и продолжайте."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.
 msgctxt "compute_pay_offline"
@@ -12915,7 +12915,7 @@ msgstr "Выбрать другую сумму или способ оплаты"
 #. The compute plan sheets (T63 in DESIGN-UI.md), while the payment page for a plan is open in the browser: a row that goes back to the list of plans. It first looks whether the payment is in, and pays for nothing.
 msgctxt "compute_pay_other_plan"
 msgid "Choose another plan"
-msgstr "Выбрать другой план"
+msgstr "Выбрать другой тариф"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
 msgctxt "compute_pay_paid_not_accepted"
@@ -12940,22 +12940,22 @@ msgstr "Магазин не ответил. Попробуйте снова."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.
 msgctxt "compute_pay_store_missing"
 msgid "The store doesn’t offer this plan to your account."
-msgstr "Магазин не предлагает этот план вашему аккаунту."
+msgstr "Магазин не предлагает этот тариф вашему аккаунту."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.
 msgctxt "compute_pay_store_other_account"
 msgid "Your plan was bought with another store account. Switch to that account in the store to change it."
-msgstr "Ваш план куплен с другого аккаунта магазина. Чтобы изменить его, перейдите в магазине на тот аккаунт."
+msgstr "Ваш тариф куплен с другого аккаунта магазина. Чтобы изменить его, перейдите в магазине на тот аккаунт."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.
 msgctxt "compute_pay_store_other_network"
 msgid "This store account already pays for another network’s plan. Switch store accounts, or end that plan first."
-msgstr "Этот аккаунт магазина уже оплачивает план другой сети. Смените аккаунт или сначала отмените тот план."
+msgstr "Этот аккаунт магазина уже оплачивает тариф другой сети. Смените аккаунт или сначала отмените тот тариф."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.
 msgctxt "compute_pay_store_two"
 msgid "This store account pays for two plans of this network. End one in the store, then continue."
-msgstr "Этот аккаунт магазина оплачивает два плана этой сети. Отмените один в магазине и продолжайте."
+msgstr "Этот аккаунт магазина оплачивает два тарифа этой сети. Отмените один в магазине и продолжайте."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.
 msgctxt "compute_pay_unknown"
@@ -12990,7 +12990,7 @@ msgstr "{} в месяц"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.
 msgctxt "compute_plan_change_there"
 msgid "Your plan is billed somewhere else, so change it there."
-msgstr "Ваш план оплачивается в другом месте. Измените его там."
+msgstr "Ваш тариф оплачивается в другом месте. Измените его там."
 
 #. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.
 msgctxt "compute_plan_includes_pro"
@@ -13005,7 +13005,7 @@ msgstr "Отложено на хранение"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.
 msgctxt "compute_plan_larger_only"
 msgid "Only a larger plan can start now."
-msgstr "Сейчас можно начать только план побольше."
+msgstr "Сейчас можно начать только тариф побольше."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.
 msgctxt "compute_plan_month"
@@ -13020,27 +13020,27 @@ msgstr "Цена сейчас недоступна"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.
 msgctxt "compute_plan_not_here"
 msgid "This plan isn’t sold on this device."
-msgstr "На этом устройстве этот план не продаётся."
+msgstr "На этом устройстве этот тариф не продаётся."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.
 msgctxt "compute_plan_test_build"
 msgid "This test build can’t sell plans."
-msgstr "Эта тестовая сборка не продаёт планы."
+msgstr "Эта тестовая сборка не продаёт тарифы."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.
 msgctxt "compute_plan_yours"
 msgid "Your plan"
-msgstr "Ваш план"
+msgstr "Ваш тариф"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.
 msgctxt "compute_plan_yours_already"
 msgid "You already have this plan."
-msgstr "У вас уже есть этот план."
+msgstr "У вас уже есть этот тариф."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
 msgctxt "compute_plans_failed"
 msgid "The plans couldn’t be read."
-msgstr "Не удалось прочитать планы."
+msgstr "Не удалось прочитать тарифы."
 
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
 msgctxt "compute_plans_include"
@@ -13050,7 +13050,7 @@ msgstr "Каждый включает Pro и почтовый анклав на 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
 msgid "Compute plans"
-msgstr "Планы вычислений"
+msgstr "Тарифы вычислений"
 
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.
 msgctxt "compute_promo_part"
@@ -13125,7 +13125,7 @@ msgstr "с учётом возврата {}"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
 msgctxt "compute_request_body"
 msgid "Your network’s Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
-msgstr "О вычислениях решают владельцы и администраторы оплаты вашей сети. Они видят ваше имя, для чего это нужно и план."
+msgstr "О вычислениях решают владельцы и администраторы оплаты вашей сети. Они видят ваше имя, для чего это нужно и тариф."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
 msgctxt "compute_request_failed"
@@ -13306,22 +13306,22 @@ msgstr "Зарезервировано на хранение данных"
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
 msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
-msgstr "Дни {0} до {1} добавятся к этому плану. После покупки отключите его продление в App Store."
+msgstr "Дни {0} до {1} добавятся к этому тарифу. После покупки отключите его продление в App Store."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
 msgid "{0}’s days until {1} are added to this plan."
-msgstr "Дни {0} до {1} добавятся к этому плану."
+msgstr "Дни {0} до {1} добавятся к этому тарифу."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
 msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} в Google Play не продлится, а его дни до {1} добавятся к этому плану."
+msgstr "{0} в Google Play не продлится, а его дни до {1} добавятся к этому тарифу."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
 msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} с оплатой картой на ur.io не продлится, а его дни до {1} добавятся к этому плану."
+msgstr "{0} с оплатой картой на ur.io не продлится, а его дни до {1} добавятся к этому тарифу."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
@@ -13356,7 +13356,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Сравнить планы и узнать, на что хватит кредитов"
+msgstr "Сравнить тарифы и узнать, на что хватит кредитов"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -13421,7 +13421,7 @@ msgstr "{}/ч"
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "Посмотреть планы"
+msgstr "Посмотреть тарифы"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -13461,7 +13461,7 @@ msgstr "Резерв доступен только этому анклаву. П
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "Все планы включают IP-маршрутизацию, TLS на границе сети, свои домены, почту и подключённые среды."
+msgstr "Все тарифы включают IP-маршрутизацию, TLS на границе сети, свои домены, почту и подключённые среды."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"
@@ -21825,7 +21825,7 @@ msgstr "Локальные модели"
 #. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.
 msgctxt "model_tiers_company_plan"
 msgid "Your {} plan"
-msgstr "Ваш план {}"
+msgstr "Ваш тариф {}"
 
 #. The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.
 msgctxt "model_tiers_company_region"
@@ -24015,7 +24015,7 @@ msgstr "Другой ответ"
 #. In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.
 msgctxt "plan_own_storage"
 msgid "This network’s settings and files are on your own devices. This plan needs them with URnetwork, and moving them isn’t possible yet."
-msgstr "Настройки и файлы этой сети находятся на ваших собственных устройствах. Для этого плана они нужны в URnetwork, а перенести их пока нельзя."
+msgstr "Настройки и файлы этой сети находятся на ваших собственных устройствах. Для этого тарифа они нужны в URnetwork, а перенести их пока нельзя."
 
 #. Monthly plan card label: the store-formatted price per month.
 msgctxt "plan_price_per_month"
@@ -28402,17 +28402,17 @@ msgstr "Войдите снова, чтобы настроить Burner и Bot."
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
 msgctxt "set_up_free_plan"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
-msgstr "В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или удалите приложение, они пропадут."
+msgstr "В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или удалите приложение, они пропадут."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
 msgctxt "set_up_free_plan_browser"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
-msgstr "В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или очистите данные этого сайта, они пропадут."
+msgstr "В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или очистите данные этого сайта, они пропадут."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
-msgstr "В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете этот компьютер, они пропадут."
+msgstr "В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете этот компьютер, они пропадут."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
 msgctxt "set_up_intro"
@@ -28522,7 +28522,7 @@ msgstr "Впустить устройство"
 #. Account Settings, pending approvals for the enrolled device. Approval ID
 msgctxt "settings_approval_id"
 msgid "Approval ID"
-msgstr "ID подтверждения"
+msgstr "ID одобрения"
 
 #. Account Settings, pending approvals for the enrolled device. Proposal ID
 msgctxt "settings_approval_proposal"
@@ -28547,7 +28547,7 @@ msgstr "Подтвердить решение?"
 #. Settings > Pending approvals: nothing waits for the person
 msgctxt "settings_approvals_empty"
 msgid "Nothing waits for your approval."
-msgstr "Ничто не ждёт вашего подтверждения."
+msgstr "Ничто не ждёт вашего одобрения."
 
 #. Account Settings, pending approvals for the enrolled device. This request needs a device with a presence key.
 msgctxt "settings_approvals_presence"
@@ -28722,7 +28722,7 @@ msgstr "Требуется подтвердить ознакомление с т
 #. Settings, the sidecar's part: the title over Pending approvals and Automatic approvals
 msgctxt "settings_group_approvals"
 msgid "Approvals"
-msgstr "Подтверждения"
+msgstr "Одобрения"
 
 #. Settings, the sidecar's part: the title over Other devices, Connected services and calendars
 msgctxt "settings_group_devices"
@@ -28737,7 +28737,7 @@ msgstr "Открыть «Объекты входа»"
 #. Account Settings, pending approvals for the enrolled device. Pending approvals
 msgctxt "settings_pending_approvals"
 msgid "Pending approvals"
-msgstr "Ожидающие подтверждения"
+msgstr "Ожидающие одобрения"
 
 #. Account > Settings: the row, and the title of the screen it opens, for the app's rating and feedback survey (Q-UI-16: the survey moves here from the Support tab). Rate as in give a rating to.
 msgctxt "settings_rate_urnetwork"
@@ -30396,7 +30396,7 @@ msgstr "Текущий статус указан ниже. Изменения м
 #. Account, compute billing
 msgctxt "site_compute_paygo_role"
 msgid "Only the owner or a billing admin can change these settings."
-msgstr "Эти настройки доступны только владельцу или администратору платежей."
+msgstr "Эти настройки доступны только владельцу или администратору оплаты."
 
 #. Account, compute billing
 msgctxt "site_compute_paygo_rule"
@@ -33051,7 +33051,7 @@ msgstr "Размещённое хранилище"
 #. Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.
 msgctxt "storage_hosted_line"
 msgid "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
-msgstr "Планы вычислений и Team хранят размещённую копию вашего хранилища, зашифрованную так, что прочитать её могут только ваши устройства."
+msgstr "Тарифы вычислений и Team хранят размещённую копию вашего хранилища, зашифрованную так, что прочитать её могут только ваши устройства."
 
 #. On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.
 msgctxt "storage_included"
@@ -33441,7 +33441,7 @@ msgstr "Pro включает {0} в URnetwork. Ваша почта, сеансы
 #. Line of the offer: what the plan includes, such as 10 GB.
 msgctxt "storage_move_offer_included"
 msgid "{} of storage with URnetwork is included in your plan."
-msgstr "Ваш план включает {} хранилища в URnetwork."
+msgstr "Ваш тариф включает {} хранилища в URnetwork."
 
 #. Line of the offer on a computer whose background service does the moving.
 msgctxt "storage_move_offer_keep_on"
@@ -33481,7 +33481,7 @@ msgstr "Сопряжено {}"
 #. Line of the offer: what happens to the storage after the plan.
 msgctxt "storage_move_offer_plan_end"
 msgid "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
-msgstr "Когда ваш план закончится, сохранённое можно будет читать, но для новой почты и новых файлов нужны средства на балансе."
+msgstr "Когда ваш тариф закончится, сохранённое можно будет читать, но для новой почты и новых файлов нужны средства на балансе."
 
 #. Line of the offer, where the network's rules want a second admin.
 msgctxt "storage_move_offer_second"
@@ -33676,7 +33676,7 @@ msgstr "То, что есть на этом устройстве, будет п�
 #. What a running move waits for: the plan ended meanwhile.
 msgctxt "storage_move_wait_payment"
 msgid "Your plan isn’t paid. What hasn’t moved yet stays where it is and goes on working. The move goes on once you’ve paid."
-msgstr "Ваш план не оплачен. То, что ещё не перенесено, остаётся на месте и продолжает работать. Перенос продолжится, когда вы оплатите план."
+msgstr "Ваш тариф не оплачен. То, что ещё не перенесено, остаётся на месте и продолжает работать. Перенос продолжится, когда вы оплатите тариф."
 
 #. What a running move waits for: the device's disk is full.
 msgctxt "storage_move_wait_room"
@@ -35507,7 +35507,7 @@ msgstr "Больше не платить за чужие сайты?"
 #. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
 msgctxt "team_charges_who"
 msgid "An Owner, Admin or Billing admin can change this."
-msgstr "Это может изменить владелец, администратор или администратор платежей."
+msgstr "Это может изменить владелец, администратор или администратор оплаты."
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -35912,7 +35912,7 @@ msgstr "Аудитор"
 #. Team People (TM1): Team directory role: administrator responsible for the Team's billing.
 msgctxt "team_people_role_billing_admin"
 msgid "Billing admin"
-msgstr "Администратор платежей"
+msgstr "Администратор оплаты"
 
 #. Team People (TM1): Team directory role: administrator of the Team's IT.
 msgctxt "team_people_role_it_admin"
@@ -37508,7 +37508,7 @@ msgstr "Подписей, которых не хватит после вашей
 #. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place, for a device that waits to be let in. Approvals is the page settings_group_approvals, which a button beside it opens.
 msgctxt "team_sign_on_approvals"
 msgid "Approve or deny this device in Approvals."
-msgstr "Одобрите или отклоните это устройство в разделе «Подтверждения»."
+msgstr "Одобрите или отклоните это устройство в разделе «Одобрения»."
 
 #. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. On the Team page, before how many changes wait for this person’s signature: “Changes to sign” and the number.
 msgctxt "team_sign_owed"

@@ -5616,7 +5616,7 @@ msgstr "Địa chỉ"
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card when the agent can no longer be read, for example after signing in to another network.
 msgctxt "bot_agent_gone"
 msgid "This agent is no longer available"
-msgstr "Tác tử này không còn khả dụng"
+msgstr "Tác nhân này không còn khả dụng"
 
 #. Label for the software environment that runs the selected agent, such as Codex.
 msgctxt "bot_agent_harness"
@@ -5764,7 +5764,7 @@ msgstr[0] "{} đang hoạt động"
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Who a message goes to when it goes to every agent, after To:; also beside @all in the @mention list.
 msgctxt "bot_agents_all_agents"
 msgid "All agents"
-msgstr "Tất cả tác tử"
+msgstr "Tất cả tác nhân"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On a conversation that was closed.
 msgctxt "bot_agents_closed"
@@ -5774,12 +5774,12 @@ msgstr "Đã đóng"
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In the empty message box at the bottom of the feed.
 msgctxt "bot_agents_compose_hint"
 msgid "Message all agents, or @mention one"
-msgstr "Nhắn cho tất cả tác tử, hoặc @ để nhắc một tác tử"
+msgstr "Nhắn cho tất cả tác nhân, hoặc @ để nhắc một tác nhân"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the feed when the agents have reported nothing yet.
 msgctxt "bot_agents_feed_empty"
 msgid "Nothing from your agents yet"
-msgstr "Chưa có gì từ các tác tử của bạn"
+msgstr "Chưa có gì từ các tác nhân của bạn"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Beside the message box, always: who the message goes to (agent names, or All agents); also on each message in the feed.
 msgctxt "bot_agents_goes_to"
@@ -5815,7 +5815,7 @@ msgstr "Không có gì khớp ở đây."
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.
 msgctxt "bot_agents_none_active"
 msgid "No agents are active"
-msgstr "Không có tác tử nào đang hoạt động"
+msgstr "Không có tác nhân nào đang hoạt động"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when sending failed for every agent; the message stays in the box.
 msgctxt "bot_agents_not_sent"
@@ -5855,12 +5855,12 @@ msgstr "Tóm tắt"
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The feed's title.
 msgctxt "bot_agents_title"
 msgid "Agents"
-msgstr "Tác tử"
+msgstr "Tác nhân"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Beside the message box when the message @mentions names that are no agent's; names is the @names, comma-separated. Send waits until they are fixed.
 msgctxt "bot_agents_to_unknown"
 msgid "No such agent: {}"
-msgstr "Không có tác tử này: {}"
+msgstr "Không có tác nhân này: {}"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Over the message box when the message is longer than an agent message may be.
 msgctxt "bot_agents_too_long"
@@ -6222,7 +6222,7 @@ msgstr "Môi trường thực thi yếu"
 msgctxt "bot_harnesses_agents"
 msgid "{} agent"
 msgid_plural "{} agents"
-msgstr[0] "{} tác tử"
+msgstr[0] "{} tác nhân"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.
 msgctxt "bot_harnesses_create"
@@ -6302,7 +6302,7 @@ msgstr "Đang làm việc"
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.
 msgctxt "bot_programs_line"
 msgid "Every program your agents run, with where it came from, its schedule, its progress and its spend."
-msgstr "Mọi chương trình tác tử của bạn chạy, kèm nguồn gốc, lịch chạy, tiến độ và chi tiêu."
+msgstr "Mọi chương trình tác nhân của bạn chạy, kèm nguồn gốc, lịch chạy, tiến độ và chi tiêu."
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.
 msgctxt "bot_programs_title"
@@ -6317,12 +6317,12 @@ msgstr "Trả lời trước {}"
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill, which shows only a number: how many of the person's agents are active now. {count} is the number.
 msgctxt "bot_run_agents_active"
 msgid "Active agents: {}"
-msgstr "Tác tử đang hoạt động: {}"
+msgstr "Tác nhân đang hoạt động: {}"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill when a dot shows on it: how many agents are active, and that one of them waits for the person's answer. {count} is the number.
 msgctxt "bot_run_agents_waiting"
 msgid "Active agents: {}. One is waiting for you."
-msgstr "Tác tử đang hoạt động: {}. Một tác tử đang chờ bạn."
+msgstr "Tác nhân đang hoạt động: {}. Một tác nhân đang chờ bạn."
 
 #. An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.
 msgctxt "bot_run_another_model"
@@ -6722,7 +6722,7 @@ msgstr "Không thể đọc thông báo này tại đây"
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.
 msgctxt "bot_run_open_failed"
 msgid "This device couldn’t get ready to run agents"
-msgstr "Không thể chuẩn bị thiết bị này để chạy tác tử"
+msgstr "Không thể chuẩn bị thiết bị này để chạy tác nhân"
 
 #. The Bot’s run (T1): the title of a tool’s whole output.
 msgctxt "bot_run_output"
@@ -6742,7 +6742,7 @@ msgstr "Chọn một mô hình để bắt đầu."
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the message field before a session has started.
 msgctxt "bot_run_placeholder"
 msgid "Message the agent"
-msgstr "Nhắn cho tác tử"
+msgstr "Nhắn cho tác nhân"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what stays private.
 msgctxt "bot_run_private"
@@ -6797,7 +6797,7 @@ msgstr "Có thể trả lời yêu cầu này trên thiết bị khác"
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent asks the person something (a choice, yes or no, or some text) and gave no title of its own.
 msgctxt "bot_run_request_title"
 msgid "The agent asks"
-msgstr "Tác tử hỏi"
+msgstr "Tác nhân hỏi"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run when a call to the AI model failed and is being tried again. {attempt} is this try's number and {max} how many tries there are in all.
 msgctxt "bot_run_retrying"
@@ -7117,7 +7117,7 @@ msgstr "Thiết bị này tiếp tục phiên từ tin nhắn cuối cùng, và 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.
 msgctxt "bot_sessions_switch_live"
 msgid "Its agent is still at work, so it can’t be switched into until it stops."
-msgstr "Tác tử của phiên vẫn đang làm việc, nên chưa thể chuyển sang cho đến khi nó dừng."
+msgstr "Tác nhân của phiên vẫn đang làm việc, nên chưa thể chuyển sang cho đến khi nó dừng."
 
 #. The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.
 msgctxt "bot_sessions_switch_live_on"
@@ -7127,7 +7127,7 @@ msgstr "Đang làm việc trên {}. Bạn có thể chuyển khi phiên này r�
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.
 msgctxt "bot_sessions_switch_live_unknown"
 msgid "Whether its agent is still at work couldn’t be read, so it can’t be switched into now."
-msgstr "Không đọc được tác tử của phiên còn đang làm việc hay không, nên hiện chưa thể chuyển sang."
+msgstr "Không đọc được tác nhân của phiên còn đang làm việc hay không, nên hiện chưa thể chuyển sang."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown when the session's model can't run on this device. {model} is a model's name, such as gemma-4-12b, never translated.
 msgctxt "bot_sessions_switch_model_elsewhere"
@@ -9488,7 +9488,7 @@ msgstr "Quản trị. Thư gửi đến {0} và {1} vào đây."
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the address of one of the person's AI agents.
 msgctxt "burner_inbox_agent"
 msgid "One of your agents"
-msgstr "Một trong các tác tử của bạn"
+msgstr "Một trong các tác nhân của bạn"
 
 #. Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.
 msgctxt "burner_inbox_delete"
@@ -12251,7 +12251,7 @@ msgstr "Giữ bộ nhớ của mạng bạn"
 #. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_line"
 msgid "It can’t be finished. It may cost money in your {} account until you delete it."
-msgstr "Không thể hoàn tất enclave này. Nó có thể tốn tiền trong tài khoản {} của bạn cho đến khi bạn xóa."
+msgstr "Không thể hoàn tất vùng bảo mật này. Nó có thể tốn tiền trong tài khoản {} của bạn cho đến khi bạn xóa."
 
 #. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_unfinished_signin"
@@ -12296,7 +12296,7 @@ msgstr "Đã thu gọn"
 #. The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.
 msgctxt "coming_bot_line"
 msgid "A private AI that runs local models or models in secure enclaves, with every agent's work in view."
-msgstr "Một AI riêng tư chạy mô hình cục bộ hoặc mô hình trong enclave bảo mật, với công việc của mọi tác tử luôn hiển thị rõ."
+msgstr "Một AI riêng tư chạy mô hình cục bộ hoặc mô hình trong vùng bảo mật, với công việc của mọi tác nhân luôn hiển thị rõ."
 
 #. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
 msgctxt "coming_compute_balance_line"
@@ -12347,7 +12347,7 @@ msgstr "Nạp thêm tín dụng"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "{} enclave sẽ dừng nếu hết số dư"
+msgstr[0] "{} vùng bảo mật sẽ dừng nếu hết số dư"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -12372,7 +12372,7 @@ msgstr "Không có gì để hiển thị."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.
 msgctxt "compute_by_agent"
 msgid "By agent"
-msgstr "Theo tác tử"
+msgstr "Theo tác nhân"
 
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.
 msgctxt "compute_by_agent_month"
@@ -13069,7 +13069,7 @@ msgstr "Điều chỉnh"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "Enclave"
+msgstr "Vùng bảo mật"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13109,7 +13109,7 @@ msgstr "Tài khoản điện toán của mạng này đã đóng."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "Đã hết số dư: các lệnh gọi mô hình và tìm kiếm mới bị từ chối, các enclave đang chạy sẽ dần dừng."
+msgstr "Đã hết số dư: các lệnh gọi mô hình và tìm kiếm mới bị từ chối, các vùng bảo mật đang chạy sẽ dần dừng."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13119,7 +13119,7 @@ msgstr "Số dư sắp hết."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "Điện toán đang bị tạm ngưng: các mô hình từ xa bị từ chối và enclave bị dừng cho đến khi nạp thêm tín dụng."
+msgstr "Điện toán đang bị tạm ngưng: các mô hình từ xa bị từ chối và vùng bảo mật bị dừng cho đến khi nạp thêm tín dụng."
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -26768,7 +26768,7 @@ msgstr "Vẫn thoát"
 #. Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_line"
 msgid "If you quit, it can’t be finished later. You’d have to delete it, and until then it may cost money in your cloud account."
-msgstr "Nếu thoát, bạn không thể hoàn tất enclave này sau. Bạn sẽ phải xóa nó, và cho đến lúc đó nó có thể tốn tiền trong tài khoản đám mây của bạn."
+msgstr "Nếu thoát, bạn không thể hoàn tất vùng bảo mật này sau. Bạn sẽ phải xóa nó, và cho đến lúc đó nó có thể tốn tiền trong tài khoản đám mây của bạn."
 
 #. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_title"
@@ -32012,7 +32012,7 @@ msgstr "Hỗ trợ"
 #. The Support tab's settings for the person's AI agents, which may write to support under their own names. The sheet's title, and what a screen reader says for the button that opens it.
 msgctxt "support_agents"
 msgid "Your agents"
-msgstr "Các tác tử của bạn"
+msgstr "Các tác nhân của bạn"
 
 #. The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents' messages may carry the support bundle (the support_attach_bundle key names it).
 msgctxt "support_agents_logs"
@@ -32337,7 +32337,7 @@ msgstr "báo cáo tự động"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote and sent it.
 msgctxt "support_sent_by_agent"
 msgid "sent by agent"
-msgstr "do tác tử gửi"
+msgstr "do tác nhân gửi"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.
 msgctxt "support_sent_by_agent_approved"

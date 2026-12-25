@@ -968,7 +968,7 @@ msgstr "選擇星期"
 #. Android T34, Agents settings for instructions, personal defaults and open work. A run with no deadline of its own takes this one. An agent may propose a shorter one from its estimate.
 msgctxt "agent_prefs_deadline_help"
 msgid "A run with no deadline of its own takes this one. An agent may propose a shorter one from its estimate."
-msgstr "沒有指定期限的執行會使用此期限。代理可根據估算建議較短期限。"
+msgstr "沒有指定期限的執行會使用此期限。智能體可根據估算建議較短期限。"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open
 msgctxt "agent_prefs_digest"
@@ -993,7 +993,7 @@ msgstr "時間"
 #. Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.
 msgctxt "agent_prefs_explanation"
 msgid "Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs."
-msgstr "每次執行都由你的指示開始。指示和偏好設定會傳送至該次執行標示的模型。代理亦會讀取儲存庫的 AGENTS.md，但只信任來自你自己裝置或無污染執行的版本。"
+msgstr "每次執行都由你的指示開始。指示和偏好設定會傳送至該次執行標示的模型。智能體亦會讀取儲存庫的 AGENTS.md，但只信任來自你自己裝置或無污染執行的版本。"
 
 #. Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.
 msgctxt "agent_prefs_folder_refused"
@@ -1261,7 +1261,7 @@ msgstr "導師 × {}"
 #. The Bot shows how these amplifiers affect a run. Mentor line.
 msgctxt "amp_mentor_line"
 msgid "Pair a more powerful model with this one. It steps in when the agent gets stuck and checks the work before it’s delivered: a great way to get more from a smaller model at a small cost."
-msgstr "配搭更強大的模型。它會在代理程式遇到困難時提供協助，並在交付前檢查工作，費用不高。"
+msgstr "配搭更強大的模型。它會在智能體遇到困難時提供協助，並在交付前檢查工作，費用不高。"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.
 msgctxt "amp_no_mentor"
@@ -5656,7 +5656,7 @@ msgstr "暫無對話"
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over the program it belongs to, a group of agents working toward one goal (Coming soon for now).
 msgctxt "bot_agent_program"
 msgid "Program"
-msgstr "計劃"
+msgstr "程式"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. An agent that was retired, ended for good; shown with Show all.
 msgctxt "bot_agent_retired"
@@ -5930,7 +5930,7 @@ msgstr "稍後"
 #. The Bot tab shows the run's deadline. The upper limit on an automatically proposed deadline.
 msgctxt "bot_deadline_maximum"
 msgid "Longest deadline an agent may propose"
-msgstr "代理可建議的最長期限"
+msgstr "智能體可建議的最長期限"
 
 #. The Bot tab shows the run's deadline. Used and total memory on one host.
 msgctxt "bot_deadline_memory"
@@ -6176,7 +6176,7 @@ msgstr "等待儲存"
 #. Bot file editor (T43–T46). An agent wants to change this file
 msgctxt "bot_file_wants"
 msgid "An agent wants to change this file"
-msgstr "有個代理程式想要更改此檔案"
+msgstr "有個智能體想要更改此檔案"
 
 #. Bot file editor (T43–T46). Exported files are no longer protected by URnetwork.
 msgctxt "bot_file_warning"
@@ -6302,12 +6302,12 @@ msgstr "工作中"
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.
 msgctxt "bot_programs_line"
 msgid "Every program your agents run, with where it came from, its schedule, its progress and its spend."
-msgstr "你的智能體執行的每個計劃，以及它的來源、時間表、進度和花費。"
+msgstr "你的智能體執行的每個程式，以及它的來源、時間表、進度和花費。"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.
 msgctxt "bot_programs_title"
 msgid "Programs"
-msgstr "計劃"
+msgstr "程式"
 
 #. The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.
 msgctxt "bot_question_answer_by"
@@ -11806,7 +11806,7 @@ msgstr "AWS 按其自身價格直接向你收費。不經過 URnetwork。"
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.
 msgctxt "cloud_aws_enclave_regions"
 msgid "Its enclaves run in US East (Ohio) and Europe (Ireland) only."
-msgstr "其飛地僅在 US East (Ohio) 和 Europe (Ireland) 運行。"
+msgstr "其安全飛地僅在 US East (Ohio) 和 Europe (Ireland) 運行。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).
 msgctxt "cloud_aws_sign_in_console"
@@ -11936,7 +11936,7 @@ msgstr "一個金鑰，可以啟動、停止、調整大小和刪除此應用程
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
 msgid "An agents’ enclave for you"
-msgstr "供你使用的智能體飛地"
+msgstr "供你使用的智能體安全飛地"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).
 msgctxt "cloud_kind_indexer"
@@ -11946,7 +11946,7 @@ msgstr "索引器"
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_indexer_enclave"
 msgid "The network’s indexer enclave"
-msgstr "網絡的索引器飛地"
+msgstr "網絡的索引器安全飛地"
 
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
 msgctxt "cloud_label_sev_google"
@@ -12016,7 +12016,7 @@ msgstr "你可以離開此頁面，設定會繼續進行。"
 #. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_making_keep_open"
 msgid "Keep the app open until the enclave is ready. If the app closes, the enclave can’t be finished."
-msgstr "請保持應用程式開啟，直到飛地準備就緒。如果應用程式關閉，飛地將無法完成。"
+msgstr "請保持應用程式開啟，直到安全飛地準備就緒。如果應用程式關閉，安全飛地將無法完成。"
 
 #. After a cloud machine, or what a failed setup had made, is deleted.
 msgctxt "cloud_notice_deleted"
@@ -12156,7 +12156,7 @@ msgstr "在你自己的雲端中"
 #. Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
-msgstr "在你的 Google Cloud 或 AWS 帳戶中運行的索引器或飛地，費用由其直接收取。"
+msgstr "在你的 Google Cloud 或 AWS 帳戶中運行的索引器或安全飛地，費用由其直接收取。"
 
 #. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
 msgctxt "cloud_setup_in_app"
@@ -12261,7 +12261,7 @@ msgstr "登入 {} 以將其全部刪除。"
 #. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_title"
 msgid "An unfinished enclave is left"
-msgstr "還留有一個未完成的飛地"
+msgstr "還留有一個未完成的安全飛地"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -12347,7 +12347,7 @@ msgstr "增值"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "餘額用盡時將停止 {} 個隔離區"
+msgstr[0] "餘額用盡時將停止 {} 個安全飛地"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -12372,7 +12372,7 @@ msgstr "暫無內容。"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.
 msgctxt "compute_by_agent"
 msgid "By agent"
-msgstr "按代理"
+msgstr "按智能體"
 
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.
 msgctxt "compute_by_agent_month"
@@ -12493,7 +12493,7 @@ msgstr "賣家的條款已變更。請確認後繼續。"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
 msgid "That didn’t go through. Check your enclaves, then try again."
-msgstr "未能完成。請先查看你的飛地，再重試。"
+msgstr "未能完成。請先查看你的安全飛地，再重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
 msgctxt "compute_launch_machine"
@@ -12503,17 +12503,17 @@ msgstr "機器"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.
 msgctxt "compute_launch_name"
 msgid "Enclave name"
-msgstr "飛地名稱"
+msgstr "安全飛地名稱"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
-msgstr "請先為飛地命名。"
+msgstr "請先為安全飛地命名。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.
 msgctxt "compute_launch_no_room"
 msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
-msgstr "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用飛地，但可以使用你自己雲端中的飛地。"
+msgstr "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用安全飛地，但可以使用你自己雲端中的安全飛地。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -13069,7 +13069,7 @@ msgstr "調整"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "隔離區"
+msgstr "安全飛地"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13109,7 +13109,7 @@ msgstr "此網絡的運算帳戶已關閉。"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "餘額已用完：新的模型呼叫和搜尋會被拒絕，運行中的隔離區將逐步停止。"
+msgstr "餘額已用完：新的模型呼叫和搜尋會被拒絕，運行中的安全飛地將逐步停止。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13119,7 +13119,7 @@ msgstr "餘額不足。"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "運算已暫停：在增值之前，遠端模型會被拒絕，隔離區亦會停止。"
+msgstr "運算已暫停：在增值之前，遠端模型會被拒絕，安全飛地亦會停止。"
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -13210,7 +13210,7 @@ msgstr "{} GB"
 #. Compute plans, balance and storage (T7 and T63–T68). Includes Pro and your mail enclave all month
 msgctxt "compute_tier_includes"
 msgid "Includes Pro and your mail enclave all month"
-msgstr "包括 Pro 和整月郵件安全區"
+msgstr "包括 Pro 和整月郵件安全飛地"
 
 #. Compute plans, balance and storage (T7 and T63–T68). cpu-1 · Included in Compute Mini
 msgctxt "compute_tier_indexer"
@@ -13290,7 +13290,7 @@ msgstr "已儲存的檔案在你刪除後或餘額用完後，最多可能保留
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
 msgid "Only this enclave can use the reserve. If it stops early, you get the rest back."
-msgstr "預留費用只供此安全區使用。提早停止時會退回餘額。"
+msgstr "預留費用只供此安全飛地使用。提早停止時會退回餘額。"
 
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
@@ -13315,7 +13315,7 @@ msgstr "Team 共用郵件、搜尋以及超出包含量的儲存餘額，按用�
 #. Compute plans, balance and storage (T7 and T63–T68). Remote models and your mail enclave need compute.
 msgctxt "compute_tier_why"
 msgid "Remote models and your mail enclave need compute."
-msgstr "遠端模型和郵件安全區需要運算資源。"
+msgstr "遠端模型和郵件安全飛地需要運算資源。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: since the network's first charge.
 msgctxt "compute_window_all"
@@ -19623,7 +19623,7 @@ msgstr "此電腦仍會保持登入。請在電腦的 Antigravity 中登出。"
 #. Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.
 msgctxt "google_plan_enclave_disconnect"
 msgid "This removes the plan’s login from the enclave."
-msgstr "這將移除安全區內該計劃的登入資料。"
+msgstr "這將移除安全飛地內該計劃的登入資料。"
 
 #. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.
 msgctxt "google_plan_footer"
@@ -19643,7 +19643,7 @@ msgstr "找不到 Antigravity"
 #. Android account plans and the Google AI connection screen. No eligible computer or enclave is available.
 msgctxt "google_plan_no_machine"
 msgid "No eligible computer or enclave is available."
-msgstr "沒有可用的合資格電腦或安全區。"
+msgstr "沒有可用的合資格電腦或安全飛地。"
 
 #. Android account plans and the Google AI connection screen. Update Antigravity
 msgctxt "google_plan_old"
@@ -19673,7 +19673,7 @@ msgstr "剩餘 {0} · {1} 重設"
 #. Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.
 msgctxt "google_plan_restart"
 msgid "Sign in again because your enclave restarted."
-msgstr "安全區已重新啟動，請再次登入。"
+msgstr "安全飛地已重新啟動，請再次登入。"
 
 #. Android account plans and the Google AI connection screen. Sandbox {status} {status} is the localized On or Off value.
 msgctxt "google_plan_sandbox"
@@ -19688,7 +19688,7 @@ msgstr "設定"
 #. Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.
 msgctxt "google_plan_setup_warning"
 msgid "Runs Google’s install command in your enclave."
-msgstr "在安全區中執行 Google 的安裝指令。"
+msgstr "在安全飛地中執行 Google 的安裝指令。"
 
 #. Android account plans and the Google AI connection screen. Not signed in
 msgctxt "google_plan_signed_out"
@@ -23043,7 +23043,7 @@ msgstr "{} 的收費再次超出預算"
 #. Android Model providers and the charge summary on Compute balance. Agent
 msgctxt "overrun_agent"
 msgid "Agent"
-msgstr "代理"
+msgstr "智能體"
 
 #. Android Model providers and the charge summary on Compute balance. Already answered
 msgctxt "overrun_answered"
@@ -23488,7 +23488,7 @@ msgstr "回答簡短問題"
 #. The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.
 msgctxt "picker_explanation"
 msgid "N× compares finished work for the money and time spent with Opus 5.5 working alone. Projections use published results and release prices. Measurements use 8 tasks run 3 times each. Lower prices can drive a high score, while slower runs lower it. Local models keep data on this device and charge no token fee. Their score counts electricity."
-msgstr "N× 將每單位費用和時間完成的工作量與獨立運作的 Opus 5.5 比較。估算採用公開結果和本版本價格。實測對 8 項工作各執行 3 次。低價可能提高分數，運作較慢會降低分數。本機模型把資料保留在裝置上，不收取權杖費用，只計算電費。"
+msgstr "N× 將每單位費用和時間完成的工作量與獨立運作的 Opus 5.5 比較。估算採用公開結果和本版本價格。實測對 8 項工作各執行 3 次。低價可能提高分數，運作較慢會降低分數。本機模型把資料保留在裝置上，不收取詞元費用，只計算電費。"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_files"
@@ -23699,7 +23699,7 @@ msgstr "前置步驟"
 #. Android T33, a first-write summary by the agent working on a run. Agent’s proposal
 msgctxt "plan_agent_proposal"
 msgid "Agent’s proposal"
-msgstr "代理程式的建議"
+msgstr "智能體的建議"
 
 #. Android T33, a first-write summary by the agent working on a run. Assumption
 msgctxt "plan_assumption"
@@ -24375,7 +24375,7 @@ msgstr "這次執行讀取了外部內容。請核對目的地。"
 #. Android privacy settings and secure prompts. The prompt text.
 msgctxt "private_prompt"
 msgid "Your agent requests private input"
-msgstr "你的代理程式要求輸入私人資料"
+msgstr "你的智能體要求輸入私人資料"
 
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_prompt_agent"
@@ -24612,7 +24612,7 @@ msgstr "{}活躍"
 msgctxt "program_status_agents_running"
 msgid "{} agent running"
 msgid_plural "{} agents running"
-msgstr[0] "{} 個代理程式正在執行"
+msgstr[0] "{} 個智能體正在執行"
 
 #. Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.
 msgctxt "program_status_completed"
@@ -25001,7 +25001,7 @@ msgstr "匯出"
 #. Android Programs, T13 through T18. External agents
 msgctxt "programs_external"
 msgid "External agents"
-msgstr "外部代理"
+msgstr "外部智能體"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The list could not be read; a Retry button sits beside it. The same words as the desktop menu's Programs (D4).
 msgctxt "programs_failed"
@@ -25418,7 +25418,7 @@ msgstr "要撤銷此連結嗎？"
 msgctxt "programs_row_agents"
 msgid "{0} of {1} agent running"
 msgid_plural "{0} of {1} agents running"
-msgstr[0] "{1} 個代理程式中有 {0} 個正在執行"
+msgstr[0] "{1} 個智能體中有 {0} 個正在執行"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, when its schedule starts it next. {time} is a localized date and time.
 msgctxt "programs_row_next_run"
@@ -25703,7 +25703,7 @@ msgstr "仍然需要：{}"
 #. Android Programs, T13 through T18. Stop only the agents running on this device.
 msgctxt "programs_stop_local"
 msgid "Stop only the agents running on this device."
-msgstr "只停止在此裝置上執行的代理。"
+msgstr "只停止在此裝置上執行的智能體。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a running program is stopped. The name of the program.
 msgctxt "programs_stop_title"
@@ -26773,7 +26773,7 @@ msgstr "如果結束，之後將無法完成。你需要刪除它，在此之前
 #. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_title"
 msgid "Quit now? An enclave is being made"
-msgstr "現在結束嗎？正在建立一個飛地"
+msgstr "現在結束嗎？正在建立一個安全飛地"
 
 #. Button of quit_enclave_title: the app stays open and nothing changes.
 msgctxt "quit_keep_open"
@@ -28341,7 +28341,7 @@ msgstr "變更前"
 #. Account Settings, native calendar write approval card. Source claimed by the agent
 msgctxt "settings_calendar_claimed_source"
 msgid "Source claimed by the agent"
-msgstr "代理聲稱的來源"
+msgstr "智能體聲稱的來源"
 
 #. Account Settings, native calendar write approval card. Description
 msgctxt "settings_calendar_description"
@@ -29696,7 +29696,7 @@ msgstr "無法載入你匯入的項目。"
 #. Android personal skill review, intro.
 msgctxt "skills_intro"
 msgid "Ready-made skills for your agents, each set up in its own enclave in one tap"
-msgstr "為智能代理準備的即用技能，輕點一下即可在各自獨立的安全區內設定。"
+msgstr "為智能體準備的即用技能，輕點一下即可在各自獨立的安全飛地內設定。"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.
 msgctxt "skills_items_off"
@@ -29831,7 +29831,7 @@ msgstr "匯入項目可存取的內容"
 #. Android personal skill review, remove.
 msgctxt "skills_remove"
 msgid "Remove its enclave and setup snapshot. Your program history, branches and open pull requests stay."
-msgstr "將移除安全區和設定快照。程式記錄、分支和未關閉的提取要求仍會保留。"
+msgstr "將移除安全飛地和設定快照。程式記錄、分支和未關閉的提取要求仍會保留。"
 
 #. Android personal skill review, retry.
 msgctxt "skills_retry"
@@ -31550,7 +31550,7 @@ msgstr "配對已結束"
 #. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
 msgctxt "storage_pair_intro"
 msgid "Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
-msgstr "配對裝置可互相存取服務和代理程式，並從收件裝置讀取郵件。每部裝置仍有自己的儲存空間。請在兩部裝置上保持應用程式開啟。"
+msgstr "配對裝置可互相存取服務和智能體，並從收件裝置讀取郵件。每部裝置仍有自己的儲存空間。請在兩部裝置上保持應用程式開啟。"
 
 #. Paired devices: under the name of the device that receives the network's mail
 msgctxt "storage_pair_mail"
@@ -35342,7 +35342,7 @@ msgstr "加入該技能"
 #. Android Programs private checks and evaluation report. Draft: how the agents work.
 msgctxt "templates_agents"
 msgid "Draft: how the agents work"
-msgstr "草稿：代理的工作方式"
+msgstr "草稿：智能體的工作方式"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.
 msgctxt "templates_all_instructions"

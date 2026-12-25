@@ -33262,7 +33262,7 @@ msgstr "Parar de pagar pelos sites de outras pessoas?"
 #. Team (TM1). Under the same switch, for a member who can only see it. The three are roles.
 msgctxt "team_charges_who"
 msgid "An Owner, Admin or Billing admin can change this."
-msgstr "Um proprietário, administrador ou administrador de cobrança pode mudar isso."
+msgstr "Um proprietário, administrador ou administrador de faturamento pode mudar isso."
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -33667,7 +33667,7 @@ msgstr "Auditor"
 #. Team People (TM1): Team directory role: administrator responsible for the Team's billing.
 msgctxt "team_people_role_billing_admin"
 msgid "Billing admin"
-msgstr "Administrador de cobrança"
+msgstr "Administrador de faturamento"
 
 #. Team People (TM1): Team directory role: administrator of the Team's IT.
 msgctxt "team_people_role_it_admin"

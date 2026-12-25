@@ -12607,12 +12607,12 @@ msgstr "إضافة رصيد"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "سيتوقف {} إنكليف إذا نفد الرصيد"
-msgstr[1] "سيتوقف إنكليف واحد إذا نفد الرصيد"
-msgstr[2] "سيتوقف إنكليفان إذا نفد الرصيد"
-msgstr[3] "ستتوقف {} إنكليفات إذا نفد الرصيد"
-msgstr[4] "سيتوقف {} إنكليفًا إذا نفد الرصيد"
-msgstr[5] "سيتوقف {} إنكليف إذا نفد الرصيد"
+msgstr[0] "ستتوقف {} بيئة معزولة إذا نفد الرصيد"
+msgstr[1] "ستتوقف بيئة معزولة واحدة إذا نفد الرصيد"
+msgstr[2] "ستتوقف بيئتان معزولتان إذا نفد الرصيد"
+msgstr[3] "ستتوقف {} بيئات معزولة إذا نفد الرصيد"
+msgstr[4] "ستتوقف {} بيئة معزولة إذا نفد الرصيد"
+msgstr[5] "ستتوقف {} بيئة معزولة إذا نفد الرصيد"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -13344,7 +13344,7 @@ msgstr "تعديلات"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "الإنكليفات"
+msgstr "البيئات المعزولة"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13384,7 +13384,7 @@ msgstr "حساب الحوسبة لهذه الشبكة مغلق."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "نفد الرصيد: تُرفض الطلبات الجديدة للنماذج وعمليات البحث، وتتوقف الإنكليفات العاملة تدريجيًا."
+msgstr "نفد الرصيد: تُرفض الطلبات الجديدة للنماذج وعمليات البحث، وتتوقف البيئات المعزولة العاملة تدريجيًا."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13394,7 +13394,7 @@ msgstr "الرصيد منخفض."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "الحوسبة معلّقة: تُرفض النماذج البعيدة وتتوقف الإنكليفات حتى يُضاف رصيد."
+msgstr "الحوسبة معلّقة: تُرفض النماذج البعيدة وتتوقف البيئات المعزولة حتى يُضاف رصيد."
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -23483,12 +23483,12 @@ msgstr "سُئل مشرفو الشبكة عن متابعة استخدام {}."
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.
 msgctxt "overrun_calls_none"
 msgid "No call went past a budget in the last 30 days."
-msgstr "لم تتجاوز أي مكالمة ميزانيتها في آخر ثلاثين يومًا."
+msgstr "لم يتجاوز أي استدعاء الميزانية في آخر ثلاثين يومًا."
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
 msgctxt "overrun_calls_unread"
 msgid "The calls couldn’t be read."
-msgstr "تعذّرت قراءة المكالمات."
+msgstr "تعذّرت قراءة الاستدعاءات."
 
 #. Android Model providers and the charge summary on Compute balance. Device ceiling
 msgctxt "overrun_ceiling"
@@ -23528,7 +23528,7 @@ msgstr "متابعة الاستخدام"
 #. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
 msgctxt "overrun_keep_effect"
 msgid "Your network’s calls can go to {}. If one charges past a budget again, you’re told."
-msgstr "يمكن أن تذهب مكالمات شبكتك إلى {}. وإذا تجاوزت إحداها الميزانية مجددًا فسيتم إعلامك."
+msgstr "يمكن أن تذهب استدعاءات شبكتك إلى {}. وإذا تجاوز أحدها الميزانية مجددًا فسيتم إعلامك."
 
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
 msgctxt "overrun_kept"

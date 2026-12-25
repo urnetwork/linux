@@ -11806,7 +11806,7 @@ msgstr "AWS menagih Anda langsung, dengan harganya sendiri. Tidak ada yang melal
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.
 msgctxt "cloud_aws_enclave_regions"
 msgid "Its enclaves run in US East (Ohio) and Europe (Ireland) only."
-msgstr "Enclave-nya hanya berjalan di US East (Ohio) dan Europe (Ireland)."
+msgstr "Enklave-nya hanya berjalan di US East (Ohio) dan Europe (Ireland)."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).
 msgctxt "cloud_aws_sign_in_console"
@@ -11936,7 +11936,7 @@ msgstr "Kunci yang dapat memulai, menghentikan, mengubah ukuran, dan menghapus y
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
 msgid "An agents’ enclave for you"
-msgstr "Enclave agen untuk Anda"
+msgstr "Enklave agen untuk Anda"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).
 msgctxt "cloud_kind_indexer"
@@ -11946,7 +11946,7 @@ msgstr "Pengindeks"
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_indexer_enclave"
 msgid "The network’s indexer enclave"
-msgstr "Enclave pengindeks jaringan"
+msgstr "Enklave pengindeks jaringan"
 
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
 msgctxt "cloud_label_sev_google"
@@ -12016,7 +12016,7 @@ msgstr "Anda dapat meninggalkan halaman ini. Penyiapan terus berjalan."
 #. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_making_keep_open"
 msgid "Keep the app open until the enclave is ready. If the app closes, the enclave can’t be finished."
-msgstr "Biarkan aplikasi terbuka sampai enclave siap. Jika aplikasi tertutup, enclave tidak bisa diselesaikan."
+msgstr "Biarkan aplikasi terbuka sampai enklave siap. Jika aplikasi tertutup, enklave tidak bisa diselesaikan."
 
 #. After a cloud machine, or what a failed setup had made, is deleted.
 msgctxt "cloud_notice_deleted"
@@ -12156,7 +12156,7 @@ msgstr "Di cloud Anda sendiri"
 #. Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
-msgstr "Pengindeks atau enclave di akun Google Cloud atau AWS Anda, ditagih di sana."
+msgstr "Pengindeks atau enklave di akun Google Cloud atau AWS Anda, ditagih di sana."
 
 #. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
 msgctxt "cloud_setup_in_app"
@@ -12251,7 +12251,7 @@ msgstr "Simpan penyimpanan jaringan Anda"
 #. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_line"
 msgid "It can’t be finished. It may cost money in your {} account until you delete it."
-msgstr "Enclave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun {} Anda."
+msgstr "Enklave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun {} Anda."
 
 #. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_unfinished_signin"
@@ -12261,7 +12261,7 @@ msgstr "Masuk ke {} untuk menghapus semuanya."
 #. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_title"
 msgid "An unfinished enclave is left"
-msgstr "Ada enclave yang belum selesai"
+msgstr "Ada enklave yang belum selesai"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -12296,7 +12296,7 @@ msgstr "Diciutkan"
 #. The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.
 msgctxt "coming_bot_line"
 msgid "A private AI that runs local models or models in secure enclaves, with every agent's work in view."
-msgstr "AI pribadi yang menjalankan model lokal atau model di enclave aman, dengan pekerjaan setiap agen terlihat jelas."
+msgstr "AI pribadi yang menjalankan model lokal atau model di enklave aman, dengan pekerjaan setiap agen terlihat jelas."
 
 #. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
 msgctxt "coming_compute_balance_line"
@@ -12347,7 +12347,7 @@ msgstr "Tambah kredit"
 msgctxt "compute_at_risk_enclaves"
 msgid "{} enclave would stop if the balance runs out"
 msgid_plural "{} enclaves would stop if the balance runs out"
-msgstr[0] "{} enclave akan berhenti jika saldo habis"
+msgstr[0] "{} enklave akan berhenti jika saldo habis"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
@@ -12427,7 +12427,7 @@ msgstr "Koin ini membayar paling banyak {} sekali bayar."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
 msgid "For enclaves"
-msgstr "Untuk enclave"
+msgstr "Untuk enklave"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
 msgctxt "compute_for_models"
@@ -12493,7 +12493,7 @@ msgstr "Ketentuan penjual berubah. Periksa, lalu lanjutkan."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
 msgid "That didn’t go through. Check your enclaves, then try again."
-msgstr "Itu belum berhasil. Periksa enclave Anda, lalu coba lagi."
+msgstr "Itu belum berhasil. Periksa enklave Anda, lalu coba lagi."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
 msgctxt "compute_launch_machine"
@@ -12503,17 +12503,17 @@ msgstr "Mesin"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.
 msgctxt "compute_launch_name"
 msgid "Enclave name"
-msgstr "Nama enclave"
+msgstr "Nama enklave"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
-msgstr "Beri nama enclave dulu."
+msgstr "Beri nama enklave dulu."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.
 msgctxt "compute_launch_no_room"
 msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
-msgstr "Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enclave di sini, tetapi bisa memakai enclave di cloud Anda sendiri."
+msgstr "Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enklave di sini, tetapi bisa memakai enklave di cloud Anda sendiri."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -13069,7 +13069,7 @@ msgstr "Penyesuaian"
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.
 msgctxt "compute_service_enclaves"
 msgid "Enclaves"
-msgstr "Enclave"
+msgstr "Enklave"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: AI model calls run by providers (inference).
 msgctxt "compute_service_inference"
@@ -13109,7 +13109,7 @@ msgstr "Akun komputasi jaringan ini ditutup."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
 msgctxt "compute_state_grace"
 msgid "The balance ran out: new model calls and searches are refused, and running enclaves wind down."
-msgstr "Saldo habis: panggilan model dan penelusuran baru ditolak, dan enclave yang berjalan perlahan berhenti."
+msgstr "Saldo habis: panggilan model dan penelusuran baru ditolak, dan enklave yang berjalan perlahan berhenti."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.
 msgctxt "compute_state_low"
@@ -13119,7 +13119,7 @@ msgstr "Saldo hampir habis."
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.
 msgctxt "compute_state_suspended"
 msgid "Compute is suspended: remote models are refused and enclaves stopped until credit is added."
-msgstr "Komputasi ditangguhkan: model jarak jauh ditolak dan enclave dihentikan sampai kredit ditambahkan."
+msgstr "Komputasi ditangguhkan: model jarak jauh ditolak dan enklave dihentikan sampai kredit ditambahkan."
 
 #. The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.
 msgctxt "compute_storage_delete_days"
@@ -21817,7 +21817,7 @@ msgstr "Perangkat ini"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.
 msgctxt "models_exits_enclave"
 msgid "{}, your enclave"
-msgstr "{}, enclave Anda"
+msgstr "{}, enklave Anda"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: an exit of the person's network by its name {name} (a computer they or their Team run as an exit, such as "office").
 msgctxt "models_exits_exit"
@@ -21857,7 +21857,7 @@ msgstr "Perusahaan melihat alamat perangkat ini, melalui VPN Anda saat aktif"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.
 msgctxt "models_exits_sees_enclave"
 msgid "The company sees your enclave’s address"
-msgstr "Perusahaan melihat alamat enclave Anda"
+msgstr "Perusahaan melihat alamat enklave Anda"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.
 msgctxt "models_exits_sees_exit"
@@ -26768,12 +26768,12 @@ msgstr "Tetap keluar"
 #. Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_line"
 msgid "If you quit, it can’t be finished later. You’d have to delete it, and until then it may cost money in your cloud account."
-msgstr "Jika Anda keluar, enclave ini tidak bisa diselesaikan nanti. Anda harus menghapusnya, dan sampai saat itu biayanya mungkin berjalan di akun cloud Anda."
+msgstr "Jika Anda keluar, enklave ini tidak bisa diselesaikan nanti. Anda harus menghapusnya, dan sampai saat itu biayanya mungkin berjalan di akun cloud Anda."
 
 #. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_title"
 msgid "Quit now? An enclave is being made"
-msgstr "Keluar sekarang? Enclave sedang dibuat"
+msgstr "Keluar sekarang? Enklave sedang dibuat"
 
 #. Button of quit_enclave_title: the app stays open and nothing changes.
 msgctxt "quit_keep_open"
