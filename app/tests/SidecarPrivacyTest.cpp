@@ -33,7 +33,8 @@ UR_TEST(SidecarConnections_ADisclosureIsReadBeforeItsSheet) {
 }
 
 // A preference that can't be saved, one that is too long among them, stays open with the
-// person's words. It closes once the list has what was saved.
+// person's words. It closes once its text is what was saved, and on no other sign: an act
+// that failed can be over before the page hears why.
 UR_TEST(SidecarMemory_WordsThatAreRefusedStayInTheField) {
   const std::string page = wiring::ReadCode("sidecar/settings/MemoryScreen.cpp");
   const size_t save = page.find("saved_ = Trimmed(typed);");
@@ -41,5 +42,15 @@ UR_TEST(SidecarMemory_WordsThatAreRefusedStayInTheField) {
   UR_EXPECT_TRUE(save != std::string::npos && erase != std::string::npos && save < erase);
   UR_EXPECT_FALSE(wiring::Contains(page.substr(save, erase - save), "CloseEntry()"));
   UR_EXPECT_TRUE(wiring::Contains(
-      page, "(saved_ && (entry->version != drawn_ || entry->text == *saved_))"));
+      page, "if (!saving_ && Trimmed(entry->text) == *saved_) {"));
+}
+
+// Another device's change never takes the place of what the person typed. They read it over
+// their own words, as their next Save writes over it.
+UR_TEST(SidecarMemory_AChangeFromElsewhereIsShownOverThePersonsWords) {
+  const std::string page = wiring::ReadCode("sidecar/settings/MemoryScreen.cpp");
+  const std::string takes = wiring::FunctionBody(page, "void TakeText(");
+  UR_EXPECT_TRUE(wiring::Before(takes, "if (changed_) return;", "set_text(entry.text)"));
+  const std::string shows = wiring::FunctionBody(page, "void ShowEntry(const Entry& entry");
+  UR_EXPECT_TRUE(wiring::Before(shows, "TakeText(entry);", "now_.Show("));
 }
