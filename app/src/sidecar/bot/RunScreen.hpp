@@ -28,6 +28,7 @@
 #include "sidecar/bot/files/AnswerFiles.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "sidecar/bot/WorkLine.hpp"
+#include "sidecar/bot/compute/NoModel.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
@@ -167,6 +168,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   WorkLine* work_ = nullptr;
   std::unique_ptr<DeadlineCard> due_;
   ThreadList* list_ = nullptr;
+  NoModelView* noModel_ = nullptr;  // in the place of a transcript that isn’t begun
   std::unique_ptr<ThreadPage> page_;
   Gtk::Box waitingPlace_{Gtk::Orientation::VERTICAL, 0};
   Gtk::ScrolledWindow waitingRoom_;

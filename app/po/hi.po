@@ -9891,6 +9891,11 @@ msgctxt "burner_mail_pauses_locked"
 msgid "Mail pauses while the app is locked."
 msgstr "ऐप लॉक रहने तक मेल रुका रहता है।"
 
+#. The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.
+msgctxt "burner_mail_starts_at"
+msgid "Mail comes in from {}. Until then, senders try again."
+msgstr "मेल {} से आएगा। तब तक भेजने वाले फिर कोशिश करते हैं।"
+
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
 msgid "Mail tools"
@@ -9925,6 +9930,51 @@ msgstr "इसके बाद कोई डिवाइस आपका मे�
 msgctxt "burner_mail_turn_off_here_other_receives"
 msgid "Another device in your network still receives it."
 msgstr "आपके नेटवर्क के दूसरे डिवाइस पर मेल अब भी आता है।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button for an Owner or Admin: mail off for everybody in the network, unlike 'Turn off mail on this device?'.
+msgctxt "burner_mail_turn_off_network"
+msgid "Turn off mail for the whole network"
+msgstr "पूरे नेटवर्क के लिए मेल बंद करें"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before an Owner or Admin turns mail off for everybody in the network. The button says Turn off.
+msgctxt "burner_mail_turn_off_network_ask"
+msgid "Turn off mail for the whole network?"
+msgstr "पूरे नेटवर्क के लिए मेल बंद करें?"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail off for the whole network does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records. Senders are other people's mail servers.
+msgctxt "burner_mail_turn_off_network_domains"
+msgid "Take out the MX records of {} at your DNS host too. Until then, senders keep trying for days before they give up."
+msgstr "{} के MX रिकॉर्ड भी अपने DNS प्रदाता के यहाँ से हटाएँ। तब तक भेजने वाले हार मानने से पहले कई दिन कोशिश करते रहते हैं।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.
+msgctxt "burner_mail_turn_off_network_note"
+msgid "Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. You may not get into accounts that send codes to these addresses. Your addresses and saved mail stay, and work again when you turn it on."
+msgstr "उसके बाद इसके सभी पतों पर आने वाला मेल अस्वीकार हो जाता है, और उन पर भेजे गए कोड नहीं पहुँचते। हो सकता है कि आप उन खातों में न जा पाएँ जो इन पतों पर कोड भेजते हैं। आपके पते और सहेजा हुआ मेल बने रहते हैं, और मेल चालू करने पर फिर काम करते हैं।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.
+msgctxt "burner_mail_turn_on_again"
+msgid "Turn on mail again"
+msgstr "मेल फिर से चालू करें"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail on again does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records.
+msgctxt "burner_mail_turn_on_again_domains"
+msgid "If you took out the MX records of {}, put them back at your DNS host."
+msgstr "अगर आपने {} के MX रिकॉर्ड हटाए थे, तो उन्हें अपने DNS प्रदाता के यहाँ वापस जोड़ें।"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.
+msgctxt "burner_mail_turn_on_again_note"
+msgid "The network’s addresses take mail again. Each device that received it asks once more whether it may. Mail to addresses outside URnetwork waits a day."
+msgstr "नेटवर्क के पते फिर से मेल लेते हैं। जो डिवाइस इसे पाते थे, वे एक बार फिर अनुमति माँगते हैं। URnetwork के बाहर के पतों पर मेल एक दिन रुकता है।"
+
+#. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.
+msgctxt "burner_mail_turned_off"
+msgid "An Owner or Admin turned off mail for this network."
+msgstr "मालिक या एडमिन ने इस नेटवर्क के लिए मेल बंद कर दिया है।"
+
+#. The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.
+msgctxt "burner_mail_turned_off_ask"
+msgid "An Owner or Admin can turn it on again."
+msgstr "मालिक या एडमिन इसे फिर से चालू कर सकते हैं।"
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: the email is spam. The person's filter learns from it.
 msgctxt "burner_mark_spam"
@@ -10929,12 +10979,47 @@ msgctxt "burner_rules"
 msgid "Rules"
 msgstr "नियम"
 
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.
+msgctxt "burner_rules_ask_admin"
+msgid "Nobody in this network can have an address yet. Ask an Owner or Admin of this network to turn addresses on."
+msgstr "इस नेटवर्क में अभी किसी का पता नहीं हो सकता। इस नेटवर्क के मालिक या एडमिन से पते चालू करने को कहें।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.
+msgctxt "burner_rules_failed"
+msgid "Couldn’t turn on addresses. Try again."
+msgstr "पते चालू नहीं हो सके। फिर से कोशिश करें।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.
+msgctxt "burner_rules_older_devices"
+msgid "Devices with an older version of URnetwork stop syncing until they’re updated."
+msgstr "URnetwork के पुराने वर्शन वाले डिवाइस अपडेट होने तक सिंक नहीं होंगे।"
+
 #. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.
 msgctxt "burner_rules_on"
 msgid "{} on"
 msgid_plural "{} on"
 msgstr[0] "{} चालू"
 msgstr[1] "{} चालू"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.
+msgctxt "burner_rules_policy"
+msgid "Your network’s policy gives you no address. An Owner or Admin can change that."
+msgstr "आपके नेटवर्क की नीति आपको कोई पता नहीं देती। मालिक या एडमिन इसे बदल सकते हैं।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.
+msgctxt "burner_rules_turn_on"
+msgid "Nobody in this network can have an address yet. Turn addresses on once, for everyone."
+msgstr "इस नेटवर्क में अभी किसी का पता नहीं हो सकता। सभी के लिए पते एक बार चालू करें।"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.
+msgctxt "burner_rules_turn_on_button"
+msgid "Turn on addresses"
+msgstr "पते चालू करें"
+
+#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.
+msgctxt "burner_rules_wait"
+msgid "Nobody in this network can have an address yet, because URnetwork’s servers aren’t ready for it. Try again later."
+msgstr "इस नेटवर्क में अभी किसी का पता नहीं हो सकता, क्योंकि URnetwork के सर्वर इसके लिए तैयार नहीं हैं। बाद में फिर कोशिश करें।"
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
@@ -13260,10 +13345,20 @@ msgctxt "compute_window_week"
 msgid "Last 7 days"
 msgstr "पिछले 7 दिन"
 
+#. On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.
+msgctxt "confirm_private_input"
+msgid "What you typed is used as you chose. Your agent doesn’t see it."
+msgstr "आपने जो टाइप किया है, उसका उपयोग आपके चुने अनुसार होगा। आपका एजेंट उसे नहीं देखता।"
+
 #. On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.
 msgctxt "confirm_save_access_rule"
 msgid "This adds an access rule to your network."
 msgstr "इससे आपके नेटवर्क में एक ऐक्सेस नियम जुड़ता है।"
+
+#. On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.
+msgctxt "confirm_save_access_rules"
+msgid "This changes your team’s access rules."
+msgstr "इससे आपकी टीम के एक्सेस के नियम बदलते हैं।"
 
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.
 msgctxt "confirm_save_deadline"
@@ -13335,10 +13430,20 @@ msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "इससे बदलता है कि आपके एजेंट के नतीजे बाहर जाने से पहले कौन जाँचता है।"
 
+#. On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.
+msgctxt "confirm_save_team_change"
+msgid "This signs the change to your team that’s shown above."
+msgstr "इससे आप अपनी टीम के ऊपर दिखाए गए बदलाव पर हस्ताक्षर करते हैं।"
+
 #. On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.
 msgctxt "confirm_save_team_delete"
 msgid "This deletes the Team for everyone in it."
 msgstr "इससे टीम अपने सभी सदस्यों के लिए मिट जाती है।"
+
+#. On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.
+msgctxt "confirm_save_team_roles"
+msgid "This turns on the team’s own roles for good."
+msgstr "इससे टीम की अपनी भूमिकाएँ हमेशा के लिए चालू हो जाती हैं।"
 
 #. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
 msgctxt "confirm_with_passkey"
@@ -30766,6 +30871,11 @@ msgctxt "storage_hosted_line"
 msgid "Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
 msgstr "कंप्यूट प्लान और Team आपके स्टोरेज की एक होस्टेड कॉपी रखते हैं, जो इस तरह एन्क्रिप्टेड है कि सिर्फ़ आपके डिवाइस उसे पढ़ सकें।"
 
+#. On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.
+msgctxt "storage_included"
+msgid "{0} of {1} included"
+msgstr "शामिल {1} में से {0}"
+
 #. Account > Storage: the row for the device that keeps one storage for all the person's devices, a feature name
 msgctxt "storage_indexer"
 msgid "Store indexer"
@@ -30886,6 +30996,91 @@ msgctxt "storage_merge_settings"
 msgid "Device names, tags and access rules are reviewed first. Only what’s approved is added."
 msgstr "डिवाइस के नाम, टैग और एक्सेस नियम पहले जाँचे जाते हैं। सिर्फ़ मंज़ूर की गई चीज़ें जुड़ती हैं।"
 
+#. Beside the running progress, for about a minute.
+msgctxt "storage_move_account"
+msgid "Moving your settings and your list of devices"
+msgstr "आपकी सेटिंग और डिवाइस की सूची ले जाई जा रही हैं"
+
+#. Button under storage_move_ask_body; beside it not_now.
+msgctxt "storage_move_ask_action"
+msgid "Move this device’s storage"
+msgstr "इस डिवाइस का स्टोरेज ले जाएँ"
+
+#. Under storage_move_ask_title. {size} is what the device holds.
+msgctxt "storage_move_ask_body"
+msgid "What’s on this device ({}) then joins what’s already there, encrypted so that only your devices can read it. Your network’s settings count. This device’s own rules, tags and groups don’t come over; you can still read them in a file."
+msgstr "इस डिवाइस पर जो है ({}), वह तब वहाँ पहले से मौजूद सामग्री में जुड़ जाएगा, और इस तरह एन्क्रिप्ट होगा कि उसे केवल आपके डिवाइस पढ़ सकें। आपके नेटवर्क की सेटिंग लागू रहती हैं। इस डिवाइस के अपने नियम, टैग और समूह नहीं ले जाए जाते; आप उन्हें फिर भी एक फ़ाइल में पढ़ सकते हैं।"
+
+#. Title of the page on the person's second device, after their first device's storage has moved.
+msgctxt "storage_move_ask_title"
+msgid "Move this device’s storage to URnetwork too?"
+msgstr "इस डिवाइस का स्टोरेज भी URnetwork पर ले जाएँ?"
+
+#. In place of the offer: a move of the storage still stands.
+msgctxt "storage_move_blocked_busy"
+msgid "Another move isn’t finished yet. Finish it first."
+msgstr "एक और स्थानांतरण अभी पूरा नहीं हुआ है। पहले उसे पूरा करें।"
+
+#. In place of the offer: another device holds the storage. “Team” is the plan.
+msgctxt "storage_move_blocked_device"
+msgid "Only {} can move it. Open URnetwork there and choose Team again."
+msgstr "इसे केवल {} ले जा सकता है। वहाँ URnetwork खोलें और फिर से Team चुनें।"
+
+#. As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.
+msgctxt "storage_move_blocked_device_pro"
+msgid "Only {0} can move it. Open URnetwork there and choose “{1}” under Storage."
+msgstr "इसे केवल {0} ले जा सकता है। वहाँ URnetwork खोलें और स्टोरेज में “{1}” चुनें।"
+
+#. In place of the offer: that device signed in and waits to be let into the network.
+msgctxt "storage_move_blocked_let_in"
+msgid "Let {} into your network first, or remove it."
+msgstr "पहले {} को अपने नेटवर्क में आने दें, या उसे हटा दें।"
+
+#. In place of the offer. “Owner” is the role.
+msgctxt "storage_move_blocked_owner"
+msgid "Only an Owner of this network can move its storage."
+msgstr "इस नेटवर्क का स्टोरेज केवल इसका मालिक ले जा सकता है।"
+
+#. In place of the offer: URnetwork's servers refused the storage.
+msgctxt "storage_move_blocked_refused"
+msgid "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
+msgstr "URnetwork यह स्टोरेज नहीं ले सकता। कुछ भी नहीं खोया, और यह जहाँ है वहीं रहेगा।"
+
+#. In place of the offer: that device manages a part of the storage and this one doesn't.
+msgctxt "storage_move_blocked_repo_admin"
+msgid "{} has to allow this device to move some of your files first."
+msgstr "पहले {} को इस डिवाइस को आपकी कुछ फ़ाइलें ले जाने की अनुमति देनी होगी।"
+
+#. In place of the offer: this device's disk is too full.
+msgctxt "storage_move_blocked_room"
+msgid "Free up {} on this device first. The move needs the space for a short time."
+msgstr "पहले इस डिवाइस पर {} खाली करें। ले जाने के लिए थोड़ी देर इस जगह की ज़रूरत होती है।"
+
+#. In place of the offer: that device runs a version that can't follow the move.
+msgctxt "storage_move_blocked_update"
+msgid "Update URnetwork on {} first."
+msgstr "पहले {} पर URnetwork अपडेट करें।"
+
+#. In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.
+msgctxt "storage_move_device_progress"
+msgid "{0} of {1}"
+msgstr "{1} में से {0}"
+
+#. In another device's row, before its part began.
+msgctxt "storage_move_device_waits"
+msgid "Starts once you agree there"
+msgstr "वहाँ आपकी सहमति के बाद शुरू होगा"
+
+#. In a device's row, before the payment.
+msgctxt "storage_move_device_waits_payment"
+msgid "Starts once you’ve paid"
+msgstr "भुगतान के बाद शुरू होगा"
+
+#. Header above one row for each device of the person that brings its storage in.
+msgctxt "storage_move_devices_title"
+msgid "Your devices"
+msgstr "आपके डिवाइस"
+
 #. Moving storage, done: {size} is how much moved, {place} is where it is now
 msgctxt "storage_move_done"
 msgid "Moved {0} to {1}"
@@ -30895,6 +31090,11 @@ msgstr "{0} को {1} पर ले जाया गया"
 msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "{} इसे ले जा रहा है। आप इसे बंद कर सकते हैं।"
+
+#. On another device: a phone does the moving.
+msgctxt "storage_move_done_by_phone"
+msgid "{} does the moving. Keep URnetwork open there."
+msgstr "{} इसे ले जा रहा है। वहाँ URnetwork खुला रखें।"
 
 #. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
 msgctxt "storage_move_done_here"
@@ -30926,6 +31126,16 @@ msgctxt "storage_move_from_to"
 msgid "{0} to {1}"
 msgstr "{0} से {1}"
 
+#. Small line under the lines about another device. {when} is a time, such as 5 minutes ago.
+msgctxt "storage_move_heard"
+msgid "Last heard from it: {}"
+msgstr "उससे आखिरी संपर्क: {}"
+
+#. At the end of the second device's part.
+msgctxt "storage_move_kept"
+msgid "Some of it couldn’t be read or compared and stays on this device ({})."
+msgstr "इसका कुछ हिस्सा पढ़ा या मिलाया नहीं जा सका और इस डिवाइस पर रहेगा ({})।"
+
 #. Moving storage, before the person agrees
 msgctxt "storage_move_kept_until"
 msgid "Everything stays where it is until it’s checked where it goes."
@@ -30935,6 +31145,36 @@ msgstr "गंतव्य पर जाँच होने तक सब कु
 msgctxt "storage_move_listed_first"
 msgid "What moves is listed first. If something needs a look, you’re asked before anything moves."
 msgstr "पहले सूची बनती है कि क्या जाएगा। अगर कुछ देखना ज़रूरी हो, तो कुछ भी ले जाने से पहले आपसे पूछा जाता है।"
+
+#. Under storage_move_lost_title. {when} is a date and a time.
+msgctxt "storage_move_lost_body"
+msgid "The move stopped halfway, and {0} hasn’t answered since {1}. Only continue if it’s lost or won’t be used again. It will be removed from your network."
+msgstr "ले जाना बीच में रुक गया, और {0} ने {1} से जवाब नहीं दिया है। तभी जारी रखें जब वह खो गया हो या फिर कभी इस्तेमाल न होना हो। उसे आपके नेटवर्क से हटा दिया जाएगा।"
+
+#. In that question.
+msgctxt "storage_move_lost_changes"
+msgid "Changes made after {} could be missing too: people or devices you added or removed, and settings. Your other devices bring back what they have seen, so keep them on until this is done. Afterwards, check your list of devices and people."
+msgstr "{} के बाद किए गए बदलाव भी छूट सकते हैं: जो लोग या डिवाइस आपने जोड़े या हटाए, और सेटिंग। आपके बाकी डिवाइस वह वापस लाते हैं जो उन्होंने देखा है, इसलिए पूरा होने तक उन्हें चालू रखें। इसके बाद डिवाइस और लोगों की अपनी सूची जाँचें।"
+
+#. The question's red button, and the button that opens it.
+msgctxt "storage_move_lost_go_on"
+msgid "Continue without it"
+msgstr "इसके बिना जारी रखें"
+
+#. In that question, in the danger color.
+msgctxt "storage_move_lost_gone"
+msgid "What was only on {} is gone: mail, sessions and files that no other device of yours has."
+msgstr "जो केवल {} पर था वह चला जाएगा: वे मेल, सत्र और फ़ाइलें जो आपके किसी और डिवाइस पर नहीं हैं।"
+
+#. Title of the question where the device that does the moving hasn't answered for a day.
+msgctxt "storage_move_lost_title"
+msgid "Continue without {}?"
+msgstr "{} के बिना जारी रखें?"
+
+#. The question's other button.
+msgctxt "storage_move_lost_wait"
+msgid "Keep waiting"
+msgstr "इंतज़ार करते रहें"
 
 #. Moving storage: the destination has less room than what moves
 msgctxt "storage_move_no_room"
@@ -30961,15 +31201,170 @@ msgctxt "storage_move_now"
 msgid "Moving {}"
 msgstr "{} ले जाया जा रहा है"
 
+#. Button of the offer. It starts the move, and the payment comes after.
+msgctxt "storage_move_offer_action"
+msgid "Move and continue"
+msgstr "ले जाएँ और जारी रखें"
+
+#. Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.
+msgctxt "storage_move_offer_cost"
+msgid "What’s above that is paid from your credit: about {} a month."
+msgstr "इससे ज़्यादा का भुगतान आपके क्रेडिट से होता है: करीब {} प्रति माह।"
+
+#. Line of the offer: what moves after the purchase of the Team.
+msgctxt "storage_move_offer_files"
+msgid "Your mail, sessions and files follow after you’ve paid. You can use everything meanwhile."
+msgstr "आपके मेल, सत्र और फ़ाइलें भुगतान के बाद ले जाई जाएँगी। इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।"
+
+#. As storage_move_offer_files, for Pro, where nothing is paid.
+msgctxt "storage_move_offer_files_pro"
+msgid "Your mail, sessions and files follow right after. You can use everything meanwhile."
+msgstr "आपके मेल, सत्र और फ़ाइलें ठीक इसके बाद ले जाई जाएँगी। इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।"
+
+#. As storage_move_offer_files, with how long it should take, such as 20 minutes.
+msgctxt "storage_move_offer_files_time"
+msgid "Your mail, sessions and files follow after you’ve paid. It takes about {}, and you can use everything meanwhile."
+msgstr "आपके मेल, सत्र और फ़ाइलें भुगतान के बाद ले जाई जाएँगी। इसमें करीब {} लगते हैं, और इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।"
+
+#. As storage_move_offer_files_pro, with how long it should take.
+msgctxt "storage_move_offer_files_time_pro"
+msgid "Your mail, sessions and files follow right after. It takes about {}, and you can use everything meanwhile."
+msgstr "आपके मेल, सत्र और फ़ाइलें ठीक इसके बाद ले जाई जाएँगी। इसमें करीब {} लगते हैं, और इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।"
+
+#. Line of the offer, one for each other device of the person that holds a storage of its own.
+msgctxt "storage_move_offer_follows"
+msgid "What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that."
+msgstr "{0} पर जो कुछ है, वह तब ले जाया जाएगा जब आप वहाँ URnetwork खोलकर सहमति देंगे। तब तक वहाँ सब कुछ पहले की तरह काम करता रहेगा। {0} पर पिछले 7 दिनों में जो हटाया गया, उसे इसके बाद वापस नहीं लाया जा सकता।"
+
+#. First line of the offer. {size} is what they hold, such as 1.2 GB.
+msgctxt "storage_move_offer_here"
+msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({})."
+msgstr "Team की सेटिंग, मेल, सत्र और फ़ाइलें URnetwork के पास रखी जाती हैं। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे इस डिवाइस पर हैं ({})।"
+
+#. As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.
+msgctxt "storage_move_offer_here_pro"
+msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({1})."
+msgstr "Pro में URnetwork के पास {0} शामिल है। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे इस डिवाइस पर हैं ({1})।"
+
+#. Line of the offer: what the plan includes, such as 10 GB.
+msgctxt "storage_move_offer_included"
+msgid "{} of storage with URnetwork is included in your plan."
+msgstr "आपके प्लान में URnetwork के पास {} स्टोरेज शामिल है।"
+
+#. Line of the offer on a computer whose background service does the moving.
+msgctxt "storage_move_offer_keep_on"
+msgid "Keep this device on and online until it’s done."
+msgstr "पूरा होने तक इस डिवाइस को चालू और ऑनलाइन रखें।"
+
+#. Line of the offer where the app itself does the moving.
+msgctxt "storage_move_offer_keep_open"
+msgid "Keep URnetwork open on this device until it’s done. If it closes, it goes on when you open it again."
+msgstr "पूरा होने तक इस डिवाइस पर URnetwork खुला रखें। अगर यह बंद हो जाए, तो दोबारा खोलने पर काम आगे बढ़ेगा।"
+
+#. Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.
+msgctxt "storage_move_offer_let_in"
+msgid "{} gets full access: it can then read all your mail, sessions and files. To take that back, you remove the device."
+msgstr "{} को पूरी पहुँच मिलती है: वह आपके सभी मेल, सत्र और फ़ाइलें पढ़ सकेगा। इसे वापस लेने के लिए आपको वह डिवाइस हटाना होगा।"
+
+#. Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.
+msgctxt "storage_move_offer_no_charge"
+msgid "Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
+msgstr "जब तक आप “{}” नहीं चुनते, URnetwork को कुछ नहीं भेजा जाता, और आपकी सेटिंग पहुँचने से पहले आपको कुछ नहीं चुकाना होता। अगर आप वहीं रुक जाते हैं, तो सेटिंग URnetwork के पास रहेंगी, और आपके मेल, सत्र और फ़ाइलें इस डिवाइस पर रहेंगी।"
+
+#. Line of the offer: the storage can't be moved home.
+msgctxt "storage_move_offer_no_way_back"
+msgid "The apps can’t move it back to your own devices yet."
+msgstr "ऐप अभी इसे वापस आपके अपने डिवाइस पर नहीं ले जा सकते।"
+
+#. As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.
+msgctxt "storage_move_offer_nothing_yet"
+msgid "Nothing goes to URnetwork until you choose “{}”."
+msgstr "जब तक आप “{}” नहीं चुनते, URnetwork को कुछ नहीं भेजा जाता।"
+
+#. Small line under storage_move_offer_let_in. {when} is a date.
+msgctxt "storage_move_offer_paired"
+msgid "Paired on {}"
+msgstr "{} को जोड़ा गया"
+
+#. Line of the offer: what happens to the storage after the plan.
+msgctxt "storage_move_offer_plan_end"
+msgid "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
+msgstr "आपका प्लान खत्म होने पर, जो आपने रखा है उसे पढ़ा जा सकेगा, लेकिन नए मेल और फ़ाइलों के लिए क्रेडिट चाहिए।"
+
+#. Line of the offer, where the network's rules want a second admin.
+msgctxt "storage_move_offer_second"
+msgid "Another admin has to approve it too."
+msgstr "दूसरे व्यवस्थापक को भी इसे मंज़ूरी देनी होगी।"
+
+#. Line of the offer: what moves at once.
+msgctxt "storage_move_offer_settings"
+msgid "Your settings and your list of devices move now. It usually takes about a minute. URnetwork can read the list, but not your settings’ names or texts."
+msgstr "आपकी सेटिंग और डिवाइस की सूची अभी ले जाई जाती हैं। इसमें आम तौर पर करीब एक मिनट लगता है। URnetwork सूची पढ़ सकता है, लेकिन आपकी सेटिंग के नाम या टेक्स्ट नहीं।"
+
+#. As storage_move_offer_here, where another device holds the storage.
+msgctxt "storage_move_offer_there"
+msgid "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {} now."
+msgstr "Team की सेटिंग, मेल, सत्र और फ़ाइलें URnetwork के पास रखी जाती हैं। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे {} पर हैं।"
+
+#. As storage_move_offer_here_pro, where another device holds the storage.
+msgctxt "storage_move_offer_there_pro"
+msgid "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {1} now."
+msgstr "Pro में URnetwork के पास {0} शामिल है। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे {1} पर हैं।"
+
+#. Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.
+msgctxt "storage_move_offer_title"
+msgid "Your storage moves to URnetwork first"
+msgstr "आपका स्टोरेज पहले URnetwork पर जाता है"
+
+#. Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.
+msgctxt "storage_move_offer_title_pro"
+msgid "Move your storage to URnetwork"
+msgstr "अपना स्टोरेज URnetwork पर ले जाएँ"
+
+#. On another device: the phone that does the moving is away.
+msgctxt "storage_move_open_there"
+msgid "Open URnetwork on {} and keep it open until your storage has moved."
+msgstr "{} पर URnetwork खोलें और आपका स्टोरेज पूरा ले जाए जाने तक उसे खुला रखें।"
+
 #. Moving storage: pauses it, to go on later
 msgctxt "storage_move_pause"
 msgid "Pause"
 msgstr "रोकें"
 
+#. Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.
+msgctxt "storage_move_pause_session"
+msgid "Pause it"
+msgstr "इसे रोकें"
+
 #. Moving storage, done: agents and servers that only the old storage let in
 msgctxt "storage_move_readmit"
 msgid "Agents and servers that only the old storage let in need to be admitted again."
 msgstr "जिन एजेंटों और सर्वरों को सिर्फ़ पुराने स्टोरेज ने मंज़ूरी दी थी, उन्हें फिर से मंज़ूरी चाहिए।"
+
+#. On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.
+msgctxt "storage_move_reconnect"
+msgid "Connect these again afterwards: {}"
+msgstr "इसके बाद इन्हें फिर से कनेक्ट करें: {}"
+
+#. Under storage_move_removed_title.
+msgctxt "storage_move_removed_body"
+msgid "You removed {} on this device, but it’s still in your network’s list. Should it leave your network too?"
+msgstr "आपने इस डिवाइस पर {} को हटाया था, लेकिन वह अब भी आपके नेटवर्क की सूची में है। क्या उसे आपके नेटवर्क से भी निकलना चाहिए?"
+
+#. The question's other button.
+msgctxt "storage_move_removed_keep"
+msgid "Keep it in the network"
+msgstr "इसे नेटवर्क में रखें"
+
+#. Button of that question: the device leaves the network.
+msgctxt "storage_move_removed_remove"
+msgid "Remove it"
+msgstr "इसे हटाएँ"
+
+#. Title of a question on the second device: the person removed {device} here once, but the network's list still has it.
+msgctxt "storage_move_removed_title"
+msgid "{} is still in your network"
+msgstr "{} अब भी आपके नेटवर्क में है"
 
 #. Moving storage: the label before how much room the destination has
 msgctxt "storage_move_room"
@@ -30986,10 +31381,40 @@ msgctxt "storage_move_size"
 msgid "Size"
 msgstr "आकार"
 
+#. Under the line that says that the move stopped.
+msgctxt "storage_move_still_works"
+msgid "What hasn’t moved yet stays on this device and works as before."
+msgstr "जो अभी नहीं ले जाया गया, वह इस डिवाइस पर रहेगा और पहले की तरह काम करेगा।"
+
+#. As storage_move_still_works, for another device.
+msgctxt "storage_move_still_works_there"
+msgid "What hasn’t moved yet stays on {} and works as before."
+msgstr "जो अभी नहीं ले जाया गया, वह {} पर रहेगा और पहले की तरह काम करेगा।"
+
 #. Moving storage: it stopped and can go on
 msgctxt "storage_move_stopped"
 msgid "The move stopped. Nothing is lost."
 msgstr "ले जाना रुक गया। कुछ भी नहीं खोया।"
+
+#. On another device: the move failed.
+msgctxt "storage_move_stopped_there"
+msgid "The move stopped on {}. Open URnetwork there to go on."
+msgstr "ले जाना {} पर रुक गया। आगे बढ़ने के लिए वहाँ URnetwork खोलें।"
+
+#. Button where the person can't help the move themselves. It opens a message to Support that they read and send.
+msgctxt "storage_move_support"
+msgid "Contact Support"
+msgstr "सहायता से संपर्क करें"
+
+#. The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.
+msgctxt "storage_move_support_text"
+msgid "The move of my storage to URnetwork stopped on {0}. Reason: {1}"
+msgstr "मेरा स्टोरेज URnetwork पर ले जाना {0} पर रुक गया। कारण: {1}"
+
+#. On the second device, near the end of its part.
+msgctxt "storage_move_switch"
+msgid "This device is changing over, which takes about a minute. You can read everything. What you write now is saved here and sent afterwards."
+msgstr "यह डिवाइस बदल रहा है, जिसमें करीब एक मिनट लगता है। आप सब कुछ पढ़ सकते हैं। अभी जो लिखेंगे वह यहाँ सहेजा जाएगा और बाद में भेजा जाएगा।"
 
 #. The page that moves storage from one device or plan to another: its title
 msgctxt "storage_move_title"
@@ -31000,6 +31425,96 @@ msgstr "स्टोरेज ले जाएँ"
 msgctxt "storage_move_to_here"
 msgid "{} to this device"
 msgstr "{} से इस डिवाइस पर"
+
+#. Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.
+msgctxt "storage_move_to_urnetwork"
+msgid "Move to URnetwork"
+msgstr "URnetwork पर ले जाएँ"
+
+#. On the second device, near the end of its part: what it had is put together with what is there already.
+msgctxt "storage_move_together"
+msgid "Bringing your sessions, agents and mail together"
+msgstr "आपके सत्र, एजेंट और मेल एक साथ लाए जा रहे हैं"
+
+#. On the second device, while its part runs. {names} is a list.
+msgctxt "storage_move_trash"
+msgid "These are still in the trash on this device and can’t be restored once it has changed over: {}. Restore now what you want to keep."
+msgstr "ये अब भी इस डिवाइस के ट्रैश में हैं और डिवाइस बदलने के बाद वापस नहीं लाए जा सकते: {}। जो रखना चाहते हैं, उसे अभी वापस लाएँ।"
+
+#. After the first part of the move, before the payment.
+msgctxt "storage_move_unpaid"
+msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before."
+msgstr "आपकी सेटिंग और डिवाइस की सूची अब URnetwork के पास हैं। जब तक आप Team का भुगतान नहीं करते, आपके मेल, सत्र और फ़ाइलें इस डिवाइस पर रहेंगी। सब कुछ पहले की तरह काम करता है।"
+
+#. Button under storage_move_unpaid. It opens the purchase of the Team.
+msgctxt "storage_move_unpaid_action"
+msgid "Continue to payment"
+msgstr "भुगतान पर जाएँ"
+
+#. As storage_move_unpaid, seen on another device.
+msgctxt "storage_move_unpaid_there"
+msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on {} until you’ve paid for the Team. Everything works as before."
+msgstr "आपकी सेटिंग और डिवाइस की सूची अब URnetwork के पास हैं। जब तक आप Team का भुगतान नहीं करते, आपके मेल, सत्र और फ़ाइलें {} पर रहेंगी। सब कुछ पहले की तरह काम करता है।"
+
+#. Button under storage_move_wait_unmetered: the move goes on over mobile data.
+msgctxt "storage_move_use_mobile_data"
+msgid "Use mobile data"
+msgstr "मोबाइल डेटा इस्तेमाल करें"
+
+#. What a running move waits for.
+msgctxt "storage_move_wait_approval"
+msgid "Waiting for another admin to approve it."
+msgstr "दूसरे व्यवस्थापक की मंज़ूरी का इंतज़ार है।"
+
+#. What a running move waits for.
+msgctxt "storage_move_wait_connection"
+msgid "You’re offline. The move goes on when you’re connected again."
+msgstr "आप ऑफ़लाइन हैं। दोबारा कनेक्ट होने पर काम आगे बढ़ेगा।"
+
+#. What a running move waits for. {amount} is money, such as $1.20.
+msgctxt "storage_move_wait_credit"
+msgid "Your credit doesn’t cover the storage yet. Add {}, and the move goes on."
+msgstr "आपका क्रेडिट अभी इस स्टोरेज के लिए काफ़ी नहीं है। {} जोड़ें, फिर काम आगे बढ़ेगा।"
+
+#. On the person's second device, before its part begins.
+msgctxt "storage_move_wait_first"
+msgid "What’s on this device follows once your first device’s storage has moved."
+msgstr "आपके पहले डिवाइस का स्टोरेज ले जाने के बाद इस डिवाइस पर जो है वह ले जाया जाएगा।"
+
+#. What a running move waits for: the plan ended meanwhile.
+msgctxt "storage_move_wait_payment"
+msgid "Your plan isn’t paid. What hasn’t moved yet stays where it is and goes on working. The move goes on once you’ve paid."
+msgstr "आपके प्लान का भुगतान नहीं हुआ है। जो अभी नहीं ले जाया गया, वह जहाँ है वहीं रहेगा और काम करता रहेगा। भुगतान के बाद काम आगे बढ़ेगा।"
+
+#. What a running move waits for: the device's disk is full.
+msgctxt "storage_move_wait_room"
+msgid "This device is almost full. Free up some space, and the move goes on."
+msgstr "यह डिवाइस लगभग भर गया है। थोड़ी जगह खाली करें, फिर काम आगे बढ़ेगा।"
+
+#. As storage_move_wait_room, for another device.
+msgctxt "storage_move_wait_room_there"
+msgid "{} is almost full. Free up some space there, and the move goes on."
+msgstr "{} लगभग भर गया है। वहाँ थोड़ी जगह खाली करें, फिर काम आगे बढ़ेगा।"
+
+#. What a running move waits for: URnetwork's servers.
+msgctxt "storage_move_wait_server"
+msgid "URnetwork doesn’t answer right now. It tries again by itself."
+msgstr "URnetwork अभी जवाब नहीं दे रहा। यह अपने-आप फिर कोशिश करेगा।"
+
+#. On the second device. A session is a piece of work with an AI agent; {name} is its title.
+msgctxt "storage_move_wait_session"
+msgid "This device changes over once this session is paused or finished: {}"
+msgstr "यह सत्र रुकने या पूरा होने पर यह डिवाइस बदल जाएगा: {}"
+
+#. As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.
+msgctxt "storage_move_wait_session_more"
+msgid "This device changes over once these sessions are paused or finished: {0} and {1} more"
+msgstr "ये सत्र रुकने या पूरे होने पर यह डिवाइस बदल जाएगा: {0} और {1} अन्य"
+
+#. What a running move waits for on a phone or a tablet.
+msgctxt "storage_move_wait_unmetered"
+msgid "Waiting for Wi-Fi, so that your mobile data isn’t used. Still to send: {}."
+msgstr "Wi-Fi का इंतज़ार है, ताकि आपका मोबाइल डेटा खर्च न हो। भेजना बाकी: {}।"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"
@@ -32963,6 +33478,11 @@ msgstr "सदस्यों की अपनी प्रदाता कु�
 msgctxt "team_own_keys_about"
 msgid "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
 msgstr "सदस्य किसी प्रदाता के यहाँ अपने खाते की कुंजी से एजेंट चला सकते हैं। तब प्रदाता बिल उन्हें देता है, टीम को नहीं।"
+
+#. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.
+msgctxt "team_own_keys_elsewhere"
+msgid "An admin can change this on another device."
+msgstr "कोई व्यवस्थापक इसे किसी दूसरे डिवाइस पर बदल सकता है।"
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.
 msgctxt "team_own_keys_off_effect"
@@ -35723,6 +36243,11 @@ msgstr "यह ट्यूनिंग हटाएँ"
 msgctxt "tuning_delete_line"
 msgid "Its runs and its result are deleted from this device. Settings in use stay."
 msgstr "इसके रन और नतीजा इस डिवाइस से हटा दिए जाते हैं। इस्तेमाल हो रही सेटिंग बनी रहती है।"
+
+#. The Tuning sheet that starts one (DESIGN-THIRD-PASS.md, 55.6): the label of how long the whole tuning is likely to take, as in About 2 hr. A length of time, not a time of day.
+msgctxt "tuning_duration"
+msgid "Time"
+msgstr "अवधि"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title where no tuning can run: in a browser, or beside an old ur. ur is the command line program and isn't translated.
 msgctxt "tuning_elsewhere"

@@ -108,7 +108,8 @@ AttachedScreen::AttachedScreen(const ScreenContext& context, BotLinkPtr link)
   words_.onSend = [this] {
     if (!run_) return;
     Act([key = run_->key, text = words_.text()](const Controller& c) { c.steer(key, text); });
-    // it comes back where it wasn't taken
+    // it comes back where it wasn't taken, also the second time
+    run_->unsent_text.clear();
     words_.SetText("");
     DrawFoot();
   };

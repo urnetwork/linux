@@ -24,6 +24,7 @@
 #include "sidecar/Kit.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/RunComposer.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
@@ -575,6 +576,22 @@ void ActionsKeepToThePage() {
   Expect(first->get_height() > second->get_height(), "whose words go on in a next line");
 }
 
+// A field keeps what the person types while the text of a snapshot is on its way, and lets go
+// of it where another text is in force.
+void AFieldTakesAnotherText() {
+  std::string typed;
+  bot::AnswerField field("Instructions", [&typed](const std::string& text) { typed = text; });
+  field.Set("saved");
+  Expect(field.text() == "saved", "an empty field takes the text");
+  field.Set("saved on another device");
+  Expect(field.text() == "saved", "one that holds words keeps them");
+  field.Replace("saved on another device");
+  Expect(field.text() == "saved on another device", "until they are replaced");
+  field.Replace("");
+  Expect(field.text().empty(), "by nothing too");
+  Expect(typed.empty(), "and none of that was typed");
+}
+
 }  // namespace
 
 // The program's own main: the app's is linked too, and never called (meson.build).
@@ -599,6 +616,7 @@ extern "C" int __wrap_main(int, char**) {
   AMessageThatWaitsForAModel();
   TheGoCompilerGoesWithoutAQuestion();
   ActionsKeepToThePage();
+  AFieldTakesAnotherText();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

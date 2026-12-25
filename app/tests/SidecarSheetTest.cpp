@@ -7,6 +7,7 @@
 #include <gtkmm/init.h>
 
 #include <cstdio>
+#include <memory>
 #include <string>
 
 #include "DrawnFrames.hpp"
@@ -343,6 +344,62 @@ void AResetWaitsForEachModel(Gtk::Window& over) {
   WaitsForItsEnd(sheet, *yes, reset, "with another price, Reset");
 }
 
+GtkWidget* OpenQuestion() {
+  GListModel* windows = gtk_window_get_toplevels();
+  for (guint i = 0; i < g_list_model_get_n_items(windows); ++i) {
+    auto* window = static_cast<GtkWidget*>(g_list_model_get_item(windows, i));
+    g_object_unref(window);  // GTK keeps it for as long as it is open
+    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+    if (ADW_IS_MESSAGE_DIALOG(window)) return window;
+    G_GNUC_END_IGNORE_DEPRECATIONS
+  }
+  return nullptr;
+}
+
+void AQuestionGoesWithItsPage(Gtk::Window& over) {
+  int done = 0;
+  auto page = std::make_unique<Gtk::Box>();
+  over.set_child(*page);
+  const auto ask = [&] { Confirm(*page, {"Discard?", "", "Discard", true}, [&done] { ++done; }); };
+  ask();
+  Settle();
+  GtkWidget* question = OpenQuestion();
+  Expect(question != nullptr, "a question is asked over its page");
+  if (!question) return;
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  adw_message_dialog_response(ADW_MESSAGE_DIALOG(question), "act");
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  Expect(done == 1, "its answer is done while the page is there");
+  if (OpenQuestion()) gtk_window_destroy(GTK_WINDOW(OpenQuestion()));
+
+  ask();
+  Settle();
+  over.unset_child();
+  page.reset();
+  Settle();
+  Expect(!OpenQuestion(), "a question goes with its page");
+  Expect(done == 1, "and nothing more is done");
+}
+
+// A switch that turns only once something was read is set back by its own act, which then
+// goes on with what it holds.
+void ASwitchMaySetItselfAgain() {
+  Row row("Rule");
+  std::string asked;
+  std::function<void()> draw = [&] {
+    row.SetSwitch(false, [&draw, &asked, id = std::string(200, 'r')](bool on) {
+      draw();
+      if (on) asked = id;
+    });
+  };
+  draw();
+  row.Press();
+  Expect(asked == std::string(200, 'r'), "a switch that sets itself again goes on with its act");
+  asked.clear();
+  row.Press();
+  Expect(asked == std::string(200, 'r'), "and is off, to be turned on again");
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -365,6 +422,8 @@ extern "C" int __wrap_main(int, char**) {
   ASwitchWaitsForAllThatComesWithIt(over);
   AFixWaitsForTheRecordsOfItsStep(over);
   AResetWaitsForEachModel(over);
+  AQuestionGoesWithItsPage(over);
+  ASwitchMaySetItselfAgain();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

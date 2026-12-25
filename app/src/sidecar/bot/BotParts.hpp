@@ -194,6 +194,9 @@ class AnswerField : public Gtk::Box {
  public:
   AnswerField(const Glib::ustring& name, std::function<void(const std::string&)> onChange);
   void Set(const std::string& text);
+  // In place of what stands in it, also of what the person typed.
+  void Replace(const std::string& text);
+  std::string text() const { return text_.get_buffer()->get_text(); }
   // In a card that shares its height with a run.
   void GiveWay();
 

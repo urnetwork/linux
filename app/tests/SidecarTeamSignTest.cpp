@@ -89,6 +89,21 @@ UR_TEST(SidecarTeamSign_NothingIsSignedBeforeItsEndWasSeen) {
   UR_EXPECT_TRUE(!wiring::Contains(role, "error_message"));
 }
 
+UR_TEST(SidecarTeamSign_AnOlderProgramNeedsANewerVersionAndIsNotStillToCome) {
+  // why an act is off, why it failed, and a page that can't be read
+  UR_EXPECT_EQ(size_t{3}, wiring::CountOf(wiring::ReadCode("sidecar/account/TeamWords.cpp"),
+                                          "urnet::SidecarViewUpdateRequired) "));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamRulesChange.cpp"),
+                                  "urnet::SidecarViewUpdateRequired) return NewerVersion();"));
+}
+
+UR_TEST(SidecarTeamSign_NoAdminIsToldToStopAnOwnersRecovery) {
+  const std::string words = wiring::ReadCode("sidecar/account/TeamAccessWords.cpp");
+  const size_t owner = words.find("if (change.recovery_wait && change.recovery_owner)");
+  UR_EXPECT_TRUE(owner != std::string::npos &&
+                 owner < words.find("else if (change.recovery_wait)", owner));
+}
+
 UR_TEST(SidecarTeamSign_SaysWhereAnOwnerHasToSign) {
   for (const char* sheet : {"TeamRoleChange.cpp", "TeamOwnRoleParts.cpp", "TeamPeopleScreen.cpp"}) {
     const std::string page = wiring::ReadCode(std::string("sidecar/account/") + sheet);
@@ -99,4 +114,24 @@ UR_TEST(SidecarTeamSign_SaysWhereAnOwnerHasToSign) {
   // "still missing: 0" is no answer where an Owner's signature is
   const std::string rules = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(rules, "else if (0 < missing)"));
+}
+
+// Further seats of a Team whose first ones a store sold are bought without a note, and a button
+// that waits for the end of nothing would never do anything.
+UR_TEST(SidecarTeamPlan_WaitsOnlyForTheNotesThatThereAre) {
+  const std::string plan = wiring::ReadCode("sidecar/account/TeamPlanScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      plan, "proceed.approves = Buys(button) && !ValuesOf(now.notes).empty();"));
+}
+
+// The page of the person's own new device goes once that is in. Where another admin has to
+// sign too it isn't, and a page that went without a word would say that it is.
+UR_TEST(SidecarTeamSign_AnApprovalThatStillWaitsIsSaid) {
+  const std::string code = wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp");
+  const size_t page = code.find("class DeviceApprovalScreen");
+  UR_EXPECT_TRUE(page != std::string::npos);
+  const std::string draws = wiring::FunctionBody(code.substr(page), "void Draw(");
+  UR_EXPECT_TRUE(
+      wiring::Contains(draws, "const bool waits = approved == urnet::SidecarTeamApprovedSigned;"));
+  UR_EXPECT_TRUE(wiring::Before(draws, "if (waits) {", "signal_idle()"));
 }

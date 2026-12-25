@@ -2,6 +2,8 @@
 // line for each, all of one a press away.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <optional>
+#include <string>
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -29,6 +31,15 @@ std::string KindWords(const std::string& kind) {
   if (kind == urnet::SidecarMemoryRepair)
     return T_("amp_repair", "What went wrong and how it was fixed");
   return T_("plan_other", "Other");
+}
+
+// Without what the sdk takes off as it saves.
+std::string Trimmed(const std::string& typed) {
+  const std::string text = SanitizeExternalDisplayText(typed);
+  constexpr const char* kSpace = " \t\r\n";
+  const size_t first = text.find_first_not_of(kSpace);
+  if (first == std::string::npos) return {};
+  return text.substr(first, text.find_last_not_of(kSpace) - first + 1);
 }
 
 class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
@@ -76,6 +87,8 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     editor_.add_css_class("ur-sc-field");
     editor_.set_overflow(Gtk::Overflow::HIDDEN);
     editor_.set_child(text_);
+    inner().AddCard(refused_);
+    inner().AddCard(now_);
     inner().AddCard(editor_);
     inner().AddCard(words_);
     inner().AddCard(why_);
@@ -113,11 +126,22 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
         });
     ShowSearch(snapshot);
     if (open_.empty()) return;
-    if (const Entry* entry = list().Find(open_)) {
-      ShowEntry(*entry);
-    } else {
+    const Entry* entry = list().Find(open_);
+    if (!entry) {
       CloseEntry();
+      return;
     }
+    std::string failed;
+    if (saved_ && snapshot) {
+      saving_ = snapshot->act_key == open_;
+      // its text alone says that it is saved: an act that failed can be over before why is here
+      if (!saving_ && Trimmed(entry->text) == *saved_) {
+        CloseEntry();
+        return;
+      }
+      if (!saving_ && snapshot->failed_key == open_) failed = snapshot->failed_reason;
+    }
+    ShowEntry(*entry, failed);
   }
 
  private:
@@ -178,29 +202,51 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     const Entry* entry = list().Find(key);
     if (!entry) return;
     open_ = key;
-    drawn_ = -1;  // no version: the field takes this one's text
+    Forget();
     ShowMenu();
-    ShowEntry(*entry);
+    ShowEntry(*entry, {});
+  }
+
+  // What was typed in the open one, and what became of it.
+  void Forget() {
+    from_.reset();
+    saved_.reset();
+    saving_ = changed_ = false;
   }
 
   void CloseEntry() {
     open_.clear();
+    Forget();
     ShowMenu();
     ShowFoot({});
     CloseInner();
   }
 
-  // A preference can be changed; what a check found can only be erased.
-  void ShowEntry(const Entry& entry) {
+  // The field takes the text of one just opened, and one that another device changed, but
+  // never in place of the person's own words.
+  void TakeText(const Entry& entry) {
+    if (from_ == entry.text) return;
+    const std::string typed = text_.get_buffer()->get_text();
+    changed_ = from_ && typed != *from_ && Trimmed(typed) != Trimmed(entry.text);
+    from_ = entry.text;
+    if (changed_) return;
+    setting_ = true;
+    text_.get_buffer()->set_text(entry.text);
+    setting_ = false;
+  }
+
+  // A preference can be changed; what a check found can only be erased. `failed` is why the
+  // last change of it wasn't saved.
+  void ShowEntry(const Entry& entry, const std::string& failed) {
     editor_.set_visible(entry.can_change);
     words_.Show(entry.can_change ? std::string() : SanitizeExternalDisplayText(entry.text));
-    // a new version is what the person now changes; the same one keeps their words
-    if (entry.can_change && drawn_ != entry.version) {
-      setting_ = true;
-      text_.get_buffer()->set_text(entry.text);
-      setting_ = false;
-    }
-    drawn_ = entry.version;
+    if (entry.can_change && !saving_) TakeText(entry);
+    // over their words stands what they would write over
+    const std::string whyNot =
+        failed.empty() && changed_ ? std::string(urnet::SidecarMemoryChanged) : failed;
+    refused_.Show(MemoryProblemWords(whyNot));
+    now_.Show(whyNot == urnet::SidecarMemoryChanged ? SanitizeExternalDisplayText(entry.text)
+                                                    : std::string());
     std::string why;
     for (const std::string& part : {entry.why, entry.how, entry.passed_check}) {
       if (part.empty()) continue;
@@ -224,12 +270,14 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
       ShowFoot({{ButtonKind::Primary,
                  {T_("save", "Save"),
                   [this, key, version, typed] {
+                    // it stays open until it is saved: one that is refused keeps the words
+                    saved_ = Trimmed(typed);
                     Act([key, version, typed](const Controller& c) {
                       c.changePreference(key, version, typed);
                     });
-                    CloseEntry();
                   },
-                  false, canAct_ && !blank}}});
+                  false, (canAct_ || saving_) && !blank},
+                 saving_}});
       return;
     }
     ShowFoot({{ButtonKind::Secondary,
@@ -243,7 +291,11 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
 
   bool canAct_ = false;
   bool setting_ = false;
-  int64_t drawn_ = 0;
+  // of the open one: the text that the person began from, and what they last asked to save
+  std::optional<std::string> from_;
+  std::optional<std::string> saved_;
+  bool saving_ = false;   // it is on its way
+  bool changed_ = false;  // another device changed the text under the person's own words
   std::string open_;
   std::string kind_;
   std::string query_;
@@ -251,6 +303,8 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
   std::string erasable_;  // what the menu now erases
   KeyedGroup enabled_;
   MessageCard problem_;
+  MessageCard refused_;  // over the open one
+  TextCard now_;         // and how it is now
   Filters* kinds_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* none_ = nullptr;

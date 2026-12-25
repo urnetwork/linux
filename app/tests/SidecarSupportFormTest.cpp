@@ -7,6 +7,7 @@
 #include <string>
 
 #include "sidecar/support/SupportFormRules.hpp"
+#include "sidecar/support/SupportText.hpp"
 
 namespace {
 
@@ -42,4 +43,12 @@ UR_TEST(SidecarSupportForm_TheTextMovesBothWaysOnTheWorker) {
   // each of the two is kept: the conversation's while it is written, the form's with each key
   // and with what became of it
   UR_EXPECT_EQ(size_t{3}, wiring::CountOf(screen, "*kept = c.save();"));
+}
+
+UR_TEST(SidecarSupportForm_ATextLeftForItKeepsWhatWasBegun) {
+  UR_EXPECT_TRUE(WithLeftText("", "It stopped.") == "It stopped.");
+  UR_EXPECT_TRUE(WithLeftText("Hello", "") == "Hello");
+  UR_EXPECT_TRUE(WithLeftText("Hello", "It stopped.") == "Hello\n\nIt stopped.");
+  // the same way taken twice says it once
+  UR_EXPECT_TRUE(WithLeftText("Hello\n\nIt stopped.", "It stopped.") == "Hello\n\nIt stopped.");
 }

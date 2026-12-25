@@ -691,6 +691,9 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
       new std::function<void()>(std::move(confirmed)),
       +[](gpointer data, GClosure*) { delete static_cast<std::function<void()>*>(data); },
       GConnectFlags{});
+  // its page may go while it asks: what it would do goes with it
+  g_signal_connect_object(over.gobj(), "destroy", G_CALLBACK(gtk_window_destroy), dialog,
+                          G_CONNECT_SWAPPED);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

@@ -21,6 +21,7 @@
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/compute/PlanWords.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
+#include "sidecar/storage/Storage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -105,14 +106,16 @@ std::string NotSoldWords(const std::string& reason) {
   if (reason == urnet::SidecarTeamReasonOnWeb)
     return T_("team_plan_on_web", "More seats are sold on ur.io.");
   if (reason == urnet::SidecarComputeReasonNotSoldHere ||
-      reason == urnet::SidecarComputeReasonBetaBuild)
+      reason == urnet::SidecarComputeReasonBetaBuild ||
+      reason == urnet::SidecarComputeReasonOwnStorage)
     return bot::PlanReasonWords(reason);
   return {};
 }
 
 // Why no seat can be added or removed, "" where the page's button sells them.
 std::string SeatsOffWords(const std::string& reason) {
-  if (reason == urnet::SidecarTeamReasonOnWeb || reason == urnet::SidecarTeamReasonComingSoon)
+  if (reason == urnet::SidecarTeamReasonOnWeb || reason == urnet::SidecarTeamReasonComingSoon ||
+      reason == urnet::SidecarComputeReasonOwnStorage)
     return NotSoldWords(reason);
   if (reason == urnet::SidecarTeamReasonFixed)
     return T_("team_plan_from_before",
@@ -229,6 +232,15 @@ bool Buys(const urnet::SidecarComputeButton& button) {
   return button.act == urnet::SidecarComputeActPlan || button.act == urnet::SidecarTeamActSeats;
 }
 
+// A newer server names something to know before paying that this app has no words for. Nobody
+// pays without having seen it.
+bool HidesNote(const Snapshot& now) {
+  const auto& notes = ValuesOf(now.notes);
+  return Buys(ButtonOf(now)) && std::any_of(notes.begin(), notes.end(), [](const PlanNote& note) {
+           return NoteWords(note).empty();
+         });
+}
+
 std::string ButtonWords(const Snapshot& now) {
   const urnet::SidecarComputeButton& button = ButtonOf(now);
   if (button.act == urnet::SidecarComputeActSignIn)
@@ -303,6 +315,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     said_ = AddParagraph();
+    column().AddCard(ownStorage_);
     adds_ = AddParagraph();
     inPlace_ = AddParagraph();
     storage_ = AddParagraph();
@@ -318,6 +331,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(terms_);
     column().AddBlock(buySeats_);
     column().AddCard(further_);
+    column().AddCard(included_);
 
     waitingTitle_ = column().AddTitle(T_("team_seat_waiting", "Waiting for a seat"));
     column().AddCard(waiting_);
@@ -331,7 +345,11 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     account_ = context.host.signal_account().connect([this] {
       Act([guest = Guest()](const Controller& c) { c.setGuest(guest); });
     });
-    seen_ = signal_map().connect([this] { FollowWindow(); });
+    seen_ = signal_map().connect([this] {
+      FollowWindow();
+      // back from the storage's move: what may be bought has changed
+      if (std::exchange(moves_, false)) Act([](const Controller& c) { c.refresh(); });
+    });
     OpenByApi([guest = Guest()](const urnet::Api& api) {
       Controller plan = api.openSidecarTeamPlanViewController();
       if (!plan) return plan;
@@ -409,7 +427,12 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                                        "This team has no plan. It has the limits of Community.")
                                   : "");
     const urnet::SidecarComputeButton& button = ButtonOf(now);
-    notSold_.Show(shows && button.act.empty() ? NotSoldWords(button.reason) : std::string());
+    const std::string notSold =
+        shows && button.act.empty() ? NotSoldWords(button.reason) : std::string();
+    // that it can't be had at all comes before what it would add
+    const bool own = button.reason == urnet::SidecarComputeReasonOwnStorage;
+    ownStorage_.Show(own ? notSold : std::string());
+    notSold_.Show(own ? std::string() : notSold);
   }
 
   // The terms and the seats to choose from, with what each costs. The button has the total.
@@ -448,6 +471,17 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                     row.SetTitle(T_("team_plan_further_seat", "Each further seat"));
                     row.SetValue(Exact(chosen->seat_nano_usd));
                   });
+    // what lies with URnetwork without credit: a seat's, all chosen seats', and what is more
+    const std::string seat =
+        chosen ? bot::SeatStorageWords(now.seat_storage_byte_count) : std::string();
+    included_.Show(seat.empty() ? std::vector<std::string>{} : std::vector<std::string>{"storage"},
+                   [&](Row& row, size_t) {
+                     row.ShowWhole();
+                     row.SetNoteLines(-1);
+                     row.SetTitle(seat);
+                     const std::string all = Included(now.storage_byte_count);
+                     row.SetNote(all + (all.empty() ? "" : "\n") + bot::StorageBeyondWords());
+                   });
   }
 
   // What the person should know. The press makes the network a team for good, so it waits
@@ -483,7 +517,8 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                   row.SetNoteLines(-1);
                   row.SetTitle(Format(T_("team_seats_used", "{0} of {1} seats used"),
                                       CountText(seats.used), CountText(seats.paid)));
-                  row.SetNote(JoinFacts({WaitingCount(seats), NextSeats(seats, subscriptions)}));
+                  row.SetNote(JoinFacts({WaitingCount(seats), NextSeats(seats, subscriptions),
+                                         Included(seats.storage_byte_count)}));
                 });
     DrawWanted(now, seats, shows);
     DrawOff(seats, shows);
@@ -528,6 +563,13 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                                          : Format(T_("site_sub_ends_on", "Ends on {}"), end));
       }
     });
+  }
+
+  // Without credit. Empty for none: seats may add none, or the service doesn't say.
+  static std::string Included(int64_t byteCount) {
+    return byteCount > 0 ? Format(T_("team_storage_included", "Storage included: {}"),
+                                  InSentence(StoredSize(byteCount)))
+                         : std::string();
   }
 
   static std::string WaitingCount(const Seats& seats) {
@@ -617,18 +659,28 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     const urnet::SidecarComputeButton& button = ButtonOf(now);
     const Purchase& purchase = PurchaseOf(now);
     const bool buys = !button.act.empty();
+    const bool hides = HidesNote(now);
     const bot::PlanSays says = SaysOf(now);
     std::vector<std::string> lines;  // over the buttons, or at the top where there are none
     if (seats) lines.push_back(Changed(ChangeOf(now), *now.seats));
     lines.push_back(says.money);
     if (buys) {
       lines.push_back(says.why);
+      // nothing is paid by this press: it leads to the storage's move
+      if (button.act == urnet::SidecarTeamActMove)
+        lines.push_back(T_("team_storage_first",
+                           "A team keeps its settings, mail, sessions and files with URnetwork. "
+                           "Yours are on your own devices now. Your settings move first, and you "
+                           "pay nothing before they have arrived."));
       if (button.act == urnet::SidecarComputeActCheck &&
           purchase.money_moved == urnet::SidecarComputeMoneyYes)
         lines.push_back(T_("compute_pay_no_second_charge", "You won’t be charged again."));
       if (button.sign_in_first)
         lines.push_back(T_("compute_pay_guest",
                            "Add a sign-in so you can get back to what you buy."));
+      if (hides)
+        lines.push_back(T_("sidecar_update_required",
+                           "This network needs a newer version of URnetwork"));
     }
     std::string said;
     for (const std::string& line : lines) {
@@ -647,8 +699,9 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                      [this, offer = button.offer_id] {
                        Act([offer](const Controller& c) { c.proceed(offer); });
                      },
-                     false, button.state == urnet::SidecarComputeButtonReady};
-      proceed.approves = Buys(button);
+                     false, button.state == urnet::SidecarComputeButtonReady && !hides};
+      // further seats come without a note, so there is nothing to read first
+      proceed.approves = Buys(button) && !ValuesOf(now.notes).empty();
       foot.push_back({ButtonKind::Primary, proceed,
                       button.state == urnet::SidecarComputeButtonBusy ||
                           button.reason == urnet::SidecarComputeReasonLoading});
@@ -713,12 +766,19 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     };
     if (fewer) {
       say(Format(T_("team_seats_stay", "Removed seats stay until {}. Nothing is refunded."), day));
+      if (change.storage_byte_count > 0)
+        say(Format(T_("team_seats_storage_less",
+                      "From {0} on, {1} of storage is included. If more is stored, the rest is "
+                      "paid from compute credits. Without credits, new mail and files aren’t "
+                      "accepted."),
+                   day, InSentence(StoredSize(change.storage_byte_count))));
       return;
     }
     say(price.empty()
             ? std::string(T_("team_seats_no_charge", "Nothing is charged now."))
             : Format(T_("team_seats_charge_now", "Charged now: {}"), price));
     say(Format(T_("team_seats_renewal", "From {} on, they’re billed with the plan."), day));
+    if (change.storage_byte_count > 0) say(Included(change.storage_byte_count));
   }
 
   // ---- what only the app can do ----
@@ -737,6 +797,14 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
       Ask<bool>([id = handoff.handoff_id](const Controller& c) { return c.takeHandoff(id); },
                 [this, handoff](const bool& taken) {
                   if (!taken) return;
+                  if (handoff.kind == urnet::SidecarTeamHandoffOpenMove) {
+                    Act([id = handoff.handoff_id, kind = handoff.kind](const Controller& c) {
+                      c.handoffDone(id, kind, urnet::SidecarComputeOutcomeDone);
+                    });
+                    moves_ = true;
+                    context().open(Route{"ST7", storage::kMoveForTeam});
+                    return;
+                  }
                   bot::RunHandoff(context().host, handoff,
                                   [this, alive = alive(), id = handoff.handoff_id,
                                    kind = handoff.kind](const char* outcome) {
@@ -774,6 +842,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   std::optional<Snapshot> now_;
+  bool moves_ = false;  // the storage's move is open over this page
   // the seats the person set, and those they set it from
   int64_t want_ = 0;
   int64_t setFrom_ = -1;
@@ -790,6 +859,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* inPlace_ = nullptr;
   Gtk::Label* storage_ = nullptr;
   Gtk::Label* none_ = nullptr;
+  MessageCard ownStorage_;
   MessageCard notSold_;
   KeyedGroup seats_;
   SeatStepper wanted_;
@@ -799,6 +869,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup terms_;
   SeatStepper buySeats_;
   KeyedGroup further_;
+  KeyedGroup included_;
   Gtk::Label* waitingTitle_ = nullptr;
   KeyedGroup waiting_;
   KeyedGroup subscriptions_;
@@ -816,6 +887,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
 #ifdef UR_DEVELOPER_SHELL
 constexpr int64_t kSampleDollar = 1'000'000'000;
 constexpr int64_t kSampleRenew = 1'800'000'000'000;
+constexpr int64_t kSampleStorage = 10'000'000'000;
 
 // Amounts that are nobody's price.
 Snapshot SampleOffer(const std::string& chosen) {
@@ -851,6 +923,8 @@ Snapshot SampleOffer(const std::string& chosen) {
   snapshot.buy_seats = 5;
   snapshot.buy_seats_least = 3;
   snapshot.buy_seats_most = 100;
+  snapshot.seat_storage_byte_count = kSampleStorage;
+  snapshot.storage_byte_count = snapshot.buy_seats * kSampleStorage;
   snapshot.button = urnet::SidecarComputeButton{};
   snapshot.button->act = urnet::SidecarComputeActPlan;
   snapshot.button->state = urnet::SidecarComputeButtonReady;
@@ -894,6 +968,7 @@ Snapshot SampleSeats(int64_t waiting = 0) {
   snapshot.subscriptions = urnet::SidecarTeamPlanSubscriptionList{subscription};
   Seats seats;
   seats.paid = 6;
+  seats.storage_byte_count = seats.paid * kSampleStorage;
   seats.next = 5;
   seats.used = waiting > 0 ? 6 : 4;
   seats.least = waiting > 0 ? 5 : 4;
@@ -926,6 +1001,7 @@ Snapshot SampleChange(const char* step, int64_t seats, int64_t amount, const cha
   change.currency = "usd";
   change.renew_millis = kSampleRenew;
   change.quote_id = "sample";
+  change.storage_byte_count = seats * kSampleStorage;
   change.error_id = error;
   snapshot.change = change;
   return snapshot;
@@ -938,6 +1014,15 @@ void AddPreviews(Areas& areas) {
   add("team-plan", SampleOffer(urnet::SidecarTeamTermMonth));
   add("team-plan-year", SampleOffer(urnet::SidecarTeamTermYear));
   add("team-plan-soon", SampleUnsold(urnet::SidecarTeamReasonComingSoon));
+  Snapshot newer = SampleOffer(urnet::SidecarTeamTermMonth);
+  newer.notes->back().note_id = "later";
+  add("team-plan-unknown-note", newer);
+  add("team-plan-own-storage", SampleUnsold(urnet::SidecarComputeReasonOwnStorage));
+  Snapshot moves = SampleOffer(urnet::SidecarTeamTermMonth);
+  moves.button->act = urnet::SidecarTeamActMove;
+  moves.button->reason = urnet::SidecarComputeReasonOwnStorage;
+  moves.button->nano_usd = 0;
+  add("team-plan-move-storage", moves);
   Snapshot none = SampleOffer(urnet::SidecarTeamTermMonth);
   none.team = true;
   none.notes->erase(none.notes->begin());
@@ -949,6 +1034,8 @@ void AddPreviews(Areas& areas) {
   add("team-plan-browser", SamplePaying(urnet::SidecarComputePurchaseBrowser, ""));
   add("team-plan-refused",
       SamplePaying(urnet::SidecarComputePurchaseFailed, urnet::SidecarTeamPlanErrorOtherTeam));
+  add("team-plan-refused-own-storage",
+      SamplePaying(urnet::SidecarComputePurchaseFailed, urnet::SidecarComputeErrorOwnStorage));
   add("team-seats", SampleSeats());
   add("team-seats-waiting", SampleSeats(3));
   Snapshot due = SampleSeats();

@@ -298,7 +298,10 @@ class ComposeScreen : public Screen {
       field->onEnter = [this, id = id] {
         Act([id](const Compose& compose) { compose.enterRecipients(id); });
       };
-      field->onRemove = [this, id = id](const std::string& address) {
+      field->onRemove = [this, id = id,
+                         alive = std::weak_ptr<bool>(alive_)](const std::string& address) {
+        // the press is over by then, and the page may be too
+        if (alive.expired()) return;
         Act([id, address](const Compose& compose) { compose.removeRecipient(id, address); });
       };
     }

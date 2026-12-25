@@ -22,6 +22,8 @@ class Transcript : public Gtk::Overlay {
   // Over the first row: what the read shows, then a quiet line.
   void ShowRead(const ReadView& view, std::function<void()> retry);
   void ShowNote(const Glib::ustring& note);
+  // What stands there in their place, once, as it is made.
+  void AddOver(Gtk::Widget& block) { head_.AddBlock(block); }
   // The person reads above the newest row, or is at it.
   void ShowNewest(bool away);
 

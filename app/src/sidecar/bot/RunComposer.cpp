@@ -247,12 +247,6 @@ RunFoot::RunFoot(Actions actions)
   g_object_set(offline_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
   append(offline_);
   append(cutOff_);
-  NoModelView::Acts ways;
-  ways.models = actions_.models;
-  ways.plans = actions_.plans;
-  ways.computers = actions_.computers;
-  noModel_ = Gtk::make_managed<NoModelView>(std::move(ways), false);
-  append(*noModel_);
 
   Quiet(noticeWords_);
   noticeWords_.set_visible(true);
@@ -303,7 +297,6 @@ void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
                    ? T_("bot_session_cut_off", "This stopped when the app closed.")
                    : Glib::ustring(),
                goOn);
-  noModel_->Show(snapshot.no_model);
   ShowNotice(snapshot);
   ShowHold(snapshot);
   ShowCommands(ValuesOf(snapshot.commands));
@@ -349,7 +342,7 @@ void RunFoot::ShowMenu() {
 
 void RunFoot::ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot) {
   notice_.set_visible(snapshot.notice.has_value());
-  // a person without a model has the ways to one over it already
+  // a person without a model has the ways to one in the transcript’s place
   pick_.set_visible(snapshot.notice && !snapshot.no_model &&
                     snapshot.notice->failed_id == urnet::SidecarBotFailedPickModel);
   const std::string id = snapshot.notice ? snapshot.notice->id + " " + snapshot.notice->failed_id +

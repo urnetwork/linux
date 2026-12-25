@@ -149,7 +149,6 @@ void ReviewerScreen::DrawChoice() {
     } else {
       row.SetTitle(T_("programs_reviewer", "Reviewer"));
       row.SetGo(ChoiceWords(*choice));
-      SetTier(row, choice->tier_id);
       row.OnPress([this] { PickModel(); });
     }
     row.SetBusy(busy);

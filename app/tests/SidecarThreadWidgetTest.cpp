@@ -1035,7 +1035,7 @@ void AWayToAModelStandsWhereItLeadsSomewhere() {
   bot::NoModelView::Acts acts;
   acts.models = [&opened] { opened = "models"; };
   acts.plans = [&opened] { opened = "plans"; };
-  bot::NoModelView view(std::move(acts), false);
+  bot::NoModelView view(std::move(acts));
   NarrowPage page(view);
   Expect(!view.get_visible(), "a person who has a model reads nothing of it");
   urnet::SidecarNoModel state;
