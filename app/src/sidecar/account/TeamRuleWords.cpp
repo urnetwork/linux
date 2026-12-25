@@ -164,6 +164,10 @@ std::string ProblemWords(const urnet::SidecarTeamRuleProblem& problem) {
     return T_("team_rule_bad_directory", "Your identity provider keeps this group.");
   if (id == urnet::SidecarTeamRuleProblemRole)
     return T_("team_rule_bad_role", "One of the team’s roles is made of this group.");
+  if (id == urnet::SidecarTeamRuleProblemName)
+    return T_("team_own_role_name_bad", "A role can’t have this name.");
+  if (id == urnet::SidecarTeamRuleProblemRoleRights)
+    return T_("team_own_role_has_rights", "First take the rights from everyone who has them.");
   if (id == urnet::SidecarTeamErrorAddressUnconfirmed) return AddressWords(id);
   return T_("team_rule_bad_other", "The policy doesn’t take this.");
 }
