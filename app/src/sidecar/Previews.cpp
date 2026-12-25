@@ -380,6 +380,10 @@ void AddShellPreviews(Areas& areas) {
   state.badges = {{"burner", 7}, {"bot", 40, true}, {"support", 99, true}};
   state.bar = {"waiting", 3, 1'288'490'188, 0, "sam-phone", "nas", {}, 0, "move", "storage_move"};
   areas.AddPreview("burner", {Section::Burner, {}, {}, state});
+  // the network needs a newer version, over what still works and over a bar of its own
+  ShellState older = state;
+  older.updateRequired = true;
+  areas.AddPreview("update-required", {Section::Burner, {}, {}, older});
   // a computer that isn't in the network yet: why, and the way in
   ShellState outside;
   outside.state = "set_up";
@@ -387,6 +391,8 @@ void AddShellPreviews(Areas& areas) {
   outside.state = "waiting";
   outside.reason = "device";
   areas.AddPreview("outside-waiting", {Section::Bot, {}, {}, outside});
+  outside.reason = "restore_words";
+  areas.AddPreview("outside-restore", {Section::Burner, {}, {}, outside});
   ShellState working;
   working.working = {"bot", "burner"};
   working.badges = {{"bot", 3}};

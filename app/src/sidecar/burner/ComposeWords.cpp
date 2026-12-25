@@ -58,6 +58,13 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
             Tone::Caution};
   if (outcome == urnet::SidecarMailOutcomeQueuedUnknown)
     return {T_("burner_outcome_queued_unknown", "Not sent yet."), Tone::Caution};
+  // it may have arrived: never said to have failed
+  if (outcome == urnet::SidecarMailOutcomeUnconfirmed)
+    return {Format(T_("burner_outcome_unconfirmed",
+                      "We can’t tell whether {} took this mail. Check with the recipient before "
+                      "you send it again."),
+                   name),
+            Tone::Caution};
   if (outcome == urnet::SidecarMailOutcomeCancelled)
     return {T_("burner_outcome_cancelled", "Canceled. It wasn’t sent."), Tone::Neutral};
   if (outcome == urnet::SidecarMailOutcomeDeferred) {

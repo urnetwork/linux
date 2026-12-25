@@ -385,6 +385,14 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
            MailRowOf(3, "Shop Example", "The sale ends", "Everything goes by Sunday.", 300,
                      R"(,"spam_reason":"filter","spam_percent":97)") +
            R"(],"days":[{"day":"today","count":3}])"));
+  // the 30 days are over and the messages are still there
+  add("mail-trash", all, PreviewMailList,
+      With(R"("place":"all","receives":true,"folder":"trash","trash":{"state":"offline",
+    "elsewhere":true,"device_name":"sam-laptop","unerased_count":3},"list":)" +
+           List(1) + R"(,"rows":[)" +
+           MailRowOf(1, "The Weekly", "This week", "Five things to read, and one to skip.", 60,
+                     {}) +
+           R"(],"days":[{"day":"today","count":1}])"));
   // digits alone, and mail that came to the longest address
   add("mail-digits", all, PreviewMailList,
       With(R"("place":"all","receives":true,"folder":"inbox","list":)" + List(2) + R"(,"rows":[)" +
@@ -524,6 +532,17 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       {"domain":"mail.example","recipients":["mo@mail.example"],"outcome":"deferred","retry_at_millis":)" +
           Ago(-30) + "}]}"));
 
+  // one waits for a computer and can be taken back, and one was never confirmed
+  add("compose-sent-waits", compose, PreviewCompose,
+      With(
+          R"("kind":"new","state":"sent","sent":{"state":"unconfirmed","from":"sam@lee.ur.xyz","subject":"Saturday",
+    "recipients":["dana@example.com","mo@mail.example"],"read":{"state":"content","stale":"none"},
+    "can_cancel":true,"can_send_again":true,"cancel_error_id":"MAIL_NOT_WAITING","domains":[
+      {"domain":"example.com","recipients":["dana@example.com"],"outcome":"unconfirmed"},
+      {"domain":"mail.example","recipients":["mo@mail.example"],"outcome":"queued_needs_computer"}]})"));
+  add("compose-again", compose, PreviewCompose,
+      Form(std::string(kTo) + kFields + R"(,"again":true,"maybe_sent":true,"can_send":true)"));
+
   const Route outbox{place::kOutbox};
   add("outbox", outbox, PreviewOutbox,
       R"({"version":1,"count":4,"state":"waiting","list":)" + List(4) + R"(,"rows":[
@@ -531,6 +550,10 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       {"key":"o2","version":1,"state":"maybe_sent","kind":"reply","recipients":["mo@mail.example","lee@example.com"],"recipient_count":4,"subject":"Re: The keys","can_remove":true},
       {"key":"o3","version":1,"state":"problem","kind":"new","recipients":["events@example.com"],"recipient_count":1,"subject":"","can_remove":true},
       {"key":"o4","version":1,"state":"draft","kind":"new","subject":"Prices","can_remove":true}]})");
+  add("outbox-unconfirmed", outbox, PreviewOutbox,
+      R"({"version":1,"count":2,"state":"unconfirmed","list":)" + List(2) + R"(,"rows":[
+      {"key":"o5","version":1,"state":"unconfirmed","kind":"new","recipients":["dana@example.com"],"recipient_count":1,"subject":"Saturday","can_remove":true},
+      {"key":"o6","version":1,"state":"cancelled","kind":"new","recipients":["mo@mail.example"],"recipient_count":1,"subject":"The keys","can_remove":true}]})");
   add("outbox-kept", outbox, PreviewOutbox,
       R"({"version":1,"count":1,"state":"draft","kept":true,"list":)" + List(1) + R"(,"rows":[
       {"key":"o4","version":1,"state":"draft","kind":"new","subject":"Prices","can_remove":true}]})");

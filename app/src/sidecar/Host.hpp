@@ -38,6 +38,10 @@
 #include "sidecar/Navigation.hpp"
 #include "sidecar/ShellState.hpp"
 
+namespace Gtk {
+class Widget;
+}
+
 namespace urnet {
 class Api;
 class Sidecar;

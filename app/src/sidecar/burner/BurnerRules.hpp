@@ -433,6 +433,9 @@ inline Line AddressResult(const std::string& result, const std::string& errorId)
             Say::Danger};
   if (errorId == "MAIL_UNAVAILABLE")
     return {{"burner_unavailable", "Mail isn’t available right now."}, Say::Danger};
+  if (errorId == "MAIL_NOT_ALLOWED")
+    return {{"burner_create_not_allowed", "Your network’s policy doesn’t allow this address."},
+            Say::Danger};
   return {{"burner_create_refused", "Couldn’t create the address."}, Say::Danger};
 }
 
@@ -499,6 +502,8 @@ inline Line OutboxState(const std::string& state) {
   if (state == "not_sent") return {{"burner_not_sent", "Not sent"}, Say::Danger};
   if (state == "problem")
     return {{"burner_state_problem", "Not delivered everywhere"}, Say::Danger};
+  // it may have arrived: never said to have failed
+  if (state == "unconfirmed") return {{"burner_state_unconfirmed", "Unconfirmed"}, Say::Caution};
   if (state == "waiting")
     return {{"burner_waiting", "Waiting for approval on another device"}, Say::Caution};
   if (state == "on_approval")
@@ -506,6 +511,7 @@ inline Line OutboxState(const std::string& state) {
   if (state == "draft") return {{"burner_state_draft", "Draft"}};
   if (state == "sending") return {{"burner_state_sending", "Sending"}};
   if (state == "on_way") return {{"burner_state_on_way", "On its way"}};
+  if (state == "cancelled") return {{"burner_state_cancelled", "Canceled"}};
   if (state == "sent") return {{"burner_state_sent", "Sent"}, Say::Good};
   return {{"burner_state_maybe_sent", "May have been sent"}, Say::Caution};
 }
@@ -519,6 +525,54 @@ inline Words FolderWords(const std::string& folder) {
   if (folder == "archive") return {"burner_folder_archive", "Archive"};
   if (folder == "trash") return {"burner_folder_trash", "Trash"};
   return {"burner_folder_inbox", "Inbox"};
+}
+
+// Why messages stay in Trash longer than their 30 days (SidecarMailTrash*), and what helps;
+// none while they are erased in time. The device is this one, or one `elsewhere`, whose name
+// stands in the words where it `isNamed`.
+inline Words TrashWords(const std::string& state, bool elsewhere, bool isNamed) {
+  if (state.empty()) return {nullptr, nullptr};
+  if (state == "clock") {
+    if (!elsewhere)
+      return {"burner_trash_clock",
+              "Messages stay in Trash longer than 30 days: this device’s clock is ahead. Set it "
+              "to the right time."};
+    if (!isNamed)
+      return {"burner_trash_clock_other",
+              "Messages stay in Trash longer than 30 days: your other device’s clock is ahead. "
+              "Set it to the right time there."};
+    return {"burner_trash_clock_device",
+            "Messages stay in Trash longer than 30 days: the clock of {} is ahead. Set it to the "
+            "right time there."};
+  }
+  if (state == "offline") {
+    if (!elsewhere)
+      return {"burner_trash_offline",
+              "Messages stay in Trash longer than 30 days: this device hasn’t reached us. Connect "
+              "it to the internet."};
+    if (!isNamed)
+      return {"burner_trash_offline_other",
+              "Messages stay in Trash longer than 30 days: your other device hasn’t reached us. "
+              "Connect it to the internet."};
+    return {"burner_trash_offline_device",
+            "Messages stay in Trash longer than 30 days: {} hasn’t reached us. Connect it to the "
+            "internet."};
+  }
+  if (state == "busy")
+    return {"burner_trash_busy",
+            "Some messages stay in Trash longer than 30 days. They’re erased bit by bit. You "
+            "don’t have to do anything."};
+  if (state == "queued")
+    return {"burner_trash_queued",
+            "Messages stay in Trash longer than 30 days: a change to your mail isn’t saved yet. "
+            "Go online with all your devices."};
+  if (state == "unreadable")
+    return {"burner_trash_unreadable",
+            "Messages stay in Trash longer than 30 days: part of your mail can’t be read. Update "
+            "the app on all your devices."};
+  return {"burner_trash_failed",
+          "Messages stay in Trash longer than 30 days: erasing them failed. The app tries again "
+          "every few minutes."};
 }
 
 // The receiver's word on a message (SidecarMailLabel*); none for one the app does not know.

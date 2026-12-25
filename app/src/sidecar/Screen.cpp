@@ -504,7 +504,7 @@ void Screen::ShowsWithoutSidecar() {
   ShowHostState();
 }
 
-void Screen::SetOutside(Outside outside) {
+void Screen::SetOutside(OutsideForm outside) {
   outside_ = outside;
   ShowHostState();
 }
@@ -518,10 +518,10 @@ void Screen::ShowHostState() {
   // Over content only what stands in the way of all of it. A controller says for
   // its own read when it is old or offline, and nothing is said twice.
   const bool outside = attached && IsOutsideNetwork(state.state);
-  const bool inPlace = outside && needsSidecar_ && outside_ == Outside::InPlace;
+  const bool inPlace = outside && needsSidecar_ && outside_ == OutsideForm::InPlace;
   const bool said =
       state.state == "online" || state.state == "offline" || state.state == "starting" ||
-      inPlace || (outside && outside_ == Outside::Unsaid);
+      inPlace || (outside && outside_ == OutsideForm::Unsaid);
   std::optional<Action> action;
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
@@ -531,8 +531,9 @@ void Screen::ShowHostState() {
   } else if (state.state == "set_up" && state.reason.empty()) {
     action = Action{T_("set_up_action", "Set up"), [this] { context_.open({account::kSetUp}); }};
   } else if (state.state == "waiting" && state.reason != "removed") {
-    // the number to compare, or the recovery code
-    action = Action{T_("continue_txt", "Continue"), [this] { context_.open({account::kWaiting}); }};
+    // the restore, or the number to compare and the recovery code
+    const char* way = IsRestore(state.reason) ? account::kRestore : account::kWaiting;
+    action = Action{T_("continue_txt", "Continue"), [this, way] { context_.open({way}); }};
   }
   // and beside its list the list says it for both
   const bool over = needsSidecar_ && attached && !said && !isListBeside_;

@@ -407,6 +407,7 @@ void Host::ReadShell(bool ask) {
         state.working = read.working;
         state.settingsRows = read.settingsRows;
         state.bar = read.bar;
+        state.updateRequired = read.updateRequired;
         SetOpen(std::move(state), open);
       }
       if (std::exchange(readAgain_, false)) ReadShell(std::exchange(askAgain_, false));

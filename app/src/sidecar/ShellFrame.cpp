@@ -48,35 +48,69 @@ const char* NameOver(const std::string& tag) {
 
 }  // namespace
 
-// ST1: one line over every section while something waits outside the network's
-// store, and the one thing to do about it. It takes no room without, and nobody
-// can dismiss it.
-class ShellFrame::MigrationLine : public Gtk::Box {
+// One line over every section, with the one thing to do about it. It takes no room
+// without words, and nobody can dismiss it.
+class ShellFrame::ShellLine : public Gtk::Box {
  public:
-  // `open` gets the sdk's name of the screen to open.
-  explicit MigrationLine(std::function<void(const std::string&)> open)
-      : Gtk::Box(Gtk::Orientation::HORIZONTAL, 12) {
+  explicit ShellLine(std::function<void()> act) : Gtk::Box(Gtk::Orientation::HORIZONTAL, 12) {
     add_css_class("ur-sc-migration");
     words_.add_css_class("ur-sc-detail");
     words_.set_xalign(0);
     words_.set_wrap(true);
     words_.set_hexpand(true);
     append(words_);
-    act_ = MakeButton(ButtonKind::Text, {{}, [this, open = std::move(open)] { open(screen_); }});
+    act_ = MakeButton(ButtonKind::Text, {{}, std::move(act)});
     act_->set_valign(Gtk::Align::CENTER);
     append(*act_);
     set_visible(false);
   }
 
+  // Said aloud where `isNews`.
+  void Show(const std::string& words, const char* act, bool isNews) {
+    words_.set_text(words);
+    act_->set_label(act ? act : "");
+    act_->set_visible(act != nullptr);
+    set_visible(!words.empty());
+    if (isNews && !words.empty()) Announce(*this, words);
+  }
+
+ private:
+  Gtk::Label words_;
+  Gtk::Button* act_ = nullptr;
+};
+
+// The network needs a newer version than this one (owner decision 1264): it stands until
+// the app is updated, and closes nothing, so what still works stays in reach.
+class ShellFrame::UpdateLine : public ShellLine {
+ public:
+  using ShellLine::ShellLine;
+
+  void Show(bool required) {
+    if (required == required_) return;
+    required_ = required;
+    ShellLine::Show(required ? T_("sidecar_update_required",
+                                  "This network needs a newer version of URnetwork")
+                             : "",
+                    T_("update", "Update"), true);
+  }
+
+ private:
+  bool required_ = false;
+};
+
+// ST1: one line over every section while something waits outside the network's
+// store.
+class ShellFrame::MigrationLine : public ShellLine {
+ public:
+  // `open` gets the sdk's name of the screen to open.
+  explicit MigrationLine(std::function<void(const std::string&)> open)
+      : ShellLine([this, open = std::move(open)] { open(screen_); }) {}
+
   void Show(const MigrationBar& bar) {
-    words_.set_text(Line(bar));
-    act_->set_label(ActionTitle(bar.action));
-    act_->set_visible(!bar.action.empty());
     screen_ = bar.screen;
-    set_visible(!words_.get_text().empty());
     // its numbers move many times in a move; only another kind of news is said
-    if (kind_ != bar.kind) Announce(*this, words_.get_text());
-    kind_ = bar.kind;
+    ShellLine::Show(Line(bar), bar.action.empty() ? nullptr : ActionTitle(bar.action),
+                    std::exchange(kind_, bar.kind) != bar.kind);
   }
 
  private:
@@ -118,14 +152,12 @@ class ShellFrame::MigrationLine : public Gtk::Box {
     return T_("migration_bar_move", "Move");
   }
 
-  Gtk::Label words_;
-  Gtk::Button* act_ = nullptr;
   std::string screen_;
   std::string kind_ = "none";
 };
 
 ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)> onAppPage,
-                       std::function<void(int)> foldAppPages)
+                       std::function<void(int)> foldAppPages, std::function<void()> update)
     : host_(host),
       areas_(std::move(areas)),
       onAppPage_(std::move(onAppPage)),
@@ -145,6 +177,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   sideTabs_.set_vexpand(true);
   footTabs_.SetForm(SectionBar::Bottom);
 
+  update_ = std::make_unique<UpdateLine>(std::move(update));
+  content_.append(*update_);
   migration_ = std::make_unique<MigrationLine>([this](const std::string& screen) {
     if (const auto route = RouteOfScreen(screen)) Follow(Section::Account, {*route});
   });
@@ -459,6 +493,7 @@ void ShellFrame::ShowState() {
   const ShellState& state = host_.state();
   sideTabs_.Show(state.badges, state.working);
   footTabs_.Show(state.badges, state.working);
+  update_->Show(state.updateRequired);
   migration_->Show(state.bar);
 }
 
