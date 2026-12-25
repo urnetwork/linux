@@ -232,6 +232,15 @@ bool Buys(const urnet::SidecarComputeButton& button) {
   return button.act == urnet::SidecarComputeActPlan || button.act == urnet::SidecarTeamActSeats;
 }
 
+// A newer server names something to know before paying that this app has no words for. Nobody
+// pays without having seen it.
+bool HidesNote(const Snapshot& now) {
+  const auto& notes = ValuesOf(now.notes);
+  return Buys(ButtonOf(now)) && std::any_of(notes.begin(), notes.end(), [](const PlanNote& note) {
+           return NoteWords(note).empty();
+         });
+}
+
 std::string ButtonWords(const Snapshot& now) {
   const urnet::SidecarComputeButton& button = ButtonOf(now);
   if (button.act == urnet::SidecarComputeActSignIn)
@@ -630,6 +639,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     const urnet::SidecarComputeButton& button = ButtonOf(now);
     const Purchase& purchase = PurchaseOf(now);
     const bool buys = !button.act.empty();
+    const bool hides = HidesNote(now);
     const bot::PlanSays says = SaysOf(now);
     std::vector<std::string> lines;  // over the buttons, or at the top where there are none
     if (seats) lines.push_back(Changed(ChangeOf(now), *now.seats));
@@ -648,6 +658,9 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
       if (button.sign_in_first)
         lines.push_back(T_("compute_pay_guest",
                            "Add a sign-in so you can get back to what you buy."));
+      if (hides)
+        lines.push_back(T_("sidecar_update_required",
+                           "This network needs a newer version of URnetwork"));
     }
     std::string said;
     for (const std::string& line : lines) {
@@ -666,7 +679,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                      [this, offer = button.offer_id] {
                        Act([offer](const Controller& c) { c.proceed(offer); });
                      },
-                     false, button.state == urnet::SidecarComputeButtonReady};
+                     false, button.state == urnet::SidecarComputeButtonReady && !hides};
       proceed.approves = Buys(button);
       foot.push_back({ButtonKind::Primary, proceed,
                       button.state == urnet::SidecarComputeButtonBusy ||
@@ -967,6 +980,9 @@ void AddPreviews(Areas& areas) {
   add("team-plan", SampleOffer(urnet::SidecarTeamTermMonth));
   add("team-plan-year", SampleOffer(urnet::SidecarTeamTermYear));
   add("team-plan-soon", SampleUnsold(urnet::SidecarTeamReasonComingSoon));
+  Snapshot newer = SampleOffer(urnet::SidecarTeamTermMonth);
+  newer.notes->back().note_id = "later";
+  add("team-plan-unknown-note", newer);
   add("team-plan-own-storage", SampleUnsold(urnet::SidecarComputeReasonOwnStorage));
   Snapshot moves = SampleOffer(urnet::SidecarTeamTermMonth);
   moves.button->act = urnet::SidecarTeamActMove;
