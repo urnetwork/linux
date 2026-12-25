@@ -331,6 +331,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(terms_);
     column().AddBlock(buySeats_);
     column().AddCard(further_);
+    column().AddCard(included_);
 
     waitingTitle_ = column().AddTitle(T_("team_seat_waiting", "Waiting for a seat"));
     column().AddCard(waiting_);
@@ -470,6 +471,17 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                     row.SetTitle(T_("team_plan_further_seat", "Each further seat"));
                     row.SetValue(Exact(chosen->seat_nano_usd));
                   });
+    // what lies with URnetwork without credit: a seat's, all chosen seats', and what is more
+    const std::string seat =
+        chosen ? bot::SeatStorageWords(now.seat_storage_byte_count) : std::string();
+    included_.Show(seat.empty() ? std::vector<std::string>{} : std::vector<std::string>{"storage"},
+                   [&](Row& row, size_t) {
+                     row.ShowWhole();
+                     row.SetNoteLines(-1);
+                     row.SetTitle(seat);
+                     const std::string all = Included(now.storage_byte_count);
+                     row.SetNote(all + (all.empty() ? "" : "\n") + bot::StorageBeyondWords());
+                   });
   }
 
   // What the person should know. The press makes the network a team for good, so it waits
@@ -505,7 +517,8 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                   row.SetNoteLines(-1);
                   row.SetTitle(Format(T_("team_seats_used", "{0} of {1} seats used"),
                                       CountText(seats.used), CountText(seats.paid)));
-                  row.SetNote(JoinFacts({WaitingCount(seats), NextSeats(seats, subscriptions)}));
+                  row.SetNote(JoinFacts({WaitingCount(seats), NextSeats(seats, subscriptions),
+                                         Included(seats.storage_byte_count)}));
                 });
     DrawWanted(now, seats, shows);
     DrawOff(seats, shows);
@@ -550,6 +563,13 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                                          : Format(T_("site_sub_ends_on", "Ends on {}"), end));
       }
     });
+  }
+
+  // Without credit. Empty for none: seats may add none, or the service doesn't say.
+  static std::string Included(int64_t byteCount) {
+    return byteCount > 0 ? Format(T_("team_storage_included", "Storage included: {}"),
+                                  InSentence(StoredSize(byteCount)))
+                         : std::string();
   }
 
   static std::string WaitingCount(const Seats& seats) {
@@ -746,12 +766,19 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     };
     if (fewer) {
       say(Format(T_("team_seats_stay", "Removed seats stay until {}. Nothing is refunded."), day));
+      if (change.storage_byte_count > 0)
+        say(Format(T_("team_seats_storage_less",
+                      "From {0} on, {1} of storage is included. If more is stored, the rest is "
+                      "paid from compute credits. Without credits, new mail and files aren’t "
+                      "accepted."),
+                   day, InSentence(StoredSize(change.storage_byte_count))));
       return;
     }
     say(price.empty()
             ? std::string(T_("team_seats_no_charge", "Nothing is charged now."))
             : Format(T_("team_seats_charge_now", "Charged now: {}"), price));
     say(Format(T_("team_seats_renewal", "From {} on, they’re billed with the plan."), day));
+    if (change.storage_byte_count > 0) say(Included(change.storage_byte_count));
   }
 
   // ---- what only the app can do ----
@@ -842,6 +869,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup terms_;
   SeatStepper buySeats_;
   KeyedGroup further_;
+  KeyedGroup included_;
   Gtk::Label* waitingTitle_ = nullptr;
   KeyedGroup waiting_;
   KeyedGroup subscriptions_;
@@ -859,6 +887,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
 #ifdef UR_DEVELOPER_SHELL
 constexpr int64_t kSampleDollar = 1'000'000'000;
 constexpr int64_t kSampleRenew = 1'800'000'000'000;
+constexpr int64_t kSampleStorage = 10'000'000'000;
 
 // Amounts that are nobody's price.
 Snapshot SampleOffer(const std::string& chosen) {
@@ -894,6 +923,8 @@ Snapshot SampleOffer(const std::string& chosen) {
   snapshot.buy_seats = 5;
   snapshot.buy_seats_least = 3;
   snapshot.buy_seats_most = 100;
+  snapshot.seat_storage_byte_count = kSampleStorage;
+  snapshot.storage_byte_count = snapshot.buy_seats * kSampleStorage;
   snapshot.button = urnet::SidecarComputeButton{};
   snapshot.button->act = urnet::SidecarComputeActPlan;
   snapshot.button->state = urnet::SidecarComputeButtonReady;
@@ -937,6 +968,7 @@ Snapshot SampleSeats(int64_t waiting = 0) {
   snapshot.subscriptions = urnet::SidecarTeamPlanSubscriptionList{subscription};
   Seats seats;
   seats.paid = 6;
+  seats.storage_byte_count = seats.paid * kSampleStorage;
   seats.next = 5;
   seats.used = waiting > 0 ? 6 : 4;
   seats.least = waiting > 0 ? 5 : 4;
@@ -969,6 +1001,7 @@ Snapshot SampleChange(const char* step, int64_t seats, int64_t amount, const cha
   change.currency = "usd";
   change.renew_millis = kSampleRenew;
   change.quote_id = "sample";
+  change.storage_byte_count = seats * kSampleStorage;
   change.error_id = error;
   snapshot.change = change;
   return snapshot;

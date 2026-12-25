@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
+#include "sidecar/account/TeamNameFill.hpp"
 #include "sidecar/account/TeamOwnRoleRules.hpp"
 
 using namespace urnw;
@@ -82,4 +83,32 @@ UR_TEST(SidecarTeamOwnRole_TheDraftIsReviewedOnEveryPageThatChangesIt) {
   for (const char* page : {kPage, kRoles, "sidecar/account/TeamGroupScreen.cpp",
                            "sidecar/account/TeamRulesScreen.cpp"})
     UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode(page), "ShowFoot(DraftFoot("));
+}
+
+UR_TEST(SidecarTeamOwnRole_AnAnswerThatIsBehindTakesNoLetter) {
+  TeamNameFill fill;
+  UR_EXPECT_TRUE(fill.Takes("Ops", 0, true));  // opened
+  UR_EXPECT_TRUE(!fill.Takes("Ops", 0, true));
+  UR_EXPECT_TRUE(!fill.Takes("Opsa", 1, true));  // "Opsab" stands there by now
+  UR_EXPECT_TRUE(!fill.Takes("Opsab", 1, true));
+  UR_EXPECT_TRUE(!fill.Takes("Ops", 0, true));  // typed back
+}
+
+UR_TEST(SidecarTeamOwnRole_DiscardPutsTheSavedNameBack) {
+  TeamNameFill fill;
+  UR_EXPECT_TRUE(fill.Takes("Ops", 0, true));
+  UR_EXPECT_TRUE(!fill.Takes("Opsa", 1, true));
+  fill.Discarded();
+  UR_EXPECT_TRUE(!fill.Takes("Opsa", 1, true));  // not done yet
+  UR_EXPECT_TRUE(fill.Takes("Ops", 0, true));
+  UR_EXPECT_TRUE(!fill.Takes("Ops", 0, true));
+}
+
+UR_TEST(SidecarTeamOwnRole_TheNameIsFilledWhereNobodyTypes) {
+  TeamNameFill fill;
+  UR_EXPECT_TRUE(fill.Takes("Opsa", 1, true));  // opened with a draft
+  UR_EXPECT_TRUE(fill.Takes("Opsa", 1, false));
+  UR_EXPECT_TRUE(fill.Takes("Ops", 1, true));  // after Undo
+  UR_EXPECT_TRUE(!fill.Takes("Opsb", 1, true));
+  UR_EXPECT_TRUE(fill.Takes("On call", 0, true));  // somebody else saved it
 }

@@ -11,6 +11,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamNameFill.hpp"
 #include "sidecar/account/TeamOwnRoleParts.hpp"
 #include "sidecar/account/TeamOwnRoleRules.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
@@ -151,14 +152,19 @@ class RoleEditScreen : public OwnRoleScreen {
     name_.set_sensitive(may);
     shared_->set_visible(has);
     const OwnRole none;
+    if (has && fill_.Takes(snapshot->role->name, EditsOf(snapshot), may))
+      name_.Fill(snapshot->role->name);
     ShowRole(has ? *snapshot->role : none, has, may);
     ShowDraft(content ? snapshot : nullptr);
     change_.Show(snapshot ? snapshot->change : std::nullopt);
   }
 
  private:
+  static int64_t EditsOf(const Snapshot* snapshot) {
+    return snapshot && snapshot->draft ? snapshot->draft->edit_count : 0;
+  }
+
   void ShowRole(const OwnRole& role, bool has, bool may) {
-    if (has) name_.Fill(role.name);
     // an empty one is no mistake yet: the review says that it is missing
     const std::string& wrong = role.name_error_id;
     const bool bad = !wrong.empty() && wrong != urnet::SidecarTeamRoleNameEmpty;
@@ -221,14 +227,17 @@ class RoleEditScreen : public OwnRoleScreen {
   }
 
   void ShowDraft(const Snapshot* snapshot) {
-    const int64_t edits = snapshot && snapshot->draft ? snapshot->draft->edit_count : 0;
+    const int64_t edits = EditsOf(snapshot);
     if (edits <= 0) {
       ShowFoot({});
       return;
     }
     const std::string& reason = snapshot->draft->review_reason_id;
     ShowFoot(DraftFoot(*this, edits, reason,
-                       [this] { Act([](const Controller& c) { c.discardDraft(); }); },
+                       [this] {
+                         fill_.Discarded();
+                         Act([](const Controller& c) { c.discardDraft(); });
+                       },
                        [this] { Act([](const Controller& c) { c.review(); }); }),
              DraftWords(edits, snapshot->draft->conflict_count, reason));
   }
@@ -240,6 +249,7 @@ class RoleEditScreen : public OwnRoleScreen {
   bool undoes_ = false;  // the menu has Undo
   Gtk::Label* why_ = nullptr;
   LineField name_;
+  TeamNameFill fill_;
   KeyedGroup whom_;
   KeyedGroup range_;
   Gtk::Label* rangeAbout_ = nullptr;

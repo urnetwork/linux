@@ -228,6 +228,29 @@ std::string PlanCreditsWords(int64_t credits) {
   return Format(T_("compute_tier_monthly", "{} compute credits each month"), CountText(credits));
 }
 
+std::string PlanStorageWords(const urnet::SidecarComputePlanRow& plan) {
+  if (plan.storage_byte_count <= 0) return {};
+  if (plan.plan == "team") return SeatStorageWords(plan.storage_byte_count);
+  const std::string size = InSentence(StoredSize(plan.storage_byte_count));
+  if (plan.plan == "network_pro")
+    return Format(T_("plan_storage_pro",
+                     "{} of storage with URnetwork, once you move yours there. On your own "
+                     "devices it’s free and has no limit."),
+                  size);
+  return Format(T_("plan_storage_included", "{} of storage with URnetwork"), size);
+}
+
+std::string SeatStorageWords(int64_t byteCount) {
+  if (byteCount <= 0) return {};
+  return Format(T_("plan_storage_seat",
+                   "{} of storage with URnetwork for each seat, shared by the team"),
+                InSentence(StoredSize(byteCount)));
+}
+
+std::string StorageBeyondWords() {
+  return T_("plan_storage_beyond", "What’s above that is paid from compute credits.");
+}
+
 PlanSays PlanSaysOf(const urnet::SidecarComputePurchase& purchase) {
   const std::string& state = purchase.state;
   if (state == urnet::SidecarComputePurchaseSignIn)
