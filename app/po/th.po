@@ -975,6 +975,11 @@ msgctxt "agent_prefs_explanation"
 msgid "Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs."
 msgstr "ทุกครั้งจะเริ่มด้วยคำสั่งของคุณ คำสั่งและค่ากำหนดจะส่งให้โมเดลที่ระบุไว้ ตัวแทนยังอ่าน AGENTS.md ของคลังโค้ดและเชื่อถือเฉพาะที่มาจากอุปกรณ์ของคุณหรือการทำงานที่ปลอดการปนเปื้อน"
 
+#. Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.
+msgctxt "agent_prefs_folder_refused"
+msgid "Your home folder and a whole drive can’t be watched. Choose a folder inside them."
+msgstr "ไม่สามารถเฝ้าดูโฟลเดอร์หลักของคุณหรือทั้งไดรฟ์ได้ เลือกโฟลเดอร์ที่อยู่ข้างใน"
+
 #. Android T34, Agents settings for instructions, personal defaults and open work. Folders
 msgctxt "agent_prefs_folders"
 msgid "Folders"
@@ -1732,6 +1737,21 @@ msgctxt "approval_act_threads_finish"
 msgid "Finish threads"
 msgstr "จบบทสนทนา"
 
+#. Pending approvals, a new device that asks to be let in: the one line over the name that the device gave itself and over whose device it is said to be. Both are only what the request says; the safety number under them is what the person compares.
+msgctxt "approval_claims_note"
+msgid "The request says this about the device. Nobody has checked it."
+msgstr "นี่คือสิ่งที่คำขอระบุเกี่ยวกับอุปกรณ์ ยังไม่มีใครตรวจสอบ"
+
+#. Pending approvals, a new device that asks to be let in: the label of a line. Beside it stands the email address of the person whose device the request says it is, or “It’s yours” (approval_claims_yours).
+msgctxt "approval_claims_whose"
+msgid "Whose device"
+msgstr "อุปกรณ์ของใคร"
+
+#. Pending approvals, a new device that asks to be let in: beside the label “Whose device” (approval_claims_whose), where the request says that the device belongs to the person who reads this.
+msgctxt "approval_claims_yours"
+msgid "It’s yours"
+msgstr "เป็นของคุณ"
+
 #. Pending approvals, an old device: when it was added. {time} is a localized time
 msgctxt "approval_device_added"
 msgid "Added {}"
@@ -2032,10 +2052,10 @@ msgctxt "approval_field_file_names"
 msgid "File names"
 msgstr "ชื่อไฟล์"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a size, such as 2 KB.
 msgctxt "approval_field_file_size"
-msgid "File size (bytes)"
-msgstr "ขนาดไฟล์ (ไบต์)"
+msgid "File size"
+msgstr "ขนาดไฟล์"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.
 msgctxt "approval_field_file_text"
@@ -2252,10 +2272,10 @@ msgctxt "approval_field_log_from"
 msgid "Log starts"
 msgstr "บันทึกเริ่ม"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of bytes.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a size, such as 2 KB.
 msgctxt "approval_field_log_size"
-msgid "Log size (bytes)"
-msgstr "ขนาดบันทึก (ไบต์)"
+msgid "Log size"
+msgstr "ขนาดบันทึก"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the last entry of the app’s log.
 msgctxt "approval_field_log_to"
@@ -2796,6 +2816,166 @@ msgstr "สิ่งใหม่ในการอนุมัตินี้"
 msgctxt "approval_for_support"
 msgid "For support"
 msgstr "สำหรับฝ่ายสนับสนุน"
+
+#. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.
+msgctxt "approval_key_added"
+msgid "Approval key added. Now try again."
+msgstr "เพิ่มคีย์สำหรับการอนุมัติแล้ว ลองอีกครั้ง"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was made and registered here, and the network has not recorded it yet.
+msgctxt "approval_key_adding"
+msgid "Added here. It works once your network has recorded it."
+msgstr "เพิ่มที่นี่แล้ว จะใช้ได้เมื่อเครือข่ายของคุณบันทึกแล้ว"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.
+msgctxt "approval_key_failed"
+msgid "The approval key can’t be used right now. Nothing changed. Try again."
+msgstr "ใช้คีย์อนุมัติตอนนี้ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้ง"
+
+#. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.
+msgctxt "approval_key_first"
+msgid "Add an approval key first"
+msgstr "เพิ่มคีย์สำหรับการอนุมัติก่อน"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone takes no face or finger after too many failed tries, until its passcode is entered.
+msgctxt "approval_key_locked_out"
+msgid "Too many tries. Lock this device, unlock it with its passcode, then try again."
+msgstr "ลองหลายครั้งเกินไป ล็อกอุปกรณ์นี้ ปลดล็อกด้วยรหัสผ่าน แล้วลองอีกครั้ง"
+
+#. Settings > Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone.
+msgctxt "approval_key_locked_out_computer"
+msgid "Too many tries. Lock this computer, unlock it with your password, then try again."
+msgstr "ลองหลายครั้งเกินไป ล็อกคอมพิวเตอร์เครื่องนี้ ปลดล็อกด้วยรหัสผ่านของคุณ แล้วลองอีกครั้ง"
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). After too many tries the phone checks no finger or face until it was unlocked with its PIN, pattern or password.
+msgctxt "approval_key_locked_out_pin"
+msgid "Too many tries. Lock this device, unlock it with your PIN, pattern or password, then try again."
+msgstr "ลองหลายครั้งเกินไป ล็อกอุปกรณ์นี้ ปลดล็อกด้วย PIN รูปแบบ หรือรหัสผ่าน แล้วลองอีกครั้ง"
+
+#. Settings > Privacy on Linux, the approval key, and Pending approvals: the person's USB security key takes no more fingerprints after too many wrong ones. Its own PIN, not the computer's, unlocks it, in another program: this app doesn't ask for it. Waiting doesn't help.
+msgctxt "approval_key_locked_security"
+msgid "The security key is locked after too many tries. Unlock it with its PIN, then try again."
+msgstr "คีย์ความปลอดภัยถูกล็อกหลังจากลองหลายครั้งเกินไป ปลดล็อกด้วย PIN ของคีย์ แล้วลองอีกครั้ง"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The network still counts on the key, and the phone no longer has it, as after its passcode was turned off.
+msgctxt "approval_key_lost"
+msgid "The approval key is gone from this device, so it can’t approve. Remove it on another device of yours that has an approval key, then add a new one here."
+msgstr "คีย์อนุมัติไม่อยู่ในอุปกรณ์นี้แล้ว จึงอนุมัติไม่ได้ ให้นำคีย์ออกบนอุปกรณ์อื่นของคุณที่มีคีย์อนุมัติ แล้วเพิ่มคีย์ใหม่ที่นี่"
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). The same on Android 8 to 10, which can tie one approval to a fingerprint alone, not to a PIN, pattern or password.
+msgctxt "approval_key_no_fingerprint"
+msgid "This version of Android can only check a fingerprint for this, and none is set up. Add one in Settings, then try again."
+msgstr "Android เวอร์ชันนี้ตรวจสอบได้เฉพาะลายนิ้วมือสำหรับเรื่องนี้ และยังไม่ได้ตั้งค่าไว้ เพิ่มลายนิ้วมือในการตั้งค่า แล้วลองอีกครั้ง"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone has no passcode, so it can check nobody.
+msgctxt "approval_key_no_passcode"
+msgid "This device has no passcode, so it can’t check that it’s you. Set one in Settings, then try again."
+msgstr "อุปกรณ์นี้ไม่มีรหัสผ่าน จึงตรวจสอบไม่ได้ว่าเป็นคุณ ตั้งรหัสผ่านในการตั้งค่า แล้วลองอีกครั้ง"
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose screen lock is off. A button beside it opens the phone's own settings. Said too where an approval could not be confirmed for that reason.
+msgctxt "approval_key_no_screen_lock"
+msgid "This device has no screen lock, so it can’t check that it’s you. Turn one on in Settings, then try again."
+msgstr "อุปกรณ์นี้ไม่มีการล็อกหน้าจอ จึงตรวจสอบไม่ได้ว่าเป็นคุณ เปิดการล็อกหน้าจอในการตั้งค่า แล้วลองอีกครั้ง"
+
+#. Settings > Privacy on Linux, the approval key, and Pending approvals: the person added or used an approval key, and no security key that can check a fingerprint answered: none is plugged in, it has no fingerprint reader, or this computer doesn't let the app reach it. Nothing changed and nothing was approved.
+msgctxt "approval_key_no_security"
+msgid "No security key with a fingerprint reader answered. Plug one in, then try again."
+msgstr "ไม่มีคีย์ความปลอดภัยที่มีเครื่องอ่านลายนิ้วมือตอบกลับ เสียบคีย์แล้วลองอีกครั้ง"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What it is for, before the person adds one.
+msgctxt "approval_key_none"
+msgid "With a key, this device can approve changes itself, after checking your face, finger or passcode."
+msgstr "เมื่อมีคีย์ อุปกรณ์นี้จะอนุมัติการเปลี่ยนแปลงได้เอง หลังตรวจสอบใบหน้า นิ้ว หรือรหัสผ่านของคุณ"
+
+#. Settings > Privacy on the Mac, the approval key: a key in the computer itself that confirms what the person approves, after their finger (Touch ID) or the password of their account on the computer. What it is for, before the person adds one, and in the question before it is added. approval_key_none is the same on a phone.
+msgctxt "approval_key_none_computer"
+msgid "With a key, this computer can approve changes itself, after checking your finger or password."
+msgstr "เมื่อมีคีย์ คอมพิวเตอร์เครื่องนี้จะอนุมัติการเปลี่ยนแปลงได้เอง หลังตรวจสอบนิ้วหรือรหัสผ่านของคุณ"
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.
+msgctxt "approval_key_none_lock"
+msgid "With a key, this device can approve changes itself, after checking your fingerprint, face or screen lock."
+msgstr "เมื่อมีคีย์ อุปกรณ์นี้จะอนุมัติการเปลี่ยนแปลงได้เอง หลังตรวจสอบลายนิ้วมือ ใบหน้า หรือการล็อกหน้าจอของคุณ"
+
+#. Settings > Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.
+msgctxt "approval_key_none_security"
+msgid "With a security key that has a fingerprint reader, this computer can approve changes itself. Plug it in, then add it."
+msgstr "เมื่อมีคีย์ความปลอดภัยที่มีเครื่องอ่านลายนิ้วมือ คอมพิวเตอร์เครื่องนี้จะอนุมัติการเปลี่ยนแปลงได้เอง เสียบคีย์ก่อน แล้วจึงเพิ่ม"
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made.
+msgctxt "approval_key_only_device"
+msgid "If this is your only device, you then can’t approve anything for up to a year."
+msgstr "หากนี่เป็นอุปกรณ์เครื่องเดียวของคุณ หลังจากนั้นคุณจะอนุมัติอะไรไม่ได้นานสูงสุดหนึ่งปี"
+
+#. Settings > Privacy on the iPhone and iPad, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. A warning before the person makes the first key: the phone destroys the key when its passcode is turned off, and can't make a new one by itself. Passcode is the word iOS uses in Settings. Android's text for the same will say screen lock.
+msgctxt "approval_key_passcode"
+msgid "If you turn off your passcode, this key is gone, and only another device can replace it."
+msgstr "หากปิดรหัสผ่านของอุปกรณ์ คีย์นี้จะหายไป และมีเพียงอุปกรณ์เครื่องอื่นเท่านั้นที่เปลี่ยนคีย์ใหม่ได้"
+
+#. What the phone’s own prompt (Face ID, Touch ID or passcode) says the person confirms. An act with no words of its own.
+msgctxt "approval_key_reason_change"
+msgid "Confirm a change to your network"
+msgstr "ยืนยันการเปลี่ยนแปลงในเครือข่ายของคุณ"
+
+#. What the phone’s own prompt (Face ID, Touch ID or passcode) says the person confirms. Sending what they typed, such as a password, to the site and the agent that the page named.
+msgctxt "approval_key_reason_input"
+msgid "Send what you typed"
+msgstr "ส่งสิ่งที่คุณพิมพ์"
+
+#. What the phone’s own prompt (Face ID, Touch ID or passcode) says the person confirms. Ending the access of another of their devices.
+msgctxt "approval_key_reason_revoke"
+msgid "Revoke another device"
+msgstr "เพิกถอนสิทธิ์ของอุปกรณ์อื่น"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The person cancelled the check, or the phone did not know them.
+msgctxt "approval_key_refused"
+msgid "Not confirmed. Nothing changed. You can try again."
+msgstr "ไม่ได้ยืนยัน ไม่มีอะไรเปลี่ยนแปลง คุณลองอีกครั้งได้"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The heading of the question before one is removed, and what the phone’s own prompt then says.
+msgctxt "approval_key_remove"
+msgid "Remove the approval key"
+msgstr "นำคีย์อนุมัติออก"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What removing one does, in the question before it.
+msgctxt "approval_key_remove_body"
+msgid "That device can no longer approve with it. You can add a new one later."
+msgstr "อุปกรณ์นั้นจะใช้คีย์นี้อนุมัติไม่ได้อีก คุณเพิ่มคีย์ใหม่ภายหลังได้"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was removed here, and the network has not recorded that yet.
+msgctxt "approval_key_removing"
+msgid "Removed here. It ends once your network has recorded that."
+msgstr "นำออกที่นี่แล้ว จะสิ้นสุดเมื่อเครือข่ายของคุณบันทึกแล้ว"
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.
+msgctxt "approval_key_screen_lock"
+msgid "If you turn off your screen lock, this key is gone, and only another device can replace it."
+msgstr "หากปิดการล็อกหน้าจอ คีย์นี้จะหายไป และมีเพียงอุปกรณ์เครื่องอื่นเท่านั้นที่เปลี่ยนคีย์ใหม่ได้"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. Its heading.
+msgctxt "approval_key_title"
+msgid "Approval key"
+msgstr "คีย์อนุมัติ"
+
+#. Settings > Privacy on Linux, the approval key: shown while the person's USB security key waits for their finger. The key itself blinks, and no window of the system appears.
+msgctxt "approval_key_touch"
+msgid "Put your finger on the security key when it blinks."
+msgstr "วางนิ้วบนคีย์ความปลอดภัยเมื่อไฟกะพริบ"
+
+#. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely.
+msgctxt "approval_key_unsupported"
+msgid "This device can’t keep an approval key. Approve on another device of yours."
+msgstr "อุปกรณ์นี้เก็บคีย์อนุมัติไม่ได้ ให้อนุมัติบนอุปกรณ์อื่นของคุณ"
+
+#. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. How long a key signs. {date} is a date.
+msgctxt "approval_key_until"
+msgid "Works until {}."
+msgstr "ใช้ได้ถึง {}"
+
+#. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. Under the title.
+msgctxt "approval_key_why"
+msgid "This browser doesn’t have one yet. The key confirms that it’s you."
+msgstr "เบราว์เซอร์นี้ยังไม่มีคีย์ คีย์ใช้ยืนยันว่าเป็นคุณ"
 
 #. Pending approvals: a device joined this person's network without asking this device. The person may revoke it
 msgctxt "approval_kind_admission_alarm"
@@ -3362,10 +3542,40 @@ msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
 msgstr "จะอ่านอีเมลขาเข้าของสมาชิกทุกคน และทุกกล่องจดหมายที่สมาชิกให้สิทธิ์เข้าถึง"
 
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.
+msgctxt "approval_note_instead_device"
+msgid "Approve it on another of your devices."
+msgstr "อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
+msgctxt "approval_note_instead_device_key"
+msgid "Approve it on another of your devices, or add an approval key to this computer and approve it here."
+msgstr "อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ หรือเพิ่มคีย์อนุมัติในคอมพิวเตอร์เครื่องนี้แล้วอนุมัติที่นี่"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.
 msgctxt "approval_note_instead_git_list"
 msgid "Another device can approve this, or add the repository yourself in Settings."
 msgstr "อุปกรณ์เครื่องอื่นอนุมัติรายการนี้ได้ หรือเพิ่มที่เก็บด้วยตัวเองในการตั้งค่า"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
+msgctxt "approval_note_instead_key"
+msgid "Add an approval key to this computer, then approve it here."
+msgstr "เพิ่มคีย์อนุมัติในคอมพิวเตอร์เครื่องนี้ แล้วอนุมัติที่นี่"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. It stands alone where nothing says why the unlock does not.
+msgctxt "approval_note_key_approves"
+msgid "Your approval key on this computer approves this request."
+msgstr "คำขอนี้อนุมัติด้วยคีย์อนุมัติของคุณบนคอมพิวเตอร์เครื่องนี้"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentences are approval_note_unlock_lasting: an unlock approves a single act, and this request allows several, or something that goes on afterwards.
+msgctxt "approval_note_key_lasting"
+msgid "An unlock on this computer approves one act at a time. This request allows more than that. Your approval key on this computer approves this request."
+msgstr "การปลดล็อกบนคอมพิวเตอร์เครื่องนี้อนุมัติได้ทีละหนึ่งการกระทำ แต่คำขอนี้อนุญาตมากกว่านั้น คำขอนี้อนุมัติด้วยคีย์อนุมัติของคุณบนคอมพิวเตอร์เครื่องนี้"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentence is approval_note_unlock_policy: the rules of the person's network, which its Admins set, take no unlock for a request like this one, or for any.
+msgctxt "approval_note_key_policy"
+msgid "Your network’s rules don’t accept an unlock on this computer for this request. Your approval key on this computer approves this request."
+msgstr "กฎของเครือข่ายของคุณไม่ยอมรับการปลดล็อกบนคอมพิวเตอร์เครื่องนี้สำหรับคำขอนี้ คำขอนี้อนุมัติด้วยคีย์อนุมัติของคุณบนคอมพิวเตอร์เครื่องนี้"
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
 msgctxt "approval_note_link_host"
@@ -3447,6 +3657,26 @@ msgctxt "approval_note_support_readers_triage"
 msgid "A person on URnetwork’s support team, the AI agent and its model’s provider will read this message."
 msgstr "เจ้าหน้าที่ในทีมสนับสนุนของ URnetwork เอเจนต์ AI และผู้ให้บริการโมเดลจะอ่านข้อความนี้"
 
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.
+msgctxt "approval_note_unlock_lasting"
+msgid "An unlock on this computer approves one act at a time. This request allows more than that."
+msgstr "การปลดล็อกบนคอมพิวเตอร์เครื่องนี้อนุมัติได้ทีละหนึ่งการกระทำ แต่คำขอนี้อนุญาตมากกว่านั้น"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: the rules of the person's network, which its Admins set, take no unlock for a request like this one. It stands where the button would be.
+msgctxt "approval_note_unlock_policy"
+msgid "Your network’s rules don’t accept an unlock on this computer for this request."
+msgstr "กฎของเครือข่ายของคุณไม่ยอมรับการปลดล็อกบนคอมพิวเตอร์เครื่องนี้สำหรับคำขอนี้"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: this computer has not read the rules of the person's network that say what this request takes, as while it has not synced yet. It stands where the button would be.
+msgctxt "approval_note_unlock_policy_unread"
+msgid "This computer couldn’t read your network’s rules for this request."
+msgstr "คอมพิวเตอร์เครื่องนี้อ่านกฎของเครือข่ายของคุณสำหรับคำขอนี้ไม่ได้"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: this computer can't show the person everything that the request would do. It stands where the button would be.
+msgctxt "approval_note_unlock_unshown"
+msgid "This computer can’t show all of this request, so it can’t approve it."
+msgstr "คอมพิวเตอร์เครื่องนี้แสดงคำขอนี้ได้ไม่ครบ จึงอนุมัติไม่ได้"
+
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
 msgid "Devices to remove"
@@ -3481,6 +3711,46 @@ msgstr "อุปกรณ์นี้อนุมัติรายการน
 msgctxt "approval_revoke_title"
 msgid "Revoke this device?"
 msgstr "เพิกถอนสิทธิ์ของอุปกรณ์นี้ไหม"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). One line beside the Approve button, before the person presses it. The system's own prompt, which appears after the press, holds the same short code, so the person can see that it asks for this request and not for another one. code is four to eight letters and digits.
+msgctxt "approval_unlock_code"
+msgid "Your system’s prompt will show this code: {}. Unlock only if it matches."
+msgstr "หน้าต่างของระบบจะแสดงรหัสนี้: {} ปลดล็อกเฉพาะเมื่อรหัสตรงกัน"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The system's prompt itself failed (UNLOCK_FAILED).
+msgctxt "approval_unlock_failed"
+msgid "The system’s unlock prompt failed, so nothing was approved. Try again."
+msgstr "หน้าต่างปลดล็อกของระบบทำงานผิดพลาด จึงไม่ได้อนุมัติอะไร ลองอีกครั้ง"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).
+msgctxt "approval_unlock_keys_lost"
+msgid "Nothing can be approved here while a network on this computer has lost its keys. Open or start it new first."
+msgstr "จะอนุมัติอะไรที่นี่ไม่ได้ตราบใดที่เครือข่ายหนึ่งในคอมพิวเตอร์เครื่องนี้ยังไม่มีกุญแจ เปิดเครือข่ายนั้นหรือเริ่มใหม่ก่อน"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).
+msgctxt "approval_unlock_never_asks"
+msgid "This computer is set to allow this without asking you, so nothing was approved. Its administrator can change that."
+msgstr "คอมพิวเตอร์เครื่องนี้ตั้งค่าให้อนุญาตโดยไม่ถามคุณ จึงไม่ได้อนุมัติอะไร ผู้ดูแลระบบของเครื่องเปลี่ยนได้"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.
+msgctxt "approval_unlock_no_agent"
+msgid "Nothing on this desktop can ask for your password. Approve it on another of your devices."
+msgstr "ไม่มีโปรแกรมใดบนเดสก์ท็อปนี้ที่ถามรหัสผ่านของคุณได้ อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Another program on the computer asked for an unlock while this one was open, so both were closed (UNLOCK_OTHER_ASKED).
+msgctxt "approval_unlock_other_asked"
+msgid "Another program on this computer asked for an unlock at the same moment, so nothing was approved. Try again."
+msgstr "โปรแกรมอื่นในคอมพิวเตอร์เครื่องนี้ขอปลดล็อกในเวลาเดียวกัน จึงไม่ได้อนุมัติอะไร ลองอีกครั้ง"
+
+#. Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.
+msgctxt "approval_unlock_then_key"
+msgid "Your system asks twice: first for the unlock, then for your approval key."
+msgstr "ระบบจะถามสองครั้ง: ครั้งแรกให้ปลดล็อก จากนั้นขอคีย์อนุมัติของคุณ"
+
+#. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.
+msgctxt "approval_unlock_unsupported"
+msgid "URnetwork can’t ask for an unlock on this computer. Approve it on another of your devices."
+msgstr "URnetwork ขอให้ปลดล็อกบนคอมพิวเตอร์เครื่องนี้ไม่ได้ อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.
 msgctxt "approval_word_afterwards"
@@ -4232,6 +4502,16 @@ msgstr "คุณตัดสินใจทุกคำขอเอง"
 msgctxt "auto_approvals_auto_detail"
 msgid "A check on this device approves routine requests for you."
 msgstr "การตรวจสอบบนอุปกรณ์นี้อนุมัติคำขอทั่วไปแทนคุณ"
+
+#. Settings > Automatic approvals on ur.io: under the choice "Auto", which a browser can’t turn on
+msgctxt "auto_approvals_elsewhere"
+msgid "Turn it on in the app, on a phone or a computer."
+msgstr "เปิดใช้ในแอปบนโทรศัพท์หรือคอมพิวเตอร์"
+
+#. Settings > Automatic approvals on ur.io: under the choice Auto while it is on
+msgctxt "auto_approvals_elsewhere_on"
+msgid "A check on your phone or computer approves routine requests for you."
+msgstr "การตรวจสอบบนโทรศัพท์หรือคอมพิวเตอร์ของคุณอนุมัติคำขอทั่วไปแทนคุณ"
 
 #. Settings > Automatic approvals: the setting could not be read
 msgctxt "auto_approvals_failed"
@@ -5733,6 +6013,16 @@ msgctxt "bot_run_agents_waiting"
 msgid "Active agents: {}. One is waiting for you."
 msgstr "เอเจนต์ที่ทำงานอยู่: {} มีหนึ่งตัวรอคุณอยู่"
 
+#. An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.
+msgctxt "bot_run_another_model"
+msgid "Another model"
+msgstr "โมเดลอื่น"
+
+#. An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.
+msgctxt "bot_run_another_provider"
+msgid "Another provider"
+msgstr "ผู้ให้บริการรายอื่น"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.
 msgctxt "bot_run_answer_failed"
 msgid "Your answer wasn’t taken"
@@ -5898,6 +6188,11 @@ msgctxt "bot_run_cost_run"
 msgid "this run {}"
 msgstr "การทำงานนี้ {}"
 
+#. Under bot_run_model_stopped, where the network's credit ran out and the person may not buy more: who in the network can. person is that person's name.
+msgctxt "bot_run_credit_from"
+msgid "{} can add credit."
+msgstr "{} เพิ่มเครดิตได้"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person refused it.
 msgctxt "bot_run_denied"
 msgid "Denied"
@@ -5998,10 +6293,25 @@ msgctxt "bot_run_incomplete"
 msgid "Earlier messages aren’t here yet"
 msgstr "ข้อความก่อนหน้ายังไม่มาถึงที่นี่"
 
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.
+msgctxt "bot_run_maybe_charged"
+msgid "The first try may have been charged. Trying again may cost you a second time."
+msgstr "ความพยายามครั้งแรกอาจถูกเรียกเก็บเงินไปแล้ว การลองอีกครั้งอาจทำให้คุณเสียเงินเป็นครั้งที่สอง"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.
 msgctxt "bot_run_model_failed"
 msgid "The model didn’t change"
 msgstr "โมเดลไม่ได้เปลี่ยน"
+
+#. Title of the question that a run asks when a call to its AI model failed; the cause stands under it and the answers below, such as Retry or Another model. model is the model's name.
+msgctxt "bot_run_model_stopped"
+msgid "{} couldn’t answer"
+msgstr "{} ตอบไม่ได้"
+
+#. Title of the question that a run on another device asks when a call to its AI model failed, where nobody says which model it was; the answers stand below, such as Retry or Another model. With the model's name it is bot_run_model_stopped.
+msgctxt "bot_run_model_stopped_unnamed"
+msgid "The AI model couldn’t answer"
+msgstr "โมเดล AI ตอบไม่ได้"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the models sheet when no model can be chosen now.
 msgctxt "bot_run_models_empty"
@@ -6078,6 +6388,16 @@ msgctxt "bot_run_not_now"
 msgid "Not now"
 msgstr "ไม่ใช่ตอนนี้"
 
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line at the end of a run: the agent keeps notes of what worked in Memory, the list of what it remembers for later runs (the key amp_memory names it), and some of this run's notes didn't get there because reading that list took too long.
+msgctxt "bot_run_notes_not_read"
+msgid "Some notes from this run weren’t saved. Memory took too long to read."
+msgstr "บันทึกบางส่วนจากการทำงานนี้ไม่ได้รับการบันทึก อ่านหน่วยความจำนานเกินไป"
+
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line at the end of a run: the agent keeps notes of what worked in Memory, the list of what it remembers for later runs (the key amp_memory names it), and some of this run's notes didn't get there because that list couldn't be reached.
+msgctxt "bot_run_notes_unavailable"
+msgid "Some notes from this run weren’t saved. Memory couldn’t be reached."
+msgstr "บันทึกบางส่วนจากการทำงานนี้ไม่ได้รับการบันทึก เข้าถึงหน่วยความจำไม่ได้"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On a card in the run: before going on, the agent's work needs the person to read a privacy notice (what may be exposed and what stays private) and agree.
 msgctxt "bot_run_notice_asks"
 msgid "The run needs you to read a notice before it goes on"
@@ -6118,10 +6438,25 @@ msgctxt "bot_run_problem_reported"
 msgid "Problem reported"
 msgstr "รายงานปัญหาแล้ว"
 
+#. Title of the question after bot_run_another_provider, with the answers Once and Always: whether the company named runs this model from now on, or for this run alone.
+msgctxt "bot_run_provider_for"
+msgid "Use {0} for {1}?"
+msgstr "ใช้ {0} สำหรับ {1} ไหม"
+
+#. On ur.io in a browser, one line in an agent's run. The person chose another provider of an AI model for always, and then didn't confirm that change with their passkey. The run goes on with that provider for this one request, and nothing was saved in Settings > Models. {provider} is the provider's name, e.g. Engy.
+msgctxt "bot_run_provider_once"
+msgid "{} is used this once. Your model settings didn’t change."
+msgstr "ใช้ {} เฉพาะครั้งนี้ การตั้งค่าโมเดลของคุณไม่เปลี่ยนแปลง"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button beside the message field while the agent works: the message waits and reaches the agent once its current work is done.
 msgctxt "bot_run_queue"
 msgid "Queue"
 msgstr "เข้าคิว"
+
+#. An answer of a run whose agent used up its budget: it asks the person to approve a higher one, and the run goes on after that.
+msgctxt "bot_run_raise_budget"
+msgid "Raise the budget"
+msgstr "เพิ่มงบประมาณ"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button on that card: opens the notice's whole text.
 msgctxt "bot_run_read_notice"
@@ -6198,6 +6533,11 @@ msgctxt "bot_run_stop_asking_away"
 msgid "Stop asking in this session"
 msgstr "หยุดถามในเซสชันนี้"
 
+#. The card of a request in a run: the sentence beside the button bot_run_stop_asking_away, which says what pressing it can mean. The warning approval_note_act_offline stands above it and says that the device {device} may have done this already. After the button is pressed, the agent’s actions run without that question, so one that the device has done is done once more.
+msgctxt "bot_run_stop_asking_twice"
+msgid "If {} has done it already, it may happen twice."
+msgstr "หาก {} ทำสิ่งนี้ไปแล้ว อาจเกิดขึ้นสองครั้ง"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.
 msgctxt "bot_run_stopped"
 msgid "Stopped"
@@ -6273,6 +6613,11 @@ msgctxt "bot_runs"
 msgid "Runs"
 msgstr "การรัน"
 
+#. One line on the page of a session, over its composer and beside bot_session_go_on: the app was closed, or the system ended it, while the session's agent was at work, and nothing went on since. Also on the session's row in the list of sessions.
+msgctxt "bot_session_cut_off"
+msgid "This stopped when the app closed."
+msgstr "งานนี้หยุดลงเมื่อแอปปิด"
+
 #. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.
 msgctxt "bot_session_files_elsewhere"
 msgid "The files of this session are on {}. Open them there."
@@ -6282,6 +6627,11 @@ msgstr "ไฟล์ของเซสชันนี้อยู่ใน {} �
 msgctxt "bot_session_files_elsewhere_unnamed"
 msgid "The files of this session are on the other device. Open them there."
 msgstr "ไฟล์ของเซสชันนี้อยู่ในอุปกรณ์อีกเครื่อง โปรดเปิดจากที่นั่น"
+
+#. Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.
+msgctxt "bot_session_go_on"
+msgid "Go on"
+msgstr "ทำต่อ"
 
 #. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
 msgctxt "bot_session_stop_unsure"
@@ -7214,6 +7564,11 @@ msgctxt "bridge_all_endpoints"
 msgid "All endpoints on this device"
 msgstr "ปลายทางทั้งหมดในอุปกรณ์นี้"
 
+#. Account > Bridge on ur.io, an endpoint’s page: names what the network’s access rules say of it for a device of this person, as Reachable or Blocked
+msgctxt "bridge_by_rules"
+msgid "By the network’s rules"
+msgstr "ตามกฎของเครือข่าย"
+
 #. Bridge (BR2), this device. The button that confirms the ports shown, so the device starts telling others about them.
 msgctxt "bridge_confirm"
 msgid "Confirm ports"
@@ -7233,6 +7588,11 @@ msgstr "ปลายทาง"
 msgctxt "bridge_device_suspended"
 msgid "Device suspended"
 msgstr "อุปกรณ์ถูกระงับ"
+
+#. Account > Bridge on ur.io, over the network’s devices and at an endpoint: a browser doesn’t reach these addresses, a device with the app or ur does
+msgctxt "bridge_elsewhere"
+msgid "These addresses open on a device that runs URnetwork."
+msgstr "ที่อยู่เหล่านี้เปิดได้บนอุปกรณ์ที่ใช้งาน URnetwork"
 
 #. Account Bridge. View published Bridge entries grouped by endpoint.
 msgctxt "bridge_endpoints"
@@ -7373,6 +7733,16 @@ msgstr "เพิ่มกฎนี้"
 msgctxt "bridge_rule_added"
 msgid "Rule added."
 msgstr "เพิ่มกฎแล้ว"
+
+#. Account > Bridge, a blocked endpoint: over how many other devices the rule that would open it also lets in, as "Your other device: 1" and "Member’s device: 2"
+msgctxt "bridge_rule_also"
+msgid "This rule also lets in"
+msgstr "กฎนี้ยังอนุญาตให้"
+
+#. Account > Bridge on ur.io, a blocked endpoint: under the one rule that would open it, which a browser can’t add yet
+msgctxt "bridge_rule_elsewhere"
+msgid "Add it in the app on a phone or computer."
+msgstr "เพิ่มกฎนี้ในแอปบนโทรศัพท์หรือคอมพิวเตอร์"
 
 #. Bridge, a blocked endpoint (BR4). The core found no single access rule to add.
 msgctxt "bridge_rule_none"
@@ -7559,6 +7929,11 @@ msgctxt "bridge_visitor_writer"
 msgid "Only a configuration writer can change routes and invitations."
 msgstr "เฉพาะผู้ที่มีสิทธิ์เขียนการตั้งค่าเท่านั้นที่เปลี่ยนเส้นทางและคำเชิญได้"
 
+#. Account > Bridge on ur.io, a public name’s sign-in: names who may open it, as "Network members" or "Invited accounts"
+msgctxt "bridge_who_gets_in"
+msgid "Who gets in"
+msgstr "ใครเข้าได้"
+
 #. Call to action
 msgctxt "browse_locations"
 msgid "Browse Locations"
@@ -7720,11 +8095,6 @@ msgctxt "burner_autofill_search"
 msgid "Search logins"
 msgstr "ค้นหาข้อมูลเข้าสู่ระบบ"
 
-#. Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown under the login search's results when more logins match than the list shows.
-msgctxt "burner_autofill_search_more"
-msgid "More logins match. Type more to narrow the list."
-msgstr "มีข้อมูลเข้าสู่ระบบที่ตรงกันอีก พิมพ์เพิ่มเพื่อจำกัดรายการ"
-
 #. Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown under the login search when no login Burner holds matches what the person typed.
 msgctxt "burner_autofill_search_none"
 msgid "No login matches."
@@ -7750,6 +8120,16 @@ msgctxt "burner_burned"
 msgid "{} burned category"
 msgid_plural "{} burned categories"
 msgstr[0] "หมวดหมู่ที่เผาทิ้ง {} รายการ"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The button that takes the email back while it still waits for a computer to send it.
+msgctxt "burner_cancel_send"
+msgid "Cancel sending"
+msgstr "ยกเลิกการส่ง"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person pressed Cancel sending, but a computer had already taken the email to send it. The line stands under the button.
+msgctxt "burner_cancel_send_late"
+msgid "It isn’t waiting any more, so it can’t be canceled."
+msgstr "ไม่ได้รออยู่แล้ว จึงยกเลิกไม่ได้"
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The heading over them.
 msgctxt "burner_categories"
@@ -8191,6 +8571,11 @@ msgctxt "burner_coming_new_category_line"
 msgid "A fresh address for a site, with a login of its own."
 msgstr "ที่อยู่ใหม่สำหรับเว็บไซต์ พร้อมข้อมูลเข้าสู่ระบบของตัวเอง"
 
+#. Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown before the person writes, on a network with no computer that can send: mail to other people's addresses goes out only from a computer that runs ur, the product's command line program, typed as written. Mail to the person's own addresses in Burner needs none.
+msgctxt "burner_compose_needs_computer"
+msgid "Sending to other people’s addresses needs a computer running ur, with mail turned on."
+msgstr "การส่งไปยังที่อยู่ของผู้อื่นต้องใช้คอมพิวเตอร์ที่รัน ur และเปิดใช้อีเมลไว้"
+
 #. Draft Android Burner consent text for email owners. Preserve all placeholders.
 msgctxt "burner_consent_copy"
 msgid "Copy records"
@@ -8230,6 +8615,11 @@ msgstr "เลือกชื่อที่คนจะเขียนถึง
 msgctxt "burner_create_no_mailbox"
 msgid "You don’t have a mailbox on this network yet."
 msgstr "คุณยังไม่มีตู้จดหมายในเครือข่ายนี้"
+
+#. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The address was not made, because the network's policy, the rules that an Owner or Admin set for it, doesn't let this device have it.
+msgctxt "burner_create_not_allowed"
+msgid "Your network’s policy doesn’t allow this address."
+msgstr "นโยบายของเครือข่ายไม่อนุญาตที่อยู่นี้"
 
 #. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The address was not made. The app's own reason may follow.
 msgctxt "burner_create_refused"
@@ -8953,6 +9343,26 @@ msgctxt "burner_mail_off_gives"
 msgid "Mail gives you an address and a place for your logins."
 msgstr "อีเมลให้ที่อยู่และที่เก็บข้อมูลเข้าสู่ระบบแก่คุณ"
 
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown once the person turned mail off on this device alone, where the app can't tell whether another device of their network still receives it.
+msgctxt "burner_mail_off_here"
+msgid "Mail is off on this device."
+msgstr "ปิดอีเมลบนอุปกรณ์นี้แล้ว"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown once the person turned mail off on this device, which was the only one that received. Senders' mail servers try again for some days, then tell the sender that it wasn't delivered.
+msgctxt "burner_mail_off_here_nobody_receives"
+msgid "Nobody receives your mail now. Senders are told to try again later, and after some days that it failed."
+msgstr "ขณะนี้ไม่มีอุปกรณ์ใดรับอีเมลของคุณ ผู้ส่งจะได้รับแจ้งให้ลองอีกครั้งในภายหลัง และหลังจากผ่านไปหลายวันจะได้รับแจ้งว่าส่งไม่สำเร็จ"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown once the person turned mail off on this device alone, while another device of their network goes on receiving. It must not say that mail is off for the network.
+msgctxt "burner_mail_off_here_other_receives"
+msgid "Mail is off on this device. Another device in your network still receives it."
+msgstr "ปิดอีเมลบนอุปกรณ์นี้แล้ว อุปกรณ์อื่นในเครือข่ายของคุณยังคงรับอีเมลอยู่"
+
+#. The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.
+msgctxt "burner_mail_pauses_locked"
+msgid "Mail pauses while the app is locked."
+msgstr "อีเมลจะหยุดชั่วคราวขณะที่แอปล็อกอยู่"
+
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
 msgid "Mail tools"
@@ -8972,6 +9382,21 @@ msgstr "เพิ่มกิจกรรมจากเมล"
 msgctxt "burner_mail_tools_unsubscribe"
 msgid "One-tap unsubscribe"
 msgstr "ยกเลิกการสมัครรับอีเมลด้วยการแตะครั้งเดียว"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before the person turns mail off on this device alone; the button says Turn off. Mail stays on for the network.
+msgctxt "burner_mail_turn_off_here"
+msgid "Turn off mail on this device?"
+msgstr "ปิดอีเมลบนอุปกรณ์นี้ไหม"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question Turn off mail on this device?, where this device is the only one that receives. Senders' mail servers try again for some days, then tell the sender that it wasn't delivered.
+msgctxt "burner_mail_turn_off_here_nobody_receives"
+msgid "Nobody receives your mail then. Senders are told to try again later, and after some days that it failed."
+msgstr "หลังจากนั้นจะไม่มีอุปกรณ์ใดรับอีเมลของคุณ ผู้ส่งจะได้รับแจ้งให้ลองอีกครั้งในภายหลัง และหลังจากผ่านไปหลายวันจะได้รับแจ้งว่าส่งไม่สำเร็จ"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question Turn off mail on this device?, where another device of the person's network goes on receiving. It is mail that the other device receives.
+msgctxt "burner_mail_turn_off_here_other_receives"
+msgid "Another device in your network still receives it."
+msgstr "อุปกรณ์อื่นในเครือข่ายของคุณยังคงรับอีเมลอยู่"
 
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: the email is spam. The person's filter learns from it.
 msgctxt "burner_mark_spam"
@@ -9123,6 +9548,11 @@ msgctxt "burner_outbox_line"
 msgid "Kept only while the app is open."
 msgstr "เก็บไว้เฉพาะตอนที่แอปเปิดอยู่"
 
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person took it back while it still waited, so nobody received it.
+msgctxt "burner_outcome_cancelled"
+msgid "Canceled. It wasn’t sent."
+msgstr "ยกเลิกแล้ว ไม่ได้ส่ง"
+
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. It did not go through and is tried again by itself. {time} is a time of day, or a date with a time of day.
 msgctxt "burner_outcome_deferred"
 msgid "Sending again at {}."
@@ -9137,6 +9567,16 @@ msgstr "ส่งถึง {} ไม่ได้"
 msgctxt "burner_outcome_queued"
 msgid "Waiting for one of your computers to send it."
 msgstr "กำลังรอให้คอมพิวเตอร์เครื่องหนึ่งของคุณส่ง"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This network has no computer that can send mail to other people's addresses: only a computer that runs ur, the product's command line program, typed as written, sends it. The email waits and is not lost.
+msgctxt "burner_outcome_queued_needs_computer"
+msgid "Not sent yet. Sending it needs a computer running ur, with mail turned on."
+msgstr "ยังไม่ได้ส่ง การส่งต้องใช้คอมพิวเตอร์ที่รัน ur และเปิดใช้อีเมลไว้"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. It has not gone, and the app does not know yet what it waits for.
+msgctxt "burner_outcome_queued_unknown"
+msgid "Not sent yet."
+msgstr "ยังไม่ได้ส่ง"
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A label that stays beside a sent email. An edge is one of URnetwork's own servers that mail passes through; it could have read this one. URnetwork is a product name.
 msgctxt "burner_outcome_readable"
@@ -9162,6 +9602,11 @@ msgstr "ไม่ได้ส่งถึง {}: ยืนยันตัวต�
 msgctxt "burner_outcome_too_large"
 msgid "Too large for {}."
 msgstr "ใหญ่เกินไปสำหรับ {}"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The email was handed to the other side, which never said whether it took it, so it is not sent again by itself. The placeholder {domain} is the part of an email address after the @, such as example.com.
+msgctxt "burner_outcome_unconfirmed"
+msgid "We can’t tell whether {} took this mail. Check with the recipient before you send it again."
+msgstr "เราไม่ทราบว่า {} รับอีเมลนี้แล้วหรือไม่ โปรดถามผู้รับก่อนส่งอีกครั้ง"
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The app does not know the state it was told of: the email may have arrived or not.
 msgctxt "burner_outcome_unknown"
@@ -9337,6 +9782,76 @@ msgstr "นำกลับคืน"
 msgctxt "burner_quote_line"
 msgid "On {0}, {1} wrote:"
 msgstr "เมื่อ {0} {1} เขียนว่า:"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. Which mail the browser would receive, where no address has a name of its own.
+msgctxt "burner_receive_addresses"
+msgid "All of your addresses"
+msgstr "ที่อยู่ทั้งหมดของคุณ"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. What happens to mail while the page is closed, when another device of the person receives too.
+msgctxt "burner_receive_away_device"
+msgid "While the page is closed, your other device receives it."
+msgstr "เมื่อปิดหน้านี้ อุปกรณ์อื่นของคุณจะเป็นผู้รับ"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. What happens to mail while the page is closed, when no other device receives it. Senders are other people’s mail servers.
+msgctxt "burner_receive_away_retry"
+msgid "While the page is closed, senders keep trying for a few days."
+msgstr "เมื่อปิดหน้านี้ ผู้ส่งจะพยายามส่งต่อไปอีกสองสามวัน"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The person said no.
+msgctxt "burner_receive_denied"
+msgid "You said no, so this browser doesn’t receive mail."
+msgstr "คุณปฏิเสธ เบราว์เซอร์นี้จึงไม่รับอีเมล"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. Names this browser by its id, a long row of letters and digits that never changes, to compare with the request’s text.
+msgctxt "burner_receive_device"
+msgid "This browser is device {}."
+msgstr "เบราว์เซอร์นี้คืออุปกรณ์ {}"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. When the request runs out. {time} is a time of today, such as 14:05, or a date with it.
+msgctxt "burner_receive_ends"
+msgid "This request ends: {}"
+msgstr "คำขอนี้สิ้นสุด: {}"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The request for the person’s yes ran out.
+msgctxt "burner_receive_expired"
+msgid "The request ended without an answer."
+msgstr "คำขอสิ้นสุดลงโดยไม่มีการตอบ"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The button that asks for it.
+msgctxt "burner_receive_here"
+msgid "Receive mail here"
+msgstr "รับอีเมลที่นี่"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. No device receives the person’s mail yet.
+msgctxt "burner_receive_off"
+msgid "No device receives your mail yet. This browser can, while this page is open."
+msgstr "ยังไม่มีอุปกรณ์ใดรับอีเมลของคุณ เบราว์เซอร์นี้รับได้ขณะที่เปิดหน้านี้อยู่"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. It receives now.
+msgctxt "burner_receive_on"
+msgid "This browser receives your mail while this page is open."
+msgstr "เบราว์เซอร์นี้รับอีเมลของคุณขณะที่เปิดหน้านี้อยู่"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The rules of the person’s team don’t let a browser receive mail. Admins are the team’s administrators.
+msgctxt "burner_receive_refused"
+msgid "Your team’s admins don’t allow a browser to receive mail."
+msgstr "ผู้ดูแลทีมของคุณไม่อนุญาตให้เบราว์เซอร์รับอีเมล"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. After the person said yes, while the browser gets ready.
+msgctxt "burner_receive_starting"
+msgid "Setting up. The first time takes about 10 minutes. Keep this page open."
+msgstr "กำลังตั้งค่า ครั้งแรกใช้เวลาประมาณ 10 นาที เปิดหน้านี้ไว้"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The button that ends receiving in this browser: other devices are not affected.
+msgctxt "burner_receive_stop"
+msgid "Stop receiving here"
+msgstr "หยุดรับที่นี่"
+
+#. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The card’s title.
+msgctxt "burner_receive_title"
+msgid "Mail in this browser"
+msgstr "อีเมลในเบราว์เซอร์นี้"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_admin"
@@ -9608,6 +10123,16 @@ msgctxt "burner_records_signing"
 msgid "DKIM · verifies the sender’s signature"
 msgstr "DKIM · ตรวจสอบลายเซ็นผู้ส่ง"
 
+#. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The button that has this device start again, and turn mail on for the network.
+msgctxt "burner_records_start_again"
+msgid "Start again here"
+msgstr "เริ่มใหม่ที่นี่"
+
+#. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. In the question whether to start again on this device, under the line that names the other one. That device never held any mail, so nothing is lost, and it needs nothing done to it.
+msgctxt "burner_records_start_again_note"
+msgid "No mail was kept there, so nothing is lost if you start again on this device."
+msgstr "ไม่มีอีเมลเก็บไว้ที่นั่น คุณจึงไม่เสียอะไรหากเริ่มใหม่บนอุปกรณ์นี้"
+
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_stop"
 msgid "Stop managing"
@@ -9627,6 +10152,21 @@ msgstr "ระเบียนอีเมล"
 msgctxt "burner_records_tls"
 msgid "TLS reports · reveals encryption problems"
 msgstr "รายงาน TLS · แสดงปัญหาการเข้ารหัส"
+
+#. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.
+msgctxt "burner_records_unfinished"
+msgid "{} started to turn on mail but didn’t finish."
+msgstr "เริ่มเปิดอีเมลบน {} แล้ว แต่ยังไม่เสร็จ"
+
+#. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.
+msgctxt "burner_records_unfinished_elsewhere"
+msgid "Turn on mail again on that device, or on an Owner’s or Admin’s device."
+msgstr "เปิดอีเมลอีกครั้งบนอุปกรณ์เครื่องนั้น หรือบนอุปกรณ์ของเจ้าของหรือผู้ดูแลระบบ"
+
+#. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The device's name isn't known. Said on the page, and at the top of the question whether to start again on this device.
+msgctxt "burner_records_unfinished_unnamed"
+msgid "Another device started to turn on mail but didn’t finish."
+msgstr "เริ่มเปิดอีเมลบนอุปกรณ์อื่นแล้ว แต่ยังไม่เสร็จ"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_unsigned"
@@ -9868,6 +10408,11 @@ msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "ส่งอีกครั้ง"
 
+#. Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The email is filled in from an earlier one that the other side may or may not have taken. The line stands over the button Send, before the person sends it a second time.
+msgctxt "burner_send_again_twice"
+msgid "It could arrive twice."
+msgstr "อาจไปถึงสองครั้ง"
+
 #. Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.
 msgctxt "burner_send_busy"
 msgid "Not sent yet. Try again in a moment."
@@ -9924,6 +10469,11 @@ msgctxt "burner_spam_you"
 msgid "You marked it as spam"
 msgstr "คุณทำเครื่องหมายว่าเป็นสแปม"
 
+#. The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Where an email stands: the person took it back while it still waited, so nobody received it. Also the title of the screen that says so.
+msgctxt "burner_state_cancelled"
+msgid "Canceled"
+msgstr "ยกเลิกแล้ว"
+
 #. The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Where an email stands: the person has not sent it.
 msgctxt "burner_state_draft"
 msgid "Draft"
@@ -9953,6 +10503,11 @@ msgstr "กำลังส่ง"
 msgctxt "burner_state_sent"
 msgid "Sent"
 msgstr "ส่งแล้ว"
+
+#. The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Where an email stands: it was handed to the other side, which never said whether it took it. Not about an approval. Also the title of the screen that says so.
+msgctxt "burner_state_unconfirmed"
+msgid "Unconfirmed"
+msgstr "ยังไม่ยืนยัน"
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The network is at its storage limit, so incoming mail is held back by the servers that send it until there is room.
 msgctxt "burner_storage_full"
@@ -9998,6 +10553,62 @@ msgstr "วันนี้"
 msgctxt "burner_too_many"
 msgid "Too many addresses. The most is {}."
 msgstr "ที่อยู่มากเกินไป สูงสุดคือ {}"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. More was deleted than can be erased in a day, so some messages stay a little longer. It goes on by itself.
+msgctxt "burner_trash_busy"
+msgid "Some messages stay in Trash longer than 30 days. They’re erased bit by bit. You don’t have to do anything."
+msgstr "บางข้อความอยู่ในถังขยะนานกว่า 30 วัน ระบบกำลังลบทีละส่วน คุณไม่ต้องทำอะไร"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the device in the person's hands is set to a time in the future. The person can set it right.
+msgctxt "burner_trash_clock"
+msgid "Messages stay in Trash longer than 30 days: this device’s clock is ahead. Set it to the right time."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของอุปกรณ์นี้เดินเร็วไป โปรดตั้งเวลาให้ถูกต้อง"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the named device, which receives the mail, is set to a time in the future. The person can set it right on that device.
+msgctxt "burner_trash_clock_device"
+msgid "Messages stay in Trash longer than 30 days: the clock of {} is ahead. Set it to the right time there."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของ {} เดินเร็วไป โปรดตั้งเวลาบนอุปกรณ์นั้นให้ถูกต้อง"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of another device of the person's, which receives the mail and whose name is not known here, is set to a time in the future. The person can set it right on that device.
+msgctxt "burner_trash_clock_other"
+msgid "Messages stay in Trash longer than 30 days: your other device’s clock is ahead. Set it to the right time there."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของอุปกรณ์อีกเครื่องของคุณเดินเร็วไป โปรดตั้งเวลาบนอุปกรณ์นั้นให้ถูกต้อง"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.
+msgctxt "burner_trash_failed"
+msgid "Messages stay in Trash longer than 30 days: erasing them failed. The app tries again every few minutes."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะลบไม่สำเร็จ แอปจะลองใหม่ทุกสองสามนาที"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.
+msgctxt "burner_trash_offline"
+msgid "Messages stay in Trash longer than 30 days: this device hasn’t reached us. Connect it to the internet."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอุปกรณ์นี้ติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ต"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.
+msgctxt "burner_trash_offline_device"
+msgid "Messages stay in Trash longer than 30 days: {} hasn’t reached us. Connect it to the internet."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะ {} ติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ตบนอุปกรณ์นั้น"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.
+msgctxt "burner_trash_offline_other"
+msgid "Messages stay in Trash longer than 30 days: your other device hasn’t reached us. Connect it to the internet."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอุปกรณ์อีกเครื่องของคุณติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ตบนอุปกรณ์นั้น"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.
+msgctxt "burner_trash_queued"
+msgid "Messages stay in Trash longer than 30 days: a change to your mail isn’t saved yet. Go online with all your devices."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะการเปลี่ยนแปลงในอีเมลของคุณยังไม่ถูกบันทึก โปรดเชื่อมต่ออุปกรณ์ทั้งหมดของคุณกับอินเทอร์เน็ต"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.
+msgctxt "burner_trash_unerased"
+msgid "{} deleted message couldn’t be erased completely. The app tries again every day."
+msgid_plural "{} deleted messages couldn’t be erased completely. The app tries again every day."
+msgstr[0] "ลบข้อความที่ทิ้งไปแล้ว {} ข้อความได้ไม่หมด แอปจะลองใหม่ทุกวัน"
+
+#. A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because some of the mail is stored in a form that the device can't read, most likely since a newer version of the app wrote it. Updating the app may help.
+msgctxt "burner_trash_unreadable"
+msgid "Messages stay in Trash longer than 30 days: part of your mail can’t be read. Update the app on all your devices."
+msgstr "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอ่านอีเมลบางส่วนของคุณไม่ได้ โปรดอัปเดตแอปบนอุปกรณ์ทั้งหมดของคุณ"
 
 #. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Mail did not answer. The app's own reason may follow.
 msgctxt "burner_unavailable"
@@ -10455,6 +11066,11 @@ msgctxt "cloud_delete_store_too"
 msgid "Delete the store too"
 msgstr "ลบที่เก็บข้อมูลด้วย"
 
+#. Button on a cloud computer's page, shown only after the cloud refused this device when it was to delete the computer: the person says that they deleted it themselves on the cloud's own web page, and it is taken off the list.
+msgctxt "cloud_deleted_in_console"
+msgid "I’ve already deleted it in the cloud’s console"
+msgstr "ฉันลบในคอนโซลของคลาวด์แล้ว"
+
 #. Cloud setup and a cloud machine: the row for the size of its disk.
 msgctxt "cloud_disk"
 msgid "Disk"
@@ -10487,8 +11103,8 @@ msgstr "เครื่องไม่ผ่านการตรวจสอบ
 
 #. The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.
 msgctxt "cloud_error_holds_store"
-msgid "Your network’s storage is on it. Move or export the storage first."
-msgstr "ที่เก็บข้อมูลของเครือข่ายคุณอยู่ในเครื่องนี้ โปรดย้ายหรือส่งออกก่อน"
+msgid "Your network’s storage is on it. Move the storage first."
+msgstr "ที่เก็บข้อมูลของเครือข่ายคุณอยู่ในเครื่องนี้ โปรดย้ายก่อน"
 
 #. Cloud setup needs a browser to sign in with, and this device has none.
 msgctxt "cloud_error_no_browser"
@@ -10614,6 +11230,11 @@ msgstr "คำเชิญแบบใช้ครั้งเดียว"
 msgctxt "cloud_making_goes_on"
 msgid "You can leave this page. Setup goes on."
 msgstr "คุณออกจากหน้านี้ได้ การตั้งค่าจะดำเนินต่อไป"
+
+#. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_making_keep_open"
+msgid "Keep the app open until the enclave is ready. If the app closes, the enclave can’t be finished."
+msgstr "เปิดแอปค้างไว้จนกว่า enclave จะพร้อม หากแอปปิด จะทำ enclave ต่อให้เสร็จไม่ได้"
 
 #. After a cloud machine, or what a failed setup had made, is deleted.
 msgctxt "cloud_notice_deleted"
@@ -10845,6 +11466,21 @@ msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
 msgstr "เก็บที่เก็บข้อมูลของเครือข่ายคุณ"
 
+#. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_line"
+msgid "It can’t be finished. It may cost money in your {} account until you delete it."
+msgstr "ทำต่อให้เสร็จไม่ได้ และอาจมีค่าใช้จ่ายในบัญชี {} ของคุณจนกว่าคุณจะลบ"
+
+#. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
+msgctxt "cloud_unfinished_signin"
+msgid "Sign in to {} to delete all of it."
+msgstr "ลงชื่อเข้าใช้ {} เพื่อลบทั้งหมด"
+
+#. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "cloud_unfinished_title"
+msgid "An unfinished enclave is left"
+msgstr "มี enclave ที่ยังไม่เสร็จค้างอยู่"
+
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
 msgid "The machine is waiting for your approval."
@@ -10880,11 +11516,6 @@ msgctxt "coming_bot_line"
 msgid "A private AI that runs local models or models in secure enclaves, with every agent's work in view."
 msgstr "AI ส่วนตัวที่รันโมเดลในเครื่องหรือโมเดลใน enclave ที่ปลอดภัย พร้อมเห็นงานของเอเจนต์ทุกตัว"
 
-#. Account > Bridge (BR1) before it is built: one line, under Coming soon, on what it will show: the network's devices, their private addresses, and the services, ports and forwards each one offers.
-msgctxt "coming_bridge_line"
-msgid "Every device on your network, its addresses, and every way to reach what it offers."
-msgstr "ทุกอุปกรณ์ในเครือข่ายของคุณ ที่อยู่ของแต่ละเครื่อง และทุกวิธีในการเข้าถึงสิ่งที่อุปกรณ์นั้นให้บริการ"
-
 #. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
 msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
@@ -10899,16 +11530,6 @@ msgstr "แพ็กเกจ ChatGPT และ Grok ของคุณเอง
 msgctxt "coming_soon"
 msgid "Coming soon"
 msgstr "เร็วๆ นี้"
-
-#. Account > Storage (ST3) before it is built: one line, under Coming soon, on what it will show.
-msgctxt "coming_storage_line"
-msgid "Where your network's data lives, and how to move it."
-msgstr "ข้อมูลของเครือข่ายคุณเก็บไว้ที่ไหน และย้ายข้อมูลอย่างไร"
-
-#. Account > Team (TM1) before it is built: one line, under Coming soon, on what it will do. Sign-in as in the team's own identity provider.
-msgctxt "coming_team_line"
-msgid "Add people and devices to your team, give them roles, and use your own domain and sign-in."
-msgstr "เพิ่มคนและอุปกรณ์เข้าทีม กำหนดบทบาทให้ และใช้โดเมนและการลงชื่อเข้าใช้ของคุณเอง"
 
 #. Login initial
 msgctxt "commitment_issues"
@@ -11192,6 +11813,11 @@ msgctxt "compute_monthly_app_store"
 msgid "Billed through the App Store: change or end it there."
 msgstr "เรียกเก็บผ่าน App Store เปลี่ยนหรือยกเลิกได้ที่นั่น"
 
+#. On ur.io/app, Compute balance and the plan sheets (T7, T63, T64 in DESIGN-UI.md): the plan was bought by card on this website. A row that opens the page where the plan is changed or ended. The apps say compute_monthly_stripe, which names the website.
+msgctxt "compute_monthly_card"
+msgid "Billed by card. Change or end it here."
+msgstr "เรียกเก็บผ่านบัตร เปลี่ยนหรือยุติได้ที่นี่"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.
 msgctxt "compute_monthly_google_play"
 msgid "Billed through Google Play: change or end it there."
@@ -11292,6 +11918,11 @@ msgctxt "compute_pay_in_browser"
 msgid "Finish paying in your browser. This updates when you come back."
 msgstr "ชำระเงินให้เสร็จในเบราว์เซอร์ ส่วนนี้จะอัปเดตเมื่อคุณกลับมา"
 
+#. The compute plan sheets (T63 to T65 in DESIGN-UI.md), over the list of plans or the amount of credit, after the person went back from an open payment page to choose something else. That page still takes money, and the app can’t close it. The person is not known to have paid.
+msgctxt "compute_pay_left_page"
+msgid "Close the payment page in your browser, because paying there still counts."
+msgstr "ปิดหน้าชำระเงินในเบราว์เซอร์ เพราะการชำระเงินที่นั่นยังมีผลอยู่"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.
 msgctxt "compute_pay_no_browser"
 msgid "No browser opened. Copy the link and pay on any device."
@@ -11326,6 +11957,16 @@ msgstr "{} เปิดใช้งานแล้ว"
 msgctxt "compute_pay_open_page"
 msgid "Open the payment page"
 msgstr "เปิดหน้าชำระเงิน"
+
+#. The compute plan sheets (T65 in DESIGN-UI.md), while the payment page or the invoice for compute credit is open: a row that goes back to the amount and to how it is paid, by card or in a coin. It first looks whether the payment is in, and pays for nothing.
+msgctxt "compute_pay_other_credit"
+msgid "Choose another amount or way to pay"
+msgstr "เลือกจำนวนเงินหรือวิธีชำระเงินอื่น"
+
+#. The compute plan sheets (T63 in DESIGN-UI.md), while the payment page for a plan is open in the browser: a row that goes back to the list of plans. It first looks whether the payment is in, and pays for nothing.
+msgctxt "compute_pay_other_plan"
+msgid "Choose another plan"
+msgstr "เลือกแพ็กเกจอื่น"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
 msgctxt "compute_pay_paid_not_accepted"
@@ -11376,6 +12017,11 @@ msgstr "เรายังไม่ทราบว่ามีการเรี
 msgctxt "compute_pay_unknown_still"
 msgid "We still can’t tell whether you were charged. Check with your store or bank before you pay again."
 msgstr "เรายังไม่ทราบว่ามีการเรียกเก็บเงินจากคุณหรือไม่ โปรดตรวจสอบกับสโตร์หรือธนาคารของคุณก่อนชำระอีกครั้ง"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment page or an invoice is open, and nothing has said yet that it was paid. The person may just have paid, so a translation must not say that they have not.
+msgctxt "compute_pay_waiting"
+msgid "Waiting for the payment"
+msgstr "กำลังรอการชำระเงิน"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.
 msgctxt "compute_pay_waiting_store"
@@ -11903,6 +12549,71 @@ msgstr "30 วันที่ผ่านมา"
 msgctxt "compute_window_week"
 msgid "Last 7 days"
 msgstr "7 วันที่ผ่านมา"
+
+#. On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.
+msgctxt "confirm_save_access_rule"
+msgid "This adds an access rule to your network."
+msgstr "การยืนยันนี้เป็นการเพิ่มกฎการเข้าถึงในเครือข่ายของคุณ"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.
+msgctxt "confirm_save_deadline"
+msgid "All of your agents may take more time."
+msgstr "เอเจนต์ทั้งหมดของคุณจะใช้เวลาได้นานขึ้น"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person accepted what an AI provider sees of the work that their agents send to its models. {provider} is that provider's name, such as Anthropic. It can stand after another sentence about what is saved.
+msgctxt "confirm_save_disclosure"
+msgid "Your agents may then send work to {} without asking."
+msgstr "จากนั้นเอเจนต์ของคุณจะส่งงานไปยัง {} ได้โดยไม่ต้องถาม"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.
+msgctxt "confirm_save_disclosure_text"
+msgid "This accepts the text you read, for every later run."
+msgstr "การยืนยันนี้เป็นการยอมรับข้อความที่คุณอ่าน สำหรับการทำงานครั้งต่อไปทุกครั้ง"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents > Instructions (T34). It says what the passkey confirms: the person changed the text that all of their AI agents follow. It counts for every AI agent of this person, not for one.
+msgctxt "confirm_save_instructions"
+msgid "All of your agents will follow these instructions."
+msgstr "เอเจนต์ทั้งหมดของคุณจะทำตามคำสั่งนี้"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Memory (T30). It says what the passkey confirms: the person turned the memory of their AI agents on again, with what it already holds. It counts for every AI agent of this person, not for one.
+msgctxt "confirm_save_memory_on"
+msgid "All of your agents will use what they remember again."
+msgstr "เอเจนต์ทั้งหมดของคุณจะใช้สิ่งที่จำไว้อีกครั้ง"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Memory (T30). It says what the passkey confirms: the person changed the text of one thing that their AI agents remember. It counts for every AI agent of this person, not for one.
+msgctxt "confirm_save_memory_text"
+msgid "All of your agents will remember it this way."
+msgstr "เอเจนต์ทั้งหมดของคุณจะจำตามนี้"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in Bot's settings: the person chose or changed the mentor, an AI model that their agents ask for advice while they work.
+msgctxt "confirm_save_mentor"
+msgid "New runs will ask this mentor for advice."
+msgstr "การทำงานครั้งใหม่จะขอคำแนะนำจากที่ปรึกษานี้"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in Settings > Models: the person changed which AI models their agents may use and in which order.
+msgctxt "confirm_save_models"
+msgid "Your agents will choose their models by these settings."
+msgstr "เอเจนต์ของคุณจะเลือกโมเดลตามการตั้งค่าเหล่านี้"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person allowed more runs or attempts beside each other than before. It counts for every AI agent of this person, not for one.
+msgctxt "confirm_save_parallel"
+msgid "All of your agents may do more at the same time."
+msgstr "เอเจนต์ทั้งหมดของคุณจะทำงานพร้อมกันได้มากขึ้น"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Bot > Model providers (T60). It says what the passkey confirms: an admin stopped a model provider for the whole network, or allowed it again. It counts for the AI agents of everyone in the network, not only for the admin's own.
+msgctxt "confirm_save_policy"
+msgid "Every agent in your network will follow this, not only yours."
+msgstr "เอเจนต์ทั้งหมดในเครือข่ายของคุณจะทำตามนี้ ไม่ใช่เฉพาะของคุณ"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on a program's page: the person saved a new version of a program, which is a written task that their agents run again and again.
+msgctxt "confirm_save_program"
+msgid "Every later run of this program will follow this version."
+msgstr "การทำงานครั้งต่อไปทุกครั้งของโปรแกรมนี้จะเป็นไปตามเวอร์ชันนี้"
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.
+msgctxt "confirm_save_reviewer"
+msgid "This changes who checks your agents’ results before they go out."
+msgstr "การเปลี่ยนนี้มีผลต่อผู้ที่ตรวจผลงานของเอเจนต์ของคุณก่อนส่งออก"
 
 #. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
 msgctxt "confirm_with_passkey"
@@ -14960,7 +15671,7 @@ msgctxt "device_discoverable_as"
 msgid "This device is discoverable as {}"
 msgstr "อุปกรณ์นี้สามารถถูกค้นพบในชื่อ {}"
 
-#. Used in Main/Account/Settings/SettingsView.swift.
+#. A device’s name: the label of its field in Settings, and Pending approvals, the name that a new device gave itself.
 msgctxt "device_name"
 msgid "Device name"
 msgstr "ชื่ออุปกรณ์"
@@ -15114,6 +15825,16 @@ msgstr "URnetwork เป็นเวอร์ชันล่าสุดแล�
 msgctxt "disable_ignore_battery_settings_hint"
 msgid "To turn this off, tap the switch to open Android's battery optimization list, switch the filter to “All apps”, then choose URnetwork and “Optimize”."
 msgstr "หากต้องการปิด ให้แตะสวิตช์เพื่อเปิดรายการการเพิ่มประสิทธิภาพแบตเตอรี่ของ Android เปลี่ยนตัวกรองเป็น \"แอปทั้งหมด\" แล้วเลือก URnetwork และ \"เพิ่มประสิทธิภาพ\""
+
+#. Settings > Disclosures on ur.io: under one of the network’s that still needs its acknowledgment, which a browser can’t give
+msgctxt "disclosures_ack_elsewhere"
+msgid "Acknowledge this for your network in the app, on a phone or a computer."
+msgstr "รับทราบในนามเครือข่ายของคุณในแอปบนโทรศัพท์หรือคอมพิวเตอร์"
+
+#. Settings > Disclosures on ur.io: under the person’s own disclosure of automatic approvals, which a browser can’t acknowledge, since that would turn them on. ur is the program for the command line; keep its name as it is, in small letters.
+msgctxt "disclosures_ack_own_elsewhere"
+msgid "Acknowledge this in the app, on a phone or a computer, or with ur."
+msgstr "รับทราบในแอปบนโทรศัพท์หรือคอมพิวเตอร์ หรือด้วย ur"
 
 #. Settings > Disclosures: the current text is acknowledged
 msgctxt "disclosures_acknowledged"
@@ -17470,6 +18191,11 @@ msgctxt "go_app_asks_on"
 msgid "It asks on {}."
 msgstr "คำถามมาจาก {}"
 
+#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. Where the person's web browser is too old to build or run one.
+msgctxt "go_app_browser_old"
+msgid "This browser is too old for Go apps. A newer browser or the URnetwork app can build and run them."
+msgstr "เบราว์เซอร์นี้เก่าเกินไปสำหรับแอป Go เบราว์เซอร์ที่ใหม่กว่าหรือแอป URnetwork บิลด์และเรียกใช้แอปเหล่านี้ได้"
+
 #. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field, when what was typed is no amount.
 msgctxt "go_app_budget_bad"
 msgid "Enter an amount, such as 2.50."
@@ -17519,6 +18245,16 @@ msgstr "เวลาที่บิลด์"
 msgctxt "go_app_built_by"
 msgid "Built by {}"
 msgstr "บิลด์โดย {}"
+
+#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. The phone's web view is too old for the compiler and for a Go app; an update of the system brings a newer one.
+msgctxt "go_app_cannot_build_engine"
+msgid "This device’s software is too old for Go apps. Update it, or use another device."
+msgstr "ซอฟต์แวร์ของอุปกรณ์นี้เก่าเกินไปสำหรับแอป Go โปรดอัปเดต หรือใช้อุปกรณ์อื่น"
+
+#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. Google Play is the name of the store. A file that another device built still runs here.
+msgctxt "go_app_cannot_build_play"
+msgid "This version of the app can’t build Go apps. The version from Google Play can, and so can URnetwork on a computer."
+msgstr "แอปเวอร์ชันนี้บิลด์แอป Go ไม่ได้ เวอร์ชันจาก Google Play ทำได้ และ URnetwork บนคอมพิวเตอร์ก็ทำได้เช่นกัน"
 
 #. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.
 msgctxt "go_app_cannot_build_tools"
@@ -17802,6 +18538,11 @@ msgctxt "go_app_publish"
 msgid "Publish"
 msgstr "เผยแพร่"
 
+#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. A Go app that runs in the page asked to publish a web address, which a browser can't do. devices is one name or more of the person's own devices, already joined with "or", such as "nas or dana-laptop".
+msgctxt "go_app_publish_elsewhere"
+msgid "A page in a browser can’t publish. {} can."
+msgstr "หน้าในเบราว์เซอร์เผยแพร่ไม่ได้ แต่เผยแพร่จาก {} ได้"
+
 #. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. After the person chose who may open the address: the request itself is left to approve on a page of its own.
 msgctxt "go_app_publish_left"
 msgid "One step is left: check the request and approve it."
@@ -17811,6 +18552,11 @@ msgstr "เหลืออีกหนึ่งขั้นตอน: ตรว�
 msgctxt "go_app_publish_long"
 msgid "For how long?"
 msgstr "นานเท่าใด"
+
+#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. A Go app that runs in the page asked to publish a web address, which a browser can't do, and no device of the person's is on that can.
+msgctxt "go_app_publish_nowhere"
+msgid "A page in a browser can’t publish, and none of your devices can right now."
+msgstr "หน้าในเบราว์เซอร์เผยแพร่ไม่ได้ และตอนนี้ไม่มีอุปกรณ์ของคุณเครื่องใดเผยแพร่ได้"
 
 #. Android Go apps (T75 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question: host is a whole web address such as api.example.ur.network.
 msgctxt "go_app_publish_title"
@@ -17967,6 +18713,21 @@ msgctxt "go_app_tools_first"
 msgid "The first build here downloads the build tools once: {}."
 msgstr "การบิลด์ครั้งแรกที่นี่จะดาวน์โหลดเครื่องมือบิลด์หนึ่งครั้ง: {}"
 
+#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. On the Storage page, a row for what this browser keeps after the first build: the compiler and its library. Beside it stands its size.
+msgctxt "go_app_tools_kept"
+msgid "Build tools for Go apps"
+msgstr "เครื่องมือบิลด์สำหรับแอป Go"
+
+#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. On the Storage page, under that row, beside the button Delete.
+msgctxt "go_app_tools_kept_body"
+msgid "Kept in this browser. If you delete them, the next build downloads them again."
+msgstr "เก็บไว้ในเบราว์เซอร์นี้ หากลบ การบิลด์ครั้งถัดไปจะดาวน์โหลดใหม่"
+
+#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. The title of a question before the first build in this browser, over a sentence with the size of the download. The buttons are Cancel and Build.
+msgctxt "go_app_tools_title"
+msgid "Download the build tools?"
+msgstr "ดาวน์โหลดเครื่องมือบิลด์ไหม"
+
 #. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Beside something the Go app did, such as mail it sent: it began, and the app does not know whether it was done.
 msgctxt "go_app_uncertain"
 msgid "May have been done"
@@ -18031,6 +18792,16 @@ msgstr "เข้าสู่ระบบด้วยบัญชี Google"
 msgctxt "google_plan_credits"
 msgid "AI credits on"
 msgstr "เปิดเครดิต AI"
+
+#. Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.
+msgctxt "google_plan_disconnect"
+msgid "This computer stays signed in. To sign out, use Antigravity on the computer."
+msgstr "คอมพิวเตอร์นี้ยังลงชื่อเข้าใช้อยู่ ให้ออกจากระบบใน Antigravity บนคอมพิวเตอร์"
+
+#. Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.
+msgctxt "google_plan_enclave_disconnect"
+msgid "This removes the plan’s login from the enclave."
+msgstr "ลบการลงชื่อเข้าใช้แผนออกจากเอนเคลฟ"
 
 #. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.
 msgctxt "google_plan_footer"
@@ -19632,6 +20403,11 @@ msgctxt "lost_keys_start_failed"
 msgid "Nothing was changed. Try again."
 msgstr "ไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้ง"
 
+#. A paragraph after "You can go back to the old device …" and before a device that lost its keys starts as a new one. It names the exception to "what it kept here is gone", and that going back loses nothing either.
+msgctxt "lost_keys_start_kept"
+msgid "The exception is storage that was only on this device: it stays here until you delete it. If you go back, what this device has stored by then stays here too."
+msgstr "ข้อยกเว้นคือพื้นที่จัดเก็บที่มีอยู่เฉพาะในอุปกรณ์นี้ ซึ่งจะยังอยู่ที่นี่จนกว่าคุณจะลบออก หากคุณกลับไป สิ่งที่อุปกรณ์นี้จัดเก็บไว้ถึงตอนนั้นจะยังอยู่ที่นี่เช่นกัน"
+
 #. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.
 msgctxt "lost_keys_start_title"
 msgid "Start new on this device?"
@@ -20000,6 +20776,11 @@ msgctxt "models_downloaded"
 msgid "On this phone"
 msgstr "อยู่บนโทรศัพท์นี้"
 
+#. Bot, Models: under a local AI model whose files are all on this computer.
+msgctxt "models_downloaded_computer"
+msgid "On this computer"
+msgstr "อยู่บนคอมพิวเตอร์นี้"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model while its files download, before the size is known.
 msgctxt "models_downloading"
 msgid "Downloading…"
@@ -20120,6 +20901,26 @@ msgctxt "models_holder"
 msgid "anonymous holder"
 msgstr "ผู้ถือครองที่ไม่ระบุชื่อ"
 
+#. Bot, Models: in place of this device's own AI models, where the app can't run one here: it has no engine for this kind of device. Models of the network and of providers still work. Never name a date or promise it for later.
+msgctxt "models_local_none"
+msgid "AI models can’t run on this device."
+msgstr "โมเดล AI ทำงานบนอุปกรณ์นี้ไม่ได้"
+
+#. Bot, Models: in place of this device's own AI models, where the program that runs them isn't where the app was installed. Installing the app again puts it back; nothing of the person's is lost.
+msgctxt "models_local_none_missing"
+msgid "The part of the app that runs AI models is missing. Install the app again."
+msgstr "ส่วนของแอปที่ใช้เรียกใช้โมเดล AI หายไป โปรดติดตั้งแอปอีกครั้ง"
+
+#. Bot, Models: in place of this device's own AI models, on a computer whose system can't lock in the program that runs them, so that it reads nothing but the model. The app then runs none. Mostly an old Linux kernel, or one without Landlock.
+msgctxt "models_local_none_system"
+msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
+msgstr "โมเดล AI ทำงานที่นี่ไม่ได้ เพราะระบบของคอมพิวเตอร์เครื่องนี้แยกโมเดลออกจากไฟล์ของคุณไม่ได้"
+
+#. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
+msgctxt "models_local_none_unread"
+msgid "Couldn’t check whether AI models can run on this device."
+msgstr "ตรวจสอบไม่ได้ว่าโมเดล AI ทำงานบนอุปกรณ์นี้ได้หรือไม่"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.
 msgctxt "models_not_allowed"
 msgid "Not allowed"
@@ -20145,6 +20946,11 @@ msgctxt "models_pull"
 msgid "Download"
 msgstr "ดาวน์โหลด"
 
+#. Bot, Models: where the download of a local AI model stopped because the network's own servers don't have the model's file yet. The app takes the file from nowhere else, so trying again at once changes nothing. Not for servers that can't be reached: that is models_pull_unavailable.
+msgctxt "models_pull_absent"
+msgid "This model isn’t available yet. Try again later."
+msgstr "โมเดลนี้ยังไม่พร้อมใช้งาน ลองอีกครั้งภายหลัง"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped because a file did not match what the catalog promised.
 msgctxt "models_pull_corrupt"
 msgid "The download was damaged. Try again."
@@ -20160,10 +20966,30 @@ msgctxt "models_pull_no_space"
 msgid "There isn’t enough space on this phone."
 msgstr "พื้นที่บนโทรศัพท์นี้ไม่พอ"
 
+#. Bot, Models: where the download of a local AI model stopped for lack of storage on this computer.
+msgctxt "models_pull_no_space_computer"
+msgid "There isn’t enough space on this computer."
+msgstr "พื้นที่บนคอมพิวเตอร์นี้ไม่พอ"
+
+#. The words of models_pull_no_space for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the device.
+msgctxt "models_pull_no_space_device"
+msgid "There isn’t enough space on this device."
+msgstr "พื้นที่บนอุปกรณ์นี้ไม่พอ"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.
 msgctxt "models_pull_refused"
 msgid "This model can’t run on this phone."
 msgstr "โมเดลนี้ทำงานบนโทรศัพท์นี้ไม่ได้"
+
+#. Bot, Models: a download was refused because the local AI model can't run on this computer.
+msgctxt "models_pull_refused_computer"
+msgid "This model can’t run on this computer."
+msgstr "โมเดลนี้ทำงานบนคอมพิวเตอร์นี้ไม่ได้"
+
+#. The words of models_pull_refused for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this device.
+msgctxt "models_pull_refused_device"
+msgid "This model can’t run on this device."
+msgstr "โมเดลนี้ทำงานบนอุปกรณ์นี้ไม่ได้"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A button under a partly downloaded local model.
 msgctxt "models_pull_resume"
@@ -20184,6 +21010,16 @@ msgstr "ลบโมเดลไม่สำเร็จ ลองอีกค�
 msgctxt "models_remove_line"
 msgid "Its files leave this phone. You can download it again."
 msgstr "ไฟล์ของโมเดลจะถูกลบจากโทรศัพท์นี้ คุณดาวน์โหลดใหม่ได้"
+
+#. Bot, Models: the text of the question before a local AI model's files are removed from this computer.
+msgctxt "models_remove_line_computer"
+msgid "Its files leave this computer. You can download it again."
+msgstr "ไฟล์ของโมเดลจะถูกลบจากคอมพิวเตอร์นี้ คุณดาวน์โหลดใหม่ได้"
+
+#. The words of models_remove_line for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.
+msgctxt "models_remove_line_device"
+msgid "Its files leave this device. You can download it again."
+msgstr "ไฟล์ของโมเดลจะถูกลบจากอุปกรณ์นี้ คุณดาวน์โหลดใหม่ได้"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A dialog's title: remove the local model {name} (a model's name such as "Gemma 3 4B") from the phone.
 msgctxt "models_remove_title"
@@ -20431,11 +21267,6 @@ msgstr "มีใครบางคนเชิญคุณอยู่ 🥳 \n�
 msgctxt "network_disclosures_ack"
 msgid "Acknowledge for this network"
 msgstr "รับทราบในนามของเครือข่ายนี้"
-
-#. Android Settings, signed network disclosure review. Network disclosures
-msgctxt "network_disclosures_title"
-msgid "Network disclosures"
-msgstr "คำชี้แจงของเครือข่าย"
 
 #. Used in Main/Account/AccountRootView.swift.
 msgctxt "network_earnings"
@@ -20896,6 +21727,16 @@ msgctxt "only_device_hosted"
 msgid "If you lose this device, you can’t use Burner and Bot on this account again. Create a recovery code."
 msgstr "หากคุณทำอุปกรณ์นี้หาย คุณจะใช้ Burner และ Bot ในบัญชีนี้ไม่ได้อีก สร้างรหัสกู้คืน"
 
+#. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a phone or tablet.
+msgctxt "only_device_store"
+msgid "If you lose this device or delete the app, its mail and sessions are lost."
+msgstr "หากอุปกรณ์นี้หายหรือคุณลบแอป อีเมลและเซสชันในเครื่องจะหายไป"
+
+#. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. In a web browser.
+msgctxt "only_device_store_browser"
+msgid "If you lose this device or clear this site’s data, its mail and sessions are lost."
+msgstr "หากอุปกรณ์นี้หายหรือคุณล้างข้อมูลของไซต์นี้ อีเมลและเซสชันในเครื่องจะหายไป"
+
 #. On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.
 msgctxt "only_device_store_computer"
 msgid "If you lose this computer, its mail and sessions are lost."
@@ -21131,10 +21972,10 @@ msgctxt "other_device_title"
 msgid "Other devices"
 msgstr "อุปกรณ์อื่น"
 
-#. Settings > Other devices, the plan: the label before the time from which the device's acts are undone
+#. Other devices, the label of a date and time: what the device did from then on is not taken into account any more.
 msgctxt "other_device_undone_from"
-msgid "Undone from"
-msgstr "ยกเลิกตั้งแต่"
+msgid "No longer counts from"
+msgstr "ไม่นับตั้งแต่"
 
 #. Settings > Other devices: no answer came to the revocation, so it may stand
 msgctxt "other_device_unknown"
@@ -22866,7 +23707,7 @@ msgctxt "program_status_waiting"
 msgid "Waiting"
 msgstr "กำลังรอ"
 
-#. Android Programs (T13 in DESIGN-UI.md). At least one agent on the selected run is working.
+#. Android Programs (T13 in DESIGN-UI.md). At least one agent on the selected run is working. On ur.io also the word that the Burner or Bot tab's accessible name gains while its icon moves.
 msgctxt "program_status_working"
 msgid "Working"
 msgstr "กำลังทำงาน"
@@ -23596,6 +24437,11 @@ msgctxt "programs_run_untrusted"
 msgid "You haven’t trusted it yet, so every outward action asks first."
 msgstr "คุณยังไม่ได้เชื่อถือโปรแกรมนี้ การดำเนินการภายนอกทุกครั้งจึงขออนุมัติก่อน"
 
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. In the list of devices that could run a schedule, under this computer's name: its app or helper can't start schedules now, so it can't be chosen.
+msgctxt "programs_runner_not_starting"
+msgid "Can’t start scheduled programs right now"
+msgstr "เริ่มโปรแกรมที่กำหนดเวลาไว้ไม่ได้ในขณะนี้"
+
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.
 msgctxt "programs_runner_temporary"
 msgid "Gone after its work"
@@ -23616,15 +24462,100 @@ msgctxt "programs_schedule"
 msgid "Schedule"
 msgstr "กำหนดเวลา"
 
-#. A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.
+#. A program is a set of AI agents that work on a goal. Under its schedule, on a computer whose app starts it: the app itself does the work, so a run starts only while the app is open, in a window or in the menu bar or the notification area.
 msgctxt "programs_schedule_app_open_only"
 msgid "This runs only while URnetwork is open."
 msgstr "ทำงานเฉพาะขณะที่เปิด URnetwork อยู่"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_failed_plan_limit"
+msgid "The run due {} failed: your AI plan had reached its limit."
+msgstr "การรันที่กำหนดไว้ {} ล้มเหลว: แพ็กเกจ AI ของคุณถึงขีดจำกัดแล้ว"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the AI model or the way to it didn't answer. The next run still comes. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_failed_provider"
+msgid "The run due {} failed: the AI model couldn’t be reached."
+msgstr "การรันที่กำหนดไว้ {} ล้มเหลว: เชื่อมต่อกับโมเดล AI ไม่ได้"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the most that the person allows their agents to spend in a day or a month left no room for it. The next run still comes. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_failed_spend_limit"
+msgid "The run due {} failed: it would have gone over your spending limit."
+msgstr "การรันที่กำหนดไว้ {} ล้มเหลว: จะเกินวงเงินใช้จ่ายของคุณ"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run asked the person something, for example an approval, and was ended after the time it may wait. The next run still comes. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_failed_unanswered"
+msgid "The run due {} was stopped: it waited too long for your answer."
+msgstr "การรันที่กำหนดไว้ {} ถูกหยุด: รอคำตอบของคุณนานเกินไป"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run stopped for another reason before its work was done. The next run still comes. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_failed_unfinished"
+msgid "The run due {} ended before it was done."
+msgstr "การรันที่กำหนดไว้ {} สิ้นสุดก่อนที่จะเสร็จ"
+
+#. On a program's page and its schedule: the run that the schedule started last was cut off because the app was closed or the computer went off. It is not started again by itself; the schedule goes on with its next time.
+msgctxt "programs_schedule_interrupted"
+msgid "The last run stopped when the app closed."
+msgstr "การรันครั้งล่าสุดหยุดลงเมื่อแอปปิด"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. Under the schedule, on a computer whose app or helper should start it but can't now. The schedule names this computer, so nothing would run until something changes.
+msgctxt "programs_schedule_not_starting"
+msgid "This computer can’t start scheduled programs right now, so this won’t run. Choose another device, or restart URnetwork here."
+msgstr "คอมพิวเตอร์เครื่องนี้เริ่มโปรแกรมที่กำหนดเวลาไว้ไม่ได้ในขณะนี้ โปรแกรมนี้จึงจะไม่ทำงาน เลือกอุปกรณ์อื่น หรือเริ่ม URnetwork ใหม่ที่นี่"
 
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
 msgstr "การกระทำนอกขอบเขตที่อนุมัติหรือหลังได้รับข้อมูลที่ไม่น่าเชื่อถือจะหยุดการทำงานชั่วคราวและแจ้งคุณ"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: a run that the schedule started failed, the first after one that didn't. The next one still comes.
+msgctxt "programs_schedule_notice_failed"
+msgid "A scheduled run failed. The schedule goes on."
+msgstr "การรันตามกำหนดเวลาล้มเหลว กำหนดเวลายังทำงานต่อ"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.
+msgctxt "programs_schedule_notice_paused"
+msgid "The schedule is paused. Open the program to see what to do."
+msgstr "กำหนดเวลาหยุดชั่วคราว เปิดโปรแกรมเพื่อดูว่าต้องทำอะไร"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.
+msgctxt "programs_schedule_paused_approval"
+msgid "Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again."
+msgstr "หยุดชั่วคราว: การอนุมัติของคุณไม่ครอบคลุมโปรแกรมนี้แล้ว เช่น เพราะโปรแกรมมีการเปลี่ยนแปลง เปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.
+msgctxt "programs_schedule_paused_balance"
+msgid "Paused: there is no compute balance left. Add to it, then open the schedule and confirm it again."
+msgstr "หยุดชั่วคราว: ไม่มียอดเครดิตประมวลผลเหลือแล้ว เติมยอดเครดิต จากนั้นเปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.
+msgctxt "programs_schedule_paused_budget"
+msgid "Paused: this schedule’s budget is used up. Open the schedule, raise the budget and confirm it again."
+msgstr "หยุดชั่วคราว: งบประมาณของกำหนดเวลานี้หมดแล้ว เปิดกำหนดเวลา เพิ่มงบประมาณ แล้วยืนยันอีกครั้ง"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.
+msgctxt "programs_schedule_paused_model"
+msgid "Paused: this program’s AI model can’t be used. Check your access, your key or your plan, or choose another model. Then open the schedule and confirm it again."
+msgstr "หยุดชั่วคราว: ใช้โมเดล AI ของโปรแกรมนี้ไม่ได้ ตรวจสอบสิทธิ์เข้าถึง คีย์ หรือแพ็กเกจของคุณ หรือเลือกโมเดลอื่น จากนั้นเปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.
+msgctxt "programs_schedule_paused_program"
+msgid "Paused: this program can’t start as it is. Check its tools and what it asks for, then open the schedule and confirm it again."
+msgstr "หยุดชั่วคราว: โปรแกรมนี้เริ่มไม่ได้ในสภาพปัจจุบัน ตรวจสอบเครื่องมือและสิ่งที่โปรแกรมขอ จากนั้นเปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because an earlier run of the same program was still working. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_skipped_busy"
+msgid "The run due {} was skipped, because an earlier run was still going."
+msgstr "ข้ามการรันที่กำหนดไว้ {} เพราะการรันก่อนหน้ายังไม่เสร็จ"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because its device couldn't start it in time. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_skipped_late"
+msgid "The run due {} was skipped: its device was off or offline, or URnetwork wasn’t open on it."
+msgstr "ข้ามการรันที่กำหนดไว้ {} เพราะอุปกรณ์ปิดหรือออฟไลน์อยู่ หรือไม่ได้เปิด URnetwork ไว้"
+
+#. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because a program has a most of scheduled runs in a day. {time} is the localized date and time that this run was due.
+msgctxt "programs_schedule_skipped_limit"
+msgid "The run due {} was skipped, because this program had reached its limit of scheduled runs for the day."
+msgstr "ข้ามการรันที่กำหนดไว้ {} เพราะโปรแกรมนี้รันตามกำหนดเวลาครบจำนวนสูงสุดของวันแล้ว"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the member's programs.
 msgctxt "programs_search"
@@ -23705,6 +24636,11 @@ msgstr "ตอนนี้ไม่มีอุปกรณ์ที่ให้
 msgctxt "programs_share_not_always"
 msgid "The link answers only while one of these devices is online."
 msgstr "ลิงก์จะตอบสนองเฉพาะเมื่ออุปกรณ์เหล่านี้เครื่องใดเครื่องหนึ่งออนไลน์"
+
+#. The page that makes a link to a program (T16 in DESIGN-UI.md), on ur.io, under the title Approval needed. The person pressed Share, and the act waits until they approve it on another device, with a presence key (a passkey or security key), or with the command ur approve, which stays as it is. No link exists before that. Keep the first sentence as in bot_run_approval_elsewhere.
+msgctxt "programs_share_pending"
+msgid "Decide on another of your devices, with a presence key, or with ur approve. The link is made once you approve."
+msgstr "ตัดสินใจบนอุปกรณ์เครื่องอื่นของคุณ ด้วยคีย์ยืนยันตัวตน หรือด้วย ur approve ลิงก์จะถูกสร้างเมื่อคุณอนุมัติ"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the device that would answer has not yet proved that its web name belongs to it.
 msgctxt "programs_share_unproved"
@@ -24327,6 +25263,11 @@ msgctxt "provider_key_saving"
 msgid "Saving"
 msgstr "กำลังบันทึก"
 
+#. Under the field for a provider key on an iPhone or iPad, only while the person looks at what they typed (the eye beside the field). iOS doesn't let an app keep something out of a screenshot, so this says that a screenshot taken now would show the key. The key is a secret that spends the person's money at an AI provider.
+msgctxt "provider_key_screenshot"
+msgid "A screenshot would show this key."
+msgstr "ภาพหน้าจอจะแสดงคีย์นี้"
+
 #. The words in the empty search field over a key's list of models.
 msgctxt "provider_key_search"
 msgid "Search models"
@@ -24800,6 +25741,26 @@ msgstr "ไม่พบรหัส QR ในรูปภาพ"
 msgctxt "quit"
 msgid "Quit"
 msgstr "ออก"
+
+#. Button of quit_enclave_title: quits the app although the enclave is lost.
+msgctxt "quit_anyway"
+msgid "Quit anyway"
+msgstr "ออกอยู่ดี"
+
+#. Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_line"
+msgid "If you quit, it can’t be finished later. You’d have to delete it, and until then it may cost money in your cloud account."
+msgstr "ถ้าออก จะกลับมาทำต่อให้เสร็จไม่ได้ คุณจะต้องลบ และจนกว่าจะลบอาจมีค่าใช้จ่ายในบัญชีคลาวด์ของคุณ"
+
+#. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+msgctxt "quit_enclave_title"
+msgid "Quit now? An enclave is being made"
+msgstr "ออกตอนนี้ไหม กำลังสร้าง enclave อยู่"
+
+#. Button of quit_enclave_title: the app stays open and nothing changes.
+msgctxt "quit_keep_open"
+msgid "Keep open"
+msgstr "เปิดไว้"
 
 #. Used in NetworkApp.swift.
 msgctxt "quit_urnetwork"
@@ -25458,6 +26419,11 @@ msgctxt "review_our_app"
 msgid "Would you like to review our app?"
 msgstr "ช่วยรีวิวแอปของพวกเราได้หรือเปล่า?"
 
+#. On ur.io, under the title Approval needed, on a page of the Bot where the person set a schedule, added a program or updated a template. The change waits until they approve it on another device, with a presence key (a passkey or security key), or with the command ur approve, which stays as it is. No run waits for it. Keep the first sentence as in bot_run_approval_elsewhere.
+msgctxt "review_pending_elsewhere"
+msgid "Decide on another of your devices, with a presence key, or with ur approve. Nothing changes until then."
+msgstr "ตัดสินใจบนอุปกรณ์เครื่องอื่นของคุณ ด้วยคีย์ยืนยันตัวตน หรือด้วย ur approve จะไม่มีอะไรเปลี่ยนแปลงจนกว่าจะถึงตอนนั้น"
+
 #. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The change was refused because an entered value isn't valid. Nothing was done.
 msgctxt "review_refused"
 msgid "This can’t be done as it is. Check what you entered."
@@ -26099,10 +27065,20 @@ msgctxt "set_up_action"
 msgid "Set up"
 msgstr "ตั้งค่า"
 
+#. The page that sets up Burner, Bot and Storage in a browser, on ur.io alone. Over this browser's safety number and its id. Another device of the person, or of their team's admin, shows the same number and lets this browser in.
+msgctxt "set_up_approve_browser"
+msgid "Approve this browser on one of your other devices. Check that both show the same number."
+msgstr "อนุมัติเบราว์เซอร์นี้บนอุปกรณ์เครื่องอื่นของคุณ ตรวจสอบว่าทั้งสองเครื่องแสดงหมายเลขเดียวกัน"
+
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.
 msgctxt "set_up_error_failed"
 msgid "Couldn’t set up Burner and Bot. Try again."
 msgstr "ตั้งค่า Burner และ Bot ไม่ได้ ลองอีกครั้ง"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
+msgctxt "set_up_error_no_unlock"
+msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
+msgstr "คอมพิวเตอร์นี้ตรวจสอบไม่ได้ว่าเป็นคุณ แต่รหัสกู้คืนต้องใช้การตรวจสอบนี้ ดำเนินการต่อโดยไม่มีคำเหล่านี้ไปก่อน แล้วค่อยสร้างรหัสในอุปกรณ์อื่นภายหลัง"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
 msgctxt "set_up_error_presence"
@@ -26113,6 +27089,16 @@ msgstr "เรายืนยันไม่ได้ว่าเป็นคุ
 msgctxt "set_up_error_sign_in"
 msgid "Sign in again to set up Burner and Bot."
 msgstr "ลงชื่อเข้าใช้อีกครั้งเพื่อตั้งค่า Burner และ Bot"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
+msgctxt "set_up_free_plan"
+msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
+msgstr "ในแพ็กเกจของคุณ อุปกรณ์แต่ละเครื่องเก็บอีเมลและเซสชันของตัวเอง และไม่แชร์ระหว่างอุปกรณ์ หากอุปกรณ์นี้หายหรือคุณลบแอป ข้อมูลเหล่านี้จะหายไป"
+
+#. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
+msgctxt "set_up_free_plan_browser"
+msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
+msgstr "ในแพ็กเกจของคุณ อุปกรณ์แต่ละเครื่องเก็บอีเมลและเซสชันของตัวเอง และไม่แชร์ระหว่างอุปกรณ์ หากอุปกรณ์นี้หายหรือคุณล้างข้อมูลของไซต์นี้ ข้อมูลเหล่านี้จะหายไป"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
@@ -26134,6 +27120,11 @@ msgctxt "set_up_later_text"
 msgid "If you lose access on all your devices, nothing can be brought back without these words."
 msgstr "หากคุณเข้าถึงไม่ได้บนอุปกรณ์ทุกเครื่อง จะกู้คืนอะไรไม่ได้เลยหากไม่มีคำเหล่านี้"
 
+#. The page that sets up Burner, Bot and Storage, on a device whose owner set no PIN, pattern, password or biometrics. Burner and Bot are product names.
+msgctxt "set_up_no_screen_lock"
+msgid "This device has no screen lock, so anyone who holds it can open Burner and Bot."
+msgstr "อุปกรณ์นี้ไม่มีการล็อกหน้าจอ ใครก็ตามที่ถืออยู่จึงเปิด Burner และ Bot ได้"
+
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the name of the device that was first. If the person doesn't know that device, somebody else may be signed in to their account. To approve is to let a device or a request in.
 msgctxt "set_up_not_yours"
 msgid "Not yours? Don’t approve anything, and change your password."
@@ -26148,6 +27139,11 @@ msgstr "อุปกรณ์อื่นของคุณเริ่มก่
 msgctxt "set_up_owner_first"
 msgid "An Owner must set up Burner and Bot first."
 msgstr "เจ้าของต้องตั้งค่า Burner และ Bot ก่อน"
+
+#. The page that sets up Burner, Bot and Storage in a browser, on ur.io alone. The button that shows the 12 words of the person’s new recovery code, which stay covered until it is pressed, and that opens their window again on the page.
+msgctxt "set_up_show_words"
+msgid "Show the words"
+msgstr "แสดงคำ"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under "Another of your devices started first." {device} is the name of that device, such as Pixel 9.
 msgctxt "set_up_started_by"
@@ -26168,6 +27164,16 @@ msgstr "ดำเนินการต่อโดยไม่มีคำเห
 msgctxt "set_up_words"
 msgid "Write down these 12 words and keep them safe. They are shown only once."
 msgstr "จดคำ 12 คำนี้และเก็บไว้ในที่ปลอดภัย คำเหล่านี้จะแสดงเพียงครั้งเดียว"
+
+#. The page that sets up Burner, Bot and Storage in a browser, on ur.io alone. Under set_up_words and over the 12 words of the person's new recovery code. The browser is the person's own web browser. 12 is the number of words.
+msgctxt "set_up_words_browser"
+msgid "Your browser may clear its data. If this is your only device, these 12 words are then the only way back."
+msgstr "เบราว์เซอร์ของคุณอาจล้างข้อมูล หากนี่เป็นอุปกรณ์เพียงเครื่องเดียวของคุณ คำ 12 คำนี้จะเป็นทางเดียวที่จะกลับเข้ามาได้"
+
+#. The page that sets up Burner and Bot in a browser, on ur.io alone, in the window that shows the 12 words of a new recovery code: the words could not be made or read. Closing the window ("this") and pressing the button again tries once more.
+msgctxt "set_up_words_failed"
+msgid "Couldn’t show the words. Close this and try again."
+msgstr "แสดงคำไม่ได้ ปิดหน้าต่างนี้แล้วลองอีกครั้ง"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button under the 12 words of a new recovery code: the person says that they wrote the words down.
 msgctxt "set_up_wrote_down"
@@ -26223,6 +27229,11 @@ msgstr "จำนวนครั้งที่ใช้"
 msgctxt "settings_approvals_changed"
 msgid "The item changed or could not be verified. Review the current list."
 msgstr "รายการเปลี่ยนไปหรือยืนยันไม่ได้ โปรดตรวจสอบรายการปัจจุบัน"
+
+#. Account Settings, pending approvals for the enrolled device. Confirm this decision?
+msgctxt "settings_approvals_confirm"
+msgid "Confirm this decision?"
+msgstr "ยืนยันการตัดสินใจนี้ไหม"
 
 #. Settings > Pending approvals: nothing waits for the person
 msgctxt "settings_approvals_empty"
@@ -26409,40 +27420,30 @@ msgctxt "settings_group_devices"
 msgid "Devices and services"
 msgstr "อุปกรณ์และบริการ"
 
-#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.
-msgctxt "settings_keep_running"
-msgid "Keep running in the background"
-msgstr "ทำงานต่อในเบื้องหลัง"
-
-#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.
-msgctxt "settings_keep_running_indexer"
-msgid "This computer is your network's indexer, so it has to keep running."
-msgstr "คอมพิวเตอร์เครื่องนี้เป็นตัวทำดัชนีของเครือข่ายคุณ จึงต้องทำงานต่อไป"
-
-#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.
-msgctxt "settings_keep_running_line"
-msgid "Scheduled programs and new mail don't wait for the app."
-msgstr "โปรแกรมตามกำหนดเวลาและอีเมลใหม่ไม่ต้องรอให้เปิดแอป"
-
-#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.
-msgctxt "settings_keep_running_own_ur"
-msgid "The ur you installed yourself keeps it running."
-msgstr "ur ที่คุณติดตั้งเองทำให้ทำงานต่อไป"
+#. Settings on a Mac, in the System group: the button under settings_startup_login_items. It opens the Login Items page of the Mac's System Settings.
+msgctxt "settings_open_login_items"
+msgid "Open Login Items"
+msgstr "เปิดรายการเข้าสู่ระบบ"
 
 #. Account Settings, pending approvals for the enrolled device. Pending approvals
 msgctxt "settings_pending_approvals"
 msgid "Pending approvals"
 msgstr "คำขอที่รอการอนุมัติ"
 
-#. Account Settings, signed policy disclosures acknowledged by this person. Personal disclosures
-msgctxt "settings_personal_disclosures"
-msgid "Personal disclosures"
-msgstr "ประกาศส่วนบุคคล"
-
 #. Account > Settings: the row, and the title of the screen it opens, for the app's rating and feedback survey (Q-UI-16: the survey moves here from the Support tab). Rate as in give a rating to.
 msgctxt "settings_rate_urnetwork"
 msgid "Rate URnetwork"
 msgstr "ให้คะแนน URnetwork"
+
+#. Settings on a Mac, in the System section: shown under the switch "Launch URnetwork on system startup" while macOS doesn't open the app at the sign-in, because the person has to allow it in System Settings, under Login Items. A button to that page follows (settings_open_login_items).
+msgctxt "settings_startup_login_items"
+msgid "macOS doesn’t open URnetwork when you sign in. Allow it in Login Items."
+msgstr "macOS ไม่เปิด URnetwork เมื่อคุณลงชื่อเข้าใช้ อนุญาตได้ในรายการเข้าสู่ระบบ"
+
+#. Settings on Windows, in the General section, and on a Mac, in the System section, the line under the switch "Launch URnetwork on system startup", shown while the app has its Burner and Bot tabs. The app itself receives the mail and runs Bot on this computer: with the window closed it goes on in the notification area, and after Quit it does neither until it is started again. The switch starts it hidden when the person signs in to Windows. "Bot" is the name of a tab and stays as it is.
+msgctxt "settings_startup_sidecar_line"
+msgid "Mail arrives and Bot works on this computer only while URnetwork is running."
+msgstr "บนคอมพิวเตอร์เครื่องนี้ อีเมลจะเข้ามาและ Bot จะทำงานเฉพาะเมื่อ URnetwork ทำงานอยู่เท่านั้น"
 
 #. A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.
 msgctxt "settings_trial_reminder"
@@ -26715,6 +27716,11 @@ msgctxt "sign_in_failed"
 msgid "Sign in failed"
 msgstr "ลงชื่อเข้าใช้ไม่สำเร็จ"
 
+#. On the desktop apps, while a sign-in page is open in the person's own browser: connecting a service (Settings > Connected services) or the person's own cloud (CL2, CL10 in DESIGN-UI.md). The person finishes there, and the app goes on by itself. Under it stand Cancel and "Open the page again".
+msgctxt "sign_in_finish_in_browser"
+msgid "Finish signing in in your browser."
+msgstr "ลงชื่อเข้าใช้ให้เสร็จในเบราว์เซอร์ของคุณ"
+
 #. Account > sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
 msgctxt "sign_in_method_add_failed"
 msgid "We couldn't add the sign-in method. Try again."
@@ -26738,6 +27744,16 @@ msgstr "ลบวิธีลงชื่อเข้าใช้ไม่ได
 msgctxt "sign_in_methods"
 msgid "Sign-In Methods"
 msgstr "วิธีลงชื่อเข้าใช้"
+
+#. Button on the desktop apps, while a sign-in page is open in the person's own browser (connected services, ChatGPT and Grok plans, the person's own cloud): opens the same sign-in's page once more, for a person who closed it. It starts no new sign-in.
+msgctxt "sign_in_open_page_again"
+msgid "Open the page again"
+msgstr "เปิดหน้านี้อีกครั้ง"
+
+#. On the desktop apps: a sign-in that waited for the person's browser ended because the person started another one on the same computer (connected services, ChatGPT and Grok plans, the person's own cloud). Only the newest goes on.
+msgctxt "sign_in_replaced"
+msgid "You started another sign-in, so this one ended."
+msgstr "คุณเริ่มลงชื่อเข้าใช้อีกรายการ รายการนี้จึงสิ้นสุดลง"
 
 #. Login stack: full-width Apple sign-in button on platforms that use the ur.io browser bridge
 msgctxt "sign_in_with_apple"
@@ -26793,6 +27809,51 @@ msgctxt "sign_out_browser_still_listed"
 msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
 msgstr "ลบข้อมูลของเบราว์เซอร์นี้แล้ว แต่แจ้งเครือข่ายของคุณไม่ได้ เบราว์เซอร์นี้จึงยังอยู่ในรายการอุปกรณ์ของคุณจนกว่าคุณจะนำออกจากอุปกรณ์อื่น"
 
+#. Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.
+msgctxt "sign_out_device_leaves"
+msgid "This device leaves your network and its keys are deleted. When you sign in here again, another of your devices or your recovery code has to let it in."
+msgstr "อุปกรณ์นี้จะออกจากเครือข่ายของคุณและคีย์ของอุปกรณ์จะถูกลบ เมื่อคุณเข้าสู่ระบบที่นี่อีกครั้ง อุปกรณ์อื่นของคุณหรือรหัสกู้คืนต้องอนุมัติเครื่องนี้"
+
+#. In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_device_stays"
+msgid "This device can’t leave your network right now. You can still sign out and leave everything here."
+msgstr "ขณะนี้อุปกรณ์นี้ออกจากเครือข่ายของคุณไม่ได้ คุณยังออกจากระบบและเก็บทุกอย่างไว้ที่นี่ได้"
+
+#. Signing out didn't go through. The person is still signed in, and nothing was deleted.
+msgctxt "sign_out_failed"
+msgid "You weren’t signed out. Nothing changed. Try again."
+msgstr "คุณยังไม่ได้ออกจากระบบ ไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้ง"
+
+#. After "You can still sign out and leave everything here.": nothing is lost by it. "Everything" is this device's keys and what it stores for this network.
+msgctxt "sign_out_found_again"
+msgid "Signing in to this network here again finds everything."
+msgstr "เมื่อเข้าสู่ระบบเครือข่ายนี้ที่นี่อีกครั้งก็จะพบทุกอย่างเหมือนเดิม"
+
+#. Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.
+msgctxt "sign_out_last_device"
+msgid "This is your only device, and you have no recovery code. If you sign out, you can’t use Burner and Bot on this account again."
+msgstr "นี่เป็นอุปกรณ์เดียวของคุณ และคุณไม่มีรหัสกู้คืน หากออกจากระบบ คุณจะใช้ Burner และ Bot ในบัญชีนี้ไม่ได้อีก"
+
+#. A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.
+msgctxt "sign_out_leave"
+msgid "Sign out and leave it here"
+msgstr "ออกจากระบบและเก็บไว้ที่นี่"
+
+#. Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_no_answer"
+msgid "Burner and Bot aren’t answering on this computer. If you sign out now, it stays one of your devices, everything stays here, and they may keep running."
+msgstr "Burner และ Bot ไม่ตอบสนองในคอมพิวเตอร์นี้ หากออกจากระบบตอนนี้ คอมพิวเตอร์นี้จะยังเป็นหนึ่งในอุปกรณ์ของคุณ ทุกอย่างจะยังอยู่ที่นี่ และ Burner กับ Bot อาจทำงานต่อไป"
+
+#. In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_offline"
+msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
+msgstr "คุณออฟไลน์อยู่ อุปกรณ์นี้จึงยังเป็นหนึ่งในอุปกรณ์ของคุณ คีย์และสิ่งที่จัดเก็บไว้จะยังอยู่ที่นี่ และจะพบเมื่อเข้าสู่ระบบที่นี่ครั้งถัดไป หากต้องการนำอุปกรณ์นี้ออก ให้ออกจากระบบขณะออนไลน์"
+
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_own_ur"
+msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
+msgstr "ur ที่คุณติดตั้งไว้ในคอมพิวเตอร์นี้เป็นตัวเรียกใช้ Burner และ Bot คอมพิวเตอร์นี้จึงยังเป็นหนึ่งในอุปกรณ์ของคุณ คีย์และสิ่งที่จัดเก็บไว้จะยังอยู่ที่นี่ และ ur จะทำงานต่อไป หากต้องการนำคอมพิวเตอร์นี้ออกจากเครือข่ายของคุณ ให้เรียกใช้ {}"
+
 #. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
 msgctxt "sign_out_remove_browser"
 msgid "Also remove this browser"
@@ -26807,6 +27868,102 @@ msgstr "ลบอีเมล แชท และไฟล์ที่เบร�
 msgctxt "sign_out_remove_unavailable"
 msgid "This browser can’t be removed right now."
 msgstr "ยังนำเบราว์เซอร์นี้ออกไม่ได้ในขณะนี้"
+
+#. ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"
+msgctxt "sign_out_storage_delete"
+msgid "Delete storage and sign out"
+msgstr "ลบพื้นที่จัดเก็บและออกจากระบบ"
+
+#. Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.
+msgctxt "sign_out_storage_elsewhere"
+msgid "Your network’s storage is on {}. It stays there."
+msgstr "พื้นที่จัดเก็บของเครือข่ายคุณอยู่บน {} และจะยังอยู่ที่นั่น"
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_folders"
+msgid "{} folder"
+msgid_plural "{} folders"
+msgstr[0] "{} โฟลเดอร์"
+
+#. Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.
+msgctxt "sign_out_storage_hosted"
+msgid "URnetwork keeps your network’s storage. It stays there."
+msgstr "URnetwork เก็บพื้นที่จัดเก็บของเครือข่ายคุณไว้ และจะยังอยู่ที่นั่น"
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_mailboxes"
+msgid "{} mailbox"
+msgid_plural "{} mailboxes"
+msgstr[0] "{} กล่องจดหมาย"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"
+msgctxt "sign_out_storage_more_devices"
+msgid "{} more device"
+msgid_plural "{} more devices"
+msgstr[0] "อุปกรณ์อื่นอีก {} เครื่อง"
+
+#. Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"
+msgctxt "sign_out_storage_more_people"
+msgid "{} more person"
+msgid_plural "{} more people"
+msgstr[0] "คนอื่นอีก {} คน"
+
+#. In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_moving"
+msgid "Your storage is being moved. This device can leave your network once that’s finished. You can still sign out and leave everything here."
+msgstr "กำลังย้ายพื้นที่จัดเก็บของคุณ เมื่อเสร็จแล้วอุปกรณ์นี้จึงออกจากเครือข่ายของคุณได้ คุณยังออกจากระบบและเก็บทุกอย่างไว้ที่นี่ได้"
+
+#. Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".
+msgctxt "sign_out_storage_own"
+msgid "Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
+msgstr "มีเพียงอุปกรณ์นี้ที่ใช้พื้นที่จัดเก็บของเครือข่ายนี้ การออกจากระบบจะลบอย่างถาวรทั้งไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน URnetwork ไม่มีสำเนา"
+
+#. In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.
+msgctxt "sign_out_storage_shared"
+msgid "Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here."
+msgstr "มีผู้อื่นใช้พื้นที่จัดเก็บของเครือข่ายคุณบนอุปกรณ์นี้: {} อุปกรณ์นี้จึงต้องอยู่ในเครือข่ายของคุณต่อไป คุณยังออกจากระบบและเก็บทุกอย่างไว้ที่นี่ได้"
+
+#. After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.
+msgctxt "sign_out_storage_shared_reach"
+msgid "They can’t reach it until you sign in again."
+msgstr "พวกเขาจะเข้าถึงไม่ได้จนกว่าคุณจะเข้าสู่ระบบอีกครั้ง"
+
+#. ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it
+msgctxt "sign_out_storage_title"
+msgid "Delete this network’s storage?"
+msgstr "ลบพื้นที่จัดเก็บของเครือข่ายนี้ไหม"
+
+#. In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.
+msgctxt "sign_out_storage_unreadable"
+msgid "The storage on this device can’t be read. If you sign out, it stays here, and other devices of your network may still need it. Signing in to this network here finds it again. Without another device, you need a recovery code to open it."
+msgstr "อ่านพื้นที่จัดเก็บบนอุปกรณ์นี้ไม่ได้ หากคุณออกจากระบบ พื้นที่จัดเก็บจะยังอยู่ที่นี่ และอุปกรณ์อื่นในเครือข่ายของคุณอาจยังต้องใช้ เมื่อเข้าสู่ระบบเครือข่ายนี้ที่นี่อีกครั้งก็จะพบ หากไม่มีอุปกรณ์อื่น คุณต้องใช้รหัสกู้คืนเพื่อเปิด"
+
+#. Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"
+msgctxt "sign_out_storage_vaults"
+msgid "{} vault of saved logins"
+msgid_plural "{} vaults of saved logins"
+msgstr[0] "ตู้นิรภัยข้อมูลเข้าสู่ระบบที่บันทึกไว้ {} ตู้"
+
+#. The title of the question before a person signs out of the app on this device.
+msgctxt "sign_out_title"
+msgid "Sign out?"
+msgstr "ออกจากระบบไหม"
+
+#. Signing out needs the device's keys, which are locked. Burner and Bot are names.
+msgctxt "sign_out_unlock_first"
+msgid "Unlock Burner and Bot first, then sign out."
+msgstr "ปลดล็อก Burner และ Bot ก่อน แล้วออกจากระบบ"
+
+#. Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.
+msgctxt "sign_out_unsaved"
+msgid "{} session has work that isn’t saved. Signing out deletes it."
+msgid_plural "{} sessions have work that isn’t saved. Signing out deletes it."
+msgstr[0] "มี {} เซสชันที่มีงานซึ่งยังไม่ได้บันทึก การออกจากระบบจะลบงานนั้น"
+
+#. Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.
+msgctxt "sign_out_unsaved_unknown"
+msgid "Some sessions couldn’t be checked. They may have work that isn’t saved."
+msgstr "ตรวจสอบบางเซสชันไม่ได้ อาจมีงานที่ยังไม่ได้บันทึก"
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
@@ -27255,8 +28412,8 @@ msgstr "โหลดรายละเอียดการต่ออายุ
 
 #. Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.
 msgctxt "site_sub_ends_on"
-msgid "Ends on {date}"
-msgstr "สิ้นสุดในวันที่ {date}"
+msgid "Ends on {}"
+msgstr "สิ้นสุดในวันที่ {}"
 
 #. Subscription: free plan body
 msgctxt "site_sub_free_body"
@@ -27325,8 +28482,8 @@ msgstr "ระบบเรียกเก็บเงินการสมัค
 
 #. Subscription: date line when auto-renew is on. {date} is a localized date.
 msgctxt "site_sub_renews_on"
-msgid "Renews on {date}"
-msgstr "ต่ออายุในวันที่ {date}"
+msgid "Renews on {}"
+msgstr "ต่ออายุในวันที่ {}"
 
 #. Subscription: undo a pending cancellation while the paid period is still running.
 msgctxt "site_sub_resume"
@@ -27677,6 +28834,11 @@ msgstr "แทนที่ทักษะอื่นที่ใช้ชื่
 msgctxt "skills_talk"
 msgid "Talk"
 msgstr "สนทนา"
+
+#. Android personal skill review, terms.
+msgctxt "skills_terms"
+msgid "Review the changed license"
+msgstr "ตรวจสอบใบอนุญาตที่เปลี่ยนแปลง"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
 msgctxt "skills_update_available"
@@ -28362,6 +29524,21 @@ msgctxt "storage_act_refused"
 msgid "That change didn’t go through."
 msgstr "การเปลี่ยนแปลงนั้นไม่สำเร็จ"
 
+#. Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.
+msgctxt "storage_aside_delete_body"
+msgid "It holds what this device stored until {}: files, mail, saved logins and sessions."
+msgstr "ในนี้มีสิ่งที่อุปกรณ์นี้จัดเก็บไว้จนถึง {} ได้แก่ ไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน"
+
+#. The second paragraph under "Delete this storage for good?", for a storage of this device's own that it could use again. "It" is the storage.
+msgctxt "storage_aside_delete_final"
+msgid "After this, this device can’t go back to it."
+msgstr "หลังจากนั้น อุปกรณ์นี้จะกลับไปใช้พื้นที่นี้ไม่ได้"
+
+#. A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.
+msgctxt "storage_aside_row"
+msgid "Storage this device used before"
+msgstr "พื้นที่จัดเก็บที่อุปกรณ์นี้เคยใช้"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.
 msgctxt "storage_backup_line"
 msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone’s backup carries them."
@@ -28509,8 +29686,8 @@ msgstr "ข้อมูลของคุณอยู่บน Confidential VM �
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
-msgid "Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it."
-msgstr "ข้อมูลของคุณอยู่บนเอนเคลฟตัวทำดัชนีของคุณ บนดิสก์ที่ {} ข้อมูลถูกปิดผนึก: {} เห็นแค่ขนาดและเวลา ไม่เห็นเนื้อหาเลย"
+msgid "Your data lives on your indexer enclave, on its disk at {0}. It’s sealed: {0} sees its sizes and timing, never what’s in it."
+msgstr "ข้อมูลของคุณอยู่บนเอนเคลฟตัวทำดัชนีของคุณ บนดิสก์ที่ {0} ข้อมูลถูกปิดผนึก: {0} เห็นแค่ขนาดและเวลา ไม่เห็นเนื้อหาเลย"
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
@@ -28587,6 +29764,16 @@ msgctxt "storage_indexer"
 msgid "Store indexer"
 msgstr "ตัวจัดทำดัชนีที่เก็บข้อมูล"
 
+#. In the row of a storage that this device keeps beside the one it uses, after a try to delete it: other devices or people use it, so nothing was deleted.
+msgctxt "storage_kept_shared"
+msgid "Others use it, so it stays here."
+msgstr "มีผู้อื่นใช้อยู่ จึงยังอยู่ที่นี่"
+
+#. In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.
+msgctxt "storage_kept_unread"
+msgid "It can’t be read right now, so it stays here. Try again later."
+msgstr "ตอนนี้อ่านไม่ได้ จึงยังอยู่ที่นี่ ลองอีกครั้งในภายหลัง"
+
 #. In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.
 msgctxt "storage_key_no_device"
 msgid "No other device of yours is known to hold the key to your private storage. Open your other devices: one of them may still have it."
@@ -28601,6 +29788,11 @@ msgstr "เปิด URnetwork บนอุปกรณ์เครื่อง�
 msgctxt "storage_keys_missing"
 msgid "This phone’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
 msgstr "ที่เก็บข้อมูลของโทรศัพท์นี้กลับมาจากข้อมูลสำรองแล้ว แต่กุญแจยังไม่กลับมา การกู้คืนของคุณจะนำกุญแจกลับมา หากไม่มีจะอ่านที่เก็บนี้ไม่ได้"
+
+#. Account, Storage, on a computer whose files were restored from a backup without the keys, which the backup never holds.
+msgctxt "storage_keys_missing_computer"
+msgid "This computer’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
+msgstr "ที่เก็บข้อมูลของคอมพิวเตอร์นี้กลับมาจากข้อมูลสำรองแล้ว แต่กุญแจยังไม่กลับมา การกู้คืนของคุณจะนำกุญแจกลับมา หากไม่มีจะอ่านที่เก็บนี้ไม่ได้"
 
 #. Moving storage: a repo that holds the team's list of people and devices
 msgctxt "storage_kind_directory"
@@ -28631,6 +29823,11 @@ msgstr "ประวัติ"
 msgctxt "storage_kind_secret"
 msgid "Saved secret"
 msgstr "ความลับที่บันทึกไว้"
+
+#. After "Only the person who left it here can open or delete it": the other way to free the space on an Android phone, in its Settings. "Yours included" means the data of whoever reads this.
+msgctxt "storage_left_clear_data"
+msgid "You can also free the space by clearing this app’s data in the phone’s settings. That deletes everything the app keeps on this phone, yours included."
+msgstr "คุณยังเพิ่มพื้นที่ว่างได้โดยล้างข้อมูลของแอปนี้ในการตั้งค่าของโทรศัพท์ ซึ่งจะลบทุกอย่างที่แอปเก็บไว้ในโทรศัพท์เครื่องนี้ รวมถึงข้อมูลของคุณด้วย"
 
 #. Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.
 msgctxt "storage_left_delete_body"
@@ -29007,10 +30204,220 @@ msgctxt "storage_repo_stays"
 msgid "Stays there"
 msgstr "อยู่ที่เดิม"
 
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the row that opens it, and its page's title
+msgctxt "storage_restore"
+msgid "Restore from an export"
+msgstr "กู้คืนจากข้อมูลที่ส่งออก"
+
+#. The page "Restore from an export", for a person whose only device is this one: what it is for, above the button that opens the system's folder picker
+msgctxt "storage_restore_about_app"
+msgid "For when this device is all you have left. Choose an export of your storage and enter your 12 words."
+msgstr "สำหรับเมื่อคุณเหลือเพียงอุปกรณ์นี้ เลือกข้อมูลพื้นที่จัดเก็บที่ส่งออกไว้ แล้วป้อนคำ 12 คำของคุณ"
+
+#. The page "Restore from an export", for a person whose only device is this one: the three days are over and this device is approved. The field for the 12 words of the recovery code is under it
+msgctxt "storage_restore_admitted_app"
+msgid "This device is let in. Enter your 12 words to open your mail and sessions."
+msgstr "อุปกรณ์นี้ได้รับอนุมัติแล้ว ป้อนคำ 12 คำของคุณเพื่อเปิดอีเมลและเซสชัน"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": while the picked export is read whole, before anything is shown of it
+msgctxt "storage_restore_checking"
+msgid "Checking the export"
+msgstr "กำลังตรวจสอบข้อมูลที่ส่งออก"
+
+#. The page "Restore from an export", for a person whose only device is this one: before it starts, and while it waits for three days. {from} is a date with its time, {until} the last day, a date alone. Reading and writing work only once the words were entered again
+msgctxt "storage_restore_dates_app"
+msgid "Open the app between {0} and {1} and enter your 12 words again. After that you can read and write. Keep the words at hand."
+msgstr "เปิดแอประหว่าง {0} ถึง {1} แล้วป้อนคำ 12 คำของคุณอีกครั้ง หลังจากนั้นคุณจะอ่านและเขียนได้ เก็บคำเหล่านี้ไว้ใกล้ตัว"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": one device the export knows, by the day it was let in: its name can't be read yet
+msgctxt "storage_restore_device"
+msgid "Let in on {}"
+msgstr "อนุมัติเมื่อ {}"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the title over the devices the export knows. They have no names here
+msgctxt "storage_restore_devices"
+msgid "Devices in this export"
+msgstr "อุปกรณ์ในข้อมูลที่ส่งออกนี้"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the button that asks for the 12 words
+msgctxt "storage_restore_enter"
+msgid "Enter your 12 words"
+msgstr "ป้อนคำ 12 คำของคุณ"
+
+#. The page "Restore from an export", for a person whose only device is this one: the picked folder has no export of this network, or one with files missing or changed
+msgctxt "storage_restore_files_app"
+msgid "This isn’t a whole export of your network. Choose the folder it’s in, with all its files."
+msgstr "นี่ไม่ใช่ข้อมูลที่ส่งออกครบถ้วนของเครือข่ายคุณ เลือกโฟลเดอร์ที่มีข้อมูลนี้พร้อมไฟล์ทั้งหมด"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": a button that picks the folder of the export
+msgctxt "storage_restore_folder"
+msgid "Choose the export’s folder"
+msgstr "เลือกโฟลเดอร์ของข้อมูลที่ส่งออก"
+
+#. The page "Restore from an export", for a person whose only device is this one: the system doesn't let the app read the picked folder
+msgctxt "storage_restore_folder_unread"
+msgid "The app can’t read this folder. Copy the export to this device and choose it there."
+msgstr "แอปอ่านโฟลเดอร์นี้ไม่ได้ คัดลอกข้อมูลที่ส่งออกมายังอุปกรณ์นี้แล้วเลือกจากที่นั่น"
+
+#. The page "Restore from an export", for a person whose only device is this one: a button. It removes what a stopped restore wrote on this device
+msgctxt "storage_restore_give_up"
+msgid "Give up this restore"
+msgstr "ล้มเลิกการกู้คืนนี้"
+
+#. The page "Restore from an export", for a person whose only device is this one: under the question storage_restore_give_up_title. {size} is a size, such as 2.1 GB. The button that says yes is 'Remove'
+msgctxt "storage_restore_give_up_body"
+msgid "This removes the {} it has written to this device. Your export stays as it is, and you can choose it again."
+msgstr "การดำเนินการนี้จะลบ {} ที่เขียนลงในอุปกรณ์นี้ ข้อมูลที่ส่งออกของคุณยังอยู่เหมือนเดิม และคุณเลือกได้อีกครั้ง"
+
+#. The page "Restore from an export", for a person whose only device is this one: the question after the button storage_restore_give_up
+msgctxt "storage_restore_give_up_title"
+msgid "Give up this restore?"
+msgstr "ล้มเลิกการกู้คืนนี้ไหม"
+
+#. The page "Restore from an export", for a person whose only device is this one: while what a stopped restore wrote is being removed
+msgctxt "storage_restore_giving_up"
+msgid "Removing what was restored"
+msgstr "กำลังลบสิ่งที่กู้คืนไว้"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line
+msgctxt "storage_restore_in_use_app"
+msgid "This device already holds storage, or another program has it open. Nothing was changed."
+msgstr "อุปกรณ์นี้มีพื้นที่จัดเก็บอยู่แล้ว หรือโปรแกรมอื่นกำลังเปิดอยู่ ไม่มีอะไรเปลี่ยนแปลง"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
+msgctxt "storage_restore_indexer_app"
+msgid "This export is from a store indexer. It can’t be restored onto this device."
+msgstr "ข้อมูลนี้ส่งออกจากตัวจัดทำดัชนีที่เก็บข้อมูล จึงกู้คืนลงในอุปกรณ์นี้ไม่ได้"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because this very device is one of those the export lists
+msgctxt "storage_restore_known_app"
+msgid "This device is already in this export, so it can’t be restored here."
+msgstr "อุปกรณ์นี้อยู่ในข้อมูลที่ส่งออกชุดนี้อยู่แล้ว จึงกู้คืนที่นี่ไม่ได้"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the page was not opened in the days it had to be. Under it the button "Enter your 12 words"
+msgctxt "storage_restore_lapsed"
+msgid "This request ran out. Enter your 12 words to ask again. The three days start over."
+msgstr "คำขอนี้หมดอายุแล้ว ป้อนคำ 12 คำของคุณเพื่อขออีกครั้ง โดยจะเริ่มนับสามวันใหม่"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": of the checked export. The page can't say that nothing came after it
+msgctxt "storage_restore_made"
+msgid "This export was made on {}. Everything newer will be gone."
+msgstr "ข้อมูลนี้ส่งออกเมื่อ {} ทุกอย่างที่ใหม่กว่านั้นจะหายไป"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": below the dates
+msgctxt "storage_restore_mail"
+msgid "Mail that arrives until then may be lost. Some senders keep trying for up to five days, others give up within a day."
+msgstr "อีเมลที่มาถึงก่อนหน้านั้นอาจหายไป ผู้ส่งบางรายลองส่งซ้ำนานถึงห้าวัน บางรายเลิกภายในหนึ่งวัน"
+
+#. The page "Restore from an export", for a person whose only device is this one: before it starts, and while it waits for three days: what works and what doesn't. Burner, Bot and Storage are names of parts of the app
+msgctxt "storage_restore_meanwhile"
+msgid "Until then the VPN and your account work as always. Burner, Bot and Storage open once you’ve entered your 12 words again."
+msgstr "ระหว่างนั้น VPN และบัญชีของคุณใช้งานได้ตามปกติ ส่วน Burner, Bot และพื้นที่จัดเก็บจะเปิดเมื่อคุณป้อนคำ 12 คำอีกครั้งแล้ว"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because other people are in the network. One of them approves this device in their app
+msgctxt "storage_restore_members_app"
+msgid "This export has other members. Ask one of them to open the app and let this device in."
+msgstr "ข้อมูลที่ส่งออกชุดนี้มีสมาชิกคนอื่น ขอให้คนใดคนหนึ่งเปิดแอปแล้วอนุมัติอุปกรณ์นี้"
+
+#. On the pages of Burner, Bot and Storage, in place of what they show: the person has to pick the export or enter their 12 words. The button beside it says 'Continue'
+msgctxt "storage_restore_needs_you"
+msgid "The restore from an export is waiting for you."
+msgstr "การกู้คืนจากข้อมูลที่ส่งออกกำลังรอคุณอยู่"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full
+msgctxt "storage_restore_no_room_app"
+msgid "This device has no room for this export. Free up some space and try again."
+msgstr "อุปกรณ์นี้ไม่มีที่ว่างสำหรับข้อมูลที่ส่งออกชุดนี้ เพิ่มที่ว่างแล้วลองอีกครั้ง"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the export was made before the person had 12 words
+msgctxt "storage_restore_no_words"
+msgid "This export was made before you had 12 words, so they can’t open it. Only a device that is in it can."
+msgstr "ตอนที่ส่งออกข้อมูลนี้คุณยังไม่มีคำ 12 คำ คำเหล่านั้นจึงเปิดไม่ได้ มีเพียงอุปกรณ์ที่อยู่ในข้อมูลนี้เท่านั้นที่เปิดได้"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": a box the person ticks before it goes on
+msgctxt "storage_restore_none_left"
+msgid "I have no other device left. These lose their access."
+msgstr "ฉันไม่มีอุปกรณ์อื่นเหลืออยู่แล้ว อุปกรณ์เหล่านี้จะเสียสิทธิ์เข้าถึง"
+
+#. The page "Restore from an export", for a person whose only device is this one: while it checks or restores. It stops when the app is closed, and the person then picks the same export again
+msgctxt "storage_restore_open_app"
+msgid "Keep the app open until it’s done. If it closes, choose the same export and it goes on."
+msgstr "เปิดแอปค้างไว้จนกว่าจะเสร็จ หากแอปปิดไป ให้เลือกข้อมูลที่ส่งออกชุดเดิมแล้วจะทำต่อ"
+
+#. The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device
+msgctxt "storage_restore_other_device_app"
+msgid "If you still have another device, open the app there and let this one in instead. That doesn’t take three days."
+msgstr "หากคุณยังมีอุปกรณ์อื่น ให้เปิดแอปบนอุปกรณ์นั้นแล้วอนุมัติอุปกรณ์นี้แทน วิธีนี้ไม่ต้องรอสามวัน"
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up
+msgctxt "storage_restore_other_export"
+msgid "A restore of another export, or with other words, stopped on this device. Go on with that one, or give it up first."
+msgstr "มีการกู้คืนจากข้อมูลที่ส่งออกชุดอื่นหรือด้วยคำอื่นหยุดค้างอยู่บนอุปกรณ์นี้ ทำรายการนั้นต่อ หรือล้มเลิกก่อน"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the check or the restore ended for a reason the page doesn't know. The same buttons are under it
+msgctxt "storage_restore_retry"
+msgid "That didn’t work. Try again."
+msgstr "ไม่สำเร็จ ลองอีกครั้ง"
+
+#. The page "Restore from an export", for a person whose only device is this one: under the size of the export. {need} and {free} are sizes, such as 2.1 GB
+msgctxt "storage_restore_room"
+msgid "It needs {0}. This device has {1} free."
+msgstr "ต้องใช้ {0} อุปกรณ์นี้มีที่ว่าง {1}"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": while the export is written into this browser
+msgctxt "storage_restore_running"
+msgid "Restoring your storage"
+msgstr "กำลังกู้คืนพื้นที่จัดเก็บของคุณ"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the page was closed on the way
+msgctxt "storage_restore_stopped"
+msgid "The restore stopped. Choose the same export and it goes on."
+msgstr "การกู้คืนหยุดลง เลือกข้อมูลที่ส่งออกชุดเดิมแล้วจะทำต่อ"
+
+#. The page "Restore from an export", for a person whose only device is this one: a restore stopped on the way. It says which export goes on with it
+msgctxt "storage_restore_stopped_made"
+msgid "It was from the export made on {}."
+msgstr "เป็นการกู้คืนจากข้อมูลที่ส่งออกเมื่อ {}"
+
+#. On the pages of Burner, Bot and Storage, in place of what they show: this device is restoring its storage, or waits after it. There is nothing to do
+msgctxt "storage_restore_under_way"
+msgid "A restore from an export is under way."
+msgstr "กำลังกู้คืนจากข้อมูลที่ส่งออก"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the storage is back, but the words could not be handed in, so no wait runs yet
+msgctxt "storage_restore_unfiled"
+msgid "Your storage is back. Enter your 12 words once more to start the three days."
+msgstr "พื้นที่จัดเก็บของคุณกลับมาแล้ว ป้อนคำ 12 คำของคุณอีกครั้งเพื่อเริ่มนับสามวัน"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the title while it waits
+msgctxt "storage_restore_waiting"
+msgid "Your storage is restored and waiting"
+msgstr "กู้คืนพื้นที่จัดเก็บของคุณแล้วและกำลังรอ"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the export doesn't know the words
+msgctxt "storage_restore_words_other"
+msgid "These words don’t belong to this export. They are another person’s, or you got them after this export was made. Try an export made after you got these words."
+msgstr "คำเหล่านี้ไม่ใช่ของข้อมูลที่ส่งออกชุดนี้ อาจเป็นของคนอื่น หรือคุณได้มาหลังจากส่งออกแล้ว ลองใช้ข้อมูลที่ส่งออกหลังจากที่คุณได้คำเหล่านี้"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the words were replaced by newer ones before the export was made
+msgctxt "storage_restore_words_replaced"
+msgid "You replaced these words before this export was made. Enter your newer 12 words."
+msgstr "คุณเปลี่ยนคำเหล่านี้ไปก่อนส่งออกข้อมูลนี้ ป้อนคำ 12 คำชุดใหม่กว่าของคุณ"
+
+#. ur.io/app and the apps, on the free plan, "Restore from an export": the entry is no 12 words of a recovery code. Which one is wrong is never said
+msgctxt "storage_restore_words_wrong"
+msgid "These aren’t 12 valid words. Check them and try again."
+msgstr "นี่ไม่ใช่คำ 12 คำที่ถูกต้อง ตรวจสอบแล้วลองอีกครั้ง"
+
 #. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
 msgctxt "storage_size_and_room"
 msgid "{0} stored · {1} free on its disk"
 msgstr "จัดเก็บ {0} · ว่างบนดิสก์ {1}"
+
+#. On Storage, after this device lost its keys and started over: the network's storage was on another device of the person's all along, and this device now uses that one. {device} is that device's name.
+msgctxt "storage_start_joined"
+msgid "Your network’s storage is on {}. This device uses it from now on."
+msgstr "พื้นที่จัดเก็บของเครือข่ายคุณอยู่บน {} อุปกรณ์นี้จะใช้พื้นที่นั้นตั้งแต่นี้ไป"
 
 #. On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.
 msgctxt "storage_start_own"
@@ -29021,6 +30428,11 @@ msgstr "มีเพียงอุปกรณ์นี้ที่มีพื
 msgctxt "storage_store_cap"
 msgid "This device holds {0}, capped at {1}"
 msgstr "อุปกรณ์นี้เก็บ {0} จำกัดที่ {1}"
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size} (such as 1.2 GB), and has no cap, so it uses what the disk has.
+msgctxt "storage_store_cap_none"
+msgid "This device holds {}, with no cap"
+msgstr "อุปกรณ์นี้เก็บ {} โดยไม่มีขีดจำกัด"
 
 #. Account > Storage: {holder} is the device that holds the network's storage
 msgctxt "storage_sync_offline"
@@ -29043,6 +30455,11 @@ msgstr[0] "การเปลี่ยนแปลง {0} รายการก�
 msgctxt "storage_unread"
 msgid "Your storage couldn’t be read."
 msgstr "อ่านพื้นที่จัดเก็บของคุณไม่ได้"
+
+#. A button beside one of two storages that this device keeps: from then on the device uses this one.
+msgctxt "storage_use"
+msgid "Use this storage"
+msgstr "ใช้พื้นที่จัดเก็บนี้"
 
 #. Account > Storage, storage cap: how much this device's storage uses now
 msgctxt "storage_used_now"
@@ -29174,6 +30591,11 @@ msgstr "สิ่งที่แอปทำเมื่อเร็ว ๆ น�
 msgctxt "support_attach_device_logs"
 msgid "This phone’s logs"
 msgstr "ล็อกของโทรศัพท์เครื่องนี้"
+
+#. Support, adding to a message: the row for the app's own diagnostic logs on this computer. Coming soon is beneath it.
+msgctxt "support_attach_device_logs_computer"
+msgid "This computer’s logs"
+msgstr "ล็อกของคอมพิวเตอร์เครื่องนี้"
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the rows: the rule of the sheet.
 msgctxt "support_attach_note"
@@ -29686,6 +31108,46 @@ msgstr "Bot"
 msgctxt "tab_burner"
 msgid "Burner"
 msgstr "Burner"
+
+#. The answer of the page "Go back to the old device" once it is too late: another device approved this new one, and the old device's keys are deleted.
+msgctxt "take_back_admitted"
+msgid "Another device has let this one in, so you can’t go back any more."
+msgstr "อุปกรณ์อื่นอนุมัติเครื่องนี้แล้ว คุณจึงกลับไปไม่ได้อีก"
+
+#. The answer of the page "Go back to the old device" while the new device has set up cloud computers or servers: their keys would be deleted with it.
+msgctxt "take_back_machines"
+msgid "This device has cloud computers or servers. Remove them first, then try again."
+msgstr "อุปกรณ์นี้มีคอมพิวเตอร์บนคลาวด์หรือเซิร์ฟเวอร์ นำออกก่อน แล้วลองอีกครั้ง"
+
+#. On the page "Go back to the old device", under what is deleted: what the person gets for it. "Here" is on this phone or computer.
+msgctxt "take_back_opens"
+msgid "The old device then opens here again, with what it had."
+msgstr "จากนั้นอุปกรณ์เดิมจะเปิดที่นี่อีกครั้ง พร้อมทุกอย่างที่เคยมี"
+
+#. The answer of the page "Go back to the old device" where the person already removed the old device from their network on another one.
+msgctxt "take_back_revoked"
+msgid "The old device was removed from your network, so it can’t come back."
+msgstr "อุปกรณ์เดิมถูกนำออกจากเครือข่ายของคุณแล้ว จึงกลับมาไม่ได้"
+
+#. The answer of the page "Go back to the old device" while other devices or people use the storage that this device keeps: they would lose it. "Remove" is to take a device out of the network, on the page Devices.
+msgctxt "take_back_shared"
+msgid "Others use the storage on this device. Remove their devices first, then try again."
+msgstr "มีผู้อื่นใช้พื้นที่จัดเก็บในอุปกรณ์นี้อยู่ นำอุปกรณ์ของพวกเขาออกก่อน แล้วลองอีกครั้ง"
+
+#. On "Go back to the old device": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.
+msgctxt "take_back_stays"
+msgid "What this device has stored since {} stays here too. The two storages aren’t put together. You choose which one this device uses."
+msgstr "สิ่งที่อุปกรณ์นี้จัดเก็บไว้ตั้งแต่ {} จะยังอยู่ที่นี่เช่นกัน พื้นที่จัดเก็บทั้งสองจะไม่ถูกรวมกัน คุณเป็นผู้เลือกว่าอุปกรณ์นี้จะใช้พื้นที่ใด"
+
+#. The page where a person undoes "Start new": the device becomes the one it was before it lost its keys. Its title, and the row that opens it.
+msgctxt "take_back_title"
+msgid "Go back to the old device"
+msgstr "กลับไปใช้อุปกรณ์เดิม"
+
+#. The answer of the page "Go back to the old device" without a connection. "This" is whether the person may still go back, which the server's log says.
+msgctxt "take_back_unchecked"
+msgid "This has to be checked online. Connect, then try again."
+msgstr "ต้องตรวจสอบเรื่องนี้ทางออนไลน์ เชื่อมต่ออินเทอร์เน็ต แล้วลองอีกครั้ง"
 
 #. The answer of the page "Go back to the old device" to a wrong passphrase, on a computer.
 msgctxt "take_back_wrong_pass"
@@ -30247,6 +31709,11 @@ msgctxt "team_create_storage"
 msgid "On Community, each device keeps using its own storage until its move to hosted Team storage finishes."
 msgstr "ในแพ็กเกจ Community อุปกรณ์แต่ละเครื่องจะใช้พื้นที่จัดเก็บของตัวเองต่อไปจนกว่าจะย้ายไปยังพื้นที่จัดเก็บที่โฮสต์ของ Team เสร็จสิ้น"
 
+#. Account Team (A4): disabled upgrade button until a store-backed Team purchase is available.
+msgctxt "team_create_upgrade"
+msgid "Upgrade to Team"
+msgstr "อัปเกรดเป็น Team"
+
 #. Android Team TM1 and TM9 team domain
 msgctxt "team_custom_domain"
 msgid "Custom domain"
@@ -30411,6 +31878,11 @@ msgstr "โปรไฟล์ MDM"
 msgctxt "team_network_switch"
 msgid "Switch network"
 msgstr "สลับเครือข่าย"
+
+#. On ur.io, on what a browser can't do: in Account > Team, such as removing a person or letting a waiting device in; and in Burner, changing how a custom domain gets its mail, or making a computer the place where the network's mail is kept
+msgctxt "team_not_here"
+msgid "You can do this in the app on a phone or computer."
+msgstr "ทำได้ในแอปบนโทรศัพท์หรือคอมพิวเตอร์"
 
 #. Team. Under the question whether to revoke an OAuth client.
 msgctxt "team_oauth_client_end_effect"
@@ -30721,6 +32193,56 @@ msgstr "โปรเจกต์ที่จะได้คีย์ใหม่
 msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "นำออกแล้ว การเข้าถึงสิ้นสุดลง"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. The row that opens it, and its button.
+msgctxt "team_role_change"
+msgid "Change role"
+msgstr "เปลี่ยนบทบาท"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. It worked, and the new role counts.
+msgctxt "team_role_change_done"
+msgid "The role was changed."
+msgstr "เปลี่ยนบทบาทแล้ว"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees: with the new role the other person can no longer invite, so invitations they sent stop working.
+msgctxt "team_role_change_invites"
+msgid "Open invites they sent end too."
+msgstr "คำเชิญที่ยังเปิดอยู่ซึ่งส่งไปจะสิ้นสุดลงด้วย"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done. Owner is the role team_people_role_owner.
+msgctxt "team_role_change_last_owner"
+msgid "This is the team’s last Owner. Make someone else an Owner first."
+msgstr "นี่คือเจ้าของคนสุดท้ายของทีม ตั้งคนอื่นเป็นเจ้าของก่อน"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done: an admin becomes a Member (team_people_role_member) before they get a role such as Billing admin.
+msgctxt "team_role_change_member_first"
+msgid "An admin can’t get this role directly. Make them a Member first."
+msgstr "ผู้ดูแลระบบรับบทบาทนี้โดยตรงไม่ได้ ให้เปลี่ยนเป็นสมาชิกก่อน"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees: how many admins must sign each later change of the admins. Both are numbers.
+msgctxt "team_role_change_needed"
+msgid "Signatures needed to change admins: {0} now, {1} after this."
+msgstr "จำนวนลายเซ็นที่ต้องใช้เพื่อเปลี่ยนผู้ดูแลระบบ: ตอนนี้ {0} หลังจากนี้ {1}"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done: an admin signs with a device, and this person has none there.
+msgctxt "team_role_change_no_device"
+msgid "They have no device in the team yet, so they can’t be an admin."
+msgstr "บุคคลนี้ยังไม่มีอุปกรณ์ในทีม จึงเป็นผู้ดูแลระบบไม่ได้"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees: only one change of the admins can wait at a time.
+msgctxt "team_role_change_replaces"
+msgid "Another change is waiting for signatures. This one takes its place."
+msgstr "มีการเปลี่ยนแปลงอื่นรอลายเซ็นอยู่ การเปลี่ยนแปลงนี้จะมาแทนที่"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees. {count} is a number of 2 or more, and the person is one of them.
+msgctxt "team_role_change_signatures"
+msgid "Admins who must sign: {}, including you. Nothing changes until they have."
+msgstr "จำนวนผู้ดูแลระบบที่ต้องลงนาม: {} รวมคุณด้วย จะไม่มีอะไรเปลี่ยนจนกว่าจะลงนามครบ"
+
+#. Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done: it takes more signatures than there are other admins who could give one.
+msgctxt "team_role_change_too_few"
+msgid "There aren’t enough other admins who can sign this."
+msgstr "มีผู้ดูแลระบบคนอื่นที่ลงนามได้ไม่พอ"
 
 #. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. A group whose people come from the team’s identity provider, and not from the policy.
 msgctxt "team_role_directory"
@@ -31268,6 +32790,56 @@ msgstr "รอที่นั่ง: {}"
 msgctxt "team_secret_once"
 msgid "Copy it now. It’s shown only once."
 msgstr "คัดลอกตอนนี้ จะแสดงเพียงครั้งเดียว"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. The button, a verb.
+msgctxt "team_sign"
+msgid "Sign"
+msgstr "ลงนาม"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place: the change would raise the signatures that each later change of the admins needs to the number of all admins, and the signature of the person whom a change is about never counts.
+msgctxt "team_sign_all_admins"
+msgid "After this, every admin would have to sign each later change of the admins. None of them could then be removed, so this can’t be signed."
+msgstr "หลังจากนี้ ผู้ดูแลระบบทุกคนจะต้องลงนามทุกครั้งที่เปลี่ยนแปลงผู้ดูแลระบบ และจะนำผู้ดูแลระบบคนใดออกไม่ได้อีก จึงลงนามไม่ได้"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. Over the button: no other signature is missing then.
+msgctxt "team_sign_completes"
+msgid "The change takes effect with your signature."
+msgstr "การเปลี่ยนแปลงจะมีผลเมื่อคุณลงนาม"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it: the last signature that was needed.
+msgctxt "team_sign_done"
+msgid "Signed. The change is in effect."
+msgstr "ลงนามแล้ว การเปลี่ยนแปลงมีผลแล้ว"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. Over the button. {count} is a number of 1 or more.
+msgctxt "team_sign_missing"
+msgid "Signatures still missing after yours: {}"
+msgstr "จำนวนลายเซ็นที่ยังขาดหลังจากของคุณ: {}"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place, for a device that waits to be let in. Approvals is the page settings_group_approvals, which a button beside it opens.
+msgctxt "team_sign_on_approvals"
+msgid "Approve or deny this device in Approvals."
+msgstr "อนุมัติหรือปฏิเสธอุปกรณ์นี้ใน “การอนุมัติ”"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. On the Team page, before how many changes wait for this person’s signature: “Changes to sign” and the number.
+msgctxt "team_sign_owed"
+msgid "Changes to sign"
+msgstr "การเปลี่ยนแปลงที่รอลงนาม"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: no answer came, so the signature may have arrived or not, and it is sent again.
+msgctxt "team_sign_pending"
+msgid "Signed on this device. We couldn’t confirm that it arrived, so it’s sent again once you’re online."
+msgstr "ลงนามบนอุปกรณ์นี้แล้ว เรายืนยันไม่ได้ว่าส่งถึงแล้วหรือไม่ จึงจะส่งอีกครั้งเมื่อคุณออนไลน์"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place: a later change took this one’s place.
+msgctxt "team_sign_superseded"
+msgid "A newer change is waiting. Sign that one instead."
+msgstr "มีการเปลี่ยนแปลงที่ใหม่กว่ารออยู่ ให้ลงนามรายการนั้นแทน"
+
+#. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: other admins must sign too. Promise no time.
+msgctxt "team_sign_waits"
+msgid "You signed this. It takes effect once enough other admins have signed too."
+msgstr "คุณลงนามแล้ว จะมีผลเมื่อผู้ดูแลระบบคนอื่นลงนามครบตามจำนวน"
 
 #. Team (TM1). The network became a team after this device signed in, so its sign-in names no member.
 msgctxt "team_standing"
@@ -32244,6 +33816,11 @@ msgctxt "tuning_careful_rough"
 msgid "A small difference doesn’t show in so few runs."
 msgstr "ความต่างเล็กน้อยไม่ปรากฏในการรันจำนวนน้อยเช่นนี้"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9), beside a paused tuning, over Continue: the name of the value that says what the runs still to come cost, such as "About $3.30, at most $9" (tuning_about_most).
+msgctxt "tuning_cost_left"
+msgid "Cost of the remaining runs"
+msgstr "ค่าใช้จ่ายของการรันที่เหลือ"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.
 msgctxt "tuning_covers"
 msgid "Measured on file work without commands."
@@ -32319,6 +33896,11 @@ msgctxt "tuning_failed_limit_runs"
 msgid "Enter a whole number, above the runs already used."
 msgstr "ป้อนจำนวนเต็มที่มากกว่าจำนวนการรันที่ใช้ไปแล้ว"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: that computer didn't answer an action (Start, Continue, Stop, Use these settings), so nobody knows yet whether it was done. {device} is its name.
+msgctxt "tuning_failed_unreachable"
+msgid "{} isn’t answering. It may have been done anyway. Look at it again before you try once more."
+msgstr "{} ไม่ตอบสนอง อาจดำเนินการไปแล้วก็ได้ โปรดดูอีกครั้งก่อนลองใหม่"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.
 msgctxt "tuning_go_back"
 msgid "Go back to the release’s settings"
@@ -32384,6 +33966,11 @@ msgctxt "tuning_no_better"
 msgid "No better than the release’s settings"
 msgstr "ไม่ดีกว่าการตั้งค่าของรุ่นที่เผยแพร่"
 
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: it runs a version that is too old to be asked for its tunings from here. {device} is its name.
+msgctxt "tuning_old_device"
+msgid "Update URnetwork on {} to tune models there."
+msgstr "อัปเดต URnetwork บน {} เพื่อปรับแต่งโมเดลที่นั่น"
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
 msgctxt "tuning_pause_away"
 msgid "Paused while you were away"
@@ -32398,6 +33985,11 @@ msgstr "ยอดเครดิตประมวลผลของคุณห
 msgctxt "tuning_pause_computer"
 msgid "This device is full or locked"
 msgstr "อุปกรณ์นี้เต็มหรือล็อกอยู่"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: why a tuning is paused: that computer's storage is full, or its keychain is locked. {device} is its name.
+msgctxt "tuning_pause_device"
+msgid "{} is full or locked"
+msgstr "{} เต็มหรือล็อกอยู่"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.
 msgctxt "tuning_pause_key_limit"
@@ -32458,6 +34050,11 @@ msgstr "การเรียกใช้แต่ละครั้งหัก
 msgctxt "tuning_pays_computer"
 msgid "The model runs on this device, so its calls cost nothing."
 msgstr "โมเดลทำงานบนอุปกรณ์นี้ การเรียกใช้จึงไม่มีค่าใช้จ่าย"
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.
+msgctxt "tuning_pays_device"
+msgid "The model runs on {}, so its calls cost nothing."
+msgstr "โมเดลทำงานบน {} การเรียกใช้จึงไม่มีค่าใช้จ่าย"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.
 msgctxt "tuning_pays_key"
@@ -32559,10 +34156,10 @@ msgctxt "tuning_stale"
 msgid "Your settings don’t fit this version, so the release’s are used."
 msgstr "การตั้งค่าของคุณไม่เหมาะกับเวอร์ชันนี้ จึงใช้การตั้งค่าของรุ่นที่เผยแพร่"
 
-#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.
+#. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the changes of the device that changed them last don't count now: it was removed or is parked. {model} is the model's name.
 msgctxt "tuning_stale_device"
-msgid "Your settings for {} were last changed on a device you removed, so the release’s are used."
-msgstr "การตั้งค่าของคุณสำหรับ {} ถูกเปลี่ยนล่าสุดบนอุปกรณ์ที่คุณนำออก จึงใช้การตั้งค่าของรุ่นที่เผยแพร่"
+msgid "Your settings for {} were last changed on a device that can no longer change them, so the release’s are used."
+msgstr "การตั้งค่าของคุณสำหรับ {} ถูกเปลี่ยนล่าสุดบนอุปกรณ์ที่เปลี่ยนการตั้งค่านี้ไม่ได้แล้ว จึงใช้การตั้งค่าของรุ่นที่เผยแพร่"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.
 msgctxt "tuning_stale_other"
@@ -33540,6 +35137,11 @@ msgstr "อุปกรณ์นี้จะได้รับการอนุ
 msgctxt "waiting_code_ended"
 msgid "This didn’t go through. Enter your recovery code again."
 msgstr "ดำเนินการไม่สำเร็จ ป้อนรหัสกู้คืนของคุณอีกครั้ง"
+
+#. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device wasn't let in within seven days, so the request ended. Above the field for the 12 words, which starts it all again. Only for ur.io in a browser that keeps the network's log itself; every other device shows waiting_code_unanswered.
+msgctxt "waiting_code_expired"
+msgid "This request ran out. Enter your 12 words to ask again. The three days start over."
+msgstr "คำขอนี้หมดอายุแล้ว ป้อนคำ 12 คำของคุณเพื่อขออีกครั้ง ระยะเวลาสามวันจะเริ่มนับใหม่"
 
 #. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code, where it counts at once.
 msgctxt "waiting_code_now"

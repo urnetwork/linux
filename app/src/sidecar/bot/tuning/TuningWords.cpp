@@ -105,8 +105,8 @@ std::string TuningWhyNotWords(const std::string& id, const std::string& whyNot,
 std::string TuningStaleWords(const std::string& stale, const std::string& model) {
   if (stale == "device")
     return Format(T_("tuning_stale_device",
-                     "Your settings for {} were last changed on a device you removed, so the "
-                     "release’s are used."),
+                     "Your settings for {} were last changed on a device that can no longer change "
+                     "them, so the release’s are used."),
                   InSentence(Shown(model)));
   if (stale == "other")
     return T_("tuning_stale_other",
