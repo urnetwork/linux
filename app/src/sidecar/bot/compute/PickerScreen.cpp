@@ -393,7 +393,7 @@ void PickerScreen::DrawTail(const Snapshot& snapshot) {
                                                 "device")
                                            : T_("models_tee_only_scope",
                                                 "Only models on your devices and in verified "
-                                                "hardware read your work through sidecar. Your "
+                                                "hardware read your work through URnetwork. Your "
                                                 "plans aren’t used, no task goes to your own "
                                                 "harnesses, your harnesses get your files and "
                                                 "mail through ur only when their model calls go "

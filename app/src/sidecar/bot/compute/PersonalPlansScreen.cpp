@@ -186,7 +186,7 @@ Asked QuestionOf(const Step& step) {
               ? std::string(T_("google_plan_setup_warning",
                                "Runs Google’s install command in your enclave."))
               : std::string(T_("google_plan_footer",
-                               "Google AI runs in Google’s own Antigravity. sidecar never sees "
+                               "Google AI runs in Google’s own Antigravity. URnetwork never sees "
                                "your Google login.")),
           MachineActWords(step.act), step.act == urnet::SidecarPlanMachineDisconnect};
 }
@@ -385,7 +385,7 @@ PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPt
   inner().AddCard(machines_);
   inner().AddCard(install_);
   inner().AddNote(T_("google_plan_footer",
-                     "Google AI runs in Google’s own Antigravity. sidecar never sees your "
+                     "Google AI runs in Google’s own Antigravity. URnetwork never sees your "
                      "Google login."));
 
   Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {

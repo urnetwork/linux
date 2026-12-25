@@ -111,7 +111,7 @@ std::string BlockedWords(const urnet::SidecarLeftOpenReview& review) {
   if (blocked == "run_busy")
     return T_("bot_thr_blocked_busy", "Its run isn’t open here, or it’s working.");
   if (blocked == "open_harness") {
-    return Format(T_("bot_thr_blocked_harness", "No harness with sidecar is open on {}."),
+    return Format(T_("bot_thr_blocked_harness", "No harness with URnetwork is open on {}."),
                   InSentence(Shown(review.blocked_text)));
   }
   if (blocked == "practice") {

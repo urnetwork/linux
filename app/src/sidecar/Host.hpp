@@ -46,6 +46,7 @@ namespace urnet {
 class Api;
 class Sidecar;
 class SidecarDaemon;
+class SidecarSignOutViewController;
 }  // namespace urnet
 
 namespace urnw {
@@ -163,6 +164,19 @@ class Host {
     std::function<bool()> passwordWindow;
     // the same as a banner, for a page with such acts
     std::function<Gtk::Widget*()> passwordBanner;
+    // The Team in use is being deleted from its page, by this sign-in: called as it is
+    // confirmed. `gone` hears from the sdk's thread, also after the page went: what this
+    // computer keeps of the Team goes, and then this sign-in, never one made since. `failed`
+    // is the page's own.
+    struct TeamDeletion {
+      std::function<void(const std::string& networkId)> gone;
+      std::function<void()> failed;
+    };
+    std::function<TeamDeletion()> deleteTeam;
+    // Whether this computer has the network's key and its words aren't known to be saved,
+    // and the page that saves them.
+    std::function<void(std::function<void(bool atRisk)> then)> keyAtRisk;
+    std::function<void()> backUpKey;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }

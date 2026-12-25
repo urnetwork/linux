@@ -89,7 +89,7 @@ std::string PromptText(const Domain& row) {
   }
   if (prompt == urnet::SidecarMailDomainOnDevice) {
     return Format(T_("burner_records_device",
-                     "Open sidecar on {} to restore its key. Your mail still arrives."),
+                     "Open URnetwork on {} to restore its key. Your mail still arrives."),
                   row.device.empty()
                       ? std::string(T_("burner_provider_other_device", "another device"))
                       : InSentence(row.device));

@@ -6195,10 +6195,10 @@ msgctxt "bot_file_wants"
 msgid "An agent wants to change this file"
 msgstr "Ein Agent möchte diese Datei ändern"
 
-#. Bot file editor (T43–T46). Exported files are no longer protected by sidecar.
+#. Bot file editor (T43–T46). Exported files are no longer protected by URnetwork.
 msgctxt "bot_file_warning"
-msgid "Exported files are no longer protected by sidecar."
-msgstr "Exportierte Dateien sind nicht mehr durch sidecar geschützt."
+msgid "Exported files are no longer protected by URnetwork."
+msgstr "Exportierte Dateien sind nicht mehr durch URnetwork geschützt."
 
 #. Bot file editor (T43–T46). Which file?
 msgctxt "bot_file_which"
@@ -7194,8 +7194,8 @@ msgstr "Der Lauf ist hier nicht offen oder arbeitet gerade."
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_blocked_harness"
-msgid "No harness with sidecar is open on {}."
-msgstr "Auf {} ist kein Harness mit sidecar offen."
+msgid "No harness with URnetwork is open on {}."
+msgstr "Auf {} ist kein Harness mit URnetwork offen."
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_blocked_practice"
@@ -8289,6 +8289,11 @@ msgctxt "burner_add_inbox"
 msgid "Add inbox"
 msgstr "Posteingang hinzufügen"
 
+#. The confirmation before a Burner address is deleted (Burn, Done with this login, a category's deletion, Stops now). From then on, senders get their mail back at once, and the address never works again.
+msgctxt "burner_address_bounces"
+msgid "Mail to this address will bounce from now on. You can’t undo this."
+msgstr "E-Mails an diese Adresse kommen ab jetzt als unzustellbar zurück. Das lässt sich nicht rückgängig machen."
+
 #. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The label over the field for the part before the @, and what a screen reader calls it.
 msgctxt "burner_address_label"
 msgid "Address"
@@ -9023,6 +9028,86 @@ msgctxt "burner_edit_message"
 msgid "Edit message"
 msgstr "Nachricht bearbeiten"
 
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The app cannot delete the person's account at the website itself, and says so once. A button that opens the website is beside it. {site} is the website's name.
+msgctxt "burner_end_account"
+msgid "Your account at {} is still there. To delete it, open the site first."
+msgstr "Dein Konto bei {} gibt es weiterhin. Wenn du es löschen willst, öffne zuerst die Website."
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {address} is the login's email address.
+msgctxt "burner_end_burn"
+msgid "Burn {}"
+msgstr "{} verbrennen"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login's email address could not be burned, so the login wasn't deleted either. A button to try again is below.
+msgctxt "burner_end_burn_failed"
+msgid "Couldn’t burn the address. The login stays until it’s burned."
+msgstr "Die Adresse konnte nicht verbrannt werden. Die Zugangsdaten bleiben, bis das klappt."
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login's email address was burned.
+msgctxt "burner_end_burned"
+msgid "Address burned"
+msgstr "Adresse verbrannt"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it, under the list of what will happen.
+msgctxt "burner_end_confirm"
+msgid "Burn address and delete login"
+msgstr "Adresse verbrennen und Zugangsdaten löschen"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it where the address stays or is burned already: only the login is moved to the trash.
+msgctxt "burner_end_confirm_kept"
+msgid "Delete login"
+msgstr "Zugangsdaten löschen"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has.
+msgctxt "burner_end_delete"
+msgid "Move the login to Trash for 30 days"
+msgstr "Zugangsdaten für 30 Tage in den Papierkorb verschieben"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login could not be moved to the trash. A button to try again is below.
+msgctxt "burner_end_delete_failed"
+msgid "Couldn’t move the login to Trash."
+msgstr "Die Zugangsdaten konnten nicht in den Papierkorb verschoben werden."
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login is in the trash.
+msgctxt "burner_end_deleted"
+msgid "Login in Trash for 30 days"
+msgstr "Zugangsdaten liegen 30 Tage im Papierkorb"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. Here the address stays, because other logins use the same one, so nothing is unsubscribed or burned. {address} is the email address, {logins} the other logins' names, one or more, with commas.
+msgctxt "burner_end_kept"
+msgid "{0} stays, because it’s used for other logins too: {1}"
+msgstr "{0} bleibt, weil auch andere Zugangsdaten sie verwenden: {1}"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button beside the sentence that the person's account at the website is still there: it opens the website in the browser.
+msgctxt "burner_end_open"
+msgid "Open site"
+msgstr "Website öffnen"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The words in the system's own prompt that asks for the person's fingerprint, face or screen lock before it is done. {site} is the website's name.
+msgctxt "burner_end_unlock"
+msgid "Confirm that you’re done with {}"
+msgstr "Bestätige, dass du mit {} fertig bist"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {site} is the website's name.
+msgctxt "burner_end_unsubscribe"
+msgid "Unsubscribe from {}’s lists"
+msgstr "Von den Listen von {} abmelden"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server gave no answer.
+msgctxt "burner_end_unsubscribe_no_answer"
+msgid "The list didn’t answer, so you may still be subscribed."
+msgstr "Die Liste hat auf die Abmeldung nicht geantwortet."
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. This device could not reach the list.
+msgctxt "burner_end_unsubscribe_offline"
+msgid "Couldn’t reach the list, so you’re still subscribed."
+msgstr "Die Liste war nicht erreichbar, du bist nicht abgemeldet."
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server said no.
+msgctxt "burner_end_unsubscribe_refused"
+msgid "The list refused to unsubscribe you."
+msgstr "Die Liste hat die Abmeldung abgelehnt."
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. On the sheet of a file that came with the email: the file could not be read after Save or Open.
 msgctxt "burner_file_failed"
 msgid "The file couldn’t be read. Try again."
@@ -9642,10 +9727,30 @@ msgctxt "burner_load_images_off"
 msgid "This device can’t load images from the web."
 msgstr "Dieses Gerät kann keine Bilder aus dem Web laden."
 
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login was taken out of the trash again. Its private email address was burned before, so mail to it stays refused.
+msgctxt "burner_login_back_burned"
+msgid "The login is back. Its address stays burned."
+msgstr "Die Zugangsdaten sind zurück. Ihre Adresse bleibt verbrannt."
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button on the login's card.
+msgctxt "burner_login_done"
+msgid "Done with this login"
+msgstr "Zugangsdaten nicht mehr nötig"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The title of the sheet that shows what will happen, before the person confirms it. {site} is the website's name.
+msgctxt "burner_login_done_title"
+msgid "Done with {}?"
+msgstr "Fertig mit {}?"
+
 #. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.
 msgctxt "burner_login_mail_from"
 msgid "Who has sent mail"
 msgstr "Wer geschrieben hat"
+
+#. The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login in the trash, under its name. {date} is a day, such as March 3.
+msgctxt "burner_login_trash_ends"
+msgid "Deleted for good on {}"
+msgstr "Wird am {} endgültig gelöscht"
 
 #. Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).
 msgctxt "burner_logins"
@@ -9901,6 +10006,11 @@ msgstr "Senden an {} war nicht möglich."
 msgctxt "burner_outcome_queued"
 msgid "Waiting for one of your computers to send it."
 msgstr "Wartet darauf, dass einer deiner Computer sie sendet."
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.
+msgctxt "burner_outcome_queued_here"
+msgid "Sending…"
+msgstr "Wird gesendet …"
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This network has no computer that can send mail to other people's addresses: only a computer that runs ur, the product's command line program, typed as written, sends it. The email waits and is not lost.
 msgctxt "burner_outcome_queued_needs_computer"
@@ -10234,8 +10344,8 @@ msgstr "Zustellung · leitet E-Mails zum Empfänger"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_device"
-msgid "Open sidecar on {} to restore its key. Your mail still arrives."
-msgstr "Öffne sidecar auf {}, um den Schlüssel wiederherzustellen. E-Mails kommen weiter an."
+msgid "Open URnetwork on {} to restore its key. Your mail still arrives."
+msgstr "Öffne URnetwork auf {}, um den Schlüssel wiederherzustellen. E-Mails kommen weiter an."
 
 #. The DMARC record type in DNS settings. Preserve the DNS record name DMARC in every locale.
 msgctxt "burner_records_dmarc"
@@ -10751,6 +10861,16 @@ msgstr "Sie könnte zweimal ankommen."
 msgctxt "burner_send_busy"
 msgid "Not sent yet. Try again in a moment."
 msgstr "Noch nicht gesendet. Versuche es gleich noch einmal."
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. It is said once under an email that this phone is sending itself: the phone sends it only while the app is open.
+msgctxt "burner_send_keep_open"
+msgid "Keep the app open until it’s sent."
+msgstr "Lass die App geöffnet, bis sie gesendet ist."
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This is the app on the web, at ur.io. It is said once under an email that this page is sending itself: it is sent only while the page is open.
+msgctxt "burner_send_keep_open_page"
+msgid "Keep this page open until it’s sent."
+msgstr "Lass diese Seite geöffnet, bis sie gesendet ist."
 
 #. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
 msgctxt "burner_send_when_approved"
@@ -19165,10 +19285,10 @@ msgctxt "google_plan_enclave_disconnect"
 msgid "This removes the plan’s login from the enclave."
 msgstr "Entfernt die Anmeldung für den Tarif aus der Enklave."
 
-#. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.
+#. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.
 msgctxt "google_plan_footer"
-msgid "Google AI runs in Google’s own Antigravity. sidecar never sees your Google login."
-msgstr "Google AI läuft in Googles eigenem Antigravity. sidecar sieht deine Google-Anmeldedaten nie."
+msgid "Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login."
+msgstr "Google AI läuft in Googles eigenem Antigravity. URnetwork sieht deine Google-Anmeldedaten nie."
 
 #. Android account plans and the Google AI connection screen. Signed in as {account} {account} is the connected account name.
 msgctxt "google_plan_identity"
@@ -21600,10 +21720,10 @@ msgctxt "models_tee_only_active"
 msgid "TEE only is on"
 msgstr "„Nur TEE“ ist aktiviert"
 
-#. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.
+#. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.
 msgctxt "models_tee_only_scope"
-msgid "Only models on your devices and in verified hardware read your work through sidecar. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
-msgstr "Über sidecar lesen nur Modelle auf deinen Geräten und in geprüfter Hardware deine Arbeit. Deine Abos werden nicht genutzt. Deine Programmierwerkzeuge erhalten keine Aufgaben und bekommen Dateien und E-Mails über ur nur, wenn ihre Modellaufrufe über ur laufen. Deine Agenten fragen dich, bevor sie dem Support schreiben."
+msgid "Only models on your devices and in verified hardware read your work through URnetwork. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
+msgstr "Über URnetwork lesen nur Modelle auf deinen Geräten und in geprüfter Hardware deine Arbeit. Deine Abos werden nicht genutzt. Deine Programmierwerkzeuge erhalten keine Aufgaben und bekommen Dateien und E-Mails über ur nur, wenn ihre Modellaufrufe über ur laufen. Deine Agenten fragen dich, bevor sie dem Support schreiben."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.
 msgctxt "models_title"
@@ -31013,8 +31133,8 @@ msgstr "Geschäft und Schreiben"
 
 #. Android personal skill review, claude.
 msgctxt "skills_claude"
-msgid "Anthropic does not support this model in Claude Code. Sidecar tests it each release."
-msgstr "Anthropic unterstützt dieses Modell in Claude Code nicht. Sidecar testet es bei jeder Version."
+msgid "Anthropic does not support this model in Claude Code. URnetwork tests it each release."
+msgstr "Anthropic unterstützt dieses Modell in Claude Code nicht. URnetwork testet es bei jeder Version."
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: commands an agent can be given. A heading.
 msgctxt "skills_commands"
@@ -36230,6 +36350,11 @@ msgstr "Lass dieses Gerät unter „Genehmigungen“ zu oder lehne es ab."
 msgctxt "team_sign_owed"
 msgid "Changes to sign"
 msgstr "Zu signierende Änderungen"
+
+#. A Team’s access in the apps (TM5 in DESIGN-UI.md; owner decision 1315): in the sheet that changes a person’s role, before an Admin signs, and beside a change that waits for signatures. Admins’ signatures aren’t enough for it: one of them has to be an Owner’s. Owner is the role’s name, as in team_people_role_owner.
+msgctxt "team_sign_owner_needed"
+msgid "An Owner has to sign it too."
+msgstr "Ein Inhaber muss auch signieren."
 
 #. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: no answer came, so the signature may have arrived or not, and it is sent again.
 msgctxt "team_sign_pending"

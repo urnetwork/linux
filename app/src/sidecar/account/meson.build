@@ -15,6 +15,7 @@ sidecar_sources += files(
   'TeamAskScreen.cpp',
   'TeamAuditScreen.cpp',
   'TeamCheckPart.cpp',
+  'TeamDelete.cpp',
   'TeamDomainsScreen.cpp',
   'TeamGroupScreen.cpp',
   'TeamJoinScreen.cpp',
@@ -40,8 +41,9 @@ sidecar_test_sources += files(
   '../../../tests/SidecarLostKeysTest.cpp',
   '../../../tests/SidecarRestoreTest.cpp',
   '../../../tests/SidecarTeamAskTest.cpp',
-  '../../../tests/SidecarTeamRuleEditTest.cpp',
+  '../../../tests/SidecarTeamDeleteTest.cpp',
   '../../../tests/SidecarTeamOwnRoleTest.cpp',
+  '../../../tests/SidecarTeamRuleEditTest.cpp',
   '../../../tests/SidecarTeamRulesTest.cpp',
   '../../../tests/SidecarTeamSignTest.cpp',
 )
