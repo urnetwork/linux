@@ -313,7 +313,13 @@ std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& chang
   if (change.compromised)
     notes.push_back(T_("team_change_compromised",
                        "The device was lost or stolen, so what it signed is held back too."));
-  if (change.recovery_wait)
+  // an Owner's own code lets one device of theirs in, and no admin can stop that
+  if (change.recovery_wait && change.recovery_owner)
+    notes.push_back(T_("team_change_recovery_wait_owner",
+                       "It was signed with an Owner’s recovery code, so it takes effect three days "
+                       "later without another signature. Only an Owner or another device of this "
+                       "person can stop it until then."));
+  else if (change.recovery_wait)
     notes.push_back(T_("team_change_recovery_wait",
                        "It was signed with a recovery key, so it takes effect three days later at "
                        "the earliest, however many admins sign. An admin can stop it until then."));

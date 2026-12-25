@@ -981,6 +981,15 @@ void AddPreviews(Areas& areas) {
   mine.sign->state_id = urnet::SidecarTeamStepDone;
   mine.sign->signature_id = urnet::SidecarTeamSignatureProposed;
   add("team-sign-done", mine, std::string(kChange) + "1");
+  Snapshot back = some;
+  Change& recovery = back.waiting->front();
+  recovery.change_id = urnet::SidecarTeamChangeDeviceAdmit;
+  recovery.subject = recovery.signers->front();
+  recovery.roles.reset();
+  recovery.needed_before = recovery.needed_after = 0;
+  recovery.recovery_wait = recovery.recovery_owner = true;
+  recovery.reason_id = urnet::SidecarTeamChangeOnApprovals;
+  add("team-rules-recovery", back, std::string(kChange) + "1");
   add("team-rules-change-gone", Sample(), std::string(kChange) + "1");
   add("team-rule", Sample(), std::string(kRule) + "3");
   add("team-rules-check", Sample(), kCheck);
