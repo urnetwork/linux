@@ -144,7 +144,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     kinds_->Show(options, kind_.empty() ? std::set<std::string>{} : std::set<std::string>{kind_});
     none_->set_visible(snapshot && snapshot->no_match);
     if (snapshot)
-      none_->set_text(Format(T_("programs_none_found", "No programs match “{}”."),
+      none_->set_text(Format(T_("amp_none_found", "Nothing remembered matches \"{}\"."),
                              InSentence(snapshot->query)));
 
     revision_ = canAct_ && held ? snapshot->revision : "";

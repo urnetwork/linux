@@ -1712,6 +1712,7 @@ void MainWindow::ApplySidecarSettings() {
         [this](const sidecar::Route& route) { return sections_->HasScreen(route); });
   }
   settingsPage_->ShowSidecarRows(std::move(groups));
+  settingsPage_->ShowStartupLine(sections_ != nullptr && sidecar_->state().inApp);
 }
 
 #ifdef UR_DEVELOPER_SHELL

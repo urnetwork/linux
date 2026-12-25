@@ -1415,6 +1415,13 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
   launchAtStartup_ = AddToggleRow(
       host, T_("launch_urnetwork_on_system_startup", "Launch URnetwork on system startup"), {},
       &launchAtStartupRow_);
+  startupLineRow_ =
+      MakeProseRow(T_("settings_startup_sidecar_line",
+                      "Mail arrives and Bot works on this computer only while URnetwork is "
+                      "running."),
+                   kStatePadY)
+          .root;
+  host.append(*startupLineRow_);
   ApplyLaunchAtStartup();
   launchAtStartup_->property_active().signal_changed().connect(
       [this] { OnLaunchAtStartupToggled(); });
@@ -1538,6 +1545,7 @@ void SettingsPage::ApplyLaunchAtStartup() {
   const startup::Files files = startup::PosixFiles();
   const startup::Locations locations = StartupLocations();
   launchAtStartupRow_->set_visible(startup::Available(files, locations));
+  startupLineRow_->set_visible(runsHere_ && launchAtStartupRow_->get_visible());
   applyingLaunchAtStartup_ = true;
   launchAtStartup_->set_active(startup::Enabled(files, locations));
   applyingLaunchAtStartup_ = false;
@@ -2153,6 +2161,11 @@ void SettingsPage::AddLicensesRow(Gtk::Box& host) {
   auto row = kit::MakePaneTwoLineRowButton(T_("licenses", "Licenses"), {}, kRowTall);
   row.root->signal_clicked().connect([this] { ShowLicensesSheet(); });
   host.append(*row.root);
+}
+
+void SettingsPage::ShowStartupLine(bool runsHere) {
+  runsHere_ = runsHere;
+  if (startupLineRow_) startupLineRow_->set_visible(runsHere && launchAtStartupRow_->get_visible());
 }
 
 void SettingsPage::ShowSurveyRow(bool shown) {

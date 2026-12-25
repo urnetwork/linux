@@ -504,7 +504,7 @@ void Screen::ShowsWithoutSidecar() {
   ShowHostState();
 }
 
-void Screen::SetOutside(Outside outside) {
+void Screen::SetOutside(OutsideForm outside) {
   outside_ = outside;
   ShowHostState();
 }
@@ -518,10 +518,10 @@ void Screen::ShowHostState() {
   // Over content only what stands in the way of all of it. A controller says for
   // its own read when it is old or offline, and nothing is said twice.
   const bool outside = attached && IsOutsideNetwork(state.state);
-  const bool inPlace = outside && needsSidecar_ && outside_ == Outside::InPlace;
+  const bool inPlace = outside && needsSidecar_ && outside_ == OutsideForm::InPlace;
   const bool said =
       state.state == "online" || state.state == "offline" || state.state == "starting" ||
-      inPlace || (outside && outside_ == Outside::Unsaid);
+      inPlace || (outside && outside_ == OutsideForm::Unsaid);
   std::optional<Action> action;
   if (const auto act = WordsForAction(state.action)) {
     action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
