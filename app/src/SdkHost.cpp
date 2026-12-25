@@ -9460,6 +9460,15 @@ bool SdkHost::QuitLosesEnclave() {
   return false;
 }
 
+bool SdkHost::QuitStopsMail() {
+  try {
+    return urnet::quitStopsMail();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: whether quitting stops a mail threw: %s", e.what());
+  }
+  return false;
+}
+
 urnet::DeviceRemote* SdkHost::LockedDevice(std::unique_lock<std::mutex>& lock) {
   lock = std::unique_lock<std::mutex>(mutex_);
   if (!device_ || deviceControlGeneration_ != control_.SessionGeneration()) {
