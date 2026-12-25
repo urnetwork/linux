@@ -998,7 +998,7 @@ msgstr "每次运行都从你的指令开始。指令和偏好设置会发给该
 #. Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.
 msgctxt "agent_prefs_folder_refused"
 msgid "Your home folder and a whole drive can’t be watched. Choose a folder inside them."
-msgstr "无法监视您的主文件夹或整个驱动器。请选择其中的一个文件夹。"
+msgstr "无法监视你的主文件夹或整个驱动器。请选择其中的一个文件夹。"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Folders
 msgctxt "agent_prefs_folders"
@@ -1715,12 +1715,12 @@ msgstr "进行付款"
 #. What an agent asks to do: set when a program runs by itself
 msgctxt "approval_act_program_schedule"
 msgid "Schedule a program"
-msgstr "安排计划运行时间"
+msgstr "安排程序运行时间"
 
 #. What an agent asks to do: share a program with others
 msgctxt "approval_act_program_share"
 msgid "Share a program"
-msgstr "分享计划"
+msgstr "分享程序"
 
 #. What an agent asks to do (approval title): publish a site to the internet
 msgctxt "approval_act_publish"
@@ -2450,7 +2450,7 @@ msgstr "每小时价格"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the name of the program.
 msgctxt "approval_field_program"
 msgid "Program"
-msgstr "计划"
+msgstr "程序"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes: the program is not the one the person approved earlier.
 msgctxt "approval_field_program_changed"
@@ -3305,12 +3305,12 @@ msgstr "批准后会按此处的计划合并并推送这些工作。"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.
 msgctxt "approval_note_does_git_cloud"
 msgid "Agents on your cloud computers can read this repository from now on. What they read there can reach the internet."
-msgstr "从现在起，你云端电脑上的代理可以读取此仓库。它们在那里读到的内容可能会传到互联网。"
+msgstr "从现在起，你云端电脑上的智能体可以读取此仓库。它们在那里读到的内容可能会传到互联网。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.
 msgctxt "approval_note_does_git_list"
 msgid "Your agents can read this repository from now on, until you remove it from your list. Each push still asks you."
-msgstr "从现在起，你的代理可以读取此仓库，直到你将其从列表中移除。每次推送仍会询问你。"
+msgstr "从现在起，你的智能体可以读取此仓库，直到你将其从列表中移除。每次推送仍会询问你。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.
 msgctxt "approval_note_does_git_run"
@@ -3320,12 +3320,12 @@ msgstr "此仓库在你的列表中，但你没有为这个定时程序选择它
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.
 msgctxt "approval_note_does_git_session"
 msgid "This repository is on your list, but the session has read text from outside, which can mislead an agent. Approving allows it for this session."
-msgstr "此仓库在你的列表中，但此会话读过外部文本，可能会误导代理。批准后仅允许在此会话中使用。"
+msgstr "此仓库在你的列表中，但此会话读过外部文本，可能会误导智能体。批准后仅允许在此会话中使用。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.
 msgctxt "approval_note_does_git_use"
 msgid "An agent asks to use the git repository named here."
-msgstr "有代理请求使用此处所列的 Git 仓库。"
+msgstr "有智能体请求使用此处所列的 Git 仓库。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.
 msgctxt "approval_note_does_host_runs"
@@ -3370,7 +3370,7 @@ msgstr "此设备可以再次通过 URnetwork 访问互联网。"
 #. Pending approvals, and the card of a request in a run: a sentence under the request’s name, below approval_note_does_send_mail. An email that an agent wrote, from an address of the person to addresses of people outside the network. Approving it with an approval key or another device lets agents send from that address to those addresses again; approving it with the unlock of the computer that asks (Windows Hello, Touch ID, or the account's password) allows this one email. Text from outside: as in approval_note_does_git_session.
 msgctxt "approval_note_does_mail_again"
 msgid "After this, agents can send email from this address to these addresses outside your network without asking you again, unless they have read text from outside. Approving with a computer’s unlock allows this email only."
-msgstr "此后，代理可以从此地址向你网络之外的这些地址发送邮件，而无需再次询问你，除非它们读过外部文本。以解锁电脑的方式批准时，仅允许发送此邮件。"
+msgstr "此后，智能体可以从此地址向你网络之外的这些地址发送邮件，而无需再次询问你，除非它们读过外部文本。以解锁电脑的方式批准时，仅允许发送此邮件。"
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.
 msgctxt "approval_note_does_mail_unverified"
@@ -3565,17 +3565,17 @@ msgstr "此日程含有一个链接，但此设备无法判断它指向何处。
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.
 msgctxt "approval_note_event_source_location"
 msgid "The location has a link that isn’t in the message the agent cites."
-msgstr "地点中含有代理所引用的消息中没有的链接。"
+msgstr "地点中含有智能体所引用的消息中没有的链接。"
 
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.
 msgctxt "approval_note_event_source_title"
 msgid "The title isn’t in the message the agent cites."
-msgstr "该标题不在代理所引用的消息中。"
+msgstr "该标题不在智能体所引用的消息中。"
 
 #. Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.
 msgctxt "approval_note_event_source_unread"
 msgid "This device couldn’t read the message the agent cites."
-msgstr "此设备无法读取代理所引用的消息。"
+msgstr "此设备无法读取智能体所引用的消息。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.
 msgctxt "approval_note_holder_reads"
@@ -3595,12 +3595,12 @@ msgstr "此主机名含有特殊字母，在此以编码形式显示。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_offline"
 msgid "It runs in its own enclave, with no internet."
-msgstr "它在独立的安全区中运行，没有互联网。"
+msgstr "它在独立的飞地中运行，没有互联网。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_online"
 msgid "It runs in its own enclave and uses your network’s internet, like your other enclaves."
-msgstr "它在独立的安全区中运行，并像你的其他安全区一样使用你网络的互联网。"
+msgstr "它在独立的飞地中运行，并像你的其他飞地一样使用你网络的互联网。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
 msgctxt "approval_note_import_reads_all"
@@ -3730,7 +3730,7 @@ msgstr "URnetwork 客户支持团队的工作人员会阅读此消息。"
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.
 msgctxt "approval_note_support_readers_triage"
 msgid "A person on URnetwork’s support team, the AI agent and its model’s provider will read this message."
-msgstr "URnetwork 客户支持团队的工作人员、AI 代理及其模型提供商会阅读此消息。"
+msgstr "URnetwork 客户支持团队的工作人员、AI 智能体及其模型提供商会阅读此消息。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.
 msgctxt "approval_note_unlock_lasting"
@@ -3820,7 +3820,7 @@ msgstr "此电脑上的另一个程序同时请求了解锁，因此未批准任
 #. Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.
 msgctxt "approval_unlock_then_key"
 msgid "Your system asks twice: first for the unlock, then for your approval key."
-msgstr "系统会询问两次：先要求解锁，然后要求使用您的批准密钥。"
+msgstr "系统会询问两次：先要求解锁，然后要求使用你的批准密钥。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.
 msgctxt "approval_unlock_unsupported"
@@ -4405,7 +4405,7 @@ msgstr "对方网络与你的网络将无法再以这种方式互相访问。"
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.
 msgctxt "approvals_lasting_cloud"
 msgid "Agents on your cloud computers can use it too"
-msgstr "你的云计算机上的智能体也可以使用"
+msgstr "你的云端电脑上的智能体也可以使用"
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A note under the list when older approvals stand than it can show.
 msgctxt "approvals_lasting_cut"
@@ -6317,12 +6317,12 @@ msgstr "创建远程 harness"
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.
 msgctxt "bot_harnesses_denied_feature"
 msgid "Your network has this turned off. An Owner or Admin can change it."
-msgstr "您的网络已关闭此功能。所有者或管理员可以更改。"
+msgstr "你的网络已关闭此功能。所有者或管理员可以更改。"
 
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.
 msgctxt "bot_harnesses_denied_policy"
 msgid "This isn’t available in your network."
-msgstr "您的网络中无法使用此功能。"
+msgstr "你的网络中无法使用此功能。"
 
 #. Android Bot T2. Explicit one-time confirmation for this SSH key.
 msgctxt "bot_harnesses_key_confirm"
@@ -6657,7 +6657,7 @@ msgstr "付费模型调用目前对所有人暂停。"
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.
 msgctxt "bot_run_failed_plan_limit"
 msgid "Your plan with the model’s company is used up until its limit resets."
-msgstr "您在该模型公司的套餐已用完，需等到限额重置。"
+msgstr "你在该模型公司的套餐已用完，需等到限额重置。"
 
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.
 msgctxt "bot_run_failed_unproved"
@@ -6692,7 +6692,7 @@ msgstr "较早的消息尚未到达这里"
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.
 msgctxt "bot_run_maybe_charged"
 msgid "The first try may have been charged. Trying again may cost you a second time."
-msgstr "第一次尝试可能已经计费。再试一次可能会让您再付一次费用。"
+msgstr "第一次尝试可能已经计费。再试一次可能会让你再付一次费用。"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.
 msgctxt "bot_run_model_failed"
@@ -7777,7 +7777,7 @@ msgstr "等待设备用了{}"
 #. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because the computer it should run on is busy. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
 msgctxt "bot_waited_host"
 msgid "Waited {} for a busy computer"
-msgstr "等待繁忙的计算机用了{}"
+msgstr "等待繁忙的电脑用了{}"
 
 #. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for a command or a check to end. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
 msgctxt "bot_waited_job"
@@ -9131,7 +9131,7 @@ msgstr "你在此网络中还没有邮箱。"
 #. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The address was not made, because the network's policy, the rules that an Owner or Admin set for it, doesn't let this device have it.
 msgctxt "burner_create_not_allowed"
 msgid "Your network’s policy doesn’t allow this address."
-msgstr "您的网络政策不允许使用此地址。"
+msgstr "你的网络策略不允许使用此地址。"
 
 #. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The address was not made. The app's own reason may follow.
 msgctxt "burner_create_refused"
@@ -9583,12 +9583,12 @@ msgstr "删除地址"
 #. Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.
 msgctxt "burner_inbox_delete_line"
 msgid "New mail to {} will be refused. The mail you already have stays."
-msgstr "发送到 {} 的新邮件将被拒收。您已有的邮件会保留。"
+msgstr "发送到 {} 的新邮件将被拒收。你已有的邮件会保留。"
 
 #. Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.
 msgctxt "burner_inbox_delete_only"
 msgid "This is your only address."
-msgstr "这是您唯一的地址。"
+msgstr "这是你唯一的地址。"
 
 #. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.
 msgctxt "burner_inbox_in_all"
@@ -11083,7 +11083,7 @@ msgstr[0] "{} 条已开启"
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.
 msgctxt "burner_rules_policy"
 msgid "Your network’s policy gives you no address. An Owner or Admin can change that."
-msgstr "您网络的策略没有为您提供地址。所有者或管理员可以更改。"
+msgstr "你网络的策略没有为你提供地址。所有者或管理员可以更改。"
 
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.
 msgctxt "burner_rules_turn_on"
@@ -11926,7 +11926,7 @@ msgstr "删除已创建的内容"
 #. The body of the confirm before a cloud machine is deleted.
 msgctxt "cloud_delete_means"
 msgid "This deletes the machine and its disk in your cloud. It can’t be undone."
-msgstr "这会删除您云端的这台机器及其磁盘，且无法撤销。"
+msgstr "这会删除你云端的这台机器及其磁盘，且无法撤销。"
 
 #. A switch in the confirm before a cloud machine that holds the network's storage is deleted.
 msgctxt "cloud_delete_store_too"
@@ -11951,17 +11951,17 @@ msgstr "此设备的访问权限已在 {} 中移除。请在此登录以重新�
 #. Cloud setup stopped: the device that joined did not match the machine that was made.
 msgctxt "cloud_error_console"
 msgid "The device that joined isn’t the machine you made, so it wasn’t approved."
-msgstr "加入的设备不是您创建的机器，因此未获批准。"
+msgstr "加入的设备不是你创建的机器，因此未获批准。"
 
 #. Cloud setup stopped: the person denied the new machine.
 msgctxt "cloud_error_denied"
 msgid "You denied this machine."
-msgstr "您已拒绝这台机器。"
+msgstr "你已拒绝这台机器。"
 
 #. Cloud setup stopped: the new machine did not join the network before its invite ran out.
 msgctxt "cloud_error_enroll"
 msgid "The machine didn’t join your network in time."
-msgstr "机器未能及时加入您的网络。"
+msgstr "机器未能及时加入你的网络。"
 
 #. Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.
 msgctxt "cloud_error_evidence"
@@ -11971,7 +11971,7 @@ msgstr "这台机器未通过此设备对其运行内容的检查，不会获得
 #. The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.
 msgctxt "cloud_error_holds_store"
 msgid "Your network’s storage is on it. Move the storage first."
-msgstr "您网络的存储在这台机器上。请先移动存储。"
+msgstr "你网络的存储在这台机器上。请先移动存储。"
 
 #. Cloud setup needs a browser to sign in with, and this device has none.
 msgctxt "cloud_error_no_browser"
@@ -11981,7 +11981,7 @@ msgstr "登录需要浏览器，而此设备没有浏览器。"
 #. Cloud setup was refused: this kind of machine is not offered to this network there.
 msgctxt "cloud_error_not_offered"
 msgid "This isn’t offered there for your network."
-msgstr "该处不向您的网络提供此项。"
+msgstr "该处不向你的网络提供此项。"
 
 #. Deleting a cloud machine was refused: its device must be revoked first.
 msgctxt "cloud_error_revoke_first"
@@ -12001,7 +12001,7 @@ msgstr "Google Cloud"
 #. Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.
 msgctxt "cloud_google_asks"
 msgid "Google will ask to let this app manage your Google Cloud. It uses that only on this device, only until setup ends, and keeps none of it. Afterwards the app holds only a narrow key to start, stop, resize or delete what it set up."
-msgstr "Google 会请求允许此应用管理您的 Google Cloud。应用仅在此设备上、仅在设置结束前使用该权限，且不会保留。之后，应用只持有一个受限密钥，用于启动、停止、调整大小或删除其设置的内容。"
+msgstr "Google 会请求允许此应用管理你的 Google Cloud。应用仅在此设备上、仅在设置结束前使用该权限，且不会保留。之后，应用只持有一个受限密钥，用于启动、停止、调整大小或删除其设置的内容。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: who bills the person.
 msgctxt "cloud_google_bills"
@@ -12016,7 +12016,7 @@ msgstr "你的 Google 登录信息只留在此设备上。URnetwork 永远看不
 #. Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.
 msgctxt "cloud_key_keeps"
 msgid "A key that can start, stop, resize and delete what this app makes, read the machine’s startup messages, and add or remove your devices’ access to it, and nothing else, not even make a new machine. It stays in this device’s keychain."
-msgstr "一个密钥，可以启动、停止、调整大小和删除此应用创建的内容，读取机器的启动消息，以及添加或移除您的设备对它的访问权限，除此之外什么都做不了，甚至不能创建新机器。它保存在此设备的钥匙串中。"
+msgstr "一个密钥，可以启动、停止、调整大小和删除此应用创建的内容，读取机器的启动消息，以及添加或移除你的设备对它的访问权限，除此之外什么都做不了，甚至不能创建新机器。它保存在此设备的钥匙串中。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
@@ -12036,12 +12036,12 @@ msgstr "网络的索引器飞地"
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
 msgctxt "cloud_label_sev_google"
 msgid "AP · Google Cloud. Your devices check its chip’s report and its firmware; Google vouches for the rest of what it boots."
-msgstr "AP · Google Cloud。您的设备会检查其芯片报告和固件；其余启动内容由 Google 担保。"
+msgstr "AP · Google Cloud。你的设备会检查其芯片报告和固件；其余启动内容由 Google 担保。"
 
 #. An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.
 msgctxt "cloud_label_tdx"
 msgid "A1 · Google Cloud. Your devices check everything it boots."
-msgstr "A1 · Google Cloud。您的设备会检查它启动的所有内容。"
+msgstr "A1 · Google Cloud。你的设备会检查它启动的所有内容。"
 
 #. The cloud machines page with none.
 msgctxt "cloud_machines_none"
@@ -12056,12 +12056,12 @@ msgstr "云端机器"
 #. The cloud machines page, or one machine's, when it could not be read.
 msgctxt "cloud_machines_unread"
 msgid "Your cloud machines couldn’t be read."
-msgstr "无法读取您的云端机器。"
+msgstr "无法读取你的云端机器。"
 
 #. A step of making a cloud machine: the person approves it as a device.
 msgctxt "cloud_make_admit"
 msgid "Your approval"
-msgstr "您的批准"
+msgstr "你的批准"
 
 #. A step of making a cloud machine: URnetwork's published image starts on it.
 msgctxt "cloud_make_boot"
@@ -12081,7 +12081,7 @@ msgstr "投入使用"
 #. A step of making a cloud machine: it joins the person's network.
 msgctxt "cloud_make_enroll"
 msgid "Join your network"
-msgstr "加入您的网络"
+msgstr "加入你的网络"
 
 #. A step of making a cloud enclave: this device checks the chip's evidence of what it runs.
 msgctxt "cloud_make_evidence"
@@ -12096,7 +12096,7 @@ msgstr "一次性邀请"
 #. Under the steps while a cloud machine is made.
 msgctxt "cloud_making_goes_on"
 msgid "You can leave this page. Setup goes on."
-msgstr "您可以离开此页面，设置会继续进行。"
+msgstr "你可以离开此页面，设置会继续进行。"
 
 #. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_making_keep_open"
@@ -12161,7 +12161,7 @@ msgstr "搜索项目"
 #. Under a list of Google Cloud projects that shows only the first of them.
 msgctxt "cloud_projects_more"
 msgid "There are more projects. Search to find yours."
-msgstr "还有更多项目。请搜索查找您的项目。"
+msgstr "还有更多项目。请搜索查找你的项目。"
 
 #. A search of Google Cloud projects with no result.
 msgctxt "cloud_projects_no_match"
@@ -12221,12 +12221,12 @@ msgstr "机器将重新启动。费用约为每月 {0}，由 {1} 收取。"
 #. Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.
 msgctxt "cloud_sees_enclave"
 msgid "A confidential VM. Its memory is encrypted, and your devices check its chip’s evidence before they let it in. Its disk holds only sealed data."
-msgstr "机密虚拟机。其内存已加密，您的设备会先检查其芯片证据，然后才允许它加入。磁盘上只有密封的数据。"
+msgstr "机密虚拟机。其内存已加密，你的设备会先检查其芯片证据，然后才允许它加入。磁盘上只有密封的数据。"
 
 #. Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.
 msgctxt "cloud_sees_vm"
 msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
-msgstr "标准虚拟机。与您租用的任何服务器一样，{} 可以读取其内存，您的邮件和搜索密钥就在其中。磁盘上只有密封的数据。"
+msgstr "标准虚拟机。与你租用的任何服务器一样，{} 可以读取其内存，你的邮件和搜索密钥就在其中。磁盘上只有密封的数据。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
 msgctxt "cloud_setup_empty"
@@ -12316,7 +12316,7 @@ msgstr "停止这台机器？"
 #. The body of the confirm before a cloud machine is stopped. cloud is the cloud's name.
 msgctxt "cloud_stop_means"
 msgid "It stops serving your network until you start it again. {} still bills for its disk."
-msgstr "在您重新启动之前，它不再为您的网络服务。{} 仍会对其磁盘收费。"
+msgstr "在你重新启动之前，它不再为你的网络服务。{} 仍会对其磁盘收费。"
 
 #. A cloud machine the cloud itself stopped, for the reason the cloud gives. cloud is the cloud's name, reason its words.
 msgctxt "cloud_stopped_by"
@@ -12331,7 +12331,7 @@ msgstr "存储会从此设备移到那里。"
 #. Cloud setup, what to make: a switch that makes the machine hold the network's storage.
 msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
-msgstr "存放您网络的存储"
+msgstr "存放你网络的存储"
 
 #. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_line"
@@ -12351,12 +12351,12 @@ msgstr "还留有一个未完成的飞地"
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
 msgid "The machine is waiting for your approval."
-msgstr "机器正在等待您的批准。"
+msgstr "机器正在等待你的批准。"
 
 #. Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.
 msgctxt "cloud_waits_console"
 msgid "Waiting for your stack"
-msgstr "正在等待您的堆栈"
+msgstr "正在等待你的堆栈"
 
 #. Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.
 msgctxt "cloud_waits_console_line"
@@ -12391,7 +12391,7 @@ msgstr "你的算力余额，以及过去 30 天和全部时间里花在了哪�
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
 msgctxt "coming_plans_line"
 msgid "Your own ChatGPT and Grok plans: sign in once, and use their models in the Bot on all your devices."
-msgstr "你自己的 ChatGPT 和 Grok 方案：登录一次，即可在所有设备上的 Bot 中使用它们的模型。"
+msgstr "你自己的 ChatGPT 和 Grok 套餐：登录一次，即可在所有设备上的 Bot 中使用它们的模型。"
 
 #. A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.
 msgctxt "coming_soon"
@@ -12512,7 +12512,7 @@ msgstr "使用该币种每次最多可支付 {}。"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
 msgid "For enclaves"
-msgstr "用于隔离区"
+msgstr "用于飞地"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
 msgctxt "compute_for_models"
@@ -12963,7 +12963,7 @@ msgstr "无法读取套餐。"
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
 msgctxt "compute_plans_include"
 msgid "Each includes Pro and your mail enclave all month."
-msgstr "每种套餐都包含 Pro 和整月邮件安全区。"
+msgstr "每种套餐都包含 Pro 和整月邮件飞地。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
@@ -13365,7 +13365,7 @@ msgstr "预留至 {0} · {1}"
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.
 msgctxt "compute_tier_retention"
 msgid "Stored files can stay for up to 30 days after you delete them or your balance runs out. That cost is set aside now, and comes back as you store less."
-msgstr "已存储的文件在您删除后或余额用完后，最多可能保留 30 天。这笔费用会预先留出，并随存储量减少而退回。"
+msgstr "已存储的文件在你删除后或余额用完后，最多可能保留 30 天。这笔费用会预先留出，并随存储量减少而退回。"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
@@ -13495,7 +13495,7 @@ msgstr "你网络中的所有智能体都会遵循此决定，而不仅仅是你
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on a program's page: the person saved a new version of a program, which is a written task that their agents run again and again.
 msgctxt "confirm_save_program"
 msgid "Every later run of this program will follow this version."
-msgstr "此计划之后的每次运行都会遵循此版本。"
+msgstr "此程序之后的每次运行都会遵循此版本。"
 
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.
 msgctxt "confirm_save_reviewer"
@@ -19383,7 +19383,7 @@ msgstr "新建 Go 应用"
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In that sheet, over the field for its name. main.go and go.mod are file names.
 msgctxt "go_app_new_body"
 msgid "You get a folder with a main.go and a go.mod, ready to build."
-msgstr "您会得到一个包含 main.go 和 go.mod 的文件夹，可以直接构建。"
+msgstr "你会得到一个包含 main.go 和 go.mod 的文件夹，可以直接构建。"
 
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: nothing was made, and the folder that is there was not changed.
 msgctxt "go_app_new_exists"
@@ -19393,7 +19393,7 @@ msgstr "已有同名文件夹。"
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
 msgctxt "go_app_new_full"
 msgid "Your network’s storage is full."
-msgstr "您网络的存储空间已满。"
+msgstr "你网络的存储空间已满。"
 
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field for the name: no folder can have the name that was typed. Keep the four signs.
 msgctxt "go_app_new_name"
@@ -19403,12 +19403,12 @@ msgstr "请使用更短的名称，不含 / \\ : @，开头也不要用点。"
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.
 msgctxt "go_app_new_offline"
 msgid "Your network’s storage can’t be reached now."
-msgstr "现在无法访问您网络的存储空间。"
+msgstr "现在无法访问你网络的存储空间。"
 
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
 msgctxt "go_app_new_team"
 msgid "An Owner or Admin has to make your team’s first private repository."
-msgstr "您团队的第一个私有仓库必须由所有者或管理员创建。"
+msgstr "你团队的第一个私有仓库必须由所有者或管理员创建。"
 
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
 msgctxt "go_app_no_source"
@@ -19503,7 +19503,7 @@ msgstr "这也允许它从那里发布 {}。"
 #. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. None of the person’s computers has the command. ur.io/cli is a web address.
 msgctxt "go_app_run_on_none"
 msgid "None of your computers runs ur. Install it there from ur.io/cli."
-msgstr "你的计算机都没有运行 ur。请从 ur.io/cli 安装。"
+msgstr "你的电脑都没有运行 ur。请从 ur.io/cli 安装。"
 
 #. Android Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button of that sheet, for the device that is picked.
 msgctxt "go_app_run_on_start"
@@ -20929,7 +20929,7 @@ msgstr "复制命令"
 #. Linux: under linux_service_done_title. The act that brought the dialog isn't done by itself.
 msgctxt "linux_service_done_body"
 msgid "You can go on now. Press what you wanted again."
-msgstr "现在可以继续了。请再次按下您想要的操作。"
+msgstr "现在可以继续了。请再次按下你想要的操作。"
 
 #. Linux: the dialog's last step, once the service answers.
 msgctxt "linux_service_done_title"
@@ -20964,7 +20964,7 @@ msgstr "服务已安装，但没有响应。请重新启动电脑，或重试。
 #. Linux: the desktop has no program that asks for an administrator's password. A command follows.
 msgctxt "linux_service_error_no_window"
 msgid "Your desktop has no window that asks for the password."
-msgstr "您的桌面没有用于询问密码的窗口。"
+msgstr "你的桌面没有用于询问密码的窗口。"
 
 #. Linux: our releases have no service for the app's version.
 msgctxt "linux_service_error_not_released"
@@ -21019,7 +21019,7 @@ msgstr "打开软件包"
 #. Linux: the system's password window names no app, so this step says beforehand that it comes. Keep urnetwork-install as it is.
 msgctxt "linux_service_password_body"
 msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to install the service. It may name urnetwork-install."
-msgstr "下一个窗口来自您的系统，不是 URnetwork。它会询问一次管理员密码，以安装服务。其中可能出现 urnetwork-install 这个名称。"
+msgstr "下一个窗口来自你的系统，不是 URnetwork。它会询问一次管理员密码，以安装服务。其中可能出现 urnetwork-install 这个名称。"
 
 #. Linux: the dialog's step after the download, before the system's password window.
 msgctxt "linux_service_password_title"
@@ -21044,7 +21044,7 @@ msgstr "重新打开应用"
 #. Linux: the dialog's step before the system's own password window comes, to start the service.
 msgctxt "linux_service_start_note"
 msgid "The next window is your system's, not URnetwork's. It asks for an administrator's password once, to start the service."
-msgstr "下一个窗口来自您的系统，不是 URnetwork。它会询问一次管理员密码，以启动服务。"
+msgstr "下一个窗口来自你的系统，不是 URnetwork。它会询问一次管理员密码，以启动服务。"
 
 #. Linux: the dialog's step while the service starts.
 msgctxt "linux_service_starting_title"
@@ -21987,7 +21987,7 @@ msgstr "应用中运行 AI 模型的部分缺失。请重新安装应用。"
 #. Bot, Models: in place of this device's own AI models, on a computer whose system can't lock in the program that runs them, so that it reads nothing but the model. The app then runs none. Mostly an old Linux kernel, or one without Landlock.
 msgctxt "models_local_none_system"
 msgid "AI models can’t run here, because this computer’s system can’t keep them away from your files."
-msgstr "AI 模型无法在此运行，因为此电脑的系统无法将它们与您的文件隔开。"
+msgstr "AI 模型无法在此运行，因为此电脑的系统无法将它们与你的文件隔开。"
 
 #. Bot, Models: in place of this device's own AI models, where the app couldn't find out whether one can run here: what the device can do couldn't be read. It may work the next time. Models of the network and of providers still work.
 msgctxt "models_local_none_unread"
@@ -23183,7 +23183,7 @@ msgstr "继续使用"
 #. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
 msgctxt "overrun_keep_effect"
 msgid "Your network’s calls can go to {}. If one charges past a budget again, you’re told."
-msgstr "您网络的调用可以发送到 {}。如果再次超出预算，您会收到通知。"
+msgstr "你网络的调用可以发送到 {}。如果再次超出预算，你会收到通知。"
 
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
 msgctxt "overrun_kept"
@@ -23844,7 +23844,7 @@ msgstr "对方公司未说明何时重置"
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. The card's title: the person's plan at {name}, ChatGPT or Grok, reached its limit.
 msgctxt "plan_limit_title"
 msgid "Your {} plan reached its limit"
-msgstr "你的 {} 方案已达到上限"
+msgstr "你的 {} 套餐已达到上限"
 
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A choice's button: the run waits until the plan's limit resets.
 msgctxt "plan_limit_wait"
@@ -24045,12 +24045,12 @@ msgstr "{} 仍保留此登录。请再次断开。"
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
 msgctxt "plans_error_stopped"
 msgid "This enclave is stopped."
-msgstr "此安全区已停止。"
+msgstr "此飞地已停止。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
 msgid "Your plans couldn’t be read."
-msgstr "无法读取你的方案。"
+msgstr "无法读取你的套餐。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.
 msgctxt "plans_gateway_recorded"
@@ -24090,7 +24090,7 @@ msgstr "已达到上限。重置时间：{}"
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.
 msgctxt "plans_off"
 msgid "Your network’s policy turned this plan off."
-msgstr "你网络的策略已关闭此方案。"
+msgstr "你网络的策略已关闭此套餐。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.
 msgctxt "plans_refused"
@@ -25192,12 +25192,12 @@ msgstr "未包含的内容"
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
-msgstr "任何拥有链接的人都能看到程序的名称、说明和您的网络名称。只有登录的您的网络成员才能查看其智能体并导入，且需有已验证的设备提供链接服务。"
+msgstr "任何拥有链接的人都能看到程序的名称、说明和你的网络名称。只有登录的你的网络成员才能查看其智能体并导入，且需有已验证的设备提供链接服务。"
 
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning_accounts"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Anyone who signs in with a URnetwork account, in any network, can see its agents and import it, while a verified device serves the link."
-msgstr "任何拥有链接的人都能看到程序的名称、说明和您的网络名称。任何人只要用 URnetwork 账户登录，无论在哪个网络，都能查看其智能体并导入，且需有已验证的设备提供链接服务。"
+msgstr "任何拥有链接的人都能看到程序的名称、说明和你的网络名称。任何人只要用 URnetwork 账户登录，无论在哪个网络，都能查看其智能体并导入，且需有已验证的设备提供链接服务。"
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -25703,12 +25703,12 @@ msgstr "他们能读到每个智能体的完整指令。文件按原样分享：
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.
 msgctxt "programs_share_closed"
 msgid "Nobody can open it now: your network has turned sharing off, or this device hasn’t read its setting yet"
-msgstr "目前谁都无法打开：您的网络已关闭分享，或此设备尚未读取其设置"
+msgstr "目前谁都无法打开：你的网络已关闭分享，或此设备尚未读取其设置"
 
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.
 msgctxt "programs_share_held"
 msgid "Your network’s setting lets only its members open it now"
-msgstr "您的网络设置目前只允许其成员打开"
+msgstr "你的网络设置目前只允许其成员打开"
 
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The button beside a link that anyone with a URnetwork account may open: from then on only the network’s own members can. Also the button of the question that follows (programs_share_narrow_title).
 msgctxt "programs_share_narrow"
@@ -25723,7 +25723,7 @@ msgstr "从现在起，其他人都会被拒绝。别人已经打开或保存的
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The question before a link that anyone with a URnetwork account may open is left to the network’s own members alone.
 msgctxt "programs_share_narrow_title"
 msgid "Leave this link to your network’s members only?"
-msgstr "要将此链接仅限您的网络成员使用吗？"
+msgstr "要将此链接仅限你的网络成员使用吗？"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.
 msgctxt "programs_share_none"
@@ -26454,7 +26454,7 @@ msgstr "工作区 ID"
 #. Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.
 msgctxt "provider_keys_about"
 msgid "Your agents can use models with your own key from a provider. The provider bills you, and your compute balance isn’t used."
-msgstr "您的智能体可以用您自己的提供商密钥来使用模型。费用由提供商向您收取，不会动用您的算力余额。"
+msgstr "你的智能体可以用你自己的提供商密钥来使用模型。费用由提供商向你收取，不会动用你的算力余额。"
 
 #. A row at the end of the person's own models in the model picker. It opens the Plans page, where a key of an AI provider is added.
 msgctxt "provider_keys_add"
@@ -26998,7 +26998,7 @@ msgstr "在此代码生效之前，你的旧代码仍然有效。"
 #. The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.
 msgctxt "recovery_code_three_days"
 msgid "A second device gets you back in at once. With the words alone it takes three days."
-msgstr "如果有第二台设备，您可以立即恢复访问。如果只有这些单词，则需要三天。"
+msgstr "如果有第二台设备，你可以立即恢复访问。如果只有这些单词，则需要三天。"
 
 #. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code, after too many wrong codes: when the next one is taken. {time} is a localized time of day, such as 4:20 PM.
 msgctxt "recovery_code_too_many"
@@ -28216,17 +28216,17 @@ msgstr "请重新登录以设置 Burner 和 Bot。"
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.
 msgctxt "set_up_free_plan"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or delete the app, they’re lost."
-msgstr "在你的方案中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或删除应用，它们就会丢失。"
+msgstr "在你的套餐中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或删除应用，它们就会丢失。"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.
 msgctxt "set_up_free_plan_browser"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this device or clear this site’s data, they’re lost."
-msgstr "在你的方案中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或清除此网站的数据，它们就会丢失。"
+msgstr "在你的套餐中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失此设备或清除此网站的数据，它们就会丢失。"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.
 msgctxt "set_up_free_plan_computer"
 msgid "On your plan, each device keeps its own mail and sessions. They aren’t shared between devices. If you lose this computer, they’re lost."
-msgstr "在你的方案中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失这台电脑，它们就会丢失。"
+msgstr "在你的套餐中，每台设备各自保存自己的邮件和会话。它们不会在设备之间共享。如果丢失这台电脑，它们就会丢失。"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.
 msgctxt "set_up_intro"
@@ -28886,7 +28886,7 @@ msgstr "重新打开页面"
 #. On the desktop apps: a sign-in that waited for the person's browser ended because the person started another one on the same computer (connected services, ChatGPT and Grok plans, the person's own cloud). Only the newest goes on.
 msgctxt "sign_in_replaced"
 msgid "You started another sign-in, so this one ended."
-msgstr "您开始了另一次登录，因此本次登录已结束。"
+msgstr "你开始了另一次登录，因此本次登录已结束。"
 
 #. Login stack: full-width Apple sign-in button on platforms that use the ur.io browser bridge
 msgctxt "sign_in_with_apple"
@@ -33226,7 +33226,7 @@ msgstr "Pro 包含 URnetwork 上的 {0} 存储。你的邮件、会话和文件�
 #. Line of the offer: what the plan includes, such as 10 GB.
 msgctxt "storage_move_offer_included"
 msgid "{} of storage with URnetwork is included in your plan."
-msgstr "你的方案包含 URnetwork 上的 {} 存储。"
+msgstr "你的套餐包含 URnetwork 上的 {} 存储。"
 
 #. Line of the offer on a computer whose background service does the moving.
 msgctxt "storage_move_offer_keep_on"
@@ -33266,7 +33266,7 @@ msgstr "配对于 {}"
 #. Line of the offer: what happens to the storage after the plan.
 msgctxt "storage_move_offer_plan_end"
 msgid "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
-msgstr "方案到期后，你已存储的内容仍可读取，但新的邮件和文件需要余额。"
+msgstr "套餐到期后，你已存储的内容仍可读取，但新的邮件和文件需要余额。"
 
 #. Line of the offer, where the network's rules want a second admin.
 msgctxt "storage_move_offer_second"
@@ -33461,7 +33461,7 @@ msgstr "你的第一台设备的存储移动完成后，此设备上的内容就
 #. What a running move waits for: the plan ended meanwhile.
 msgctxt "storage_move_wait_payment"
 msgid "Your plan isn’t paid. What hasn’t moved yet stays where it is and goes on working. The move goes on once you’ve paid."
-msgstr "你的方案尚未付款。还没移动的内容会留在原处并照常运行。你付款后，移动会继续。"
+msgstr "你的套餐尚未付款。还没移动的内容会留在原处并照常运行。你付款后，移动会继续。"
 
 #. What a running move waits for: the device's disk is full.
 msgctxt "storage_move_wait_room"
@@ -33546,7 +33546,7 @@ msgstr "在 {0} 上，你在 Google Cloud 项目 {1} 中的虚拟机"
 #. Account > Storage: where it is, a sealed cloud machine that keeps it
 msgctxt "storage_on_enclave"
 msgid "On your storage enclave"
-msgstr "在你的存储安全区中"
+msgstr "在你的存储飞地中"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
 msgctxt "storage_on_indexer"
@@ -34143,7 +34143,7 @@ msgstr "可以附上支持数据包"
 #. The Support tab (S1), under a switch that lets the person's agents write to support: the network's own policy, which its admin set, keeps it off.
 msgctxt "support_agents_policy"
 msgid "Your network’s policy keeps this off."
-msgstr "您网络的策略将此项保持关闭。"
+msgstr "你网络的策略将此项保持关闭。"
 
 #. The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents may send messages to support.
 msgctxt "support_agents_write"
@@ -34246,32 +34246,32 @@ msgstr "抹掉我的记录"
 #. The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.
 msgctxt "support_erase_done"
 msgid "Your record of #{} is erased."
-msgstr "已抹掉您的 #{} 记录。"
+msgstr "已抹掉你的 #{} 记录。"
 
 #. The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.
 msgctxt "support_erase_failed"
 msgid "Your record of #{} couldn’t be erased."
-msgstr "无法抹掉您的 #{} 记录。"
+msgstr "无法抹掉你的 #{} 记录。"
 
 #. The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.
 msgctxt "support_erase_runs"
 msgid "Erasing your record of #{}…"
-msgstr "正在抹掉您的 #{} 记录…"
+msgstr "正在抹掉你的 #{} 记录…"
 
 #. The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.
 msgctxt "support_erase_team"
 msgid "Your team’s record keeps a line about it until an admin erases it."
-msgstr "您团队的记录会保留一行相关内容，直到管理员将其抹掉。"
+msgstr "你团队的记录会保留一行相关内容，直到管理员将其抹掉。"
 
 #. The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.
 msgctxt "support_erase_text"
 msgid "Support deleted its copy of #{}. Your vault still holds your own record of it. Erasing can’t be undone."
-msgstr "客户支持已删除其 #{} 的副本。您的保险库仍保留您自己的记录。抹掉后无法撤销。"
+msgstr "客户支持已删除其 #{} 的副本。你的保险库仍保留你自己的记录。抹掉后无法撤销。"
 
 #. The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.
 msgctxt "support_erase_title"
 msgid "Erase your record too?"
-msgstr "也抹掉您的记录吗？"
+msgstr "也抹掉你的记录吗？"
 
 #. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The heading over the notice's list of what others could come to read.
 msgctxt "support_exposed"
@@ -34417,7 +34417,7 @@ msgstr "回复 #{}"
 #. The Support tab (S1), under "You’ve sent a lot of messages. Try again later.". {time} is a time of day in the person's own form, such as 3:20 PM.
 msgctxt "support_retry_at"
 msgid "You can send again at {}."
-msgstr "您可以在 {} 再次发送。"
+msgstr "你可以在 {} 再次发送。"
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. How many screenshots go with the message, under the Screenshot row and above the message field. {count} is the number.
 msgctxt "support_screenshots"
@@ -34463,7 +34463,7 @@ msgstr "由智能体发送"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.
 msgctxt "support_sent_by_agent_approved"
 msgid "sent by agent · approved by you"
-msgstr "由智能体发送 · 经您批准"
+msgstr "由智能体发送 · 经你批准"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The status chip beside an item's number: there is nothing left to do on it, such as an answered question.
 msgctxt "support_status_closed"
@@ -35501,7 +35501,7 @@ msgstr "切换网络"
 #. On ur.io, on what a browser can't do: in Account > Team, such as removing a person or letting a waiting device in; and in Burner, changing how a custom domain gets its mail, or making a computer the place where the network's mail is kept
 msgctxt "team_not_here"
 msgid "You can do this in the app on a phone or computer."
-msgstr "您可以在手机或电脑上的应用中执行此操作。"
+msgstr "你可以在手机或电脑上的应用中执行此操作。"
 
 #. Team. Under the question whether to revoke an OAuth client.
 msgctxt "team_oauth_client_end_effect"
@@ -38879,7 +38879,7 @@ msgstr "解除推荐网络关联"
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).
 msgctxt "unlock_changed"
 msgid "This login changed while you were asked to unlock, so nothing was shown. Try again."
-msgstr "在请求您解锁期间，此登录信息发生了更改，因此未显示任何内容。请重试。"
+msgstr "在请求你解锁期间，此登录信息发生了更改，因此未显示任何内容。请重试。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).
 msgctxt "unlock_failed"
@@ -38899,27 +38899,27 @@ msgstr "此电脑上的另一个网络丢失了密钥，因此无法显示密码
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).
 msgctxt "unlock_never_asks"
 msgid "This computer is set to allow this without asking you, so nothing was shown. Its administrator can change that."
-msgstr "此电脑设置为无需询问您即可允许此操作，因此未显示任何内容。其管理员可以更改此设置。"
+msgstr "此电脑设置为无需询问你即可允许此操作，因此未显示任何内容。其管理员可以更改此设置。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).
 msgctxt "unlock_no_agent"
 msgid "Nothing on this desktop can ask for your password. In a terminal, run ur burner password with the login’s name."
-msgstr "此桌面上没有可以询问您密码的程序。请在终端中运行 ur burner password，并附上登录信息的名称。"
+msgstr "此桌面上没有可以询问你密码的程序。请在终端中运行 ur burner password，并附上登录信息的名称。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).
 msgctxt "unlock_no_display"
 msgid "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
-msgstr "这里没有可用来请求您解锁的屏幕。请直接在该电脑上登录，然后重试。"
+msgstr "这里没有可用来请求你解锁的屏幕。请直接在该电脑上登录，然后重试。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).
 msgctxt "unlock_not_installed"
 msgid "Showing this needs the URnetwork package for your system. It installs the part that asks for your password."
-msgstr "要显示此内容，需要适用于您系统的 URnetwork 软件包。它会安装用于询问您密码的部分。"
+msgstr "要显示此内容，需要适用于你系统的 URnetwork 软件包。它会安装用于询问你密码的部分。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).
 msgctxt "unlock_not_set_up"
 msgid "Your account on this computer has no password to unlock with. Set one in the system’s settings, then try again."
-msgstr "您在此电脑上的账户没有可用于解锁的密码。请在系统设置中设置密码，然后重试。"
+msgstr "你在此电脑上的账户没有可用于解锁的密码。请在系统设置中设置密码，然后重试。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).
 msgctxt "unlock_other_asked"

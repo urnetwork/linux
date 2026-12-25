@@ -1682,7 +1682,7 @@ msgstr "Pusha till en Git-server"
 #. What an agent asks to do: use a repository on a git host outside URnetwork
 msgctxt "approval_act_git_repository_use"
 msgid "Use a git repository"
-msgstr "Använda ett Git-förråd"
+msgstr "Använda ett Git-kodförråd"
 
 #. What an agent asks to do: invite a person to the network
 msgctxt "approval_act_invite"
@@ -2227,7 +2227,7 @@ msgstr "Vad det innehåller"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the person’s own repository the import would work on, None, or It asks later.
 msgctxt "approval_field_import_repository"
 msgid "Repository it works on"
-msgstr "Arkiv den arbetar med"
+msgstr "Kodförråd den arbetar med"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before a web address, such as https://github.com/example/skills.git.
 msgctxt "approval_field_import_source"
@@ -2337,7 +2337,7 @@ msgstr "Får mejla vem som helst på"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of git repositories, such as github.com/example/app.
 msgctxt "approval_field_may_use_git"
 msgid "May use git repositories"
-msgstr "Får använda git-arkiv"
+msgstr "Får använda Git-kodförråd"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of calendars the agents may add to and change, or None.
 msgctxt "approval_field_may_write_calendars"
@@ -2562,7 +2562,7 @@ msgstr "Kodförråd"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.
 msgctxt "approval_field_repository_id"
 msgid "Repository ID"
-msgstr "Repo-id"
+msgstr "Kodförrådets id"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.
 msgctxt "approval_field_restored"
@@ -3327,7 +3327,7 @@ msgstr "Kodförrådet finns på din lista, men sessionen har läst text utifrån
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.
 msgctxt "approval_note_does_git_use"
 msgid "An agent asks to use the git repository named here."
-msgstr "En agent ber om att få använda Git-förrådet som anges här."
+msgstr "En agent ber om att få använda Git-kodförrådet som anges här."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.
 msgctxt "approval_note_does_host_runs"
@@ -3837,7 +3837,7 @@ msgstr "Efter det pågående arbetet"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Applies to: the approval stands for later work too.
 msgctxt "approval_word_all_work"
 msgid "All work in this repository from now on, until you revoke it"
-msgstr "Allt arbete i det här arkivet från och med nu, tills du återkallar det"
+msgstr "Allt arbete i det här kodförrådet från och med nu, tills du återkallar det"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it.
 msgctxt "approval_word_any_account"
@@ -4297,12 +4297,12 @@ msgstr "i en TEE med leverantörens egen kod i: du litar på leverantören"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: the template’s files are added by a pull request.
 msgctxt "approval_word_template_install"
 msgid "Installs the template in the repository"
-msgstr "Installerar mallen i arkivet"
+msgstr "Installerar mallen i kodförrådet"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: a newer version of the template replaces the one in the repository, by a pull request.
 msgctxt "approval_word_template_update"
 msgid "Updates the template in the repository"
-msgstr "Uppdaterar mallen i arkivet"
+msgstr "Uppdaterar mallen i kodförrådet"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After File type.
 msgctxt "approval_word_text_file"
@@ -24841,7 +24841,7 @@ msgstr "Vem som kan öppna den"
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.
 msgctxt "programs_bad_branch"
 msgid "Name one repository, and branches without patterns."
-msgstr "Ange ett kodarkiv och grenar utan mönster."
+msgstr "Ange ett kodförråd och grenar utan mönster."
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.
 msgctxt "programs_bad_name"
@@ -35636,7 +35636,7 @@ msgstr "9 av 10 körningar tar upp till {}"
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.
 msgctxt "templates_no_checks"
 msgid "None of its checks fits this repository."
-msgstr "Ingen av kontrollerna passar det här kodarkivet."
+msgstr "Ingen av kontrollerna passar det här kodförrådet."
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.
 msgctxt "templates_no_checks_yet"

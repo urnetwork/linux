@@ -3632,7 +3632,7 @@ msgstr "Approuvez-la sur un autre de vos appareils, ou ajoutez une clé d’appr
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.
 msgctxt "approval_note_instead_git_list"
 msgid "Another device can approve this, or add the repository yourself in Settings."
-msgstr "Un autre appareil peut l’approuver, ou ajoutez vous-même le dépôt dans Paramètres."
+msgstr "Un autre appareil peut l’approuver, ou ajoutez vous-même le dépôt dans Réglages."
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
 msgctxt "approval_note_instead_key"
@@ -3892,7 +3892,7 @@ msgstr "Une commande sur cet appareil reçoit le contenu de cette exécution"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.
 msgctxt "approval_word_draft_settings"
 msgid "Only draft settings change. Your schedule stays the same and nothing runs now."
-msgstr "Seuls les paramètres des brouillons changent. Votre planning reste le même et rien ne se lance maintenant."
+msgstr "Seuls les réglages des brouillons changent. Votre planning reste le même et rien ne se lance maintenant."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a time: 07:00.
 msgctxt "approval_word_every_day"
@@ -18841,7 +18841,7 @@ msgstr "Votre équipe fait passer Git par sa propre sortie, qui ne peut pas atte
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_policy_unread"
 msgid "This device hasn’t read the network’s settings yet. Try again in a moment."
-msgstr "Cet appareil n’a pas encore lu les paramètres du réseau. Réessayez dans un instant."
+msgstr "Cet appareil n’a pas encore lu les réglages du réseau. Réessayez dans un instant."
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_unavailable"

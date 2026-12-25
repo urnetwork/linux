@@ -6267,7 +6267,7 @@ msgstr "원격 실행 환경으로의 발신 연결에 사용합니다. 등록�
 #. Harnesses (T2).
 msgctxt "bot_harnesses_no_match"
 msgid "No matching harnesses."
-msgstr "일치하는 하니스가 없습니다."
+msgstr "일치하는 하네스가 없습니다."
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. This device's harness is not open (the run screen opens it).
 msgctxt "bot_harnesses_not_ready"
@@ -6282,7 +6282,7 @@ msgstr "준비됨"
 #. Harnesses (T2).
 msgctxt "bot_harnesses_search"
 msgid "Search harnesses and agents"
-msgstr "하니스와 에이전트 검색"
+msgstr "하네스와 에이전트 검색"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The screen's title.
 msgctxt "bot_harnesses_title"

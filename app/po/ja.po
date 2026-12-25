@@ -948,7 +948,7 @@ msgstr "実行セッションが使用中の場合"
 #. Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.
 msgctxt "agent_prefs_busy_help"
 msgid "Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device."
-msgstr "自動では別のフォルダの独立した作業や読み取り専用の作業だけ新しいセッションで開始し、他は待機させます。追加は端末ごとに最大 2 セッションです。"
+msgstr "自動では別のフォルダの独立した作業や読み取り専用の作業だけ新しいセッションで開始し、他は待機させます。追加はデバイスごとに最大 2 セッションです。"
 
 #. Used and allowed UTF-8 bytes for personal instructions. Both counts are bytes, independent of the number of characters.
 msgctxt "agent_prefs_byte_count"
@@ -6227,7 +6227,7 @@ msgstr "リモートハーネスを作成"
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.
 msgctxt "bot_harnesses_denied_feature"
 msgid "Your network has this turned off. An Owner or Admin can change it."
-msgstr "あなたのネットワークではオフになっています。所有者または管理者が変更できます。"
+msgstr "あなたのネットワークではオフになっています。オーナーまたは管理者が変更できます。"
 
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.
 msgctxt "bot_harnesses_denied_policy"
@@ -10743,7 +10743,7 @@ msgstr "{} でメールの有効化が始まりましたが、完了していま
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.
 msgctxt "burner_records_unfinished_elsewhere"
 msgid "Turn on mail again on that device, or on an Owner’s or Admin’s device."
-msgstr "そのデバイス、または所有者か管理者のデバイスで、もう一度メールを有効にしてください。"
+msgstr "そのデバイス、またはオーナーか管理者のデバイスで、もう一度メールを有効にしてください。"
 
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The device's name isn't known. Said on the page, and at the top of the question whether to start again on this device.
 msgctxt "burner_records_unfinished_unnamed"
@@ -19318,7 +19318,7 @@ msgstr "今はネットワークのストレージに接続できません。"
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
 msgctxt "go_app_new_team"
 msgid "An Owner or Admin has to make your team’s first private repository."
-msgstr "チームの最初の非公開リポジトリは、所有者または管理者が作る必要があります。"
+msgstr "チームの最初の非公開リポジトリは、オーナーまたは管理者が作る必要があります。"
 
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
 msgctxt "go_app_no_source"
@@ -23478,7 +23478,7 @@ msgstr "短い質問に答える"
 #. The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.
 msgctxt "picker_explanation"
 msgid "N× compares finished work for the money and time spent with Opus 5.5 working alone. Projections use published results and release prices. Measurements use 8 tasks run 3 times each. Lower prices can drive a high score, while slower runs lower it. Local models keep data on this device and charge no token fee. Their score counts electricity."
-msgstr "N× は費用と時間あたりの完了作業量を Opus 5.5 単独と比較します。予測には公開結果とこのリリースの価格を使います。実測では 8 件のタスクを各 3 回実行します。価格が低いとスコアが上がることがあり、遅いと下がります。ローカルモデルはデータを端末内に保持し、トークン料金はありません。電気代のみを計算します。"
+msgstr "N× は費用と時間あたりの完了作業量を Opus 5.5 単独と比較します。予測には公開結果とこのリリースの価格を使います。実測では 8 件のタスクを各 3 回実行します。価格が低いとスコアが上がることがあり、遅いと下がります。ローカルモデルはデータをデバイス内に保持し、トークン料金はありません。電気代のみを計算します。"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_files"
@@ -25102,12 +25102,12 @@ msgstr "含まれないもの"
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
-msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。エージェントを見たりインポートしたりできるのは、サインインしたあなたのネットワークのメンバーだけです。確認済み端末がリンクを提供している間に限ります。"
+msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。エージェントを見たりインポートしたりできるのは、サインインしたあなたのネットワークのメンバーだけです。確認済みデバイスがリンクを提供している間に限ります。"
 
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning_accounts"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Anyone who signs in with a URnetwork account, in any network, can see its agents and import it, while a verified device serves the link."
-msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。どのネットワークの人でも、URnetwork アカウントでサインインすれば、エージェントを見たりインポートしたりできます。確認済み端末がリンクを提供している間に限ります。"
+msgstr "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。どのネットワークの人でも、URnetwork アカウントでサインインすれば、エージェントを見たりインポートしたりできます。確認済みデバイスがリンクを提供している間に限ります。"
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -25613,7 +25613,7 @@ msgstr "その人たちは、各エージェントの指示をすべて読めま
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.
 msgctxt "programs_share_closed"
 msgid "Nobody can open it now: your network has turned sharing off, or this device hasn’t read its setting yet"
-msgstr "今は誰も開けません。あなたのネットワークが共有をオフにしているか、この端末がまだ設定を読み取っていません"
+msgstr "今は誰も開けません。あなたのネットワークが共有をオフにしているか、このデバイスがまだ設定を読み取っていません"
 
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.
 msgctxt "programs_share_held"

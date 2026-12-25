@@ -25586,7 +25586,7 @@ msgstr "La última ejecución se detuvo al cerrarse la app."
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. Under the schedule, on a computer whose app or helper should start it but can't now. The schedule names this computer, so nothing would run until something changes.
 msgctxt "programs_schedule_not_starting"
 msgid "This computer can’t start scheduled programs right now, so this won’t run. Choose another device, or restart URnetwork here."
-msgstr "Este equipo no puede iniciar programas programados en este momento, así que esto no se ejecutará. Elige otro dispositivo o reinicia URnetwork aquí."
+msgstr "Esta computadora no puede iniciar programas programados en este momento, así que esto no se ejecutará. Elige otro dispositivo o reinicia URnetwork aquí."
 
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
@@ -28189,7 +28189,7 @@ msgstr "La extensión de URnetwork de tu navegador, u otra aplicación de URnetw
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
 msgctxt "set_up_error_no_unlock"
 msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
-msgstr "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+msgstr "Esta computadora no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
 msgctxt "set_up_error_presence"
@@ -32667,7 +32667,7 @@ msgstr "Otro dispositivo ya aprobó este, así que ya no puedes volver."
 #. The answer of the page "Go back to the old device" while the new device has set up cloud computers or servers: their keys would be deleted with it.
 msgctxt "take_back_machines"
 msgid "This device has cloud computers or servers. Remove them first, then try again."
-msgstr "Este dispositivo tiene ordenadores en la nube o servidores. Quítalos primero y vuelve a intentarlo."
+msgstr "Este dispositivo tiene computadoras en la nube o servidores. Quítalos primero y vuelve a intentarlo."
 
 #. On the page "Go back to the old device", under what is deleted: what the person gets for it. "Here" is on this phone or computer.
 msgctxt "take_back_opens"

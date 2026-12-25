@@ -2155,7 +2155,7 @@ msgstr "Kèm lịch sử"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents the shared program has.
 msgctxt "approval_field_holds_agents"
 msgid "Agents"
-msgstr "Tác tử"
+msgstr "Tác nhân"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.
 msgctxt "approval_field_holds_file_reads"
@@ -3595,12 +3595,12 @@ msgstr "Tên máy chủ này có chữ cái đặc biệt. Ở đây tên đư�
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_offline"
 msgid "It runs in its own enclave, with no internet."
-msgstr "Nó chạy trong vùng biệt lập riêng, không có internet."
+msgstr "Nó chạy trong vùng bảo mật riêng, không có internet."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_online"
 msgid "It runs in its own enclave and uses your network’s internet, like your other enclaves."
-msgstr "Nó chạy trong vùng biệt lập riêng và dùng internet của mạng bạn, như các vùng biệt lập khác của bạn."
+msgstr "Nó chạy trong vùng bảo mật riêng và dùng internet của mạng bạn, như các vùng bảo mật khác của bạn."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
 msgctxt "approval_note_import_reads_all"
@@ -5825,7 +5825,7 @@ msgstr "Chưa gửi tới {}"
 #. The agents’ feed (T5, T6).
 msgctxt "bot_agents_search"
 msgid "Search agents and messages"
-msgstr "Tìm tác tử và tin nhắn"
+msgstr "Tìm tác nhân và tin nhắn"
 
 #. The agents’ feed (T5, T6).
 msgctxt "bot_agents_send_unsure"
@@ -6282,7 +6282,7 @@ msgstr "Sẵn sàng"
 #. Harnesses (T2).
 msgctxt "bot_harnesses_search"
 msgid "Search harnesses and agents"
-msgstr "Tìm harness và tác tử"
+msgstr "Tìm harness và tác nhân"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The screen's title.
 msgctxt "bot_harnesses_title"
@@ -6427,7 +6427,7 @@ msgstr "trong TEE, đã biết bên nắm giữ"
 #. The Bot’s run (T1).
 msgctxt "bot_run_carries_on"
 msgid "The agent is carrying on meanwhile."
-msgstr "Trong lúc đó tác tử vẫn tiếp tục."
+msgstr "Trong lúc đó tác nhân vẫn tiếp tục."
 
 #. An answer of a run whose model can't go on: it asks next which paid model to use, each with its price.
 msgctxt "bot_run_choose_paid"
@@ -6662,7 +6662,7 @@ msgstr "Đang chờ bạn nhập thông tin bí mật."
 #. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).
 msgctxt "bot_run_needs_private_input_not_here"
 msgid "The agent needed something private from you, and the device it runs on can’t ask for it safely."
-msgstr "Tác tử cần một thông tin bí mật từ bạn, nhưng thiết bị mà nó đang chạy trên đó không thể yêu cầu thông tin này một cách an toàn."
+msgstr "Tác nhân cần một thông tin bí mật từ bạn, nhưng thiết bị mà nó đang chạy trên đó không thể yêu cầu thông tin này một cách an toàn."
 
 #. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person can type only on the device that runs the agent, and this session is shown on another one. {device} is that device’s name.
 msgctxt "bot_run_needs_private_input_on"
@@ -6952,7 +6952,7 @@ msgstr "Tiếp tục"
 #. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
 msgctxt "bot_session_stop_unsure"
 msgid "The agent may not have stopped. If it’s still working, stop it again."
-msgstr "Tác tử có thể chưa dừng. Nếu nó vẫn đang làm việc, hãy dừng lại lần nữa."
+msgstr "Tác nhân có thể chưa dừng. Nếu nó vẫn đang làm việc, hãy dừng lại lần nữa."
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).
 msgctxt "bot_sessions_another_device"
@@ -7032,7 +7032,7 @@ msgstr "Không thể đọc các phiên."
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown while this device's harness is not open yet (the run screen opens it).
 msgctxt "bot_sessions_no_harness"
 msgid "Sessions show here once this device is ready to run agents."
-msgstr "Các phiên sẽ hiện ở đây khi thiết bị này sẵn sàng chạy tác tử."
+msgstr "Các phiên sẽ hiện ở đây khi thiết bị này sẵn sàng chạy tác nhân."
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md). Complete local search returned no matches.
 msgctxt "bot_sessions_no_matches"
@@ -7402,7 +7402,7 @@ msgstr "Hợp nhất và đẩy"
 #. Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.
 msgctxt "bot_thr_note_action_dropped"
 msgid "An approval given later does nothing. The agent has to ask again."
-msgstr "Phê duyệt sau đó sẽ không có tác dụng. Tác tử phải yêu cầu lại."
+msgstr "Phê duyệt sau đó sẽ không có tác dụng. Tác nhân phải yêu cầu lại."
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_note_archive_bytes"
@@ -7782,7 +7782,7 @@ msgstr "Lần chạy này không có trên thiết bị này hoặc đã kết t
 #. The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the session is open here and the other device or computer has an earlier version of the app, which says nothing of a plan until the agent changes it. Whether the run has a plan is not known until then.
 msgctxt "bot_work_not_known"
 msgid "This run hasn’t sent a plan yet. It shows here when the agent next changes it."
-msgstr "Lần chạy này chưa gửi kế hoạch nào. Kế hoạch sẽ hiện ở đây khi tác tử thay đổi nó lần tới."
+msgstr "Lần chạy này chưa gửi kế hoạch nào. Kế hoạch sẽ hiện ở đây khi tác nhân thay đổi nó lần tới."
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".
 msgctxt "bot_work_of"
@@ -11801,7 +11801,7 @@ msgstr "AWS tính phí trực tiếp cho bạn, theo giá của họ. Không có
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.
 msgctxt "cloud_aws_enclave_regions"
 msgid "Its enclaves run in US East (Ohio) and Europe (Ireland) only."
-msgstr "Các enclave của AWS chỉ chạy ở US East (Ohio) và Europe (Ireland)."
+msgstr "Các vùng bảo mật của AWS chỉ chạy ở US East (Ohio) và Europe (Ireland)."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).
 msgctxt "cloud_aws_sign_in_console"
@@ -11931,7 +11931,7 @@ msgstr "Một khóa có thể khởi động, dừng, đổi kích thước và 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
 msgid "An agents’ enclave for you"
-msgstr "Một enclave tác tử cho bạn"
+msgstr "Một vùng bảo mật tác nhân cho bạn"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).
 msgctxt "cloud_kind_indexer"
@@ -11941,7 +11941,7 @@ msgstr "Một trình lập chỉ mục"
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_indexer_enclave"
 msgid "The network’s indexer enclave"
-msgstr "Enclave lập chỉ mục của mạng"
+msgstr "Vùng bảo mật lập chỉ mục của mạng"
 
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
 msgctxt "cloud_label_sev_google"
@@ -12011,7 +12011,7 @@ msgstr "Bạn có thể rời trang này. Quá trình thiết lập vẫn tiếp
 #. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_making_keep_open"
 msgid "Keep the app open until the enclave is ready. If the app closes, the enclave can’t be finished."
-msgstr "Hãy giữ ứng dụng mở cho đến khi enclave sẵn sàng. Nếu ứng dụng đóng, không thể hoàn tất enclave."
+msgstr "Hãy giữ ứng dụng mở cho đến khi vùng bảo mật sẵn sàng. Nếu ứng dụng đóng, không thể hoàn tất vùng bảo mật."
 
 #. After a cloud machine, or what a failed setup had made, is deleted.
 msgctxt "cloud_notice_deleted"
@@ -12151,7 +12151,7 @@ msgstr "Trong đám mây của riêng bạn"
 #. Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
-msgstr "Một trình lập chỉ mục hoặc enclave trong tài khoản Google Cloud hoặc AWS của bạn, tính phí ở đó."
+msgstr "Một trình lập chỉ mục hoặc vùng bảo mật trong tài khoản Google Cloud hoặc AWS của bạn, tính phí ở đó."
 
 #. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
 msgctxt "cloud_setup_in_app"
@@ -12256,7 +12256,7 @@ msgstr "Đăng nhập {} để xóa toàn bộ."
 #. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_title"
 msgid "An unfinished enclave is left"
-msgstr "Còn lại một enclave chưa hoàn tất"
+msgstr "Còn lại một vùng bảo mật chưa hoàn tất"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -12372,12 +12372,12 @@ msgstr "Theo tác tử"
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.
 msgctxt "compute_by_agent_month"
 msgid "Agents show their last 30 days only."
-msgstr "Tác tử chỉ hiển thị 30 ngày qua."
+msgstr "Tác nhân chỉ hiển thị 30 ngày qua."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 7 days only.
 msgctxt "compute_by_agent_week"
 msgid "Agents show their last 7 days only."
-msgstr "Tác tử chỉ hiển thị 7 ngày qua."
+msgstr "Tác nhân chỉ hiển thị 7 ngày qua."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI model.
 msgctxt "compute_by_model"
@@ -12422,7 +12422,7 @@ msgstr "Mỗi lần đồng tiền này chỉ thanh toán được tối đa {}.
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
 msgid "For enclaves"
-msgstr "Cho enclave"
+msgstr "Cho vùng bảo mật"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
 msgctxt "compute_for_models"
@@ -12488,7 +12488,7 @@ msgstr "Điều khoản của người bán đã thay đổi. Hãy kiểm tra r�
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
 msgid "That didn’t go through. Check your enclaves, then try again."
-msgstr "Chưa hoàn tất. Hãy kiểm tra các enclave của bạn rồi thử lại."
+msgstr "Chưa hoàn tất. Hãy kiểm tra các vùng bảo mật của bạn rồi thử lại."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
 msgctxt "compute_launch_machine"
@@ -12498,12 +12498,12 @@ msgstr "Máy"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.
 msgctxt "compute_launch_name"
 msgid "Enclave name"
-msgstr "Tên enclave"
+msgstr "Tên vùng bảo mật"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
-msgstr "Hãy đặt tên cho enclave trước."
+msgstr "Hãy đặt tên cho vùng bảo mật trước."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -18896,7 +18896,7 @@ msgstr "Thao tác này thêm các mô-đun chứa những gói này vào go.mod 
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An agent built it, by its name.
 msgctxt "go_app_agent_built"
 msgid "{} built this. It may do no more than that agent’s run until you allow it here."
-msgstr "{} đã dựng tệp này. Nó không được làm nhiều hơn lượt chạy của tác tử đó cho đến khi bạn cho phép tại đây."
+msgstr "{} đã dựng tệp này. Nó không được làm nhiều hơn lượt chạy của tác nhân đó cho đến khi bạn cho phép tại đây."
 
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The title over what the person had allowed the file that ran before. Each can be kept.
 msgctxt "go_app_allowed_before"
@@ -18911,7 +18911,7 @@ msgstr "Đây là tệp mới nên không mục nào ở đây áp dụng cho n�
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
 msgctxt "go_app_area_agents"
 msgid "Runs agents."
-msgstr "Chạy tác tử."
+msgstr "Chạy tác nhân."
 
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
 msgctxt "go_app_area_calendars"
@@ -21685,7 +21685,7 @@ msgstr "Ai có thể đọc công việc của bạn"
 #. Needs you: an agent's run waits until the person has seen the page "Who can read your work" and continued.
 msgctxt "model_tiers_waits"
 msgid "Your agent is waiting for you to see who can read your work."
-msgstr "Tác tử của bạn đang chờ bạn xem ai có thể đọc công việc của bạn."
+msgstr "Tác nhân của bạn đang chờ bạn xem ai có thể đọc công việc của bạn."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A card's title: the models agents may use.
 msgctxt "models_allow"
@@ -21807,7 +21807,7 @@ msgstr "Thiết bị này"
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.
 msgctxt "models_exits_enclave"
 msgid "{}, your enclave"
-msgstr "{}, enclave của bạn"
+msgstr "{}, vùng bảo mật của bạn"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: an exit of the person's network by its name {name} (a computer they or their Team run as an exit, such as "office").
 msgctxt "models_exits_exit"
@@ -21847,7 +21847,7 @@ msgstr "Công ty thấy địa chỉ của thiết bị này, qua VPN của bạ
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.
 msgctxt "models_exits_sees_enclave"
 msgid "The company sees your enclave’s address"
-msgstr "Công ty thấy địa chỉ enclave của bạn"
+msgstr "Công ty thấy địa chỉ vùng bảo mật của bạn"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.
 msgctxt "models_exits_sees_exit"
@@ -24255,12 +24255,12 @@ msgstr "Chưa gửi gì cả"
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_ended_check"
 msgid "The check on this device didn’t pass. Your agent can ask again."
-msgstr "Kiểm tra trên thiết bị này không thành công. Tác tử của bạn có thể hỏi lại."
+msgstr "Kiểm tra trên thiết bị này không thành công. Tác nhân của bạn có thể hỏi lại."
 
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_ended_late"
 msgid "The request ran out of time. Your agent can ask again."
-msgstr "Yêu cầu đã hết hạn. Tác tử của bạn có thể hỏi lại."
+msgstr "Yêu cầu đã hết hạn. Tác nhân của bạn có thể hỏi lại."
 
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_ended_run"
@@ -24370,7 +24370,7 @@ msgstr "Tác nhân yêu cầu bạn nhập thông tin riêng tư"
 #. Secrets found in a run and private input for an agent (T38 to T42).
 msgctxt "private_prompt_agent"
 msgid "Your agent {0} asks for: {1}"
-msgstr "Tác tử {0} của bạn yêu cầu: {1}"
+msgstr "Tác nhân {0} của bạn yêu cầu: {1}"
 
 #. Android privacy settings and secure prompts. The questions text.
 msgctxt "private_questions"
@@ -25102,12 +25102,12 @@ msgstr "Không được đưa vào"
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
-msgstr "Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Chỉ thành viên trong mạng của bạn đã đăng nhập mới xem được các tác tử và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết."
+msgstr "Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Chỉ thành viên trong mạng của bạn đã đăng nhập mới xem được các tác nhân và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết."
 
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning_accounts"
 msgid "Anyone with the link sees the program’s name, its description and your network’s name. Anyone who signs in with a URnetwork account, in any network, can see its agents and import it, while a verified device serves the link."
-msgstr "Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Bất kỳ ai đăng nhập bằng tài khoản URnetwork, ở bất kỳ mạng nào, đều xem được các tác tử và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết."
+msgstr "Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Bất kỳ ai đăng nhập bằng tài khoản URnetwork, ở bất kỳ mạng nào, đều xem được các tác nhân và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết."
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -25608,7 +25608,7 @@ msgstr "Khi đó bất kỳ ai có tài khoản URnetwork đều đọc được
 #. The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.
 msgctxt "programs_share_accounts_notice"
 msgid "They read each agent’s full instructions. The file is shared as written: names, addresses, folder names and notes in it are not removed."
-msgstr "Họ đọc được toàn bộ chỉ dẫn của từng tác tử. Tệp được chia sẻ đúng như đã viết: tên, địa chỉ, tên thư mục và ghi chú trong đó không bị xóa."
+msgstr "Họ đọc được toàn bộ chỉ dẫn của từng tác nhân. Tệp được chia sẻ đúng như đã viết: tên, địa chỉ, tên thư mục và ghi chú trong đó không bị xóa."
 
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.
 msgctxt "programs_share_closed"
@@ -26189,7 +26189,7 @@ msgstr "Cần khóa mới"
 #. Under a model of a provider that can't be chosen. Tools are what an agent works with: files, commands, search.
 msgctxt "provider_key_no_tools"
 msgid "Can’t use tools, so agents can’t work with it"
-msgstr "Không dùng được công cụ, nên tác tử không làm việc được với mô hình này"
+msgstr "Không dùng được công cụ, nên tác nhân không làm việc được với mô hình này"
 
 #. Under a model in a key's usage: how many calls ended without the provider saying their tokens. {count} is a number.
 msgctxt "provider_key_not_reported"
@@ -26239,7 +26239,7 @@ msgstr "{} đã từ chối khóa này."
 #. Under the question before a key is removed. {provider} is a company such as Anthropic, or the web address the key is for.
 msgctxt "provider_key_remove_body"
 msgid "Your agents stop using it. It still works until you delete it at {}."
-msgstr "Các tác tử của bạn ngừng dùng khóa này. Khóa vẫn dùng được cho đến khi bạn xóa tại {}."
+msgstr "Các tác nhân của bạn ngừng dùng khóa này. Khóa vẫn dùng được cho đến khi bạn xóa tại {}."
 
 #. The question before a key is removed. {provider} is a company such as Anthropic, or the person's own name for an address.
 msgctxt "provider_key_remove_title"
@@ -26364,7 +26364,7 @@ msgstr "ID không gian làm việc"
 #. Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.
 msgctxt "provider_keys_about"
 msgid "Your agents can use models with your own key from a provider. The provider bills you, and your compute balance isn’t used."
-msgstr "Các tác tử của bạn có thể dùng mô hình bằng khóa riêng của bạn tại một nhà cung cấp. Nhà cung cấp tính tiền bạn, còn số dư điện toán của bạn không bị dùng."
+msgstr "Các tác nhân của bạn có thể dùng mô hình bằng khóa riêng của bạn tại một nhà cung cấp. Nhà cung cấp tính tiền bạn, còn số dư điện toán của bạn không bị dùng."
 
 #. A row at the end of the person's own models in the model picker. It opens the Plans page, where a key of an AI provider is added.
 msgctxt "provider_keys_add"
@@ -26763,7 +26763,7 @@ msgstr "Nếu thoát, bạn không thể hoàn tất enclave này sau. Bạn s�
 #. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_title"
 msgid "Quit now? An enclave is being made"
-msgstr "Thoát bây giờ? Một enclave đang được tạo"
+msgstr "Thoát bây giờ? Một vùng bảo mật đang được tạo"
 
 #. Button of quit_enclave_title: the app stays open and nothing changes.
 msgctxt "quit_keep_open"
@@ -30720,7 +30720,7 @@ msgstr "Dữ liệu của bạn nằm trên VM bảo mật của bạn trong d�
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
 msgid "Your data lives on your indexer enclave, on its disk at {0}. It’s sealed: {0} sees its sizes and timing, never what’s in it."
-msgstr "Dữ liệu của bạn nằm trên enclave lập chỉ mục của bạn, trên đĩa của nó tại {0}. Dữ liệu được niêm phong: {0} chỉ thấy kích thước và thời điểm, không bao giờ thấy nội dung."
+msgstr "Dữ liệu của bạn nằm trên vùng bảo mật lập chỉ mục của bạn, trên đĩa của nó tại {0}. Dữ liệu được niêm phong: {0} chỉ thấy kích thước và thời điểm, không bao giờ thấy nội dung."
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
@@ -32327,7 +32327,7 @@ msgstr "do tác tử gửi"
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.
 msgctxt "support_sent_by_agent_approved"
 msgid "sent by agent · approved by you"
-msgstr "do tác tử gửi · bạn đã duyệt"
+msgstr "do tác nhân gửi · bạn đã duyệt"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The status chip beside an item's number: there is nothing left to do on it, such as an answered question.
 msgctxt "support_status_closed"
@@ -33390,7 +33390,7 @@ msgstr "Khóa nhà cung cấp riêng của thành viên"
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.
 msgctxt "team_own_keys_about"
 msgid "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
-msgstr "Thành viên có thể chạy tác tử bằng khóa từ tài khoản riêng của họ tại một nhà cung cấp. Khi đó nhà cung cấp tính phí cho họ, không phải cho nhóm."
+msgstr "Thành viên có thể chạy tác nhân bằng khóa từ tài khoản riêng của họ tại một nhà cung cấp. Khi đó nhà cung cấp tính phí cho họ, không phải cho nhóm."
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.
 msgctxt "team_own_keys_elsewhere"
@@ -33400,7 +33400,7 @@ msgstr "Quản trị viên có thể thay đổi mục này trên thiết bị k
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.
 msgctxt "team_own_keys_off_effect"
 msgid "An agent that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
-msgstr "Tác tử chạy bằng khóa của thành viên sẽ dừng trước yêu cầu tiếp theo tới mô hình. Thành viên vẫn giữ khóa của họ và dùng lại được khi bạn bật mục này."
+msgstr "Tác nhân chạy bằng khóa của thành viên sẽ dừng trước yêu cầu tiếp theo tới mô hình. Thành viên vẫn giữ khóa của họ và dùng lại được khi bạn bật mục này."
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.
 msgctxt "team_own_keys_off_title"
@@ -35367,7 +35367,7 @@ msgstr "Tốn hơn mà không có lợi"
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A state on a template's start page: a private cloud machine is being made for it.
 msgctxt "templates_create_enclave"
 msgid "Creating the enclave"
-msgstr "Đang tạo enclave"
+msgstr "Đang tạo vùng bảo mật"
 
 #. Android Programs private checks and evaluation report. Extra cost per run.
 msgctxt "templates_draft_cost"
@@ -35547,7 +35547,7 @@ msgstr "Chưa có đánh giá nào về quy tắc này"
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The program needs an enclave (a private cloud machine), and the member has none.
 msgctxt "templates_no_runner"
 msgid "You have no enclave to run it on yet."
-msgstr "Bạn chưa có enclave để chạy chương trình này."
+msgstr "Bạn chưa có vùng bảo mật để chạy chương trình này."
 
 #. Android Programs private checks and evaluation report. Not useful.
 msgctxt "templates_not_useful"

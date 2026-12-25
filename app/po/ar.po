@@ -2170,7 +2170,7 @@ msgstr "الوكلاء"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.
 msgctxt "approval_field_holds_file_reads"
 msgid "Files read by agents"
-msgstr "ملفات قرأتها العوامل"
+msgstr "ملفات قرأها الوكلاء"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many files the share holds.
 msgctxt "approval_field_holds_files"
@@ -2185,7 +2185,7 @@ msgstr "المدخلات"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents start or message another one in the shared program.
 msgctxt "approval_field_holds_links"
 msgid "Links between agents"
-msgstr "روابط بين العوامل"
+msgstr "روابط بين الوكلاء"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: the messages of the earlier runs that the share holds.
 msgctxt "approval_field_holds_messages"
@@ -2390,7 +2390,7 @@ msgstr "جديد: يمكنه أيضًا استخدام"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the names of agents that are new, or whose model changed, since the earlier approval.
 msgctxt "approval_field_new_agents"
 msgid "New or changed agents"
-msgstr "عوامل جديدة أو معدّلة"
+msgstr "وكلاء جدد أو معدّلون"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.
 msgctxt "approval_field_new_commits"
@@ -4020,7 +4020,7 @@ msgstr "نقل البيانات إلى هذه العناوين"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.
 msgctxt "approval_word_may_run_agents"
 msgid "Start and answer agents there"
-msgstr "بدء العوامل هناك والرد عليها"
+msgstr "بدء الوكلاء هناك والرد عليهم"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
 msgctxt "approval_word_merge_push"
@@ -4240,7 +4240,7 @@ msgstr "تُستبدل الإيداعات الموجودة هناك"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.
 msgctxt "approval_word_runs_agents"
 msgid "Running agents"
-msgstr "تشغيل العوامل"
+msgstr "تشغيل الوكلاء"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for: this enclave, called the indexer, holds a copy of all the network’s data so that it can be searched.
 msgctxt "approval_word_runs_search"
@@ -4285,7 +4285,7 @@ msgstr "تغيّرت إعدادات الوكيل"
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Anyone with the link sees. Name and description are the program’s.
 msgctxt "approval_word_share_preview"
 msgid "Its name, description, number of agents and date, and your network’s name"
-msgstr "اسمه ووصفه وعدد عوامله وتاريخه، واسم شبكتك"
+msgstr "اسمه ووصفه وعدد وكلائه وتاريخه، واسم شبكتك"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Who can open it.
 msgctxt "approval_word_signed_link"
@@ -4385,7 +4385,7 @@ msgstr "تعذر تحميل الموافقات."
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where only an admin of the network can end the approval.
 msgctxt "approvals_lasting_admin"
 msgid "An admin of the network can take this back."
-msgstr "يمكن لمسؤول الشبكة سحب هذه الموافقة."
+msgstr "يمكن لأحد مشرفي الشبكة سحب هذه الموافقة."
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, in a Team, where another person approved it and is the only one who can end it.
 msgctxt "approvals_lasting_approver"
@@ -6367,7 +6367,7 @@ msgstr "إنشاء أداة تشغيل بعيدة"
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.
 msgctxt "bot_harnesses_denied_feature"
 msgid "Your network has this turned off. An Owner or Admin can change it."
-msgstr "أوقفت شبكتك هذه الميزة. يمكن للمالك أو المسؤول تغيير ذلك."
+msgstr "أوقفت شبكتك هذه الميزة. يمكن للمالك أو المشرف تغيير ذلك."
 
 #. Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.
 msgctxt "bot_harnesses_denied_policy"
@@ -10638,7 +10638,7 @@ msgstr "يستقبل هذا المتصفح بريدك ما دامت هذه ال�
 #. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The rules of the person’s team don’t let a browser receive mail. Admins are the team’s administrators.
 msgctxt "burner_receive_refused"
 msgid "Your team’s admins don’t allow a browser to receive mail."
-msgstr "لا يسمح مسؤولو فريقك للمتصفح باستقبال البريد."
+msgstr "لا يسمح مشرفو فريقك للمتصفح باستقبال البريد."
 
 #. ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. After the person said yes, while the browser gets ready.
 msgctxt "burner_receive_starting"
@@ -10963,7 +10963,7 @@ msgstr "بدأ تشغيل البريد على الجهاز {} ولم يكتمل.
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.
 msgctxt "burner_records_unfinished_elsewhere"
 msgid "Turn on mail again on that device, or on an Owner’s or Admin’s device."
-msgstr "شغّل البريد مرة أخرى على ذلك الجهاز، أو على جهاز المالك أو أحد المسؤولين."
+msgstr "شغّل البريد مرة أخرى على ذلك الجهاز، أو على جهاز المالك أو أحد المشرفين."
 
 #. Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The device's name isn't known. Said on the page, and at the top of the question whether to start again on this device.
 msgctxt "burner_records_unfinished_unnamed"
@@ -11238,7 +11238,7 @@ msgstr[5] "{} قاعدة مفعّلة"
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.
 msgctxt "burner_rules_policy"
 msgid "Your network’s policy gives you no address. An Owner or Admin can change that."
-msgstr "لا تمنحك سياسة شبكتك أي عنوان. يمكن للمالك أو المسؤول تغيير ذلك."
+msgstr "لا تمنحك سياسة شبكتك أي عنوان. يمكن للمالك أو المشرف تغيير ذلك."
 
 #. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.
 msgctxt "burner_rules_turn_on"
@@ -12061,7 +12061,7 @@ msgstr "تُرسل AWS الفاتورة إليك مباشرة، بأسعارها
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.
 msgctxt "cloud_aws_enclave_regions"
 msgid "Its enclaves run in US East (Ohio) and Europe (Ireland) only."
-msgstr "تعمل جيوبها الآمنة في US East (Ohio) وEurope (Ireland) فقط."
+msgstr "تعمل بيئاتها المعزولة في US East (Ohio) وEurope (Ireland) فقط."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).
 msgctxt "cloud_aws_sign_in_console"
@@ -12191,7 +12191,7 @@ msgstr "مفتاح يمكنه تشغيل ما ينشئه هذا التطبيق �
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
 msgid "An agents’ enclave for you"
-msgstr "جيب آمن لوكلائك"
+msgstr "بيئة معزولة لوكلائك"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).
 msgctxt "cloud_kind_indexer"
@@ -12201,7 +12201,7 @@ msgstr "مُفهرِس"
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_indexer_enclave"
 msgid "The network’s indexer enclave"
-msgstr "الجيب الآمن للمُفهرِس الخاص بالشبكة"
+msgstr "البيئة المعزولة للمُفهرِس الخاص بالشبكة"
 
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
 msgctxt "cloud_label_sev_google"
@@ -12271,7 +12271,7 @@ msgstr "يمكنك مغادرة هذه الصفحة. يستمر الإعداد."
 #. On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_making_keep_open"
 msgid "Keep the app open until the enclave is ready. If the app closes, the enclave can’t be finished."
-msgstr "أبقِ التطبيق مفتوحًا حتى يصبح الجيب الآمن جاهزًا. إذا أُغلق التطبيق، فلا يمكن إكمال الجيب الآمن."
+msgstr "أبقِ التطبيق مفتوحًا حتى تصبح البيئة المعزولة جاهزة. إذا أُغلق التطبيق، فلا يمكن إكمال البيئة المعزولة."
 
 #. After a cloud machine, or what a failed setup had made, is deleted.
 msgctxt "cloud_notice_deleted"
@@ -12411,7 +12411,7 @@ msgstr "في سحابتك الخاصة"
 #. Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
-msgstr "مُفهرِس أو جيب آمن في حسابك على Google Cloud أو AWS، تُدفع فاتورته هناك."
+msgstr "مُفهرِس أو بيئة معزولة في حسابك على Google Cloud أو AWS، تُدفع الفاتورة هناك."
 
 #. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
 msgctxt "cloud_setup_in_app"
@@ -12516,7 +12516,7 @@ msgstr "سجّل الدخول إلى {} لحذفه بالكامل."
 #. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "cloud_unfinished_title"
 msgid "An unfinished enclave is left"
-msgstr "بقي جيب آمن غير مكتمل"
+msgstr "بقيت بيئة معزولة غير مكتملة"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -12687,7 +12687,7 @@ msgstr "تدفع هذه العملة {} كحد أقصى في المرة الوا
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
 msgid "For enclaves"
-msgstr "للإنكليفات"
+msgstr "للبيئات المعزولة"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
 msgctxt "compute_for_models"
@@ -13223,7 +13223,7 @@ msgstr "بعد استرداد {}"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
 msgctxt "compute_request_body"
 msgid "Your network’s Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
-msgstr "يقرر مالكو شبكتك ومسؤولو الفوترة شأن الحوسبة. يرون اسمك وما يحتاج إليها والخطة."
+msgstr "يقرر مالكو شبكتك ومشرفو الفوترة شأن الحوسبة. يرون اسمك وما يحتاج إليها والخطة."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
 msgctxt "compute_request_failed"
@@ -13248,7 +13248,7 @@ msgstr "إرسال الطلب"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.
 msgctxt "compute_request_sent"
 msgid "Sent to your network’s Owners and Billing admins."
-msgstr "أُرسل إلى مالكي شبكتك ومسؤولي الفوترة."
+msgstr "أُرسل إلى مالكي شبكتك ومشرفي الفوترة."
 
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.
 msgctxt "compute_reserve_failed"
@@ -19653,7 +19653,7 @@ msgstr "لا يمكن الوصول إلى مساحة تخزين شبكتك ال�
 #. Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.
 msgctxt "go_app_new_team"
 msgid "An Owner or Admin has to make your team’s first private repository."
-msgstr "على المالك أو المسؤول إنشاء أول مستودع خاص لفريقك."
+msgstr "على المالك أو المشرف إنشاء أول مستودع خاص لفريقك."
 
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The folder holds nothing to build. main.go and go.mod are file names.
 msgctxt "go_app_no_source"
@@ -24390,7 +24390,7 @@ msgstr "لا يزال تسجيل الدخول هذا لدى {}. افصله مر�
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
 msgctxt "plans_error_stopped"
 msgid "This enclave is stopped."
-msgstr "هذه الحاوية المعزولة متوقفة."
+msgstr "هذه البيئة المعزولة متوقفة."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
@@ -27273,7 +27273,7 @@ msgstr "إذا أنهيت التطبيق فلن يمكن إكماله لاحقً
 #. Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
 msgctxt "quit_enclave_title"
 msgid "Quit now? An enclave is being made"
-msgstr "هل تريد الإنهاء الآن؟ يجري إنشاء جيب آمن"
+msgstr "هل تريد الإنهاء الآن؟ يجري إنشاء بيئة معزولة"
 
 #. Button of quit_enclave_title: the app stays open and nothing changes.
 msgctxt "quit_keep_open"
@@ -27388,7 +27388,7 @@ msgstr "يتكون رمز الاسترداد من 12 كلمة."
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.
 msgctxt "recovery_code_needs_admin"
 msgid "Another admin must approve this code. Until then it isn’t active."
-msgstr "يجب أن يوافق مسؤول آخر على هذا الرمز. حتى ذلك الحين لن يكون مفعّلًا."
+msgstr "يجب أن يوافق مشرف آخر على هذا الرمز. حتى ذلك الحين لن يكون مفعّلًا."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the 12 words that were just shown don't count. Under it a button makes a new code.
 msgctxt "recovery_code_not_active"
@@ -33246,7 +33246,7 @@ msgstr "بياناتك موجودة على جهازك الافتراضي الس�
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
 msgid "Your data lives on your indexer enclave, on its disk at {0}. It’s sealed: {0} sees its sizes and timing, never what’s in it."
-msgstr "بياناتك موجودة على جيب المُفهرِس لديك، على قرصه لدى {0}. إنها مختومة: يرى {0} أحجامها وتوقيتها، ولا يرى محتواها أبدًا."
+msgstr "بياناتك موجودة على البيئة المعزولة للمُفهرِس لديك، على قرصها لدى {0}. إنها مختومة: يرى {0} أحجامها وتوقيتها، ولا يرى محتواها أبدًا."
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
@@ -34046,7 +34046,7 @@ msgstr "على {0}، جهازك الافتراضي في مشروع Google Cloud 
 #. Account > Storage: where it is, a sealed cloud machine that keeps it
 msgctxt "storage_on_enclave"
 msgid "On your storage enclave"
-msgstr "على جيبك الآمن للتخزين"
+msgstr "على بيئتك المعزولة للتخزين"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
 msgctxt "storage_on_indexer"

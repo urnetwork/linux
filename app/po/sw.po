@@ -3597,12 +3597,12 @@ msgstr "Jina hili la mwenyeji lina herufi maalumu. Hapa linaonyeshwa katika umbo
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_offline"
 msgid "It runs in its own enclave, with no internet."
-msgstr "Inaendeshwa katika mazingira yake salama, bila intaneti."
+msgstr "Inaendeshwa katika enclave yake yenyewe, bila intaneti."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.
 msgctxt "approval_note_import_online"
 msgid "It runs in its own enclave and uses your network’s internet, like your other enclaves."
-msgstr "Inaendeshwa katika mazingira yake salama na kutumia intaneti ya mtandao wako, kama mazingira yako mengine."
+msgstr "Inaendeshwa katika enclave yake yenyewe na kutumia intaneti ya mtandao wako, kama enclave zako nyingine."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.
 msgctxt "approval_note_import_reads_all"
@@ -12524,7 +12524,7 @@ msgstr "Masharti ya muuzaji yamebadilika. Yakague, kisha uendelee."
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
 msgid "That didn’t go through. Check your enclaves, then try again."
-msgstr "Haikukamilika. Kagua mazingira yako salama, kisha ujaribu tena."
+msgstr "Haikukamilika. Kagua enclave zako, kisha ujaribu tena."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
 msgctxt "compute_launch_machine"
@@ -12534,12 +12534,12 @@ msgstr "Mashine"
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.
 msgctxt "compute_launch_name"
 msgid "Enclave name"
-msgstr "Jina la mazingira salama"
+msgstr "Jina la enclave"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.
 msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
-msgstr "Yape kwanza mazingira salama jina."
+msgstr "Ipe enclave jina kwanza."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -12909,7 +12909,7 @@ msgstr "Mipango haikuweza kusomwa."
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
 msgctxt "compute_plans_include"
 msgid "Each includes Pro and your mail enclave all month."
-msgstr "Kila mmoja unajumuisha Pro na mazingira salama ya barua mwezi mzima."
+msgstr "Kila mmoja unajumuisha Pro na enclave ya barua mwezi mzima."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
@@ -24024,7 +24024,7 @@ msgstr "{} bado ina kuingia huku. Tenganisha tena."
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
 msgctxt "plans_error_stopped"
 msgid "This enclave is stopped."
-msgstr "Eneo hili salama limesimamishwa."
+msgstr "Enclave hii imesimamishwa."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
