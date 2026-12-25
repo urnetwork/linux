@@ -272,6 +272,22 @@ std::string WhenText(int64_t millis) {
   return LocalDay(millis) == LocalDay(NowMillis()) ? TimeText(millis, "%R") : DateText(millis);
 }
 
+std::string StartsAtText(int64_t millis) {
+  if (millis <= 0) return {};
+  return Format(T_("burner_mail_starts_at",
+                   "Mail comes in from {}. Until then, senders try again."),
+                TimeText(millis, "%R"));
+}
+
+std::string MailOffText(bool turnedOff, bool asks) {
+  std::string text = Say_(MailOffWords(turnedOff));
+  if (turnedOff && asks) {
+    text += std::string("\n") +
+            T_("burner_mail_turned_off_ask", "An Owner or Admin can turn it on again.");
+  }
+  return text;
+}
+
 ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWords& words) {
   const std::string unavailable = T_("sidecar_state_unavailable", "Not available right now");
   // no read state is a build that has no such surface

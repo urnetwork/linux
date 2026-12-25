@@ -228,6 +228,16 @@ inline std::string NamesText(const std::vector<std::string>& names, int64_t more
   return text;
 }
 
+// The network's own domains in a sentence, and how many more than there is room for.
+inline std::string DomainsText(const std::vector<std::string>& domains) {
+  constexpr size_t kNamed = 8;
+  std::vector<std::string> names;
+  for (const std::string& domain : domains) {
+    if (names.size() < kNamed) names.push_back(AddressText(domain));
+  }
+  return NamesText(names, static_cast<int64_t>(domains.size() - names.size()));
+}
+
 // What a login is called: its site, else who signs in with it, else its address.
 inline std::string LoginTitle(const std::string& name, const std::string& username,
                               const std::string& address) {
@@ -443,6 +453,19 @@ inline Line AddressResult(const std::string& result, const std::string& errorId)
 // Why `ur` did not unlock a login's secret for the person (SidecarUnlock*), in the place of
 // what they asked for. None for any other refusal: the ones that the person knows, such as
 // Cancel, never come to a screen.
+// Why there is no mail: it never was turned on, or an Owner or Admin turned it off for the
+// whole network.
+inline Words MailOffWords(bool turnedOff) {
+  if (turnedOff)
+    return {"burner_mail_turned_off", "An Owner or Admin turned off mail for this network."};
+  return {"burner_mail_off", "Mail isn’t on for this network yet"};
+}
+// And what turns it on, for who may.
+inline Words TurnOnMailWords(bool turnedOff) {
+  if (turnedOff) return {"burner_mail_turn_on_again", "Turn on mail again"};
+  return {"burner_records_enable", "Turn on mail"};
+}
+
 inline Words UnlockWords(const std::string& errorId) {
   if (errorId == "UNLOCK_CHANGED")
     return {"unlock_changed",

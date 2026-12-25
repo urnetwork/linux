@@ -99,6 +99,10 @@ std::string SizeText(const std::optional<urnet::SidecarMailSize>& size);
 std::string MailTime(int64_t millis, const std::string& heading);
 // When anything else was: its time today, else its date.
 std::string WhenText(int64_t millis);
+// From when mail comes in on a device that was just allowed to receive it; "" for 0.
+std::string StartsAtText(int64_t millis);
+// That mail is off (MailOffWords), and who turns it on again where `asks`: somebody who may not.
+std::string MailOffText(bool turnedOff, bool asks);
 
 // Blocks that stand together inside a page's column or a ReadBox: spaced as the page's
 // own, with no room of their own around them.
