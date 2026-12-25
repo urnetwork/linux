@@ -2719,6 +2719,10 @@ void ConnectPage::SetServiceKeepsStopping(bool keepsStopping) {
 // reading or none of it: there is no setter that can move one field forward
 // and leave its siblings behind.
 void ConnectPage::ApplyConnectReading(const ConnectReading& reading) {
+  // The page re-reads on its own clock too, so a reading the window hands on
+  // can have begun before the one drawn here: an older one is not drawn
+  // (ReadingOrder.hpp).
+  if (!reading_order::Admit(reading_, reading)) return;
   // The 1 Hz re-read below arrives whether or not anything moved; an unchanged
   // reading must not rebuild pane C's rows underneath the user. The intent's
   // 8 s ceiling does not depend on this — Tick() re-renders while one is live.

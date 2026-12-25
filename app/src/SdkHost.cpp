@@ -668,14 +668,14 @@ SdkHost::SdkHost()
   commands_.SetSettledHandler([this] {
     if (!onCommandsSettled_) return;
     onCommandsSettled_(lastCommandReadingEpoch_ == signInEpoch_.load() ? lastCommandReading_
-                                                                       : ConnectReading{});
+                                                                       : SignedOutReading());
   });
   // The last connect or disconnect applied: the tap's state ends there, not
   // after the device work queued behind it.
   commands_.SetTapSettledHandler([this] {
     if (!onTapSettled_) return;
     onTapSettled_(lastCommandReadingEpoch_ == signInEpoch_.load() ? lastCommandReading_
-                                                                  : ConnectReading{});
+                                                                  : SignedOutReading());
   });
 }
 
@@ -5923,6 +5923,9 @@ ConnectReading SdkHost::ReadConnectReading() {
 
 ConnectReading SdkHost::ReadConnectFacts() {
   ConnectReading r;
+  // Taken before any read below: readings are drawn in the order they began,
+  // not the order they finished (ReadingOrder.hpp).
+  r.readSequence = readNumbers_.Next();
   const bool haveDevice = device_.has_value();
   r.tunnelBound = haveDevice && deviceControlGeneration_ == control_.SessionGeneration();
   // THE DAEMON'S VERDICT IS STICKY, AND IT HAS TO BE. When the daemon tears a

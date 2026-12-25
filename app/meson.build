@@ -821,6 +821,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PostQuantumIdentityRowsWiringTest.cpp',
     'tests/IdentityRowTest.cpp',
     'tests/ToldValueTest.cpp',
+    'tests/ReadingOrderTest.cpp',
     'tests/FeedClockTest.cpp',
     'tests/EventGateTest.cpp',
     'tests/ConnectPageRowsWiringTest.cpp',
@@ -1239,6 +1240,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # tray art the same way.
               # SuspendClockTest reads the balance store's, the window's and the
               # updater's clocks the same way.
+              # ReadingOrderTest reads the connect reading's host, window and
+              # Connect page the same way.
               # LowDataWarningWiringTest reads the low-data warning's host,
               # balance store and window call sites the same way.
               # ProFeaturesWiringTest reads the Pro features notice's window,
