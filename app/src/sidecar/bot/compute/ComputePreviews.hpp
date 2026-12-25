@@ -23,6 +23,8 @@ void AddProviderKeyPreviews(Areas& areas);
 void AddCloudPreviews(Areas& areas);
 
 urnet::SidecarModelProvidersSnapshot ProvidersOf(bool open);
+// A person without a model, with each way to one.
+urnet::SidecarNoModel NoModelOf();
 
 template <typename Made, typename Snapshot>
 void AddPage(Areas& areas, const char* name, Section section, std::function<Snapshot()> sample,
