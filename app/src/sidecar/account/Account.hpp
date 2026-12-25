@@ -60,8 +60,9 @@ inline constexpr const char* kConnectedApps = "A5";
 inline bool NeedsAccountSignIn(std::string_view screen) {
   for (const std::string_view page :
        {kTeam, kTeamNetworks, kTeamPeople, kTeamAdd, kTeamJoin, kTeamAsk, kTeamWaiting,
-        kTeamAuthKeys, kTeamRoles, kTeamRules, kTeamOauthClients, kTeamSignIn, kTeamDomains,
-        kTeamAudit, kTeamWebhooks, kTeamPlan, kConnectedApps, kSetUp, kRestore, kTakeBack}) {
+        kTeamAuthKeys, kTeamRoles, kTeamRoleEdit, kTeamRoleRights, kTeamGroup, kTeamRules,
+        kTeamOauthClients, kTeamSignIn, kTeamDomains, kTeamAudit, kTeamWebhooks, kTeamPlan,
+        kConnectedApps, kSetUp, kRestore, kTakeBack}) {
     if (screen == page) return true;
   }
   return false;

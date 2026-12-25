@@ -66,6 +66,12 @@ UR_TEST(SidecarTeamOwnRole_RightsAreReviewedBeforeTheyAreSigned) {
                                   "found->reason_id.empty() && ShowsWhole(*found)"));
 }
 
+UR_TEST(SidecarTeamOwnRole_ItsPagesWaitForTheAccountsSignIn) {
+  // as the pages that they open from do
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/Account.hpp"),
+                                  "kTeamRoles, kTeamRoleEdit, kTeamRoleRights, kTeamGroup, kTeamRules,"));
+}
+
 UR_TEST(SidecarTeamOwnRole_TheDraftIsReviewedOnEveryPageThatChangesIt) {
   for (const char* page : {kPage, kRoles, "sidecar/account/TeamGroupScreen.cpp",
                            "sidecar/account/TeamRulesScreen.cpp"})
