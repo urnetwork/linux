@@ -122,6 +122,22 @@ urnet::SidecarThreadSnapshot ShortThread() {
   return thread.Take();
 }
 
+// An email that the agent read, and one that is still being read.
+urnet::SidecarThreadSnapshot MailThread() {
+  ThreadSample thread;
+  thread.Person("Has Marta sent the lease yet? Tell me when it starts.");
+  auto& read = thread.Tool("mail_read", "m-1", urnet::SidecarThreadToolDone,
+                           "Hi Sam,\nHere is the lease, signed by both of us.\nIt starts on "
+                           "1 February.\nThe keys are with the neighbor.\nCall me when you are "
+                           "there.\nMarta\n");
+  read.mail.emplace();
+  read.mail->address = "sam@mail.example.com";
+  read.mail->sender = "Marta";
+  read.mail->subject = "Your lease";
+  thread.Tool("mail_read", "m-2", urnet::SidecarThreadToolRunning);
+  return thread.Take();
+}
+
 // Every kind of row, more of them than a page holds.
 urnet::SidecarThreadSnapshot LongThread() {
   ThreadSample thread;
@@ -807,6 +823,7 @@ void AddBotPreviews(Areas& areas) {
   };
 
   run("bot-run", [] { return Running(ShortThread()); });
+  run("bot-run-mail", [] { return Running(MailThread()); });
   run("bot-new", [] {
     Sample sample;
     sample.run = RunOf();

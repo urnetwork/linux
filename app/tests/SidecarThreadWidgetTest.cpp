@@ -31,6 +31,7 @@
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
+#include "sidecar/bot/files/FileCard.hpp"
 #include "sidecar/bot/files/FileField.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -953,6 +954,79 @@ void ARowShowsAnExactTextWhole() {
          "and a title of words takes its place again");
 }
 
+// An email is told by its inbox, its sender and its subject, never by its id (Q-UI-147).
+void AMailThatWasReadStandsByWhoWroteIt() {
+  urnet::SidecarThreadRow value;
+  value.key = "row1";
+  value.kind = urnet::SidecarThreadTool;
+  value.tool.emplace();
+  value.tool->name = "mail_read";
+  value.tool->summary = "message-17";
+  value.tool->state = urnet::SidecarThreadToolRunning;
+  bot::ThreadRow row(std::make_shared<bot::ThreadLinks>());
+  row.Show(value, "");
+  NarrowPage page(row);
+  Expect(StandsWhole(row, "message-17"), "what is being read has its id alone");
+  value.tool->state = urnet::SidecarThreadToolDone;
+  value.tool->mail.emplace();
+  value.tool->mail->address = "sam@mail.example.com";
+  value.tool->mail->sender = "Marta";
+  value.tool->mail->subject = "Your lease";
+  row.Show(value, "Hi Sam");
+  Settle();
+  Expect(StandsWhole(row, "ur://mail/sam@mail.example.com") && StandsWhole(row, "Marta") &&
+             StandsWhole(row, "Your lease") && StandsWhole(row, "Hi Sam"),
+         "one that was read has its inbox, its sender, its subject and its text");
+  Expect(!StandsWhole(row, "message-17"), "and no id");
+}
+
+// The first press shows a file's first lines, one on those opens it, and the line of the
+// email that it was found by opens the email (T43).
+void AFileShowsItsFirstLinesBeforeItOpens() {
+  urnet::FileEditorCard card;
+  card.key = "file1";
+  card.name = "BOOKING.md";
+  card.path = "travel/BOOKING.md";
+  card.preview = "The room is on the second floor.";
+  card.why_kind_id = urnet::FileEditorWhyMail;
+  card.why_from = "Dana";
+  card.why_words = "the hotel by the river";
+  card.why_millis = 1'700'000'000'000;
+  card.why_message_id = "message-17";
+  std::string done;
+  bot::FileCard::Acts acts;
+  acts.open = [&done] { done = "opened"; };
+  acts.openMail = [&done](const std::string& id) { done = "mail " + id; };
+  acts.onShown = [&done](bool shown) { done = shown ? "shown" : "folded"; };
+  {
+    bot::FileCard found(card, false, false, acts);
+    NarrowPage page(found);
+    Expect(!StandsWhole(found, "The room"), "its first lines wait for a press");
+    Press(ButtonNamed(found, "BOOKING.md"), done);
+    Settle();
+    Expect(done == "shown" && StandsWhole(found, "The room"), "which shows them: " + done);
+    done.clear();
+    Press(ButtonNamed(found, "The room is on the second floor."), done);
+    Expect(done == "opened", "and one on them opens the file: " + done);
+    std::vector<Gtk::Button*> buttons;
+    Find(static_cast<Gtk::Widget&>(found), buttons);
+    for (Gtk::Button* button : buttons) {
+      if (NameOf(*button).find("the hotel by the river") == std::string::npos) continue;
+      g_signal_emit_by_name(button->gobj(), "clicked");
+      Frames(5);
+    }
+    Expect(done == "mail message-17", "the email's line opens the email: " + done);
+  }
+  card.preview.clear();
+  done.clear();
+  {
+    bot::FileCard found(card, false, false, acts);
+    NarrowPage page(found);
+    Press(ButtonNamed(found, "BOOKING.md"), done);
+    Expect(done == "opened", "a file with no lines to show opens at once: " + done);
+  }
+}
+
 // The groups of a number to compare have no letter to say where it begins.
 void ANumberToCompareReadsFromTheLeft() {
   Gtk::Widget::set_default_direction(Gtk::TextDirection::RTL);
@@ -1587,6 +1661,8 @@ extern "C" int __wrap_main(int, char**) {
   ACommandWrapsByItsRuleAtEveryWidth();
   ACommandOfOtherLettersStandsWhole();
   ARowShowsAnExactTextWhole();
+  AMailThatWasReadStandsByWhoWroteIt();
+  AFileShowsItsFirstLinesBeforeItOpens();
   ANumberToCompareReadsFromTheLeft();
   AYesOrNoHasNoFirst();
   AChoiceScrollsWithWhatIsAsked();

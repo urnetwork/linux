@@ -369,11 +369,19 @@ class ToolPart : public FoldingPart {
       head_.append(*part);
     }
     head_.append(toggle());
+    for (Gtk::Label* label : {&inbox_, &letter_}) {
+      label->add_css_class("ur-sc-code");
+      label->set_xalign(0);
+      label->set_wrap(true);
+      label->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+      mail_.append(*label);
+    }
+    inbox_.add_css_class("ur-bot-faint");
     line_ = MakeWords({}, "ur-sc-detail");
     folded_ = MakeWords({}, "ur-sc-code");
     folded_->add_css_class("ur-bot-muted");
     for (Gtk::Widget* part :
-         std::initializer_list<Gtk::Widget*>{&head_, line_, &diff_, folded_, &whole_}) {
+         std::initializer_list<Gtk::Widget*>{&head_, &mail_, line_, &diff_, folded_, &whole_}) {
       column_.append(*part);
     }
     card_.AddBlock(column_);
@@ -387,8 +395,11 @@ class ToolPart : public FoldingPart {
     tool_ = *row.tool;
     text_ = text;
     SetWords(name_, Shown(tool_.name));
-    SetWords(summary_, Shown(tool_.summary));
-    summary_.set_tooltip_text(Shown(tool_.summary));
+    // a mail that was read stands by its inbox, its sender and its subject, not by its id
+    const std::string summary = tool_.mail ? std::string() : Shown(tool_.summary);
+    SetWords(summary_, summary);
+    summary_.set_tooltip_text(summary);
+    ShowMail();
     ShowState();
     const std::string changed = tool_.diff
                                     ? "+" + CountText(tool_.diff->added_count) + " \u2212" +
@@ -445,6 +456,15 @@ class ToolPart : public FoldingPart {
                                                           : T_("bot_run_stopped", "Stopped")));
     }
     KeepOneLine(state_);
+  }
+
+  void ShowMail() {
+    mail_.set_visible(tool_.mail.has_value());
+    if (!tool_.mail) return;
+    const std::string inbox = Shown(tool_.mail->address);
+    kit::SetTextOrCollapse(inbox_, inbox.empty() ? inbox : "ur://mail/" + inbox);
+    kit::SetTextOrCollapse(letter_,
+                           JoinFacts({Shown(tool_.mail->sender), Shown(tool_.mail->subject)}));
   }
 
   // Lines beside each other of one kind are one label, in their colour.
@@ -567,6 +587,9 @@ class ToolPart : public FoldingPart {
   Gtk::Label summary_;
   Gtk::Box state_{Gtk::Orientation::HORIZONTAL, 0};
   std::string stateId_ = "none yet";
+  Gtk::Box mail_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Label inbox_;
+  Gtk::Label letter_;
   Gtk::Label* line_ = nullptr;
   Gtk::Box diff_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label* folded_ = nullptr;
