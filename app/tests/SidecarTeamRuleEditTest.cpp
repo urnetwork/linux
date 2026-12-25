@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "sidecar/account/TeamRuleRules.hpp"
@@ -14,6 +15,7 @@ namespace {
 
 namespace wiring = urnw::testing::wiring;
 using urnw::sidecar::account::LastsOptions;
+using urnw::sidecar::account::RecordWords;
 using urnw::sidecar::account::RuleActs;
 using urnw::sidecar::account::RuleActsOf;
 
@@ -72,4 +74,30 @@ UR_TEST(SidecarTeamRuleEdit_NobodySavesWhatWasntRead) {
                            "sidecar/account/TeamRuleEditor.cpp"}) {
     UR_EXPECT_TRUE_MSG(page, wiring::ReadCode(page).find("confirmChange") == std::string::npos);
   }
+}
+
+// What a save puts in force or leaves out of others' settings has a name for each kind, and one
+// that this version doesn't know is said too.
+UR_TEST(SidecarTeamRuleEdit_EachSettingOfOthersHasItsName) {
+  const std::vector<std::pair<std::string, std::string>> names = {
+      {"service_settings", "team_rules_left_services"},
+      {"versioning_rules", "team_rules_left_versions"},
+      {"policy.hujson", "team_scope_policy"},
+      {"bridge/block", "team_rules_left_bridge"},
+      {"", "team_rules_left_other"},
+      {"bridge/other", "team_rules_left_other"}};
+  for (const auto& [id, key] : names)
+    UR_EXPECT_TRUE_MSG(id.c_str(), RecordWords(id).key == key);
+}
+
+// Both lists are part of the question itself, what comes in force first.
+UR_TEST(SidecarTeamRuleEdit_ASaveSaysWhatItDoesToTheChangesOfOthers) {
+  const std::string sheet = wiring::ReadCode("sidecar/account/TeamRulesChange.cpp");
+  const std::string asked = wiring::FunctionBody(sheet, "void RulesChangeSheet::FillAsked(");
+  UR_EXPECT_TRUE(wiring::Contains(asked, "change.pending);"));
+  UR_EXPECT_TRUE(wiring::Contains(asked, "change.left_out);"));
+  UR_EXPECT_TRUE(wiring::Before(asked, "change.pending);", "change.left_out);"));
+  // whose change it is stands by each
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void AddRecords("),
+                                  "SubjectTitle(*record.signer)"));
 }
