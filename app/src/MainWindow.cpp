@@ -2820,13 +2820,17 @@ void MainWindow::BuildHome() {
   // which would end `ur`'s way to ask the server whether it is gone (D-UI-141)
   accountPage_->on_erase_deleted = [this](const std::string& networkId,
                                           std::function<void()> then) {
-    const auto finish = [this, then = std::move(then)](const std::string& code) {
+    const auto finish = [this, networkId, then = std::move(then)](const std::string& code) {
       deletingHere_ = false;
       heldSignOut_.reset();
       if (signedIn_ && sidecar::SaysSomethingStayed(code)) {
         g_warning("account: the deleted network wasn't erased from this computer (%s)",
                   code.c_str());
         signInNotice_.ArmEraseFailed();
+        // so its page can offer it again
+        const auto claims = host_.ParseByJwt();
+        sidecar::account::KeepDeletedNetwork(
+            {networkId, claims ? claims->NetworkName : std::string()});
       }
       then();
     };
@@ -2941,7 +2945,8 @@ void MainWindow::BuildHome() {
                            [this] { PollDaemonHealth(); }});
   sidecar_ = std::make_unique<sidecar::Host>(host_);
   deletedNetwork_ = std::make_unique<sidecar::account::DeletedNetworkPane>(
-      *sidecar_, [this] { ShowDeletedNetwork(); });
+      *sidecar_, [this] { return host_.OpenSignedOutSidecarDaemon(); },
+      [this] { ShowDeletedNetwork(); });
   deletedNetwork_->SetShown(windowVisible_);
   stack_.add(deletedNetwork_->page(), "deleted_network");
   sidecar_->SetAccountSteps({[this](std::function<void(bool added)> then) {
@@ -3535,9 +3540,10 @@ void MainWindow::OnAuthLogout(const auth_logout::Report& report) {
   g_message("auth: the server rejected this sign-in (cause \"%s\"); signing out",
             report.cause.c_str());
   signInNotice_.Arm(report.cause);
-  // the page of what is left here names it, and the sign-out forgets it
+  // the page of what is left here is about it, at the next starts too
   if (report.cause == auth_logout::kNetworkDeleted) {
-    if (const auto claims = host_.ParseByJwt()) deletedNetworkName_ = claims->NetworkName;
+    if (const auto claims = host_.ParseByJwt(); claims && claims->NetworkId)
+      sidecar::account::KeepDeletedNetwork({*claims->NetworkId, claims->NetworkName});
   }
   host_.Logout();
 }
@@ -3738,13 +3744,11 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     }
   }
   // one that shows at once finds the notice there
-  if (loggedIn) {
-    deletedNetworkName_.clear();
-  } else {
+  if (!loggedIn) {
     arrival_.clear();
     sidecar::account::JoinedInvite::Held().Drop();
   }
-  if (deletedNetwork_) deletedNetwork_->SetSignedOut(!loggedIn, deletedNetworkName_);
+  if (deletedNetwork_) deletedNetwork_->SetSignedOut(!loggedIn);
 }
 
 // The tray has no button in front of the user, so it must ask the page — the

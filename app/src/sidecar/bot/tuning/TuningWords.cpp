@@ -9,6 +9,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/Sentence.hpp"
 #include "sidecar/bot/BotParts.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/tuning/TuningRules.hpp"
 
 namespace urnw::sidecar::bot {
@@ -20,10 +21,10 @@ std::string RunsWords(int64_t runs, int64_t likelyAll) {
   return Format(T_("tuning_runs", "Runs: {0} of about {1}"), CountText(runs), CountText(likelyAll));
 }
 
-std::string StateWords(const urnet::SidecarTuningRow& row) {
+std::string StateWords(const urnet::SidecarTuningRow& row, const std::string& device) {
   if (row.state == urnet::SidecarTuningRunning) return RunsWords(row.runs, row.likely_all);
   if (row.state == urnet::SidecarTuningPaused)
-    return TuningPauseWords(row.pause_id, row.until_millis);
+    return TuningPauseWords(row.pause_id, row.until_millis, device);
   if (row.state == urnet::SidecarTuningCannot)
     return TuningWhyNotWords(row.why_not_id, row.why_not, row.pays);
   return TuningVerdictWords(row.state);
@@ -31,7 +32,45 @@ std::string StateWords(const urnet::SidecarTuningRow& row) {
 
 }  // namespace
 
-std::string TuningGroupWords(const std::string& group, const std::string& plan) {
+std::string TuningDeviceName(const std::string& name) {
+  return name.empty() ? std::string(T_("remote_harnesses_unnamed", "Unnamed device"))
+                      : Shown(name);
+}
+
+std::string TuningDeviceWords(const urnet::SidecarTuningDevice& device) {
+  std::string state;
+  if (device.status == urnet::SidecarHarnessDenied)
+    state = T_("bot_run_denied", "Denied");
+  else if (device.status == urnet::SidecarHarnessNotAnswering)
+    state = T_("remote_harnesses_state_not_answering", "Not answering");
+  else if (device.status == urnet::SidecarHarnessStopped)
+    state = T_("bot_harnesses_not_ready", "Not ready");
+  return JoinFacts({TuningDeviceName(device.name), state});
+}
+
+std::string TuningUnreadWords(const std::string& errorId, const std::string& device,
+                              const std::string& failed) {
+  if (device.empty()) return failed;
+  const std::string on = InSentence(device);
+  if (errorId == urnet::SidecarTuningOldDevice)
+    return Format(T_("tuning_old_device", "Update URnetwork on {} to tune models there."), on);
+  if (errorId == urnet::SidecarThreadLinkNotAnswering) return TuningAwayWords(device);
+  if (errorId == urnet::SidecarThreadLinkStopped)
+    return Format(T_("sidecar_thread_link_stopped", "{} is stopped."), on);
+  if (errorId == urnet::SidecarThreadLinkDenied)
+    return Format(T_("sidecar_thread_link_denied", "This device may not open sessions on {}."),
+                  on);
+  const std::string denied = DeniedWords(errorId, device);
+  return denied.empty() ? failed : denied;
+}
+
+std::string TuningAwayWords(const std::string& device) {
+  return Format(T_("sidecar_thread_link_not_answering", "{} isn’t answering."),
+                InSentence(device));
+}
+
+std::string TuningGroupWords(const std::string& group, const std::string& plan,
+                             const std::string& device) {
   if (group == urnet::SidecarTuningGroupActive) return T_("tuning_group_active", "Under way");
   if (group == urnet::SidecarTuningGroupYours)
     return T_("tuning_group_yours", "With your settings");
@@ -39,17 +78,17 @@ std::string TuningGroupWords(const std::string& group, const std::string& plan) 
     return plan.empty() ? std::string(T_("picker_group_plans", "On your plans")) : Shown(plan);
   if (group == urnet::SidecarTuningGroupKey) return T_("tuning_group_key", "With your keys");
   if (group == urnet::SidecarTuningGroupComputer)
-    return T_("picker_group_device", "On this device");
+    return device.empty() ? std::string(T_("picker_group_device", "On this device")) : device;
   if (group == urnet::SidecarTuningGroupCannot) return T_("tuning_group_cannot", "Can’t be tuned");
   return T_("tuning_group_balance", "From your compute balance");
 }
 
-std::string TuningRowWords(const urnet::SidecarTuningRow& row) {
+std::string TuningRowWords(const urnet::SidecarTuningRow& row, const std::string& device) {
   std::string used;
   if (!row.in_use_day.empty())
     used = row.stale_id.empty() ? TuningYoursWords(row.in_use_day)
                                 : TuningStaleWords(row.stale_id, row.name);
-  return JoinFacts({StateWords(row), used, Shown(row.provider_name)});
+  return JoinFacts({StateWords(row, device), used, Shown(row.provider_name)});
 }
 
 std::string TuningProgressWords(const urnet::SidecarTuningProgress& progress, bool running) {
@@ -66,7 +105,8 @@ std::string TuningProgressWords(const urnet::SidecarTuningProgress& progress, bo
            : std::string()});
 }
 
-std::string TuningPauseWords(const std::string& pause, int64_t untilMillis) {
+std::string TuningPauseWords(const std::string& pause, int64_t untilMillis,
+                             const std::string& device) {
   if (pause == "stopped") return T_("tuning_pause_stopped", "You stopped it");
   if (pause == "away") return T_("tuning_pause_away", "Paused while you were away");
   if (pause == "restarted") return T_("tuning_pause_restarted", "Paused when the app closed");
@@ -84,7 +124,10 @@ std::string TuningPauseWords(const std::string& pause, int64_t untilMillis) {
   if (pause == "lost")
     return T_("tuning_pause_lost", "The last try was lost and may have been charged");
   if (pause == "turn") return T_("tuning_pause_turn", "Waiting for the other tuning to finish");
-  if (pause == "computer") return T_("tuning_pause_computer", "This device is full or locked");
+  if (pause == "computer")
+    return device.empty()
+               ? std::string(T_("tuning_pause_computer", "This device is full or locked"))
+               : Format(T_("tuning_pause_device", "{} is full or locked"), InSentence(device));
   return T_("burner_paused", "Paused");
 }
 
@@ -116,7 +159,8 @@ std::string TuningStaleWords(const std::string& stale, const std::string& model)
             "Your settings don’t fit this version, so the release’s are used.");
 }
 
-std::string TuningPaysWords(const std::string& pays, const std::string& plan) {
+std::string TuningPaysWords(const std::string& pays, const std::string& plan,
+                            const std::string& device) {
   if (pays == urnet::SidecarTuningPaysPlan)
     return Format(T_("tuning_pays_plan", "Each call counts toward the limits of {}."),
                   InSentence(Shown(plan)));
@@ -125,7 +169,12 @@ std::string TuningPaysWords(const std::string& pays, const std::string& plan) {
   if (pays == urnet::SidecarTuningPaysBalance)
     return T_("tuning_pays_balance", "Each call is billed to your compute balance.");
   if (pays == urnet::SidecarTuningPaysComputer)
-    return T_("tuning_pays_computer", "The model runs on this device, so its calls cost nothing.");
+    return device.empty()
+               ? std::string(T_("tuning_pays_computer",
+                                "The model runs on this device, so its calls cost nothing."))
+               : Format(T_("tuning_pays_device",
+                           "The model runs on {}, so its calls cost nothing."),
+                        InSentence(device));
   return {};
 }
 
@@ -169,6 +218,14 @@ std::string TuningFailedWords(const urnet::SidecarModelTuningSnapshot& now) {
   if (now.failed_reason == urnet::SidecarTuningLimitInvalid)
     return TuningLimitWords(now.start ? now.start->charged
                                       : now.progress && now.progress->charged);
+  if (now.failed_reason == urnet::SidecarTuningUnreachable)
+    return Format(T_("tuning_failed_unreachable",
+                     "{} isn’t answering. It may have been done anyway. Look at it again before "
+                     "you try once more."),
+                  InSentence(TuningDeviceName(now.device_name)));
+  if (now.failed_reason == urnet::SidecarTuningBusy && !now.busy_name.empty())
+    return Format(T_("tuning_busy", "{} is being tuned. Only one runs at a time."),
+                  InSentence(Shown(now.busy_name)));
   return JoinFacts({T_("tuning_failed", "That couldn’t be done."), Shown(now.failed_detail)});
 }
 
