@@ -189,6 +189,7 @@ class ControllerScreen : public Screen {
 #ifdef UR_DEVELOPER_SHELL
   // Draws a snapshot written in a preview, with no controller behind it.
   void ShowSample(const Snapshot& sample) {
+    HoldNothing();
     ShowsWithoutSidecar();
     Draw(&sample);
   }

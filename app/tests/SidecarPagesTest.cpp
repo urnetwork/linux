@@ -118,7 +118,8 @@ struct Shown {
       std::printf("FAIL  there is a preview \"%s\"\n", name.c_str());
       std::exit(1);
     }
-    page = preview->detail({shell.host, shell.notices, {}, [](Route) {}, {}, [] {}});
+    const auto& make = preview->detail ? preview->detail : preview->first;
+    page = make({shell.host, shell.notices, {}, [](Route) {}, {}, [] {}});
     window.set_default_size(700, height);
     window.set_child(*page);
     window.present();

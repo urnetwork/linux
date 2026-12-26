@@ -187,6 +187,11 @@ class Screen : public Gtk::Box {
   void LeadsIntoNetwork() { SetOutside(OutsideForm::Unsaid); }
 
   // ---- its data ----
+  // A preview's page has none: what a controller would say, or that there is none to be had,
+  // would replace the sample.
+  void HoldNothing() {
+    for (const auto& held : held_) held->Close();
+  }
   // `open` gets the sidecar and the signed-in member's Api. `draw` gets each
   // snapshot, or null where there is no controller to be had. The sdk's types are
   // complete in the screen's own source (urnetwork_sdk.hpp). `beforeStart` runs on
@@ -240,6 +245,7 @@ class Screen : public Gtk::Box {
     virtual ~HeldBase() = default;
     virtual void Attach(const Attached& attached) = 0;
     virtual void SetShown(bool shown) = 0;
+    virtual void Close() = 0;
   };
   template <typename Controller, typename Snapshot>
   struct Held : HeldBase {
@@ -260,6 +266,7 @@ class Screen : public Gtk::Box {
       }
     }
     void SetShown(bool shown) override { holder.SetShown(shown); }
+    void Close() override { holder.Close(); }
 
     const Opener open;
     ControllerHolder<Controller, Snapshot> holder;
