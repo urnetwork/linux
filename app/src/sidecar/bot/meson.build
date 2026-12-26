@@ -16,6 +16,7 @@ sidecar_sources += files(
   'GrowingText.cpp',
   'HarnessesScreen.cpp',
   'InstructionsScreen.cpp',
+  'LeftOpenNotice.cpp',
   'LeftOpenScreen.cpp',
   'QuestionParts.cpp',
   'RemoteScreen.cpp',
@@ -39,6 +40,7 @@ sidecar_sources += files(
 sidecar_test_sources += files(
   '../../../tests/SidecarBotThreadTest.cpp',
   '../../../tests/SidecarDeliveryNoticesTest.cpp',
+  '../../../tests/SidecarLeftOpenNoticeTest.cpp',
 )
 subdir('compute')
 subdir('files')

@@ -13,6 +13,7 @@
 #include "sidecar/bot/FeedScreen.hpp"
 #include "sidecar/bot/HarnessesScreen.hpp"
 #include "sidecar/bot/InstructionsScreen.hpp"
+#include "sidecar/bot/LeftOpenNotice.hpp"
 #include "sidecar/bot/LeftOpenScreen.hpp"
 #include "sidecar/bot/RemoteScreen.hpp"
 #include "sidecar/bot/RunScreen.hpp"
@@ -46,6 +47,9 @@ void AddBot(Areas& areas) {
   const bot::BotLinkPtr link = areas.bot;
   areas.AddFollower([](Host& host, Notices& notices) -> std::shared_ptr<void> {
     return std::make_shared<bot::DeliveryNotices>(host, notices);
+  });
+  areas.AddFollower([](Host& host, Notices& notices) -> std::shared_ptr<void> {
+    return std::make_shared<bot::LeftOpenNotice>(host, notices);
   });
   areas.AddScreen("T1", Linked<bot::RunScreen>(link));
   areas.AddScreen("T2", Linked<bot::HarnessesScreen>(link));

@@ -156,6 +156,7 @@ src/sidecar/bot/FeedParts.cpp
 src/sidecar/bot/FeedScreen.cpp
 src/sidecar/bot/HarnessesScreen.cpp
 src/sidecar/bot/InstructionsScreen.cpp
+src/sidecar/bot/LeftOpenNotice.cpp
 src/sidecar/bot/LeftOpenScreen.cpp
 src/sidecar/bot/QuestionParts.cpp
 src/sidecar/bot/RemoteScreen.cpp
