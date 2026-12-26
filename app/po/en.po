@@ -987,6 +987,11 @@ msgctxt "agent_prefs_digest_help"
 msgid "Only changes since the last digest are included."
 msgstr "Only changes since the last digest are included."
 
+#. Settings › Agents on ur.io/app (T72 in DESIGN-UI.md), under the switch of the weekly digest of what’s left open: ur.io isn’t running while its page is closed, so the notice shows in the page, and never as a notification of the browser.
+msgctxt "agent_prefs_digest_page"
+msgid "ur.io shows it in the Bot at the time you choose, or when you next open ur.io."
+msgstr "ur.io shows it in the Bot at the time you choose, or when you next open ur.io."
+
 #. Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.
 msgctxt "agent_prefs_digest_time"
 msgid "Time"
@@ -1011,6 +1016,11 @@ msgstr "Folders"
 msgctxt "agent_prefs_folders_help"
 msgid "Your files in these folders are indexed by name, so you can find them, and their repositories are checked for work that isn’t merged. Nothing outside them is read."
 msgstr "Your files in these folders are indexed by name, so you can find them, and their repositories are checked for work that isn’t merged. Nothing outside them is read."
+
+#. Settings › Agents on ur.io/app (T72 in DESIGN-UI.md), under the row Folders, which can’t be used here: a web page can’t watch a folder on the person’s computer, as the URnetwork app can.
+msgctxt "agent_prefs_folders_page"
+msgid "A web page can’t watch folders on this computer. The URnetwork app can."
+msgstr "A web page can’t watch folders on this computer. The URnetwork app can."
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Hedge slow first tokens
 msgctxt "agent_prefs_hedge"
@@ -2459,6 +2469,11 @@ msgctxt "approval_field_port"
 msgid "Port"
 msgstr "Port"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. The name of the program that is on the port now follows.
+msgctxt "approval_field_port_program"
+msgid "Program on the port"
+msgstr "Program on the port"
+
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
 msgid "Ports"
@@ -2508,6 +2523,11 @@ msgstr "Protocols"
 msgctxt "approval_field_provider"
 msgid "Provider"
 msgstr "Provider"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. The whole address follows, such as demo.acme.ur.network.
+msgctxt "approval_field_public_name"
+msgid "Public name"
+msgstr "Public name"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.
 msgctxt "approval_field_query"
@@ -2698,6 +2718,11 @@ msgstr "Machine size"
 msgctxt "approval_field_socket_name"
 msgid "Answers as"
 msgstr "Answers as"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. “Yes” follows. The line is there only where people outside the network may open the address.
+msgctxt "approval_field_strangers"
+msgid "Strangers can reach it"
+msgstr "Strangers can reach it"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of an earlier conversation with URnetwork’s support, such as 100042.
 msgctxt "approval_field_support_item"
@@ -2939,6 +2964,11 @@ msgctxt "approval_key_no_passcode"
 msgid "This device has no passcode, so it can’t check that it’s you. Set one in Settings, then try again."
 msgstr "This device has no passcode, so it can’t check that it’s you. Set one in Settings, then try again."
 
+#. Settings, Privacy (T41), the approval key of a phone with the app from Google Play: Google can’t make a passkey on it now, for want of its services, of a screen lock or of a newer version. Below it stands the button that uses the phone’s own lock instead.
+msgctxt "approval_key_no_passkey"
+msgid "This phone can’t make a passkey right now."
+msgstr "This phone can’t make a passkey right now."
+
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose screen lock is off. A button beside it opens the phone's own settings. Said too where an approval could not be confirmed for that reason.
 msgctxt "approval_key_no_screen_lock"
 msgid "This device has no screen lock, so it can’t check that it’s you. Turn one on in Settings, then try again."
@@ -2988,6 +3018,11 @@ msgstr "If this is your only device, you then can’t approve anything for up to
 msgctxt "approval_key_passcode"
 msgid "If you turn off your passcode, this key is gone, and only another device can replace it."
 msgstr "If you turn off your passcode, this key is gone, and only another device can replace it."
+
+#. Settings, Privacy (T41), the approval key of a phone with the app from Google Play: the person left Google’s page, so there is no passkey. Below it stands the button that uses the phone’s own lock instead.
+msgctxt "approval_key_passkey_not_made"
+msgid "No passkey was made."
+msgstr "No passkey was made."
 
 #. What the phone’s own prompt (Face ID, Touch ID or passcode) says the person confirms. An act with no words of its own.
 msgctxt "approval_key_reason_change"
@@ -3053,6 +3088,11 @@ msgstr "This device can’t keep an approval key. Approve on another device of y
 msgctxt "approval_key_until"
 msgid "Works until {}."
 msgstr "Works until {}."
+
+#. Settings, Privacy (T41): the button of a phone that has no passkey. It makes the approval key in the phone itself, which finger, face or the lock’s PIN then opens.
+msgctxt "approval_key_use_lock"
+msgid "Use this phone’s lock"
+msgstr "Use this phone’s lock"
 
 #. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. Under the title.
 msgctxt "approval_key_why"
@@ -3814,6 +3854,11 @@ msgctxt "approval_outcome_cosign"
 msgid "Signed. Another admin must sign too."
 msgstr "Signed. Another admin must sign too."
 
+#. Pending approvals (PORTING-LOST-DEVICE.md, part G): after Approve on a request whose run had ended before. Nothing was signed or done.
+msgctxt "approval_outcome_ended"
+msgid "The run had already ended. Nothing was done."
+msgstr "The run had already ended. Nothing was done."
+
 #. Pending approvals: this device cannot record the decision, another can
 msgctxt "approval_outcome_not_here"
 msgid "This device can’t record the decision. Use another device."
@@ -3833,6 +3878,11 @@ msgstr "The decision may have been recorded. Check the list before you try again
 msgctxt "approval_refused_here"
 msgid "This device can’t approve this"
 msgstr "This device can’t approve this"
+
+#. Pending approvals (PORTING-LOST-DEVICE.md, part G): on a request whose run has ended, in its row and over its buttons. It stays listed until it runs out, and approving it does nothing.
+msgctxt "approval_retired"
+msgid "No longer waited for"
+msgstr "No longer waited for"
 
 #. Pending approvals: asks before the device that was just added is revoked
 msgctxt "approval_revoke_title"
@@ -4811,6 +4861,11 @@ msgstr "You decide on every request."
 msgctxt "auto_approvals_auto_detail"
 msgid "A check on this device approves routine requests for you."
 msgstr "A check on this device approves routine requests for you."
+
+#. ur.io, Settings > Automatic approvals, under the choice "Auto", and in the sheet that turns it on with the person's passkey. A check decides on routine requests in the person's other places, their phones, computers and cloud computers. AI agents that run in the web browser itself still ask the person every time, because no check decides there.
+msgctxt "auto_approvals_browser_asks"
+msgid "On your phones, computers and cloud computers, a check approves routine requests for you. Agents that run in this browser still ask every time."
+msgstr "On your phones, computers and cloud computers, a check approves routine requests for you. Agents that run in this browser still ask every time."
 
 #. Settings > Automatic approvals on ur.io: under the choice "Auto", which a browser can’t turn on
 msgctxt "auto_approvals_elsewhere"
@@ -8235,6 +8290,20 @@ msgstr "Untrusted content"
 msgctxt "bot_thr_waiting"
 msgid "Waiting on you"
 msgstr "Waiting on you"
+
+#. In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.
+msgctxt "bot_thr_weekly_new"
+msgid "{} new"
+msgid_plural "{} new"
+msgstr[0] "{} new"
+msgstr[1] "{} new"
+
+#. In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.
+msgctxt "bot_thr_weekly_waiting"
+msgid "{} waiting for over a week"
+msgid_plural "{} waiting for over a week"
+msgstr[0] "{} waiting for over a week"
+msgstr[1] "{} waiting for over a week"
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37): the title of why something is still open.
 msgctxt "bot_thr_why"
@@ -12866,6 +12935,11 @@ msgctxt "cloud_error_not_offered"
 msgid "This isn’t offered there for your network."
 msgstr "This isn’t offered there for your network."
 
+#. The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.
+msgctxt "cloud_error_other_account"
+msgid "That sign-in doesn’t reach the project or account this machine is in. Nothing was changed. Sign in to the one it was made in."
+msgstr "That sign-in doesn’t reach the project or account this machine is in. Nothing was changed. Sign in to the one it was made in."
+
 #. Deleting a cloud machine was refused: its device must be revoked first.
 msgctxt "cloud_error_revoke_first"
 msgid "Revoke this device in Devices before you delete it."
@@ -12875,6 +12949,26 @@ msgstr "Revoke this device in Devices before you delete it."
 msgctxt "cloud_error_sign_in"
 msgid "This device isn’t signed in to manage it."
 msgstr "This device isn’t signed in to manage it."
+
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the button, and the one that confirms it. It deletes nothing in the cloud.
+msgctxt "cloud_forget"
+msgid "Take it off the list"
+msgstr "Take it off the list"
+
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the title of the confirmation.
+msgctxt "cloud_forget_ask"
+msgid "Take this server off the list?"
+msgstr "Take this server off the list?"
+
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): after cloud_forget was confirmed.
+msgctxt "cloud_forget_done"
+msgid "It’s off the list. If it still runs, it goes on costing money until you delete it in the cloud’s console."
+msgstr "It’s off the list. If it still runs, it goes on costing money until you delete it in the cloud’s console."
+
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the text of the confirmation.
+msgctxt "cloud_forget_means"
+msgid "This deletes nothing. If the server still runs, it goes on costing money until you delete it in the cloud’s console."
+msgstr "This deletes nothing. If the server still runs, it goes on costing money until you delete it in the cloud’s console."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The name of Google's cloud on its card.
 msgctxt "cloud_google"
@@ -12895,6 +12989,11 @@ msgstr "Google Cloud bills you directly, at its own prices. Nothing goes through
 msgctxt "cloud_google_sign_in_stays"
 msgid "Your Google sign-in stays on this device. URnetwork never sees it."
 msgstr "Your Google sign-in stays on this device. URnetwork never sees it."
+
+#. ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.
+msgctxt "cloud_key_in_browser"
+msgid "The key stays in this browser. If ur.io’s data here is cleared, this browser can’t manage the machine any more. Sign in to {0} again on one of your devices, or manage it in {0}’s console."
+msgstr "The key stays in this browser. If ur.io’s data here is cleared, this browser can’t manage the machine any more. Sign in to {0} again on one of your devices, or manage it in {0}’s console."
 
 #. Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.
 msgctxt "cloud_key_keeps"
@@ -13101,6 +13200,21 @@ msgctxt "cloud_resize_means"
 msgid "The machine restarts. It will cost about {0} a month, billed by {1}."
 msgstr "The machine restarts. It will cost about {0} a month, billed by {1}."
 
+#. On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page was opened with no answer in its address, as from a bookmark.
+msgctxt "cloud_return_none"
+msgid "There is nothing to do on this page. Go on in ur.io."
+msgstr "There is nothing to do on this page. Go on in ur.io."
+
+#. On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io has taken the answer.
+msgctxt "cloud_return_taken"
+msgid "You can close this page and go on in ur.io."
+msgstr "You can close this page and go on in ur.io."
+
+#. On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io hasn't answered yet, because it is asleep in its tab or was closed.
+msgctxt "cloud_return_wait"
+msgid "Go back to the tab with ur.io. If it still asks you to sign in, start again there."
+msgstr "Go back to the tab with ur.io. If it still asks you to sign in, start again there."
+
 #. Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.
 msgctxt "cloud_sees_enclave"
 msgid "A confidential VM. Its memory is encrypted, and your devices check its chip’s evidence before they let it in. Its disk holds only sealed data."
@@ -13216,20 +13330,40 @@ msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
 msgstr "Hold your network’s storage"
 
-#. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the button that opens the cloud company's own page of the server in the browser.
+msgctxt "cloud_unchecked_console"
+msgid "Look at it in the cloud’s console"
+msgstr "Look at it in the cloud’s console"
+
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): under cloud_unchecked_title. {device} is the removed device's name, or settings_confirm_no_device.
+msgctxt "cloud_unchecked_line"
+msgid "Set up on {}, which was removed. Nobody has checked it since, and it may still run and cost money."
+msgstr "Set up on {}, which was removed. Nobody has checked it since, and it may still run and cost money."
+
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): in place of cloud_unchecked_line where that device had taken it off its list.
+msgctxt "cloud_unchecked_removed_line"
+msgid "Set up on {}, which was removed, and taken off the list there. Nobody has checked it since, and it may still run and cost money."
+msgstr "Set up on {}, which was removed, and taken off the list there. Nobody has checked it since, and it may still run and cost money."
+
+#. A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the machine's state, in the list and on its page.
+msgctxt "cloud_unchecked_title"
+msgid "Nobody has checked this server"
+msgstr "Nobody has checked this server"
+
+#. Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_unfinished_line"
-msgid "It can’t be finished. It may cost money in your {} account until you delete it."
-msgstr "It can’t be finished. It may cost money in your {} account until you delete it."
+msgid "Its setup didn’t finish. It may cost money in your {} account until you delete it."
+msgstr "Its setup didn’t finish. It may cost money in your {} account until you delete it."
 
 #. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_unfinished_signin"
 msgid "Sign in to {} to delete all of it."
 msgstr "Sign in to {} to delete all of it."
 
-#. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+#. The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.
 msgctxt "cloud_unfinished_title"
-msgid "An unfinished enclave is left"
-msgstr "An unfinished enclave is left"
+msgid "An unfinished machine is left"
+msgstr "An unfinished machine is left"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -13245,6 +13379,11 @@ msgstr "Waiting for your stack"
 msgctxt "cloud_waits_console_line"
 msgid "Approve it in the AWS console. When it finishes, open Return to the app in its outputs."
 msgstr "Approve it in the AWS console. When it finishes, open Return to the app in its outputs."
+
+#. ur.io while it waits for the person to create the stack in the AWS console, in another tab. Return to ur.io is English in every language: it is what our template writes beside the link among the stack's outputs. it: the stack of cloud_waits_console.
+msgctxt "cloud_waits_console_line_browser"
+msgid "Approve it in the AWS console. When it finishes, open Return to ur.io in its outputs."
+msgstr "Approve it in the AWS console. When it finishes, open Return to ur.io in its outputs."
 
 #. Used in Main/Account/TransferBalanceCodes/TransferBalanceCodesView.swift.
 msgctxt "code"
@@ -14504,6 +14643,11 @@ msgctxt "confirm_save_access_rules"
 msgid "This changes your team’s access rules."
 msgstr "This changes your team’s access rules."
 
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person turned automatic approvals on, so a check approves routine requests of their AI agents on their phones, computers and cloud computers. AI agents that run in a web browser still ask the person every time.
+msgctxt "confirm_save_approvals"
+msgid "A check will approve routine requests of all of your agents, except in a browser."
+msgstr "A check will approve routine requests of all of your agents, except in a browser."
+
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.
 msgctxt "confirm_save_deadline"
 msgid "All of your agents may take more time."
@@ -14554,6 +14698,16 @@ msgctxt "confirm_save_models"
 msgid "Your agents will choose their models by these settings."
 msgstr "Your agents will choose their models by these settings."
 
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where an admin invites another network to a share, accepts one, turns one on or ends one (netshare_title). It says what the passkey confirms, whichever of them it is: the act itself is shown above.
+msgctxt "confirm_save_network_share"
+msgid "This changes what your network shares with other networks, or what it uses of theirs."
+msgstr "This changes what your network shares with other networks, or what it uses of theirs."
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person deletes old versions of files or stops such a deletion (old_versions_title). It says what the passkey confirms, whichever of them it is: the act itself is shown above.
+msgctxt "confirm_save_old_versions"
+msgid "This deletes old versions of files as shown above, or stops such a deletion."
+msgstr "This deletes old versions of files as shown above, or stops such a deletion."
+
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person allowed more runs or attempts beside each other than before. It counts for every AI agent of this person, not for one.
 msgctxt "confirm_save_parallel"
 msgid "All of your agents may do more at the same time."
@@ -14573,6 +14727,11 @@ msgstr "Every later run of this program will follow this version."
 msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "This changes who checks your agents’ results before they go out."
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on the page Settings to confirm (settings_confirm_title): the person keeps the values shown there, which a removed device may have set.
+msgctxt "confirm_save_settings"
+msgid "This keeps the settings shown above as yours. All of your agents will follow them."
+msgstr "This keeps the settings shown above as yours. All of your agents will follow them."
 
 #. On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.
 msgctxt "confirm_save_team_change"
@@ -15949,6 +16108,26 @@ msgstr "Couldn't check your subscriptions. Deleting your account doesn't cancel 
 msgctxt "delete_account_subscriptions_checking"
 msgid "Checking your subscriptions…"
 msgstr "Checking your subscriptions…"
+
+#. The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.
+msgctxt "delete_account_team_too_few"
+msgid "Without you, too few admins are left in {} to change its admins. Let somebody else there become an Owner or Admin first."
+msgstr "Without you, too few admins are left in {} to change its admins. Let somebody else there become an Owner or Admin first."
+
+#. The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The Team's log couldn't be read.
+msgctxt "delete_account_team_unread"
+msgid "We couldn’t check {} just now. Look there first whether something waits for your signature."
+msgstr "We couldn’t check {} just now. Look there first whether something waits for your signature."
+
+#. The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.
+msgctxt "delete_account_team_unsigned"
+msgid "{} still needs your signature. Sign the removals that wait there before you delete your account. Otherwise it can’t change its admins any more."
+msgstr "{} still needs your signature. Sign the removals that wait there before you delete your account. Otherwise it can’t change its admins any more."
+
+#. The page that deletes the person's account, before the delete button. Whether one of the person's Teams still needs them couldn't be read.
+msgctxt "delete_account_teams_unread"
+msgid "We couldn’t check your Teams just now. If you are an Owner or Admin of one, look there first whether something waits for your signature."
+msgstr "We couldn’t check your Teams just now. If you are an Owner or Admin of one, look there first whether something waits for your signature."
 
 #. Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.
 msgctxt "delete_account_type_network_name"
@@ -19508,6 +19687,11 @@ msgctxt "feedback_logs_rate_limited"
 msgid "Logs not uploaded: only one upload per network every 5 minutes. Try again later."
 msgstr "Logs not uploaded: only one upload per network every 5 minutes. Try again later."
 
+#. Rate URnetwork on ur.io, above the log that goes with the feedback once Attach logs to feedback is on. The log below it is shown exactly as it is sent.
+msgctxt "feedback_logs_shown"
+msgid "This is what goes. Email addresses, IP addresses, IDs and passwords are masked."
+msgstr "This is what goes. Email addresses, IP addresses, IDs and passwords are masked."
+
 #. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.
 msgctxt "feedback_logs_upload_failed"
 msgid "Logs upload failed."
@@ -19699,6 +19883,11 @@ msgstr "1 hour"
 msgctxt "filelink_keep_file"
 msgid "If you change or move the file, the link stops working"
 msgstr "If you change or move the file, the link stops working"
+
+#. File links, in the sheet of filelink_open, before the button filelink_get, in the browser: a link doesn't say how large its file is, so a file that the browser can't hold has used the link once all the same.
+msgctxt "filelink_large_use"
+msgid "A file that is too large for this browser still counts as one use of the link."
+msgstr "A file that is too large for this browser still counts as one use of the link."
 
 #. File links, in the list: how often a link can still be opened.
 msgctxt "filelink_left"
@@ -23843,6 +24032,11 @@ msgctxt "netshare_blocked_not_admin"
 msgid "Only an admin can share with other networks."
 msgstr "Only an admin can share with other networks."
 
+#. Shared with other networks (netshare_title): under the list, and as the answer to an act: this network keeps its storage on its own devices, and sharing with another network only works while URnetwork's servers hold it.
+msgctxt "netshare_blocked_own_storage"
+msgid "Sharing with another network needs your storage with us for now."
+msgstr "Sharing with another network needs your storage with us for now."
+
 #. Shared with other networks (netshare_title): under the list, for a plan without it.
 msgctxt "netshare_blocked_plan"
 msgid "Your plan doesn’t include sharing with other networks."
@@ -23958,6 +24152,11 @@ msgctxt "netshare_make_code"
 msgid "Make the code"
 msgstr "Make the code"
 
+#. Shared with other networks (netshare_title): stands beside or under the other network's name, which that network chose itself, so that two people can compare it. {id} is the network's number, as text.
+msgctxt "netshare_network_id"
+msgid "Network ID {}"
+msgstr "Network ID {}"
+
 #. Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.
 msgctxt "netshare_no_code"
 msgid "This code doesn’t work. Ask for a new one."
@@ -24028,6 +24227,11 @@ msgctxt "netshare_pick"
 msgid "What do you share?"
 msgstr "What do you share?"
 
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network takes: it goes on by itself once that person is an admin again.
+msgctxt "netshare_reason_accepter_no_admin"
+msgid "The person who accepted it isn’t an admin now"
+msgstr "The person who accepted it isn’t an admin now"
+
 #. Shared with other networks (netshare_title): the reason on a share's line: ended, because the network got another address block, so the shared addresses could mean other devices.
 msgctxt "netshare_reason_addresses_changed"
 msgid "Your network’s addresses changed. Share it again."
@@ -24038,10 +24242,15 @@ msgctxt "netshare_reason_ended_there"
 msgid "The other network ended it"
 msgstr "The other network ended it"
 
-#. Shared with other networks (netshare_title): the reason on a share's line: ended, because who made or accepted it left the network or lost the role.
+#. Shared with other networks (netshare_title): the reason on a share's line: ended, because the person who made or accepted it left the network. Where they only lost the role it is paused: netshare_reason_maker_no_admin.
 msgctxt "netshare_reason_maker_left"
-msgid "The person who set it up isn’t an admin any more"
-msgstr "The person who set it up isn’t an admin any more"
+msgid "The person who set it up left your network"
+msgstr "The person who set it up left your network"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network gives: it goes on by itself once that person is an admin again.
+msgctxt "netshare_reason_maker_no_admin"
+msgid "The person who made it isn’t an admin now"
+msgstr "The person who made it isn’t an admin now"
 
 #. Shared with other networks (netshare_title): the reason on a share's line: refused, because the other network has no free addresses left for what was shared.
 msgctxt "netshare_reason_no_room"
@@ -24062,6 +24271,11 @@ msgstr "Your plan doesn’t include it now"
 msgctxt "netshare_reason_own_standing"
 msgid "Your network can’t share right now"
 msgstr "Your network can’t share right now"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, because this network keeps its storage on its own devices now.
+msgctxt "netshare_reason_own_storage"
+msgid "It needs your storage with us for now"
+msgstr "It needs your storage with us for now"
 
 #. Shared with other networks (netshare_title): the reason on a share's line: paused, until that device is online: only it can keep the share going. {device} is a device's name. Sidecar is the product's name.
 msgctxt "netshare_reason_renewal"
@@ -24751,6 +24965,362 @@ msgctxt "old_passphrase"
 msgid "Old passphrase"
 msgstr "Old passphrase"
 
+#. Old versions of files (old_versions_title, Account > Storage): when the old versions that would be deleted were made. Both are dates.
+msgctxt "old_versions_check_dates"
+msgid "From {0} to {1}"
+msgstr "From {0} to {1}"
+
+#. Old versions of files (old_versions_title, Account > Storage): the title over what would be deleted. The name of the file or folder stands on a line of its own under it.
+msgctxt "old_versions_check_title"
+msgid "Delete old versions of"
+msgstr "Delete old versions of"
+
+#. Old versions of files (old_versions_title, Account > Storage): after the person chose a file or a folder.
+msgctxt "old_versions_checking"
+msgid "Checking what this deletes. Nothing is deleted yet."
+msgstr "Checking what this deletes. Nothing is deleted yet."
+
+#. Old versions of files (old_versions_title, Account > Storage): how many old versions a file or a folder has.
+msgctxt "old_versions_count"
+msgid "{} old version"
+msgid_plural "{} old versions"
+msgstr[0] "{} old version"
+msgstr[1] "{} old versions"
+
+#. Old versions of files (old_versions_title, Account > Storage): while the old versions of a place are counted.
+msgctxt "old_versions_counting"
+msgid "Counting old versions. This can take a few minutes."
+msgstr "Counting old versions. This can take a few minutes."
+
+#. Old versions of files (old_versions_title, Account > Storage): the button on a file or a folder, which first shows what would be deleted, and the last button of that page, which deletes them.
+msgctxt "old_versions_delete"
+msgid "Delete old versions"
+msgstr "Delete old versions"
+
+#. Old versions of files (old_versions_title, Account > Storage): the title over the deletions that wait, run or are over.
+msgctxt "old_versions_deletions"
+msgid "Deletions"
+msgstr "Deletions"
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_deletions.
+msgctxt "old_versions_deletions_unread"
+msgid "The deletions couldn’t be read, so one that waits may be missing."
+msgstr "The deletions couldn’t be read, so one that waits may be missing."
+
+#. Old versions of files (old_versions_title, Account > Storage): after the person confirmed a deletion now.
+msgctxt "old_versions_done_now"
+msgid "The old versions are being deleted. The room is free in about a day."
+msgstr "The old versions are being deleted. The room is free in about a day."
+
+#. Old versions of files (old_versions_title, Account > Storage): after the person confirmed a deletion that small files are part of.
+msgctxt "old_versions_done_small"
+msgid "Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there."
+msgstr "Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there."
+
+#. Old versions of files (old_versions_title, Account > Storage): after the person confirmed a deletion in 7 days. {date} is a date with a time.
+msgctxt "old_versions_done_week"
+msgid "The old versions will be deleted on {}. You can stop it until then."
+msgstr "The old versions will be deleted on {}. You can stop it until then."
+
+#. Old versions of files (old_versions_title, Account > Storage): marks a file, some of whose old versions a deletion already takes or will take.
+msgctxt "old_versions_dropping"
+msgid "Some are being deleted"
+msgstr "Some are being deleted"
+
+#. Old versions of files (old_versions_title, Account > Storage): a place or a folder without any.
+msgctxt "old_versions_empty"
+msgid "No old versions here."
+msgstr "No old versions here."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the check no longer holds.
+msgctxt "old_versions_error_changed"
+msgid "The files changed since this was checked. Check them again."
+msgstr "The files changed since this was checked. Check them again."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: any other reason.
+msgctxt "old_versions_error_failed"
+msgid "That didn’t work, and nothing changed. Try again."
+msgstr "That didn’t work, and nothing changed. Try again."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the person wanted to stop a deletion.
+msgctxt "old_versions_error_gone"
+msgid "This deletion no longer waits."
+msgstr "This deletion no longer waits."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: one of the person’s own devices holds the network’s storage.
+msgctxt "old_versions_error_holder_offline"
+msgid "The device that holds your storage is offline. Try again when it’s back."
+msgstr "The device that holds your storage is offline. Try again when it’s back."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: there is a limit for each day.
+msgctxt "old_versions_error_limit"
+msgid "That’s enough deletions or checks for today. Try again tomorrow."
+msgstr "That’s enough deletions or checks for today. Try again tomorrow."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: an admin of the network turned deleting off.
+msgctxt "old_versions_error_locked"
+msgid "An admin keeps every version here, so nothing can be deleted."
+msgstr "An admin keeps every version here, so nothing can be deleted."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the person or the device has no right to.
+msgctxt "old_versions_error_not_allowed"
+msgid "You can’t delete old versions here from this device."
+msgstr "You can’t delete old versions here from this device."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the file or folder has none.
+msgctxt "old_versions_error_nothing"
+msgid "There are no old versions here that can be deleted."
+msgstr "There are no old versions here that can be deleted."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the storage is full.
+msgctxt "old_versions_error_storage_full"
+msgid "Your storage is full, and deleting old versions of this file needs a little room itself. Start with files you deleted, small files or files over 8 MB, or get more storage."
+msgstr "Your storage is full, and deleting old versions of this file needs a little room itself. Start with files you deleted, small files or files over 8 MB, or get more storage."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: one deletion takes only so many.
+msgctxt "old_versions_error_too_large"
+msgid "This file has too many old versions to delete at once."
+msgstr "This file has too many old versions to delete at once."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the person wanted to stop a deletion that is about to run.
+msgctxt "old_versions_error_too_late"
+msgid "It’s too late to stop this deletion."
+msgstr "It’s too late to stop this deletion."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the name typed under old_versions_type_name differs.
+msgctxt "old_versions_error_typed"
+msgid "What you typed isn’t the name shown."
+msgstr "What you typed isn’t the name shown."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the app isn’t ready.
+msgctxt "old_versions_error_unavailable"
+msgid "Old versions can’t be reached on this device right now."
+msgstr "Old versions can’t be reached on this device right now."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the server and the device disagree on the history.
+msgctxt "old_versions_error_unfollowed"
+msgid "The history of this file can’t be followed to its beginning, so it can’t be deleted here."
+msgstr "The history of this file can’t be followed to its beginning, so it can’t be deleted here."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the browser’s passkey didn’t confirm it.
+msgctxt "old_versions_error_unlock"
+msgid "Nothing was deleted or stopped: it wasn’t confirmed with your passkey."
+msgstr "Nothing was deleted or stopped: it wasn’t confirmed with your passkey."
+
+#. Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the connection broke after the person confirmed.
+msgctxt "old_versions_error_unsure"
+msgid "No answer came back. The list of deletions shows whether it worked."
+msgstr "No answer came back. The list of deletions shows whether it worked."
+
+#. Old versions of files (old_versions_title, Account > Storage): in how many files the old versions are, beside old_versions_count.
+msgctxt "old_versions_files"
+msgid "{} file"
+msgid_plural "{} files"
+msgstr[0] "{} file"
+msgstr[1] "{} files"
+
+#. Old versions of files (old_versions_title, Account > Storage): a deletion that ran, and the room it made. {size} is a size such as 12 MB.
+msgctxt "old_versions_freed"
+msgid "{} freed"
+msgstr "{} freed"
+
+#. Old versions of files (old_versions_title, Account > Storage): what the deletion frees, before the person agrees. {size} is a size such as 12 MB.
+msgctxt "old_versions_frees"
+msgid "Makes about {} of room, about a day after it runs."
+msgstr "Makes about {} of room, about a day after it runs."
+
+#. Old versions of files (old_versions_title, Account > Storage): in place of old_versions_frees, where the deletion frees nothing.
+msgctxt "old_versions_frees_none"
+msgid "This makes no room."
+msgstr "This makes no room."
+
+#. Old versions of files (old_versions_title, Account > Storage): under the list of places, where the person has a git repository. Git LFS is a name and stays as it is.
+msgctxt "old_versions_git"
+msgid "Old versions in git repositories can’t be deleted here. They stay until the repository is deleted, large files kept with Git LFS included."
+msgstr "Old versions in git repositories can’t be deleted here. They stay until the repository is deleted, large files kept with Git LFS included."
+
+#. Old versions of files (old_versions_title, Account > Storage), at the top of the page.
+msgctxt "old_versions_intro"
+msgid "Each time a file changes, the version before it is kept. Deleting old versions makes room. Your files stay as they are now."
+msgstr "Each time a file changes, the version before it is kept. Deleting old versions makes room. Your files stay as they are now."
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. {size} is a size such as 40 KB.
+msgctxt "old_versions_kept"
+msgid "{} stays in storage, but can’t be opened from there."
+msgstr "{} stays in storage, but can’t be opened from there."
+
+#. Old versions of files (old_versions_title, Account > Storage): in a place where an admin of the network turned deleting off.
+msgctxt "old_versions_locked"
+msgid "An admin keeps every version here, so nothing can be deleted."
+msgstr "An admin keeps every version here, so nothing can be deleted."
+
+#. Old versions of files (old_versions_title, Account > Storage): after the names of the first files of a deletion: how many more files it takes.
+msgctxt "old_versions_more"
+msgid "and {} more"
+msgid_plural "and {} more"
+msgstr[0] "and {} more"
+msgstr[1] "and {} more"
+
+#. Old versions of files (old_versions_title, Account > Storage): the page has nothing to list.
+msgctxt "old_versions_none"
+msgid "There are no files here whose old versions you can delete."
+msgstr "There are no files here whose old versions you can delete."
+
+#. Old versions of files (old_versions_title, Account > Storage): beside an error, where the deletion of a folder stopped halfway.
+msgctxt "old_versions_partly"
+msgid "A part is already deleted, or waits to be. The list of deletions shows it."
+msgstr "A part is already deleted, or waits to be. The list of deletions shows it."
+
+#. Old versions of files (old_versions_title, Account > Storage): under the list of the places that keep files.
+msgctxt "old_versions_places_unread"
+msgid "Some places couldn’t be read, so one may be missing."
+msgstr "Some places couldn’t be read, so one may be missing."
+
+#. Old versions of files (old_versions_title, Account > Storage): marks a file that the person already deleted, and whose old versions are still kept.
+msgctxt "old_versions_removed"
+msgid "Deleted file"
+msgstr "Deleted file"
+
+#. Under the row old_versions_title on Account > Storage, which opens the page.
+msgctxt "old_versions_row_line"
+msgid "See how much room they take, and delete them to make room"
+msgstr "See how much room they take, and delete them to make room"
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. {size} is a size such as 12 MB.
+msgctxt "old_versions_shared"
+msgid "{} is also used by versions that stay, so it isn’t freed."
+msgstr "{} is also used by versions that stay, so it isn’t freed."
+
+#. Old versions of files (old_versions_title, Account > Storage): how a deletion stands: it ran.
+msgctxt "old_versions_state_done"
+msgid "Done"
+msgstr "Done"
+
+#. Old versions of files (old_versions_title, Account > Storage): how a deletion stands: it waits. {date} is a date with a time.
+msgctxt "old_versions_state_pending"
+msgid "Runs on {}"
+msgstr "Runs on {}"
+
+#. Old versions of files (old_versions_title, Account > Storage): how a deletion stands: the server didn’t accept it.
+msgctxt "old_versions_state_refused"
+msgid "Refused. Nothing was deleted."
+msgstr "Refused. Nothing was deleted."
+
+#. Old versions of files (old_versions_title, Account > Storage): how a deletion stands: it is being carried out.
+msgctxt "old_versions_state_running"
+msgid "Running"
+msgstr "Running"
+
+#. Old versions of files (old_versions_title, Account > Storage): how a deletion stands: the person stopped it, and nothing was deleted.
+msgctxt "old_versions_state_stopped"
+msgid "Stopped"
+msgstr "Stopped"
+
+#. Old versions of files (old_versions_title, Account > Storage): how a deletion stands: nobody knows whether it ran.
+msgctxt "old_versions_state_unsure"
+msgid "Its time has passed. We can’t tell yet whether it ran."
+msgstr "Its time has passed. We can’t tell yet whether it ran."
+
+#. Old versions of files (old_versions_title, Account > Storage): the title over what the deletion doesn’t remove.
+msgctxt "old_versions_stays"
+msgid "What stays"
+msgstr "What stays"
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. One of the person’s devices keeps a copy of everything.
+msgctxt "old_versions_stays_full_copies"
+msgid "A device set to keep full copies keeps this content for now."
+msgstr "A device set to keep full copies keeps this content for now."
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays, where this device can’t tell whether there is such a device.
+msgctxt "old_versions_stays_may_full_copies"
+msgid "If one of your devices keeps full copies, it keeps this content for now."
+msgstr "If one of your devices keeps full copies, it keeps this content for now."
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays.
+msgctxt "old_versions_stays_offline_devices"
+msgid "A device that is offline can still open old versions it opened before."
+msgstr "A device that is offline can still open old versions it opened before."
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays, before the person agrees. A key is a secret such as an API key.
+msgctxt "old_versions_stays_small_files"
+msgid "Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there. If one held a password or a key, change it."
+msgstr "Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there. If one held a password or a key, change it."
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. An agent is an AI agent that works on the person’s files.
+msgctxt "old_versions_stays_undo_copies"
+msgid "Copies this device made for undoing an agent’s changes stay on it too."
+msgstr "Copies this device made for undoing an agent’s changes stay on it too."
+
+#. Old versions of files (old_versions_title, Account > Storage): in the place of an error, where the button that deletes stays off, because something stays after the deletion that this version of the app has no text for.
+msgctxt "old_versions_stays_unknown"
+msgid "This app can’t show everything that stays. Update it to delete here."
+msgstr "This app can’t show everything that stays. Update it to delete here."
+
+#. Old versions of files (old_versions_title, Account > Storage): the button on a deletion that waits. It asks old_versions_stop_title first.
+msgctxt "old_versions_stop"
+msgid "Stop it"
+msgstr "Stop it"
+
+#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stop_title.
+msgctxt "old_versions_stop_line"
+msgid "Every old version it lists stays."
+msgstr "Every old version it lists stays."
+
+#. Old versions of files (old_versions_title, Account > Storage): the question after old_versions_stop.
+msgctxt "old_versions_stop_title"
+msgid "Stop this deletion?"
+msgstr "Stop this deletion?"
+
+#. Old versions of files (old_versions_title, Account > Storage): the button that answers old_versions_stop_title with yes.
+msgctxt "old_versions_stop_yes"
+msgid "Stop the deletion"
+msgstr "Stop the deletion"
+
+#. The title of a page, and its row on Account > Storage: the page where a person makes room by deleting versions of their files that newer ones replaced; the files stay as they are now.
+msgctxt "old_versions_title"
+msgid "Old versions of files"
+msgstr "Old versions of files"
+
+#. Old versions of files (old_versions_title, Account > Storage): the most room that old versions take, of a file, a folder or a place. {size} is a size such as 12 MB.
+msgctxt "old_versions_total"
+msgid "Up to {}"
+msgstr "Up to {}"
+
+#. Old versions of files (old_versions_title, Account > Storage): the label of a field, before old versions are deleted. {name} is the name of the file or folder, as the person has to type it.
+msgctxt "old_versions_type_name"
+msgid "Type {} to confirm"
+msgstr "Type {} to confirm"
+
+#. Old versions of files (old_versions_title, Account > Storage): the label of a second field, where the person chose old_versions_when_now. {word} is the English word now, in every language, as the person has to type it.
+msgctxt "old_versions_type_word"
+msgid "Type {} to delete without waiting"
+msgstr "Type {} to delete without waiting"
+
+#. Old versions of files (old_versions_title, Account > Storage): above the list of files, where the old versions couldn’t be counted.
+msgctxt "old_versions_uncounted"
+msgid "This history is too long to count here. You see the files as they are now, without sizes. Choose a file or a folder to check it."
+msgstr "This history is too long to count here. You see the files as they are now, without sizes. Choose a file or a folder to check it."
+
+#. Old versions of files (old_versions_title, Account > Storage): a place that keeps files, such as a Team’s notes, that nobody gave a name. {id} is the beginning of its number, as text.
+msgctxt "old_versions_unnamed"
+msgid "Unnamed ({})"
+msgstr "Unnamed ({})"
+
+#. Old versions of files (old_versions_title, Account > Storage): the title over the two choices old_versions_when_week and old_versions_when_now. Neither is chosen ahead.
+msgctxt "old_versions_when"
+msgid "When"
+msgstr "When"
+
+#. Old versions of files (old_versions_title, Account > Storage): a choice under old_versions_when.
+msgctxt "old_versions_when_now"
+msgid "Now. It can’t be stopped."
+msgstr "Now. It can’t be stopped."
+
+#. Old versions of files (old_versions_title, Account > Storage): a choice under old_versions_when.
+msgctxt "old_versions_when_week"
+msgid "In 7 days. You can stop it until then."
+msgstr "In 7 days. You can stop it until then."
+
 #. A label for a DNS setting that is enabled.
 msgctxt "on"
 msgid "On"
@@ -24871,6 +25441,51 @@ msgctxt "other_device_done"
 msgid "{} no longer has access."
 msgstr "{} no longer has access."
 
+#. Other devices, removing one that is lost or stolen, where files would no longer open: under other_device_files_title. The rows with how many follow. The device brought them in when its storage moved to our servers.
+msgctxt "other_device_files_body"
+msgid "This device brought them in when its storage moved to us. If it was already lost or stolen then, nobody can open them any more, on any device. That can’t be undone."
+msgstr "This device brought them in when its storage moved to us. If it was already lost or stolen then, nobody can open them any more, on any device. That can’t be undone."
+
+#. Other devices, removing one that is lost or stolen, where files would no longer open: the button back to the question when the person last had the device.
+msgctxt "other_device_files_choose"
+msgid "Choose another time"
+msgstr "Choose another time"
+
+#. Other devices, removing one that is lost or stolen, where files would no longer open: the button that removes the device all the same.
+msgctxt "other_device_files_confirm"
+msgid "Remove it and lose these files"
+msgstr "Remove it and lose these files"
+
+#. Other devices, removing one that an alarm named, where files would no longer open: under the rows, in place of other_device_files_keep and its button. The device may have been let in by somebody else.
+msgctxt "other_device_files_foreign"
+msgid "If you didn’t add this device, these aren’t your files."
+msgstr "If you didn’t add this device, these aren’t your files."
+
+#. Other devices, removing one that is lost or stolen, where files would no longer open: under the rows, before the button other_device_files_choose. {time} = a date and time, just after the move.
+msgctxt "other_device_files_keep"
+msgid "Did you still have it after the move? Then choose {} or later, and all of them still open."
+msgstr "Did you still have it after the move? Then choose {} or later, and all of them still open."
+
+#. Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many stores of agents, programs and mail.
+msgctxt "other_device_files_other"
+msgid "Agents, programs and mail"
+msgstr "Agents, programs and mail"
+
+#. Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many projects.
+msgctxt "other_device_files_projects"
+msgid "Projects"
+msgstr "Projects"
+
+#. Other devices, removing one that is lost or stolen, where files would no longer open: the warning's title, above everything else the removal does.
+msgctxt "other_device_files_title"
+msgid "These files would no longer open"
+msgstr "These files would no longer open"
+
+#. Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many vaults of passwords.
+msgctxt "other_device_files_vaults"
+msgid "Vaults"
+msgstr "Vaults"
+
 #. Other devices, removing one: the answer for a device the person no longer has.
 msgctxt "other_device_gone"
 msgid "Lost or stolen"
@@ -24885,6 +25500,61 @@ msgstr "I still have it"
 msgctxt "other_device_inactive"
 msgid "Inactive"
 msgstr "Inactive"
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, under other_device_done.
+msgctxt "other_device_keep_done"
+msgid "Its notes and settings are yours now."
+msgstr "Its notes and settings are yours now."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): on ur.io only, beside the button that removes the device. ur.io and ur are names.
+msgctxt "other_device_keep_elsewhere"
+msgid "ur.io can’t keep notes and settings from a removed device. To be asked about them, remove it in the app or with ur."
+msgstr "ur.io can’t keep notes and settings from a removed device. To be asked about them, remove it in the app or with ur."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): under the question. {date} is a date with its time, or a relative one.
+msgctxt "other_device_keep_line"
+msgid "It last changed them {}. Once it’s removed, they no longer count unless you keep them."
+msgstr "It last changed them {}. Once it’s removed, they no longer count unless you keep them."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): an answer to other_device_keep_question.
+msgctxt "other_device_keep_no"
+msgid "Don’t keep"
+msgstr "Don’t keep"
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): under other_device_keep_no.
+msgctxt "other_device_keep_no_line"
+msgid "They stay in the history, and nothing uses them."
+msgstr "They stay in the history, and nothing uses them."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): on the removed device's row, for 30 days.
+msgctxt "other_device_keep_not"
+msgid "The notes and settings from {} weren’t kept, because another removal of it came first."
+msgstr "The notes and settings from {} weren’t kept, because another removal of it came first."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, under other_device_done.
+msgctxt "other_device_keep_not_now"
+msgid "Its notes and settings weren’t kept."
+msgstr "Its notes and settings weren’t kept."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): the question over its two answers, other_device_keep_yes and other_device_keep_no. Neither is chosen in advance. Never asked of a lost or stolen device. {device} is the device's name.
+msgctxt "other_device_keep_question"
+msgid "Keep the notes and settings from {}?"
+msgstr "Keep the notes and settings from {}?"
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, and on the removed device's row, until they are saved.
+msgctxt "other_device_keep_saving"
+msgid "Its notes and settings are still being saved."
+msgstr "Its notes and settings are still being saved."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): in place of the question's line, with a button to read again. Only other_device_keep_no can be chosen.
+msgctxt "other_device_keep_unread"
+msgid "The notes and settings from {} couldn’t be read, so they can’t be kept now. Try again, or remove it without them."
+msgstr "The notes and settings from {} couldn’t be read, so they can’t be kept now. Try again, or remove it without them."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): an answer to other_device_keep_question.
+msgctxt "other_device_keep_yes"
+msgid "Keep"
+msgstr "Keep"
 
 #. Android Settings L18 other-device revocation review. Registered key
 msgctxt "other_device_key"
@@ -25010,6 +25680,11 @@ msgstr "Revoked"
 msgctxt "other_device_sending"
 msgid "Signed. The revocation of {} is still being sent."
 msgstr "Signed. The revocation of {} is still being sent."
+
+#. Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, over the names of those settings.
+msgctxt "other_device_set_again"
+msgid "These settings are looser than yours, so they weren’t kept. Set them again if you want them:"
+msgstr "These settings are looser than yours, so they weren’t kept. Set them again if you want them:"
 
 #. Android Settings L18 other-device revocation review. Signatures required
 msgctxt "other_device_signatures"
@@ -28877,6 +29552,231 @@ msgctxt "providing_paused"
 msgid "Providing (paused)"
 msgstr "Providing (paused)"
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on a name that has ended. It opens the same form, filled in.
+msgctxt "publish_name_again"
+msgid "Publish again"
+msgstr "Publish again"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name: its approval isn’t answered yet.
+msgctxt "publish_name_asking"
+msgid "Waiting for your approval"
+msgstr "Waiting for your approval"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The page while the computer has no public name.
+msgctxt "publish_name_empty"
+msgid "No port of this computer has a public name."
+msgstr "No port of this computer has a public name."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.
+msgctxt "publish_name_ended_certificate"
+msgid "No certificate came, so nothing was opened."
+msgstr "No certificate came, so nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended, or was never opened.
+msgctxt "publish_name_ended_changed"
+msgid "Another program is on the port, or the network’s rules changed. Nobody can reach it now."
+msgstr "Another program is on the port, or the network’s rules changed. Nobody can reach it now."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended or was never opened, where nothing more is known.
+msgctxt "publish_name_ended_failed"
+msgid "It couldn’t be opened. Nobody can reach it."
+msgstr "It couldn’t be opened. Nobody can reach it."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.
+msgctxt "publish_name_ended_port_closed"
+msgid "No program was on the port, so nothing was opened."
+msgstr "No program was on the port, so nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: the person declined the approval.
+msgctxt "publish_name_ended_refused"
+msgid "The approval was declined, so nothing was opened."
+msgstr "The approval was declined, so nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended. “ur” is the name of a command; keep it.
+msgctxt "publish_name_ended_restarted"
+msgid "Ended because ur restarted. Nobody can reach it now."
+msgstr "Ended because ur restarted. Nobody can reach it now."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.
+msgctxt "publish_name_ended_rules"
+msgid "The network’s rules don’t allow this name, so nothing was opened."
+msgstr "The network’s rules don’t allow this name, so nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended.
+msgctxt "publish_name_ended_stopped"
+msgid "Stopped. Nobody can reach it now."
+msgstr "Stopped. Nobody can reach it now."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: another device of the network has it.
+msgctxt "publish_name_ended_taken"
+msgid "The name was taken meanwhile, so nothing was opened."
+msgstr "The name was taken meanwhile, so nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended.
+msgctxt "publish_name_ended_time"
+msgid "Ended at the time that was set."
+msgstr "Ended at the time that was set."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: the approval ran out.
+msgctxt "publish_name_ended_unanswered"
+msgid "The approval wasn’t answered in time, so nothing was opened."
+msgstr "The approval wasn’t answered in time, so nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.
+msgctxt "publish_name_error_failed"
+msgid "That didn’t work. Nothing was opened."
+msgstr "That didn’t work. Nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field: what was typed can’t be a name. The letters are a to z of the Latin alphabet.
+msgctxt "publish_name_error_invalid"
+msgid "Use a to z, 0 to 9 and hyphens, with a letter or digit at both ends."
+msgstr "Use a to z, 0 to 9 and hyphens, with a letter or digit at both ends."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.
+msgctxt "publish_name_error_limit"
+msgid "Too many names are open or waiting on this computer. Stop one first."
+msgstr "Too many names are open or waiting on this computer. Stop one first."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: whether the computer took the request isn’t known.
+msgctxt "publish_name_error_not_reached"
+msgid "The computer didn’t answer. Check the list before you try again."
+msgstr "The computer didn’t answer. Check the list before you try again."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port.
+msgctxt "publish_name_error_port_closed"
+msgid "No program answers on this port."
+msgstr "No program answers on this port."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port: what was typed is no port.
+msgctxt "publish_name_error_port_number"
+msgid "A port is a number from 1 to 65535."
+msgstr "A port is a number from 1 to 65535."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port: such a port is never published.
+msgctxt "publish_name_error_port_own"
+msgid "URnetwork or an agent’s page uses this port. It can’t be published."
+msgstr "URnetwork or an agent’s page uses this port. It can’t be published."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: no rule of the network lets this name be published.
+msgctxt "publish_name_error_rules"
+msgid "The network’s rules don’t let you publish this name."
+msgstr "The network’s rules don’t let you publish this name."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field.
+msgctxt "publish_name_error_taken"
+msgid "This name is taken."
+msgstr "This name is taken."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the first part of the address, “demo” in demo.acme.ur.network. The whole address stands under it.
+msgctxt "publish_name_field"
+msgid "Name"
+msgstr "Name"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button that takes a name that has ended off the list.
+msgctxt "publish_name_forget"
+msgid "Remove from the list"
+msgstr "Remove from the list"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The row on the page of one port, and the title of the form it opens. “It” is the port.
+msgctxt "publish_name_give"
+msgid "Give it a public name"
+msgstr "Give it a public name"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. Beside the buttons that open and copy the link, which itself is never shown.
+msgctxt "publish_name_link_secret"
+msgid "Whoever has the link gets in. Share it only with people you trust."
+msgstr "Whoever has the link gets in. Share it only with people you trust."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, before a computer’s first certificate. Public lists of certificates name the network for good, and not the name that the person typed. network is a web address such as acme.ur.network.
+msgctxt "publish_name_network_shown"
+msgid "{} will stay in the public lists of certificates for good. The name before it isn’t listed."
+msgstr "{} will stay in the public lists of certificates for good. The name before it isn’t listed."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on the page of a computer’s public names that opens the form with an empty port.
+msgctxt "publish_name_new"
+msgid "Publish a port"
+msgstr "Publish a port"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The button that makes another link; the one before stops working.
+msgctxt "publish_name_new_link"
+msgid "Make a new link"
+msgstr "Make a new link"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. Under the question publish_name_new_link_title.
+msgctxt "publish_name_new_link_line"
+msgid "The link you have now stops working at once, also for everyone who is using it."
+msgstr "The link you have now stops working at once, also for everyone who is using it."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.
+msgctxt "publish_name_new_link_title"
+msgid "Make a new link for {}?"
+msgstr "Make a new link for {}?"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
+msgctxt "publish_name_next"
+msgid "Next, you approve it under Pending approvals. Nothing is open before that."
+msgstr "Next, you approve it under Pending approvals. Nothing is open before that."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.
+msgctxt "publish_name_no_enclave"
+msgid "An enclave’s ports can’t have public names."
+msgstr "An enclave’s ports can’t have public names."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The address is up and no link could be made, so nobody can open it until the person makes one with the button publish_name_new_link.
+msgctxt "publish_name_no_link"
+msgid "There is no link yet, so nobody can open it."
+msgstr "There is no link yet, so nobody can open it."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: nothing on this device can publish. “ur” is the name of a command; keep it.
+msgctxt "publish_name_none"
+msgid "This device can’t give its ports public names. A computer that runs ur can."
+msgstr "This device can’t give its ports public names. A computer that runs ur can."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.
+msgctxt "publish_name_old_device"
+msgid "Update URnetwork on this computer to give its ports public names."
+msgstr "Update URnetwork on this computer to give its ports public names."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.
+msgctxt "publish_name_opening"
+msgid "Opening. The certificate can take a few minutes. You can close the app."
+msgstr "Opening. The certificate can take a few minutes. You can close the app."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the port’s number.
+msgctxt "publish_name_port"
+msgid "Port"
+msgstr "Port"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button that ends a public name at once.
+msgctxt "publish_name_stop"
+msgid "Stop publishing"
+msgstr "Stop publishing"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the question publish_name_stop_title.
+msgctxt "publish_name_stop_line"
+msgid "The address stops working at once. The program keeps running."
+msgstr "The address stops working at once. The program keeps running."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The question before a public name is ended. name is the whole address.
+msgctxt "publish_name_stop_title"
+msgid "Stop publishing {}?"
+msgstr "Stop publishing {}?"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A caution in the form: the person chose that people outside their network may open the address.
+msgctxt "publish_name_strangers"
+msgid "Strangers can reach it, not only your network."
+msgstr "Strangers can reach it, not only your network."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The title of the page with a computer’s public names, and of the row that opens it.
+msgctxt "publish_name_title"
+msgid "Public names"
+msgstr "Public names"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.
+msgctxt "publish_name_unknown_service"
+msgid "Unknown program"
+msgstr "Unknown program"
+
 #. Shown when the post-checkout confirmation poll gives up (2 minutes) without the server confirming the subscription. The purchase is still likely to land later; the background poll and the next launch pick it up. On apple: the delayed phase of PurchaseSuccessView and the MainView snackbar.
 msgctxt "purchase_confirmation_timeout"
 msgid "We couldn't confirm your purchase yet. If you completed checkout, your plan will update automatically in a few minutes — there's no need to buy again."
@@ -29560,6 +30460,226 @@ msgstr "Remove rule"
 msgctxt "remove_this_sign_in_method"
 msgid "Remove this sign-in method?"
 msgstr "Remove this sign-in method?"
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What a person may do there: put files in, and read none.
+msgctxt "repo_access_add_only"
+msgid "Add files only"
+msgstr "Add files only"
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Also in the sheet to ask and on a repository's page. Only that one device can approve a request. {device} is a device's name.
+msgctxt "repo_access_answered_on"
+msgid "Requests for this repository are answered on {}."
+msgstr "Requests for this repository are answered on {}."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the request was approved, and this device fetches what it needs to open it.
+msgctxt "repo_access_approved"
+msgid "Approved. It opens here in a moment."
+msgstr "Approved. It opens here in a moment."
+
+#. Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. The first choice under "For how long": all of the time that was asked for. {date} is a date and time.
+msgctxt "repo_access_as_asked"
+msgid "As asked, until {}"
+msgstr "As asked, until {}"
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The button of one repository that opens the sheet to ask.
+msgctxt "repo_access_ask"
+msgid "Ask for access"
+msgstr "Ask for access"
+
+#. The sheet where a member of a team asks a teammate for access to a git repository. Its title. {name} is the repository's name.
+msgctxt "repo_access_ask_title"
+msgid "Ask for access to {}"
+msgstr "Ask for access to {}"
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. What is said once, after the person's request was sent.
+msgctxt "repo_access_asked"
+msgid "Your request was sent."
+msgstr "Your request was sent."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row, in place of the button: its owner takes no requests.
+msgctxt "repo_access_closed"
+msgid "Takes no requests"
+msgstr "Takes no requests"
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person's request was denied.
+msgctxt "repo_access_denied"
+msgid "Your request was denied."
+msgstr "Your request was denied."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In place of the list, where nobody shows one.
+msgctxt "repo_access_empty"
+msgid "Nobody in your team shows a repository yet"
+msgstr "Nobody in your team shows a repository yet"
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Under "Nobody in your team shows a repository yet". "Show it to your team" is a choice on a repository's page.
+msgctxt "repo_access_empty_line"
+msgid "To show one of yours, open it in Storage and choose Show it to your team."
+msgstr "To show one of yours, open it in Storage and choose Show it to your team."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The button that ends one person's access, and the button that confirms it.
+msgctxt "repo_access_end"
+msgid "End access"
+msgstr "End access"
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What is said once, after a person's access ended. {person} is a teammate, by their address.
+msgctxt "repo_access_end_done"
+msgid "{} no longer has access."
+msgstr "{} no longer has access."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Under that question.
+msgctxt "repo_access_end_line"
+msgid "They get nothing new from it. What they already copied stays with them. To get access again, they have to ask you."
+msgstr "They get nothing new from it. What they already copied stays with them. To get access again, they have to ask you."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The question before a person's access ends. {person} is a teammate, by their address. {name} is the repository's name.
+msgctxt "repo_access_end_title"
+msgid "End {0}’s access to {1}?"
+msgstr "End {0}’s access to {1}?"
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person had access, and it is over.
+msgctxt "repo_access_ended"
+msgid "Your access ended."
+msgstr "Your access ended."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The request was not sent.
+msgctxt "repo_access_error_closed"
+msgid "This repository takes no requests any more."
+msgstr "This repository takes no requests any more."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Nothing was done. {device} is a device's name.
+msgctxt "repo_access_error_elsewhere"
+msgid "This can only be done on {}."
+msgstr "This can only be done on {}."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Nothing was done: somebody changed it on another device, or it is not shown any more.
+msgctxt "repo_access_error_gone"
+msgid "This has changed in the meantime. Nothing was done."
+msgstr "This has changed in the meantime. Nothing was done."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The request was not sent: as many as are allowed are open.
+msgctxt "repo_access_error_limit"
+msgid "You have too many open requests. Take one back, or wait for an answer."
+msgstr "You have too many open requests. Take one back, or wait for an answer."
+
+#. Account > Team > Repositories and a git repository's own page. The person's fingerprint, face or key did not confirm what they did.
+msgctxt "repo_access_error_not_confirmed"
+msgid "Your key didn’t confirm this. Nothing was done."
+msgstr "Your key didn’t confirm this. Nothing was done."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Nothing was done: the team can't do this yet.
+msgctxt "repo_access_error_off"
+msgid "Your team can’t use this yet."
+msgstr "Your team can’t use this yet."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. No answer came for what the person did last: asking, taking back, showing or ending an access.
+msgctxt "repo_access_error_unsure"
+msgid "It isn’t known yet whether this was done. The list shows it once it is."
+msgstr "It isn’t known yet whether this was done. The list shows it once it is."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: nobody answered the person's request in time.
+msgctxt "repo_access_expired"
+msgid "Nobody answered your request in time."
+msgstr "Nobody answered your request in time."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What is said once, after the person turned off "Show it to your team".
+msgctxt "repo_access_hidden"
+msgid "Your team no longer sees it. Whoever has access keeps it."
+msgstr "Your team no longer sees it. Whoever has access keeps it."
+
+#. The sheet where a member of a team asks a teammate for access to a git repository. Over the choice of 1 hour, 24 hours, 7 days or 30 days. Also on the page where the request is answered.
+msgctxt "repo_access_how_long"
+msgid "For how long"
+msgstr "For how long"
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Under the page's title.
+msgctxt "repo_access_line"
+msgid "What your team shows. Ask for access, and whoever the repository belongs to answers."
+msgstr "What your team shows. Ask for access, and whoever the repository belongs to answers."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In place of the list, where the search finds nothing.
+msgctxt "repo_access_no_match"
+msgid "No repositories match."
+msgstr "No repositories match."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. In place of the list of people.
+msgctxt "repo_access_nobody"
+msgid "Nobody else has access."
+msgstr "Nobody else has access."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. In a person's row: the access is for one of their devices alone. Also on the page where a request is answered. {device} is a device's name.
+msgctxt "repo_access_one_device"
+msgid "Only on {}"
+msgstr "Only on {}"
+
+#. The sheet where a member of a team asks a teammate for access to a git repository. The field for the person's own words, which may stay empty.
+msgctxt "repo_access_reason"
+msgid "Why you need it (they read this)"
+msgstr "Why you need it (they read this)"
+
+#. The sheet where a member of a team asks a teammate for access to a git repository. Under the field with the person's own words.
+msgctxt "repo_access_reason_long"
+msgid "This is too long."
+msgstr "This is too long."
+
+#. Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. A warning: the access that the person is about to give is for less time than the one that stands, or allows less.
+msgctxt "repo_access_replaces_less"
+msgid "They would have less than they have now."
+msgstr "They would have less than they have now."
+
+#. Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. They have access already, with an end. {access} is "Read" or "Read and write". {date} is a date and time.
+msgctxt "repo_access_replaces_theirs"
+msgid "They have access now: {0}, until {1}. If you approve, the new access replaces it."
+msgstr "They have access now: {0}, until {1}. If you approve, the new access replaces it."
+
+#. Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. They have access already, with no end. {access} is "Read" or "Read and write".
+msgctxt "repo_access_replaces_theirs_open"
+msgid "They have access now: {}, with no end. If you approve, the new access replaces it."
+msgstr "They have access now: {}, with no end. If you approve, the new access replaces it."
+
+#. The sheet where a member of a team asks a teammate for access to a git repository. The person has access already, with an end. {date} is a date and time.
+msgctxt "repo_access_replaces_yours"
+msgid "You have access until {}. If they approve, the new access replaces it."
+msgstr "You have access until {}. If they approve, the new access replaces it."
+
+#. The sheet where a member of a team asks a teammate for access to a git repository. The person has access already, with no end.
+msgctxt "repo_access_replaces_yours_open"
+msgid "You have access with no end. If they approve, the new access replaces it and does have an end."
+msgstr "You have access with no end. If they approve, the new access replaces it and does have an end."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The search field.
+msgctxt "repo_access_search"
+msgid "Search repositories"
+msgstr "Search repositories"
+
+#. The sheet where a member of a team asks a teammate for access to a git repository. Under the choice of how long.
+msgctxt "repo_access_shorter"
+msgid "They can give you less time, never more."
+msgstr "They can give you less time, never more."
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Under the switch "Show it to your team" while it is off. Their names are what the team reads.
+msgctxt "repo_access_show_note"
+msgid "Your team then sees its name and that it’s yours."
+msgstr "Your team then sees its name and that it’s yours."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. What is said once, after the person took back their own request.
+msgctxt "repo_access_taken_back"
+msgid "You took back your request."
+msgstr "You took back your request."
+
+#. Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person asked, and nobody has answered yet. {date} is a date and time.
+msgctxt "repo_access_waiting"
+msgid "You asked. It can be answered until {}."
+msgstr "You asked. It can be answered until {}."
+
+#. Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. The page's first line. {person} is a teammate, by their address. {name} is the repository's name.
+msgctxt "repo_access_wants"
+msgid "{0} asks for access to {1}"
+msgstr "{0} asks for access to {1}"
+
+#. A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The title of the list of people.
+msgctxt "repo_access_who"
+msgid "Who has access"
+msgstr "Who has access"
 
 #. Reset link sent
 msgctxt "resend_reset_link"
@@ -30605,6 +31725,131 @@ msgctxt "settings_calendar_zone"
 msgid "Time zone"
 msgstr "Time zone"
 
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): after Confirm, when the settings were written by another device in between. The new ones are shown already.
+msgctxt "settings_confirm_changed"
+msgid "These settings changed meanwhile. Look again."
+msgstr "These settings changed meanwhile. Look again."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the button that saves the chosen values as the person's own.
+msgctxt "settings_confirm_do"
+msgid "Confirm"
+msgstr "Confirm"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): under the page's title.
+msgctxt "settings_confirm_line"
+msgid "A removed device may have set these. Each one stays at its stricter value until you confirm it."
+msgstr "A removed device may have set these. Each one stays at its stricter value until you confirm it."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the value of a setting that is an empty list, such as no allowed model.
+msgctxt "settings_confirm_list_none"
+msgid "None"
+msgstr "None"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): a warning over the list, and on the Bot's screen.
+msgctxt "settings_confirm_models_wait"
+msgid "The Bot can’t use any model until you confirm these."
+msgstr "The Bot can’t use any model until you confirm these."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for the default deadline, the longest one an agent may propose, and its notification (deadline_defaults).
+msgctxt "settings_confirm_name_deadlines"
+msgid "Deadlines"
+msgstr "Deadlines"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lists the services whose disclosure the person acknowledged (compute.disclosures).
+msgctxt "settings_confirm_name_disclosures"
+msgid "Acknowledged disclosures"
+msgstr "Acknowledged disclosures"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for the exit that each provider's calls take (models.egress).
+msgctxt "settings_confirm_name_egress"
+msgid "How providers are reached"
+msgstr "How providers are reached"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for what the indexer may read (compute.indexer_grant).
+msgctxt "settings_confirm_name_indexer"
+msgid "Indexer access"
+msgstr "Indexer access"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lets MCP sessions read the person's mail (models.mcp_mail).
+msgctxt "settings_confirm_name_mcp_mail"
+msgid "Your mail in MCP sessions"
+msgstr "Your mail in MCP sessions"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lists the programs a model refines (programs).
+msgctxt "settings_confirm_name_programs"
+msgid "Programs a model improves"
+msgstr "Programs a model improves"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for mail with sign-in codes and links: withheld from agents, or allowed (models.sign_in_mail).
+msgctxt "settings_confirm_name_sign_in_mail"
+msgid "Sign-in mail for agents"
+msgstr "Sign-in mail for agents"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): in place of {device} where the removed device has no name, so it stands inside a sentence.
+msgctxt "settings_confirm_no_device"
+msgid "a device that was removed"
+msgstr "a device that was removed"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the title of a list of settings from the removed device that no longer count. Nothing in it can be pressed.
+msgctxt "settings_confirm_not_used"
+msgid "Not used any more"
+msgstr "Not used any more"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): under settings_confirm_not_used.
+msgctxt "settings_confirm_not_used_line"
+msgid "Set each one again on its own page if you want it."
+msgstr "Set each one again on its own page if you want it."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): beside the person's instructions, whose text on the removed device is only shown. {device} as in settings_confirm_reason_written.
+msgctxt "settings_confirm_reason_other"
+msgid "Written differently on {}, which was removed."
+msgstr "Written differently on {}, which was removed."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value. {device} as in settings_confirm_reason_written.
+msgctxt "settings_confirm_reason_reset"
+msgid "Your settings were last saved on {}, which was removed, so this is back at its strict value, even if it wasn’t changed there."
+msgstr "Your settings were last saved on {}, which was removed, so this is back at its strict value, even if it wasn’t changed there."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits. Under it are both values, settings_confirm_yours and settings_confirm_theirs, with neither chosen. {device} as in settings_confirm_reason_written.
+msgctxt "settings_confirm_reason_unclear"
+msgid "Set differently on {}, which was removed, and neither value is clearly the stricter one."
+msgstr "Set differently on {}, which was removed, and neither value is clearly the stricter one."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value.
+msgctxt "settings_confirm_reason_unread"
+msgid "Not all older versions of your settings could be read, so a stricter value may be missing here."
+msgstr "Not all older versions of your settings could be read, so a stricter value may be missing here."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value. {device} is the removed device's name, or settings_confirm_no_device.
+msgctxt "settings_confirm_reason_written"
+msgid "Set on {}, which was removed. It holds until you confirm it."
+msgstr "Set on {}, which was removed. It holds until you confirm it."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): a warning over the list, and on the Bot's screen, where only remote models wait.
+msgctxt "settings_confirm_remote_wait"
+msgid "Until you confirm these, the Bot uses only models on your devices."
+msgstr "Until you confirm these, the Bot uses only models on your devices."
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the title of a run's question, over the settings it waits for. Its buttons are settings_confirm_do and bot_run_stop.
+msgctxt "settings_confirm_run_title"
+msgid "Confirm your model settings"
+msgstr "Confirm your model settings"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the label of the value from the removed device, the other of the two. {device} as in settings_confirm_reason_written.
+msgctxt "settings_confirm_theirs"
+msgid "Set on {}"
+msgstr "Set on {}"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the page's title, and the row in "Needs you" and in Settings that opens it. Shown only while something waits.
+msgctxt "settings_confirm_title"
+msgid "Settings to confirm"
+msgstr "Settings to confirm"
+
+#. A removed device's settings (PORTING-LOST-DEVICE.md, part A): the label of the value that holds now, one of the two to choose from.
+msgctxt "settings_confirm_yours"
+msgid "In use now"
+msgstr "In use now"
+
 #. Title of Connected services in Account Settings, where the person can browse service integrations for their agents.
 msgctxt "settings_connected_services"
 msgid "Connected services"
@@ -30726,6 +31971,176 @@ msgstr "Share text copied"
 msgctxt "share_urnetwork"
 msgid "Share URnetwork"
 msgstr "Share URnetwork"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): after a passkey prompt that was closed or didn't work.
+msgctxt "sheet_ask_again"
+msgid "Your passkey didn’t confirm this. Try again, or cancel."
+msgstr "Your passkey didn’t confirm this. Try again, or cancel."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): for a calendar change, over the titles of the events that the person left on.
+msgctxt "sheet_ask_events"
+msgid "Only these events:"
+msgstr "Only these events:"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): under the list. A page that somebody changed can't change what this sheet says.
+msgctxt "sheet_ask_only"
+msgid "Confirm only what you started yourself."
+msgstr "Confirm only what you started yourself."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): a line of the list for a kind of change that this version has no words for. {kind} is its technical name and isn't translated.
+msgctxt "sheet_ask_other"
+msgid "Another change to your network: {kind}"
+msgstr "Another change to your network: {kind}"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): over the list of what the passkey confirms, one line for each (the sheet_sign_ keys).
+msgctxt "sheet_ask_signs"
+msgid "With your passkey you confirm:"
+msgstr "With your passkey you confirm:"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): its title, a question. What is confirmed stands below.
+msgctxt "sheet_ask_title"
+msgid "Confirm this change?"
+msgstr "Confirm this change?"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): in place of the list of what the passkey confirms, where the browser doesn't know what the change is.
+msgctxt "sheet_ask_unnamed"
+msgid "This browser can’t say what this change is."
+msgstr "This browser can’t say what this change is."
+
+#. The same sheet, after the button that copies a password or another secret. The browser lets only an open sheet clear the clipboard.
+msgctxt "sheet_copied_secret"
+msgid "Copied. It’s taken off the clipboard in a minute while this stays open. If you close this, clear the clipboard yourself."
+msgstr "Copied. It’s taken off the clipboard in a minute while this stays open. If you close this, clear the clipboard yourself."
+
+#. The same sheet, a minute after a password was copied.
+msgctxt "sheet_copy_cleared"
+msgid "Taken off the clipboard."
+msgstr "Taken off the clipboard."
+
+#. The same sheet, after a button that copies: nothing was copied.
+msgctxt "sheet_copy_failed"
+msgid "Your browser didn’t allow copying."
+msgstr "Your browser didn’t allow copying."
+
+#. A sheet that the site's own key origin draws over ur.io, with a password, an SSH key or a decision: something of the page or of a browser extension lies over it, so its buttons answer nothing.
+msgctxt "sheet_covered"
+msgid "Something on this page covers this. Close it to go on."
+msgstr "Something on this page covers this. Close it to go on."
+
+#. The same sheet, beside the browser's own passkey prompt.
+msgctxt "sheet_passkey"
+msgid "Confirm with your passkey."
+msgstr "Confirm with your passkey."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): why a browser makes a passkey, and what it can do. This browser has none yet.
+msgctxt "sheet_passkey_make"
+msgid "This browser gets a passkey of its own. It confirms your approvals and changes, and it opens your passwords here."
+msgstr "This browser gets a passkey of its own. It confirms your approvals and changes, and it opens your passwords here."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): after the browser made the passkey: it has to be used once before it counts.
+msgctxt "sheet_passkey_once_more"
+msgid "The passkey is made. Confirm once with it to finish."
+msgstr "The passkey is made. Confirm once with it to finish."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_admin_set"
+msgid "Changes who manages your network"
+msgstr "Changes who manages your network"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_admission_confirm"
+msgid "Confirms a new device"
+msgstr "Confirms a new device"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_authority_cosign"
+msgid "Confirms a change that somebody else proposed"
+msgstr "Confirms a change that somebody else proposed"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_authority_proposal"
+msgid "Proposes a change that others have to confirm too"
+msgstr "Proposes a change that others have to confirm too"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_delegation_revoke"
+msgid "Takes back an agent’s access"
+msgstr "Takes back an agent’s access"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_key_register"
+msgid "Adds a passkey for this browser"
+msgstr "Adds a passkey for this browser"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_key_revoke"
+msgid "Removes a passkey"
+msgstr "Removes a passkey"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_member_revoke"
+msgid "Removes a person"
+msgstr "Removes a person"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_owner_confirm"
+msgid "Confirms a new device as its owner"
+msgstr "Confirms a new device as its owner"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_recovery_bind"
+msgid "Makes a new recovery code the valid one"
+msgstr "Makes a new recovery code the valid one"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_recovery_rebind"
+msgid "Makes a new recovery code the valid one after a recovery"
+msgstr "Makes a new recovery code the valid one after a recovery"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_recovery_veto"
+msgid "Stops a recovery that was started"
+msgstr "Stops a recovery that was started"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_role_rights"
+msgid "Changes what a role may do"
+msgstr "Changes what a role may do"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_sidecar_admit"
+msgid "Lets a new device in"
+msgstr "Lets a new device in"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_sidecar_revoke"
+msgid "Removes a device"
+msgstr "Removes a device"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): one line of the list of what the passkey confirms. A device's or person's name may stand after it.
+msgctxt "sheet_sign_suspend"
+msgid "Stops a device or person from connecting for now"
+msgstr "Stops a device or person from connecting for now"
+
+#. The same sheet, after its button: the browser refused to open the window.
+msgctxt "sheet_window_blocked"
+msgid "Your browser didn’t open the window. Allow windows from ur.io, then try again."
+msgstr "Your browser didn’t open the window. Allow windows from ur.io, then try again."
+
+#. The same sheet: the button that opens the window.
+msgctxt "sheet_window_open"
+msgid "Open the window"
+msgstr "Open the window"
+
+#. The same sheet: why it opens a window, and how to tell that the window is the right one. sidecar.ur.io isn't translated.
+msgctxt "sheet_window_text"
+msgid "This opens in its own window, so that nothing on this page can cover it or read it. The window’s address starts with sidecar.ur.io."
+msgstr "This opens in its own window, so that nothing on this page can cover it or read it. The window’s address starts with sidecar.ur.io."
+
+#. A sheet that the site's own key origin draws over ur.io in a browser that can't tell what lies over it (Safari, Firefox): its title. The password, SSH key or decision itself is shown in the new window.
+msgctxt "sheet_window_title"
+msgid "Go on in a window of its own"
+msgstr "Go on in a window of its own"
 
 #. Long label of the launcher shortcut that connects the VPN.
 msgctxt "shortcut_connect_long"
@@ -37767,6 +39182,16 @@ msgctxt "team_address_unconfirmed"
 msgid "The server doesn’t confirm that this address belongs to this person, so they can’t get a role or rights."
 msgstr "The server doesn’t confirm that this address belongs to this person, so they can’t get a role or rights."
 
+#. Team, one more sentence on the card of removals to sign (team_removals_owed), only while one more loss would do it.
+msgctxt "team_admins_one_left"
+msgid "If another admin goes before this is signed, the Team can’t change its admins any more."
+msgstr "If another admin goes before this is signed, the Team can’t change its admins any more."
+
+#. Team, a notice for its Owners and Admins. Too few of them are left to sign, and nobody can repair that, support included.
+msgctxt "team_admins_short"
+msgid "Too few admins are left to sign. The Team, its data and its members go on. Its admins, their number of signatures and the removals that wait can’t be changed any more. For that you need a new Team."
+msgstr "Too few admins are left to sign. The Team, its data and its members go on. Its admins, their number of signatures and the removals that wait can’t be changed any more. For that you need a new Team."
+
 #. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.
 msgctxt "team_ask"
 msgid "Ask to be let in"
@@ -37997,10 +39422,25 @@ msgctxt "team_audit_person_invited"
 msgid "Person invited"
 msgstr "Person invited"
 
+#. Team, the audit log. What an event was, as the title of its row: a person left the Team by themselves.
+msgctxt "team_audit_person_left"
+msgid "Person left"
+msgstr "Person left"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_person_removed"
 msgid "Person removed"
 msgstr "Person removed"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_restored"
+msgid "Person’s access given back"
+msgstr "Person’s access given back"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_suspended"
+msgid "Person’s access suspended"
+msgstr "Person’s access suspended"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_person_withdrawn"
@@ -38161,6 +39601,26 @@ msgstr "Let a device in"
 msgctxt "team_change_device_revoke"
 msgid "Remove a device"
 msgstr "Remove a device"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A member started an enclave, a cloud computer that their agents work on, and in this team an Owner or admin has to let a member’s new devices in. Not the same as “Let a device in”: whoever reads this must see that it is a cloud computer.
+msgctxt "team_change_enclave_admit"
+msgid "Let a cloud computer in"
+msgstr "Let a cloud computer in"
+
+#. A change by the team’s admins that waits for another admin (TM7), in the question before the signature, under the name of the person whose cloud computer it is. “It” is that cloud computer. It gets the same access to files, mail and other data as the person’s own devices, and none of the person’s rights to approve requests or to let in devices or people.
+msgctxt "team_change_enclave_admit_body"
+msgid "This person’s agents work on it. It can read and change everything that this person’s own devices can. It can’t approve anything or let anyone in."
+msgstr "This person’s agents work on it. It can read and change everything that this person’s own devices can. It can’t approve anything or let anyone in."
+
+#. A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the label over 64 letters and digits, the fingerprint of that computer’s key. The person whose computer it is can compare them on their own device. “Its” is the cloud computer’s.
+msgctxt "team_change_enclave_key"
+msgid "Its key"
+msgstr "Its key"
+
+#. A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the day and the time when its access ends by itself, once it is let in. Not the day when the waiting change is dropped, which “Ends by itself” says.
+msgctxt "team_change_enclave_until"
+msgid "Let in until {}"
+msgstr "Let in until {}"
 
 #. A change by the team’s admins that waits for another admin (TM7): the day and the time when it is dropped if too few signed.
 msgctxt "team_change_ends"
@@ -39074,10 +40534,30 @@ msgctxt "team_remove_projects"
 msgid "Projects that get a new key"
 msgstr "Projects that get a new key"
 
+#. Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. Buttons under it: Try again, and team_suspend.
+msgctxt "team_remove_waits_log"
+msgid "Nobody was removed. The Team’s log couldn’t be read just now. Please try again."
+msgstr "Nobody was removed. The Team’s log couldn’t be read just now. Please try again."
+
+#. Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.
+msgctxt "team_remove_waits_too_few"
+msgid "Nobody was removed. Without this person, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures."
+msgstr "Nobody was removed. Without this person, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures."
+
+#. Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.
+msgctxt "team_remove_waits_unsigned"
+msgid "Nobody was removed. An admin who left or was removed still counts in this Team. Sign that removal first."
+msgstr "Nobody was removed. An admin who left or was removed still counts in this Team. Sign that removal first."
+
 #. Team. After a person was removed.
 msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "Removed. Their access has ended."
+
+#. Team, one person's page: the button that gives a suspended person their access back.
+msgctxt "team_restore"
+msgid "Give access back"
+msgstr "Give access back"
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who is in the role, but whose rights nobody has signed.
 msgctxt "team_right_access_only"
@@ -40502,6 +41982,31 @@ msgstr "A team keeps its settings, mail, sessions and files with URnetwork. Your
 msgctxt "team_storage_included"
 msgid "Storage included: {}"
 msgstr "Storage included: {}"
+
+#. Team, under a removal that has to wait: the button that ends the person's access now. They stay in the Team, and it can be taken back.
+msgctxt "team_suspend"
+msgid "Suspend access"
+msgstr "Suspend access"
+
+#. Team, under the question whether to suspend a person's access.
+msgctxt "team_suspend_effect"
+msgid "Their access ends now, on all their devices. They stay in the Team, and you can give their access back."
+msgstr "Their access ends now, on all their devices. They stay in the Team, and you can give their access back."
+
+#. Team, under the question whether to suspend a person's access, after team_suspend_effect. What a suspension doesn't do, and what doesn't come back by itself.
+msgctxt "team_suspend_keeps"
+msgid "The Team’s keys don’t change: only a removal does that. Apps they approved for the Team, and sites they let the Team pay at, have to be approved again."
+msgstr "The Team’s keys don’t change: only a removal does that. Apps they approved for the Team, and sites they let the Team pay at, have to be approved again."
+
+#. Team, People. The status of a person whose access was suspended, on their row and their page.
+msgctxt "team_suspended"
+msgid "Suspended"
+msgstr "Suspended"
+
+#. Team, one person's page, under team_suspended: the company's identity provider removed the person, which waits since too few admins would be left to sign.
+msgctxt "team_suspended_removal_waits"
+msgid "Your identity provider removed this person. They have no access any more. The removal goes on by itself once enough admins are left to sign."
+msgstr "Your identity provider removed this person. They have no access any more. The removal goes on by itself once enough admins are left to sign."
 
 #. Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.
 msgctxt "team_switch_effect"
@@ -42145,6 +43650,16 @@ msgctxt "tuning_old_device"
 msgid "Update URnetwork on {} to tune models there."
 msgstr "Update URnetwork on {} to tune models there."
 
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t go on in this page, since ur.io was updated after the page was opened. The button "Reload the page" stands under it.
+msgctxt "tuning_old_page"
+msgid "ur.io has a newer version. Reload the page to tune."
+msgstr "ur.io has a newer version. Reload the page to tune."
+
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): under the costs before a tuning starts, and while it runs: this browser runs it, so it goes on only while the page is open. After it was closed, the person goes on with it where it stopped.
+msgctxt "tuning_page_open"
+msgid "It runs while this page is open. If you close it, the tuning pauses and nothing paid is lost."
+msgstr "It runs while this page is open. If you close it, the tuning pauses and nothing paid is lost."
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
 msgctxt "tuning_pause_away"
 msgid "Paused while you were away"
@@ -42354,6 +43869,16 @@ msgstr "Tune {}"
 msgctxt "tuning_title"
 msgid "Tuning"
 msgstr "Tuning"
+
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t be finished, or waits after an update. A button under this line sends what it measured to URnetwork support.
+msgctxt "tuning_unfinished"
+msgid "What it measured until then is kept, and you can send it."
+msgstr "What it measured until then is kept, and you can send it."
+
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): under a paused tuning, once ur.io was updated since it paused. A run is one try of a task, and the runs that were paid for are used when the person goes on.
+msgctxt "tuning_updated"
+msgid "ur.io was updated since. The runs already done still count."
+msgstr "ur.io was updated since. The runs already done still count."
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button: use the settings that the tuning found.
 msgctxt "tuning_use"

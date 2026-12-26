@@ -12675,6 +12675,11 @@ msgctxt "cloud_error_not_offered"
 msgid "This isn’t offered there for your network."
 msgstr "هذا غير متاح هناك لشبكتك."
 
+#. The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.
+msgctxt "cloud_error_other_account"
+msgid "That sign-in doesn’t reach the project or account this machine is in. Nothing was changed. Sign in to the one it was made in."
+msgstr "لا يصل تسجيل الدخول هذا إلى المشروع أو الحساب الذي يوجد فيه هذا الجهاز. لم يتغيّر شيء. سجّل الدخول إلى المشروع أو الحساب الذي أُنشئ فيه."
+
 #. Deleting a cloud machine was refused: its device must be revoked first.
 msgctxt "cloud_error_revoke_first"
 msgid "Revoke this device in Devices before you delete it."
@@ -12704,6 +12709,11 @@ msgstr "تُرسل Google Cloud الفاتورة إليك مباشرة، بأس�
 msgctxt "cloud_google_sign_in_stays"
 msgid "Your Google sign-in stays on this device. URnetwork never sees it."
 msgstr "يبقى تسجيل دخولك إلى Google على هذا الجهاز. لا يراه URnetwork أبدًا."
+
+#. ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.
+msgctxt "cloud_key_in_browser"
+msgid "The key stays in this browser. If ur.io’s data here is cleared, this browser can’t manage the machine any more. Sign in to {0} again on one of your devices, or manage it in {0}’s console."
+msgstr "يبقى المفتاح في هذا المتصفح. إذا مُسحت بيانات ur.io هنا، فلن يستطيع هذا المتصفح إدارة الجهاز بعد ذلك. سجّل الدخول إلى {0} من جديد على أحد أجهزتك، أو أدره في وحدة تحكم {0}."
 
 #. Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.
 msgctxt "cloud_key_keeps"
@@ -12910,6 +12920,21 @@ msgctxt "cloud_resize_means"
 msgid "The machine restarts. It will cost about {0} a month, billed by {1}."
 msgstr "يُعاد تشغيل الجهاز. ستصبح تكلفته حوالي {0} شهريًا، تُدفع إلى {1}."
 
+#. On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page was opened with no answer in its address, as from a bookmark.
+msgctxt "cloud_return_none"
+msgid "There is nothing to do on this page. Go on in ur.io."
+msgstr "لا شيء تفعله في هذه الصفحة. تابع في ur.io."
+
+#. On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io has taken the answer.
+msgctxt "cloud_return_taken"
+msgid "You can close this page and go on in ur.io."
+msgstr "يمكنك إغلاق هذه الصفحة والمتابعة في ur.io."
+
+#. On the plain page of sidecar.ur.io that Google Cloud or the AWS console sends the person back to, after they signed in there for a page of ur.io that is open in another tab. The page of ur.io hasn't answered yet, because it is asleep in its tab or was closed.
+msgctxt "cloud_return_wait"
+msgid "Go back to the tab with ur.io. If it still asks you to sign in, start again there."
+msgstr "ارجع إلى علامة تبويب ur.io. إذا كانت لا تزال تطلب تسجيل الدخول، فابدأ من جديد هناك."
+
 #. Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.
 msgctxt "cloud_sees_enclave"
 msgid "A confidential VM. Its memory is encrypted, and your devices check its chip’s evidence before they let it in. Its disk holds only sealed data."
@@ -13025,20 +13050,20 @@ msgctxt "cloud_store_switch"
 msgid "Hold your network’s storage"
 msgstr "الاحتفاظ بتخزين شبكتك"
 
-#. Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+#. Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_unfinished_line"
-msgid "It can’t be finished. It may cost money in your {} account until you delete it."
-msgstr "لا يمكن إكماله. وقد يكلّفك مالًا في حسابك لدى {} إلى أن تحذفه."
+msgid "Its setup didn’t finish. It may cost money in your {} account until you delete it."
+msgstr "لم يكتمل إعداده. وقد يكلّفك مالًا في حسابك لدى {} إلى أن تحذفه."
 
 #. In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_unfinished_signin"
 msgid "Sign in to {} to delete all of it."
 msgstr "سجّل الدخول إلى {} لحذفه بالكامل."
 
-#. The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).
+#. The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.
 msgctxt "cloud_unfinished_title"
-msgid "An unfinished enclave is left"
-msgstr "بقيت بيئة معزولة غير مكتملة"
+msgid "An unfinished machine is left"
+msgstr "بقي جهاز غير مكتمل"
 
 #. Cloud setup: the machine joined and waits for the person to approve it.
 msgctxt "cloud_waits_approval"
@@ -13054,6 +13079,11 @@ msgstr "في انتظار مكدّسك"
 msgctxt "cloud_waits_console_line"
 msgid "Approve it in the AWS console. When it finishes, open Return to the app in its outputs."
 msgstr "وافق عليه في وحدة تحكم AWS. عند انتهائه، افتح Return to the app في مخرجاته."
+
+#. ur.io while it waits for the person to create the stack in the AWS console, in another tab. Return to ur.io is English in every language: it is what our template writes beside the link among the stack's outputs. it: the stack of cloud_waits_console.
+msgctxt "cloud_waits_console_line_browser"
+msgid "Approve it in the AWS console. When it finishes, open Return to ur.io in its outputs."
+msgstr "وافق عليه في وحدة تحكم AWS. عند انتهائه، افتح Return to ur.io في مخرجاته."
 
 #. Used in Main/Account/TransferBalanceCodes/TransferBalanceCodesView.swift.
 msgctxt "code"
@@ -14218,6 +14248,11 @@ msgstr "ستتبع كل عملية تشغيل لاحقة لهذا البرنام
 msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "يغيّر هذا من يراجع نتائج وكلائك قبل إرسالها."
+
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on the page Settings to confirm (settings_confirm_title): the person keeps the values shown there, which a removed device may have set.
+msgctxt "confirm_save_settings"
+msgid "This keeps the settings shown above as yours. All of your agents will follow them."
+msgstr "يُبقي هذا الإعدادات المعروضة أعلاه على أنها إعداداتك. سيتبعها جميع وكلائك."
 
 #. On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.
 msgctxt "confirm_save_team_change"
@@ -37270,6 +37305,26 @@ msgstr "السماح لجهاز بالدخول"
 msgctxt "team_change_device_revoke"
 msgid "Remove a device"
 msgstr "إزالة جهاز"
+
+#. A change by the team’s admins that waits for another admin (TM7): its name in the list. A member started an enclave, a cloud computer that their agents work on, and in this team an Owner or admin has to let a member’s new devices in. Not the same as “Let a device in”: whoever reads this must see that it is a cloud computer.
+msgctxt "team_change_enclave_admit"
+msgid "Let a cloud computer in"
+msgstr "السماح لحاسوب سحابي بالدخول"
+
+#. A change by the team’s admins that waits for another admin (TM7), in the question before the signature, under the name of the person whose cloud computer it is. “It” is that cloud computer. It gets the same access to files, mail and other data as the person’s own devices, and none of the person’s rights to approve requests or to let in devices or people.
+msgctxt "team_change_enclave_admit_body"
+msgid "This person’s agents work on it. It can read and change everything that this person’s own devices can. It can’t approve anything or let anyone in."
+msgstr "يعمل عليه وكلاء هذا الشخص. يمكنه قراءة وتغيير كل ما تستطيع أجهزة هذا الشخص قراءته وتغييره. ولا يمكنه الموافقة على أي شيء أو السماح لأي أحد بالدخول."
+
+#. A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the label over 64 letters and digits, the fingerprint of that computer’s key. The person whose computer it is can compare them on their own device. “Its” is the cloud computer’s.
+msgctxt "team_change_enclave_key"
+msgid "Its key"
+msgstr "مفتاحه"
+
+#. A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the day and the time when its access ends by itself, once it is let in. Not the day when the waiting change is dropped, which “Ends by itself” says.
+msgctxt "team_change_enclave_until"
+msgid "Let in until {}"
+msgstr "مسموح له بالدخول حتى {}"
 
 #. A change by the team’s admins that waits for another admin (TM7): the day and the time when it is dropped if too few signed.
 msgctxt "team_change_ends"
