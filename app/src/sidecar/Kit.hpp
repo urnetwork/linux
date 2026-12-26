@@ -229,6 +229,8 @@ class Row : public Gtk::ListBoxRow {
   void OnPress(std::function<void()> press);
   // It cannot be used now; `why` takes the supporting line.
   void SetOff(const Glib::ustring& why);
+  // What its press asks for can't be undone.
+  void SetDanger(bool danger);
   // Its page shows beside the list.
   void SetSelected(bool selected);
 

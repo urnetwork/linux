@@ -36,6 +36,7 @@ class DeviceNetwork {
 
   std::function<void(const Harness&)> onHarness;
   std::function<void(const Enclave&)> onStop;
+  std::function<void(const Enclave&)> onDelete;
 
   void Place(Column& page);
   // Null where no device is open.
@@ -43,11 +44,13 @@ class DeviceNetwork {
 
  private:
   void ShowEnclave(const Enclave* enclave);
+  void ShowDelete(const Enclave* enclave);
   void ShowHarnesses(const std::vector<Harness>& harnesses);
 
   Gtk::Label* enclaveTitle_ = nullptr;
   KeyedGroup enclave_;
   Gtk::Label* holder_ = nullptr;
+  KeyedGroup delete_;
   Gtk::Label* harnessTitle_ = nullptr;
   KeyedGroup harnesses_;
 };

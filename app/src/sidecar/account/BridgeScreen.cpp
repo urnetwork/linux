@@ -139,6 +139,11 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         c.stopEnclave(id, version);
       });
     };
+    network_.onDelete = [this](const DeviceNetwork::Enclave& enclave) {
+      Act([id = enclave.id, version = enclave.version](const Controller& c) {
+        c.deleteEnclave(id, version);
+      });
+    };
     network_.onHarness = [this](const DeviceNetwork::Harness& harness) { OpenHarness(harness); };
     MakeLinks();
     SetBody(devices_);
@@ -360,15 +365,39 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
-  // What isn't pushed goes with it, so it is asked first.
+  // What isn't pushed goes with it, so it is asked first. The approval that a deletion needs
+  // comes by itself then, as for every request.
   void ShowStop(const Snapshot* snapshot) {
     const auto* enclave = snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr;
-    if (!enclave || enclave->stop_step_id != urnet::SidecarBridgeStepConfirm) {
+    const bool stops = enclave && enclave->stop_step_id == urnet::SidecarBridgeStepConfirm;
+    const bool deletes = enclave && enclave->delete_step_id == urnet::SidecarBridgeStepConfirm;
+    if (!stops && !deletes) {
       stop_.Show(std::nullopt);
       return;
     }
     ActSheet::Face face;
     face.id = 1;
+    if (deletes) {
+      face.phase = (enclave->delete_loses_work ? "delete work " : "delete ") + enclave->id;
+      face.title = T_("bridge_enclave_delete_title", "Delete this enclave?");
+      face.act = Action{T_("bridge_enclave_delete", "Delete"),
+                        [this, id = enclave->id] {
+                          Act([id](const Controller& c) { c.confirmDeleteEnclave(id); });
+                        },
+                        true};
+      face.left = [this, id = enclave->id] {
+        Act([id](const Controller& c) { c.cancelDeleteEnclave(id); });
+      };
+      if (stop_.Show(face))
+        stop_.column().append(*MakeParagraph(
+            enclave->delete_loses_work
+                ? T_("bridge_enclave_delete_body_work",
+                     "Its machine, name and settings are deleted, and work that your agents "
+                     "haven’t pushed to a repository is lost. This can’t be undone.")
+                : T_("bridge_enclave_delete_body",
+                     "Its name and settings are deleted. This can’t be undone.")));
+      return;
+    }
     face.phase = "confirm " + enclave->id;
     face.title = T_("bridge_enclave_stop_title", "Stop this enclave?");
     face.act = Action{T_("bridge_enclave_stop", "Stop"),
@@ -1228,6 +1257,7 @@ void AddPreviews(Areas& areas) {
   enclave.enclave->tier_id = urnet::SidecarModelTierLight;
   enclave.enclave->hour_nano_usd = 120'000'000;
   enclave.enclave->can_stop = true;
+  enclave.enclave->can_delete = enclave.enclave->delete_loses_work = true;
   enclave.harnesses.emplace();
   DeviceNetwork::Harness harness;
   harness.key = "h1";
@@ -1246,6 +1276,23 @@ void AddPreviews(Areas& areas) {
   add("bridge-enclave", enclave);
   enclave.enclave->stop_step_id = urnet::SidecarBridgeStepConfirm;
   add("bridge-enclave-stop", enclave);
+  enclave.enclave->stop_step_id.clear();
+  enclave.enclave->delete_step_id = urnet::SidecarBridgeStepConfirm;
+  add("bridge-enclave-delete", enclave);
+  enclave.enclave->can_stop = enclave.enclave->can_delete = false;
+  enclave.enclave->delete_step_id = urnet::SidecarBridgeStepWorking;
+  add("bridge-enclave-deleting", enclave);
+  // one that never ran: a name and settings are all there is of it
+  enclave.harnesses.reset();
+  enclave.enclave->state_id = urnet::SidecarBridgeEnclaveFailed;
+  enclave.enclave->can_delete = true;
+  enclave.enclave->delete_loses_work = false;
+  enclave.enclave->delete_step_id.clear();
+  add("bridge-enclave-failed", enclave);
+  enclave.enclave->delete_step_id = urnet::SidecarBridgeStepConfirm;
+  add("bridge-enclave-failed-delete", enclave);
+  enclave.enclave->delete_step_id = urnet::SidecarBridgeStepFailed;
+  add("bridge-enclave-delete-failed", enclave);
   add("bridge-everyone", SampleEndpoints(true));
   add("bridge-entry", SampleOpen(1));
   add("bridge-entry-public", SampleOpen(0));

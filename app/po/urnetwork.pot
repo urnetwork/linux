@@ -8592,6 +8592,31 @@ msgctxt "bridge_enclave_balance"
 msgid "With another enclave, your balance wouldn’t last a day. Add credit, or choose a smaller machine."
 msgstr ""
 
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button and the row that delete an enclave, a rented computer for the person's agents.
+msgctxt "bridge_enclave_delete"
+msgid "Delete"
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is deleted that failed or was stopped: its machine is gone already.
+msgctxt "bridge_enclave_delete_body"
+msgid "Its name and settings are deleted. This can’t be undone."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is deleted, while its machine is there. Push is git's word.
+msgctxt "bridge_enclave_delete_body_work"
+msgid "Its machine, name and settings are deleted, and work that your agents haven’t pushed to a repository is lost. This can’t be undone."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is deleted.
+msgctxt "bridge_enclave_delete_title"
+msgid "Delete this enclave?"
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the row that deletes an enclave, while the request for the person's approval is open, on this device or on another of theirs.
+msgctxt "bridge_enclave_delete_waits"
+msgid "It’s deleted once you approve the request."
+msgstr ""
+
 #. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.
 msgctxt "bridge_enclave_disclosure"
 msgid "What the seller says about your data changed. Read it before you create the enclave."

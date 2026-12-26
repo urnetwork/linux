@@ -162,6 +162,7 @@ void DeviceNetwork::Place(Column& page) {
   enclaveTitle_ = page.AddTitle(T_("bridge_enclave", "Enclave"));
   page.AddCard(enclave_);
   holder_ = page.AddNote(CathedralWords());
+  page.AddCard(delete_);
   harnessTitle_ = page.AddTitle(T_("bot_harnesses_title", "Harnesses"));
   page.AddCard(harnesses_);
   Show(nullptr);
@@ -221,6 +222,32 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
     }
     row.SetBusy(stopping);
   });
+  ShowDelete(enclave);
+}
+
+// By itself under the rest: a failed or stopped one too, until the person approved it and
+// it is gone.
+void DeviceNetwork::ShowDelete(const Enclave* enclave) {
+  const std::string step = enclave ? enclave->delete_step_id : std::string();
+  const bool deleting = step == urnet::SidecarBridgeStepWorking;
+  const bool failed = step == urnet::SidecarBridgeStepFailed;
+  const bool shown = enclave && (enclave->can_delete || deleting || failed);
+  delete_.Show(shown ? std::vector<std::string>{"delete"} : std::vector<std::string>{},
+               [&](Row& row, size_t) {
+                 row.SetTitle(T_("bridge_enclave_delete", "Delete"));
+                 row.SetDanger(true);
+                 row.SetNoteLines(-1);
+                 row.SetNote(deleting ? std::string(T_("bridge_enclave_delete_waits",
+                                                       "It’s deleted once you approve the request."))
+                             : failed ? FailedWords()
+                                      : std::string());
+                 row.OnPress(enclave->can_delete && !deleting
+                                 ? std::function<void()>([this, asked = *enclave] {
+                                     if (onDelete) onDelete(asked);
+                                   })
+                                 : std::function<void()>());
+                 row.SetBusy(deleting);
+               });
 }
 
 void DeviceNetwork::ShowHarnesses(const std::vector<Harness>& harnesses) {

@@ -923,6 +923,14 @@ void Row::SetOff(const Glib::ustring& why) {
   set_activatable(false);
 }
 
+void Row::SetDanger(bool danger) {
+  if (danger) {
+    title_.add_css_class("danger");
+  } else {
+    title_.remove_css_class("danger");
+  }
+}
+
 void Row::SetSelected(bool selected) {
   if (selected) {
     add_css_class("selected");

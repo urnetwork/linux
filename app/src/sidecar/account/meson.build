@@ -45,6 +45,7 @@ sidecar_sources += files(
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
   '../../../tests/SidecarDeletedNetworkTest.cpp',
+  '../../../tests/SidecarEnclaveDeleteTest.cpp',
   '../../../tests/SidecarFileLinksTest.cpp',
   '../../../tests/SidecarLostKeysTest.cpp',
   '../../../tests/SidecarNetworkSharesTest.cpp',
