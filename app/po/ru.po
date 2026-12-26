@@ -11797,10 +11797,10 @@ msgctxt "site_app_top200_limit_devices"
 msgid "Bind at most 7 devices, unless the others are already measured. At most 7 devices per fleet draw ahead of the rest to be measured by the validator. A bound device that isn't measured earns no head score and has left the pool, so it earns nothing."
 msgstr "Привязывайте не больше 7 устройств, если только остальные уже не измеряются. В каждом парке приоритет на измерение валидатором получают не больше 7 устройств. Привязанное устройство, которое не измеряется, не получает балла ведущего майнера и уже вышло из пула, поэтому ничего не зарабатывает."
 
-#. App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)
+#. App top200 limits: a spot pays only while the validator steers its weights. It gives no share, rate or amount: ur.io doesn't say what miners get, and ur.xyz does. The page links the word ur.xyz to that explanation, so every translation keeps it as it is
 msgctxt "site_app_top200_limit_pay"
-msgid "A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until capture the flag starts, and 5% from then on."
-msgstr "Место приносит выплаты, только пока валидатор SN25 управляет своими весами, и пропорционально вашему баллу, а не месту в рейтинге. Все выбранные парки делят один канал: 3 % эмиссии майнеров до запуска «Захвата флага» и 5 % с этого момента."
+msgid "A spot pays only while the SN25 validator steers its weights. ur.xyz explains how rewards are counted."
+msgstr "Место приносит выплаты, только пока валидатор SN25 управляет своими весами. ur.xyz объясняет, как считаются вознаграждения."
 
 #. App top200 limits: a fleet that already published may have to publish again; old-format (Sha256) commitments are not mirrored and a mirror past 100,800 blocks can't bind
 msgctxt "site_app_top200_limit_republish"

@@ -11896,10 +11896,10 @@ msgctxt "site_app_top200_limit_devices"
 msgid "Bind at most 7 devices, unless the others are already measured. At most 7 devices per fleet draw ahead of the rest to be measured by the validator. A bound device that isn't measured earns no head score and has left the pool, so it earns nothing."
 msgstr "اربط 7 أجهزة على الأكثر، إلا إذا كانت الأجهزة الأخرى تخضع للقياس بالفعل. يحظى 7 أجهزة على الأكثر في كل أسطول بأولوية القياس لدى المدقِّق. الجهاز المربوط الذي لا يخضع للقياس لا يحصل على نتيجة في الفئة الرئيسية وقد غادر المجمّع، فلا يكسب شيئًا."
 
-#. App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)
+#. App top200 limits: a spot pays only while the validator steers its weights. It gives no share, rate or amount: ur.io doesn't say what miners get, and ur.xyz does. The page links the word ur.xyz to that explanation, so every translation keeps it as it is
 msgctxt "site_app_top200_limit_pay"
-msgid "A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until capture the flag starts, and 5% from then on."
-msgstr "لا يدرّ المقعد أرباحًا إلا ما دام مدقِّق SN25 يوجّه أوزانه، وبما يتناسب مع نتيجتك لا مع ترتيبك. تتقاسم جميع الأساطيل المختارة قناة واحدة: 3% من إصدار المعدِّنين حتى انطلاق «الاستيلاء على العلم»، و5% منذ ذلك الحين."
+msgid "A spot pays only while the SN25 validator steers its weights. ur.xyz explains how rewards are counted."
+msgstr "لا يدرّ المقعد أرباحًا إلا ما دام مدقِّق SN25 يوجّه أوزانه. ويشرح ur.xyz كيف تُحتسب المكافآت."
 
 #. App top200 limits: a fleet that already published may have to publish again; old-format (Sha256) commitments are not mirrored and a mirror past 100,800 blocks can't bind
 msgctxt "site_app_top200_limit_republish"
