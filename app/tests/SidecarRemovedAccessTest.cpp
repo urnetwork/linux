@@ -40,10 +40,21 @@ UR_TEST(SidecarRemovedAccess_EachActComesAfterItsQuestion) {
   UR_EXPECT_TRUE(wiring::Before(ask, "Confirm(*this, ReplaceQuestion(entry)", "c.replace(key)"));
   // what the person read is what is done: a service that turned out to end no single sign-in
   // is asked anew
-  UR_EXPECT_TRUE(wiring::Before(ask, "now->page_url != url) return;", "c.replace(key)"));
+  UR_EXPECT_TRUE(wiring::Before(ask, "now->keeps_old != keeps) return;", "c.replace(key)"));
   const std::string shown = wiring::FunctionBody(page, "void ShowRemovedAccess(");
   UR_EXPECT_TRUE(wiring::Before(shown, "Confirm(*this, question", "c.dismissReplace(key)"));
   UR_EXPECT_TRUE(wiring::Contains(shown, "if (IsRemovedConnection(entry) && entry.can_replace)"));
+}
+
+// A person's own service may end no sign-in and name no page: the words go by what it ends,
+// and only the button to its page goes by the page.
+UR_TEST(SidecarRemovedAccess_AServiceThatEndsNothingSaysSoWithoutAPage) {
+  const std::string words = wiring::ReadCode("sidecar/settings/RemovedAccess.cpp");
+  const std::string replace = wiring::FunctionBody(words, "std::string ReplaceWords(");
+  UR_EXPECT_TRUE(wiring::Before(replace, "access.keeps_old", "\"removed_access_page_first\""));
+  UR_EXPECT_TRUE(
+      wiring::Before(replace, "\"removed_access_page_first\"", "\"plans_replace_body\""));
+  UR_EXPECT_FALSE(wiring::Contains(words, "page_url"));
 }
 
 UR_TEST(SidecarRemovedAccess_SettingACalendarUpAgainDismissesNothing) {
