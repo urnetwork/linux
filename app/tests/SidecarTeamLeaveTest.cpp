@@ -48,7 +48,7 @@ UR_TEST(SidecarTeamLeave_SaysWhyTheSignInPageShows) {
   UR_EXPECT_TRUE(wiring::Contains(window, "} else if (!signedIn_) {\n      SetLoginNotice(told);"));
   // over what the server's own sign-out says, and never after another sign-in
   const std::string state = BodyOf(window, "void MainWindow::ApplyAuthState(bool loggedIn) {");
-  const size_t dropped = state.find("leftTeam_ = {};");
+  const size_t dropped = state.find("leftTeam_.clear();");
   const size_t server = state.find("signInNotice_.Take()");
   const size_t left = state.find("std::exchange(leftTeam_, {})");
   UR_EXPECT_TRUE(dropped < server && server < left && left != std::string::npos);
