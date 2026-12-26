@@ -501,17 +501,38 @@ void GitSheet::MakeRepository(const Repository& repository, const Snapshot& now)
                             "push still asks you.")));
 }
 
-// The switch shows what the list has and never the press alone: letting it go there may ask
-// for the person first.
+// The switch shows what the list has and never the press alone. Letting them in asks first,
+// ending it doesn't: the core takes the call for the person's yes.
 void GitSheet::DrawCloud() {
   const Repository* repository = RepositoryOf(now_, shown_.about);
   if (!cloud_ || !repository) return;
   cloud_->SetSwitch(repository->cloud_computers, [this, name = shown_.about](bool allowed) {
-    acts_.act([name, allowed](const Controller& c) { c.setRepositoryCloudComputers(name, allowed); });
     DrawCloud();
+    if (allowed) return AskCloud();
+    acts_.act([name](const Controller& c) { c.setRepositoryCloudComputers(name, false); });
   });
   cloud_->SetBusy(busy_);
   cloud_->set_sensitive(now_.can_change);
+}
+
+void GitSheet::AskCloud() {
+  const Repository* repository = RepositoryOf(now_, shown_.about);
+  if (busy_ || !now_.can_change || !repository) return;
+  Confirm(*this,
+          {T_("approval_act_git_repository_use", "Use a git repository"),
+           Shown(repository->name) + "\n\n" +
+               T_("approval_note_does_git_cloud",
+                  "Agents on your cloud computers can read this repository from now on. What "
+                  "they read there can reach the internet."),
+           T_("turn_on", "Turn on")},
+          [this, alive = std::weak_ptr<bool>(alive_), name = repository->name,
+           address = repository->address] {
+            if (alive.expired()) return;
+            // the yes is for the repository that was asked about, where it can still be given
+            const Repository* asked = RepositoryOf(now_, name);
+            if (busy_ || !now_.can_change || !asked || asked->address != address) return;
+            acts_.act([name](const Controller& c) { c.setRepositoryCloudComputers(name, true); });
+          });
 }
 
 void GitSheet::MakeHost(const Host& host) {

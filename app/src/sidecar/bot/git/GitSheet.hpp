@@ -50,6 +50,7 @@ class GitSheet : public LiveSheet {
   void MakeSteps(const Key& key, const Snapshot& now, const std::string& host, bool replaced);
   void MakeRepository(const Repository& repository, const Snapshot& now);
   void DrawCloud();
+  void AskCloud();
   void MakeHost(const Host& host);
   void MakeRemove(const Glib::ustring& ask, const Glib::ustring& note, bool isItself,
                   const std::vector<std::string>& names, const Glib::ustring& after = {});
@@ -93,6 +94,8 @@ class GitSheet : public LiveSheet {
   std::string replaces_;     // the key that the form's takes the place of
   std::string fingerprint_;  // the one that is on screen
   std::string host_;
+  // a question may be answered after the sheet is gone
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };
 
 }  // namespace urnw::sidecar::bot

@@ -138,17 +138,33 @@ UR_TEST(SidecarBotGit_AYesIsToWhatWasRead) {
   UR_EXPECT_TRUE(wiring::Contains(foot, "SetAccept(*foot_.primary(), said_, !busy_);"));
 }
 
-// Whether the person's cloud computers may use a repository: the switch shows the list's word,
-// and says first what it means.
+// Whether the person's cloud computers may use a repository: the switch shows the list's word.
+// Letting them in asks first, and only the yes calls the core; ending it asks nothing.
 UR_TEST(SidecarBotGit_CloudComputersGoByTheList) {
   const std::string sheet = wiring::ReadCode(kSheet);
   const std::string draw = wiring::FunctionBody(sheet, "void GitSheet::DrawCloud(");
-  UR_EXPECT_TRUE(wiring::Before(draw, "cloud_->SetSwitch(repository->cloud_computers,",
-                                "c.setRepositoryCloudComputers(name, allowed)"));
   // drawn again from the list after a press
-  UR_EXPECT_TRUE(wiring::Before(draw, "c.setRepositoryCloudComputers(name, allowed)",
+  UR_EXPECT_TRUE(wiring::Before(draw, "cloud_->SetSwitch(repository->cloud_computers,",
                                 "DrawCloud();"));
+  UR_EXPECT_TRUE(wiring::Before(draw, "if (allowed) return AskCloud();",
+                                "c.setRepositoryCloudComputers(name, false)"));
+  UR_EXPECT_FALSE(wiring::Contains(draw, "c.setRepositoryCloudComputers(name, true)"));
+  UR_EXPECT_FALSE(wiring::Contains(draw, "c.setRepositoryCloudComputers(name, allowed)"));
   UR_EXPECT_TRUE(wiring::Contains(draw, "set_sensitive(now_.can_change)"));
+  const std::string ask = wiring::FunctionBody(sheet, "void GitSheet::AskCloud(");
+  UR_EXPECT_TRUE(wiring::Before(ask, "Confirm(*this,", "\"approval_act_git_repository_use\""));
+  UR_EXPECT_TRUE(wiring::Before(ask, "Shown(repository->name)", "\"approval_note_does_git_cloud\""));
+  UR_EXPECT_TRUE(wiring::Before(ask, "\"approval_note_does_git_cloud\"", "\"turn_on\""));
+  // the yes holds for what was asked about, where it can still be given
+  UR_EXPECT_TRUE(wiring::Before(ask, "\"turn_on\"", "if (alive.expired()) return;"));
+  UR_EXPECT_TRUE(wiring::Before(ask, "if (alive.expired()) return;", "asked->address != address"));
+  UR_EXPECT_TRUE(wiring::Before(ask, "asked->address != address",
+                                "c.setRepositoryCloudComputers(name, true)"));
+  // no other way to let them in
+  size_t calls = 0;
+  for (size_t at = 0; (at = sheet.find("setRepositoryCloudComputers(", at)) != std::string::npos; ++at)
+    ++calls;
+  UR_EXPECT_EQ(calls, size_t{2});
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void GitSheet::MakeRepository("),
                                   "\"approval_note_does_git_cloud\""));
 }
