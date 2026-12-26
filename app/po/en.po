@@ -3769,6 +3769,11 @@ msgctxt "approval_note_support_readers"
 msgid "URnetwork’s support, and the companies its disclosure names, will read this message."
 msgstr "URnetwork’s support, and the companies its disclosure names, will read this message."
 
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent works on the messages too, and its model runs on URnetwork’s own machines, so no other company reads them.
+msgctxt "approval_note_support_readers_own"
+msgid "A person on URnetwork’s support team and an AI agent on our own machines will read this message."
+msgstr "A person on URnetwork’s support team and an AI agent on our own machines will read this message."
+
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.
 msgctxt "approval_note_support_readers_person"
 msgid "A person on URnetwork’s support team will read this message."
@@ -4223,6 +4228,11 @@ msgstr "Question"
 msgctxt "approval_word_reaches_people"
 msgid "It reaches other people"
 msgstr "It reaches other people"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by: an AI agent whose model runs on URnetwork’s own machines works on the messages too, beside a person.
+msgctxt "approval_word_read_by_own"
+msgid "A person at URnetwork, and an AI agent on our own machines"
+msgstr "A person at URnetwork, and an AI agent on our own machines"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by.
 msgctxt "approval_word_read_by_person"
@@ -10543,6 +10553,11 @@ msgctxt "burner_mail_turn_off_network_note"
 msgid "Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. You may not get into accounts that send codes to these addresses. Your addresses and saved mail stay, and work again when you turn it on."
 msgstr "Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. You may not get into accounts that send codes to these addresses. Your addresses and saved mail stay, and work again when you turn it on."
 
+#. Burner's settings (B21 in DESIGN-UI.md). Under the question 'Turn off mail for the whole network?', after what it does to the addresses: messages that somebody wrote and that no computer has sent yet. 'Outbox' is the page that lists them, and 'take them back' means that they are not sent. It promises nothing of when they go.
+msgctxt "burner_mail_turn_off_network_waiting"
+msgid "Messages that haven’t gone out yet stay in each person’s Outbox, where they can take them back."
+msgstr "Messages that haven’t gone out yet stay in each person’s Outbox, where they can take them back."
+
 #. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.
 msgctxt "burner_mail_turn_on_again"
 msgid "Turn on mail again"
@@ -12094,6 +12109,271 @@ msgctxt "bypass_vpn"
 msgid "Bypass VPN"
 msgstr "Bypass VPN"
 
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). The button that begins to add one, and the title of the pages it leads through.
+msgctxt "calendar_add"
+msgid "Add calendar"
+msgstr "Add calendar"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Where no Google or Microsoft account is connected that has its calendar on. Under it stands a button to Connected services (settings_connected_services); use the same words.
+msgctxt "calendar_add_account_none"
+msgid "First connect the account under Connected services, with its calendar turned on."
+msgstr "First connect the account under Connected services, with its calendar turned on."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Above the person’s connected Google or Microsoft accounts to choose from.
+msgctxt "calendar_add_account_title"
+msgid "Which account?"
+msgstr "Which account?"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for a web address that shows a calendar. Whoever has the address can read the calendar.
+msgctxt "calendar_add_address"
+msgid "Secret address"
+msgstr "Secret address"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_address.
+msgctxt "calendar_add_address_note"
+msgid "Your calendar’s settings show it. Whoever has it can read the calendar, so it’s kept like a password."
+msgstr "Your calendar’s settings show it. Whoever has it can read the calendar, so it’s kept like a password."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). While the server is asked which calendars there are.
+msgctxt "calendar_add_checking"
+msgid "Looking for calendars"
+msgstr "Looking for calendars"
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). A switch while a calendar is added, and an action of one in the list: an agent’s new events go to it where the agent names no calendar.
+msgctxt "calendar_add_default"
+msgid "Use for new events"
+msgstr "Use for new events"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error.
+msgctxt "calendar_add_error_address"
+msgid "No calendar was found there. Check the address."
+msgstr "No calendar was found there. Check the address."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error. "Connected services" is settings_connected_services; use the same words.
+msgctxt "calendar_add_error_connection"
+msgid "The connection doesn’t work on this device. Check it under Connected services."
+msgstr "The connection doesn’t work on this device. Check it under Connected services."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error with no known reason. Nothing was added.
+msgctxt "calendar_add_error_failed"
+msgid "That didn’t work. Try again."
+msgstr "That didn’t work. Try again."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.
+msgctxt "calendar_add_error_gone"
+msgid "This calendar isn’t there anymore."
+msgstr "This calendar isn’t there anymore."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.
+msgctxt "calendar_add_error_not_allowed"
+msgid "This device can’t change your calendars. Use another of your devices."
+msgstr "This device can’t change your calendars. Use another of your devices."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error.
+msgctxt "calendar_add_error_rejected"
+msgid "The server didn’t accept the username or the password."
+msgstr "The server didn’t accept the username or the password."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error, for a calendar by its address (calendar_add_form_ics).
+msgctxt "calendar_add_error_rejected_address"
+msgid "The server didn’t accept this address."
+msgstr "The server didn’t accept this address."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error.
+msgctxt "calendar_add_error_too_large"
+msgid "This calendar is too large to read."
+msgstr "This calendar is too large to read."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.
+msgctxt "calendar_add_error_unanswered"
+msgid "The server didn’t answer. Try again later."
+msgstr "The server didn’t answer. Try again later."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar, reached at its server with an app password. iCloud and Fastmail are product names.
+msgctxt "calendar_add_form_caldav"
+msgid "iCloud, Fastmail or another server"
+msgstr "iCloud, Fastmail or another server"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Second line under calendar_add_form_caldav. An app password is one that a provider makes for a single app.
+msgctxt "calendar_add_form_caldav_note"
+msgid "With an app password"
+msgstr "With an app password"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar. A product name.
+msgctxt "calendar_add_form_google"
+msgid "Google Calendar"
+msgstr "Google Calendar"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar: a web address that shows it and can’t change it. After it stands calendar_links_read_only.
+msgctxt "calendar_add_form_ics"
+msgid "Calendar by its address"
+msgstr "Calendar by its address"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar, of a Microsoft account. A product name.
+msgctxt "calendar_add_form_microsoft"
+msgid "Outlook Calendar"
+msgstr "Outlook Calendar"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). First step: above the kinds of calendar to choose from.
+msgctxt "calendar_add_form_title"
+msgid "What kind of calendar?"
+msgstr "What kind of calendar?"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Above the calendars that were found, to choose one of.
+msgctxt "calendar_add_found_title"
+msgid "Which calendar?"
+msgstr "Which calendar?"
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). In place of the button calendar_add once there are as many as there can be.
+msgctxt "calendar_add_full"
+msgid "No more calendars can be added. Remove one first."
+msgstr "No more calendars can be added. Remove one first."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. {hosts} is one server’s name or more, with commas.
+msgctxt "calendar_add_hosts"
+msgid "Your devices will connect to {}."
+msgstr "Your devices will connect to {}."
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). One sentence at the top.
+msgctxt "calendar_add_intro"
+msgid "Your agents can use the calendars you add here."
+msgstr "Your agents can use the calendars you add here."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). The button that confirms the key (calendar_add_key_note).
+msgctxt "calendar_add_key_confirm"
+msgid "They are the same"
+msgstr "They are the same"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under calendar_add_key_title. {host} is the server’s name.
+msgctxt "calendar_add_key_note"
+msgid "Compare it with the key of {}. Go on only if they are the same."
+msgstr "Compare it with the key of {}. Go on only if they are the same."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). The server is one of the person’s own network. Its key stands below, as letters and digits.
+msgctxt "calendar_add_key_title"
+msgid "Is this your server’s key?"
+msgstr "Is this your server’s key?"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, where what was typed is changed a little, as "Our Family" becomes "our-family".
+msgctxt "calendar_add_name_becomes"
+msgid "It will be called {}."
+msgstr "It will be called {}."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, as an error.
+msgctxt "calendar_add_name_invalid"
+msgid "Use only the letters a to z, digits and dashes."
+msgstr "Use only the letters a to z, digits and dashes."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the calendar’s name.
+msgctxt "calendar_add_name_note"
+msgid "Your agents see this name. It can have the letters a to z, digits and dashes."
+msgstr "Your agents see this name. It can have the letters a to z, digits and dashes."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, as an error.
+msgctxt "calendar_add_name_taken"
+msgid "Another calendar has this name."
+msgstr "Another calendar has this name."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for an app password, one that a provider makes for a single app.
+msgctxt "calendar_add_password"
+msgid "App password"
+msgstr "App password"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_password.
+msgctxt "calendar_add_password_note"
+msgid "Make one in your account at the calendar’s provider. Don’t use the password you sign in with."
+msgstr "Make one in your account at the calendar’s provider. Don’t use the password you sign in with."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. "Privacy & Security" is the name Fastmail gives that page.
+msgctxt "calendar_add_reach_fastmail"
+msgid "A Fastmail app password also opens your mail and contacts, unless you limited it to calendars. You can end it in Fastmail’s settings, under Privacy & Security."
+msgstr "A Fastmail app password also opens your mail and contacts, unless you limited it to calendars. You can end it in Fastmail’s settings, under Privacy & Security."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. "Sign-In and Security" is the name Apple gives that page.
+msgctxt "calendar_add_reach_icloud"
+msgid "This app password also opens your iCloud Mail and Contacts. You can end it at account.apple.com, under Sign-In and Security."
+msgstr "This app password also opens your iCloud Mail and Contacts. You can end it at account.apple.com, under Sign-In and Security."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. "Security" is the name Nextcloud gives that page.
+msgctxt "calendar_add_reach_nextcloud"
+msgid "This password also opens the files and contacts of your Nextcloud account. You can end it in Nextcloud’s settings, under Security."
+msgstr "This password also opens the files and contacts of your Nextcloud account. You can end it in Nextcloud’s settings, under Security."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added.
+msgctxt "calendar_add_reach_other"
+msgid "An app password may open more of your account than its calendars. You can end it in your provider’s account settings."
+msgstr "An app password may open more of your account than its calendars. You can end it in your provider’s account settings."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for the calendar server’s name.
+msgctxt "calendar_add_server"
+msgid "Server"
+msgstr "Server"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_server. The two names are not translated.
+msgctxt "calendar_add_server_note"
+msgid "For example caldav.icloud.com or caldav.fastmail.com"
+msgstr "For example caldav.icloud.com or caldav.fastmail.com"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before the name of the calendar it is in.
+msgctxt "calendar_events_calendar"
+msgid "Calendar"
+msgstr "Calendar"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. Said of an event to which the person answered that they don’t come.
+msgctxt "calendar_events_declined"
+msgid "Declined"
+msgstr "Declined"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. In place of the events. {count} is 30, 60 or 90.
+msgctxt "calendar_events_empty"
+msgid "No events in the next {} days"
+msgstr "No events in the next {} days"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. In place of the events.
+msgctxt "calendar_events_failed"
+msgid "Couldn’t load events"
+msgstr "Couldn’t load events"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. The button under the last event.
+msgctxt "calendar_events_later"
+msgid "Show more days"
+msgstr "Show more days"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before the person who invites to it.
+msgctxt "calendar_events_organizer"
+msgid "Organizer"
+msgstr "Organizer"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. Said of an event that happens again and again.
+msgctxt "calendar_events_repeats"
+msgid "Repeats"
+msgstr "Repeats"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. The title above them.
+msgctxt "calendar_events_title"
+msgid "Upcoming events"
+msgstr "Upcoming events"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. Under the last event.
+msgctxt "calendar_events_truncated"
+msgid "There are more events than are shown here."
+msgstr "There are more events than are shown here."
+
+#. Upcoming events of the person’s calendars, on the Calendars page. In place of the events, where the person looks at the page in a browser.
+msgctxt "calendar_events_unavailable"
+msgid "Events can’t be shown here."
+msgstr "Events can’t be shown here."
+
+#. Upcoming events of the person’s calendars, on the Calendars page. In place of an event’s title where it has none.
+msgctxt "calendar_events_untitled"
+msgid "No title"
+msgstr "No title"
+
+#. Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before its day and time.
+msgctxt "calendar_events_when"
+msgid "When"
+msgstr "When"
+
 #. Status shown on the actual default linked calendar in Android B18.
 msgctxt "calendar_links_default"
 msgid "Default calendar"
@@ -12133,6 +12413,56 @@ msgstr "Calendars"
 msgctxt "calendar_links_writable"
 msgid "Reads and adds events"
 msgstr "Reads and adds events"
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). After adding, changing or removing a calendar, where it isn’t known whether that was done. {name} is the person’s name for it.
+msgctxt "calendar_notice_check"
+msgid "No answer came for {}. The list shows whether it was changed."
+msgstr "No answer came for {}. The list shows whether it was changed."
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). Once a calendar was removed. {name} is the person’s name for it.
+msgctxt "calendar_notice_removed"
+msgid "{} was removed."
+msgstr "{} was removed."
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). Once a calendar was added. {name} is the person’s name for it.
+msgctxt "calendar_notice_saved"
+msgid "{} was added."
+msgstr "{} was added."
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). Under the question calendar_remove_title.
+msgctxt "calendar_remove_note"
+msgid "Your agents can’t use it anymore. The calendar itself and its events stay as they are."
+msgstr "Your agents can’t use it anymore. The calendar itself and its events stay as they are."
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). Under calendar_remove_note, for a calendar with an app password. {host} is the server’s name.
+msgctxt "calendar_remove_note_password"
+msgid "Its app password still works until you end it at {}."
+msgstr "Its app password still works until you end it at {}."
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). The question before a calendar is removed. {name} is the person’s name for it.
+msgctxt "calendar_remove_title"
+msgid "Remove {}?"
+msgstr "Remove {}?"
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a Google or Microsoft calendar whose events can’t be read.
+msgctxt "calendar_row_connection"
+msgid "The connection doesn’t work on this device"
+msgstr "The connection doesn’t work on this device"
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a calendar whose events can’t be read.
+msgctxt "calendar_row_rejected"
+msgid "The server no longer accepts the password"
+msgstr "The server no longer accepts the password"
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). An action of a calendar, chiefly one with calendar_row_rejected: the person enters its password again and its name stays.
+msgctxt "calendar_row_set_again"
+msgid "Set up again"
+msgstr "Set up again"
+
+#. A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a calendar whose events couldn’t be read just now.
+msgctxt "calendar_row_unreached"
+msgid "Couldn’t be reached"
+msgstr "Couldn’t be reached"
 
 #. Shown when the camera permission was denied on the scan screen.
 msgctxt "camera_permission_needed"
@@ -12998,6 +13328,16 @@ msgctxt "compute_balance_unread"
 msgid "The balance couldn’t be read."
 msgstr "The balance couldn’t be read."
 
+#. The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What a screen reader says for the whole bar, which is one button. Each placeholder is a dollar amount such as "$5.00".
+msgctxt "compute_bar_label"
+msgid "Compute balance: {0} used, {1} set aside, {2} available"
+msgstr "Compute balance: {0} used, {1} set aside, {2} available"
+
+#. The compute balance bar (compute_bar_label) where the plan includes storage, which is then the bar's first part. What a screen reader says for the whole bar, which is one button. {storage} and {included} are sizes such as "3.2 GB" and "10 GB"; the others are dollar amounts such as "$5.00".
+msgctxt "compute_bar_label_storage"
+msgid "Compute balance: {0} of {1} of included storage used. Then {2} used, {3} set aside, {4} available"
+msgstr "Compute balance: {0} of {1} of included storage used. Then {2} used, {3} set aside, {4} available"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.
 msgctxt "compute_breakdown_empty"
 msgid "Nothing to show."
@@ -13053,10 +13393,75 @@ msgctxt "compute_cloud_partly_checked"
 msgid "Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots."
 msgstr "Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots."
 
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: URnetwork's support added this credit.
+msgctxt "compute_credit_adjustment"
+msgid "Added by support"
+msgstr "Added by support"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: a person of the network paid for this credit once.
+msgctxt "compute_credit_bought"
+msgid "Bought"
+msgstr "Bought"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what was left of that credit on the day it expired. {amount} is a dollar amount such as "$5.00".
+msgctxt "compute_credit_expired"
+msgid "{} expired"
+msgstr "{} expired"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what is left of that credit. {amount} is a dollar amount such as "$5.00".
+msgctxt "compute_credit_left"
+msgid "{} left"
+msgstr "{} left"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: the credit the compute plan adds each month.
+msgctxt "compute_credit_plan"
+msgid "Added by your plan"
+msgstr "Added by your plan"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: credit from a code or an offer, which expires on a date shown beside it.
+msgctxt "compute_credit_promotion"
+msgid "Promotional credit"
+msgstr "Promotional credit"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: this much of that credit was paid back to the card. {amount} is a dollar amount such as "$5.00".
+msgctxt "compute_credit_refunded"
+msgid "{} refunded"
+msgstr "{} refunded"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: the store, the bank or the card company returned the payment for that credit, so the credit was taken from the balance.
+msgctxt "compute_credit_reversed"
+msgid "Removed: the payment was returned"
+msgstr "Removed: the payment was returned"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: nothing of that credit is left, since it was spent.
+msgctxt "compute_credit_used"
+msgid "Used up"
+msgstr "Used up"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The row that opens it, beside "Activity", and its title.
+msgctxt "compute_credits"
+msgid "Credits"
+msgstr "Credits"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
 msgctxt "compute_credits_lowered"
 msgid "This coin pays for at most {} at a time."
 msgstr "This coin pays for at most {} at a time."
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown when nothing was ever added.
+msgctxt "compute_credits_none"
+msgid "No credits yet."
+msgstr "No credits yet."
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown to a member of a team whose role may only see what they used themselves.
+msgctxt "compute_credits_not_allowed"
+msgid "Your role can’t see this team’s credits."
+msgstr "Your role can’t see this team’s credits."
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown with a button that tries again.
+msgctxt "compute_credits_unread"
+msgid "The credits couldn’t be read."
+msgstr "The credits couldn’t be read."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
@@ -13764,6 +14169,16 @@ msgid_plural "Hosted files will be deleted in {} days."
 msgstr[0] "Hosted files will be deleted in {} day."
 msgstr[1] "Hosted files will be deleted in {} days."
 
+#. The compute balance page, under the line of the included storage: the storage that the plan includes is used before the prepaid balance, and the balance pays only for what is stored above it.
+msgctxt "compute_storage_first"
+msgid "This is used first. Your balance pays only for what’s stored above it."
+msgstr "This is used first. Your balance pays only for what’s stored above it."
+
+#. The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).
+msgctxt "compute_storage_included"
+msgid "Included storage"
+msgstr "Included storage"
+
 #. The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.
 msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
@@ -13773,6 +14188,11 @@ msgstr "These files are read-only. To move them to local storage islands, run {}
 msgctxt "compute_storage_reserve"
 msgid "Reserved for storage retention"
 msgstr "Reserved for storage retention"
+
+#. The amount of the included storage (compute_storage_included), in the compute balance bar's legend and at the end of its line on the compute balance page: what is stored, of what the plan includes. Each placeholder is a size with its unit, such as "3.2 GB" and "10 GB".
+msgctxt "compute_storage_used_of"
+msgid "{0} of {1}"
+msgstr "{0} of {1}"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
@@ -13953,6 +14373,11 @@ msgstr "Team shares a balance for mail, search and storage beyond what’s inclu
 msgctxt "compute_tier_why"
 msgid "Remote models and your mail enclave need compute."
 msgstr "Remote models and your mail enclave need compute."
+
+#. The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What its first part counts from: the day the compute plan last renewed, or 30 days ago. {date} is a day such as "Dec 14".
+msgctxt "compute_used_since"
+msgid "Used since {}"
+msgstr "Used since {}"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: since the network's first charge.
 msgctxt "compute_window_all"
@@ -35524,10 +35949,10 @@ msgctxt "storage_restore_needs_you"
 msgid "The restore from an export is waiting for you."
 msgstr "The restore from an export is waiting for you."
 
-#. The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new
+#. The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device: whoever made it may know the words, so a new recovery code replaces them. The request itself may be closed by then. The button under it is recovery_code_create_new
 msgctxt "storage_restore_new_code"
-msgid "Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it."
-msgstr "Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it."
+msgid "Your storage is back, and one step is left. This export held an open request to let in another device with your 12 words, so somebody else may know them. Create a new code."
+msgstr "Your storage is back, and one step is left. This export held an open request to let in another device with your 12 words, so somebody else may know them. Create a new code."
 
 #. ur.io/app, on the free plan, "Restore from an export": the browser's room for the site is spent
 msgctxt "storage_restore_no_room"
@@ -41318,6 +41743,31 @@ msgctxt "ur_ended"
 msgid "ur stopped before this was done"
 msgstr "ur stopped before this was done"
 
+#. On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line), where a file holds the key. 0600 and 0700 are Unix file modes and stay as they are.
+msgctxt "ur_key_file_unread"
+msgid "The key file can’t be read. The file and its folder must be yours and closed to other users (modes 0600 and 0700)."
+msgstr "The key file can’t be read. The file and its folder must be yours and closed to other users (modes 0600 and 0700)."
+
+#. On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).
+msgctxt "ur_key_unknown"
+msgid "Neither your desktop’s keyring nor the key file has the key. If you set this up in another desktop session, unlock it there."
+msgstr "Neither your desktop’s keyring nor the key file has the key. If you set this up in another desktop session, unlock it there."
+
+#. On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line), over the button Unlock (ur_unlock). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).
+msgctxt "ur_keyring_closed"
+msgid "The key is in your desktop’s keyring, which is closed."
+msgstr "The key is in your desktop’s keyring, which is closed."
+
+#. On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).
+msgctxt "ur_keyring_no_answer"
+msgid "The key is in your desktop’s keyring, which didn’t answer. Try again."
+msgstr "The key is in your desktop’s keyring, which didn’t answer. Try again."
+
+#. On the Linux app, with "Burner and Bot are locked on this computer." (ur_unlock_line). The desktop's keyring is the system's store of passwords (GNOME Keyring, KWallet).
+msgctxt "ur_keyring_unreached"
+msgid "The key is in your desktop’s keyring, which can’t be reached from here. Open the app in your own desktop session."
+msgstr "The key is in your desktop’s keyring, which can’t be reached from here. Open the app in your own desktop session."
+
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person locked ur with a passphrase, and only `ur unlock`, typed in a terminal, opens it. Keep the words `ur unlock` as they are.
 msgctxt "ur_locked"
 msgid "ur is locked. To unlock it, run ur unlock in a terminal."
@@ -41422,6 +41872,51 @@ msgstr "ur didn't start on this computer"
 msgctxt "ur_starting"
 msgid "Starting ur…"
 msgstr "Starting ur…"
+
+#. A button on the desktop apps, under "Burner and Bot are locked on this computer." (ur_unlock_line). It opens this computer's keys. On Linux the system may then ask for the login password in a window of its own; where the person has set a passphrase, the button takes what they typed.
+msgctxt "ur_unlock"
+msgid "Unlock"
+msgstr "Unlock"
+
+#. On the desktop apps, in the place of ur_unlock_line after the person pressed Unlock, while the system's own window asks for their password.
+msgctxt "ur_unlock_dialog"
+msgid "Your computer asks you to unlock in a window of its own."
+msgstr "Your computer asks you to unlock in a window of its own."
+
+#. On the desktop apps, under the title ur_unlock_title: why the person is asked, and that what they typed or opened isn't lost.
+msgctxt "ur_unlock_idle"
+msgid "This computer locked your keys after 10 minutes without use. What you were doing is still here."
+msgstr "This computer locked your keys after 10 minutes without use. What you were doing is still here."
+
+#. The app's connection to ur, the part of URnetwork that runs Burner and Bot on a computer, on the desktop apps. In the place of the Burner, Bot, Storage and Account screens, or on a card over them, while this computer's keys are locked. The button Unlock (ur_unlock) stands under it. Burner and Bot are product names.
+msgctxt "ur_unlock_line"
+msgid "Burner and Bot are locked on this computer."
+msgstr "Burner and Bot are locked on this computer."
+
+#. The label of a hidden field on the desktop apps, over the button Unlock (ur_unlock), where only the passphrase that the person once set for ur on this computer opens its keys. ur is a program's name, always lower case, never translated.
+msgctxt "ur_unlock_pass"
+msgid "Passphrase for ur"
+msgstr "Passphrase for ur"
+
+#. On the desktop apps, under the button Unlock (ur_unlock). The app was started by an AI agent's program, and an agent may never unlock for the person.
+msgctxt "ur_unlock_refused"
+msgid "An agent started this app, so it can’t unlock here. Close the app and open it yourself, then try again."
+msgstr "An agent started this app, so it can’t unlock here. Close the app and open it yourself, then try again."
+
+#. On the desktop apps, under the button Unlock (ur_unlock), where the keys stayed locked, as after the person closed the system's window.
+msgctxt "ur_unlock_still_locked"
+msgid "It’s still locked. Try again."
+msgstr "It’s still locked. Try again."
+
+#. On the desktop apps, the title of the card and of the dialog that ask the person to unlock this computer's keys, after they pressed something that needs them. The button is Unlock (ur_unlock).
+msgctxt "ur_unlock_title"
+msgid "Unlock to go on"
+msgstr "Unlock to go on"
+
+#. On the desktop apps, under the field "Passphrase for ur" (ur_unlock_pass), after a wrong passphrase. ur is a program's name, always lower case, never translated.
+msgctxt "ur_unlock_wrong_pass"
+msgid "That isn’t your passphrase for ur."
+msgstr "That isn’t your passphrase for ur."
 
 #. The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. This system or this build of the app has no way to reach ur.
 msgctxt "ur_unsupported"

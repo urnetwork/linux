@@ -111,6 +111,7 @@ src/sidecar/Page.cpp
 src/sidecar/Screen.cpp
 src/sidecar/SectionTabs.cpp
 src/sidecar/ShellFrame.cpp
+src/sidecar/Unlock.cpp
 src/sidecar/SignInPage.hpp
 src/sidecar/WindowedList.cpp
 # the sidecar's Burner
@@ -301,6 +302,7 @@ src/sidecar/settings/ApprovalLines.cpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
 src/sidecar/settings/AutoApprovalsScreen.cpp
+src/sidecar/settings/CalendarsScreen.cpp
 src/sidecar/settings/ConnectionsScreen.cpp
 src/sidecar/settings/DisclosureView.cpp
 src/sidecar/settings/DisclosuresScreen.cpp

@@ -35936,11 +35936,6 @@ msgctxt "storage_restore_needs_you"
 msgid "The restore from an export is waiting for you."
 msgstr "الاستعادة من نسخة مصدّرة في انتظارك."
 
-#. The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new
-msgctxt "storage_restore_new_code"
-msgid "Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it."
-msgstr "عاد تخزينك، وبقيت خطوة واحدة. تحتوي هذه النسخة على طلب مفتوح للسماح لجهاز بالدخول بكلماتك الـ 12. أنشئ رمزًا جديدًا لإغلاقه."
-
 #. ur.io/app, on the free plan, "Restore from an export": the browser's room for the site is spent
 msgctxt "storage_restore_no_room"
 msgid "Your browser has no room for this export. Free up some space on this computer and try again."

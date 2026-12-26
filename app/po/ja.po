@@ -32655,11 +32655,6 @@ msgctxt "storage_restore_needs_you"
 msgid "The restore from an export is waiting for you."
 msgstr "書き出しからの復元が、あなたの操作を待っています。"
 
-#. The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new
-msgctxt "storage_restore_new_code"
-msgid "Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it."
-msgstr "ストレージが戻りました。残りはあと 1 ステップです。この書き出しには、あなたの 12 個の単語でデバイスを参加させる未処理のリクエストが含まれています。それを閉じるには、新しいコードを作成してください。"
-
 #. The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full
 msgctxt "storage_restore_no_room_app"
 msgid "This device has no room for this export. Free up some space and try again."

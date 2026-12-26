@@ -281,8 +281,9 @@ std::string DaysText(int64_t days) {
 
 std::string NewCodeText() {
   return T_("storage_restore_new_code",
-            "Your storage is back, and one step is left. This export holds an open request to "
-            "let in a device with your 12 words. Create a new code to close it.");
+            "Your storage is back, and one step is left. This export held an open request to "
+            "let in another device with your 12 words, so somebody else may know them. Create a "
+            "new code.");
 }
 
 }  // namespace urnw::sidecar::account
