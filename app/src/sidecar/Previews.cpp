@@ -31,7 +31,7 @@ class ComputeBarPreview : public Screen {
  public:
   explicit ComputeBarPreview(const ScreenContext& context) : Screen(context, "Compute bar") {
     ShowsWithoutSidecar();
-    for (const auto& [state, name] : ComputeBarSampleNames()) {
+    for (const auto& [name, state] : ComputeBarSampleNames()) {
       column().AddTitle(name);
       auto* card = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
       if (sources_.empty()) {

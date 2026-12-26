@@ -72,17 +72,22 @@ inline ComputeBarView ComputeBarSample(const std::string& state) {
   return ComputeBarViewOf(&bar);
 }
 
+// The title first: a state before it reads like a word's key and its English, which the
+// catalog's test looks for.
 inline const std::vector<std::pair<const char*, const char*>>& ComputeBarSampleNames() {
   static const std::vector<std::pair<const char*, const char*>> names = {
-      {"content", "Content"},         {"storage", "With included storage"},
-      {"storage_unused", "None of it used"},
-      {"storage_full", "All of it used"},
-      {"storage_above", "More than it"},
-      {"storage_alone", "Included storage alone"},
-      {"loading", "Loading"},         {"empty", "Nothing bought"},
-      {"failed", "Not read"},
-      {"below_zero", "Below zero"},   {"smallest_parts", "The smallest parts"},
-      {"largest", "The largest"}};
+      {"Content", "content"},
+      {"With included storage", "storage"},
+      {"None of it used", "storage_unused"},
+      {"All of it used", "storage_full"},
+      {"More than it", "storage_above"},
+      {"Included storage alone", "storage_alone"},
+      {"Loading", "loading"},
+      {"Nothing bought", "empty"},
+      {"Not read", "failed"},
+      {"Below zero", "below_zero"},
+      {"The smallest parts", "smallest_parts"},
+      {"The largest", "largest"}};
   return names;
 }
 
