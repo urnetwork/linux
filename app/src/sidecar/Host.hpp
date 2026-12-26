@@ -191,6 +191,11 @@ class Host {
       std::function<void()> failed;
     };
     std::function<TeamDeletion()> deleteTeam;
+    // The person leaves the Team in use, called `team`, from its page: called as they confirm
+    // it. What it gives hears from the sdk's thread that they left, also after the page went:
+    // this sign-in ends, never one made since, and this computer keeps all that it has.
+    std::function<std::function<void(const std::string& networkId)>(const std::string& team)>
+        leaveTeam;
     // Whether this computer has the network's key and its words aren't known to be saved,
     // and the page that saves them.
     std::function<void(std::function<void(bool atRisk)> then)> keyAtRisk;

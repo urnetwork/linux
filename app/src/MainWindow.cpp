@@ -2118,6 +2118,27 @@ sidecar::Host::Window::TeamDeletion MainWindow::DeleteTeam() {
           [failed] { PostToMain(failed); }};
 }
 
+// The server ends the Team's sign-ins with the leaving, so this one may have ended by itself
+// before the sheet's answer is here: the sign-in page then says why all the same.
+std::function<void(const std::string&)> MainWindow::LeaveTeam(const std::string& team) {
+  const auth_logout::Report signIn = host_.SignInNow("team left");
+  const auto claims = host_.ParseByJwt();
+  const std::string networkId =
+      claims ? claims->NetworkId.value_or(std::string()) : std::string();
+  const auto left = [this, signIn, networkId, team](const std::string& leftId) {
+    if (leftId.empty() || leftId != networkId) return;
+    const Glib::ustring told =
+        Format(T_("team_left", "You left {}."), SanitizeExternalDisplayText(team));
+    if (host_.SignsOut(signIn)) {
+      leftTeam_ = told;
+      host_.LogoutIfStill(signIn);
+    } else if (!signedIn_) {
+      SetLoginNotice(told);
+    }
+  };
+  return [left](const std::string& leftId) { PostToMain([left, leftId] { left(leftId); }); };
+}
+
 // Where the network has the sidecar, the person is asked first about what this computer
 // would lose (sidecar/account/SignOutAsk.hpp), and the start's `signedOut` signs the app
 // out. False where there is nothing to ask, and nothing was done. A sign-in that ended by
@@ -3345,6 +3366,7 @@ void MainWindow::BuildHome() {
                        [this] { return service_->Require(urnet::LinuxServiceNeedUnlock); },
                        [this] { return service_->MakeBanner(urnet::LinuxServiceNeedUnlock); },
                        [this] { return DeleteTeam(); },
+                       [this](const std::string& team) { return LeaveTeam(team); },
                        [this](std::function<void(bool)> then) {
                          const auto claims = host_.ParseByJwt();
                          BittensorKeyNeedsBackup(
@@ -4185,6 +4207,7 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) {
     // a sign-in ends what the last sign-out owed the sign-in page
     signInNotice_.Drop();
+    leftTeam_ = {};
     // the out-of-data upsell and the data and plan alerts start over
     ResetDataPlanAlerts();
     // (with commands outstanding their settle brings the reading)
@@ -4296,6 +4319,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     if (const auto notice = signInNotice_.Take()) {
       SetLoginNotice(T_(notice->key, notice->english));
     }
+    if (const Glib::ustring left = std::exchange(leftTeam_, {}); !left.empty())
+      SetLoginNotice(left);
   }
   // one that shows at once finds the notice there
   if (!loggedIn) {
