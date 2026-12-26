@@ -13787,6 +13787,11 @@ msgctxt "vless_user_id"
 msgid "User ID (UUID)"
 msgstr "यूज़र आईडी (UUID)"
 
+#. Android, a notice over the main screen after a tap on Connect: Android refused the VPN permission by itself, without showing its request, so the app went back to Disconnected. 'Always-on VPN' is the Android system setting's name: use the name Android shows in the language. Buttons: Open VPN settings, Close.
+msgctxt "vpn_blocked_by_android"
+msgid "Android didn't let URnetwork start its VPN. If another VPN app is set to Always-on VPN, turn that off in the VPN settings, then connect again. On a work or school device, the administrator may not allow VPNs."
+msgstr "Android ने URnetwork को अपना VPN शुरू नहीं करने दिया। अगर किसी दूसरे VPN ऐप के लिए “हमेशा चालू रहने वाला VPN” चालू है, तो उसे VPN सेटिंग में बंद करें और फिर से कनेक्ट करें। ऑफ़िस या स्कूल के डिवाइस पर हो सकता है कि एडमिन VPN की अनुमति न दे।"
+
 #. Title of the Android VPN notification while the VPN is connected. Samsung's Flip cover screen, the lock screen and other small screens show it in a narrow row and cut off what does not fit, so keep it short and keep the status first: a narrow screen then loses the end of the place, never the status. "Protected" means this device's internet traffic goes through URnetwork, the same word as the "Protected" row of the desktop apps' connection inspector. {location} is where the connection goes: a country, region or city name (for example Germany), or "Best available provider".
 msgctxt "vpn_notification_protected"
 msgid "Protected · {}"
