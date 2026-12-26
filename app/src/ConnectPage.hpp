@@ -397,9 +397,6 @@ class ConnectPage : public Gtk::Box {
   // (what is not default; SdkHost::AdvancedPanel): the row reads "Advanced"
   // alone without any.
   void RefreshAdvancedRow();
-  // the no-post-quantum-exits notice's second choice: post-quantum off through
-  // its own switch and the one profile writer
-  void TurnOffPostQuantum();
   void OnConnectionModeChanged();
 
   // ---- pane B / C writers (one per surface) --------------------------------
@@ -856,13 +853,12 @@ class ConnectPage : public Gtk::Box {
   provide_share::Picker shareSpeedDrawn_;
   provide_share::Picker shareMonthlyDrawn_;
   // connect options (§2.8): the 3-item connection-mode segmented control and
-  // the three PerformanceProfile toggles, all echo-guarded
+  // the two PerformanceProfile toggles, all echo-guarded
   Gtk::ToggleButton* modeAuto_ = nullptr;
   Gtk::ToggleButton* modeWeb_ = nullptr;
   Gtk::ToggleButton* modeStreaming_ = nullptr;
   Gtk::Switch* fixedIpToggle_ = nullptr;
   Gtk::Switch* anonToggle_ = nullptr;
-  Gtk::Switch* pqeToggle_ = nullptr;
   // the options have shown the stored profile once (SeedConnectControls):
   // until then a change of the advanced settings builds no profile from them
   bool controlsSeeded_ = false;

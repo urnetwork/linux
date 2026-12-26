@@ -36,12 +36,12 @@ bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
 
 }  // namespace
 
-// The row: under the three provider switches, before the ad blocker, opening
+// The row: under the two provider switches, before the ad blocker, opening
 // the editor; its chips from the sdk's summary in the catalog's words.
 UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   UR_EXPECT_TRUE(InOrder(page, {"fixedIpToggle_ = addToggleRow(", "anonToggle_ = addToggleRow(",
-                                "pqeToggle_ = addToggleRow(", "advancedRow_ = Gtk::make_managed<Gtk::Button>();",
+                                "advancedRow_ = Gtk::make_managed<Gtk::Button>();",
                                 "if (on_open_advanced) on_open_advanced();",
                                 "moreOptionsHost_->append(*advancedRow_);",
                                 "blockerToggle_ = addToggleRow("}));
@@ -54,6 +54,7 @@ UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
                                    "T_(\"advanced_chip_carrier\", \"Carrier: {}\")",
                                    "TN_(\"advanced_chip_excluded_locations\",",
                                    "T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                                   "T_(\"advanced_chip_post_quantum_off\", \"Post-quantum off\")",
                                    "advancedChips_->set_visible("}));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_open_advanced = [this] { OpenAdvanced(); };"));
@@ -87,8 +88,7 @@ UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::SetConnectOptions("),
                          {"const uint64_t generation = ++connectOptionsGeneration_;", "RunCommand(",
                           "if (!localState_ || signedOut_.load()) return;",
-                          "localState_->buildPerformanceProfile(windowType, fixedIp,",
-                          "localState_->setPerformanceProfile(profile);",
+                          "localState_->saveConnectOptionsPerformanceProfile(windowType, fixedIp, allowDirect);",
                           "if (device_) device_->setPerformanceProfile(profile);",
                           "if (*built && generation == connectOptionsGeneration_) {",
                           "KeepOnMain<std::optional<urnet::PerformanceProfile>>(\"GetPerformanceProfile\""}));
@@ -235,6 +235,37 @@ UR_TEST(AdvancedWiring_ThePanelOpensWithNoDevice) {
                          {"device_.reset();", "OpenAdvancedPanelLocked();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::Shutdown() {"),
                          {"TeardownDeviceLocked();", "CloseAdvancedPanelLocked();"}));
+}
+
+// Post-quantum encryption is the editor's last row, a switch of the sdk's
+// controller wherever its snapshot has the row, and no longer one of the
+// drawer's. The notice's "Turn off post-quantum" writes the same setting, and
+// the AdvancedSettings event it tells builds the profile again.
+UR_TEST(AdvancedWiring_PostQuantumIsTheEditorsSwitch) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                          "postQuantum_ = MakeSwitchRow(", "T_(\"post_quantum_encryption\", \"Post Quantum Encryption\")",
+                          "if (syncing_) return;", "vc.setPostQuantumEncryption(on);",
+                          "T_(\"advanced_reset_defaults\", \"Reset to defaults\")"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
+                         {"syncing_ = true;", "postQuantum_->set_active(snapshot_.PostQuantumEncryption);",
+                          "set_visible(snapshot_.PostQuantumEncryptionAvailable);", "syncing_ = false;"}));
+
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_FALSE(wiring::Contains(page, "T_(\"post_quantum_encryption\""));
+  UR_EXPECT_FALSE(wiring::Contains(page, "pqeToggle_"));
+  UR_EXPECT_TRUE(InOrder(page, {"T_(\"post_quantum_no_exits_turn_off\", \"Turn off post-quantum\")",
+                                "turnOff->signal_clicked().connect([this] { host_.TurnOffPostQuantum(); });"}));
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::TurnOffPostQuantum() {"),
+                         {"RunCommand(", "if (!localState_ || signedOut_.load()) return;",
+                          "localState_->setPostQuantumEncryption(false);"}));
+  // built and saved in one step of the sdk's, never a built profile saved
+  // after it, over a change made meanwhile
+  UR_EXPECT_FALSE(wiring::Contains(host, "localState_->buildPerformanceProfile("));
+  UR_EXPECT_FALSE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::SetConnectOptions("),
+                                   "localState_->setPerformanceProfile("));
 }
 
 // The connect options' Advanced row draws the chips of the Advanced panel's

@@ -223,7 +223,8 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       // the connect options' profile build, and every action of the Advanced
       // panel's controller (sdk AdvancedSettingsViewController: the editor's
       // writes, the carriers wanted, the speed check and a row's remove icon)
-      "void SdkHost::SetConnectOptions(", "void SdkHost::AdvancedPanelAction("};
+      "void SdkHost::SetConnectOptions(", "void SdkHost::TurnOffPostQuantum(",
+      "void SdkHost::AdvancedPanelAction("};
   for (const char* signature : setters) {
     const std::string body = wiring::FunctionBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());

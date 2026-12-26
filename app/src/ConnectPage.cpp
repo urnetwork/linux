@@ -639,7 +639,7 @@ void ConnectPage::BuildPaneA() {
         T_("post_quantum_no_exits_turn_off", "Turn off post-quantum"));
     turnOff->add_css_class("ur-pane-secondary");
     turnOff->set_halign(Gtk::Align::START);
-    turnOff->signal_clicked().connect([this] { TurnOffPostQuantum(); });
+    turnOff->signal_clicked().connect([this] { host_.TurnOffPostQuantum(); });
     postQuantumNoticeActions_->append(*turnOff);
   }
   postQuantumNoticeActions_->set_visible(false);
@@ -1512,7 +1512,7 @@ void ConnectPage::BuildPaneA() {
     moreOptionsHost_->append(*row.root);
     return toggle;
   };
-  // The three PerformanceProfile toggles ride ONE writer
+  // The two PerformanceProfile toggles ride ONE writer
   // (PushPerformanceProfile): SdkHost::GetPerformanceProfile and
   // SetPerformanceProfile are the accessors.
   // a Fixed IP window keeps its one exit for the session (connect stickyExit)
@@ -1527,8 +1527,6 @@ void ConnectPage::BuildPaneA() {
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_ = addToggleRow(T_("strong_anonymization", "Strong Anonymization"), true,
                              [this](bool) { PushPerformanceProfile(); });
-  pqeToggle_ = addToggleRow(T_("post_quantum_encryption", "Post Quantum Encryption"), false,
-                            [this](bool) { PushPerformanceProfile(); });
   SetConnectOptionsSensitive(false);  // the rows' defaults, not a reading yet
   // Advanced (owner 2026-12-07; design1207 Drawer.dc.html): the row under
   // the provider controls that opens the Advanced editor, with a chip for each
@@ -4370,15 +4368,15 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
 
 void ConnectPage::SetConnectOptionsSensitive(bool sensitive) {
   for (Gtk::Widget* option : std::initializer_list<Gtk::Widget*>{
-           modeAuto_, modeWeb_, modeStreaming_, fixedIpToggle_, anonToggle_, pqeToggle_}) {
+           modeAuto_, modeWeb_, modeStreaming_, fixedIpToggle_, anonToggle_}) {
     option->set_sensitive(sensitive);
   }
 }
 
 void ConnectPage::SeedConnectControls() {
-  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
+  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_) return;
   auto profile = host_.GetPerformanceProfile();
-  // The four options are saved as one profile. One that was not read yet
+  // The options are saved as one profile. One that was not read yet
   // (the host's lock was taken) takes no change: it would save the defaults
   // shown here over the options the user has. The page's clock reads again.
   controlsSeeded_ = host_.PerformanceProfileRead();
@@ -4398,7 +4396,6 @@ void ConnectPage::SeedConnectControls() {
   }
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_->set_active(!(profile && profile->allow_direct));
-  pqeToggle_->set_active(profile && profile->post_quantum_encryption);
   // the sdk says whether a profile keeps one exit (the advanced settings can
   // add a backup to it), and whether the selected window type can
   fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
@@ -4430,18 +4427,19 @@ std::string ConnectPage::SelectedWindowType() const {
 
 void ConnectPage::PushPerformanceProfile() {
   if (updatingControls_) return;
-  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
+  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_) return;
   if (!controlsSeeded_) return;  // the options show no reading yet
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
   // (allow direct, post quantum encryption) persist and apply in every mode.
   // The sdk builds it from these and the Advanced settings (the provider
-  // range, residential, the carrier, Fixed IP's backup), and it is saved and
-  // applied on the command queue; the drawer's Profile event, held while the
-  // queue is busy, reads it back once it has settled. Fixed IP rides along
-  // wherever the sdk says the window type can keep one exit, Auto included.
+  // range, residential, the carrier, Fixed IP's backup, post-quantum
+  // encryption), and it is saved and applied on the command queue; the
+  // drawer's Profile event, held while the queue is busy, reads it back once
+  // it has settled. Fixed IP rides along wherever the sdk says the window type
+  // can keep one exit, Auto included.
   const std::string windowType = SelectedWindowType();
   host_.SetConnectOptions(windowType, SdkHost::CanUseFixedIp(windowType) && fixedIpToggle_->get_active(),
-                          !anonToggle_->get_active(), pqeToggle_->get_active());
+                          !anonToggle_->get_active());
 }
 
 void ConnectPage::RefreshAdvancedRow() {
@@ -4491,6 +4489,9 @@ void ConnectPage::RefreshAdvancedRow() {
       case advanced::ChipKind::FixedIpBackup:
         text = T_("advanced_fixed_ip_backup", "Fixed IP backup");
         break;
+      case advanced::ChipKind::PostQuantumOff:
+        text = T_("advanced_chip_post_quantum_off", "Post-quantum off");
+        break;
     }
     auto* label = Gtk::make_managed<Gtk::Label>(text);
     label->add_css_class("ur-advanced-chip");
@@ -4501,18 +4502,6 @@ void ConnectPage::RefreshAdvancedRow() {
   advancedChips_->set_visible(advancedChips_->get_first_child() != nullptr);
   // one name for the row: the title and what it says
   kit::SetAccessibleLabel(*advancedRow_, name);
-}
-
-// The no-post-quantum-exits notice's second choice: post-quantum off, through
-// the option's own switch and the one profile writer, which saves it to the
-// app's state and the device. Quietly flipped, pushed once, as
-// OnConnectionModeChanged moves Fixed IP.
-void ConnectPage::TurnOffPostQuantum() {
-  if (!pqeToggle_ || !pqeToggle_->get_active()) return;
-  updatingControls_ = true;
-  pqeToggle_->set_active(false);
-  updatingControls_ = false;
-  PushPerformanceProfile();
 }
 
 // ---- pane A: the selected provider and the network peers -----------------------

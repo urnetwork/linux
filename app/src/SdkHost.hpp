@@ -1437,13 +1437,17 @@ class SdkHost {
   // A location Fixed IP's backup may be (the sdk's rule).
   static bool CanBeFixedIpBackup(const urnet::ConnectLocation& location);
   // The connect options as a profile: the sdk builds it from them and the
-  // advanced settings (LocalState BuildPerformanceProfile: Auto's most,
-  // residential, the carrier, Fixed IP's backup), then it is saved and applied
+  // advanced settings and saves it in one step (LocalState
+  // SaveConnectOptionsPerformanceProfile: Auto's most, residential, the
+  // carrier, Fixed IP's backup, post-quantum encryption), then it is applied
   // as SetPerformanceProfile does. On the command queue, so it reads the
   // advanced settings every edit before it left. The connect page calls it at
   // each option and at each AdvancedSettings event.
-  void SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect,
-                         bool postQuantumEncryption);
+  void SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect);
+  // The no-post-quantum-exits notice's second choice: the Advanced editor's
+  // switch off (LocalState SetPostQuantumEncryption). The AdvancedSettings
+  // event it tells builds the profile again.
+  void TurnOffPostQuantum();
   // Whether a profile keeps one exit (the Fixed IP switch's reading).
   static bool IsFixedIpProfile(const std::optional<urnet::PerformanceProfile>& profile);
   // Whether Fixed IP can be on for a window type (sdk 1a47a783 CanUseFixedIp:

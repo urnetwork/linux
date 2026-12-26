@@ -3,8 +3,8 @@
 // the most, with steppers), Exit type (Pro: Residential exits only, Unique
 // IP, and the exit filter's status under them), Speed check (test the
 // connected providers, a row for each, remove the slow ones), Mobile carrier,
-// Excluded locations (Settings' list), Fixed IP backup, then Reset to
-// defaults and Done.
+// Excluded locations (Settings' list), Fixed IP backup, Post Quantum
+// Encryption, then Reset to defaults and Done.
 //
 // The sheet draws one controller of the sdk's, AdvancedSettingsViewController
 // (sdk 654649d9; connect CODESTYLE, SDK), and calls its actions: its snapshot
@@ -93,6 +93,7 @@ class AdvancedSheet : public Gtk::Window {
   };
 
   void BuildUi();
+  // A card of the form under its caption; none for an empty caption.
   Gtk::Box* MakeSection(Gtk::Box& form, const Glib::ustring& caption, bool proBadge = false);
   Stepper MakeStepperRow(Gtk::Box& card, const Glib::ustring& label,
                          std::function<void(int delta)> step);
@@ -155,6 +156,8 @@ class AdvancedSheet : public Gtk::Window {
   // is for
   Gtk::Label* carrierReason_ = nullptr;
   Gtk::Label* backupNote_ = nullptr;
+  Gtk::Box* postQuantumCard_ = nullptr;
+  Gtk::Switch* postQuantum_ = nullptr;
 };
 
 }  // namespace urnw

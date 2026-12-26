@@ -1536,8 +1536,7 @@ bool SdkHost::CanBeFixedIpBackup(const urnet::ConnectLocation& location) {
   return urnet::canBeFixedIpBackup(location);
 }
 
-void SdkHost::SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect,
-                                bool postQuantumEncryption) {
+void SdkHost::SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect) {
   // The built profile answers the main loop's reads once it is saved; until
   // then the window's drawer events wait for the queue to settle, so the
   // options never read back an older profile over the one being built. Only
@@ -1547,23 +1546,22 @@ void SdkHost::SetConnectOptions(const std::string& windowType, bool fixedIp, boo
   auto built = std::make_shared<std::optional<urnet::PerformanceProfile>>();
   RunCommand(
       ConnectCommandQueue::Kind::Device,
-      [this, windowType, fixedIp, allowDirect, postQuantumEncryption, built] {
+      [this, windowType, fixedIp, allowDirect, built] {
         std::scoped_lock lock(mutex_);
         // a sign-out's wipe of the account's settings tells the advanced
         // settings' listeners too: the leaving account's options are never
         // saved over it
         if (!localState_ || signedOut_.load()) return;
+        // built with the advanced settings and saved to local state in one step
+        // of the sdk's, so a change of them made meanwhile is never saved over
+        // (DeviceLocal does not persist the profile itself), then applied live
         std::optional<urnet::PerformanceProfile> profile;
         try {
-          profile = localState_->buildPerformanceProfile(windowType, fixedIp, allowDirect,
-                                                         postQuantumEncryption);
+          profile = localState_->saveConnectOptionsPerformanceProfile(windowType, fixedIp, allowDirect);
         } catch (const std::exception& e) {
-          std::fprintf(stderr, "[sdk] buildPerformanceProfile failed: %s\n", e.what());
+          std::fprintf(stderr, "[sdk] saveConnectOptionsPerformanceProfile failed: %s\n", e.what());
           return;
         }
-        // persist to local state (DeviceLocal does not persist the profile
-        // itself), then apply live, as SetPerformanceProfile does
-        localState_->setPerformanceProfile(profile);
         if (device_) device_->setPerformanceProfile(profile);
         *built = std::move(profile);
       },
@@ -1572,6 +1570,18 @@ void SdkHost::SetConnectOptions(const std::string& windowType, bool fixedIp, boo
           KeepOnMain<std::optional<urnet::PerformanceProfile>>("GetPerformanceProfile", *built);
         }
       });
+}
+
+void SdkHost::TurnOffPostQuantum() {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (!localState_ || signedOut_.load()) return;
+    try {
+      localState_->setPostQuantumEncryption(false);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] setPostQuantumEncryption failed: %s\n", e.what());
+    }
+  });
 }
 
 bool SdkHost::IsFixedIpProfile(const std::optional<urnet::PerformanceProfile>& profile) {

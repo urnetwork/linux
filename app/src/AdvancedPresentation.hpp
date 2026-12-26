@@ -27,6 +27,7 @@ inline constexpr const char* kKindUniqueIp = "unique_ip";
 inline constexpr const char* kKindCarrier = "carrier";
 inline constexpr const char* kKindExcludedLocations = "excluded_locations";
 inline constexpr const char* kKindFixedIpBackup = "fixed_ip_backup";
+inline constexpr const char* kKindPostQuantumOff = "post_quantum_off";
 
 // One item of the sdk's summary (urnet::AdvancedSummaryItem), with what a chip
 // reads from it.
@@ -50,6 +51,7 @@ enum class ChipKind {
   Carrier,
   ExcludedLocations,
   FixedIpBackup,
+  PostQuantumOff,
 };
 
 struct Chip {
@@ -94,6 +96,10 @@ inline std::optional<Chip> ChipFor(const SummaryItem& item) {
   }
   if (item.kind == kKindFixedIpBackup) {
     chip.kind = ChipKind::FixedIpBackup;
+    return chip;
+  }
+  if (item.kind == kKindPostQuantumOff) {
+    chip.kind = ChipKind::PostQuantumOff;
     return chip;
   }
   return std::nullopt;

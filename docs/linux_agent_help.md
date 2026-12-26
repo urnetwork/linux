@@ -1482,7 +1482,8 @@ dangerous, not merely ugly).
   4-item segmented control **Auto/Always/Network/Never**; "device_discoverable" row; "N
   clients connected" stats row (collapses when empty).
 - Connect options: connection-mode segmented control Auto/Web/Streaming; toggle rows
-  "fixed_ip", "strong_anonymization", "post_quantum_encryption", "block_ads_and_trackers".
+  "fixed_ip", "strong_anonymization", "block_ads_and_trackers"; the "advanced" row, whose editor
+  has "post_quantum_encryption" last.
 - Network peers: count line (dot amber at 0) + peers list; "peer_discovery_disabled" state.
 
 **Pane B — ACTIVITY** (star; Advanced/width-gated): header carries live ↓/↑ throughput; 60 s
