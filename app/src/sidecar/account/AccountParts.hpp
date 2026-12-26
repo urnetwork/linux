@@ -114,5 +114,7 @@ class Why : public Gtk::Label {
 
 // "7 days", in the person's language.
 std::string DaysText(int64_t days);
+// The last step of a restore from an export, on its page and on the code's.
+std::string NewCodeText();
 
 }  // namespace urnw::sidecar::account

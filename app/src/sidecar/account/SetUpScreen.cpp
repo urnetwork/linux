@@ -21,6 +21,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/SecretSight.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/account/AccountParts.hpp"
 #include "sidecar/storage/LeftStorage.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -192,9 +193,13 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
   void ShowRestore(const RestoreSnapshot* restore) {
     const bool offered = restore && restore->offered;
     const std::string begun = restore && restore->begun ? RestoreText(*restore) : std::string();
-    if (offered == restoreOffered_ && begun == restoreBegun_) return;
+    const bool needsCode =
+        restore && restore->state_id == urnet::SidecarStorageRestoreNewCode;
+    if (offered == restoreOffered_ && begun == restoreBegun_ && needsCode == restoreNeedsCode_)
+      return;
     restoreOffered_ = offered;
     restoreBegun_ = begun;
+    restoreNeedsCode_ = needsCode;
     DrawNow();
   }
 
@@ -270,7 +275,9 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
                            : T_("set_up_title", "Set up Burner and Bot"));
     const bool intro = At(urnet::SidecarSetUpIntro);
     const bool restores = intro && !restoreBegun_.empty();
-    const std::string line = restores ? restoreBegun_ : Line(now);
+    const std::string line = restores           ? restoreBegun_
+                             : EndsRestore(now) ? NewCodeText()
+                                                : Line(now);
     // read out as the page goes on, and not as it opens
     if (!said_.empty() && !line.empty() && said_ != line) Announce(*this, line);
     said_ = line;
@@ -348,10 +355,15 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
               "days.");
   }
 
+  // A restore ends once there is a new code, whatever the old one opens.
+  bool EndsRestore(const Snapshot& now) const {
+    return restoreNeedsCode_ && now.state_id == urnet::SidecarSetUpDone && now.can_create_code;
+  }
+
   // With a code that counts, or waits for somebody else, there is nothing to do here.
-  static bool Rests(const Snapshot& now) {
-    return now.code_id == urnet::SidecarSetUpCodeOn ||
-           now.code_id == urnet::SidecarSetUpCodeApproval;
+  bool Rests(const Snapshot& now) const {
+    return !EndsRestore(now) && (now.code_id == urnet::SidecarSetUpCodeOn ||
+                                 now.code_id == urnet::SidecarSetUpCodeApproval);
   }
 
   static std::string Old(const Snapshot& now) {
@@ -465,6 +477,7 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
   std::string said_;
   bool restoreOffered_ = false;
   std::string restoreBegun_;  // what a restore that has begun says, "" for none
+  bool restoreNeedsCode_ = false;  // its last step is a new code
 
   HeadRead read_;
   Gtk::Label* line_ = nullptr;
@@ -557,6 +570,8 @@ void AddSamples(Areas& areas) {
   Snapshot off = SampleEnd(urnet::SidecarSetUpCodeOff, true);
   off.replaces = true;
   add("recovery-code-off", off);
+  restore.state_id = urnet::SidecarStorageRestoreNewCode;
+  add("recovery-code-restore", SampleEnd(urnet::SidecarSetUpCodeOn, true), false, restore);
   add("recovery-code-unknown", SampleEnd(urnet::SidecarSetUpCodeUnknown, false));
   add("recovery-code-approval", SampleEnd(urnet::SidecarSetUpCodeApproval, false));
   Snapshot waits = SampleEnd(urnet::SidecarSetUpCodeApproval, true);

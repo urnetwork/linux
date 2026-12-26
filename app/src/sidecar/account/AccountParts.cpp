@@ -279,4 +279,10 @@ std::string DaysText(int64_t days) {
   return Format(TN_("days_count", "{} day", "{} days", count), count);
 }
 
+std::string NewCodeText() {
+  return T_("storage_restore_new_code",
+            "Your storage is back, and one step is left. This export holds an open request to "
+            "let in a device with your 12 words. Create a new code to close it.");
+}
+
 }  // namespace urnw::sidecar::account

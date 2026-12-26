@@ -249,9 +249,7 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
       return T_("storage_restore_admitted_app",
                 "This device is let in. Enter your 12 words to open your mail and sessions.");
     if (At(urnet::SidecarStorageRestoreNewCode))
-      return T_("storage_restore_new_code",
-                "Your storage is back, and one step is left. This export holds an open request to "
-                "let in a device with your 12 words. Create a new code to close it.");
+      return NewCodeText();
     if (At(urnet::SidecarStorageRestoreWaiting))
       return T_("storage_restore_waiting", "Your storage is restored and waiting");
     // this device's storage is in use, so nothing is written into it
