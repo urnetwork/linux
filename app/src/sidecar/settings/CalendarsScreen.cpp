@@ -160,7 +160,10 @@ std::string DayHeading(const std::string& day) {
   if (at == 0) return day;
   if (LocalText(at, "%F") == LocalText(g_get_real_time() / 1000, "%F"))
     return T_("burner_today", "Today");
-  return JoinFacts({LocalText(at, "%A"), DayText(at)});
+  // in some languages a date begins with its weekday
+  const std::string weekday = LocalText(at, "%A");
+  const std::string date = DayText(at);
+  return date.find(weekday) == std::string::npos ? JoinFacts({weekday, date}) : date;
 }
 
 // Its time of the day; with its days where it goes on for more than one.
@@ -240,7 +243,9 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   void OnInner() override {
-    if (shown_) DrawEvents(&*shown_, !ValuesOf(shown_->calendars).empty());
+    if (!shown_) return;
+    DrawEvents(&*shown_, !ValuesOf(shown_->calendars).empty());
+    if (!event_.empty() && !shown_->add) ShowAddFoot(true);
   }
 
  private:
@@ -405,11 +410,11 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     add(T_("settings_calendar_description", "Description"), Label(event.notes));
     facts_.Show(facts);
     ShowSteps(nullptr);
-    ShowAddFoot();
     OpenInner(kEvent + event.key, EventTitle(event), [this] {
       event_.clear();
       ShowInner();
     });
+    ShowAddFoot(true);
   }
 
   // The calendar that is being added, or the event that is open, or neither.
@@ -439,9 +444,10 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     return none;
   }
 
-  // On the list, and beside an event: the one thing there is to do.
-  void ShowAddFoot() {
-    if (!shown_ || !shown_->can_add) return ShowFoot({});
+  // On the list, also with an event open beside it. On an event's own page there is nothing
+  // to do.
+  void ShowAddFoot(bool onEvent = false) {
+    if (!shown_ || !shown_->can_add || (onEvent && !isInnerBeside())) return ShowFoot({});
     ShowFoot({{ButtonKind::Primary,
                {T_("calendar_add", "Add calendar"),
                 [this] { Act([](const Controller& c) { c.openAdd(); }); }, false,
