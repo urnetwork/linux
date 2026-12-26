@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <optional>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -48,6 +49,15 @@ void Settle() {
   Glib::signal_timeout().connect_once([&over] { over = true; }, 200);
   while (!over) g_main_context_iteration(nullptr, TRUE);
   urnw::testing::DrawFrames(4);  // on a busy machine that time is over before the first
+}
+
+// Until `is` holds, for 10 s at most: a list of rows of different heights comes to rest over
+// some frames, and how many depends on the machine.
+void SettleUntil(const std::function<bool()>& is) {
+  const gint64 end = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
+  do {
+    Settle();
+  } while (!is() && g_get_monotonic_time() < end);
 }
 
 bool Says(Gtk::Widget& widget, const Glib::ustring& text) {
@@ -321,8 +331,9 @@ void AListGoesToARow() {
   for (int i = 100; i < 400; ++i) snapshot.rows->push_back({std::to_string(i)});
   snapshot.list->edits.emplace().push_back({0, 0, 300});
   list.Show(snapshot);
-  Settle();
-  Expect(!inView.empty() && inView.back() == "399", "a list opens at its newest row");
+  const auto endsAt = [&inView](const char* key) { return !inView.empty() && inView.back() == key; };
+  SettleUntil([&endsAt] { return endsAt("399"); });
+  Expect(endsAt("399"), "a list opens at its newest row");
   const auto inOrder = [&inView] { return std::is_sorted(inView.begin(), inView.end()); };
   Expect(inOrder(), "and says what is in view, from the top");
 
