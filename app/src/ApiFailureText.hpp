@@ -108,6 +108,23 @@ inline ApiLine SignInFailureKindLine(std::string_view kind) {
   return ApiLine{"", ""};
 }
 
+// ---- the code of a sign-in added to the account ------------------------------
+// A failed verify's kinds (urnet::VerifyRefusalKind*,
+// urnet::verifyRefusalKindForError) are a failed sign-in call's, for a code
+// that was not checked, and a refused code's.
+inline constexpr const char* kVerifyCodeRefusedKind = "code";
+inline constexpr ApiLine kVerifyCodeRefused{
+    "verify_input_invalid", "There was a problem authenticating your verification code."};
+inline constexpr ApiLine kVerifyFailed{"something_went_wrong", "Something went wrong."};
+
+// A failed verify's line by its kind, the verify page's for a refused code and
+// for one that was not checked (AuthViews.cpp).
+inline ApiLine VerifyFailureLine(std::string_view kind) {
+  if (kind == kVerifyCodeRefusedKind) return kVerifyCodeRefused;
+  const ApiLine line = SignInFailureKindLine(kind);
+  return line.key[0] != '\0' ? line : kVerifyFailed;
+}
+
 // ---- a sign-in to finish (SdkHost::RetryClientStep) ---------------------------
 // The account exists (a create, a verify or a sign-in answered with its
 // token), and only this device's client did not register: the screen's

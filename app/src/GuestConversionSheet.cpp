@@ -84,11 +84,12 @@ class SdkGuestConversionSession : public GuestConversionSession {
                                // session the verification mints
                                error = T_(session_limit::kSignedInBody.key,
                                           session_limit::kSignedInBody.english);
-                             } else if (err || !result || result->error) {
-                               error = FirstMessage(
-                                   result && result->error ? result->error->message
-                                                           : std::string(),
-                                   err);
+                             } else if (const ApiLine line = AddedSignInVerifyLine(result, err);
+                                        line.key[0] != '\0') {
+                               if (err) {
+                                 g_message("guest conversion: a verify failed: %s", err->c_str());
+                               }
+                               error = T_(line.key, line.english);
                              }
                              PostToMain([alive, done, error] {
                                if (*alive) done(error);

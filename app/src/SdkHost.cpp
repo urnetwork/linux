@@ -134,6 +134,12 @@ static_assert(std::string_view(urnet::SignInFailureKindTooManyTries) == sign_in_
                   std::string_view(urnet::SignInFailureKindBusy) == sign_in_failure::kBusy &&
                   std::string_view(urnet::SignInFailureKindFailed) == sign_in_failure::kFailed,
               "the app's sign-in failure kinds are the sdk's");
+// ...and so are the kinds of a failed verify (urnet::VerifyRefusalKind*).
+static_assert(std::string_view(urnet::VerifyRefusalKindCode) == kVerifyCodeRefusedKind &&
+                  std::string_view(urnet::VerifyRefusalKindTooManyTries) == sign_in_failure::kTooManyTries &&
+                  std::string_view(urnet::VerifyRefusalKindUnreachable) == sign_in_failure::kUnreachable &&
+                  std::string_view(urnet::VerifyRefusalKindBusy) == sign_in_failure::kBusy,
+              "the app's verify refusal kinds are the sdk's");
 // The single sign-on stack's ids are the api's (sdk SignInMethod*).
 static_assert(std::string_view(sso::kProviderGoogle) == urnet::SignInMethodGoogle &&
                   std::string_view(sso::kProviderApple) == urnet::SignInMethodApple &&
