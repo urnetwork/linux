@@ -12,6 +12,7 @@
 #include "sidecar/MoreBelow.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/StateWords.hpp"
+#include "sidecar/Unlock.hpp"
 #include "sidecar/account/Account.hpp"
 
 namespace urnw::sidecar {
@@ -111,6 +112,7 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   hostCard_->set_margin_top(16);
   auto* over = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   over->append(*hostCard_);
+  over->append(unlockSlot_);
   over->append(passwordSlot_);
   adw_clamp_set_child(hostClamp, over->Gtk::Widget::gobj());
   auto* hostSlot = Glib::wrap(GTK_WIDGET(hostClamp));
@@ -535,8 +537,11 @@ void Screen::ShowHostState() {
     const char* way = IsRestore(state.reason) ? account::kRestore : account::kWaiting;
     action = Action{T_("continue_txt", "Continue"), [this, way] { context_.open({way}); }};
   }
+  // locked keys have a card of their own, over content and where there is none
+  const bool locked = IsKeysLocked(state.reason, state.action);
+  ShowUnlock(needsSidecar_ && locked && !isListBeside_);
   // and beside its list the list says it for both
-  const bool over = needsSidecar_ && attached && !said && !isListBeside_;
+  const bool over = needsSidecar_ && attached && !said && !locked && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || (attached && !inPlace)) {
     if (context_.host.needsAccountSignIn() && account::NeedsAccountSignIn(route().screen)) {
@@ -549,6 +554,8 @@ void Screen::ShowHostState() {
       return;
     }
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
+  } else if (locked) {
+    page_.ShowMessage(isListBeside_ ? line : Glib::ustring());
   } else if (const auto busy = WordsForBusy(state.busy, state.inApp)) {
     page_.ShowMessage(T_(busy->key, busy->english), std::nullopt);
   } else if (state.state == "starting") {
@@ -568,6 +575,16 @@ void Screen::ShowHostState() {
     }
     page_.ShowMessage(sentence, action);
   }
+}
+
+void Screen::ShowUnlock(bool shown) {
+  if (!shown && !unlock_) return;
+  if (!unlock_) {
+    unlock_ = Gtk::make_managed<UnlockCard>(context_.host);
+    unlock_->set_margin_top(16);
+    unlockSlot_.append(*unlock_);
+  }
+  unlock_->Show(context_.host.state(), shown);
 }
 
 void Screen::ActOnHost(const std::string& action) {

@@ -15,6 +15,7 @@ sidecar_sources = files(
   'SectionIcon.cpp',
   'SectionTabs.cpp',
   'ShellFrame.cpp',
+  'Unlock.cpp',
   'WindowedList.cpp',
 )
 sidecar_test_sources = files(

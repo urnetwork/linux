@@ -29,6 +29,7 @@
 #include "sidecar/Navigation.hpp"
 #include "sidecar/Notices.hpp"
 #include "sidecar/SectionTabs.hpp"
+#include "sidecar/Unlock.hpp"
 
 namespace urnw::sidecar {
 
@@ -115,6 +116,7 @@ class ShellFrame {
   Gtk::Box content_{Gtk::Orientation::VERTICAL, 0};
   std::unique_ptr<UpdateLine> update_;
   std::unique_ptr<MigrationLine> migration_;
+  UnlockAsk unlock_{host_};
   Gtk::Stack sections_;
   std::array<Place, kSections.size()> places_;
   // Account's place for today's pages, with the way back they do not have

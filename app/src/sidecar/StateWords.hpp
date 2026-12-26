@@ -105,6 +105,8 @@ inline constexpr Row kRows[] = {
     {"unavailable", "no_sidecar",
      {"ur_not_ready", "ur is running, but it couldn't finish starting"}},
     {"unavailable", "locked",
+     {"ur_unlock_line", "Burner and Bot are locked on this computer."}, "unlock"},
+    {"unavailable", "locked",
      {"ur_locked", "ur is locked. To unlock it, run ur unlock in a terminal."}},
     {"unavailable", "keystore_lost",
      {"sidecar_state_keystore_lost", "This device lost its keys for this network"}},
@@ -205,11 +207,15 @@ inline constexpr IdRow kActions[] = {
     {"retry", {"retry", "Retry"}},
     {"restart", {"ur_restart", "Restart ur"}},
     {"pair", {"ur_set_up_computer", "Set up this computer"}},
+    {"unlock", {"ur_unlock", "Unlock"}},
 };
 inline constexpr IdRow kBusy[] = {
     {"start", {"ur_starting", "Starting ur…"}},
     {"restart", {"ur_restarting", "Restarting ur…"}},
     {"pair", {"sidecar_state_setting_up", "Setting up this device…"}},
+    // the system's own window asks, or is about to
+    {"unlock_dialog",
+     {"ur_unlock_dialog", "Your computer asks you to unlock in a window of its own."}},
     // another person pressed something that still runs: neither what nor whose
     {"other", {"ur_busy_other", "This computer is busy for a moment"}},
 };
@@ -225,6 +231,36 @@ inline constexpr IdRow kErrors[] = {
      {"ur_set_up_unready", "This computer is set up. ur is still starting."}},
     {"restart_failed", {"ur_restart_failed", "Couldn't restart ur"}},
     {"daemon_lost", {"ur_ended", "ur stopped before this was done"}},
+    // too_many_tries is said with its hour (Unlock.cpp)
+    {"wrong_pass", {"ur_unlock_wrong_pass", "That isn’t your passphrase for ur."}},
+    {"still_locked", {"ur_unlock_still_locked", "It’s still locked. Try again."}},
+    {"unlock_refused",
+     {"ur_unlock_refused",
+      "An agent started this app, so it can’t unlock here. Close the app and open it yourself, "
+      "then try again."}},
+};
+// what keeps the key away (SidecarDaemonKeyStoreWait*)
+inline constexpr IdRow kKeyStoreWaits[] = {
+    {"unreached",
+     {"ur_keyring_unreached",
+      "The key is in your desktop’s keyring, which can’t be reached from here. Open the app in "
+      "your own desktop session."}},
+    {"closed",
+     {"ur_keyring_closed", "The key is in your desktop’s keyring, which is closed."}},
+    {"failed",
+     {"ur_keyring_no_answer",
+      "The key is in your desktop’s keyring, which didn’t answer. Try again."}},
+    {"unknown",
+     {"ur_key_unknown",
+      "Neither your desktop’s keyring nor the key file has the key. If you set this up in "
+      "another desktop session, unlock it there."}},
+};
+// the same where a file of the person's holds it, and no keyring does
+inline constexpr IdRow kKeyFileWaits[] = {
+    {"failed",
+     {"ur_key_file_unread",
+      "The key file can’t be read. The file and its folder must be yours and closed to other "
+      "users (modes 0600 and 0700)."}},
 };
 inline constexpr IdRow kInAppBusy[] = {
     {"start", {"sidecar_state_starting", "Starting…"}},
@@ -272,6 +308,37 @@ inline std::optional<Words> WordsForBusy(std::string_view busy, bool inApp = fal
   }
   return state_words::Find(state_words::kBusy, busy);
 }
+
+// Whether this computer's keys are locked and Unlock is what helps: before the sidecar is
+// there, and also with one, where the idle lock stayed shut for what the person asked for.
+inline bool IsKeysLocked(std::string_view reason, std::string_view action) {
+  return reason == "locked" && action == "unlock";
+}
+
+// What keeps the key away, by the store that holds it, or none.
+inline std::optional<Words> WordsForKeyStoreWait(std::string_view store, std::string_view wait) {
+  if (store == "key_file") {
+    if (const auto words = state_words::Find(state_words::kKeyFileWaits, wait)) return words;
+  }
+  return state_words::Find(state_words::kKeyStoreWaits, wait);
+}
+
+// Whether to ask the person in a dialog, once for each time the keys are locked: where they
+// are at work on something that needs them (`inUse`), so never at the start and never while
+// another app is in front.
+class UnlockOnce {
+ public:
+  bool Asks(bool locked, bool inUse) {
+    if (!locked) {
+      told_ = false;
+      return false;
+    }
+    return !std::exchange(told_, true) && inUse;
+  }
+
+ private:
+  bool told_ = false;
+};
 
 // Why the person's storage can't be used now, or none for any other id.
 inline std::optional<Words> WordsForStorage(std::string_view id) {

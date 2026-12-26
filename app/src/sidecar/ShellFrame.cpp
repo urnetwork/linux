@@ -495,6 +495,7 @@ void ShellFrame::ShowState() {
   footTabs_.Show(state.badges, state.working);
   update_->Show(state.updateRequired);
   migration_->Show(state.bar);
+  unlock_.Follow();
 }
 
 #ifdef UR_DEVELOPER_SHELL

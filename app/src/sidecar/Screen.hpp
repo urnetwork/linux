@@ -45,6 +45,7 @@
 namespace urnw::sidecar {
 
 class MessageCard;
+class UnlockCard;
 
 // A page's blocks from top to bottom. It puts the space between them, by what they
 // are (KitRules.hpp GapBefore), and leaves none for a hidden one.
@@ -292,6 +293,8 @@ class Screen : public Gtk::Box {
   void OnForm(ListAndDetail::Form form);
   void SetListBeside(bool beside);
   void ShowHostState();
+  // the card that opens this computer's keys, made where they are first locked
+  void ShowUnlock(bool shown);
   // what helps where there is no sidecar, by its id
   void ActOnHost(const std::string& action);
 
@@ -312,6 +315,8 @@ class Screen : public Gtk::Box {
   Gtk::Button* back_ = nullptr;
   Gtk::Label title_;
   MessageCard* hostCard_ = nullptr;  // over content, what stands in the way of all of it
+  Gtk::Box unlockSlot_{Gtk::Orientation::VERTICAL, 0};
+  UnlockCard* unlock_ = nullptr;  // in there once the keys were locked
   Gtk::Widget* titleWidget_ = nullptr;
   Gtk::Stack body_;
   Column column_;

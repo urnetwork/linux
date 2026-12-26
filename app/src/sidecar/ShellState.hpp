@@ -64,6 +64,21 @@ struct Landing {
   std::vector<std::string> screens;
 };
 
+// How locked keys stand (the daemon snapshot's fields): the store that holds the key, what
+// keeps it away, whether only the person's passphrase opens them, and the seconds until
+// one is taken.
+struct KeyLock {
+  std::string store;
+  std::string wait;
+  bool needsPass = false;
+  int64_t retryAfterSeconds = 0;
+
+  bool operator==(const KeyLock& other) const {
+    return store == other.store && wait == other.wait && needsPass == other.needsPass &&
+           retryAfterSeconds == other.retryAfterSeconds;
+  }
+};
+
 struct ShellState {
   bool open = false;
   // the sidecar's state and reason ids (StateWords.hpp)
@@ -76,6 +91,7 @@ struct ShellState {
   std::string actionError;
   // why the person signed in now has none, as Support's form names it; "" with one
   std::string helpReason;
+  KeyLock lock;
   bool inApp = false;  // the daemon is this app's own, not the person's ur
   std::vector<Badge> badges;
   std::vector<std::string> working;  // the ids of the sections whose icon moves
@@ -89,8 +105,8 @@ struct ShellState {
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
            action == other.action && busy == other.busy && actionError == other.actionError &&
-           helpReason == other.helpReason && inApp == other.inApp && badges == other.badges &&
-           working == other.working && settingsRows == other.settingsRows && bar == other.bar &&
+           helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
+           badges == other.badges && working == other.working && settingsRows == other.settingsRows && bar == other.bar &&
            updateRequired == other.updateRequired && developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }

@@ -5,6 +5,7 @@
 #include <exception>
 #include <utility>
 
+#include "ApiKeysPresentation.hpp"
 #include "ClientEvents.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
@@ -131,6 +132,7 @@ struct Host::Reading {
   std::string busy;
   std::string actionError;
   std::string helpReason;
+  KeyLock lock;
   bool inApp = false;
 };
 
@@ -222,6 +224,8 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     reading.busy = snapshot->busy;
     reading.actionError = snapshot->action_error;
     reading.helpReason = snapshot->help_reason_id;
+    reading.lock = {snapshot->key_store, snapshot->key_store_wait, snapshot->pass_needed,
+                    snapshot->retry_after_seconds};
     reading.inApp = snapshot->in_app;
     urnet::Sidecar sidecar = daemon_.getSidecar();
     if (!sidecar) {
@@ -237,6 +241,11 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     }
     reading.attached = {sidecar_, api_};
     if (IsUrLost(snapshot->state, snapshot->reason, snapshot->busy)) {
+      reading.state = "unavailable";
+      return;
+    }
+    if (IsKeysLocked(snapshot->reason, snapshot->action)) {
+      // the sidecar itself says offline, and the pages keep what they hold
       reading.state = "unavailable";
       return;
     }
@@ -316,6 +325,19 @@ void Host::Restart() {
 
 void Host::Pair() {
   if (daemon_) daemon_->Act([](const urnet::SidecarDaemon& daemon) { daemon.pair(); });
+}
+
+void Host::Unlock(std::string pass) {
+  if (!daemon_) return api_keys::Wipe(pass);
+  // one copy, whichever way the job is held
+  const auto typed = std::make_shared<std::string>(std::move(pass));
+  daemon_->Act([typed](const urnet::SidecarDaemon& daemon) {
+    try {
+      daemon.unlock(*typed);
+    } catch (const std::exception&) {
+    }
+    api_keys::Wipe(*typed);
+  });
 }
 
 std::function<urnet::Api()> Host::api() const {
@@ -493,6 +515,7 @@ void Host::OnRead(Reading reading) {
   state.busy = std::move(reading.busy);
   state.actionError = std::move(reading.actionError);
   state.helpReason = std::move(reading.helpReason);
+  state.lock = std::move(reading.lock);
   state.inApp = reading.inApp;
   Publish(std::move(state));
   if (!another) return;

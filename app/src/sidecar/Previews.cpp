@@ -10,6 +10,7 @@
 #include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Screen.hpp"
+#include "sidecar/Unlock.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -287,6 +288,31 @@ class ListPreview : public Screen {
   sigc::connection loading_;
 };
 
+// The keys that the idle time locked, over what the person was writing: the dialog once,
+// and the card that stays.
+class UnlockPreview : public Screen {
+ public:
+  explicit UnlockPreview(const ScreenContext& context)
+      : Screen(context, "New message"), host_(context.host) {
+    ShowsWithoutSidecar();
+    auto* card = Gtk::make_managed<UnlockCard>(host_);
+    card->Show(host_.state(), true);
+    column().AddCard(*card);
+    column().AddBlock(*MakeSearch("Search messages", [](const std::string&) {}));
+    column().AddNote("Thursday works for me. I bring the drawings, and we go through them");
+    signal_map().connect([this] {
+      if (sheet_) return;
+      sheet_ = std::make_unique<UnlockSheet>(host_, *this);
+      sheet_->Show(host_.state());
+      sheet_->present();
+    });
+  }
+
+ private:
+  Host& host_;
+  std::unique_ptr<UnlockSheet> sheet_;
+};
+
 // Account's list as the sdk orders it: in a team its two pages come after Account (A3).
 urnet::SidecarAccountRowsSnapshot AccountRows(bool team) {
   urnet::SidecarAccountRowsSnapshot snapshot;
@@ -403,6 +429,31 @@ void AddShellPreviews(Areas& areas) {
                                        {},
                                        outside,
                                        {Route{"pending_approvals"}}});
+  // this computer's keys are locked
+  ShellState locked;
+  locked.state = "unavailable";
+  locked.reason = "locked";
+  locked.action = "unlock";
+  locked.inApp = true;
+  locked.lock = {"secret_service", "closed"};
+  areas.AddPreview("unlock", {Section::Burner, {}, {}, locked});
+  areas.AddPreview("unlock-dialog",
+                   {Section::Burner, {}, Make<UnlockPreview>(), locked, {Route{"new_message"}}});
+  ShellState asking = locked;
+  asking.busy = "unlock_dialog";
+  areas.AddPreview("unlock-asking", {Section::Bot, {}, {}, asking});
+  ShellState away = locked;
+  away.lock.wait = "unreached";
+  areas.AddPreview("unlock-unreached", {Section::Bot, {}, {}, away});
+  ShellState pass = locked;
+  pass.lock = {"key_file", "", true};
+  pass.actionError = "wrong_pass";
+  areas.AddPreview("unlock-pass", {Section::Burner, {}, {}, pass});
+  areas.AddPreview("unlock-pass-dialog",
+                   {Section::Burner, {}, Make<UnlockPreview>(), pass, {Route{"new_message"}}});
+  pass.actionError = "too_many_tries";
+  pass.lock.retryAfterSeconds = 90;
+  areas.AddPreview("unlock-tries", {Section::Bot, {}, {}, pass});
   ShellState working;
   working.working = {"bot", "burner"};
   working.badges = {{"bot", 3}};

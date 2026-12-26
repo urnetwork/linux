@@ -174,7 +174,9 @@ UR_TEST(EachReasonForNoDaemonHasItsLineAndWhatHelps) {
            {"other_version", "replace", "sidecar_state_unavailable", ""},
            {"refused", "retry", "ur_refused", "retry"},
            {"no_sidecar", "retry", "ur_not_ready", "retry"},
-           {"locked", "unlock", "ur_locked", ""},
+           {"locked", "unlock", "ur_unlock_line", "ur_unlock"},
+           // a ur that only a terminal opens
+           {"locked", "", "ur_locked", ""},
            {"keystore_lost", "", "sidecar_state_keystore_lost", ""},
            {"not_paired", "pair", "ur_not_set_up", "ur_set_up_computer"},
            {"other_sign_in", "pair", "ur_other_sign_in", "ur_set_up_computer"},
@@ -204,6 +206,7 @@ UR_TEST(AnAppThatRunsItItselfSpeaksOfNoUr) {
            {"failed", "retry", "sidecar_state_unavailable"},
            {"not_paired", "pair", "ur_not_set_up"},
            {"other_sign_in", "pair", "sidecar_state_other_sign_in"},
+           {"locked", "unlock", "ur_unlock_line"},
            {"keystore_lost", "", "sidecar_state_keystore_lost"},
            {"other_version", "update_app", "ur_newer_than_app"},
            {"other_version", "update_ur", "ur_older_than_app"},
@@ -233,6 +236,73 @@ UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
   UR_EXPECT_TRUE(IsUrLost("reconnecting", "start_failed", ""));
   // attached, the sidecar's own state is what there is to say
   UR_EXPECT_FALSE(IsUrLost("ready", "", ""));
+}
+
+// Each thing that keeps the key away says what the person can do about it, and each way
+// that Unlock fails says so.
+UR_TEST(LockedKeysSayWhatKeepsThemShut) {
+  struct Case {
+    const char* store;
+    const char* wait;
+    const char* key;  // "" for none
+  };
+  for (const Case& c : std::vector<Case>{
+           {"secret_service", "", ""},
+           {"secret_service", "unreached", "ur_keyring_unreached"},
+           {"secret_service", "closed", "ur_keyring_closed"},
+           {"secret_service", "failed", "ur_keyring_no_answer"},
+           {"key_file", "failed", "ur_key_file_unread"},
+           {"", "unknown", "ur_key_unknown"},
+           {"secret_service", "a_newer_one", ""},
+       }) {
+    const auto words = WordsForKeyStoreWait(c.store, c.wait);
+    UR_EXPECT_TRUE((words ? std::string(words->key) : "") == c.key);
+  }
+  for (const auto& [error, key] : std::vector<std::pair<const char*, const char*>>{
+           {"wrong_pass", "ur_unlock_wrong_pass"},
+           {"still_locked", "ur_unlock_still_locked"},
+           {"unlock_refused", "ur_unlock_refused"}}) {
+    UR_EXPECT_TRUE(WordsForActionError(error)->key == std::string(key));
+    UR_EXPECT_TRUE(WordsForActionError(error, true)->key == std::string(key));
+  }
+  UR_EXPECT_TRUE(WordsForBusy("unlock_dialog", true)->key == std::string("ur_unlock_dialog"));
+  UR_EXPECT_TRUE(IsKeysLocked("locked", "unlock"));
+  // the sidecar's own word for a locked device, which no button here opens
+  UR_EXPECT_FALSE(IsKeysLocked("locked", ""));
+  UR_EXPECT_FALSE(IsKeysLocked("no_daemon", "retry"));
+}
+
+// The dialog comes once for each lock, and only to a person who is at work here.
+UR_TEST(TheUnlockDialogComesOnceAndNeverUnasked) {
+  UnlockOnce once;
+  UR_EXPECT_FALSE(once.Asks(false, true));
+  UR_EXPECT_TRUE(once.Asks(true, true));
+  // put off, wrong, busy: the card is there, and no second dialog
+  UR_EXPECT_FALSE(once.Asks(true, true));
+  UR_EXPECT_FALSE(once.Asks(true, true));
+  UR_EXPECT_FALSE(once.Asks(false, true));
+  UR_EXPECT_TRUE(once.Asks(true, true));
+  UR_EXPECT_FALSE(once.Asks(false, false));
+  // locked while another app was in front: coming back doesn't bring it either
+  UR_EXPECT_FALSE(once.Asks(true, false));
+  UR_EXPECT_FALSE(once.Asks(true, true));
+}
+
+// The widgets need GTK, so this reads their source: the system's own window follows the
+// person's press alone, and no page sends a person to a terminal who has a button.
+UR_TEST(OnlyThePressUnlocks) {
+  using urnw::testing::wiring::ReadCode;
+  const std::string form = ReadCode("sidecar/Unlock.cpp");
+  UR_EXPECT_TRUE(form.find("host_.Unlock(") != std::string::npos);
+  UR_EXPECT_TRUE(form.find("host_.Unlock(") == form.rfind("host_.Unlock("));
+  for (const char* other : {"sidecar/Screen.cpp", "sidecar/ShellFrame.cpp", "MainWindow.cpp"}) {
+    UR_EXPECT_TRUE(ReadCode(other).find(".Unlock(") == std::string::npos);
+  }
+  const std::string host = ReadCode("sidecar/Host.cpp");
+  UR_EXPECT_TRUE(host.find("daemon.unlock(") == host.rfind("daemon.unlock("));
+  // the field is emptied before anything is sent
+  UR_EXPECT_TRUE(urnw::testing::wiring::Contains(
+      form, "gtk_editable_set_text(GTK_EDITABLE(pass_->gobj()), \"\");\n  host_.Unlock("));
 }
 
 // Online, and not in the person's network: Burner, Bot and Storage would show nothing, and

@@ -79,6 +79,9 @@ class Host {
   // Each answers in the state.
   void Restart();
   void Pair();
+  // Opens this computer's keys, as the person pressed it: "" has their key store open them,
+  // which may ask in a window of its own, else `pass` is what they typed.
+  void Unlock(std::string pass);
   // Erases what this computer keeps of a network whose deletion the person confirmed here,
   // before they are signed out. `then` hears once, on the main loop, the refusal's code: ""
   // where nothing is left, and see EraseRules.hpp.
