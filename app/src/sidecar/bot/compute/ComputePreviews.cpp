@@ -261,7 +261,7 @@ urnet::SidecarComputeViewSnapshot AccountOf() {
 urnet::SidecarComputeViewSnapshot CreditsOf() {
   auto sample = AccountOf();
   sample.credit_read = ReadOf();
-  auto& rows = sample.credit_rows.emplace();
+  std::decay_t<decltype(*sample.credit_rows)> rows;
   const auto add = [&rows](const char* day, const char* kind, const char* state, int64_t cents) {
     urnet::SidecarComputeCreditRow row;
     row.key = "c" + std::to_string(rows.size());
@@ -298,9 +298,7 @@ urnet::SidecarComputeViewSnapshot CreditsOf() {
   add("2026-11-14", urnet::SidecarComputeCreditAdjustment, urnet::SidecarComputeCreditUsed, 300);
   add("2025-11-02", urnet::SidecarComputeCreditPromotion, urnet::SidecarComputeCreditExpired, 1000)
       ->expired_nano_usd = 412 * kCent;
-  auto& list = sample.credit_list.emplace();
-  list.count = list.total_count = static_cast<int64_t>(rows.size());
-  list.reset = true;
+  SampleRows(sample.credit_list, sample.credit_rows, std::move(rows));
   return sample;
 }
 

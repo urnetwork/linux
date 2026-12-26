@@ -11,6 +11,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <memory>
@@ -591,6 +592,9 @@ struct App {
     } else {
       g_unsetenv("URNW_ONBOARDING_PREVIEW");
     }
+    // as the app starts: the introduction counts its steps in what this opens
+    std::string at = "/tmp/compute-bar-XXXXXX";
+    Expect(::mkdtemp(at.data()) && host.Initialize(at, ""), "the app starts with an empty folder");
     window = std::make_unique<urnw::MainWindow>(host);
     window->present();
     Settle(2500);

@@ -432,7 +432,7 @@ void ReportFonts(const std::vector<Gtk::Widget*>& parts) {
 
 void AddShellPreviews(Areas& areas) {
   areas.AddPreview("kit", {Section::Account, {}, Make<KitPreview>()});
-  areas.AddPreview("compute-bar", {Section::Connect, Make<ComputeBarPreview>(), {}});
+  areas.AddPreview("compute-bar", {Section::Account, {}, Make<ComputeBarPreview>()});
   areas.AddPreview("controls", {Section::Account, {}, Make<ControlsPreview>()});
   areas.AddPreview("reads", {Section::Account, {}, Make<ReadsPreview>()});
   areas.AddPreview("list", {Section::Support, {}, Make<ListPreview>()});
