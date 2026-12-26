@@ -53,6 +53,8 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
     if (shown_ && shown_->facts)
       this->context().open(AmplifiersRoute(shown_->facts->open_agent_id));
   });
+  // apart from what it has, and the last
+  content_.AddCard(end_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
   column().AddBlock(read_);
 
@@ -84,6 +86,7 @@ void AgentScreen::Draw(const Snapshot* snapshot) {
   if (snapshot && snapshot->facts) {
     DrawFacts();
     DrawParts();
+    DrawEnd();
   } else if (!part_.empty()) {
     // what it had goes with it
     OpenPart("");
@@ -113,7 +116,8 @@ void AgentScreen::DrawFacts() {
     if (value.find_first_not_of(" \t\n") != std::string::npos) lines.emplace_back(label, value);
   };
   add(T_("bot_agent_status", "Status"),
-      JoinFacts({AgentStateWords(facts.state, facts.retired), UnverifiedWords(facts.trusted)}));
+      JoinFacts({AgentStateWords(facts.state, facts.retired, facts.stopped),
+                 UnverifiedWords(facts.trusted)}));
   add(T_("bot_agent_task", "Task"), JoinFacts({Shown(facts.task), Shown(facts.activity)}));
   add(T_("bot_agent_runs_on", "Runs on"), Shown(facts.host_name));
   add(T_("bot_agent_model", "Model"), NameOfModel(facts.model_name, facts.model));
@@ -123,6 +127,64 @@ void AgentScreen::DrawFacts() {
                  : facts.strength == "weak" ? T_("bot_harness_weak", "Weak harness")
                                             : ""}));
   facts_.Show(lines);
+}
+
+// What came of ending it, where that isn't simply done.
+std::string AgentScreen::NotEnded(const std::string& outcome) const {
+  const std::string name = InSentence(Shown(name_));
+  if (outcome == urnet::SidecarAgentEndNotHere)
+    return Format(T_("bot_agent_end_not_here",
+                     "{} doesn’t work on this device. End it on the device it works on."),
+                  name);
+  if (outcome == urnet::SidecarAgentEndFailed)
+    return Format(T_("bot_agent_end_failed", "{} couldn’t be ended. Try again."), name);
+  if (outcome == urnet::SidecarAgentEndUnsure)
+    return Format(T_("bot_agent_end_unsure", "No answer came. {} may have ended."), name);
+  return {};
+}
+
+void AgentScreen::DrawEnd() {
+  const bool done = shown_->end_outcome == urnet::SidecarAgentEndDone;
+  const std::string why = NotEnded(shown_->end_outcome);
+  // whether it can be ended, and here, is the core's word
+  const bool offers = !done && (shown_->can_end || shown_->ending);
+  std::vector<std::string> keys;
+  if (done || offers || !why.empty()) keys = {done ? "done" : offers ? "end" : "why"};
+  end_.Show(keys, [&](Row& row, size_t) {
+    row.ShowWhole();
+    row.SetNoteLines(-1);
+    if (done) {
+      row.SetTitle(Format(T_("bot_agent_end_done", "{} has ended."), InSentence(Shown(name_))));
+      row.SetNote(shown_->end_retired
+                      ? std::string()
+                      : std::string(T_("bot_agent_end_later",
+                                       "It leaves the lists on your other devices once this one "
+                                       "is online.")));
+      return;
+    }
+    if (!offers) {
+      row.SetTitle(why);
+      return;
+    }
+    row.SetTitle(T_("bot_agent_end", "End agent"));
+    row.SetNote(why);
+    row.SetDanger(true);
+    row.OnPress([this] { AskEnd(); });
+    row.SetBusy(shown_->ending);
+  });
+}
+
+void AgentScreen::AskEnd() {
+  if (!shown_ || !shown_->can_end || shown_->ending) return;
+  Question question;
+  question.title = Format(T_("bot_agent_end_title", "End {}?"), InSentence(Shown(name_)));
+  question.body = T_("bot_agent_end_body",
+                     "This can’t be undone. Its work on this device stops, and it leaves your "
+                     "lists. What it wrote stays. A session in another program, such as Claude "
+                     "Code, goes on without it.");
+  question.act = T_("bot_agent_end", "End agent");
+  question.danger = true;
+  Confirm(*this, question, [this] { Act([](const Controller& c) { c.end(); }); });
 }
 
 // How many of a thing it has and the way to them, or that there are none.
@@ -279,7 +341,7 @@ void AgentScreen::DrawInner() {
       row.SetTitle(Shown(child.key));
       row.SetNote(JoinFacts({Shown(child.host_name), Shown(child.task)}));
       row.SetStatus(AgentDot(child.state, child.retired),
-                    AgentStateWords(child.state, child.retired));
+                    AgentStateWords(child.state, child.retired, child.stopped));
       row.OnPress([this, key = child.key] { context().open(AgentRoute(key)); });
     } else {
       const auto& run = runs[index];

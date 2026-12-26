@@ -21,7 +21,9 @@ namespace urnw::sidecar::bot {
 
 // By a SidecarAgentState* id. The mark stands beside the word, never alone.
 Dot AgentDot(const std::string& state, bool retired = false);
-std::string AgentStateWords(const std::string& state, bool retired = false);
+// `stopped`: the person stopped it, and it stays so until its next prompt. It has the idle
+// state's mark.
+std::string AgentStateWords(const std::string& state, bool retired = false, bool stopped = false);
 
 // "Unverified", or "" for a sender whose name is checked.
 std::string UnverifiedWords(bool verified);

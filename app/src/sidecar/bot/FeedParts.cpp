@@ -25,8 +25,9 @@ Dot AgentDot(const std::string& state, bool retired) {
   return Dot::Idle;
 }
 
-std::string AgentStateWords(const std::string& state, bool retired) {
+std::string AgentStateWords(const std::string& state, bool retired, bool stopped) {
   if (retired) return T_("bot_agent_retired", "Retired");
+  if (stopped) return T_("bot_run_stopped", "Stopped");
   if (state == "working") return T_("bot_agent_status_working", "Working");
   if (state == "waiting") return T_("bot_agent_status_waiting", "Waiting");
   if (state == "idle") return T_("bot_agent_status_idle", "Idle");

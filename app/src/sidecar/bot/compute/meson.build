@@ -38,6 +38,8 @@ sidecar_sources += files(
 )
 sidecar_test_sources += files(
   '../../../../tests/SidecarCloudUncheckedTest.cpp',
+  '../../../../tests/SidecarBotAgentEndTest.cpp',
+  '../../../../tests/SidecarCloudSignInTest.cpp',
   '../../../../tests/SidecarProviderKeysTest.cpp',
   '../../../../tests/SidecarProviderNoticesTest.cpp',
 )

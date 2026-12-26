@@ -204,7 +204,8 @@ void AgentStrip::Place() {
     }
     before = card.button;
     const std::string state =
-        JoinFacts({AgentStateWords(agent.state, agent.retired), Shown(agent.host_name)});
+        JoinFacts({AgentStateWords(agent.state, agent.retired, agent.stopped),
+                   Shown(agent.host_name)});
     const std::string shown = agent.state + (agent.retired ? "/retired " : " ") + state;
     if (shown != card.shown) {
       card.shown = shown;
@@ -528,8 +529,8 @@ void FeedScreen::DrawMentions() {
     if (index < agents.size()) {
       const auto& agent = agents[index];
       row.SetTitle("@" + Shown(agent.key));
-      row.SetNote(JoinFacts({AgentStateWords(agent.state, agent.retired), Shown(agent.host_name),
-                             Shown(agent.task)}));
+      row.SetNote(JoinFacts({AgentStateWords(agent.state, agent.retired, agent.stopped),
+                             Shown(agent.host_name), Shown(agent.task)}));
     } else {
       row.SetTitle(kMentionAll);
       row.SetNote(T_("bot_agents_all_agents", "All agents"));

@@ -752,7 +752,7 @@ urnet::SidecarAgentSnapshot AgentOf() {
       {"run2", "claude-opus-5-5", "Claude Opus 5.5", Now() - 4000 * kMinuteMillis,
        Now() - 3900 * kMinuteMillis, 1, false}};
   agent.run_count = 2;
-  agent.can_message = true;
+  agent.can_message = agent.can_end = true;
   return agent;
 }
 
@@ -1216,6 +1216,26 @@ void AddBotPreviews(Areas& areas) {
     urnet::SidecarAgentSnapshot sample = AgentOf();
     sample.open_thread_key = "thread1";
     sample.thread = ThreadOf();
+    return sample;
+  });
+  // it was stopped, its end was asked for, and it has ended
+  agent("bot-agent-stopped", "", [] {
+    urnet::SidecarAgentSnapshot sample = AgentOf();
+    sample.facts->state = urnet::SidecarAgentStateIdle;
+    sample.facts->stopped = true;
+    sample.end_outcome = urnet::SidecarAgentEndUnsure;
+    return sample;
+  });
+  agent("bot-agent-ending", "", [] {
+    urnet::SidecarAgentSnapshot sample = AgentOf();
+    sample.can_end = false;
+    sample.ending = true;
+    return sample;
+  });
+  agent("bot-agent-ended", "", [] {
+    urnet::SidecarAgentSnapshot sample = AgentOf();
+    sample.can_end = sample.can_message = false;
+    sample.end_outcome = urnet::SidecarAgentEndDone;
     return sample;
   });
   agent("bot-agent-gone", "", [] {

@@ -36,6 +36,9 @@ class AgentScreen final
 
   void SetPart(Row& row, const char* part, int64_t count, const std::string& none);
   void DrawFacts();
+  std::string NotEnded(const std::string& outcome) const;
+  void DrawEnd();
+  void AskEnd();
   void DrawParts();
   void DrawRuns(const std::string& unavailable);
   void OpenPart(const std::string& part);
@@ -57,6 +60,7 @@ class AgentScreen final
   Row* reviewer_ = nullptr;
   Row* amplifiers_ = nullptr;
   bool runsFailed_ = false;
+  KeyedGroup end_;
 
   std::string part_;  // the one whose page is open, "" for none
   Group summaries_;
