@@ -47,6 +47,7 @@ struct SdkTab {
   int64_t badge_count = 0;
   bool badge_over = false;
   bool working = false;
+  bool needs_you = false;
 };
 struct SdkRow {
   std::string id;
@@ -511,6 +512,8 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state.badges == (std::vector<Badge>{{"burner", 7}, {"support", 99, true}}));
   UR_EXPECT_TRUE(state.working == std::vector<std::string>{"bot"});
+  // a section at work waits for nobody
+  UR_EXPECT_TRUE(state.needing.empty());
   UR_EXPECT_TRUE(state.settingsRows == (std::vector<ShellRow>{
                                            {"pending_approvals", "approvals", true},
                                            {"survey", "", true}}));
@@ -525,13 +528,19 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   shell.update_required = false;
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state == before);
+  // the dot comes beside the work, and is a change of its own
+  shell.tabs->at(2).needs_you = true;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state.needing == std::vector<std::string>{"bot"} &&
+                 state.working == before.working && state != before);
   // what the snapshot has no word on stays
   UR_EXPECT_TRUE(state.state == "online" && state.developer);
   // the bar goes when the sdk says none, with all that was in it
   shell.bar = SdkBar{};
   shell.tabs.reset();
   TakeShell(state, shell);
-  UR_EXPECT_TRUE(state.bar == MigrationBar{} && state.badges.empty() && state.working.empty());
+  UR_EXPECT_TRUE(state.bar == MigrationBar{} && state.badges.empty() && state.working.empty() &&
+                 state.needing.empty());
 }
 
 UR_TEST(TheSdksScreenNamesHaveTheirRoutes) {

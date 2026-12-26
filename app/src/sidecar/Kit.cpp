@@ -181,6 +181,11 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 }
 .ur-sc-badge:dir(rtl) { margin: -6px 14px 0 0; }
 .ur-sc-tabs.beside .ur-sc-badge { margin: 0; }
+.ur-sc-tab-dot {
+  background-color: $accent; border-radius: 999px; min-width: 8px; min-height: 8px;
+  margin: -2px 0 0 14px;
+}
+.ur-sc-tab-dot:dir(rtl) { margin: -2px 14px 0 0; }
 .ur-sc-migration { background-color: $card; border-bottom: 1px solid $hairline; padding: 4px 8px 4px 16px; }
 .ur-sc-split > .sidebar-pane { background-color: $page; border-right: 1px solid $hairline; }
 .ur-sc-split > .sidebar-pane:dir(rtl) { border-right: none; border-left: 1px solid $hairline; }

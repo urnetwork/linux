@@ -95,6 +95,7 @@ struct ShellState {
   bool inApp = false;  // the daemon is this app's own, not the person's ur
   std::vector<Badge> badges;
   std::vector<std::string> working;  // the ids of the sections whose icon moves
+  std::vector<std::string> needing;  // of those with a dot: an agent waits for the person
   std::vector<ShellRow> settingsRows;
   MigrationBar bar;
   // the network uses something that this version doesn't know (owner decision 1264)
@@ -106,7 +107,8 @@ struct ShellState {
     return open == other.open && state == other.state && reason == other.reason &&
            action == other.action && busy == other.busy && actionError == other.actionError &&
            helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
-           badges == other.badges && working == other.working && settingsRows == other.settingsRows && bar == other.bar &&
+           badges == other.badges && working == other.working && needing == other.needing &&
+           settingsRows == other.settingsRows && bar == other.bar &&
            updateRequired == other.updateRequired && developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
@@ -118,10 +120,12 @@ template <typename Snapshot>
 void TakeShell(ShellState& state, const Snapshot& shell) {
   state.badges.clear();
   state.working.clear();
+  state.needing.clear();
   if (shell.tabs) {
     for (const auto& tab : *shell.tabs) {
       if (tab.has_badge) state.badges.push_back({tab.id, tab.badge_count, tab.badge_over});
       if (tab.working) state.working.push_back(tab.id);
+      if (tab.needs_you) state.needing.push_back(tab.id);
     }
   }
   state.updateRequired = shell.update_required;

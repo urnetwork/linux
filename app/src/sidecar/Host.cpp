@@ -444,6 +444,7 @@ void Host::ReadShell(bool ask) {
         ShellState state = state_;
         state.badges = read.badges;
         state.working = read.working;
+        state.needing = read.needing;
         state.settingsRows = read.settingsRows;
         state.bar = read.bar;
         state.updateRequired = read.updateRequired;

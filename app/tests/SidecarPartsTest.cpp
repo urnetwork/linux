@@ -8,6 +8,7 @@
 // The app's Go compiler (storage/GoCompiler.hpp): it goes without a question.
 // Over the composer of a run (bot/RunComposer.hpp): where a message waits for a model, the
 // list of models is a press away, and what was typed stays.
+// Bot's tab (SectionTabs.hpp): a dot while an agent waits for the person, which moves nothing.
 // The app's own objects draw them; a runner with no display skips it (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
@@ -23,6 +24,7 @@
 
 #include "DrawnFrames.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/SectionTabs.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
@@ -589,6 +591,55 @@ void ActionsKeepToThePage() {
 
 // A field keeps what the person types while the text of a snapshot is on its way, and lets go
 // of it where another text is in force.
+// The dots of the tabs that are drawn now.
+void DotsIn(Gtk::Widget& widget, std::vector<Gtk::Widget*>& dots) {
+  if (widget.has_css_class("ur-sc-tab-dot") && widget.get_mapped()) dots.push_back(&widget);
+  for (Gtk::Widget* child = widget.get_first_child(); child; child = child->get_next_sibling())
+    DotsIn(*child, dots);
+}
+
+bool IsNamed(Gtk::Widget& widget, const char* name) {
+  char* other = gtk_test_accessible_check_property(
+      GTK_ACCESSIBLE(widget.gobj()), GTK_ACCESSIBLE_PROPERTY_LABEL, name, -1);
+  const bool same = !other;
+  g_free(other);
+  return same;
+}
+
+void BotHasADotWhileAnAgentWaits() {
+  for (const SectionBar form : {SectionBar::WideRail, SectionBar::Bottom}) {
+    Gtk::Window window;
+    SectionTabs tabs([](Section) {});
+    tabs.SetForm(form);
+    window.set_default_size(500, 400);
+    window.set_child(tabs);
+    window.present();
+    const auto at = [&] {
+      std::vector<Gtk::Widget*> dots;
+      DotsIn(tabs, dots);
+      return dots;
+    };
+    Gtk::Widget* bot = tabs.get_first_child();
+    for (size_t i = 0; i < static_cast<size_t>(Section::Bot); ++i) bot = bot->get_next_sibling();
+    tabs.Show({}, {"bot"}, {});
+    Settle();
+    int before = 0, after = 0, least = 0, base = 0;
+    bot->measure(Gtk::Orientation::HORIZONTAL, -1, least, before, base, base);
+    Expect(at().empty() && IsNamed(*bot, "Bot, Working"), "work alone puts no dot on Bot");
+    tabs.Show({}, {"bot"}, {"bot"});
+    Settle();
+    bot->measure(Gtk::Orientation::HORIZONTAL, -1, least, after, base, base);
+    Expect(at().size() == 1 && at().front()->is_ancestor(*bot),
+           "an agent that waits puts one there");
+    Expect(IsNamed(*bot, "Bot, Working, Needs you"), "the tab's name says it beside the work");
+    Expect(before == after, "the dot takes no room");
+    tabs.Show({}, {}, {});
+    Settle();
+    Expect(at().empty() && IsNamed(*bot, "Bot"), "it goes with the last one that waits");
+    window.unset_child();
+  }
+}
+
 void AFieldTakesAnotherText() {
   std::string typed;
   bot::AnswerField field("Instructions", [&typed](const std::string& text) { typed = text; });
@@ -628,6 +679,7 @@ extern "C" int __wrap_main(int, char**) {
   TheGoCompilerGoesWithoutAQuestion();
   ActionsKeepToThePage();
   AFieldTakesAnotherText();
+  BotHasADotWhileAnAgentWaits();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
 }

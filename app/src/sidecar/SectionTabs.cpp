@@ -90,6 +90,14 @@ SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
     tab.moving = dynamic_cast<SectionIcon*>(icon);
     tab.marked.set_child(*icon);
     tab.marked.set_halign(Gtk::Align::CENTER);
+    // over the icon's corner in every form, where it takes no room and moves nothing
+    tab.dot.add_css_class("ur-sc-tab-dot");
+    tab.dot.set_halign(Gtk::Align::START);
+    tab.dot.set_valign(Gtk::Align::START);
+    tab.dot.set_visible(false);
+    shipped::MarkDecorative(tab.dot);
+    tab.marked.add_overlay(tab.dot);
+    tab.marked.set_clip_overlay(tab.dot, false);
     tab.line.append(tab.accent);
     tab.line.append(tab.marked);
     tab.line.append(tab.title);
@@ -156,7 +164,8 @@ void SectionTabs::Select(Section section) {
   }
 }
 
-void SectionTabs::Show(const std::vector<Badge>& badges, const std::vector<std::string>& working) {
+void SectionTabs::Show(const std::vector<Badge>& badges, const std::vector<std::string>& working,
+                       const std::vector<std::string>& needing) {
   for (const SectionInfo& info : kSections) {
     Tab& tab = tabs_[static_cast<size_t>(info.section)];
     const auto badge = std::find_if(badges.begin(), badges.end(),
@@ -169,6 +178,9 @@ void SectionTabs::Show(const std::vector<Badge>& badges, const std::vector<std::
         tab.moving && std::find(working.begin(), working.end(), info.id) != working.end();
     if (tab.moving) tab.moving->SetWorking(works);
     if (works) name += ", " + Glib::ustring(T_("bot_agent_status_working", "Working"));
+    const bool needs = std::find(needing.begin(), needing.end(), info.id) != needing.end();
+    tab.dot.set_visible(needs);
+    if (needs) name += ", " + Glib::ustring(T_("programs_group_needs_you", "Needs you"));
     if (!text.empty()) name += ", " + SpokenBadge(info.section, badge->count);
     shipped::SetAccessibleLabel(tab.button, name);
   }

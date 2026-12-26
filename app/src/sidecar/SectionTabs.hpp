@@ -1,7 +1,8 @@
 // The five sections as tabs, an icon and a title each (DESIGN-UI.md Tabs): beside
 // the title down a wide window's side, over it on a medium one's, and along a
-// narrow one's foot. A section with something unread or waiting carries its count, and
-// Bot's and Burner's icon moves while there is work.
+// narrow one's foot. A section with something unread or waiting carries its count, Bot's a
+// dot without one while an agent waits for the person, and Bot's and Burner's icon moves
+// while there is work.
 //
 // GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
@@ -31,8 +32,9 @@ class SectionTabs : public Gtk::Box {
 
   void SetForm(SectionBar form);
   void Select(Section section);
-  // `working` has the ids of the sections at work.
-  void Show(const std::vector<Badge>& badges, const std::vector<std::string>& working);
+  // `working` has the ids of the sections at work, `needing` those that get the dot.
+  void Show(const std::vector<Badge>& badges, const std::vector<std::string>& working,
+            const std::vector<std::string>& needing);
 
  private:
   struct Tab {
@@ -41,7 +43,8 @@ class SectionTabs : public Gtk::Box {
     Gtk::Box accent;
     Gtk::Label title;
     Gtk::Label badge;
-    Gtk::Overlay marked;  // the icon, with the badge over its corner
+    Gtk::Box dot;
+    Gtk::Overlay marked;  // the icon, with the dot or the badge over its corner
     SectionIcon* moving = nullptr;  // that icon, where it can move
   };
   std::array<Tab, kSections.size()> tabs_;

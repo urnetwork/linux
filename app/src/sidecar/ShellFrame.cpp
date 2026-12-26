@@ -491,8 +491,8 @@ void ShellFrame::Show() {
 
 void ShellFrame::ShowState() {
   const ShellState& state = host_.state();
-  sideTabs_.Show(state.badges, state.working);
-  footTabs_.Show(state.badges, state.working);
+  sideTabs_.Show(state.badges, state.working, state.needing);
+  footTabs_.Show(state.badges, state.working, state.needing);
   update_->Show(state.updateRequired);
   migration_->Show(state.bar);
   unlock_.Follow();
