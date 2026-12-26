@@ -483,6 +483,10 @@ void ThePillsNameWhatIsLeftOpenWhereItFits() {
     Settle();
     std::vector<Gtk::Button*> pills;
     Find(static_cast<Gtk::Widget&>(head.under()), pills);
+    // those of a fact that isn't there are out of sight
+    pills.erase(std::remove_if(pills.begin(), pills.end(),
+                               [](Gtk::Button* pill) { return !pill->get_mapped(); }),
+                pills.end());
     std::vector<Gtk::Label*> words;
     if (!pills.empty()) Find(static_cast<Gtk::Widget&>(*pills.back()), words);
     const std::string said = words.empty() ? "" : words.back()->get_text().raw();

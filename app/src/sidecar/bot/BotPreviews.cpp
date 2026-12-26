@@ -127,7 +127,8 @@ urnet::SidecarThreadSnapshot ShortThread() {
 urnet::SidecarThreadSnapshot MailThread() {
   ThreadSample thread;
   thread.Person("Has Marta sent the lease yet? Tell me when it starts.");
-  auto& read = thread.Tool("mail_read", "m-1", urnet::SidecarThreadToolDone,
+  const std::string tool = "mail_read";
+  auto& read = thread.Tool(tool, "m-1", urnet::SidecarThreadToolDone,
                            "Hi Sam,\nHere is the lease, signed by both of us.\nIt starts on "
                            "1 February.\nThe keys are with the neighbor.\nCall me when you are "
                            "there.\nMarta\n");
@@ -135,7 +136,7 @@ urnet::SidecarThreadSnapshot MailThread() {
   read.mail->address = "sam@mail.example.com";
   read.mail->sender = "Marta";
   read.mail->subject = "Your lease";
-  thread.Tool("mail_read", "m-2", urnet::SidecarThreadToolRunning);
+  thread.Tool(tool, "m-2", urnet::SidecarThreadToolRunning);
   return thread.Take();
 }
 

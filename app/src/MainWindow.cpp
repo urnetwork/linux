@@ -3195,12 +3195,12 @@ void MainWindow::BuildHome() {
     if (!sections_) return;
     sections_->Follow(sidecar::Section::Account, {sidecar::Route{"settings"}, route});
   };
-  settingsPage_->sheet_open = [this] { return sheetOpen_; };
-  settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   // Settings > Connections: the hosted proxies row of an account that needs Pro
   settingsPage_->on_hosted_proxies_upgrade = [this] {
     OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
   };
+  settingsPage_->sheet_open = [this] { return sheetOpen_; };
+  settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   shell_->SetPage("settings", *settingsPage_);
   networkPage_->on_open_blocked_locations = [this] {
     if (settingsPage_) settingsPage_->ShowBlockedLocationsSheet();

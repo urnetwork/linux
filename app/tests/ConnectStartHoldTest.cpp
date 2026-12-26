@@ -443,7 +443,7 @@ UR_TEST(ConnectStartHoldWiring_TheAppHoldsWhileTheGateWaits) {
                      "RunCommand(ConnectCommandQueue::Kind::Device,"));
   const std::string startAndConnect = Body(sdk, "bool SdkHost::StartAndConnect(");
   UR_EXPECT_TRUE(InOrder(startAndConnect,
-                         {"outcome->result = StartTunnel(reason, location);",
+                         {"outcome->result = StartTunnel(reason, location, target.prompt);",
                           "outcome->lastError = LastTunnelError();",
                           "if (outcome->result == TunnelStartResult::Started) {",
                           "startGateHeld_ = false;", "} else {",

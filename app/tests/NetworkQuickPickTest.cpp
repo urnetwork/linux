@@ -145,6 +145,10 @@ UR_TEST(NetworkQuickPick_BothBlockedLocationsRowsOpenTheSameGuardedSheet) {
       std::string::npos);
   UR_EXPECT_TRUE(QuickPickInOrder(
       QuickPickBody(settings, "void SettingsPage::ShowBlockedLocationsSheet()"),
+      {"with_account_sign_in([this] { OpenBlockedLocationsSheet(); });",
+       "OpenBlockedLocationsSheet();"}));
+  UR_EXPECT_TRUE(QuickPickInOrder(
+      QuickPickBody(settings, "void SettingsPage::OpenBlockedLocationsSheet()"),
       {"!host_.AuthEpochCurrent(blockedLocationsAuthEpoch_)", "sheet_open && sheet_open()",
        "blockedSheet_ && blockedSheet_->get_visible()",
        "if (!blockedSheet_)", "std::make_unique<SettingsBlockedLocationsSheet>",

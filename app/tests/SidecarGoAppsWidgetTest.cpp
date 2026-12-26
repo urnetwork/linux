@@ -102,11 +102,21 @@ bool Walk(Gtk::Widget& from, const std::function<bool(Gtk::Widget&)>& is) {
   return false;
 }
 
+// A text without the marks that keep a value in its own direction.
+std::string Plain(std::string text) {
+  for (const char* mark : {"\u2068", "\u2069"}) {
+    for (size_t at = text.find(mark); at != std::string::npos; at = text.find(mark))
+      text.erase(at, 3);
+  }
+  return text;
+}
+
 // Whether the page, or one of its windows, shows a text with `words` in it.
 bool Says(Gtk::Widget& from, const std::string& words) {
   return Walk(from, [&](Gtk::Widget& at) {
     auto* label = dynamic_cast<Gtk::Label*>(&at);
-    return label && label->get_mapped() && label->get_text().find(words) != Glib::ustring::npos;
+    return label && label->get_mapped() &&
+           Plain(label->get_text()).find(words) != std::string::npos;
   });
 }
 bool AnyWindowSays(const std::string& words) {
@@ -120,7 +130,7 @@ Gtk::Button* ButtonOf(Gtk::Widget& from, const std::string& label) {
   Gtk::Button* found = nullptr;
   Walk(from, [&](Gtk::Widget& at) {
     auto* button = dynamic_cast<Gtk::Button*>(&at);
-    if (button && button->get_mapped() && button->get_label().raw() == label) found = button;
+    if (button && button->get_mapped() && Plain(button->get_label()) == label) found = button;
     return found != nullptr;
   });
   return found;
@@ -388,7 +398,7 @@ void StopAsksNothingFirst(Shell& shell) {
   Expect(ButtonOf(one.column, "Stop") == nullptr, "on one device its row has none of its own");
 
   one.Show(GoAppOnTwoOf());
-  Press(one.column, "Stop");
+  Press(*RowOf(one.column, "This device"), "Stop");
   ExpectAsked({"stop this"}, "on two each row stops its own");
   Expect(Says(one.column, "Still needed?"), "and it asks whether it is still needed");
 }
@@ -611,11 +621,11 @@ void ASlowRunSaysWhyUnderTheDevices(Shell& shell) {
   Expect(!Says(one.column, "where ur interprets Go apps"), "a run says nothing of its speed");
   for (auto& run : *app.runs) run.slow = true;
   one.Show(app);
-  Expect(Says(one.column, "It runs slowly on this device, where ur interprets Go apps and doesn't "
+  Expect(Says(one.column, "It runs slowly on this device, where ur interprets Go apps and doesn’t "
                           "compile them."),
          "a slow one here says why");
-  Expect(Says(one.column, "It runs slowly on \u2068nas\u2069, where ur interprets Go apps and "
-                          "doesn't compile them."),
+  Expect(Says(one.column, "It runs slowly on nas, where ur interprets Go apps and doesn’t "
+                          "compile them."),
          "and one elsewhere names its device");
 }
 

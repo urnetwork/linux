@@ -22,6 +22,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/SignOutAsk.hpp"
 #include "sidecar/bot/BotPreviews.hpp"
+#include "sidecar/storage/Storage.hpp"
 
 namespace {
 
@@ -95,6 +96,8 @@ struct Shell {
   Shell() {
     account::AddSetUp(areas);
     account::AddWaiting(areas);
+    account::AddTakeBack(areas);
+    storage::AddStorageHome(areas);
     account::AddTeamPlan(areas);
     account::AddSignOutPreviews(areas);
     bot::AddBotPreviews(areas);
@@ -110,6 +113,10 @@ struct Shell {
 struct Shown {
   Shown(Shell& shell, const std::string& name, int height) {
     const auto* preview = shell.areas.FindPreview(name);
+    if (!preview) {
+      std::printf("FAIL  there is a preview \"%s\"\n", name.c_str());
+      std::exit(1);
+    }
     page = preview->detail({shell.host, shell.notices, {}, [](Route) {}, {}, [] {}});
     window.set_default_size(700, height);
     window.set_child(*page);
