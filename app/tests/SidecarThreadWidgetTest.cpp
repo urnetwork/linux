@@ -1203,6 +1203,57 @@ void AChoiceScrollsWithWhatIsAsked() {
   Expect(rows.size() == 9 && rows.front()->get_sensitive(), "a plan's limit is answered at once");
 }
 
+// A call that nothing was left to pay: "Add credit" leads to the balance and answers
+// nothing, so the question is still there for the person's Retry.
+void AddCreditOpensTheBalanceAndAnswersNothing() {
+  std::string answered;
+  int opened = 0;
+  bot::CardActions actions;
+  actions.choose = [&answered](const std::string& key, const std::string& option) {
+    answered += key + " " + option;
+  };
+  actions.addCredit = [&opened] { ++opened; };
+  bot::RunCards cards(std::move(actions));
+  urnet::SidecarRunRequest request;
+  request.key = "request1";
+  request.kind = urnet::SidecarRunRequestSelect;
+  request.purpose = urnet::SidecarRunPurposeModelFailure;
+  request.message = "Nothing is left to pay with.";
+  request.can_answer = true;
+  urnet::SidecarRunRequestOption credit, retry;
+  credit.option = "o1";
+  credit.choice = urnet::SidecarRunChoiceAddCredit;
+  retry.option = "o2";
+  retry.choice = urnet::SidecarRunChoiceRetry;
+  request.options = urnet::SidecarRunRequestOptionList{credit, retry};
+  const auto show = [&] {
+    cards.Begin();
+    cards.Show(request);
+    cards.End();
+    Settle();
+  };
+  show();
+  NarrowPage page(cards);
+  Settle();
+  std::vector<Row*> rows;
+  Find(static_cast<Gtk::Widget&>(cards), rows);
+  Expect(rows.size() == 2 && rows.front()->get_sensitive(), "both choices are there");
+  if (rows.size() != 2) return;
+  g_signal_emit_by_name(rows.front()->gobj(), "activate");
+  Frames(5);
+  Expect(opened == 1 && answered.empty(),
+         "Add credit opens the balance and answers nothing: " + answered);
+  show();
+  Expect(cards.count() == 1 && rows.back()->get_sensitive(), "the question is still there");
+  g_signal_emit_by_name(rows.back()->gobj(), "activate");
+  Frames(5);
+  Expect(opened == 1 && answered == "request1 o2", "and Retry sends its own answer: " + answered);
+  request.can_answer = false;
+  show();
+  Expect(!rows.front()->get_sensitive() && !rows.back()->get_sensitive(),
+         "it is off where the other choices are off");
+}
+
 void APromptOfAnotherHarnessStandsWhole() {
   bot::AttachedAsk ask([](std::function<void(const urnet::SidecarAttachedRunsViewController&)>) {});
   urnet::SidecarAttachedRun run;
@@ -1716,6 +1767,7 @@ extern "C" int __wrap_main(int, char**) {
   ANumberToCompareReadsFromTheLeft();
   AYesOrNoHasNoFirst();
   AChoiceScrollsWithWhatIsAsked();
+  AddCreditOpensTheBalanceAndAnswersNothing();
   APromptOfAnotherHarnessStandsWhole();
   WhatASendNeedsStandsWhole();
   TheDeadlinesClockHasOneKindOfDigits();

@@ -299,6 +299,7 @@ void RunScreen::MakeParts() {
     DrawSheets();
   };
   act.openKey = [this](const std::string& key) { context().open(ProviderKeyRoute(key)); };
+  act.addCredit = [this] { context().open({"T7"}); };
   act.setAlwaysWait = [this](const std::string& plan, bool wait) {
     ActRequests([=](const auto& c) { c.setAlwaysWait(plan, wait); });
   };
