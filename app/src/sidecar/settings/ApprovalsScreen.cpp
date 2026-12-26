@@ -298,6 +298,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }};
     outcome_.Show(outcome, dismiss);
+    OpenLoss(snapshot);
     if (!snapshot || !snapshot->detail) {
       shown_ = 0;
       ShowFoot({});
@@ -311,6 +312,19 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   }
 
  private:
+  // Nothing was signed, since files would open on no device any more: the removal's own page
+  // shows which, and asks again. Told before that page opens, so that coming back doesn't
+  // open it once more.
+  void OpenLoss(const Snapshot* snapshot) {
+    const bool loses =
+        snapshot && snapshot->outcome_id == urnet::SidecarApprovalsOutcomeLosesFiles;
+    const bool wasOpened = std::exchange(lossOpened_, loses);
+    if (!loses || wasOpened) return;
+    Act([](const Controller& c) { c.dismissOutcome(); });
+    context().open(Route{"other_devices",
+                         snapshot->outcome_alarm_id + "/" + snapshot->outcome_device_key});
+  }
+
   void ShowDetail(const Detail& detail, const std::string& deciding) {
     const bool idle = deciding.empty();
     std::vector<ApprovalSentence> meanings = ApprovalSentencesOf(detail.meanings);
@@ -534,6 +548,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   }
 
   bool started_ = false;  // the request that the page was opened for
+  bool lossOpened_ = false;  // the page of the removal, for the answer that is shown
   int64_t shown_ = 0;  // the open item's version, 0 for none
   MessageCard outcome_;
   ToConfirmRow toConfirm_;

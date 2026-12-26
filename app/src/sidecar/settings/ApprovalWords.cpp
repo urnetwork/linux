@@ -980,6 +980,8 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
                : "";
   if (outcome == "done") return T_("settings_approvals_recorded", "Decision recorded");
   if (outcome == urnet::SidecarApprovalsOutcomeEnded) return ApprovalEndedWords();
+  // the page of the removal says it, and opens at once
+  if (outcome == urnet::SidecarApprovalsOutcomeLosesFiles) return {};
   if (outcome == "cosign")
     return T_("approval_outcome_cosign", "Signed. Another admin must sign too.");
   if (outcome == "changed")

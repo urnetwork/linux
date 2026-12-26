@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
 #include <chrono>
+#include <utility>
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -294,6 +295,16 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     presence_ = planHead_.AddNote(
         T_("other_device_no_key_here",
            "This needs a presence check, and this device has no key for it. Use another device."));
+    // files that nobody opens any more afterwards, before all else of the plan
+    lossTitle_ =
+        planHead_.AddTitle(T_("other_device_files_title", "These files would no longer open"));
+    lossBody_ = planHead_.AddNote(
+        T_("other_device_files_body",
+           "This device brought them in when its storage moved to us. If it was already lost or "
+           "stolen then, nobody can open them any more, on any device. That can’t be undone."));
+    planHead_.AddCard(loss_);
+    lossHint_ = planHead_.AddNote({});
+    planHead_.AddCard(lossWay_);
     // asked before the device goes, and answered by nobody else
     keepTitle_ = planHead_.AddTitle({});
     keepLine_ = planHead_.AddNote({});
@@ -362,6 +373,14 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
 
  protected:
   void Draw(const Snapshot* snapshot) override {
+    // the answer to an alarm that the page was opened for, once: at its plan, which asks again
+    if (const size_t cut = route().argument.find('/');
+        snapshot && cut != std::string::npos && !std::exchange(answered_, true)) {
+      Act([alarm = route().argument.substr(0, cut),
+           device = route().argument.substr(cut + 1)](const Controller& c) {
+        c.chooseAlarm(alarm, device);
+      });
+    }
     ShowRows(snapshot, {T_("other_devices_none", "No other devices."),
                         T_("manage_devices_load_failed", "Couldn't load your devices.")});
     std::string outcome =
@@ -549,7 +568,49 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     });
   }
 
+  // What opens on no device any more once this plan is signed: how much of it, and what the
+  // person can still do about it. Of an alarm's device no later time is named, since the
+  // device may be somebody else's.
+  void ShowLoss(const Revocation& revocation) {
+    const bool loses = !revocation.loss_id.empty();
+    const bool later = loses && revocation.loss_hint_id == urnet::SidecarRevokeLossHintLater;
+    FactsCard::Facts lost;
+    const auto add = [&lost](const Glib::ustring& name, int64_t count) {
+      if (0 < count) lost.emplace_back(name, CountText(count));
+    };
+    if (loses) {
+      add(T_("other_device_files_projects", "Projects"), revocation.lost_project_count);
+      add(T_("other_device_files_vaults", "Vaults"), revocation.lost_vault_count);
+      add(T_("other_device_files_other", "Agents, programs and mail"),
+          revocation.lost_other_count);
+    }
+    loss_.Show(lost);
+    lossTitle_->set_visible(loses);
+    lossBody_->set_visible(loses);
+    std::string hint;
+    if (later) {
+      hint = Format(T_("other_device_files_keep",
+                       "Did you still have it after the move? Then choose {} or later, and all of "
+                       "them still open."),
+                    InSentence(TimeText(revocation.keeps_from_millis)));
+    } else if (loses && revocation.loss_hint_id == urnet::SidecarRevokeLossHintForeign) {
+      hint = T_("other_device_files_foreign",
+                "If you didn’t add this device, these aren’t your files.");
+    }
+    lossHint_->set_text(hint);
+    lossHint_->set_visible(!hint.empty());
+    lossWay_.Show(later ? std::vector<std::string>{"time"} : std::vector<std::string>{},
+                  [this](Row& row, size_t) {
+                    row.ShowWhole();
+                    row.SetTitle(T_("other_device_files_choose", "Choose another time"));
+                    row.SetGo();
+                    row.OnPress([this] { Act([](const Controller& c) { c.back(); }); });
+                    row.set_sensitive(!revoking_);
+                  });
+  }
+
   void ShowPlan(const Revocation& revocation) {
+    ShowLoss(revocation);
     ShowKeep(revocation);
     const bool used = revocation.reason_id == urnet::SidecarRevokeCompromise;
     FactsCard::Facts facts = {
@@ -585,10 +646,9 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
       plan_.RedrawRows();
     }
     ShowFoot({{ButtonKind::Primary,
-               {T_("agent_prefs_revoke", "Revoke"),
-                [this, version = revocation.version, removed = revocation.removed] {
-                  AskRevoke(version, removed);
-                },
+               {RevokeAct(revocation.loss_id),
+                [this, version = revocation.version, removed = revocation.removed,
+                 loss = revocation.loss_id] { AskRevoke(version, removed, loss); },
                 true,
                 revocation.can_revoke},
                revoking_}});
@@ -611,7 +671,27 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     row.set_sensitive(!revoking_);
   }
 
-  void AskRevoke(int64_t version, bool removed) {
+  // Named by what it does, where files go with the device.
+  static std::string RevokeAct(const std::string& loss) {
+    return loss.empty() ? T_("agent_prefs_revoke", "Revoke")
+                        : T_("other_device_files_confirm", "Remove it and lose these files");
+  }
+
+  void AskRevoke(int64_t version, bool removed, const std::string& loss) {
+    if (!loss.empty()) {
+      Confirm(*this,
+              {T_("other_device_files_title", "These files would no longer open"),
+               T_("other_device_files_body",
+                  "This device brought them in when its storage moved to us. If it was already "
+                  "lost or stolen then, nobody can open them any more, on any device. That can’t "
+                  "be undone."),
+               RevokeAct(loss), true},
+              // of the counts the person read: another loss has another id, and is refused
+              [this, version, loss] {
+                Act([version, loss](const Controller& c) { c.revokeLosing(version, loss); });
+              });
+      return;
+    }
     Confirm(*this,
             {removed ? std::string(T_("other_device_was_gone", "It was lost or stolen"))
                      : Format(T_("other_device_confirm", "Revoke {}?"), InSentence(title_)),
@@ -624,6 +704,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
             [this, version] { Act([version](const Controller& c) { c.revoke(version); }); });
   }
 
+  bool answered_ = false;  // the alarm that the page was opened for
   std::string device_;  // the open one's key
   std::string title_;
   bool revoking_ = false;
@@ -648,6 +729,11 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
 
   Column planHead_;
   Gtk::Label* presence_ = nullptr;
+  Gtk::Label* lossTitle_ = nullptr;
+  Gtk::Label* lossBody_ = nullptr;
+  FactsCard loss_;
+  Gtk::Label* lossHint_ = nullptr;
+  KeyedGroup lossWay_;
   Gtk::Label* keepTitle_ = nullptr;
   Gtk::Label* keepLine_ = nullptr;
   MessageCard keepUnread_;
@@ -772,6 +858,17 @@ void AddOtherDevices(Areas& areas) {
   }
   SampleRows(plan.revocation->list, plan.revocation->rows, std::move(lines));
   add("device-plan", plan);
+  plan.revocation->loss_id = "1";
+  plan.revocation->loss_hint_id = urnet::SidecarRevokeLossHintLater;
+  plan.revocation->lost_project_count = 12;
+  plan.revocation->lost_other_count = 3;
+  plan.revocation->keeps_from_millis = 1'765'950'000'000;
+  add("device-loses", plan);
+  plan.revocation->loss_hint_id = urnet::SidecarRevokeLossHintForeign;
+  plan.revocation->lost_vault_count = 1;
+  add("device-loses-alarm", plan);
+  // the sdk's "lost" is a device that the person still has, which alone is asked about; one
+  // that is lost or stolen is its "compromise"
   Snapshot keep = SampleStep(urnet::SidecarRevokeStepPlan, urnet::SidecarRevokeLost);
   keep.revocation->asks_keep = true;
   keep.revocation->keep_at_millis = 1'765'900'000'000;
