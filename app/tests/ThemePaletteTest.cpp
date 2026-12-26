@@ -171,6 +171,8 @@ UR_TEST(ThemePalette_TheDarkReviewIsPinned) {
       {&urnw::kUrConnecting, "#e6ea23"},     {&urnw::kUrGridDot, "#6b7280"},
       {&urnw::kUrConnectedLightBlue, "#d6e6f4"}, {&urnw::kUrFocusRing, "#d6e6f4"},
       {&urnw::kUrProgressArc, "#638bfc"},    {&urnw::kUrProgressTrack, "#ffffff"},
+      {&urnw::kUrComputeUsed, "#ed8fff"},    {&urnw::kUrComputeSetAside, "#f5c242"},
+      {&urnw::kUrComputeStorageUsed, "#87fb67"}, {&urnw::kUrComputeStorageLeft, "#1b8308"},
   };
   for (const auto& [color, hex] : palette) THEME_EXPECT_TEXT(std::string(hex), urnw::HexOf(color->dark));
   UR_EXPECT_NEAR(0.12, urnw::kUrBorderBase.dark.a, 1e-9);
@@ -240,6 +242,10 @@ UR_TEST(ThemePalette_DarkTextAndMarksKeepTheirFloors) {
       {urnw::kUrFocusRing.dark, "the focus ring"},
       {urnw::kUrProgressArc.dark, "the progress arc"},
       {urnw::kUrMutedCoral.dark, "the blocked series"},
+      {urnw::kUrComputeUsed.dark, "the used compute"},
+      {urnw::kUrComputeSetAside.dark, "the compute set aside"},
+      {urnw::kUrComputeStorageUsed.dark, "the included storage used"},
+      {urnw::kUrComputeStorageLeft.dark, "the included storage left"},
       {Hex(Token("blue", dark)), "the blue"},
       {Hex(Token("accent", dark)), "the selection bar"},
   };
@@ -444,6 +450,8 @@ UR_TEST(ThemePalette_TheLightThemeReviewIsPinned) {
   // the drawing palette
   const std::vector<std::pair<const ThemedRgba*, const char*>> palette = {
       {&urnw::kUrFailed, "#e5351d"},       {&urnw::kUrConnecting, "#9c7000"},
+      {&urnw::kUrComputeUsed, "#c320d9"},  {&urnw::kUrComputeSetAside, "#9c7000"},
+      {&urnw::kUrComputeStorageUsed, "#185710"}, {&urnw::kUrComputeStorageLeft, "#1b8308"},
       {&urnw::kUrGridDot, "#a9aeb6"},      {&urnw::kUrConnectedLightBlue, "#d6e6f4"},
       {&urnw::kUrConnectShapeHover, "#f1f3f7"}, {&urnw::kUrFocusRing, "#0039de"},
       {&urnw::kUrDanger, "#a0221a"},       {&urnw::kUrGreen, "#185710"},
@@ -478,6 +486,10 @@ UR_TEST(ThemePalette_TheLightThemeReviewIsPinned) {
     for (const auto& [name, mark] : std::vector<std::pair<const char*, Rgba>>{
              {"the failed dot", urnw::kUrFailed.light},
              {"the connecting dot", urnw::kUrConnecting.light},
+             {"the used compute", urnw::kUrComputeUsed.light},
+             {"the compute set aside", urnw::kUrComputeSetAside.light},
+             {"the included storage used", urnw::kUrComputeStorageUsed.light},
+             {"the included storage left", urnw::kUrComputeStorageLeft.light},
              {"the connected green", urnw::kUrConnectedGreen.light},
              {"the focus ring", urnw::kUrFocusRing.light},
              {"the idle dot", urnw::kUrStatusBlue.light}}) {

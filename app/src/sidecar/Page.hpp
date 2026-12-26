@@ -215,6 +215,12 @@ class ControllerScreen : public Screen {
         std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); },
         std::move(beforeStart));
   }
+  // On the sidecar where there is one, and else with the sign-in alone.
+  void OpenWithOrWithout(Opener open, std::function<Controller(const urnet::Api&)> without) {
+    ShowsWithoutSidecar();
+    holder_ = &HoldWithOrWithout<Controller, Snapshot>(
+        std::move(open), std::move(without), [this](const Snapshot* snapshot) { Draw(snapshot); });
+  }
   // The same on `ur daemon` itself (Screen::HoldByDaemon).
   void OpenByDaemon(std::function<Controller(const urnet::SidecarDaemon&)> open,
                     std::function<void(const Controller&)> beforeStart = {}) {

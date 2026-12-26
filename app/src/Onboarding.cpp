@@ -21,6 +21,7 @@
 #include "Ui.hpp"
 #include "UrMotion.hpp"
 #include "UrTheme.hpp"
+#include "sidecar/ComputeBar.hpp"
 
 namespace urnw {
 namespace {
@@ -344,8 +345,9 @@ class RouteLine : public Gtk::DrawingArea {
 // ---------------------------------------------------------------------------
 
 OnboardingWindow::OnboardingWindow(Gtk::Window& parent, SdkHost& host,
-                                   SubscriptionBalanceStore& balance)
-    : host_(host), balance_(balance) {
+                                   SubscriptionBalanceStore& balance,
+                                   sidecar::ComputeBarSource& computeBar)
+    : host_(host), balance_(balance), computeBar_(computeBar) {
   EnsureDrawerCss();
   EnsureOnboardingCss();
   set_title(T_("welcome_to_urnetwork", "Welcome to URnetwork"));
@@ -866,6 +868,9 @@ void OnboardingWindow::BuildBandwidth() {
   usage_->SetShowReferrals(false);
   usage_->set_margin_top(32);
   top->append(*usage_);
+  auto* computeBar = Gtk::make_managed<sidecar::ComputeBar>(computeBar_);
+  computeBar->set_margin_top(24);
+  top->append(*computeBar);
 
   dailyLine_ = MakeLabel("", "ur-onb-body");
   dailyLine_->set_margin_top(32);

@@ -7,7 +7,10 @@
 
 #include "PaneKit.hpp"
 #include "sidecar/AccountList.hpp"
+#include "UsageBar.hpp"
 #include "sidecar/Areas.hpp"
+#include "sidecar/ComputeBar.hpp"
+#include "sidecar/ComputeBarSamples.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Screen.hpp"
 #include "sidecar/WindowedList.hpp"
@@ -21,6 +24,36 @@ std::vector<Option> Options(const std::vector<std::string>& labels) {
   for (const std::string& label : labels) options.push_back({label, label});
   return options;
 }
+
+// The compute balance bar in each of its states, the first under a transfer balance's.
+class ComputeBarPreview : public Screen {
+ public:
+  explicit ComputeBarPreview(const ScreenContext& context) : Screen(context, "Compute bar") {
+    ShowsWithoutSidecar();
+    for (const auto& [state, name] : ComputeBarSampleNames()) {
+      column().AddTitle(name);
+      auto* card = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
+      if (sources_.empty()) {
+        auto* transfer = Gtk::make_managed<UsageBar>();
+        UsageBarData data;
+        data.usedByteCount = 3'100'000'000;
+        data.pendingByteCount = 1'200'000'000;
+        data.availableByteCount = 28'000'000'000;
+        transfer->SetData(data);
+        transfer->SetShowReferrals(false);
+        card->append(*transfer);
+      }
+      sources_.push_back(std::make_unique<ComputeBarSource>());
+      sources_.back()->Show(ComputeBarSample(state));
+      card->append(*Gtk::make_managed<ComputeBar>(*sources_.back()));
+      column().AddBlock(*card);
+    }
+  }
+  ~ComputeBarPreview() override { column().Clear(); }  // the bars before their sources
+
+ private:
+  std::vector<std::unique_ptr<ComputeBarSource>> sources_;
+};
 
 // The kit's parts, under names the gallery uses on every platform.
 class KitPreview : public Screen {
@@ -373,6 +406,7 @@ void ReportFonts(const std::vector<Gtk::Widget*>& parts) {
 
 void AddShellPreviews(Areas& areas) {
   areas.AddPreview("kit", {Section::Account, {}, Make<KitPreview>()});
+  areas.AddPreview("compute-bar", {Section::Connect, Make<ComputeBarPreview>(), {}});
   areas.AddPreview("controls", {Section::Account, {}, Make<ControlsPreview>()});
   areas.AddPreview("reads", {Section::Account, {}, Make<ReadsPreview>()});
   areas.AddPreview("list", {Section::Support, {}, Make<ListPreview>()});

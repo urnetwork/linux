@@ -466,6 +466,14 @@ button.ur-usage-referral-row {
 }
 button.ur-usage-referral-row:hover { background-color: $liftHover; }
 button.ur-usage-referral-row:active { background-color: $liftPress; }
+/* the compute balance bar (sidecar/ComputeBar.hpp), whole one flat button */
+button.ur-compute-bar {
+  background: none; background-image: none; border: none; box-shadow: none;
+  border-radius: 12px; padding: 0; min-height: 48px; font-weight: normal;
+  transition: background-color 150ms ease;
+}
+button.ur-compute-bar:hover { background-color: $liftHover; }
+button.ur-compute-bar:active { background-color: $liftPress; }
 
 /* ---- DESIGNSTYLE "Placeholders, not pop-in": the shared skeleton --------
    A faint rounded bar in the EXACT box of the content it stands in for. On a

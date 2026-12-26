@@ -66,7 +66,10 @@
 #include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
+#include "sidecar/ComputeBar.hpp"
+#include "sidecar/ComputeBarFeed.hpp"
 #include "sidecar/Host.hpp"
+#include "sidecar/ScreenWindow.hpp"
 #include "sidecar/ShellFrame.hpp"
 #include "sidecar/account/DeletedNetwork.hpp"
 #include "sidecar/account/SignOutAsk.hpp"
@@ -92,6 +95,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the Failed state's press: disconnect, then connect to the same selection
   void RetryConnect();
   bool connected() const { return connected_; }
+#ifdef UR_DEVELOPER_SHELL
+  // The sidecar's shell opens or closes while the app runs, as its gate has it.
+  void ShowShellPreview(bool open) { sidecar_->ShowPreview({}, open); }
+#endif
   // The out-of-balance notification's Disconnect button ("app." +
   // kBalanceNoticeDisconnectAction, registered in main.cpp). Disconnect only:
   // it never starts a connection.
@@ -239,6 +246,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The sidecar's gate opened or closed: the five sections take the rail's place,
   // or give it back (sidecar/ShellFrame.hpp).
   void ApplySections();
+  // Every sign-in and sign-out goes through here: the sidecar's host and the compute bar's
+  // feed hear of it together.
+  void TellSidecarSignIn(std::optional<uint64_t> signIn);
+  void OpenComputeBalance(Gtk::Widget& bar);
+  void LeaveComputePage(sidecar::Section section, std::vector<sidecar::Route> routes);
   // Settings, whose update row says how this install gets the newest version, after a look.
   void ShowUpdate();
   void ApplySidecarSettings();
@@ -567,6 +579,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   ApiKeysPage* apiKeysPage_ = nullptr;      // reached from Account's API keys row
   // The sidecar, and the shell its gate opens; null while it is closed.
   std::unique_ptr<sidecar::Host> sidecar_;
+  // The compute balance: what every bar under a transfer balance's draws, what fills it,
+  // and its page over the introduction. All of it only while the shell is open.
+  sidecar::ComputeBarSource computeBar_;
+  std::unique_ptr<sidecar::ComputeBarFeed> computeFeed_;
+  std::unique_ptr<sidecar::ScreenWindow> computePage_;
   // While nobody is signed in: the page of an account or Team that was deleted and still
   // has its data here (S19). It stands in the sign-in page's place while it has something
   // to say, and names the network by the sign-in that the server ended.

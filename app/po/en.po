@@ -12998,6 +12998,16 @@ msgctxt "compute_balance_unread"
 msgid "The balance couldn’t be read."
 msgstr "The balance couldn’t be read."
 
+#. The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What a screen reader says for the whole bar, which is one button. Each placeholder is a dollar amount such as "$5.00".
+msgctxt "compute_bar_label"
+msgid "Compute balance: {0} used, {1} set aside, {2} available"
+msgstr "Compute balance: {0} used, {1} set aside, {2} available"
+
+#. The compute balance bar (compute_bar_label) where the plan includes storage, which is then the bar's first part. What a screen reader says for the whole bar, which is one button. {storage} and {included} are sizes such as "3.2 GB" and "10 GB"; the others are dollar amounts such as "$5.00".
+msgctxt "compute_bar_label_storage"
+msgid "Compute balance: {0} of {1} of included storage used. Then {2} used, {3} set aside, {4} available"
+msgstr "Compute balance: {0} of {1} of included storage used. Then {2} used, {3} set aside, {4} available"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.
 msgctxt "compute_breakdown_empty"
 msgid "Nothing to show."
@@ -13053,10 +13063,75 @@ msgctxt "compute_cloud_partly_checked"
 msgid "Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots."
 msgstr "Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots."
 
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: URnetwork's support added this credit.
+msgctxt "compute_credit_adjustment"
+msgid "Added by support"
+msgstr "Added by support"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: a person of the network paid for this credit once.
+msgctxt "compute_credit_bought"
+msgid "Bought"
+msgstr "Bought"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what was left of that credit on the day it expired. {amount} is a dollar amount such as "$5.00".
+msgctxt "compute_credit_expired"
+msgid "{} expired"
+msgstr "{} expired"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what is left of that credit. {amount} is a dollar amount such as "$5.00".
+msgctxt "compute_credit_left"
+msgid "{} left"
+msgstr "{} left"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: the credit the compute plan adds each month.
+msgctxt "compute_credit_plan"
+msgid "Added by your plan"
+msgstr "Added by your plan"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: credit from a code or an offer, which expires on a date shown beside it.
+msgctxt "compute_credit_promotion"
+msgid "Promotional credit"
+msgstr "Promotional credit"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: this much of that credit was paid back to the card. {amount} is a dollar amount such as "$5.00".
+msgctxt "compute_credit_refunded"
+msgid "{} refunded"
+msgstr "{} refunded"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: the store, the bank or the card company returned the payment for that credit, so the credit was taken from the balance.
+msgctxt "compute_credit_reversed"
+msgid "Removed: the payment was returned"
+msgstr "Removed: the payment was returned"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: nothing of that credit is left, since it was spent.
+msgctxt "compute_credit_used"
+msgid "Used up"
+msgstr "Used up"
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The row that opens it, beside "Activity", and its title.
+msgctxt "compute_credits"
+msgid "Credits"
+msgstr "Credits"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
 msgctxt "compute_credits_lowered"
 msgid "This coin pays for at most {} at a time."
 msgstr "This coin pays for at most {} at a time."
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown when nothing was ever added.
+msgctxt "compute_credits_none"
+msgid "No credits yet."
+msgstr "No credits yet."
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown to a member of a team whose role may only see what they used themselves.
+msgctxt "compute_credits_not_allowed"
+msgid "Your role can’t see this team’s credits."
+msgstr "Your role can’t see this team’s credits."
+
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown with a button that tries again.
+msgctxt "compute_credits_unread"
+msgid "The credits couldn’t be read."
+msgstr "The credits couldn’t be read."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
 msgctxt "compute_for_enclaves"
@@ -13764,6 +13839,16 @@ msgid_plural "Hosted files will be deleted in {} days."
 msgstr[0] "Hosted files will be deleted in {} day."
 msgstr[1] "Hosted files will be deleted in {} days."
 
+#. The compute balance page, under the line of the included storage: the storage that the plan includes is used before the prepaid balance, and the balance pays only for what is stored above it.
+msgctxt "compute_storage_first"
+msgid "This is used first. Your balance pays only for what’s stored above it."
+msgstr "This is used first. Your balance pays only for what’s stored above it."
+
+#. The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).
+msgctxt "compute_storage_included"
+msgid "Included storage"
+msgstr "Included storage"
+
 #. The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.
 msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
@@ -13773,6 +13858,11 @@ msgstr "These files are read-only. To move them to local storage islands, run {}
 msgctxt "compute_storage_reserve"
 msgid "Reserved for storage retention"
 msgstr "Reserved for storage retention"
+
+#. The amount of the included storage (compute_storage_included), in the compute balance bar's legend and at the end of its line on the compute balance page: what is stored, of what the plan includes. Each placeholder is a size with its unit, such as "3.2 GB" and "10 GB".
+msgctxt "compute_storage_used_of"
+msgid "{0} of {1}"
+msgstr "{0} of {1}"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
@@ -13953,6 +14043,11 @@ msgstr "Team shares a balance for mail, search and storage beyond what’s inclu
 msgctxt "compute_tier_why"
 msgid "Remote models and your mail enclave need compute."
 msgstr "Remote models and your mail enclave need compute."
+
+#. The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What its first part counts from: the day the compute plan last renewed, or 30 days ago. {date} is a day such as "Dec 14".
+msgctxt "compute_used_since"
+msgid "Used since {}"
+msgstr "Used since {}"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: since the network's first charge.
 msgctxt "compute_window_all"

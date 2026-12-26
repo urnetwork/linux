@@ -8,6 +8,7 @@
 #include <string>
 #include <utility>
 
+#include "sidecar/ComputeBarSamples.hpp"
 #include "sidecar/bot/BotSamples.hpp"
 #include "sidecar/bot/compute/ComputeScreen.hpp"
 #include "sidecar/bot/compute/PlanSheet.hpp"
@@ -248,12 +249,66 @@ void AddSheet(Areas& areas, const char* name,
              }});
 }
 
+// With no sidecar set up.
+urnet::SidecarComputeViewSnapshot AccountOf() {
+  auto sample = BalanceOf();
+  sample.agent_read = ReadOf(urnet::SidecarReadUnavailable);
+  sample.agents.reset();
+  sample.models.reset();
+  return sample;
+}
+
+urnet::SidecarComputeViewSnapshot CreditsOf() {
+  auto sample = AccountOf();
+  sample.credit_read = ReadOf();
+  auto& rows = sample.credit_rows.emplace();
+  const auto add = [&rows](const char* day, const char* kind, const char* state, int64_t cents) {
+    urnet::SidecarComputeCreditRow row;
+    row.key = "c" + std::to_string(rows.size());
+    row.version = 1;
+    row.day = day;
+    row.kind = kind;
+    row.state = state;
+    row.amount_nano_usd = cents * kCent;
+    rows.push_back(std::move(row));
+    return std::prev(rows.end());
+  };
+  add("2026-12-14", urnet::SidecarComputeCreditPlan, urnet::SidecarComputeCreditOpen, 1500)
+      ->left_nano_usd = 1240 * kCent;
+  auto promotion =
+      add("2026-12-14", urnet::SidecarComputeCreditPromotion, urnet::SidecarComputeCreditOpen, 500);
+  promotion->left_nano_usd = 200 * kCent;
+  promotion->expire_millis = Now() + 30 * kDay;
+  add("2026-12-02", urnet::SidecarComputeCreditPaygo, urnet::SidecarComputeCreditUsed, 1000);
+  add("2026-11-28", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditReversed, 2500);
+  auto refunded =
+      add("2026-11-28", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditRefunded, 2000);
+  refunded->refunded_nano_usd = 1500 * kCent;
+  refunded->left_nano_usd = 500 * kCent;
+  add("2026-11-14", urnet::SidecarComputeCreditAdjustment, urnet::SidecarComputeCreditUsed, 300);
+  add("2025-11-02", urnet::SidecarComputeCreditPromotion, urnet::SidecarComputeCreditExpired, 1000)
+      ->expired_nano_usd = 412 * kCent;
+  auto& list = sample.credit_list.emplace();
+  list.count = list.total_count = static_cast<int64_t>(rows.size());
+  list.reset = true;
+  return sample;
+}
+
+urnet::SidecarComputeViewSnapshot NoCreditsOf(const std::string& state) {
+  auto sample = AccountOf();
+  sample.credit_read = SampleRead<Read>(state, "none", state == "failed");
+  sample.credit_list.emplace().reset = true;
+  sample.credit_rows.emplace();
+  return sample;
+}
+
 }  // namespace
 
 void AddComputePreviews(Areas& areas) {
   using Balance = urnet::SidecarComputeViewSnapshot;
-  AddPage<ComputeScreen, Balance>(areas, "compute-balance", Section::Account,
-                                  [] { return BalanceOf(); });
+  AddPage<ComputeScreen, Balance>(
+      areas, "compute-balance", Section::Account, [] { return BalanceOf(); },
+      [](ComputeScreen& screen, const Balance&) { screen.ShowBar(ComputeBarSample("content")); });
   AddPage<ComputeScreen, Balance>(
       areas, "compute-balance-low", Section::Account,
       [] {
@@ -275,6 +330,24 @@ void AddComputePreviews(Areas& areas) {
     sample.pay_act = urnet::SidecarComputePayPlans;
     return sample;
   });
+  // the account's alone: no agents and no models, which a device knows
+  AddPage<ComputeScreen, Balance>(
+      areas, "compute-balance-account", Section::Account, AccountOf,
+      [](ComputeScreen& screen, const Balance&) { screen.ShowBar(ComputeBarSample("storage")); });
+  AddPage<ComputeScreen, Balance>(
+      areas, "compute-balance-credits", Section::Account, [] { return CreditsOf(); },
+      [](ComputeScreen& screen, const Balance&) { screen.ShowCredits(); });
+  AddPage<ComputeScreen, Balance>(
+      areas, "compute-balance-no-credits", Section::Account, [] { return NoCreditsOf("empty"); },
+      [](ComputeScreen& screen, const Balance&) { screen.ShowCredits(); });
+  AddPage<ComputeScreen, Balance>(
+      areas, "compute-balance-credits-unread", Section::Account,
+      [] { return NoCreditsOf("failed"); },
+      [](ComputeScreen& screen, const Balance&) { screen.ShowCredits(); });
+  AddPage<ComputeScreen, Balance>(
+      areas, "compute-balance-credits-role", Section::Account,
+      [] { return NoCreditsOf("not_allowed"); },
+      [](ComputeScreen& screen, const Balance&) { screen.ShowCredits(); });
   AddSheet(areas, "compute-plans", [] { return PlansOf(urnet::SidecarComputeSheetPlans); });
   AddSheet(areas, "compute-upgrade", [] { return PlansOf(urnet::SidecarComputeSheetUpgrade); });
   AddSheet(areas, "compute-credits", [] { return PlansOf(urnet::SidecarComputeSheetCredits); });

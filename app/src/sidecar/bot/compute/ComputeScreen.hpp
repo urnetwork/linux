@@ -1,6 +1,8 @@
 // The compute balance (T7): what is left, what pays for more, what is set aside, what was
-// spent on what, every charge, and the terms of the web search. Paying never waits for
-// the balance's read, nor hides with it. GTK main loop only.
+// spent on what, every charge, every credit, and the terms of the web search. It is the
+// account's, so it is all there without a sidecar too, less what only a device knows: what
+// each agent and model spent. Paying never waits for the balance's read, nor hides with it.
+// GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -8,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "sidecar/ComputeBar.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/bot/BotScreen.hpp"
@@ -65,10 +68,13 @@ class ComputeScreen final
   void ShowProviders(const urnet::SidecarModelProvidersSnapshot& sample) {
     providers_->Show(&sample);
   }
+  void ShowCredits() { OpenList(true); }
+  void ShowBar(const ComputeBarView& sample) { DrawBar(sample); }
 #endif
 
  protected:
   void Draw(const urnet::SidecarComputeViewSnapshot* snapshot) override;
+  void OnInner() override;
 
  private:
   using Snapshot = urnet::SidecarComputeViewSnapshot;
@@ -76,18 +82,21 @@ class ComputeScreen final
   void MakeSpend();
   void MakeTerms();
   void DrawWarnings(const Snapshot* snapshot, bool content);
+  void DrawBar(const ComputeBarView& view);
   void DrawBalance(const Snapshot* snapshot);
   void DrawPlan(const Snapshot* snapshot);
   void DrawReserves(const Snapshot* snapshot);
   void DrawSpend(const Snapshot* snapshot);
   void DrawLines(KeyedGroup& group, const std::vector<urnet::SidecarComputeSpendRow>& rows);
   void DrawTerms(const Snapshot* snapshot);
-  void DrawActivity(const Snapshot* snapshot);
+  // Every charge, or every credit: a list over the balance or beside it.
+  void OpenList(bool credits);
+  void ReadLists();
+  void DrawLists(const Snapshot* snapshot);
   void DrawRedeem(const Snapshot* snapshot);
 
   Plans* const plans_;  // the link's, null in a preview
   std::string payAct_;
-  bool activityOpen_ = false;
   bool redeeming_ = false;
 
   ProviderCards* providers_ = nullptr;
@@ -95,6 +104,8 @@ class ComputeScreen final
   AttentionCard storageWarning_;
   HeadRead read_;
   Group balance_;
+  ComputeBarDrawing bar_;
+  Row* storage_ = nullptr;
   Gtk::Label amount_;
   Gtk::Label* amountNote_ = nullptr;
   Row* available_ = nullptr;
@@ -122,6 +133,7 @@ class ComputeScreen final
   Gtk::Label* modelsTitle_ = nullptr;
   KeyedGroup models_;
   Row* activity_ = nullptr;
+  Row* creditsRow_ = nullptr;
 
   Gtk::Label* termsTitle_ = nullptr;
   Column terms_;
@@ -134,9 +146,12 @@ class ComputeScreen final
   HeadRead chargesRead_;
   Column chargesHead_;
   WindowedList<urnet::SidecarComputeChargeRow> charges_;
+  HeadRead creditsRead_;
+  Column creditsHead_;
+  WindowedList<urnet::SidecarComputeCreditRow> credits_;
 
   std::unique_ptr<RedeemSheet> redeemSheet_;
-  sigc::connection plansChanged_;
+  std::vector<sigc::connection> connections_;
 };
 
 }  // namespace urnw::sidecar::bot

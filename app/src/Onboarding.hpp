@@ -42,6 +42,10 @@
 #include "UpgradeSheet.hpp"
 #include "UsageBar.hpp"
 
+namespace urnw::sidecar {
+class ComputeBarSource;
+}
+
 namespace urnw {
 
 // the most pages the flow has (the bubbles size for it; the holdout shows four)
@@ -53,7 +57,9 @@ class ReferralPanel;
 
 class OnboardingWindow : public Gtk::Window {
  public:
-  OnboardingWindow(Gtk::Window& parent, SdkHost& host, SubscriptionBalanceStore& balance);
+  // `computeBar` is what the bar under the transfer balance's draws, and where it leads.
+  OnboardingWindow(Gtk::Window& parent, SdkHost& host, SubscriptionBalanceStore& balance,
+                   sidecar::ComputeBarSource& computeBar);
   ~OnboardingWindow() override;
 
   void Open();
@@ -130,6 +136,7 @@ class OnboardingWindow : public Gtk::Window {
 
   SdkHost& host_;
   SubscriptionBalanceStore& balance_;
+  sidecar::ComputeBarSource& computeBar_;
   int step_ = 1;
   bool yearly_ = true;
   bool syncingProvide_ = false;

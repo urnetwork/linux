@@ -22,6 +22,7 @@ constexpr int64_t kWeek = 7;
 constexpr int kChartHeight = 80;
 constexpr size_t kServices = 5;
 constexpr const char* kActivityKey = "activity";
+constexpr const char* kCreditsKey = "credits";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
@@ -85,6 +86,50 @@ std::string RedeemWords(const std::string& error) {
 }
 
 std::string Balance(int64_t nanoUsd) { return MoneyText(nanoUsd, Money::Balance); }
+
+std::string CreditWords(const std::string& kind) {
+  if (kind == urnet::SidecarComputeCreditPlan)
+    return T_("compute_credit_plan", "Added by your plan");
+  if (kind == urnet::SidecarComputeCreditPromotion)
+    return T_("compute_credit_promotion", "Promotional credit");
+  if (kind == urnet::SidecarComputeCreditAdjustment)
+    return T_("compute_credit_adjustment", "Added by support");
+  if (kind == urnet::SidecarComputeCreditPaygo) return T_("compute_tier_paygo", "Pay as you go");
+  return T_("compute_credit_bought", "Bought");
+}
+
+// What became of it.
+std::string CreditStateWords(const urnet::SidecarComputeCreditRow& credit) {
+  const auto left = [&credit] {
+    return Format(T_("compute_credit_left", "{} left"), Balance(credit.left_nano_usd));
+  };
+  if (credit.state == urnet::SidecarComputeCreditUsed) return T_("compute_credit_used", "Used up");
+  if (credit.state == urnet::SidecarComputeCreditExpired) {
+    return Format(T_("compute_credit_expired", "{} expired"), Balance(credit.expired_nano_usd));
+  }
+  if (credit.state == urnet::SidecarComputeCreditRefunded) {
+    return JoinFacts(
+        {Format(T_("compute_credit_refunded", "{} refunded"), Balance(credit.refunded_nano_usd)),
+         credit.left_nano_usd > 0 ? left() : std::string()});
+  }
+  if (credit.state == urnet::SidecarComputeCreditReversed) {
+    return T_("compute_credit_reversed", "Removed: the payment was returned");
+  }
+  return left();
+}
+
+void DrawCredit(Row& row, const urnet::SidecarComputeCreditRow& credit) {
+  row.SetTitle(CreditWords(credit.kind));
+  // everything else expires with the balance, whose day stands over it
+  const bool expires = credit.kind == urnet::SidecarComputeCreditPromotion &&
+                       credit.left_nano_usd > 0 && credit.expire_millis != 0;
+  row.SetNote(JoinFacts({CreditStateWords(credit),
+                         expires ? T_("expires", "Expires") + std::string(" ") +
+                                       DayText(credit.expire_millis)
+                                 : std::string()}));
+  row.SetNoteLines(-1);
+  row.SetValue("+" + Balance(credit.amount_nano_usd));
+}
 
 void Say(Gtk::Label& label, const std::string& words) {
   SetWords(label, words);
@@ -233,7 +278,8 @@ void RedeemSheet::Show(const urnet::SidecarComputeViewSnapshot& snapshot) {
 ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("account_compute_balance", "Compute balance"), std::move(link)),
       plans_(&PlansFor(link_, context)),
-      charges_(ListWindow::Newest::Top, T_("activity", "Activity")) {
+      charges_(ListWindow::Newest::Top, T_("activity", "Activity")),
+      credits_(ListWindow::Newest::Top, T_("compute_credits", "Credits")) {
   // what waits on the person first: a provider that charged past a budget
   auto* providers = &Hold<Providers, urnet::SidecarModelProvidersSnapshot>(
       [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -247,6 +293,10 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
       true,
       [this](const std::string& provider) { this->context().open(ProvidersRoute(provider)); });
   column().AddCard(*providers_);
+  connections_.push_back(this->context().host.signal_sidecar().connect([this] {
+    // the page stays without a sidecar, and what waited on the person there is not here
+    if (!this->context().host.attached().sidecar) providers_->Show(nullptr);
+  }));
   MakeBalance();
   MakeSpend();
   MakeTerms();
@@ -282,24 +332,65 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
   charges_.onNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); };
   charges_.onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
 
-  plansChanged_ =
-      plans_->signal_changed().connect([this] { renewals_->Show(plans_->snapshot(), true); });
+  creditsHead_.SetUnder(12);
+  creditsHead_.AddBlock(creditsRead_);
+  creditsRead_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
+  credits_.failed = T_("compute_credits_unread", "The credits couldn’t be read.");
+  credits_.MakeCards(DrawCredit, [](const urnet::SidecarComputeCreditRow& credit) {
+    return Glib::ustring(DayOf(credit.day));
+  });
+  credits_.SetHead(creditsHead_);
+  credits_.onOlder = [this] { Act([](const Controller& c) { c.loadOlderCredits(); }); };
+  credits_.onNewer = [this] { Act([](const Controller& c) { c.loadNewerCredits(); }); };
+  credits_.onAtNewest = [this](bool at) {
+    Act([at](const Controller& c) { c.setCreditsAtNewest(at); });
+  };
+
+  connections_.push_back(
+      plans_->signal_changed().connect([this] { renewals_->Show(plans_->snapshot(), true); }));
   renewals_->Show(plans_->snapshot(), true);
-  Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-    auto compute = sidecar.openComputeViewController(api);
+  const auto built = [](Controller compute) {
     if (compute) compute.setBuild(UrDistribution(), false);
     return compute;
-  });
+  };
+  OpenWithOrWithout(
+      [built](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return built(sidecar.openComputeViewController(api));
+      },
+      [built](const urnet::Api& api) { return built(api.openSidecarComputeViewController()); });
+  // the controller is another one as a sidecar comes or goes, and reads what is open
+  connections_.push_back(
+      this->context().host.signal_sidecar().connect([this] { ReadLists(); }));
   if (route().screen == PlansRoute("").screen) plans_->Open(route().argument);
 }
 
-ComputeScreen::~ComputeScreen() { plansChanged_.disconnect(); }
+ComputeScreen::~ComputeScreen() {
+  for (sigc::connection& connection : connections_) connection.disconnect();
+}
 
 void ComputeScreen::MakeBalance() {
   column().AddCard(state_);
   column().AddCard(storageWarning_);
   column().AddBlock(read_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
+
+  // the bar that led here, from the same source, and what is used first
+  bar_.set_margin(16);
+  bar_.set_margin_bottom(8);
+  g_object_set(bar_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_IMG, nullptr);
+  balance_.AddBlock(bar_);
+  storage_ = Gtk::make_managed<Row>(T_("compute_storage_included", "Included storage"));
+  storage_->SetNote(T_("compute_storage_first",
+                       "This is used first. Your balance pays only for what’s stored above it."));
+  ShowAll(*storage_);
+  storage_->OnPress([this] { this->context().open(Route{"ST3"}); });
+  balance_.Add(*storage_);
+  ComputeBarSource* source = this->context().host.computeBar();
+  if (source) {
+    connections_.push_back(
+        source->signal_changed().connect([this, source] { DrawBar(source->view()); }));
+  }
+  DrawBar(source ? source->view() : ComputeBarView{});
 
   auto* figure = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
   figure->set_margin(16);
@@ -366,21 +457,38 @@ void ComputeScreen::MakeSpend() {
   auto* activity = column().AddGroup();
   activity_ = Gtk::make_managed<Row>(T_("activity", "Activity"));
   activity_->SetGo();
-  activity_->OnPress([this] {
-    activityOpen_ = true;
-    Act([](const Controller& c) { c.setActivityShown(true); });
-    OpenInner(
-        kActivityKey, T_("activity", "Activity"),
-        [this] {
-          activityOpen_ = false;
-          Act([](const Controller& c) { c.setActivityShown(false); });
-          CloseInner();
-          activity_->SetSelected(false);
-        },
-        &charges_);
-    activity_->SetSelected(true);
-  });
+  activity_->OnPress([this] { OpenList(false); });
   activity->Add(*activity_);
+  creditsRow_ = Gtk::make_managed<Row>(T_("compute_credits", "Credits"));
+  creditsRow_->SetGo();
+  creditsRow_->OnPress([this] { OpenList(true); });
+  activity->Add(*creditsRow_);
+}
+
+void ComputeScreen::OpenList(bool credits) {
+  OpenInner(
+      credits ? kCreditsKey : kActivityKey,
+      credits ? T_("compute_credits", "Credits") : T_("activity", "Activity"),
+      [this] {
+        CloseInner();
+        ReadLists();
+      },
+      credits ? static_cast<Gtk::Widget*>(&credits_) : &charges_);
+  ReadLists();
+}
+
+// Each is read while it is open, and not before.
+void ComputeScreen::ReadLists() {
+  Act([activity = openKey() == kActivityKey, credits = openKey() == kCreditsKey](
+          const Controller& c) {
+    c.setActivityShown(activity);
+    c.setCreditsShown(credits);
+  });
+}
+
+void ComputeScreen::OnInner() {
+  activity_->SetSelected(openKey() == kActivityKey);
+  creditsRow_->SetSelected(openKey() == kCreditsKey);
 }
 
 // The web search clause, whole, and Accept while it isn't accepted.
@@ -419,7 +527,7 @@ void ComputeScreen::Draw(const Snapshot* snapshot) {
   DrawReserves(content ? snapshot : nullptr);
   DrawSpend(snapshot);
   DrawTerms(snapshot);
-  DrawActivity(snapshot);
+  DrawLists(snapshot);
   DrawRedeem(snapshot);
 }
 
@@ -453,6 +561,14 @@ void ComputeScreen::DrawWarnings(const Snapshot* snapshot, bool content) {
                           kMigrate)}),
         kMigrate, {});
   }
+}
+
+void ComputeScreen::DrawBar(const ComputeBarView& view) {
+  bar_.get_parent()->get_parent()->set_visible(view.shown);  // its line of the group
+  bar_.Show(view);
+  kit::SetAccessibleLabel(bar_, ComputeBarWords(view));
+  storage_->set_visible(view.storageShown);
+  if (view.storageShown) storage_->SetGo(IncludedStorageWords(view));
 }
 
 void ComputeScreen::DrawBalance(const Snapshot* snapshot) {
@@ -697,13 +813,24 @@ void ComputeScreen::DrawTerms(const Snapshot* snapshot) {
   SetButtonBusy(*accept_, snapshot->accept_state == urnet::SidecarComputeActionSending);
 }
 
-// Every charge, the newest first, by its day.
-void ComputeScreen::DrawActivity(const Snapshot* snapshot) {
+// Every charge and every credit, the newest first, by its day.
+void ComputeScreen::DrawLists(const Snapshot* snapshot) {
   if (!snapshot) {
-    if (activityOpen_) CloseInner();
-    activityOpen_ = false;
+    CloseInner();
     return;
   }
+  // a role that may not see the network's credits has no way to them
+  const auto& credits = snapshot->credit_read;
+  creditsRow_->set_visible(!credits || (credits->state != urnet::SidecarReadNotAllowed &&
+                                        credits->state != urnet::SidecarReadUnavailable));
+  if (credits) {
+    ReadWords words{T_("compute_credits_none", "No credits yet."),
+                    T_("compute_credits_unread", "The credits couldn’t be read.")};
+    words.notAllowed =
+        T_("compute_credits_not_allowed", "Your role can’t see this team’s credits.");
+    creditsRead_.Show(ReadViewOf(*credits, words));
+  }
+  if (snapshot->credit_list) credits_.ShowRows(*snapshot->credit_list, snapshot->credit_rows);
   chargesRead_.Show(ViewOf(snapshot->activity_read, {T_("compute_no_charges", "Nothing spent yet."),
                                                      T_("compute_activity_unread",
                                                         "The charges "
