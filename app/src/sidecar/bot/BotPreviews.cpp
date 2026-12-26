@@ -1452,6 +1452,12 @@ void AddBotPreviews(Areas& areas) {
     thread.link_error_id = urnet::SidecarThreadLinkStoppedCredit;
     return thread;
   });
+  remote("bot-session-held", [] {
+    urnet::SidecarThreadSnapshot thread = LongThread();
+    thread.follow = urnet::SidecarThreadEnded;
+    thread.link_error_id = urnet::SidecarThreadLinkStoppedHold;
+    return thread;
+  });
   remote("bot-session-older", [] {
     urnet::SidecarThreadSnapshot thread;
     thread.version = 1;
