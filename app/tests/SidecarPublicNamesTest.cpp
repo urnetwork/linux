@@ -70,3 +70,18 @@ UR_TEST(SidecarPublicNames_TheWayInAndTheWayOn) {
   UR_EXPECT_TRUE(wiring::Contains(page, "Route{\"pending_approvals\", id}"));
   UR_EXPECT_TRUE(!wiring::Contains(page, ".decide("));
 }
+
+// The link for whoever has it is a secret: no words have it, and it is copied as one. Another
+// one ends the one before for everyone, so that is asked first.
+UR_TEST(SidecarPublicNames_TheLinkIsASecretAndANewOneIsAsked) {
+  const std::string page = Page();
+  UR_EXPECT_TRUE(wiring::Contains(page, "CopyText(row, url, true)"));
+  UR_EXPECT_TRUE(!wiring::Contains(page, "CopyText(row, url)"));
+  const std::string shows = wiring::FunctionBody(page, "void ShowLink(");
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(shows, "url"));
+  UR_EXPECT_TRUE(wiring::Contains(shows, "name->url.empty()"));
+  UR_EXPECT_TRUE(wiring::Contains(shows, "name->can_new_link"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.newLink("));
+  const std::string ask = wiring::FunctionBody(page, "void AskNewLink(");
+  UR_EXPECT_TRUE(wiring::Before(ask, "Confirm(*this, question,", "c.newLink(key)"));
+}

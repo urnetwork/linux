@@ -157,6 +157,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
 
     inner().AddCard(state_);
     inner().AddCard(copy_);
+    inner().AddCard(link_);
     inner().AddCard(facts_);
     strangers_ = bot::MakeWords(StrangersText(), "ur-sc-warned");
     inner().AddBlock(*strangers_);
@@ -258,7 +259,11 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                [&](Row& row, size_t) {
                  ShowCopyRow(row, T_("burner_address_label", "Address"), name->url, name->host,
                              true);
+                 if (name->url_secret)
+                   row.SetAction({T_("vless_copy_link", "Copy link"),
+                                  [&row, url = name->url] { CopyText(row, url, true); }});
                });
+    ShowLink(isOpen && name->audience_id == urnet::SidecarBridgeAudienceLink ? name : nullptr);
     facts_.Show({{T_("publish_name_field", "Name"), Outside(name->host)},
                  {T_("approval_field_port_program", "Program on the port"),
                   ServiceText(name->service)},
@@ -270,6 +275,35 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     OpenInner("name " + name->key, Outside(name->host), [this] {
       open_.clear();
       Redraw();
+    });
+  }
+
+  // For whoever has the link: what having it means, or that there is none yet, and another.
+  void ShowLink(const Name* name) {
+    if (!name) {
+      link_.Show({});
+      return;
+    }
+    link_.Show(name->url.empty()
+                   ? T_("publish_name_no_link", "There is no link yet, so nobody can open it.")
+                   : T_("publish_name_link_secret",
+                        "Whoever has the link gets in. Share it only with people you trust."),
+               Action{T_("publish_name_new_link", "Make a new link"),
+                      [this, key = name->key, host = name->host] { AskNewLink(key, host); }, false,
+                      name->can_new_link});
+  }
+
+  void AskNewLink(const std::string& key, const std::string& host) {
+    Question question;
+    question.title = Format(T_("publish_name_new_link_title", "Make a new link for {}?"),
+                            InSentence(Outside(host)));
+    question.body =
+        T_("publish_name_new_link_line",
+           "The link you have now stops working at once, also for everyone who is using it.");
+    question.act = T_("publish_name_new_link", "Make a new link");
+    question.danger = true;
+    Confirm(*this, question, [this, alive = alive(), key] {
+      if (!alive.expired()) Act([key](const Controller& c) { c.newLink(key); });
     });
   }
 
@@ -453,6 +487,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
   // the open name
   MessageCard state_;
   KeyedGroup copy_;
+  MessageCard link_;
   FactsCard facts_;
   Gtk::Label* strangers_ = nullptr;
   // the form
@@ -501,7 +536,14 @@ Snapshot SampleNames() {
   Name ended = SampleName("4", "old.acme.ur.network", urnet::SidecarPublishNameStateEnded,
                           urnet::SidecarPublishNameEndedChanged);
   ended.can_again = ended.can_forget = true;
-  snapshot.names = std::vector<Name>{asking, opening, open, ended};
+  Name link = SampleName("5", "demo.acme.ur.network", urnet::SidecarPublishNameStateOpen);
+  link.audience_id = urnet::SidecarBridgeAudienceLink;
+  link.strangers = link.can_stop = link.url_secret = link.can_new_link = true;
+  Name noLink = SampleName("6", "new.acme.ur.network", urnet::SidecarPublishNameStateOpen);
+  noLink.audience_id = urnet::SidecarBridgeAudienceLink;
+  noLink.strangers = noLink.can_stop = noLink.can_new_link = true;
+  noLink.url.clear();
+  snapshot.names = std::vector<Name>{asking, opening, open, link, noLink, ended};
   return snapshot;
 }
 
@@ -539,6 +581,8 @@ void AddPreviews(Areas& areas) {
   add("public-name-asks", all, "1");
   add("public-name", all, "3");
   add("public-name-ended", all, "4");
+  add("public-name-link", all, "5");
+  add("public-name-no-link", all, "6");
   Snapshot none;
   none.read = SampleRead<urnet::SidecarReadState>("empty");
   none.device_name = all.device_name;
