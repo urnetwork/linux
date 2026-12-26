@@ -57,6 +57,8 @@ class ShellFrame {
   void Follow(Section section, std::vector<Route> routes);
   // Whether the app has the route's page.
   bool HasScreen(const Route& route) const;
+  // The parts of this shell, for a window of its own over another (ScreenWindow.hpp).
+  const Areas& areas() const { return areas_; }
   // A notification's or the tray's name for a place, as "needs_you"; where it lands
   // is the sdk's to say.
   void Land(const std::string& link);

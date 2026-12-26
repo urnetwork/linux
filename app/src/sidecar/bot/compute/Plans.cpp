@@ -9,6 +9,7 @@
 #include "ExternalLaunch.hpp"
 #include "NetworkSpaceConfig.hpp"
 #include "PrefsFile.hpp"
+#include "sidecar/ScreenWindow.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -22,11 +23,14 @@ constexpr std::array<const char*, 4> kSuggestions = {
 
 int64_t UptimeMillis() { return g_get_monotonic_time() / 1000; }
 
-// The window that everything else stands over.
+// The window that everything else stands over: the app's, or the one that a page has to
+// itself over it.
 Gtk::Window* TopWindow() {
   const auto app = std::dynamic_pointer_cast<Gtk::Application>(Gio::Application::get_default());
   Gtk::Window* window = app ? app->get_active_window() : nullptr;
-  while (window && window->get_transient_for()) window = window->get_transient_for();
+  while (window && window->get_transient_for() && !dynamic_cast<ScreenWindow*>(window)) {
+    window = window->get_transient_for();
+  }
   return window;
 }
 
@@ -99,24 +103,29 @@ void Plans::Use(const ScreenContext& context) {
 
 void Plans::OpenController() {
   const Attached attached = host_.attached();
+  const auto asked = std::exchange(asked_, {});
+  const bool goesOn =
+      (sheet_ && sheet_->get_visible()) || UptimeMillis() - askedAt_ <= kAskedMillis;
   if (!attached.sidecar) {
     // whoever signs in next has a state of their own
     kept_ = std::make_shared<Kept>();
-    asked_ = {};
     DropSheet();
     holder_.Close();
     changed_.emit();
-    return;
+    if (!host_.signIn()) return;
   }
-  holder_.Open([attached, member = host_.member(), kept = kept_] {
-    Controller plans = OpenPlans(*attached.sidecar, *attached.api);
+  // paying needs the sign-in alone, so it never waits for a sidecar to be set up
+  holder_.Open([attached, api = host_.api(), member = host_.member(), kept = kept_] {
+    const urnet::Api now = attached.sidecar ? urnet::Api() : api();
+    if (!attached.sidecar && !now) return Controller();
+    Controller plans =
+        attached.sidecar ? OpenPlans(attached.sidecar.get(), *attached.api) : OpenPlans(nullptr, now);
     const auto who = member();
     if (plans && who) kept->Restore(plans, who->memberId);
     return plans;
   });
   TellAccount();
-  if (asked_ && UptimeMillis() - askedAt_ <= kAskedMillis) holder_.Act(std::exchange(asked_, {}));
-  asked_ = {};
+  if (attached.sidecar && asked && goesOn) holder_.Act(asked);
 }
 
 // What the app knows of the person's account, and a payment depends on.
@@ -137,12 +146,11 @@ void Plans::TellAccount() {
 void Plans::Ask(std::function<void(const Controller&)> open) {
   // one the person closed a moment ago is asked for again
   if (sheet_ && !sheet_->get_visible()) DropSheet();
-  if (host_.attached().sidecar) {
-    holder_.Act(std::move(open));
-  } else {
-    asked_ = std::move(open);
+  if (!host_.attached().sidecar) {
+    asked_ = open;
     askedAt_ = UptimeMillis();
   }
+  holder_.Act(std::move(open));
 }
 
 void Plans::Open(const std::string& sheet, const std::string& action) {
@@ -207,14 +215,11 @@ void Plans::DrawSheet() {
   }
   Gtk::Window* window = TopWindow();
   if (!window) return;
-  if (window != window_) {
-    window_ = window;
-    active_.disconnect();
-    // back from the page where the person pays
-    active_ = window->property_is_active().signal_changed().connect([this] {
-      if (sheet_) holder_.Act([](const Controller& c) { c.refresh(); });
-    });
-  }
+  // back from the page where the person pays
+  active_.disconnect();
+  active_ = window->property_is_active().signal_changed().connect([this] {
+    if (sheet_) holder_.Act([](const Controller& c) { c.refresh(); });
+  });
   sheet_ = std::make_unique<PlanSheet>(
       *window, PlanSheet::Actions{[this](std::function<void(const Controller&)> act) {
                                     holder_.Act(std::move(act));
@@ -270,9 +275,10 @@ void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
   }
 }
 
-urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar,
+urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar* sidecar,
                                                    const urnet::Api& api) {
-  auto plans = sidecar.openComputePlansViewController(api);
+  auto plans = sidecar ? sidecar->openComputePlansViewController(api)
+                       : api.openSidecarComputePlansViewController();
   if (!plans) return plans;
   plans.setBuild(UrDistribution(), false);
   return plans;

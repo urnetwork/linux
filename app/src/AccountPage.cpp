@@ -49,6 +49,7 @@
 #include "SubscriptionState.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
+#include "sidecar/ComputeBar.hpp"
 
 // The installed data dir (meson passes -DUR_PKGDATADIR); the fallback keeps
 // this TU self-contained the way SettingsPage.cpp's version stamp does.
@@ -114,6 +115,7 @@ constexpr int kRowKeyValue = 34;     // key/value rows
 constexpr int kRowAuthLine = 38;     // the auth line (collapsed when empty)
 constexpr int kRowCode = 36;         // table rows
 constexpr int kProsePadY = 10;       // supporting prose: padding 12,10
+constexpr int kComputeBarGap = 16;   // between the two balances' bars
 constexpr int kStatePadY = 8;        // a state line: padding 12,8
 constexpr int kPlanPadY = 14;        // the plan value row: padding 12,14
 constexpr int kPlanValuePx = 22;
@@ -564,6 +566,11 @@ class AccountUsageBar : public Gtk::Box {
     cr->arc(r, h - r, r, G_PI / 2, G_PI);
     cr->close_path();
     cr->clip();
+    // it starts where its language does, as the compute balance's under it
+    if (get_direction() == Gtk::TextDirection::RTL) {
+      cr->translate(w, 0);
+      cr->scale(-1, 1);
+    }
 
     const double total = static_cast<double>(used_ + pending_ + available_);
     if (total <= 0) {
@@ -2644,8 +2651,8 @@ class AccountDeleteSheet : public Gtk::Window {
 // AccountPage
 // =============================================================================
 
-AccountPage::AccountPage(SdkHost& host)
-    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 0), host_(host) {
+AccountPage::AccountPage(SdkHost& host, sidecar::ComputeBarSource& computeBar)
+    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 0), host_(host), computeBar_(computeBar) {
   EnsureBrandCss();   // the pane-shell vocabulary
   EnsureDrawerCss();  // .ur-caption / .ur-label-faint / the card + input styles
   set_hexpand(true);
@@ -3421,11 +3428,14 @@ void AccountPage::BuildPlanPane() {
     content->append(*row.root);
   }
 
-  // 2. the usage bar + legend.
+  // 2. the usage bar + legend, and the compute balance's under it.
   {
     auto row = MakePaddedRow(kProsePadY);
     usageBar_ = Gtk::make_managed<AccountUsageBar>();
     row.content->append(*usageBar_);
+    auto* computeBar = Gtk::make_managed<sidecar::ComputeBar>(computeBar_);
+    computeBar->set_margin_top(kComputeBarGap);
+    row.content->append(*computeBar);
     content->append(*row.root);
   }
 

@@ -225,6 +225,27 @@ class Screen : public Gtk::Box {
     });
     return holder;
   }
+  // On the sidecar while one is attached, and else on the person's sign-in alone, by
+  // `without`: the controller is another one as a sidecar comes or goes, of the same kind.
+  // With ShowsWithoutSidecar().
+  template <typename Controller, typename Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldWithOrWithout(
+      std::function<Controller(const urnet::Sidecar&, const urnet::Api&)> open,
+      std::function<Controller(const urnet::Api&)> without,
+      std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    auto held = std::make_unique<Held<Controller, Snapshot>>(
+        context_.host.loops(), std::move(open), std::move(draw), std::move(beforeStart));
+    held->without = [api = context_.host.api(), without = std::move(without)] {
+      const urnet::Api now = api();
+      return now ? without(now) : Controller();
+    };
+    ControllerHolder<Controller, Snapshot>& holder = held->holder;
+    held->SetShown(get_mapped());
+    held->Attach(context_.host.attached());
+    held_.push_back(std::move(held));
+    return holder;
+  }
   // The same on `ur daemon` itself, for what is there only while no sidecar is attached.
   template <typename Controller, typename Snapshot>
   ControllerHolder<Controller, Snapshot>& HoldByDaemon(
@@ -262,6 +283,8 @@ class Screen : public Gtk::Box {
       if (!open) return;  // HoldByApi's and HoldByDaemon's
       if (attached.sidecar) {
         holder.Open([attached, open = open] { return open(*attached.sidecar, *attached.api); });
+      } else if (without) {
+        holder.Open(without);
       } else {
         holder.Close();
       }
@@ -270,6 +293,7 @@ class Screen : public Gtk::Box {
     void Close() override { holder.Close(); }
 
     const Opener open;
+    std::function<Controller()> without;  // HoldWithOrWithout's
     ControllerHolder<Controller, Snapshot> holder;
   };
 

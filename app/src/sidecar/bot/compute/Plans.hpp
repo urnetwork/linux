@@ -70,8 +70,8 @@ class Plans {
   std::unique_ptr<PlanSheet> sheet_;
   std::string why_;  // of the enclave's form that was opened last
   std::unique_ptr<TiersTask> tiers_;  // over the sheet, for an enclave that waits for it
-  Gtk::Window* window_ = nullptr;
-  // a sheet that is asked for while the sidecar still opens isn't lost
+  // a sheet that is asked for while the sidecar still opens isn't lost, nor one that is
+  // open as it comes: the controller is another one then
   std::function<void(const Controller&)> asked_;
   int64_t askedAt_ = 0;
   sigc::signal<void()> changed_;
@@ -85,8 +85,9 @@ class Plans {
 void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
                 std::function<void(const char* outcome)> done);
 
-// The controller of the plans, told what this build is. On the worker.
-urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar,
+// The controller of the plans, told what this build is. On the worker. Without a sidecar
+// it is the same one over the account's sign-in, and what needs a device can't be done.
+urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar* sidecar,
                                                    const urnet::Api& api);
 
 // The window's plans, made with the first page that uses them.

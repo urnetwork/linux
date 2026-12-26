@@ -168,6 +168,11 @@ void UsageBar::DrawBar(const Cairo::RefPtr<Cairo::Context>& cr, int width, int h
   cr->arc(r, h - r, r, G_PI / 2, G_PI);
   cr->close_path();
   cr->clip();
+  // it starts where its language does, as the compute balance's under it
+  if (get_direction() == Gtk::TextDirection::RTL) {
+    cr->translate(w, 0);
+    cr->scale(-1, 1);
+  }
 
   const int64_t used = data_.usedByteCount;
   const int64_t pending = data_.pendingByteCount;

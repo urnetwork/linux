@@ -442,6 +442,19 @@ if developer_shell
     build_rpath : sdk_root,
     install : false)
   test('sidecar-pages', sidecar_pages_tests, protocol : 'exitcode', timeout : 90)
+
+  # The compute balance's bar: its states, and each place that has one.
+  compute_bar_tests = executable('compute-bar-tests',
+    sources : ['tests/ComputeBarTest.cpp'],
+    objects : gui.extract_all_objects(recursive : false),
+    include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+    dependencies : gui_deps,
+    cpp_args : sdk_warn_args + i18n_args + developer_shell_args + webkit_args + zxing_args +
+               exhaustive_switch_args,
+    link_args : '-Wl,--wrap=main',
+    build_rpath : sdk_root,
+    install : false)
+  test('compute-bar', compute_bar_tests, protocol : 'exitcode', timeout : 120)
 endif
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +

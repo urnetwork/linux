@@ -55,6 +55,8 @@ class SdkHost;
 
 namespace urnw::sidecar {
 
+class ComputeBarSource;
+
 // What a controller opens on: the sidecar attached for this sign-in, or none, and
 // the member's Api with it.
 struct Attached {
@@ -197,6 +199,11 @@ class Host {
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }
 
+  // What the compute balance's bars draw (ComputeBar.hpp), for the balance's page, which
+  // begins with the same. Null before the window gave it.
+  void SetComputeBar(ComputeBarSource* bar) { computeBar_ = bar; }
+  ComputeBarSource* computeBar() const { return computeBar_; }
+
   // The state changed.
   sigc::signal<void()>& signal_state() { return stateChanged_; }
   // Another sidecar is attached, or none: a controller belongs to the one before.
@@ -206,8 +213,8 @@ class Host {
   // A developer's build may open the shell before its network has it (the
   // Developer page, the preview harness). A released app has no such switch.
   void SetDeveloperShell(bool on);
-  // Opens the shell on `state` with nobody signed in (Area.hpp AddPreview).
-  void ShowPreview(ShellState state);
+  // Opens the shell on `state` with nobody signed in (Area.hpp AddPreview), or closes it.
+  void ShowPreview(ShellState state, bool open = true);
 #endif
 
  private:
@@ -240,6 +247,7 @@ class Host {
   Attached attached_;
   ShellState state_;
   Window window_;
+  ComputeBarSource* computeBar_ = nullptr;
   sigc::signal<void()> stateChanged_;
   sigc::signal<void()> sidecarChanged_;
 };
