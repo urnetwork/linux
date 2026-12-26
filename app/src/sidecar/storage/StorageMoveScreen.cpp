@@ -682,6 +682,12 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
            "Turn these on first, for a few minutes, or remove those that won’t come back."));
     head().AddBlock(*turnOnSays_);
     head().AddCard(turnOn_);
+    // where one that won't come back is removed
+    others_ = MakeButton(ButtonKind::Text, {T_("other_device_title", "Other devices"), [this] {
+                                              this->context().open(Route{"other_devices"});
+                                            }});
+    others_->set_halign(Gtk::Align::START);
+    head().AddBlock(*others_);
     leftTitle_ = head().AddTitle({});
     head().AddCard(left_);
     goOn_ = MakeButton(ButtonKind::Text, {T_("storage_move_lost_go_on", "Continue without it"),
@@ -877,6 +883,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     if (drawn_ && !keys.empty() && !turnOnSays_->get_visible())
       Announce(*this, turnOnSays_->get_text());
     turnOnSays_->set_visible(!keys.empty());
+    others_->set_visible(!keys.empty());
     turnOn_.Show(keys, [&rows](Row& row, size_t index) {
       const TurnOn& device = rows[index];
       row.SetTitle(device.name.empty() ? std::string(T_("approval_field_device", "Device"))
@@ -1346,6 +1353,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   MessageCard askReaders_;
 
   Gtk::Label* turnOnSays_ = nullptr;
+  Gtk::Button* others_ = nullptr;
   KeyedGroup turnOn_;
   Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;
