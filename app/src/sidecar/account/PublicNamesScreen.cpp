@@ -49,13 +49,14 @@ std::string UnavailableText(const std::string& id) {
   if (id == urnet::SidecarPublishNameUnavailableEnclave)
     return T_("publish_name_no_enclave", "An enclave’s ports can’t have public names.");
   return T_("publish_name_none",
-            "This device can’t give its ports public names. A computer that runs ur can.");
+            "This device can’t give its ports public names. A computer with this app or with ur "
+            "can.");
 }
 
 std::string EndedText(const std::string& id) {
   if (id == urnet::SidecarPublishNameEndedRestarted)
     return T_("publish_name_ended_restarted",
-              "Ended because ur restarted. Nobody can reach it now.");
+              "Ended because ur or the app restarted on the computer. Nobody can reach it now.");
   if (id == urnet::SidecarPublishNameEndedTime)
     return T_("publish_name_ended_time", "Ended at the time that was set.");
   if (id == urnet::SidecarPublishNameEndedStopped)
@@ -458,7 +459,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     words.append(*network_);
     words.append(*MakeParagraph(
         T_("publish_name_next",
-           "Next, you approve it under Pending approvals. Nothing is open before that.")));
+           "Next, you approve it under Pending approvals. Nothing is open before that. The name "
+           "works while the computer is awake, and ends when ur or the app restarts there.")));
     why_ = Gtk::make_managed<Why>();
     words.append(*why_);
     form_.SetAct(T_("go_app_publish", "Publish"), false);

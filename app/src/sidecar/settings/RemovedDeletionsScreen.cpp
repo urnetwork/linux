@@ -26,11 +26,10 @@ std::string DeviceOf(const Entry& entry) {
 }
 
 std::string NamesOf(const Entry& entry) {
-  const std::vector<std::string> names = ValuesOf(entry.login_names);
   std::string text;
-  for (const std::string& name : names)
+  for (const std::string& name : ValuesOf(entry.login_names))
     text += (text.empty() ? "" : "\n") + SanitizeExternalDisplayText(name);
-  const int64_t more = entry.login_count - static_cast<int64_t>(names.size());
+  const int64_t more = entry.login_more_count;
   if (more > 0)
     text += (text.empty() ? "" : "\n") +
             Format(TN_("bridge_holds_more", "{} more", "{} more", more), CountText(more));
@@ -175,6 +174,7 @@ Snapshot Sample() {
   phone.device_name = "Old phone";
   phone.short_id = "4f2a";
   phone.login_count = 5;
+  phone.login_more_count = 2;
   phone.message_count = 12;
   phone.login_names = {"example.com", "shop.example", "forum.example"};
   phone.review = "r1";

@@ -275,7 +275,7 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
                   : noRoom
                       ? T_("compute_launch_no_room",
                            "This network’s settings and files are on your own devices. So you "
-                           "can’t rent an enclave here, but you can use one in your own cloud.")
+                           "can’t rent an enclave here.")
                       : T_("compute_launch_no_sellers",
                            "No seller offers this machine right now."));
   more_->set_visible(shows && static_cast<int64_t>(sellers.size()) < launch.seller_count);
