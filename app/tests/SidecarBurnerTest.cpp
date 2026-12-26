@@ -479,3 +479,28 @@ UR_TEST(BurnerAddressIsTakenAwayOnlyWhileItsPageIsThere) {
   UR_EXPECT_TRUE(wiring::Contains(remove, "std::weak_ptr<bool>(alive_)"));
   UR_EXPECT_TRUE(wiring::Contains(remove, "if (alive.expired()) return;"));
 }
+
+// What lets mail go where somebody in between could read it: the person sees until when before
+// they can agree, and only the sdk says for which domain it is offered at all.
+UR_TEST(BurnerAllowsADomainForSomeDaysAndSaysUntilWhen) {
+  using namespace urnw::testing::wiring;
+  const std::string parts = ReadCode("sidecar/burner/AllowedDomains.cpp");
+  UR_EXPECT_TRUE(Contains(FunctionBody(parts, "void AllowDomainSheet::Draw("),
+                          "set_sensitive(can_ && end != ends_.end() && end->second != 0)"));
+  UR_EXPECT_EQ(size_t{1}, CountOf(parts, "allowed.allow("));
+  const std::string compose = ReadCode("sidecar/burner/ComposeScreen.cpp");
+  UR_EXPECT_EQ(size_t{1}, CountOf(compose, "AllowFor(domain.domain)"));
+  UR_EXPECT_TRUE(Contains(compose, "if (domain.can_allow) outcome->append("));
+  // a list that couldn't be read never looks like an empty one
+  UR_EXPECT_TRUE(Contains(FunctionBody(parts, "void AllowedDomains::Show("),
+                          "words.failed = words.unavailable"));
+}
+
+// Taking the mail over is offered by the sdk alone, and asked first.
+UR_TEST(BurnerReceivesHereOnlyAfterTheQuestion) {
+  using namespace urnw::testing::wiring;
+  const std::string records = ReadCode("sidecar/burner/RecordsScreen.cpp");
+  UR_EXPECT_EQ(size_t{1}, CountOf(records, "mail.receiveHere()"));
+  UR_EXPECT_TRUE(
+      Before(FunctionBody(records, "void AskToReceiveHere("), "Confirm(*this", "receiveHere()"));
+}

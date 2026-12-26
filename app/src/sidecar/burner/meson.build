@@ -1,4 +1,5 @@
 sidecar_sources += files(
+  'AllowedDomains.cpp',
   'BlockedScreen.cpp',
   'BurnerArea.cpp',
   'BurnerParts.cpp',

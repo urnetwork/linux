@@ -11,6 +11,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/burner/AllowedDomains.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/FixSheet.hpp"
@@ -40,6 +41,8 @@ Words Refusal(const std::string& errorId) {
   // refused for the age of the sign-in, and nothing was done
   if (errorId == urnet::SidecarTeamErrorSignInAgain)
     return {"api_error_sign_in_again", "Sign in again, then try once more."};
+  if (errorId == urnet::SidecarMailErrorReceiveHere)
+    return {"connections_refused", "That didn’t go through."};
   if (errorId == urnet::SidecarMailErrorBegunElsewhere) {
     return {"burner_records_unfinished_unnamed",
             "Another device started to turn on mail but didn’t finish."};
@@ -428,6 +431,15 @@ class RecordsScreen : public Screen {
           return mail;
         },
         [this](const RecordsSnapshot* snapshot) { Draw(snapshot); });
+    if (!allowed_) return;
+    allowedMail_ = &Hold<MailAllowed, MailAllowedSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openMailAllowedViewController(api);
+        },
+        [this](const MailAllowedSnapshot* snapshot) { DrawAllowed(snapshot); });
+  }
+  void DrawAllowed(const MailAllowedSnapshot* snapshot) {
+    if (allowed_) allowed_->Show(snapshot);
   }
   void Alone() { ShowsWithoutSidecar(); }
 #ifdef UR_DEVELOPER_SHELL
@@ -461,7 +473,14 @@ class RecordsScreen : public Screen {
     read_->Show(view);
     // what Fix came to is said where it was pressed
     const bool below = snapshot->act == urnet::SidecarMailRecordsActTurnOff;
-    ShowSaid(*said_, snapshot->fix || below ? Glib::ustring() : ActText(snapshot->task));
+    // another device receives the mail after all, so this one was refused
+    const bool receives = snapshot->act == urnet::SidecarMailRecordsActReceiveHere &&
+                          snapshot->task &&
+                          snapshot->task->error_id == urnet::SidecarMailErrorReceiveHere &&
+                          snapshot->others == urnet::SidecarMailOthersReceive;
+    ShowSaid(*said_, snapshot->fix || below ? Glib::ustring()
+                     : receives             ? Glib::ustring(OffHereText(snapshot->others))
+                                            : ActText(snapshot->task));
     if (domain_.empty()) {
       DrawList();
     } else {
@@ -478,6 +497,9 @@ class RecordsScreen : public Screen {
   void Refresh() {
     Act([](const RecordsMail& mail) { mail.refresh(); });
   }
+  void ActAllowed(std::function<void(const MailAllowed&)> act) {
+    if (allowedMail_) allowedMail_->Act(std::move(act));
+  }
   void Check() {
     Act([](const RecordsMail& mail) { mail.checkNow(); });
   }
@@ -491,6 +513,12 @@ class RecordsScreen : public Screen {
     here_ = Gtk::make_managed<Row>(T_("storage_on_this_device", "On this device"));
     here_->ShowWhole();
     card->Add(*here_);
+    receiveHere_ = Gtk::make_managed<Row>(T_("burner_mail_receive_here", "Receive mail here"));
+    receiveHere_->ShowWhole();
+    receiveHere_->SetGo();
+    receiveHere_->OnPress([this] { AskToReceiveHere(); });
+    receiveHere_->set_visible(false);
+    card->Add(*receiveHere_);
     indexer_ = Gtk::make_managed<Row>(T_("burner_indexer", "Indexer"));
     indexer_->SetGo();
     indexer_->OnPress([this] { this->context().open({place::kIndexer}); });
@@ -510,6 +538,12 @@ class RecordsScreen : public Screen {
     more_ = Gtk::make_managed<MoreRows>(
         [this] { Act([](const RecordsMail& mail) { mail.loadMoreDomains(); }); });
     page_->AddBlock(*more_);
+    allowed_ = Gtk::make_managed<AllowedDomains>(
+        [this] { ActAllowed([](const MailAllowed& allowed) { allowed.refresh(); }); },
+        [this](const std::string& domain) {
+          ActAllowed([domain](const MailAllowed& allowed) { allowed.end(domain); });
+        });
+    column().AddBlock(*allowed_);
     // last, under all that it would stop
     turnOff_ = MakeButton(
         ButtonKind::Text,
@@ -575,8 +609,14 @@ class RecordsScreen : public Screen {
   void DrawHere() {
     const bool on = held_.here_state == urnet::SidecarMailHereOn;
     const bool off = held_.here_state == urnet::SidecarMailHereOff;
-    here_->set_visible(on || off);
-    if (!on && !off) return;
+    // in the place of the switch, which could only fail while another device has the mail
+    const bool receiving = Busy() && held_.act == urnet::SidecarMailRecordsActReceiveHere;
+    receiveHere_->set_visible(held_.can_receive_here || receiving);
+    receiveHere_->SetBusy(receiving);
+    receiveHere_->set_sensitive(held_.can_receive_here);
+    const bool switches = (on || off) && !receiveHere_->get_visible();
+    here_->set_visible(switches);
+    if (!switches) return;
     here_->SetNote(on ? StartsAtText(held_.starts_at_millis) : OffHereText(held_.others));
     here_->SetSwitch(on, [this](bool turned) {
       if (turned) {
@@ -590,6 +630,19 @@ class RecordsScreen : public Screen {
     here_->SetBusy(Busy() && (held_.act == urnet::SidecarMailRecordsActHereOn ||
                               held_.act == urnet::SidecarMailRecordsActHereOff));
     here_->set_sensitive(held_.can_turn_on_here || held_.can_turn_off_here);
+  }
+  void AskToReceiveHere() {
+    const Glib::ustring receive = T_("burner_mail_receive_here", "Receive mail here");
+    Confirm(*this,
+            {receive,
+             T_("burner_mail_receive_here_ask",
+                "Another device in your network receives your mail, and it can’t be reached. If "
+                "it’s gone for good, this device can receive from now on. The mail and addresses "
+                "on the old device don’t come along."),
+             receive, false},
+            [this, alive = std::weak_ptr<bool>(alive_)] {
+              if (!alive.expired()) Act([](const RecordsMail& mail) { mail.receiveHere(); });
+            });
   }
   void AskToTurnOffHere() {
     Confirm(*this,
@@ -1075,6 +1128,9 @@ class RecordsScreen : public Screen {
   // of the list
   Row* mailOn_ = nullptr;
   Row* here_ = nullptr;
+  Row* receiveHere_ = nullptr;
+  AllowedDomains* allowed_ = nullptr;
+  ControllerHolder<MailAllowed, MailAllowedSnapshot>* allowedMail_ = nullptr;
   Row* indexer_ = nullptr;
   Row* tools_ = nullptr;
   Gtk::Label* recordsTitle_ = nullptr;
@@ -1127,6 +1183,45 @@ Screen* PreviewRecords(const ScreenContext& context, const std::string& records)
   screen->Alone();
   const auto drawn = SnapshotOf<RecordsSnapshot>(records);
   screen->Draw(drawn ? &*drawn : nullptr);
+  return screen;
+}
+// With two domains that mail goes to although their servers can't be authenticated, one of
+// them allowed from the command line, which sets no end.
+Screen* PreviewAllowedDomains(const ScreenContext& context, const std::string& records) {
+  auto* screen = Gtk::make_managed<RecordsScreen>(context);
+  screen->Alone();
+  const auto drawn = SnapshotOf<RecordsSnapshot>(records);
+  screen->Draw(drawn ? &*drawn : nullptr);
+  MailAllowedSnapshot allowed;
+  allowed.read.emplace();
+  allowed.read->state = urnet::SidecarReadContent;
+  MailAllowedDomain some;
+  some.domain = "mail.example";
+  some.allowed = some.can_end = some.can_allow = true;
+  some.end_millis = 1798761600000;
+  MailAllowedDomain open = some;
+  open.domain = "post.example";
+  open.end_millis = 0;
+  allowed.domains = {some, open};
+  screen->DrawAllowed(&allowed);
+  return screen;
+}
+// The question under a message that didn't go.
+Screen* PreviewAllowDomain(const ScreenContext& context, const std::string& records) {
+  auto* screen = PreviewRecords(context, records);
+  auto sheet = std::make_shared<std::unique_ptr<AllowDomainSheet>>();
+  screen->signal_map().connect([screen, sheet] {
+    if (*sheet) return;
+    *sheet = std::make_unique<AllowDomainSheet>(*screen, "mail.example", [](int) {});
+    MailAllowedDomain domain;
+    domain.domain = "mail.example";
+    domain.can_allow = true;
+    (*sheet)->Show(domain);
+    (*sheet)->ShowEnds({{urnet::SidecarMailAllowDay, 1798243200000},
+                        {urnet::SidecarMailAllowWeek, 1798761600000},
+                        {urnet::SidecarMailAllowMonth, 1800748800000}});
+    (*sheet)->present();
+  });
   return screen;
 }
 // As after "Approve and copy TXT value", with a clipboard that took the value.

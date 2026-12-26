@@ -90,6 +90,8 @@ Screen* PreviewMailTools(const ScreenContext& context, const std::string& tools)
 Screen* PreviewRules(const ScreenContext& context, const std::string& rules);
 Screen* PreviewIndexer(const ScreenContext& context, const std::string& indexer);
 Screen* PreviewRecords(const ScreenContext& context, const std::string& records);
+Screen* PreviewAllowedDomains(const ScreenContext& context, const std::string& records);
+Screen* PreviewAllowDomain(const ScreenContext& context, const std::string& records);
 Screen* PreviewCopiedStep(const ScreenContext& context, const std::string& records);
 Screen* PreviewSearch(const ScreenContext& context, const std::string& search);
 Screen* PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
