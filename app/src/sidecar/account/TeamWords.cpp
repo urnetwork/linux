@@ -49,6 +49,21 @@ std::string PersonId(const std::string& email, const std::string& id) {
   return email.empty() ? ShortId(id) : std::string();
 }
 
+std::string AdminsOneLeft(const std::string& standingId) {
+  if (standingId != urnet::SidecarTeamAdminsOneLeft) return {};
+  return T_("team_admins_one_left",
+            "If another admin goes before this is signed, the Team can’t change its admins any "
+            "more.");
+}
+
+std::string AdminsShort(const std::string& standingId) {
+  if (standingId != urnet::SidecarTeamAdminsShort) return {};
+  return T_("team_admins_short",
+            "Too few admins are left to sign. The Team, its data and its members go on. Its "
+            "admins, their number of signatures and the removals that wait can’t be changed any "
+            "more. For that you need a new Team.");
+}
+
 std::string NewerVersion() {
   return T_("sidecar_update_required", "This network needs a newer version of URnetwork");
 }

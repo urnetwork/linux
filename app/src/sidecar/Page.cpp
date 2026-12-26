@@ -115,6 +115,7 @@ void MessageCard::Show(const Glib::ustring& text, const std::optional<Action>& a
   run_ = action ? action->run : nullptr;
   action_->set_label(action ? action->label : Glib::ustring());
   action_->set_visible(action.has_value());
+  action_->set_sensitive(!action || action->enabled);
   set_visible(!text.empty());
   if (isNew) Announce(*this, text);
 }

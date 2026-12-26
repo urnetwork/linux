@@ -103,6 +103,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
                           }}) {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
+    column().AddCard(short_);
     column().AddCard(waits_);
     column().AddCard(ask_);
     column().AddCard(join_);
@@ -167,6 +168,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     const Snapshot& now = snapshot && view.body == ReadBody::Content ? *snapshot : none;
     const bool member = now.account_id == urnet::SidecarTeamAccountMember;
     const bool personal = now.account_id == urnet::SidecarTeamAccountPersonal;
+    short_.Show(AdminsShort(now.admins_standing_id));
     ShowWaits(now);
     member_ = member;
     ShowAsk();
@@ -234,6 +236,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   void ShowWaits(const Snapshot& now) {
     // one that a later sdk adds has no words or page here
     std::vector<urnet::SidecarTeamAttention> known;
+    const std::string standing = AdminsOneLeft(now.admins_standing_id);
     std::string shown;
     for (const auto& waits : ValuesOf(now.attention)) {
       if (waits.id != urnet::SidecarTeamAttentionRemovals &&
@@ -242,6 +245,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
         continue;
       known.push_back(waits);
       shown += waits.id + " " + std::to_string(waits.count) + "\n";
+      if (waits.id == urnet::SidecarTeamAttentionRemovals) shown += standing;
     }
     if (shown == shownWaits_) return;
     shownWaits_ = shown;
@@ -257,7 +261,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       if (removals)
         parts.text = T_("team_removal_owed",
                         "Removed at the server. Their devices keep access until an admin signs "
-                        "it.");
+                        "it.") +
+                     (standing.empty() ? "" : "\n" + standing);
       parts.actions = {{T_("other_device_review", "Review"),
                         [this, page = removals ? kTeamPeople
                                       : changes ? kTeamRules
@@ -585,6 +590,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   HeadRead read_;
+  MessageCard short_;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
   std::string shownWaits_ = "?";
   KeyedGroup ask_;
@@ -615,7 +621,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
 class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit TeamNetworksScreen(const ScreenContext& context)
-      : ControllerScreen(context, T_("team_network_switch", "Switch network")) {
+      : ControllerScreen(context, T_("team_network_switch", "Switch network")),
+        wants_(context.route.argument) {
     const auto read = [this] { Act([](const Controller& c) { c.openNetworks(); }); };
     read_.OnRetry(read);
     column().AddBlock(read_);
@@ -639,7 +646,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
             [this, alive = alive()] {
               if (!alive.expired()) Act([](const Controller& c) { c.stayHere(); });
             },
-            {});
+            Arrival(change->network_id));
       }
     }
     ReadView view = UnavailableView({});
@@ -670,9 +677,20 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
       row.set_sensitive(!going);
     });
     refused_.Show(change ? RefusalText(change->error_id, change->error_message) : "");
+    // asked once, as if its row was pressed
+    for (const Network& network : networks) {
+      if (network.network_id != wants_ || std::exchange(asked_, true)) continue;
+      if (!network.current) AskSwitch(network, leaves);
+    }
   }
 
  private:
+  // The page that led here is about that Team, so it opens there.
+  std::function<std::vector<Route>()> Arrival(const std::string& networkId) const {
+    if (wants_.empty() || networkId != wants_) return {};
+    return [] { return std::vector<Route>{Route{kTeam}}; };
+  }
+
   void AskSwitch(const Network& network, const std::string& leaves) {
     Confirm(*this,
             {Outside(network.name),
@@ -689,6 +707,8 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard refused_;
   KeyedGroup networks_;
   bool went_ = false;  // to another network: this one's pages are on their way out
+  std::string wants_;  // the network that the page was opened for, "" for none
+  bool asked_ = false;
 };
 
 #ifdef UR_DEVELOPER_SHELL

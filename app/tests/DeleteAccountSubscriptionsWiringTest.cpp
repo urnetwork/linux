@@ -27,7 +27,7 @@ namespace {
 std::string DeleteSheet() {
   const std::string page = ReadCode("AccountPage.cpp");
   const size_t start = page.find("class AccountDeleteSheet : public Gtk::Window {");
-  const size_t end = page.find("AccountPage::AccountPage(SdkHost& host)");
+  const size_t end = page.find("AccountPage::AccountPage(SdkHost& host");
   if (start == std::string::npos || end == std::string::npos || end < start) return std::string();
   return page.substr(start, end - start);
 }

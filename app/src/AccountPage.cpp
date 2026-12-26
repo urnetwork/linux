@@ -2156,6 +2156,12 @@ class AccountDeleteSheet : public Gtk::Window {
     pageError_->set_visible(false);
     box->append(*pageError_);
 
+    // the Teams that still need the person's signature, the sdk's (ApplyTeams): each with
+    // what helps first. The deletion doesn't wait for it.
+    teams_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    teams_->set_visible(false);
+    box->append(*teams_);
+
     // WHICH network goes, on its own line, carrying its own FieldState.
     nameLine_ = MakeSizedLabel({}, 14, "ur-value");
     box->append(*nameLine_);
@@ -2237,6 +2243,8 @@ class AccountDeleteSheet : public Gtk::Window {
   std::function<void(const std::string& networkId, std::function<void()> then)> on_erase;
   // Back up first: the Key screen of the network's one-tap key
   std::function<void()> on_back_up_first;
+  // Opens a Team by its network's id. Empty where there is no page to open.
+  std::function<void(const std::string& networkId)> on_open_team;
 
   // `keyNeedsBackup`: the network's one-tap key isn't backed up, and the
   // deletion warns, with Back up first.
@@ -2402,6 +2410,56 @@ class AccountDeleteSheet : public Gtk::Window {
               "app can’t open what is on your other devices any more.");
   }
 
+  static Glib::ustring TeamWords(const urnet::AccountDeletionTeam& team) {
+    const std::string name = SanitizeExternalDisplayText(team.name);
+    if (team.reason_id == urnet::SidecarTeamErrorAdminsUnsigned)
+      return Format(T_("delete_account_team_unsigned",
+                       "{} still needs your signature. Sign the removals that wait there before "
+                       "you delete your account. Otherwise it can’t change its admins any more."),
+                    name);
+    if (team.reason_id == urnet::SidecarTeamErrorTooFewAdmins)
+      return Format(T_("delete_account_team_too_few",
+                       "Without you, too few admins are left in {} to change its admins. Let "
+                       "somebody else there become an Owner or Admin first."),
+                    name);
+    return Format(T_("delete_account_team_unread",
+                     "We couldn’t check {} just now. Look there first whether something waits for "
+                     "your signature."),
+                  name);
+  }
+
+  void ApplyTeams(const urnet::AccountDeletionSnapshot& snapshot) {
+    while (Gtk::Widget* child = teams_->get_first_child()) teams_->remove(*child);
+    const bool read = !snapshot.checking && snapshot.teams.has_value();
+    const auto say = [this](const Glib::ustring& words) {
+      auto* line = MakeSizedLabel({}, 13, "ur-body");
+      SetToned(*line, kUrDanger, words);
+      teams_->append(*line);
+    };
+    if (read) {
+      for (const urnet::AccountDeletionTeam& team : *snapshot.teams) {
+        say(TeamWords(team));
+        if (!on_open_team) continue;
+        auto* open = Gtk::make_managed<Gtk::Button>(T_("team_join_open", "Open the team"));
+        open->add_css_class("flat");
+        open->set_halign(Gtk::Align::START);
+        open->signal_clicked().connect([this, id = team.network_id] {
+          // not while the deletion is on its way
+          if (deleting_ || erasing_) return;
+          const auto lead = on_open_team;
+          set_visible(false);
+          lead(id);
+        });
+        teams_->append(*open);
+      }
+    }
+    if (!snapshot.checking && snapshot.teams_unread)
+      say(T_("delete_account_teams_unread",
+             "We couldn’t check your Teams just now. If you are an Owner or Admin of one, look "
+             "there first whether something waits for your signature."));
+    teams_->set_visible(teams_->get_first_child() != nullptr);
+  }
+
   // Draws the controller's snapshot: "checking" while the primary waits, the
   // general caution when the check failed, and each subscription's lines
   // with its Cancel subscription link.
@@ -2412,6 +2470,7 @@ class AccountDeleteSheet : public Gtk::Window {
     lost_->set_text(lost);
     lost_->set_visible(!lost.empty());
     saveFirst_->set_visible(!lost.empty());
+    ApplyTeams(snapshot);
     while (Gtk::Widget* child = subscriptions_->get_first_child()) subscriptions_->remove(*child);
     if (snapshot.checking) {
       subscriptions_->append(*MakeSizedLabel(
@@ -2645,6 +2704,7 @@ class AccountDeleteSheet : public Gtk::Window {
   bool openingPage_ = false;
   Gtk::Box* subscriptions_ = nullptr;
   Gtk::Label* pageError_ = nullptr;
+  Gtk::Box* teams_ = nullptr;
 };
 
 // =============================================================================
@@ -4961,6 +5021,8 @@ void AccountPage::ShowDeleteAccountSheet() {
     };
     WireSheet(*deleteSheet_);
   }
+  // the Team's pages come and go with the shell's sections
+  deleteSheet_->on_open_team = team_pages && team_pages() ? on_open_team : nullptr;
   // the deletion warns while the network's one-tap key isn't backed up, which
   // the store answers off the main loop
   const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();

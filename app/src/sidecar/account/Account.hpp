@@ -12,6 +12,7 @@ namespace urnw::sidecar::account {
 
 // The Team's pages as routes. Those that the design gives no id have a name.
 inline constexpr const char* kTeam = "TM1";
+// with a network's id as its argument, that one is asked about at once
 inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
 inline constexpr const char* kTeamAdd = "TM2";

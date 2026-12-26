@@ -284,6 +284,11 @@ class AccountPage : public Gtk::Box {
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen
   std::function<void()> on_back_up_bittensor_key;
+  // A Team that still needs the person's signature, from the account-deletion warning, by
+  // its network's id: the window opens that Team, and asks before it changes to it. Whether
+  // it has the Team's pages now
+  std::function<void(const std::string& networkId)> on_open_team;
+  std::function<bool()> team_pages;
   // The window asks a guest that has paid before the sign-out goes on, and
   // calls `signOut` at once for anyone else (MainWindow::AskBeforeSignOut).
   std::function<void(std::function<void()> signOut)> before_sign_out;

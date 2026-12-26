@@ -27,6 +27,11 @@ std::string ShortId(const std::string& id);
 // The same for a person without an address, "" for one with an address.
 std::string PersonId(const std::string& email, const std::string& id);
 
+// How the Team's admins stand (SidecarTeamAdmins*), each "" for any other standing: that one
+// more loss leaves too few of them, for the removals to sign, and that too few are left.
+std::string AdminsOneLeft(const std::string& standingId);
+std::string AdminsShort(const std::string& standingId);
+
 // Why a thing can't be done now, "" where nothing is in the way.
 std::string TeamReason(const std::string& id);
 // Where the URnetwork program behind the app is older than what the page asks of it. It isn't

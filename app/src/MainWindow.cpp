@@ -52,6 +52,7 @@
 #include "sidecar/ComputeBarSamples.hpp"
 #include "sidecar/EraseRules.hpp"
 #include "sidecar/NoticeTarget.hpp"
+#include "sidecar/account/Account.hpp"
 #include "sidecar/account/JoinedInvite.hpp"
 
 // meson passes the release's version to both binaries; the same fallback as in SdkHost.cpp
@@ -3189,6 +3190,16 @@ void MainWindow::BuildHome() {
   };
   // Back up first, from the sign-out and account-deletion warnings
   accountPage_->on_back_up_bittensor_key = [this] { OpenEarningsKeyScreen(); };
+  accountPage_->team_pages = [this] { return sections_ != nullptr; };
+  accountPage_->on_open_team = [this](const std::string& networkId) {
+    if (!sections_) return;
+    const auto claims = host_.ParseByJwt();
+    const bool here = claims && claims->NetworkId.value_or(std::string()) == networkId;
+    sections_->Follow(sidecar::Section::Account,
+                      {sidecar::Route{"account"},
+                       here ? sidecar::Route{sidecar::account::kTeam}
+                            : sidecar::Route{sidecar::account::kTeamNetworks, networkId}});
+  };
   accountPage_->on_deletion_sent = [this] {
     deletingHere_ = true;
     heldSignOut_.reset();
