@@ -317,6 +317,8 @@ class AccountPage : public Gtk::Box {
  private:
   // ---- construction ----------------------------------------------------------
   void BuildPlanPane();
+  // On one lane the plan pane's content is the first of the account pane's.
+  void PutPlanInAccount(bool inAccount);
   void BuildAccountPane();
   void BuildCodesPane();
   void BuildProfileGroup(Gtk::Box& host);
@@ -435,6 +437,8 @@ class AccountPage : public Gtk::Box {
   Gtk::Widget* ruleB_ = nullptr;
   Gtk::Widget* ruleC_ = nullptr;
   int lanes_ = -1;  // last applied fold (3 / 2 / 1); -1 = never applied
+  Gtk::Widget* planHeader_ = nullptr;  // over the plan where it stands in the account's pane
+  bool planInAccount_ = false;
 
   // ---- pane A ----------------------------------------------------------------
   Gtk::Spinner* planRing_ = nullptr;  // active + visible ONLY while confirming

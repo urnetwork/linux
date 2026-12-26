@@ -85,6 +85,7 @@ Gtk::Widget* MakeKey(const Glib::ustring& words, size_t part, Gtk::Label** label
 
 ComputeBarDrawing::ComputeBarDrawing() : Gtk::Box(Gtk::Orientation::VERTICAL, kLineGap) {
   EnsureBrandCss();
+  add_css_class("ur-compute-parts");
   bar_.set_content_height(kBarHeight);
   bar_.set_hexpand(true);
   bar_.set_draw_func([this](const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {

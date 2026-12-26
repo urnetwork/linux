@@ -2921,11 +2921,29 @@ void AccountPage::ApplyBreakpoint(int widthDip) {
   lanes_ = lanes;
   // The CODES pane folds first (a record, nothing in it actionable); below 900
   // the PLAN pane folds, not the account pane — 360 beside ~340 is two
-  // unreadable half-columns. A folded pane hides WITH its rule.
+  // unreadable half-columns. A folded pane hides WITH its rule. The plan, and the
+  // balances' bars under it, stand nowhere else: they go to the top of the account.
   paneC_.root->set_visible(lanes >= 3);
   ruleC_->set_visible(lanes >= 3);
   paneA_.root->set_visible(lanes >= 2);
   ruleB_->set_visible(lanes >= 2);
+  PutPlanInAccount(lanes == 1);
+}
+
+void AccountPage::PutPlanInAccount(bool inAccount) {
+  if (planInAccount_ == inAccount) return;
+  planInAccount_ = inAccount;
+  Gtk::Box& plan = *paneA_.content;
+  plan.reference();  // between its two places nobody else holds it
+  if (inAccount) {
+    paneA_.scroller->unset_child();
+    paneB_.content->insert_child_after(plan, *planHeader_);
+  } else {
+    paneB_.content->remove(plan);
+    paneA_.scroller->set_child(plan);
+  }
+  plan.unreference();
+  planHeader_->set_visible(inAccount);
 }
 
 void AccountPage::SetPreviewMode(bool on) { previewMode_ = on; }
@@ -3853,6 +3871,9 @@ void AccountPage::BuildAccountPane() {
   paneB_ = kit::MakePane(T_("account", "Account"));
   paneB_.root->set_hexpand(true);
   kit::SetAccessibleLabel(*paneB_.root, T_("account", "Account"));
+  planHeader_ = kit::MakePaneGroupHeader(T_("plan", "Plan")).root;
+  planHeader_->set_visible(false);
+  paneB_.content->append(*planHeader_);
   BuildProfileGroup(*paneB_.content);
   BuildSecurityGroup(*paneB_.content);
   BuildReferralsRow(*paneB_.content);
