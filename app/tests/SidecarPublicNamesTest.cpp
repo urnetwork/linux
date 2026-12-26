@@ -48,12 +48,15 @@ UR_TEST(SidecarPublicNames_StoppingIsAskedFirst) {
 // An address that nobody can reach is neither copied nor opened.
 UR_TEST(SidecarPublicNames_AnAddressIsGivenOnWhileItIsOpen) {
   const std::string page = Page();
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "OpenUri("));
+  // it may be a secret link: no text has it, and no log
+  UR_EXPECT_TRUE(!wiring::Contains(page, "OpenUri("));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "ext_launch::OpenSignInPage(url)"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "name->url, name->host,"));
   UR_EXPECT_TRUE(wiring::Contains(
-      page, "copy_.Show(isOpen ? std::vector<std::string>{name->url}"));
+      page, "copy_.Show(isOpen && !name->url.empty() ? std::vector<std::string>{name->key}"));
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "std::vector<FootButton> NameFoot("),
                                 "name.state_id == urnet::SidecarPublishNameStateOpen &&",
-                                "ext_launch::OpenUri(url)"));
+                                "ext_launch::OpenSignInPage(url)"));
 }
 
 // The link to another computer may ask for an unlock there, so a row of Bridge opens nothing:

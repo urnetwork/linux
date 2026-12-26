@@ -267,6 +267,7 @@ src/sidecar/account/LostKeysScreen.cpp
 src/sidecar/account/NetworkSharesScreen.cpp
 src/sidecar/account/PublicNamesScreen.cpp
 src/sidecar/account/StepSheet.hpp
+src/sidecar/account/RepoAccessWords.cpp
 src/sidecar/account/RestoreScreen.cpp
 src/sidecar/account/SetUpScreen.cpp
 src/sidecar/account/SignOutAsk.cpp
@@ -285,6 +286,7 @@ src/sidecar/account/TeamOwnRoleParts.cpp
 src/sidecar/account/TeamOwnRoleScreen.cpp
 src/sidecar/account/TeamPeopleScreen.cpp
 src/sidecar/account/TeamPlanScreen.cpp
+src/sidecar/account/TeamProjectsScreen.cpp
 src/sidecar/account/TeamRoleChange.cpp
 src/sidecar/account/TeamRolesScreen.cpp
 src/sidecar/account/TeamRuleEditor.cpp
@@ -300,6 +302,7 @@ src/sidecar/account/WaitingScreen.cpp
 src/sidecar/storage/GoCompiler.cpp
 src/sidecar/storage/LeftStorage.cpp
 src/sidecar/storage/Repositories.cpp
+src/sidecar/storage/RepositoryAccess.cpp
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp

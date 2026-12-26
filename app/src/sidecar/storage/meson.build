@@ -2,6 +2,7 @@ sidecar_sources += files(
   'GoCompiler.cpp',
   'LeftStorage.cpp',
   'Repositories.cpp',
+  'RepositoryAccess.cpp',
   'StorageArea.cpp',
   'StorageMoveScreen.cpp',
   'StoragePairScreen.cpp',

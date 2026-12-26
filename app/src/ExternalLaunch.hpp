@@ -235,7 +235,8 @@ bool OpenUri(const std::string& uri);
 // Opens the page of a sign-in that ur runs, which waits for the browser's answer: https alone
 // (IsSignInPage). On any thread; the launch itself is the main loop's. false: nothing was
 // opened. The address is the person's sign-in, so no log and no scope's description has any
-// part of it, nor an error's text, which may.
+// part of it, nor an error's text, which may. A published name's address goes this way too: for
+// whoever has the link, the address is the secret.
 bool OpenSignInPage(const std::string& url);
 
 // Opens the file at `path` with the person's app for it, through the portal's

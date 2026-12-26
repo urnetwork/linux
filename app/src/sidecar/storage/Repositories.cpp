@@ -17,10 +17,6 @@ using Repository = urnet::SidecarStorageRepository;
 
 std::string Said(const std::string& name) { return SanitizeExternalDisplayText(name); }
 
-std::string NameOf(const Repository& repository) {
-  return Said(repository.name.empty() ? repository.key : repository.name);
-}
-
 // Why none was made, or that it isn't finished. "" for one that was made.
 std::string WhyNot(const std::string& id) {
   if (id.empty()) return {};
@@ -75,8 +71,15 @@ std::string AnswerText(const urnet::SidecarStorageRepositoryAnswer& answer) {
   return Format(T_("storage_repository_made", "{} is ready."), InSentence(Said(answer.name)));
 }
 
+
+}  // namespace
+
+std::string RepositoryName(const Repository& repository) {
+  return Said(repository.name.empty() ? repository.key : repository.name);
+}
+
 // What stands with the name. Another device's may still be at it, so it is never called failed.
-std::string FactsOf(const Repository& repository) {
+std::string RepositoryFacts(const Repository& repository) {
   std::string unfinished;
   if (repository.unfinished) {
     unfinished =
@@ -99,15 +102,13 @@ std::string FactsOf(const Repository& repository) {
 
 // The address, whole and exact. Copy takes the address itself: what is on the screen can
 // have a direction mark in it, which git refuses.
-void DrawAddress(Row& row, const Repository& repository) {
+void DrawRepositoryAddress(Row& row, const Repository& repository) {
   row.SetExact(Said(repository.address));
   row.SetAction({T_("copy", "Copy"),
                  [&row, address = repository.address] { CopyText(row, address); }});
   row.set_tooltip_text(Format(T_("storage_repository_address", "Address of {}"),
-                              InSentence(NameOf(repository))));
+                              InSentence(RepositoryName(repository))));
 }
-
-}  // namespace
 
 // ---- a new one ---------------------------------------------------------------------------
 
@@ -202,13 +203,13 @@ class Repositories::NewSheet {
     }
     has_.Show(keys, [&](Row& row, size_t at) {
       if (at == 1) {
-        DrawAddress(row, *has);
+        DrawRepositoryAddress(row, *has);
         return;
       }
-      row.SetTitle(NameOf(*has));
+      row.SetTitle(RepositoryName(*has));
       row.ShowWhole();
       row.SetNoteLines(-1);
-      row.SetNote(FactsOf(*has));
+      row.SetNote(RepositoryFacts(*has));
     });
   }
 
@@ -290,7 +291,7 @@ void Repositories::Show(const State* state) {
   }
   rows_.Show(keys, [&](Row& row, size_t at) {
     if (lines[at].second) {
-      DrawAddress(row, *lines[at].first);
+      DrawRepositoryAddress(row, *lines[at].first);
     } else {
       DrawRow(row, *lines[at].first);
     }
@@ -305,10 +306,10 @@ void Repositories::Show(const State* state) {
 }
 
 void Repositories::DrawRow(Row& row, const Repository& repository) {
-  row.SetTitle(NameOf(repository));
+  row.SetTitle(RepositoryName(repository));
   row.ShowWhole();
   row.SetNoteLines(-1);
-  row.SetNote(FactsOf(repository));
+  row.SetNote(RepositoryFacts(repository));
   // one that another device began is finished there
   if (repository.unfinished && repository.device_name.empty() && shown_->can_make) {
     row.SetAction({T_("bot_thr_finish", "Finish"),
@@ -316,6 +317,9 @@ void Repositories::DrawRow(Row& row, const Repository& repository) {
                      acts_.make(name, forTeam);
                    },
                    false, !shown_->making});
+  } else if (!repository.unfinished) {
+    row.SetGo();
+    row.OnPress([this, key = repository.key] { acts_.open(key); });
   } else {
     row.SetValue({});
   }

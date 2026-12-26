@@ -9,6 +9,8 @@
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/RepoAccessWords.hpp"
+#include "sidecar/account/TeamWords.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/Settings.hpp"
@@ -73,14 +75,85 @@ void AddLine(std::vector<ApprovalLine>& lines, const char* label, const std::str
   if (!value.empty()) lines.push_back({label, {ApprovalLine::Value{value, code}}});
 }
 
+using Access = urnet::SidecarApprovalAccess;
+
+// Who asks, by address or by device, and "" where the network has a name for neither.
+std::string AsksOf(const Access& access) {
+  return Name(access.person_name.empty() ? access.device_name : access.person_name);
+}
+
+// Whether the names say it: the request's own lines have ids, and stay where they don't.
+bool IsNamed(const Detail& detail) {
+  return detail.access && !AsksOf(*detail.access).empty() && !detail.access->project_name.empty();
+}
+
+// Whether one of the request's own lines says what a named access says better. One that this
+// version has no words for stays as the core wrote it.
+bool SaysAccess(const Detail& detail, const Field& field) {
+  if (!IsNamed(detail)) return false;
+  if (field.label_id == urnet::SidecarApprovalFieldAccess)
+    return !account::RepoAccessText(detail.access->access_id).empty();
+  for (const char* label :
+       {urnet::SidecarApprovalFieldTarget, urnet::SidecarApprovalFieldFor,
+        urnet::SidecarApprovalFieldUntil, urnet::SidecarApprovalFieldReason}) {
+    if (field.label_id == label) return true;
+  }
+  return false;
+}
+
+// What a teammate asks for in a repository. The reason is their own words, never a link.
+void AddAccess(std::vector<ApprovalLine>& lines, const Access& access) {
+  AddLine(lines, T_("approval_field_repository", "Repository"), Name(access.project_name));
+  AddLine(lines, T_("approval_field_access", "Access"),
+          JoinFacts({account::RepoAccessText(access.access_id),
+                     access.one_device ? Format(T_("repo_access_one_device", "Only on {}"),
+                                                InSentence(Name(access.device_name)))
+                                       : ""}));
+  if (access.reason.empty()) return;
+  ApprovalLine reason{T_("approval_field_reason", "Reason"),
+                      {ApprovalLine::Value{"“" + Name(access.reason) + "”"}}};
+  reason.under = true;
+  lines.push_back(std::move(reason));
+}
+
+// What the person has there now, which an approval ends. Empty for nothing.
+std::vector<ApprovalSentence> ReplacesOf(const Access& access) {
+  if (!access.replaces) return {};
+  const std::string text = account::RepoAccessText(access.replaces_access_id);
+  const std::string has = text.empty() ? Name(access.replaces_access_id) : text;
+  std::vector<ApprovalSentence> sentences;
+  sentences.push_back(
+      {access.replaces_until_millis == 0
+           ? Format(T_("repo_access_replaces_theirs_open",
+                       "They have access now: {}, with no end. If you approve, the new access "
+                       "replaces it."),
+                    InSentence(has))
+           : Format(T_("repo_access_replaces_theirs",
+                       "They have access now: {0}, until {1}. If you approve, the new access "
+                       "replaces it."),
+                    InSentence(has),
+                    InSentence(account::DayAndTime(access.replaces_until_millis))),
+       {}});
+  if (access.replaces_more)
+    sentences.push_back(
+        {T_("repo_access_replaces_less", "They would have less than they have now."), {}});
+  return sentences;
+}
+
 // What the request holds, between what it is and how it came.
 std::vector<ApprovalLine> AboutOf(const Detail& detail) {
   std::vector<ApprovalLine> lines;
+  if (IsNamed(detail)) AddAccess(lines, *detail.access);
   AddLine(lines, T_("approval_field_act", "Action"),
           UnnamedApprovalAct(detail.kind_id, detail.action_id));
   if (detail.template_ || detail.use_count > 1)
     AddLine(lines, T_("settings_approval_uses", "Number of uses"), CountText(detail.use_count));
-  for (ApprovalLine& line : LinesOf(detail.fields, false, OfCalendar(detail)))
+  ApprovalFields fields = detail.fields;
+  if (fields)
+    fields->erase(std::remove_if(fields->begin(), fields->end(),
+                                 [&](const Field& field) { return SaysAccess(detail, field); }),
+                  fields->end());
+  for (ApprovalLine& line : LinesOf(fields, false, OfCalendar(detail)))
     lines.push_back(std::move(line));
   if (detail.asks_presence) {
     AddLine(lines, T_("approval_field_confirm", "Confirmation"),
@@ -131,6 +204,16 @@ std::string RequestOf(const Detail& detail) {
   add(ApprovalDigest(WarningsOf(detail)));
   add(ApprovalDigest(ApprovalLinesOf(detail.fields)));
   add(ApprovalDigest(ApprovalLinesOf(detail.support_fields)));
+  if (detail.access) {
+    const Access& access = *detail.access;
+    for (const std::string& part :
+         {access.person_name, access.device_name, access.project_name, access.access_id,
+          access.reason})
+      add(part);
+    add(std::to_string(access.asked_until_millis));
+    add(access.one_device ? "one" : "all");
+    add(ApprovalDigest(ReplacesOf(access)));
+  }
   for (const auto& event : ValuesOf(detail.events)) {
     add(event.operation_id);
     add(event.title);
@@ -167,6 +250,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     // before what they are about, so they are read first
     inner().AddBlock(warnings_);
     inner().AddCard(about_);
+    hoursTitle_ = inner().AddTitle(T_("repo_access_how_long", "For how long"));
+    inner().AddCard(hours_);
     claimsNote_ = inner().AddNote(T_(
         "approval_claims_note", "The request says this about the device. Nobody has checked it."));
     inner().AddCard(claims_);
@@ -224,9 +309,17 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
  private:
   void ShowDetail(const Detail& detail, const std::string& deciding) {
     const bool idle = deciding.empty();
-    meanings_.Show(ApprovalSentencesOf(detail.meanings));
+    std::vector<ApprovalSentence> meanings = ApprovalSentencesOf(detail.meanings);
+    if (IsNamed(detail))
+      meanings.insert(meanings.begin(),
+                      {Format(T_("repo_access_wants", "{0} asks for access to {1}"),
+                              InSentence(AsksOf(*detail.access)),
+                              InSentence(Name(detail.access->project_name))),
+                       {}});
+    meanings_.Show(meanings);
     warnings_.Show(WarningsOf(detail));
     about_.Show(AboutOf(detail));
+    ShowHours(detail, idle);
     const std::vector<ApprovalLine> claims = ClaimsOf(detail);
     claimsNote_->set_visible(!claims.empty());
     claims_.Show(claims);
@@ -256,6 +349,33 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     OpenInner(detail.key, ApprovalTitle(detail.kind_id, detail.action_id),
               [this] { Act([](const Controller& c) { c.closeDetail(); }); });
     ShowWarningOverApprove(detail);
+  }
+
+  // As long as was asked, or less: more is never offered, and neither is another access.
+  void ShowHours(const Detail& detail, bool idle) {
+    std::vector<int64_t> hours;
+    if (detail.access) {
+      hours.push_back(0);
+      if (detail.offers_approve)
+        for (const int64_t each : ValuesOf(detail.access->hour_choices)) hours.push_back(each);
+    }
+    std::vector<std::string> keys;
+    for (const int64_t each : hours) keys.push_back(std::to_string(each));
+    hoursTitle_->set_visible(!keys.empty());
+    hours_.Show(keys, [&](Row& row, size_t at) {
+      const int64_t each = hours[at], until = detail.access->asked_until_millis;
+      row.ShowWhole();
+      row.SetTitle(each != 0    ? account::RepoAccessHours(each)
+                   : until == 0 ? account::RepoAccessEnd(0)
+                                : Format(T_("repo_access_as_asked", "As asked, until {}"),
+                                         InSentence(account::DayAndTime(until))));
+      if (hours.size() < 2) return;
+      row.SetChoice(each == detail.access->hours);
+      row.OnPress([this, each, version = detail.version] {
+        Act([version, each](const Controller& c) { c.setAccessHours(version, each); });
+      });
+      row.set_sensitive(idle);
+    });
   }
 
   // An event far down warns there too, while the page goes on past the window.
@@ -371,6 +491,11 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       if (detail.offers_approve) buttons.push_back(approve);
     }
     std::vector<ApprovalSentence> reasons = ApprovalReasonsOf(detail);
+    // what an approval takes from the person stands over the button that does it
+    if (detail.access && detail.offers_approve) {
+      std::vector<ApprovalSentence> replaces = ReplacesOf(*detail.access);
+      reasons.insert(reasons.begin(), replaces.begin(), replaces.end());
+    }
     // the system's prompt, which follows Approve, has the same code
     if (detail.asks_unlock && detail.offers_approve) {
       const std::string ask = ApprovalAskWords(
@@ -409,6 +534,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   ApprovalSentences meanings_;
   ApprovalSentences warnings_{true};
   ApprovalLinesCard about_;
+  Gtk::Label* hoursTitle_ = nullptr;
+  KeyedGroup hours_;
   Gtk::Label* claimsNote_ = nullptr;
   ApprovalLinesCard claims_;
   Gtk::Label* safetyTitle_ = nullptr;
@@ -711,6 +838,25 @@ void AddPreviews(Areas& areas) {
   recovers("signed", "does_recover_signed", false);
   // on a device that this code let in earlier, which can't stop it
   recovers("same-code", "does_recover_same_code", true);
+
+  Snapshot asks = Sample(5);
+  asks.detail = SampleDetail("access_request", "");
+  asks.detail->device_name = "sam-laptop";
+  asks.detail->access.emplace();
+  auto& access = *asks.detail->access;
+  access.person_name = "sam@example.com";
+  access.device_name = "sam-laptop";
+  access.project_name = "website";
+  access.access_id = urnet::SidecarAccessReader;
+  access.reason = "I fix the build there.\nSee https://example.com/ first.";
+  access.asked_until_millis = 1'798'300'000'000;
+  access.hour_choices = std::vector<int64_t>{1, 24};
+  add("approval-access", asks);
+  access.hours = 1;
+  access.replaces = access.replaces_more = access.one_device = true;
+  access.replaces_access_id = urnet::SidecarAccessWriter;
+  access.replaces_until_millis = 0;
+  add("approval-access-replaces", asks);
 
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail("recovery_unseen", "");

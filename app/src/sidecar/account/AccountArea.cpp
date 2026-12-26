@@ -28,6 +28,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamRules(areas);
   account::AddTeamGroup(areas);
   account::AddTeamPlan(areas);
+  account::AddTeamProjects(areas);
   account::AddBridge(areas);
   account::AddBridgeSignIn(areas);
   account::AddNetworkShares(areas);

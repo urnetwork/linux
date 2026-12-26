@@ -10,6 +10,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/storage/LeftStorage.hpp"
 #include "sidecar/storage/Repositories.hpp"
+#include "sidecar/storage/RepositoryAccess.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -23,6 +24,8 @@ using LeftController = urnet::SidecarKeptStorageViewController;
 using LeftSnapshot = urnet::SidecarKeptStorageSnapshot;
 using CompilerController = urnet::SidecarGoCompilerViewController;
 using CompilerSnapshot = urnet::SidecarGoCompilerSnapshot;
+using AccessController = urnet::SidecarTeamProjectsViewController;
+using Repository = urnet::SidecarStorageRepository;
 
 bool IsStore(const urnet::SidecarStoragePart& part) {
   return part.id == urnet::SidecarStoragePartStore;
@@ -176,9 +179,18 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
               Act([name, forTeam](const Controller& c) { c.makeRepository(name, forTeam); });
             },
             [this] { Act([](const Controller& c) { c.dismissRepositoryAnswer(); }); },
-            [this] { Refresh(); }});
+            [this] { Refresh(); },
+            [this](const std::string& key) {
+              repository_ = key;
+              Go(Page::Repository);
+            }});
 
     inner().AddCard(innerNotice_);
+    repositoryFacts_ = inner().AddNote({});
+    inner().AddCard(repositoryAddress_);
+    access_.emplace(*this, inner(), [this](std::function<void(const AccessController&)> act) {
+      if (accessHolder_) accessHolder_->Act(std::move(act));
+    });
     capUsed_ = inner().AddNote({});
     inner().AddCard(sizes_);
     capEffect_ = inner().AddNote({});
@@ -216,6 +228,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     page_ = cap ? Page::Cap : Page::Export;
     ShowPage();
   }
+  void ShowRepositorySample(const Snapshot& sample, const RepositoryAccess::Snapshot& access) {
+    ShowSample(sample);
+    repository_ = access.page->key;
+    Go(Page::Repository);
+    access_->Show(&access);
+  }
   void ShowCompilerSample(const CompilerSnapshot& compiler) { ShowCompiler(&compiler); }
   void ShowNewRepositorySample(const Snapshot& sample, const std::string& name) {
     ShowSample(sample);
@@ -251,6 +269,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
+    if (page_ == Page::Repository && !OpenRepository()) page_ = Page::Home;
     ShowPage();
   }
 
@@ -261,7 +280,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
-  enum class Page { Home, Cap, Export };
+  enum class Page { Home, Cap, Export, Repository };
 
   void Refresh() {
     Act([](const Controller& c) { c.refresh(); });
@@ -414,10 +433,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   void ShowPage() {
     const bool cap = page_ == Page::Cap;
     const bool exports = page_ == Page::Export;
+    const Repository* repository = page_ == Page::Repository ? OpenRepository() : nullptr;
     for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{capUsed_, &sizes_, capEffect_}) {
       part->set_visible(cap);
     }
     exportAbout_->set_visible(exports);
+    ShowRepository(repository);
     for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{exportWaits_, &exportCard_,
                                                                  &exportStopped_, exportOpen_}) {
       part->set_visible(false);
@@ -428,10 +449,43 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (exports) {
       ShowExport();
       OpenInner("export", T_("programs_export", "Export"), [this] { Go(Page::Home); });
+    } else if (repository) {
+      ShowFoot({});
+      OpenInner("repository " + repository->key, RepositoryName(*repository),
+                [this] { Go(Page::Home); });
     } else {
       ShowFoot({});
       CloseInner();
     }
+  }
+
+  // The finished repository whose page is open, null where it is gone.
+  const Repository* OpenRepository() const {
+    if (!shown_ || !shown_->repositories) return nullptr;
+    for (const Repository& each : ValuesOf(shown_->repositories->rows)) {
+      if (each.key == repository_ && !each.unfinished) return &each;
+    }
+    return nullptr;
+  }
+
+  // Its address, and who may use it: read once a page is open, never for the list.
+  void ShowRepository(const Repository* repository) {
+    const std::string facts = repository ? RepositoryFacts(*repository) : std::string();
+    repositoryFacts_->set_text(facts);
+    repositoryFacts_->set_visible(!facts.empty());
+    repositoryAddress_.Show(repository && !repository->address.empty()
+                                ? std::vector<std::string>{repository->key}
+                                : std::vector<std::string>{},
+                            [&](Row& row, size_t) { DrawRepositoryAddress(row, *repository); });
+    if (repository && !accessHolder_) {
+      accessHolder_ = &Hold<AccessController, RepositoryAccess::Snapshot>(
+          [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+            return sidecar.openTeamProjectsViewController(api);
+          },
+          [this](const RepositoryAccess::Snapshot* access) { access_->Show(access); });
+    }
+    access_->Open(repository ? repository->key : std::string(),
+                  repository ? repository->name : std::string());
   }
 
   // ST4: no cap or a size, with what follows from one below what is used.
@@ -571,6 +625,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup part_;
   KeyedGroup more_;
   std::optional<Repositories> repositories_;
+  // the open one
+  std::string repository_;
+  Gtk::Label* repositoryFacts_ = nullptr;
+  KeyedGroup repositoryAddress_;
+  std::optional<RepositoryAccess> access_;
+  ControllerHolder<AccessController, RepositoryAccess::Snapshot>* accessHolder_ = nullptr;
 
   MessageCard innerNotice_;
   Gtk::Label* capUsed_ = nullptr;
@@ -602,6 +662,33 @@ Snapshot Sample(const std::string& where) {
   storage.can_export = true;
   storage.can_choose_indexer = true;
   return storage;
+}
+
+// Three people: one until a day, one on one device alone, and one with no end.
+RepositoryAccess::Snapshot SampleAccess(const std::string& key) {
+  RepositoryAccess::Snapshot snapshot;
+  snapshot.read = SampleRead<urnet::SidecarReadState>("content");
+  snapshot.page.emplace();
+  auto& page = *snapshot.page;
+  page.key = key;
+  page.read_id = urnet::SidecarReadContent;
+  page.can_manage = page.can_show = page.shown = true;
+  const auto add = [&page](const char* person, const char* access, int64_t until, bool one) {
+    urnet::SidecarTeamProjectAccess each;
+    each.key = person;
+    each.person_name = person;
+    each.device_name = "sam-laptop";
+    each.access_id = access;
+    each.until_millis = until;
+    each.one_device = one;
+    if (!page.access) page.access.emplace();
+    page.access->push_back(each);
+  };
+  add("sam@example.com", urnet::SidecarAccessReader, 1'798'300'000'000, false);
+  add("a-person-with-a-long-address-of-their-own@example.com", urnet::SidecarAccessWriter,
+      1'798'300'000'000, true);
+  add("", urnet::SidecarAccessReader, 0, false);
+  return snapshot;
 }
 
 urnet::SidecarStorageRepositories SampleRepositories() {
@@ -679,6 +766,32 @@ void AddPreviews(Areas& areas) {
   add("storage-repositories-none", MakesSample<StorageScreen>(git));
   git.repositories = SampleRepositories();
   add("storage-repositories", MakesSample<StorageScreen>(git));
+  const auto access = [&add, &git](const std::string& name,
+                                   const RepositoryAccess::Snapshot& sample) {
+    add(name, [git, sample](const ScreenContext& context) -> Screen* {
+      auto* screen = Gtk::make_managed<StorageScreen>(context);
+      screen->ShowRepositorySample(git, sample);
+      return screen;
+    });
+  };
+  RepositoryAccess::Snapshot open = SampleAccess(git.repositories->rows->front().key);
+  access("storage-repository", open);
+  open.page->end.emplace();
+  open.page->end->id = 1;
+  open.page->end->access = open.page->access->front();
+  access("storage-repository-end", open);
+  open.page->end.reset();
+  open.notice.emplace();
+  open.notice->act_id = urnet::SidecarTeamProjectActEnd;
+  open.notice->error_id = urnet::SidecarTeamProjectErrorUnsure;
+  access("storage-repository-unsure", open);
+  open.notice.reset();
+  open.page->shown = false;
+  open.page->access.reset();
+  access("storage-repository-off", open);
+  open.page->can_manage = open.page->can_show = false;
+  open.page->answered_on_name = "office-desktop";
+  access("storage-repository-elsewhere", open);
   const auto newRepository = [&add](const std::string& name, const Snapshot& sample,
                                     const std::string& asked) {
     add(name, [sample, asked](const ScreenContext& context) -> Screen* {

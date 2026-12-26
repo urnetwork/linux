@@ -14,6 +14,11 @@
 
 namespace urnw::sidecar::storage {
 
+// One of them, on its own page as in the list. Its name may be somebody else's words.
+std::string RepositoryName(const urnet::SidecarStorageRepository& repository);
+std::string RepositoryFacts(const urnet::SidecarStorageRepository& repository);
+void DrawRepositoryAddress(Row& row, const urnet::SidecarStorageRepository& repository);
+
 class Repositories {
  public:
   using State = urnet::SidecarStorageRepositories;
@@ -22,6 +27,7 @@ class Repositories {
     std::function<void(const std::string& name, bool forTeam)> make;
     std::function<void()> dismiss;  // the last answer was seen
     std::function<void()> retry;
+    std::function<void(const std::string& key)> open;  // the page of one that is finished
   };
   // At the end of `into`; its sheet stands over `over`.
   Repositories(Gtk::Widget& over, Column& into, Acts acts);

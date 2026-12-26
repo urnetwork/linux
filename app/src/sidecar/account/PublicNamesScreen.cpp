@@ -208,7 +208,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetTitle(Outside(name.host));
       row.SetNoteLines(-1);
       row.SetNote(JoinFacts({ServiceText(name.service), std::to_string(name.port)}) + "\n" +
-                  StateText(name));
+                  StateText(name) +
+                  (name.error_id.empty() ? "" : "\n" + ErrorText(name.error_id)));
       row.SetGo();
       row.SetBusy(name.working);
       row.SetSelected(name.key == open_);
@@ -249,12 +250,14 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const bool isOpen = name->state_id == urnet::SidecarPublishNameStateOpen;
-    state_.Show(StateText(*name));
-    // an address that nobody can reach is not given on
-    copy_.Show(isOpen ? std::vector<std::string>{name->url} : std::vector<std::string>{},
+    state_.Show(StateText(*name) + (name->error_id.empty() ? "" : "\n" + ErrorText(name->error_id)));
+    // while it is open, and then by its name: for whoever has the link, the address itself is a
+    // secret, which stands in no text and in no log
+    copy_.Show(isOpen && !name->url.empty() ? std::vector<std::string>{name->key}
+                                            : std::vector<std::string>{},
                [&](Row& row, size_t) {
-                 ShowCopyRow(row, T_("burner_address_label", "Address"), name->url, name->url,
-                             false);
+                 ShowCopyRow(row, T_("burner_address_label", "Address"), name->url, name->host,
+                             name->audience_id == urnet::SidecarBridgeAudienceLink);
                });
     facts_.Show({{T_("publish_name_field", "Name"), Outside(name->host)},
                  {T_("approval_field_port_program", "Program on the port"),
@@ -291,7 +294,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                        }}});
     if (name.state_id == urnet::SidecarPublishNameStateOpen && !name.url.empty())
       foot.push_back({ButtonKind::Primary, {T_("widget_open", "Open"), [url = name.url] {
-                                              ext_launch::OpenUri(url);
+                                              ext_launch::OpenSignInPage(url);
                                             }}});
     if (name.can_again)
       foot.push_back({ButtonKind::Primary,
