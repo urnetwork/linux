@@ -2794,6 +2794,38 @@ msgctxt "connect_bittensor_wallet_to_add_sign_in_method"
 msgid "Connect a Bittensor wallet to add it as a sign-in method."
 msgstr "Anslut en Bittensor-plånbok för att lägga till den som inloggningsmetod."
 
+#. Connect screen: the quiet button under "Connected to N providers". One tap tests every connected provider and removes the slow ones. A verb. Keep it short: the line has room for about 35 characters.
+msgctxt "connect_optimize"
+msgid "Optimize"
+msgstr "Optimera"
+
+#. Connect screen: the same line for a few seconds after the user tapped Optimize and no test gave a usable result, for example on a slow mobile connection. Nothing was removed.
+msgctxt "connect_optimize_failed"
+msgid "Couldn't test the providers"
+msgstr "Det gick inte att testa leverantörerna"
+
+#. Connect screen: what the Optimize button does, in one sentence. Read by screen readers after the button's name, and shown as its tooltip on desktop.
+msgctxt "connect_optimize_hint"
+msgid "Tests the connected providers and removes slow ones."
+msgstr "Testar de anslutna leverantörerna och tar bort långsamma."
+
+#. Connect screen: the same line for a few seconds after a run that removed no provider. Also used when a slower provider stays, because it is fast enough or too few would be left, so it must not say that every provider is equally fast.
+msgctxt "connect_optimize_none"
+msgid "No slow providers to remove"
+msgstr "Inga långsamma leverantörer att ta bort"
+
+#. Connect screen: the same line for a few seconds after a run that removed providers: the slow ones, and those that did not answer the speed test or do not support it. The argument is how many it removed. Keep it short: the line has room for about 35 characters.
+msgctxt "connect_optimize_removed"
+msgid "Removed {} slow provider"
+msgid_plural "Removed {} slow providers"
+msgstr[0] "Tog bort {} långsam leverantör"
+msgstr[1] "Tog bort {} långsamma leverantörer"
+
+#. Connect screen: the same line while the test and the removal run, beside a ring that fills with the overall progress. Screen readers add the percentage after it.
+msgctxt "connect_optimizing"
+msgid "Optimizing…"
+msgstr "Optimerar…"
+
 #. A label displayed above the options for connecting to a tunnel.
 msgctxt "connect_options"
 msgid "Connect options"
