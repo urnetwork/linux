@@ -108,9 +108,8 @@ void AdvancedSheet::Open() {
 void AdvancedSheet::Refresh() {
   if (!testButton_) return;
   // The controller's GetSnapshot, drawn at once as the sheet opens and again
-  // at each change. With no controller (no device) every field is zero: what
-  // shows stays, greyed, so a count never reads 0 nor a control acts on
-  // nothing.
+  // at each change. With no controller every field is zero: what shows stays,
+  // greyed, so a count never reads 0 nor a control acts on nothing.
   const urnet::AdvancedSettingsSnapshot snapshot = host_.AdvancedPanel();
   if (!snapshot.Loaded) {
     form_->set_sensitive(false);
@@ -137,15 +136,17 @@ void AdvancedSheet::SetFixedIpBackup(const std::optional<urnet::ConnectLocation>
 Gtk::Box* AdvancedSheet::MakeSection(Gtk::Box& form, const Glib::ustring& caption,
                                      bool proBadge) {
   auto* section = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
-  auto* header = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  header->append(*MakeCaption(caption));
-  if (proBadge) {
-    auto* badge = Gtk::make_managed<Gtk::Label>(T_("supporter", "Pro"));
-    badge->add_css_class("ur-advanced-pro");
-    badge->set_valign(Gtk::Align::CENTER);
-    header->append(*badge);
+  if (!caption.empty()) {
+    auto* header = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    header->append(*MakeCaption(caption));
+    if (proBadge) {
+      auto* badge = Gtk::make_managed<Gtk::Label>(T_("supporter", "Pro"));
+      badge->add_css_class("ur-advanced-pro");
+      badge->set_valign(Gtk::Align::CENTER);
+      header->append(*badge);
+    }
+    section->append(*header);
   }
-  section->append(*header);
   auto* card = MakeCard(12);
   section->append(*card);
   form.append(*section);
@@ -194,7 +195,7 @@ Gtk::Switch* AdvancedSheet::MakeSwitchRow(Gtk::Box& card, const Glib::ustring& t
   label->set_xalign(0);
   label->set_wrap(true);
   text->append(*label);
-  text->append(*MakeFooterLine(note));
+  if (!note.empty()) text->append(*MakeFooterLine(note));
   row->append(*text);
   auto* toggle = Gtk::make_managed<Gtk::Switch>();
   toggle->set_valign(Gtk::Align::CENTER);
@@ -388,6 +389,20 @@ void AdvancedSheet::BuildUi() {
     card->append(*backupNote_);
   }
 
+  // Post-quantum encryption: its switch alone, with no heading, wherever the
+  // sdk says the row is (ApplySettings)
+  {
+    postQuantumCard_ = MakeSection(*form, {});
+    postQuantum_ = MakeSwitchRow(*postQuantumCard_,
+                                 T_("post_quantum_encryption", "Post Quantum Encryption"), {});
+    postQuantum_->property_active().signal_changed().connect([this] {
+      if (syncing_) return;
+      const bool on = postQuantum_->get_active();
+      host_.AdvancedPanelAction(
+          [on](const urnet::AdvancedSettingsViewController& vc) { vc.setPostQuantumEncryption(on); });
+    });
+  }
+
   // Reset to defaults, and Done
   auto* footer = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   footer->add_css_class("ur-advanced-footer");
@@ -441,6 +456,10 @@ void AdvancedSheet::ApplySettings() {
       }
     }
     excludedValue_->set_text(count);
+  }
+  if (postQuantum_) {
+    postQuantum_->set_active(snapshot_.PostQuantumEncryption);
+    postQuantumCard_->get_parent()->set_visible(snapshot_.PostQuantumEncryptionAvailable);
   }
   syncing_ = false;
 }

@@ -1440,13 +1440,17 @@ class SdkHost {
   // A location Fixed IP's backup may be (the sdk's rule).
   static bool CanBeFixedIpBackup(const urnet::ConnectLocation& location);
   // The connect options as a profile: the sdk builds it from them and the
-  // advanced settings (LocalState BuildPerformanceProfile: Auto's most,
-  // residential, the carrier, Fixed IP's backup), then it is saved and applied
+  // advanced settings and saves it in one step (LocalState
+  // SaveConnectOptionsPerformanceProfile: Auto's most, residential, the
+  // carrier, Fixed IP's backup, post-quantum encryption), then it is applied
   // as SetPerformanceProfile does. On the command queue, so it reads the
   // advanced settings every edit before it left. The connect page calls it at
   // each option and at each AdvancedSettings event.
-  void SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect,
-                         bool postQuantumEncryption);
+  void SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect);
+  // The no-post-quantum-exits notice's second choice: the Advanced editor's
+  // switch off (LocalState SetPostQuantumEncryption). The AdvancedSettings
+  // event it tells builds the profile again.
+  void TurnOffPostQuantum();
   // Whether a profile keeps one exit (the Fixed IP switch's reading).
   static bool IsFixedIpProfile(const std::optional<urnet::PerformanceProfile>& profile);
   // Whether Fixed IP can be on for a window type (sdk 1a47a783 CanUseFixedIp:
@@ -3474,10 +3478,11 @@ class SdkHost {
   // SetConnectOptions' builds, counted as they are asked for: the last one's
   // profile answers the main loop's reads (main loop)
   uint64_t connectOptionsGeneration_ = 0;
-  // the Advanced panel's controller (mutex_) and its listener, with the
-  // presentation while a device is there
+  // the Advanced panel's controller (mutex_) and its listener: the device's,
+  // with the presentation, or with no device the saved settings'
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+  bool advancedPanelStored_ = false;
   // the Optimize row's controller and its listener (Optimize)
   std::optional<urnet::OptimizeViewController> optimizeVc_;
   std::optional<urnet::Sub> optimizeSub_;
@@ -3525,7 +3530,8 @@ class SdkHost {
   void ReconcileStoredLaunchers();
 
   // the Advanced panel's controller, opened with the presentation while a
-  // device is there and closed with it. Require mutex_.
+  // device is there and closed with it; with no device open over the space's
+  // saved settings, from its first read on. Require mutex_.
   void OpenAdvancedPanelLocked();
   void CloseAdvancedPanelLocked();
   void OpenOptimizeLocked();

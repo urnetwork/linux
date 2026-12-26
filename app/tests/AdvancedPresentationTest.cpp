@@ -77,6 +77,8 @@ UR_TEST(AdvancedPresentation_EachKindHasItsChip) {
                  advanced::ChipKind::UniqueIp);
   UR_EXPECT_TRUE(advanced::ChipFor(Item(advanced::kKindFixedIpBackup))->kind ==
                  advanced::ChipKind::FixedIpBackup);
+  UR_EXPECT_TRUE(advanced::ChipFor(Item(advanced::kKindPostQuantumOff))->kind ==
+                 advanced::ChipKind::PostQuantumOff);
   advanced::SummaryItem carrier = Item(advanced::kKindCarrier);
   carrier.carrierName = "Example Mobile";
   const auto carrierChip = advanced::ChipFor(carrier);
@@ -95,6 +97,7 @@ UR_TEST(AdvancedPresentation_EachKindHasItsChip) {
   UR_EXPECT_TRUE(std::string(advanced::kKindCarrier) == "carrier");
   UR_EXPECT_TRUE(std::string(advanced::kKindExcludedLocations) == "excluded_locations");
   UR_EXPECT_TRUE(std::string(advanced::kKindFixedIpBackup) == "fixed_ip_backup");
+  UR_EXPECT_TRUE(std::string(advanced::kKindPostQuantumOff) == "post_quantum_off");
 }
 
 // The exit filter's status: residential needs Pro (with Get Pro), none are
