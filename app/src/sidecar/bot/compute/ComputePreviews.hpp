@@ -28,6 +28,10 @@ urnet::SidecarModelProvidersSnapshot ProvidersOf(bool open);
 urnet::SidecarNoModel NoModelOf();
 // The question whether to give a credit back, in one of its states.
 urnet::SidecarComputeRefund RefundSample(const std::string& state);
+// Pay as you go, open, in one of its states, for one who may do all of it here.
+urnet::SidecarComputePaygo PaygoSample(const std::string& state);
+// The form (SidecarComputePaygoOn) or the question (SidecarComputePaygoOff) over it.
+urnet::SidecarComputePaygoAsk PaygoAskSample(const std::string& kind, const std::string& state);
 
 template <typename Made, typename Snapshot>
 void AddPage(Areas& areas, const char* name, Section section, std::function<Snapshot()> sample,

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -14,6 +15,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/compute/PaygoPage.hpp"
 #include "sidecar/bot/compute/PlanSheet.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
 #include "sidecar/bot/compute/ProviderParts.hpp"
@@ -71,6 +73,9 @@ class ComputeScreen final
   }
   void ShowCredits() { OpenList(true); }
   void ShowBar(const ComputeBarView& sample) { DrawBar(sample); }
+  // Pay as you go as the plans' controller would say it, over a balance that is drawn.
+  void ShowPaygo(const urnet::SidecarComputePaygo& sample,
+                 const urnet::SidecarComputeViewSnapshot& balance);
 #endif
 
  protected:
@@ -98,11 +103,20 @@ class ComputeScreen final
   // What a press on a credit does: the way to its refund, or nothing.
   std::function<void()> RefundOf(const urnet::SidecarComputeCreditRow& credit);
   void DrawRefund(const Snapshot* snapshot);
+  // Pay as you go is the plans' controller's: null before it said anything.
+  const urnet::SidecarComputePaygo* paygo() const;
+  void OpenPaygo();
+  void DrawPaygo();
+  void LeavePaygo();
 
   Plans* const plans_;  // the link's, null in a preview
   std::string payAct_;
   bool redeeming_ = false;
   bool refundLeft_ = false;  // the person closed the question, and the sdk hasn't yet
+  bool paygoAsked_ = false;  // from the press on its row until the person leaves its page
+#ifdef UR_DEVELOPER_SHELL
+  std::optional<urnet::SidecarComputePaygo> paygoSample_;
+#endif
 
   ProviderCards* providers_ = nullptr;
   AttentionCard state_;
@@ -119,6 +133,8 @@ class ComputeScreen final
   Gtk::Button* redeem_ = nullptr;
   Gtk::Button* buy_ = nullptr;
   KeyedGroup plan_;
+  Row* paygoRow_ = nullptr;
+  PaygoPage* paygo_ = nullptr;
   OtherRenewals* renewals_ = nullptr;
   Gtk::Label* reservedTitle_ = nullptr;
   KeyedGroup reserves_;

@@ -24,8 +24,9 @@ namespace urnw::sidecar::account {
 // person's from its first letter on: what a controller makes of it never moves the cursor.
 class LineField : public Gtk::Box {
  public:
-  // Exact is a name or an amount that goes on as it is typed, left to right.
-  enum class Kind { Text, Address, Email, Number, Exact, Secret };
+  // Exact is a name or an amount that goes on as it is typed, left to right, and Amount one
+  // with a keyboard of digits and a decimal mark, where the screen has the keyboard.
+  enum class Kind { Text, Address, Email, Number, Exact, Amount, Secret };
   explicit LineField(const Glib::ustring& label, Kind kind = Kind::Text);
 
   std::function<void(const std::string& text)> onEdit;

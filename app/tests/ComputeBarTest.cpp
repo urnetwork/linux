@@ -3,7 +3,8 @@
 // with the largest amount and twice the text size, that it takes no room where it isn't
 // shown, that it is there only while the sidecar's shell is open, and that a press on it
 // opens the compute balance from each place that has one and leads back there. And the
-// refund of a credit, on that page's Credits. Without a display it is skipped (exit 77).
+// refund of a credit, on that page's Credits, and pay as you go, both with a fake
+// controller: nothing is bought or changed. Without a display it is skipped (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
 #include <gtkmm.h>
@@ -36,6 +37,7 @@
 #include "sidecar/ScreenWindow.hpp"
 #include "sidecar/bot/compute/ComputePreviews.hpp"
 #include "sidecar/bot/compute/ComputeScreen.hpp"
+#include "sidecar/bot/compute/PaygoPage.hpp"
 #include "sidecar/bot/compute/RefundSheet.hpp"
 
 namespace {
@@ -562,6 +564,361 @@ void AStoreGivesBackWhatItSold() {
 }
 
 // Presses the bar in `place`, looks at the page, goes back, and finds the bar again.
+// ---- pay as you go
+
+void TheRowSaysWhetherItIsOn() {
+  struct Case {
+    const char* state;
+    bool showsOff;
+    const char* words;  // null for no row
+    bool failed;
+  };
+  for (const Case& at :
+       {Case{urnet::SidecarComputePaygoOn, false,
+             "Adding $10.00 as you use it · $20.00 of $100.00 this month", false},
+        Case{urnet::SidecarComputePaygoSuspended, false,
+             "An unpaid invoice has paused automatic credit.", true},
+        Case{urnet::SidecarComputePaygoOff, true, "Off", false},
+        Case{urnet::SidecarComputePaygoOff, false, nullptr, false},
+        Case{"", true, nullptr, false}}) {
+    Page page("compute-balance");
+    auto* screen = dynamic_cast<bot::ComputeScreen*>(page.screen);
+    if (!screen) return;
+    // the row alone, with its page closed
+    auto paygo = bot::PaygoSample(at.state);
+    paygo.open = false;
+    paygo.shows_off = at.showsOff;
+    urnet::SidecarComputeViewSnapshot balance;
+    balance.paygo_state = at.state;
+    balance.paygo_block_nano_usd = paygo.block_nano_usd;
+    balance.paygo_added_nano_usd = paygo.added_nano_usd;
+    balance.paygo_cap_nano_usd = paygo.cap_nano_usd;
+    screen->ShowPaygo(paygo, balance);
+    Settle();
+    auto* title = Find<Gtk::Label>(page.window, [](Gtk::Label& label) {
+      return label.get_text().raw() == "Pay as you go";
+    });
+    const std::string state = std::string("\"") + at.state + "\"";
+    Expect((title != nullptr) == (at.words != nullptr), "whether there is a row for " + state);
+    if (!title || !at.words) continue;
+    auto* row = title->get_ancestor(GTK_TYPE_LIST_BOX_ROW);
+    Expect(row && Find<Gtk::Label>(*row,
+                                   [&](Gtk::Label& label) {
+                                     return Plain(label.get_text()) == at.words;
+                                   }),
+           "its second line for " + state);
+    Expect(row && row->has_css_class("ur-bot-failed") == at.failed,
+           "in the danger text's color only for an unpaid invoice: " + state);
+  }
+}
+
+// The page by itself, over a controller that only writes down what it is asked.
+struct Paygo {
+  Paygo() {
+    bot::PaygoWays ways;
+    // apart: a window that becomes active again reads too
+    ways.refresh = [this] { ++refreshed; };
+    ways.closePaygo = [this] { asked.push_back("close"); };
+    ways.askPaygo = [this](const std::string& kind) { asked.push_back("ask " + kind); };
+    ways.setPaygoLimit = [this](const std::string& limitId, const std::string& text) {
+      asked.push_back("limit " + limitId + " " + text);
+    };
+    ways.sendPaygo = [this](const std::string& revision) { asked.push_back("send " + revision); };
+    ways.openPaygoWeb = [this] { asked.push_back("web"); };
+    ways.openBilling = [this] { asked.push_back("billing"); };
+    page = Gtk::make_managed<bot::PaygoPage>(std::move(ways));
+    window.set_default_size(420, 800);
+    window.set_child(*page);
+    window.present();
+    Settle();
+  }
+  ~Paygo() {
+    page->Show(nullptr);
+    window.unset_child();
+  }
+  void Show(const urnet::SidecarComputePaygo& paygo) {
+    page->Show(&paygo);
+    Settle();
+  }
+  void Show(urnet::SidecarComputePaygo paygo, const urnet::SidecarComputePaygoAsk& ask) {
+    paygo.ask = ask;
+    Show(paygo);
+  }
+  static bool Has(Gtk::Widget& from, const std::string& words) {
+    return Find<Gtk::Label>(from, [&](Gtk::Label& label) {
+      return Plain(label.get_text()).find(words) != std::string::npos;
+    });
+  }
+  static Gtk::Button* ButtonOf(Gtk::Widget& from, const std::string& words) {
+    return Find<Gtk::Button>(
+        from, [&](Gtk::Button& button) { return Plain(button.get_label()) == words; });
+  }
+  // What came of a press on the button or the row of that name.
+  std::vector<std::string> Press(Gtk::Widget& from, const std::string& words) {
+    asked.clear();
+    if (auto* button = ButtonOf(from, words)) {
+      button->activate();
+    } else if (auto* label = Find<Gtk::Label>(
+                   from, [&](Gtk::Label& at) { return Plain(at.get_text()) == words; })) {
+      auto* row = dynamic_cast<Gtk::ListBoxRow*>(label->get_ancestor(GTK_TYPE_LIST_BOX_ROW));
+      if (row) row->activate();
+    }
+    Settle();
+    return asked;
+  }
+
+  std::vector<std::string> asked;
+  int refreshed = 0;
+  Gtk::Window window;
+  bot::PaygoPage* page = nullptr;
+};
+using Asks = std::vector<std::string>;
+
+constexpr const char* kSetUp = "Set up in Stripe";
+constexpr const char* kStop = "Turn off automatic credit";
+constexpr const char* kOnWeb = "Change this on ur.io";
+constexpr const char* kBilling = "Invoices, card and plans";
+constexpr const char* kPay = "Pay the invoice";
+
+void EachPartOfItsPageHasItsField() {
+  Paygo at;
+  const auto on = bot::PaygoSample(urnet::SidecarComputePaygoOn);
+  at.Show(on);
+  for (const char* words :
+       {"Adding $10.00 as you use it", "we add $10.00 in compute credit", "Add credit below (USD)",
+        "$5.00", "Billing threshold (USD)", "$50.00", "Monthly cap (USD)", "$100.00"}) {
+    Expect(at.Has(at.window, words), std::string("the page says: ") + words);
+  }
+  Expect(at.Press(at.window, kSetUp) == Asks{"ask on"}, "the button asks to change the limits");
+  Expect(at.Press(at.window, kStop) == Asks{"ask off"}, "the row asks to turn it off");
+  Expect(at.Press(at.window, kBilling) == Asks{"billing"}, "the row opens the invoices");
+  Expect(!at.Has(at.window, kOnWeb) && !at.ButtonOf(at.window, kPay),
+         "nothing leads to ur.io, and no invoice waits");
+
+  auto web = on;
+  web.can_turn_on = web.can_turn_off = web.can_open_billing = false;
+  web.web_id = urnet::SidecarComputeWebCompute;
+  at.Show(web);
+  Expect(at.Press(at.window, kOnWeb) == Asks{"web"}, "set on ur.io alone, the page leads there");
+  Expect(!at.ButtonOf(at.window, kSetUp) && !at.Has(at.window, kStop) &&
+             !at.Has(at.window, kBilling),
+         "and to nothing else");
+
+  // a store's: the state, the rule and the limits
+  auto store = web;
+  store.web_id.clear();
+  store.shows_off = false;
+  for (const char* state : {urnet::SidecarComputePaygoOn, urnet::SidecarComputePaygoSuspended,
+                            urnet::SidecarComputePaygoOff}) {
+    store.state = state;
+    at.Show(store);
+    Expect(at.Has(at.window, "Monthly cap (USD)") && !at.Has(at.window, kOnWeb) &&
+               !at.Has(at.window, kStop) && !at.Has(at.window, kBilling) &&
+               !Find<Gtk::Button>(at.window, [&](Gtk::Button& button) {
+                 return button.is_ancestor(*at.page);
+               }),
+           std::string("a store's build has no button and no link: ") + state);
+  }
+
+  auto unpaid = bot::PaygoSample(urnet::SidecarComputePaygoSuspended);
+  at.Show(unpaid);
+  Expect(at.Press(at.window, kPay) == Asks{"billing"}, "an unpaid invoice is paid there");
+  unpaid.page_state = urnet::SidecarComputeActionSending;
+  at.Show(unpaid);
+  Expect(at.Press(at.window, kPay).empty() && at.Press(at.window, kBilling).empty(),
+         "while that page opens nothing takes a second press");
+  unpaid.page_state = urnet::SidecarComputeActionFailed;
+  unpaid.page_error_id = urnet::SidecarComputeErrorNoCustomer;
+  at.Show(unpaid);
+  Expect(at.Has(at.window, "No card has paid for anything yet"), "with no card it says so");
+  unpaid.page_error_id = urnet::SidecarComputeErrorOffline;
+  at.Show(unpaid);
+  Expect(at.Has(at.window, "That page didn’t open. Try again."), "or that it didn't open");
+
+  auto role = store;
+  role.reason_id = urnet::SidecarComputeErrorMayNotBuy;
+  at.Show(role);
+  Expect(at.Has(at.window, "Only the owner or a billing admin can change"), "who may change it");
+  role.reason_id = urnet::SidecarComputeErrorSalesClosed;
+  at.Show(role);
+  Expect(at.Has(at.window, "New automatic credits are unavailable."), "or that nothing is sold");
+
+  urnet::SidecarComputePaygo unread;
+  unread.open = true;
+  unread.read.emplace().state = "failed";
+  unread.read->can_retry = true;
+  at.Show(unread);
+  Expect(at.Has(at.window, "The balance couldn’t be read.") &&
+             !at.Has(at.window, "Monthly cap (USD)"),
+         "what wasn't read isn't shown as nothing");
+  const int before = at.refreshed;
+  at.Press(at.window, "Try again");
+  Expect(at.refreshed == before + 1, "and is read again");
+}
+
+void TheLimitsAreTheSdksToRead() {
+  Paygo at;
+  const auto on = bot::PaygoSample(urnet::SidecarComputePaygoOn);
+  auto ask = bot::PaygoAskSample(urnet::SidecarComputePaygoOn, urnet::SidecarComputeActionNone);
+  at.Show(on, ask);
+  auto* sheet = OpenWindow<bot::PaygoLimitsSheet>();
+  Expect(sheet != nullptr, "the form opens over the page");
+  if (!sheet) return;
+  std::vector<Gtk::Entry*> fields;
+  std::function<void(Gtk::Widget&)> gather = [&](Gtk::Widget& from) {
+    if (auto* entry = dynamic_cast<Gtk::Entry*>(&from)) fields.push_back(entry);
+    for (auto* child = from.get_first_child(); child; child = child->get_next_sibling()) {
+      gather(*child);
+    }
+  };
+  gather(*sheet);
+  Expect(fields.size() == 3, "it has three limits");
+  if (fields.size() != 3) return;
+  const auto texts = [&] {
+    std::string all;
+    for (auto* field : fields) all += field->get_text().raw() + "|";
+    return all;
+  };
+  Expect(texts() == "5|50|100|", "each begins with the limit as it is");
+  Expect(at.Has(*sheet, "in multiples of $10.00"), "it says the steps");
+  at.asked.clear();
+  fields[0]->set_text("2,5x");
+  fields[2]->set_text("15");
+  Settle();
+  Expect(at.asked == Asks{"limit threshold 2,5x", "limit cap 15"},
+         "each change goes on as it was typed");
+
+  ask.revision.clear();
+  ask.limit_id = urnet::SidecarComputePaygoCap;
+  ask.limit_reason_id = urnet::SidecarComputePaygoLimitAdded;
+  ask.limit_nano_usd = 20'000'000'000;
+  at.Show(on, ask);
+  Expect(texts() == "2,5x|50|15|", "a snapshot leaves what the person types");
+  Expect(at.Has(*sheet, "$20.00 was already added this month"),
+         "the limit says why it isn't taken");
+  Expect(at.Press(*sheet, kSetUp).empty(), "with nothing to send the button is off");
+  for (const auto& [reason, words] :
+       {std::pair{urnet::SidecarComputePaygoLimitAmount, "Enter an amount above $0"},
+        std::pair{urnet::SidecarComputePaygoLimitMax, "This can be at most $20.00."},
+        std::pair{urnet::SidecarComputePaygoLimitStep, "in multiples of $20.00"},
+        std::pair{urnet::SidecarComputePaygoLimitFirst, "threshold cannot exceed $20.00."}}) {
+    ask.limit_reason_id = reason;
+    at.Show(on, ask);
+    Expect(at.Has(*sheet, words), std::string("it says why: ") + words);
+  }
+
+  ask = bot::PaygoAskSample(urnet::SidecarComputePaygoOn, urnet::SidecarComputeActionNone);
+  ask.revision = "p2";
+  at.Show(on, ask);
+  Expect(!at.Has(*sheet, "cannot exceed"), "a limit that is taken says nothing");
+  Expect(at.Press(*sheet, kSetUp) == Asks{"send p2"}, "it sends what is on the screen");
+
+  ask.state = urnet::SidecarComputeActionSending;
+  at.Show(on, ask);
+  Expect(at.Press(*sheet, kSetUp).empty() && !fields[0]->is_sensitive(),
+         "while it sends nothing can be pressed or typed");
+  sheet->close();
+  Settle();
+  Expect(sheet->get_visible() && at.asked.empty(), "nor can the form be left");
+  Expect(!sheet->get_modal(), "but the page under it can");
+
+  ask.state = urnet::SidecarComputeActionOpened;
+  at.Show(on, ask);
+  Expect(at.Has(*sheet, "Finish on Stripe’s page.") && !at.Has(*sheet, "Nothing was changed") &&
+             !at.Has(*sheet, "set up"),
+         "a page that opened is no success and no failure");
+  Expect(at.Press(*sheet, kSetUp) == Asks{"send p2"}, "the button opens it again");
+
+  ask.state = urnet::SidecarComputeActionFailed;
+  ask.error_id = urnet::SidecarComputeErrorOfferChanged;
+  at.Show(on, ask);
+  Expect(at.Has(*sheet, "This changed since you opened it.") && !at.Has(*sheet, "Finish on"),
+         "why it failed stands first");
+  Expect(texts() == "2,5x|50|15|", "and the limits are as they were typed");
+
+  at.asked.clear();
+  sheet->close();
+  Settle();
+  Expect(at.asked == Asks{"ask "} && !sheet->get_visible(), "closed, it is taken back");
+  // the sdk had begun to send just before
+  ask.state = urnet::SidecarComputeActionSending;
+  at.Show(on, ask);
+  Expect(sheet->get_visible() && texts() == "2,5x|50|15|",
+         "sent before it was closed, it comes again as it was");
+  ask = bot::PaygoAskSample(urnet::SidecarComputePaygoOn, urnet::SidecarComputeActionDone);
+  at.asked.clear();
+  at.Show(on, ask);
+  Expect(!OpenWindow<bot::PaygoLimitsSheet>() && at.asked == Asks{"ask "},
+         "once it is on the form goes, and the page says it");
+}
+
+void TurningItOffIsAskedFirst() {
+  Paygo at;
+  const auto on = bot::PaygoSample(urnet::SidecarComputePaygoOn);
+  const auto in = [](const char* state) {
+    return bot::PaygoAskSample(urnet::SidecarComputePaygoOff, state);
+  };
+  at.Show(on, in(urnet::SidecarComputeActionNone));
+  auto* sheet = OpenWindow<bot::PaygoOffSheet>();
+  Expect(sheet != nullptr, "the question opens over the page");
+  if (!sheet) return;
+  Expect(at.Has(*sheet, "You still pay for credits already added."), "it says what is still owed");
+  Expect(sheet->get_focus() == at.ButtonOf(*sheet, "Cancel"), "Return alone changes nothing");
+  Expect(at.Press(*sheet, "Turn off") == Asks{"send p1"}, "it sends what is on the screen");
+
+  at.Show(on, in(urnet::SidecarComputeActionSending));
+  at.asked.clear();
+  sheet->close();
+  Settle();
+  Expect(at.Press(*sheet, "Turn off").empty() && at.Press(*sheet, "Cancel").empty() &&
+             sheet->get_visible(),
+         "while it sends nothing is pressed or left");
+
+  at.Show(on, in(urnet::SidecarComputeActionUnknown));
+  Expect(at.Has(*sheet, "We don’t know yet if it was turned off.") &&
+             !at.Has(*sheet, "It wasn’t turned off"),
+         "a lost answer is no failure, and not off");
+  Expect(!at.ButtonOf(*sheet, "Turn off") && at.Press(*sheet, "Try again") == Asks{"send p1"},
+         "it may be sent again");
+
+  auto failed = in(urnet::SidecarComputeActionFailed);
+  failed.error_id = "another";
+  at.Show(on, failed);
+  Expect(at.Has(*sheet, "It wasn’t turned off. Try again."), "a failure says that it is still on");
+  Expect(at.Press(*sheet, "Cancel") == Asks{"ask "} && !sheet->get_visible(), "it can be left");
+
+  at.asked.clear();
+  at.Show(bot::PaygoSample(urnet::SidecarComputePaygoOff), in(urnet::SidecarComputeActionDone));
+  Expect(!OpenWindow<bot::PaygoOffSheet>() && at.asked == Asks{"ask "} && at.Has(at.window, "Off"),
+         "once it is off the page says so");
+}
+
+void ThePageCanBeLeftAndReadsAgainOnComingBack() {
+  Paygo at;
+  const auto on = bot::PaygoSample(urnet::SidecarComputePaygoOn);
+  at.Show(on,
+          bot::PaygoAskSample(urnet::SidecarComputePaygoOn, urnet::SidecarComputeActionSending));
+  at.asked.clear();
+  at.page->Leave();
+  Settle();
+  Expect(at.asked == Asks{"close"} && !OpenWindow<bot::PaygoLimitsSheet>(),
+         "left while it sends, it is closed and nothing else is asked");
+
+  at.Show(on);
+  Gtk::Window other;
+  other.present();
+  Settle();
+  const int before = at.refreshed;
+  at.window.present();
+  Settle();
+  // a display without a window manager activates nothing
+  if (at.window.property_is_active()) {
+    Expect(at.refreshed == before + 1, "coming back to the window reads it again");
+  } else {
+    std::printf("skip  no window is made active on this display\n");
+  }
+}
+
 void OpensAndComesBack(Gtk::Window& place, const std::string& where) {
   auto* bar = Find<ComputeBar>(place);
   Expect(bar != nullptr, where + ": the bar is there");
@@ -671,6 +1028,11 @@ extern "C" int __wrap_main(int, char**) {
   ACreditThatCanGoBackOpensTheWay();
   TheRefundIsAskedAndSaysWhatCameOfIt();
   AStoreGivesBackWhatItSold();
+  TheRowSaysWhetherItIsOn();
+  EachPartOfItsPageHasItsField();
+  TheLimitsAreTheSdksToRead();
+  TurningItOffIsAskedFirst();
+  ThePageCanBeLeftAndReadsAgainOnComingBack();
   EveryPlaceOpensTheComputeBalanceAndComesBack();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
