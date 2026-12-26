@@ -366,10 +366,26 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
 class TeamAddScreen : public AccessScreen {
  public:
   explicit TeamAddScreen(const ScreenContext& context)
-      : AccessScreen(context, T_("team_add", "Add to the team")) {}
+      : AccessScreen(context, T_("team_add", "Add to the team")) {
+    column().AddCard(invites_);
+  }
 
  protected:
   const Read& ReadOf(const Snapshot& snapshot) const override { return snapshot.read; }
+  void Draw(const Snapshot* snapshot) override {
+    AccessScreen::Draw(snapshot);
+    // whoever may invite sees whom the Team waits for
+    const std::vector<Way> ways = snapshot ? ValuesOf(snapshot->ways) : std::vector<Way>{};
+    const bool invites = std::any_of(ways.begin(), ways.end(), [](const Way& way) {
+      return way.id == urnet::SidecarTeamWayInvite;
+    });
+    invites_.Show(invites ? std::vector<std::string>{"invites"} : std::vector<std::string>{},
+                  [this](Row& row, size_t) {
+                    row.SetTitle(T_("team_invites_open", "Open invitations"));
+                    row.SetGo();
+                    row.OnPress([this] { context().open(Route{kTeamInvites}); });
+                  });
+  }
   void DrawRows(const Snapshot& snapshot) override {
     const auto& ways = ValuesOf(snapshot.ways);
     std::vector<std::string> keys;
@@ -395,6 +411,9 @@ class TeamAddScreen : public AccessScreen {
       });
     });
   }
+
+ private:
+  KeyedGroup invites_;
 };
 
 class TeamAuthKeysScreen : public AccessScreen {
