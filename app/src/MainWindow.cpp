@@ -658,6 +658,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         if (host_.CommandsBusy()) drawerEventsOwed_ = true;
         return;
       }
+      // The Optimize row draws what its listener told and reads nothing under
+      // the device's state lock, so its ring moves on while a command runs.
+      if (event == DrawerEvent::Optimize) {
+        if (windowVisible_ && connectPage_) connectPage_->OnOptimizeEvent();
+        return;
+      }
       // While commands are outstanding the re-reads below would wait on the
       // device's state lock, which the command holds through its rpc: they
       // run once the queue settles (OnCommandsSettled).

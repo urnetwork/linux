@@ -1617,6 +1617,45 @@ void SdkHost::AdvancedPanelAction(
   });
 }
 
+void SdkHost::OpenOptimizeLocked() {
+  if (!device_ || optimizeVc_) return;
+  optimizeVc_ = device_->openOptimizeViewController();
+  // OptimizeChanged(snapshot): the row draws what was told on the main loop
+  // (Optimize), so a command in flight never leaves it a step behind
+  const uint64_t bind = toldOptimize_.Bind();
+  optimizeSub_.emplace(
+      optimizeVc_->addListener([this, bind](std::optional<urnet::OptimizeSnapshot> snapshot) {
+        if (!snapshot) return;
+        toldOptimize_.Tell(bind, std::move(*snapshot));
+        EmitDrawerEvent(DrawerEvent::Optimize);
+      }));
+}
+
+void SdkHost::CloseOptimizeLocked() {
+  // the listener goes first, so nothing fires for a controller being closed;
+  // a run goes on in the device
+  optimizeSub_.reset();
+  toldOptimize_.Drop();
+  if (optimizeVc_) optimizeVc_->close();
+  optimizeVc_.reset();
+}
+
+urnet::OptimizeSnapshot SdkHost::Optimize() {
+  return toldOptimize_.LastOr([this] {
+    return ReadOnMain<urnet::OptimizeSnapshot>("Optimize", [&]() -> urnet::OptimizeSnapshot {
+      if (!optimizeVc_) return {};
+      return optimizeVc_->getSnapshot().value_or(urnet::OptimizeSnapshot{});
+    });
+  });
+}
+
+void SdkHost::StartOptimize() {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (optimizeVc_) optimizeVc_->optimize();
+  });
+}
+
 // ---- split tunnel (sdk SPLIT-TUNNEL.md) ----------------------------------------
 // With no device the two screens' controllers are the space's, over its stored
 // rules, open from the space's first read on. While a device is there they and
@@ -6096,6 +6135,8 @@ void SdkHost::SubscribeDrawer() {
   OpenDnsLookupsLocked();
   // the Advanced panel's controller: the connect options' row and its editor
   OpenAdvancedPanelLocked();
+  // the connect page's Optimize row
+  OpenOptimizeLocked();
   // the split tunnel's two screens and the launcher adapter
   OpenSplitTunnelLocked();
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
@@ -6293,6 +6334,8 @@ void SdkHost::ClosePresentationLocked() {
   CloseDnsLookupsLocked();
   // and so does the Advanced panel's controller
   CloseAdvancedPanelLocked();
+  // and the Optimize row's
+  CloseOptimizeLocked();
   // and the split tunnel's, the device's (the stored rules' stay with no device)
   if (splitSource_ == SplitTunnelSource::Device) CloseSplitTunnelLocked();
   // and so do the Hotspot proxy sheet's devices

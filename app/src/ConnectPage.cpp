@@ -109,6 +109,16 @@ button.ur-pane-row.ur-advanced-row { min-height: 43px; padding-top: 8px; padding
   padding: 3px 8px; border-radius: 10px; background-color: $chipFill; color: $info;
 }
 flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0; min-height: 0; }
+/* the Optimize row (OptimizeRow.hpp): muted text with no chrome, its mark
+   under the headline's first letter and its hover fill 8px outside that, only
+   while a tap acts */
+stack.ur-optimize { margin: 0 -8px; }
+button.ur-optimize-line, button.ur-optimize-line:hover, button.ur-optimize-line:active {
+  background: none; border: none; box-shadow: none; min-height: 28px; padding: 0 8px;
+  border-radius: 6px; font-family: "PP Neue Montreal"; font-size: 12px; font-weight: normal;
+  color: $textMuted;
+}
+button.ur-optimize-line.ur-optimize-tap:hover { background-color: $liftHover; color: $text; }
 )CSS";
 
 void EnsurePageCss() {
@@ -644,6 +654,44 @@ void ConnectPage::BuildPaneA() {
   }
   postQuantumNoticeActions_->set_visible(false);
   statusColumn->append(*postQuantumNoticeActions_);
+  // The Optimize row (owner, 2026-12-26: "a subtle "optimize" button under
+  // "connected to N providers" on the connect screen"), in this pane at every
+  // width, so a run's ring never changes panes. Over it the provider count,
+  // while the statistics pane that carries it is folded (ApplyFold): the same
+  // sentence never shows twice. Both boxes are there in every state, empty or
+  // not, so the hero under them never moves.
+  providerCountSlot_ = Gtk::make_managed<Gtk::Stack>();
+  providerCountSlot_->set_vhomogeneous(true);
+  providerCountSlot_->set_hhomogeneous(false);
+  providerCountSlot_->set_transition_type(Gtk::StackTransitionType::NONE);
+  {
+    auto* empty = Gtk::make_managed<Gtk::Box>();
+    providerCountSlot_->add(*empty, "empty");
+    statusCountLine_ = Gtk::make_managed<Gtk::Button>();
+    statusCountLine_->add_css_class("ur-quiet-link");
+    statusCountLine_->set_has_frame(false);
+    statusCountLine_->set_halign(Gtk::Align::START);
+    auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+    statusCountText_ = Gtk::make_managed<Gtk::Label>();
+    statusCountText_->set_xalign(0);
+    statusCountText_->set_ellipsize(Pango::EllipsizeMode::END);
+    CapNatural(statusCountText_, 40);
+    content->append(*statusCountText_);
+    auto* chevron = Gtk::make_managed<Gtk::Image>();
+    chevron->set_from_icon_name("pan-end-symbolic");
+    chevron->set_pixel_size(12);
+    chevron->set_valign(Gtk::Align::CENTER);
+    kit::MarkDecorative(*chevron);
+    content->append(*chevron);
+    statusCountLine_->set_child(*content);
+    statusCountLine_->signal_clicked().connect([this] { OpenProviderLocations(); });
+    providerCountSlot_->add(*statusCountLine_, "line");
+    providerCountSlot_->set_visible_child("empty");
+  }
+  statusColumn->append(*providerCountSlot_);
+  optimizeRow_ = Gtk::make_managed<OptimizeRow>();
+  optimizeRow_->on_optimize = [this] { host_.StartOptimize(); };
+  statusColumn->append(*optimizeRow_);
   // The device clock message (DeviceClock.hpp; owner 2026-12-18), under the
   // status it explains: how far off this computer's clock is and how to set
   // it right, then what puts a dual-booted computer or a virtual machine whole
@@ -2814,14 +2862,16 @@ void ConnectPage::ApplyLiveStatsGroup() {
   const bool connecting = ConnectingNow();
   const bool show = connected || connecting;
   liveStatsGroup_->set_visible(show);
-  kit::SetTextOrCollapse(
-      *providerCountText_,
+  const Glib::ustring count =
       connected ? Glib::ustring(Format(TN_("connected_provider_count", "Connected to {} provider",
                                            "Connected to {} providers",
                                            static_cast<unsigned long>(stats_.providerCount)),
                                        stats_.providerCount))
-      : connecting ? Glib::ustring(T_("connecting_status_indicator", "Connecting to providers"))
-                   : Glib::ustring());
+                : Glib::ustring();
+  kit::SetTextOrCollapse(
+      *providerCountText_,
+      connecting ? Glib::ustring(T_("connecting_status_indicator", "Connecting to providers"))
+                 : count);
   if (providerCountLine_) {
     kit::SetAccessibleLabel(*providerCountLine_, providerCountText_->get_text());
     // A row that cannot act must not claim it can: with the callback
@@ -2830,11 +2880,38 @@ void ConnectPage::ApplyLiveStatsGroup() {
     // than swallowing the click.
     providerCountLine_->set_sensitive(show && on_open_provider_locations != nullptr);
   }
+  if (statusCountLine_) {
+    // pane A's count line, under the headline that already says "Connecting to
+    // providers": only the count, its box empty until there is one
+    if (connected) {
+      statusCountText_->set_text(count);
+      kit::SetAccessibleLabel(*statusCountLine_, count);
+    }
+    statusCountLine_->set_sensitive(connected && on_open_provider_locations != nullptr);
+    providerCountSlot_->set_visible_child(connected ? "line" : "empty");
+  }
   if (foldDoorGlobe_) {
     // pane A's second door to the globe follows the same rule
     foldDoorGlobe_->set_visible(show);
     foldDoorGlobe_->set_sensitive(show && on_open_provider_locations != nullptr);
   }
+}
+
+// The Optimize row from the sdk's snapshot, whole: it decides everything the
+// row shows (OptimizePresentation.hpp).
+void ConnectPage::ApplyOptimize() {
+  if (!optimizeRow_) return;
+  const urnet::OptimizeSnapshot snapshot = host_.Optimize();
+  optimize::Snapshot row;
+  row.shown = snapshot.Shown;
+  row.state = snapshot.State;
+  row.canTap = snapshot.CanTap;
+  row.progress = snapshot.Progress;
+  row.automatic = snapshot.Automatic;
+  row.result = snapshot.Result;
+  row.removedCount = static_cast<int64_t>(snapshot.RemovedCount);
+  row.textKey = snapshot.TextKey;
+  optimizeRow_->Apply(row);
 }
 
 // ---- pane B: the routing-decision list ----------------------------------------
@@ -4670,6 +4747,8 @@ void ConnectPage::RefreshFeeds(bool force) {
   // when something pushes. Cheap: ReadConnectReading takes no lock and reads
   // getters the stats feed already reads many times a second.
   ApplyConnectReading(host_.CurrentConnectReading());
+  // the Optimize row, whose controller comes and goes with the device
+  ApplyOptimize();
   // the extender network: no event fires when the device goes, so a device
   // arriving or leaving is re-read here; the panel drops an unchanged reading.
   // A forced refresh (a device arriving or leaving, a re-show, the build)
@@ -5012,6 +5091,9 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // MainWindow's sheet)
       RefreshAdvancedRow();
       break;
+    case DrawerEvent::Optimize:
+      // OnOptimizeEvent, which waits for no command
+      break;
     case DrawerEvent::SplitRules:
       // the split rules controller: pane C's rules, the open sheet, and the
       // inspector's quick actions, which read the rules in force
@@ -5159,6 +5241,8 @@ void ConnectPage::ApplyFold(bool force) {
   PlaceSlowPill(panes);
   // exactly one set of doors to pane C's sheets: its own, or pane A's
   if (foldDoorsHost_) foldDoorsHost_->set_visible(connect_fold::FoldDoorsShown(panes));
+  // and one provider count: pane C's row, or pane A's line over Optimize
+  if (providerCountSlot_) providerCountSlot_->set_visible(connect_fold::FoldDoorsShown(panes));
   if (two) {
     paneA_.root->set_size_request(kPaneAWidth, -1);
     paneA_.root->set_hexpand(false);
