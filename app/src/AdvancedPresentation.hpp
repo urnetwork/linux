@@ -154,11 +154,12 @@ inline std::string SpeedRingName(const std::string& testing, double progress) {
 }
 
 // The app's own words a row is made of, translated and formatted by the
-// caller (the existing strings, no new key).
+// caller.
 struct SpeedRowWords {
   std::string latency;      // the latency figure, "42 ms" (dns_lookup_latency)
   std::string latencyNone;  // a dash with its unit kept, "— ms" (adv_na in it)
-  std::string speed;        // the speed figure, "24 Mbps" (provide_share_speed_mbps)
+  std::string speed;        // the speed figure, "24 Mbps" (provide_share_speed_mbps), or
+                            // "10 Mbps or more" (advanced_speed_at_least)
   std::string speedNone;    // "— Mbps"
   std::string dash;         // adv_na, "—"
   std::string latencyHeading;  // advanced_latency
