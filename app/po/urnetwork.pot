@@ -987,6 +987,11 @@ msgctxt "agent_prefs_digest_help"
 msgid "Only changes since the last digest are included."
 msgstr ""
 
+#. Settings › Agents on ur.io/app (T72 in DESIGN-UI.md), under the switch of the weekly digest of what’s left open: ur.io isn’t running while its page is closed, so the notice shows in the page, and never as a notification of the browser.
+msgctxt "agent_prefs_digest_page"
+msgid "ur.io shows it in the Bot at the time you choose, or when you next open ur.io."
+msgstr ""
+
 #. Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.
 msgctxt "agent_prefs_digest_time"
 msgid "Time"
@@ -1010,6 +1015,11 @@ msgstr ""
 #. Android T34, Agents settings for instructions, personal defaults and open work. Your files in these folders are indexed by name, so you can find them, and their repositories are checked for work that isn’t merged. Nothing outside them is read.
 msgctxt "agent_prefs_folders_help"
 msgid "Your files in these folders are indexed by name, so you can find them, and their repositories are checked for work that isn’t merged. Nothing outside them is read."
+msgstr ""
+
+#. Settings › Agents on ur.io/app (T72 in DESIGN-UI.md), under the row Folders, which can’t be used here: a web page can’t watch a folder on the person’s computer, as the URnetwork app can.
+msgctxt "agent_prefs_folders_page"
+msgid "A web page can’t watch folders on this computer. The URnetwork app can."
 msgstr ""
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Hedge slow first tokens
@@ -2459,6 +2469,11 @@ msgctxt "approval_field_port"
 msgid "Port"
 msgstr ""
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. The name of the program that is on the port now follows.
+msgctxt "approval_field_port_program"
+msgid "Program on the port"
+msgstr ""
+
 #. Pending approvals, one item: the network ports that are asked for
 msgctxt "approval_field_ports"
 msgid "Ports"
@@ -2507,6 +2522,11 @@ msgstr ""
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.
 msgctxt "approval_field_provider"
 msgid "Provider"
+msgstr ""
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. The whole address follows, such as demo.acme.ur.network.
+msgctxt "approval_field_public_name"
+msgid "Public name"
 msgstr ""
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.
@@ -2697,6 +2717,11 @@ msgstr ""
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name a device would answer connections under, such as tls/443/blog.
 msgctxt "approval_field_socket_name"
 msgid "Answers as"
+msgstr ""
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. “Yes” follows. The line is there only where people outside the network may open the address.
+msgctxt "approval_field_strangers"
+msgid "Strangers can reach it"
 msgstr ""
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the number of an earlier conversation with URnetwork’s support, such as 100042.
@@ -2939,6 +2964,11 @@ msgctxt "approval_key_no_passcode"
 msgid "This device has no passcode, so it can’t check that it’s you. Set one in Settings, then try again."
 msgstr ""
 
+#. Settings, Privacy (T41), the approval key of a phone with the app from Google Play: Google can’t make a passkey on it now, for want of its services, of a screen lock or of a newer version. Below it stands the button that uses the phone’s own lock instead.
+msgctxt "approval_key_no_passkey"
+msgid "This phone can’t make a passkey right now."
+msgstr ""
+
 #. Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose screen lock is off. A button beside it opens the phone's own settings. Said too where an approval could not be confirmed for that reason.
 msgctxt "approval_key_no_screen_lock"
 msgid "This device has no screen lock, so it can’t check that it’s you. Turn one on in Settings, then try again."
@@ -2987,6 +3017,11 @@ msgstr ""
 #. Settings > Privacy on the iPhone and iPad, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. A warning before the person makes the first key: the phone destroys the key when its passcode is turned off, and can't make a new one by itself. Passcode is the word iOS uses in Settings. Android's text for the same will say screen lock.
 msgctxt "approval_key_passcode"
 msgid "If you turn off your passcode, this key is gone, and only another device can replace it."
+msgstr ""
+
+#. Settings, Privacy (T41), the approval key of a phone with the app from Google Play: the person left Google’s page, so there is no passkey. Below it stands the button that uses the phone’s own lock instead.
+msgctxt "approval_key_passkey_not_made"
+msgid "No passkey was made."
 msgstr ""
 
 #. What the phone’s own prompt (Face ID, Touch ID or passcode) says the person confirms. An act with no words of its own.
@@ -3052,6 +3087,11 @@ msgstr ""
 #. Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. How long a key signs. {date} is a date.
 msgctxt "approval_key_until"
 msgid "Works until {}."
+msgstr ""
+
+#. Settings, Privacy (T41): the button of a phone that has no passkey. It makes the approval key in the phone itself, which finger, face or the lock’s PIN then opens.
+msgctxt "approval_key_use_lock"
+msgid "Use this phone’s lock"
 msgstr ""
 
 #. ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. Under the title.
@@ -8235,6 +8275,20 @@ msgstr ""
 msgctxt "bot_thr_waiting"
 msgid "Waiting on you"
 msgstr ""
+
+#. In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.
+msgctxt "bot_thr_weekly_new"
+msgid "{} new"
+msgid_plural "{} new"
+msgstr[0] ""
+msgstr[1] ""
+
+#. In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.
+msgctxt "bot_thr_weekly_waiting"
+msgid "{} waiting for over a week"
+msgid_plural "{} waiting for over a week"
+msgstr[0] ""
+msgstr[1] ""
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37): the title of why something is still open.
 msgctxt "bot_thr_why"
@@ -14554,6 +14608,11 @@ msgctxt "confirm_save_models"
 msgid "Your agents will choose their models by these settings."
 msgstr ""
 
+#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where an admin invites another network to a share, accepts one, turns one on or ends one (netshare_title). It says what the passkey confirms, whichever of them it is: the act itself is shown above.
+msgctxt "confirm_save_network_share"
+msgid "This changes what your network shares with other networks, or what it uses of theirs."
+msgstr ""
+
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings > Agents (T72). It says what the passkey confirms: the person allowed more runs or attempts beside each other than before. It counts for every AI agent of this person, not for one.
 msgctxt "confirm_save_parallel"
 msgid "All of your agents may do more at the same time."
@@ -15948,6 +16007,26 @@ msgstr ""
 #. Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.
 msgctxt "delete_account_subscriptions_checking"
 msgid "Checking your subscriptions…"
+msgstr ""
+
+#. The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.
+msgctxt "delete_account_team_too_few"
+msgid "Without you, too few admins are left in {} to change its admins. Let somebody else there become an Owner or Admin first."
+msgstr ""
+
+#. The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The Team's log couldn't be read.
+msgctxt "delete_account_team_unread"
+msgid "We couldn’t check {} just now. Look there first whether something waits for your signature."
+msgstr ""
+
+#. The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.
+msgctxt "delete_account_team_unsigned"
+msgid "{} still needs your signature. Sign the removals that wait there before you delete your account. Otherwise it can’t change its admins any more."
+msgstr ""
+
+#. The page that deletes the person's account, before the delete button. Whether one of the person's Teams still needs them couldn't be read.
+msgctxt "delete_account_teams_unread"
+msgid "We couldn’t check your Teams just now. If you are an Owner or Admin of one, look there first whether something waits for your signature."
 msgstr ""
 
 #. Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.
@@ -23958,6 +24037,11 @@ msgctxt "netshare_make_code"
 msgid "Make the code"
 msgstr ""
 
+#. Shared with other networks (netshare_title): stands beside or under the other network's name, which that network chose itself, so that two people can compare it. {id} is the network's number, as text.
+msgctxt "netshare_network_id"
+msgid "Network ID {}"
+msgstr ""
+
 #. Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.
 msgctxt "netshare_no_code"
 msgid "This code doesn’t work. Ask for a new one."
@@ -24028,6 +24112,11 @@ msgctxt "netshare_pick"
 msgid "What do you share?"
 msgstr ""
 
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network takes: it goes on by itself once that person is an admin again.
+msgctxt "netshare_reason_accepter_no_admin"
+msgid "The person who accepted it isn’t an admin now"
+msgstr ""
+
 #. Shared with other networks (netshare_title): the reason on a share's line: ended, because the network got another address block, so the shared addresses could mean other devices.
 msgctxt "netshare_reason_addresses_changed"
 msgid "Your network’s addresses changed. Share it again."
@@ -24038,9 +24127,14 @@ msgctxt "netshare_reason_ended_there"
 msgid "The other network ended it"
 msgstr ""
 
-#. Shared with other networks (netshare_title): the reason on a share's line: ended, because who made or accepted it left the network or lost the role.
+#. Shared with other networks (netshare_title): the reason on a share's line: ended, because the person who made or accepted it left the network. Where they only lost the role it is paused: netshare_reason_maker_no_admin.
 msgctxt "netshare_reason_maker_left"
-msgid "The person who set it up isn’t an admin any more"
+msgid "The person who set it up left your network"
+msgstr ""
+
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network gives: it goes on by itself once that person is an admin again.
+msgctxt "netshare_reason_maker_no_admin"
+msgid "The person who made it isn’t an admin now"
 msgstr ""
 
 #. Shared with other networks (netshare_title): the reason on a share's line: refused, because the other network has no free addresses left for what was shared.
@@ -28877,6 +28971,206 @@ msgctxt "providing_paused"
 msgid "Providing (paused)"
 msgstr ""
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on a name that has ended. It opens the same form, filled in.
+msgctxt "publish_name_again"
+msgid "Publish again"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name: its approval isn’t answered yet.
+msgctxt "publish_name_asking"
+msgid "Waiting for your approval"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The page while the computer has no public name.
+msgctxt "publish_name_empty"
+msgid "No port of this computer has a public name."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.
+msgctxt "publish_name_ended_certificate"
+msgid "No certificate came, so nothing was opened."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended, or was never opened.
+msgctxt "publish_name_ended_changed"
+msgid "Another program is on the port, or the network’s rules changed. Nobody can reach it now."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended or was never opened, where nothing more is known.
+msgctxt "publish_name_ended_failed"
+msgid "It couldn’t be opened. Nobody can reach it."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.
+msgctxt "publish_name_ended_port_closed"
+msgid "No program was on the port, so nothing was opened."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: the person declined the approval.
+msgctxt "publish_name_ended_refused"
+msgid "The approval was declined, so nothing was opened."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended. “ur” is the name of a command; keep it.
+msgctxt "publish_name_ended_restarted"
+msgid "Ended because ur restarted. Nobody can reach it now."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.
+msgctxt "publish_name_ended_rules"
+msgid "The network’s rules don’t allow this name, so nothing was opened."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended.
+msgctxt "publish_name_ended_stopped"
+msgid "Stopped. Nobody can reach it now."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: another device of the network has it.
+msgctxt "publish_name_ended_taken"
+msgid "The name was taken meanwhile, so nothing was opened."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended.
+msgctxt "publish_name_ended_time"
+msgid "Ended at the time that was set."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened: the approval ran out.
+msgctxt "publish_name_ended_unanswered"
+msgid "The approval wasn’t answered in time, so nothing was opened."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.
+msgctxt "publish_name_error_failed"
+msgid "That didn’t work. Nothing was opened."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field: what was typed can’t be a name. The letters are a to z of the Latin alphabet.
+msgctxt "publish_name_error_invalid"
+msgid "Use a to z, 0 to 9 and hyphens, with a letter or digit at both ends."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.
+msgctxt "publish_name_error_limit"
+msgid "Too many names are open or waiting on this computer. Stop one first."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: whether the computer took the request isn’t known.
+msgctxt "publish_name_error_not_reached"
+msgid "The computer didn’t answer. Check the list before you try again."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port.
+msgctxt "publish_name_error_port_closed"
+msgid "No program answers on this port."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port: what was typed is no port.
+msgctxt "publish_name_error_port_number"
+msgid "A port is a number from 1 to 65535."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port: such a port is never published.
+msgctxt "publish_name_error_port_own"
+msgid "URnetwork or an agent’s page uses this port. It can’t be published."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: no rule of the network lets this name be published.
+msgctxt "publish_name_error_rules"
+msgid "The network’s rules don’t let you publish this name."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field.
+msgctxt "publish_name_error_taken"
+msgid "This name is taken."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the first part of the address, “demo” in demo.acme.ur.network. The whole address stands under it.
+msgctxt "publish_name_field"
+msgid "Name"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button that takes a name that has ended off the list.
+msgctxt "publish_name_forget"
+msgid "Remove from the list"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The row on the page of one port, and the title of the form it opens. “It” is the port.
+msgctxt "publish_name_give"
+msgid "Give it a public name"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, before a computer’s first certificate. Public lists of certificates name the network for good, and not the name that the person typed. network is a web address such as acme.ur.network.
+msgctxt "publish_name_network_shown"
+msgid "{} will stay in the public lists of certificates for good. The name before it isn’t listed."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button on the page of a computer’s public names that opens the form with an empty port.
+msgctxt "publish_name_new"
+msgid "Publish a port"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
+msgctxt "publish_name_next"
+msgid "Next, you approve it under Pending approvals. Nothing is open before that."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.
+msgctxt "publish_name_no_enclave"
+msgid "An enclave’s ports can’t have public names."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: nothing on this device can publish. “ur” is the name of a command; keep it.
+msgctxt "publish_name_none"
+msgid "This device can’t give its ports public names. A computer that runs ur can."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of the page: the computer runs a version from before this.
+msgctxt "publish_name_old_device"
+msgid "Update URnetwork on this computer to give its ports public names."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.
+msgctxt "publish_name_opening"
+msgid "Opening. The certificate can take a few minutes. You can close the app."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the port’s number.
+msgctxt "publish_name_port"
+msgid "Port"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The button that ends a public name at once.
+msgctxt "publish_name_stop"
+msgid "Stop publishing"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the question publish_name_stop_title.
+msgctxt "publish_name_stop_line"
+msgid "The address stops working at once. The program keeps running."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The question before a public name is ended. name is the whole address.
+msgctxt "publish_name_stop_title"
+msgid "Stop publishing {}?"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A caution in the form: the person chose that people outside their network may open the address.
+msgctxt "publish_name_strangers"
+msgid "Strangers can reach it, not only your network."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The title of the page with a computer’s public names, and of the row that opens it.
+msgctxt "publish_name_title"
+msgid "Public names"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In place of a program’s name, where the computer can’t say which program is on the port.
+msgctxt "publish_name_unknown_service"
+msgid "Unknown program"
+msgstr ""
+
 #. Shown when the post-checkout confirmation poll gives up (2 minutes) without the server confirming the subscription. The purchase is still likely to land later; the background poll and the next launch pick it up. On apple: the delayed phase of PurchaseSuccessView and the MainView snackbar.
 msgctxt "purchase_confirmation_timeout"
 msgid "We couldn't confirm your purchase yet. If you completed checkout, your plan will update automatically in a few minutes — there's no need to buy again."
@@ -30725,6 +31019,51 @@ msgstr ""
 #. Used in Shared/Views/AccountMenu.swift.
 msgctxt "share_urnetwork"
 msgid "Share URnetwork"
+msgstr ""
+
+#. The same sheet, after the button that copies a password or another secret. The browser lets only an open sheet clear the clipboard.
+msgctxt "sheet_copied_secret"
+msgid "Copied. It’s taken off the clipboard in a minute while this stays open. If you close this, clear the clipboard yourself."
+msgstr ""
+
+#. The same sheet, a minute after a password was copied.
+msgctxt "sheet_copy_cleared"
+msgid "Taken off the clipboard."
+msgstr ""
+
+#. The same sheet, after a button that copies: nothing was copied.
+msgctxt "sheet_copy_failed"
+msgid "Your browser didn’t allow copying."
+msgstr ""
+
+#. A sheet that the site's own key origin draws over ur.io, with a password, an SSH key or a decision: something of the page or of a browser extension lies over it, so its buttons answer nothing.
+msgctxt "sheet_covered"
+msgid "Something on this page covers this. Close it to go on."
+msgstr ""
+
+#. The same sheet, beside the browser's own passkey prompt.
+msgctxt "sheet_passkey"
+msgid "Confirm with your passkey."
+msgstr ""
+
+#. The same sheet, after its button: the browser refused to open the window.
+msgctxt "sheet_window_blocked"
+msgid "Your browser didn’t open the window. Allow windows from ur.io, then try again."
+msgstr ""
+
+#. The same sheet: the button that opens the window.
+msgctxt "sheet_window_open"
+msgid "Open the window"
+msgstr ""
+
+#. The same sheet: why it opens a window, and how to tell that the window is the right one. sidecar.ur.io isn't translated.
+msgctxt "sheet_window_text"
+msgid "This opens in its own window, so that nothing on this page can cover it or read it. The window’s address starts with sidecar.ur.io."
+msgstr ""
+
+#. A sheet that the site's own key origin draws over ur.io in a browser that can't tell what lies over it (Safari, Firefox): its title. The password, SSH key or decision itself is shown in the new window.
+msgctxt "sheet_window_title"
+msgid "Go on in a window of its own"
 msgstr ""
 
 #. Long label of the launcher shortcut that connects the VPN.
@@ -37767,6 +38106,16 @@ msgctxt "team_address_unconfirmed"
 msgid "The server doesn’t confirm that this address belongs to this person, so they can’t get a role or rights."
 msgstr ""
 
+#. Team, one more sentence on the card of removals to sign (team_removals_owed), only while one more loss would do it.
+msgctxt "team_admins_one_left"
+msgid "If another admin goes before this is signed, the Team can’t change its admins any more."
+msgstr ""
+
+#. Team, a notice for its Owners and Admins. Too few of them are left to sign, and nobody can repair that, support included.
+msgctxt "team_admins_short"
+msgid "Too few admins are left to sign. The Team, its data and its members go on. Its admins, their number of signatures and the removals that wait can’t be changed any more. For that you need a new Team."
+msgstr ""
+
 #. Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.
 msgctxt "team_ask"
 msgid "Ask to be let in"
@@ -38000,6 +38349,16 @@ msgstr ""
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_person_removed"
 msgid "Person removed"
+msgstr ""
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_restored"
+msgid "Person’s access given back"
+msgstr ""
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_suspended"
+msgid "Person’s access suspended"
 msgstr ""
 
 #. Team, the audit log. What an event was, as the title of its row.
@@ -39074,9 +39433,29 @@ msgctxt "team_remove_projects"
 msgid "Projects that get a new key"
 msgstr ""
 
+#. Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. Buttons under it: Try again, and team_suspend.
+msgctxt "team_remove_waits_log"
+msgid "Nobody was removed. The Team’s log couldn’t be read just now. Please try again."
+msgstr ""
+
+#. Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.
+msgctxt "team_remove_waits_too_few"
+msgid "Nobody was removed. Without this person, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures."
+msgstr ""
+
+#. Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.
+msgctxt "team_remove_waits_unsigned"
+msgid "Nobody was removed. An admin who left or was removed still counts in this Team. Sign that removal first."
+msgstr ""
+
 #. Team. After a person was removed.
 msgctxt "team_removed"
 msgid "Removed. Their access has ended."
+msgstr ""
+
+#. Team, one person's page: the button that gives a suspended person their access back.
+msgctxt "team_restore"
+msgid "Give access back"
 msgstr ""
 
 #. A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who is in the role, but whose rights nobody has signed.
@@ -40501,6 +40880,31 @@ msgstr ""
 #. Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB
 msgctxt "team_storage_included"
 msgid "Storage included: {}"
+msgstr ""
+
+#. Team, under a removal that has to wait: the button that ends the person's access now. They stay in the Team, and it can be taken back.
+msgctxt "team_suspend"
+msgid "Suspend access"
+msgstr ""
+
+#. Team, under the question whether to suspend a person's access.
+msgctxt "team_suspend_effect"
+msgid "Their access ends now, on all their devices. They stay in the Team, and you can give their access back."
+msgstr ""
+
+#. Team, under the question whether to suspend a person's access, after team_suspend_effect. What a suspension doesn't do, and what doesn't come back by itself.
+msgctxt "team_suspend_keeps"
+msgid "The Team’s keys don’t change: only a removal does that. Apps they approved for the Team, and sites they let the Team pay at, have to be approved again."
+msgstr ""
+
+#. Team, People. The status of a person whose access was suspended, on their row and their page.
+msgctxt "team_suspended"
+msgid "Suspended"
+msgstr ""
+
+#. Team, one person's page, under team_suspended: the company's identity provider removed the person, which waits since too few admins would be left to sign.
+msgctxt "team_suspended_removal_waits"
+msgid "Your identity provider removed this person. They have no access any more. The removal goes on by itself once enough admins are left to sign."
 msgstr ""
 
 #. Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.
@@ -42145,6 +42549,16 @@ msgctxt "tuning_old_device"
 msgid "Update URnetwork on {} to tune models there."
 msgstr ""
 
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t go on in this page, since ur.io was updated after the page was opened. The button "Reload the page" stands under it.
+msgctxt "tuning_old_page"
+msgid "ur.io has a newer version. Reload the page to tune."
+msgstr ""
+
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): under the costs before a tuning starts, and while it runs: this browser runs it, so it goes on only while the page is open. After it was closed, the person goes on with it where it stopped.
+msgctxt "tuning_page_open"
+msgid "It runs while this page is open. If you close it, the tuning pauses and nothing paid is lost."
+msgstr ""
+
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person left the app.
 msgctxt "tuning_pause_away"
 msgid "Paused while you were away"
@@ -42353,6 +42767,16 @@ msgstr ""
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the title of the page that finds better settings for an AI model.
 msgctxt "tuning_title"
 msgid "Tuning"
+msgstr ""
+
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t be finished, or waits after an update. A button under this line sends what it measured to URnetwork support.
+msgctxt "tuning_unfinished"
+msgid "What it measured until then is kept, and you can send it."
+msgstr ""
+
+#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): under a paused tuning, once ur.io was updated since it paused. A run is one try of a task, and the runs that were paid for are used when the person goes on.
+msgctxt "tuning_updated"
+msgid "ur.io was updated since. The runs already done still count."
 msgstr ""
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button: use the settings that the tuning found.
