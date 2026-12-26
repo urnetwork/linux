@@ -14,6 +14,7 @@
 #include "sidecar/bot/VerdictView.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
+#include "sidecar/settings/ToConfirm.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -379,6 +380,8 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   if (choice == urnet::SidecarRunChoiceWaitForReset)
     return T_("plan_limit_wait", "Wait until it resets");
   if (choice == urnet::SidecarRunChoiceStop) return T_("bot_run_stop", "Stop");
+  if (choice == urnet::SidecarRunChoiceConfirmSettings)
+    return T_("settings_confirm_do", "Confirm");
   if (choice == urnet::SidecarRunChoiceSteer) return T_("plan_steer", "Steer");
   if (choice == urnet::SidecarRunChoiceSendAnyway)
     return T_("delivery_review_send_anyway", "Send anyway");
@@ -402,6 +405,9 @@ bool Decides(const urnet::SidecarRunRequest& request,
       request.purpose == urnet::SidecarRunPurposeProviderKey) {
     return false;
   }
+  // the values are kept as they were read
+  if (request.purpose == urnet::SidecarRunPurposeSettings)
+    return option.choice != urnet::SidecarRunChoiceStop;
   if (request.purpose != urnet::SidecarRunPurposeDeliveryReview) return true;
   return option.choice != urnet::SidecarRunChoiceRetry &&
          option.choice != urnet::SidecarRunChoiceStop;
@@ -507,6 +513,7 @@ class RequestCard : public Card {
     const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
     const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
     const bool failed = request.purpose == urnet::SidecarRunPurposeModelFailure;
+    const bool ofSettings = request.purpose == urnet::SidecarRunPurposeSettings;
     const bool tiers = kind == urnet::SidecarRunRequestModelTiers;
     const std::string ofModel = ModelTitle(request);
     title_ = review  ? T_("delivery_review_failed", "Didn’t pass review")
@@ -514,6 +521,7 @@ class RequestCard : public Card {
              : limit ? Format(T_("plan_limit_title", "Your {} plan reached its limit"),
                               InSentence(request.plan))
              : ofKey ? KeyStopWords(request)
+             : ofSettings ? T_("settings_confirm_run_title", "Confirm your model settings")
              : !request.title.empty() ? Shown(request.title)
                                       : T_("bot_run_request_title", "The agent asks");
     std::string last;
@@ -533,6 +541,12 @@ class RequestCard : public Card {
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
                           // of a key the title says it, in the person's language
                           ofKey || tiers ? std::string()
+                          // its message is `ur`'s own, and the settings stand under it
+                          : ofSettings
+                              ? std::string(T_("settings_confirm_line",
+                                               "A removed device may have set these. Each one "
+                                               "stays at its stricter value until you confirm "
+                                               "it."))
                           : request.reason == kTierOff
                               ? std::string(T_("model_tiers_run_stopped",
                                                "This model’s privacy tier is off. Pick another "
@@ -579,6 +593,18 @@ class RequestCard : public Card {
       said_->words().append(*what);
       asked = what;
     }
+    if (request.purpose == urnet::SidecarRunPurposeSettings) {
+      auto* what = Gtk::make_managed<Group>();
+      for (const auto& setting : ValuesOf(request.settings)) {
+        auto* row = Gtk::make_managed<Row>(settings::ToConfirmLabel(setting.key));
+        row->ShowWhole();
+        row->SetNoteLines(-1);
+        row->SetNote(settings::ToConfirmLines(setting));
+        what->Add(*row);
+      }
+      said_->words().append(*what);
+      asked = what;
+    }
     said_->SetEnd(asked);
     auto options = ValuesOf(request.options);
     if (review) {
@@ -615,6 +641,15 @@ class RequestCard : public Card {
       });
       group->Add(*row);
       options_.push_back({row, waits});
+    }
+    if (request.purpose == urnet::SidecarRunPurposeSettings && actions_.openToConfirm) {
+      // for another value than those
+      auto* row =
+          Gtk::make_managed<Row>(T_("settings_confirm_title", "Settings to confirm"));
+      row->ShowWhole();
+      row->SetGo();
+      row->OnPress([this] { actions_.openToConfirm(); });
+      group->Add(*row);
     }
     if (request.can_always_wait) {
       always_ = Gtk::make_managed<Row>(T_("plan_limit_always_wait", "Always wait"));

@@ -14,6 +14,7 @@
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/Settings.hpp"
+#include "sidecar/settings/ToConfirm.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::settings {
@@ -229,8 +230,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   // `planRequests`: what members ask an admin to buy (T66), which the network's billing
   // holds and this page's read does not.
   explicit ApprovalsScreen(const ScreenContext& context, const Areas::Part& planRequests = {})
-      : ListScreen(context, T_("settings_pending_approvals", "Pending approvals")) {
+      : ListScreen(context, T_("settings_pending_approvals", "Pending approvals")),
+        toConfirm_(context) {
     head().AddCard(outcome_);
+    head().AddCard(toConfirm_);
     if (planRequests) head().AddBlock(*planRequests(*this, this->context()));
     head().AddBlock(read());
     list().MakeCards([this](Row& row, const Item& item) {
@@ -530,6 +533,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   bool started_ = false;  // the request that the page was opened for
   int64_t shown_ = 0;  // the open item's version, 0 for none
   MessageCard outcome_;
+  ToConfirmRow toConfirm_;
   MessageCard innerOutcome_;
   ApprovalSentences meanings_;
   ApprovalSentences warnings_{true};

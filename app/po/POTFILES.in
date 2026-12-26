@@ -324,3 +324,5 @@ src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyScreen.cpp
 src/sidecar/settings/PrivateInput.cpp
 src/sidecar/settings/SettingsRows.cpp
+src/sidecar/settings/ToConfirm.cpp
+src/sidecar/settings/ToConfirmScreen.cpp

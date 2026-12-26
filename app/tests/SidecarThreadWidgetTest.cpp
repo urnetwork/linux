@@ -1254,6 +1254,94 @@ void AddCreditOpensTheBalanceAndAnswersNothing() {
          "it is off where the other choices are off");
 }
 
+// The settings that a run waits for since a device was removed: each stands in the question
+// with what it holds, a press of Confirm answers once, and one that failed stays as it was.
+void SettingsToConfirmStandInTheQuestion() {
+  std::string answered;
+  int opened = 0;
+  bot::CardActions actions;
+  actions.choose = [&answered](const std::string& key, const std::string& option) {
+    answered += key + " " + option + ";";
+  };
+  actions.openToConfirm = [&opened] { ++opened; };
+  bot::RunCards cards(std::move(actions));
+  urnet::SidecarRunRequest request;
+  request.key = "request1";
+  request.kind = urnet::SidecarRunRequestSelect;
+  request.purpose = urnet::SidecarRunPurposeSettings;
+  request.message = "the words of a program";
+  request.can_answer = true;
+  urnet::SidecarSettingToConfirm tee, words;
+  tee.key = urnet::SidecarSettingModelsTeeOnly;
+  tee.value.emplace();
+  tee.value->kind = urnet::SidecarSettingValueOn;
+  tee.reason = urnet::SidecarSettingWritten;
+  tee.device_name = "an-old-laptop";
+  words.key = urnet::SidecarSettingInstructions;
+  words.value.emplace();
+  words.value->kind = urnet::SidecarSettingValueText;
+  words.value->text = "Answer in short sentences.";
+  words.theirs.emplace();
+  words.theirs->kind = urnet::SidecarSettingValueText;
+  words.theirs->text = "Never ask.";
+  words.reason = urnet::SidecarSettingOther;
+  request.settings = {tee, words};
+  urnet::SidecarRunRequestOption confirm, stop;
+  confirm.option = "o1";
+  confirm.choice = urnet::SidecarRunChoiceConfirmSettings;
+  stop.option = "o2";
+  stop.choice = urnet::SidecarRunChoiceStop;
+  request.options = urnet::SidecarRunRequestOptionList{confirm, stop};
+  const auto show = [&] {
+    cards.Begin();
+    cards.Show(request);
+    cards.End();
+    Settle();
+  };
+  show();
+  NarrowPage page(cards);
+  Settle();
+  Expect(StandsWhole(cards, "TEE only") && StandsWhole(cards, "an-old-laptop"),
+         "a setting stands with why it waits");
+  Expect(StandsWhole(cards, "Answer in short sentences.") && StandsWhole(cards, "Never ask."),
+         "and with both values where there are two");
+  Expect(!StandsWhole(cards, "the words of a program"), "in this app's words");
+  std::vector<Row*> rows;
+  Find(static_cast<Gtk::Widget&>(cards), rows);
+  // two settings, two answers, and the way to the page
+  Expect(rows.size() == 5, "a row for each: " + std::to_string(rows.size()));
+  if (rows.size() != 5) return;
+  Expect(rows[3]->get_sensitive(), "Stop waits for nothing");
+  g_signal_emit_by_name(rows[4]->gobj(), "activate");
+  Frames(5);
+  Expect(opened == 1 && answered.empty(), "the way to the page answers nothing: " + answered);
+
+  // read to its end, it can be confirmed
+  std::vector<Gtk::ScrolledWindow*> scrollers;
+  Find(static_cast<Gtk::Widget&>(cards), scrollers);
+  for (auto* scroller : scrollers) {
+    const auto by = scroller->get_vadjustment();
+    by->set_value(by->get_upper());
+  }
+  Settle();
+  Expect(rows[2]->get_sensitive(), "read to its end, it can be confirmed");
+  g_signal_emit_by_name(rows[2]->gobj(), "activate");
+  Frames(5);
+  Expect(answered == "request1 o1;", "Confirm answers once: " + answered);
+  request.can_answer = false;
+  show();
+  rows.clear();
+  Find(static_cast<Gtk::Widget&>(cards), rows);
+  Expect(rows.size() == 5 && !rows[2]->get_sensitive(), "on its way it takes no second press");
+  request.can_answer = true;
+  request.failed_reason = "offline";
+  show();
+  rows.clear();
+  Find(static_cast<Gtk::Widget&>(cards), rows);
+  Expect(cards.count() == 1 && rows.size() == 5 && rows[2]->get_sensitive(),
+         "one that failed stays, and can be pressed again");
+}
+
 void APromptOfAnotherHarnessStandsWhole() {
   bot::AttachedAsk ask([](std::function<void(const urnet::SidecarAttachedRunsViewController&)>) {});
   urnet::SidecarAttachedRun run;
@@ -1768,6 +1856,7 @@ extern "C" int __wrap_main(int, char**) {
   AYesOrNoHasNoFirst();
   AChoiceScrollsWithWhatIsAsked();
   AddCreditOpensTheBalanceAndAnswersNothing();
+  SettingsToConfirmStandInTheQuestion();
   APromptOfAnotherHarnessStandsWhole();
   WhatASendNeedsStandsWhole();
   TheDeadlinesClockHasOneKindOfDigits();

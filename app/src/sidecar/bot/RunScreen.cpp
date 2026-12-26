@@ -18,6 +18,7 @@
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/SentDraft.hpp"
+#include "sidecar/settings/ToConfirm.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -223,6 +224,8 @@ void RunScreen::MakeParts() {
   due_ = std::make_unique<DeadlineCard>(due);
   over_.append(head_->under());
   over_.append(unfinished_);
+  // while no model, or none elsewhere, answers until the person confirmed their settings
+  over_.append(*Gtk::make_managed<settings::ToConfirmRow>(context(), true));
   suggestion_ = Gtk::make_managed<FirstSuggestion>(context(), link_,
                                                    urnet::SidecarComputeSuggestionBot, open("T4"));
   over_.append(*suggestion_);
@@ -300,6 +303,7 @@ void RunScreen::MakeParts() {
   };
   act.openKey = [this](const std::string& key) { context().open(ProviderKeyRoute(key)); };
   act.addCredit = [this] { context().open({"T7"}); };
+  act.openToConfirm = [this] { context().open({settings::kToConfirm}); };
   act.setAlwaysWait = [this](const std::string& plan, bool wait) {
     ActRequests([=](const auto& c) { c.setAlwaysWait(plan, wait); });
   };

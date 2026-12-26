@@ -15,6 +15,8 @@ sidecar_sources += files(
   'PrivateInput.cpp',
   'SettingsArea.cpp',
   'SettingsRows.cpp',
+  'ToConfirm.cpp',
+  'ToConfirmScreen.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
@@ -23,4 +25,5 @@ sidecar_test_sources += files(
   '../../../tests/SidecarLastingApprovalsTest.cpp',
   '../../../tests/SidecarPrivacyTest.cpp',
   '../../../tests/SidecarPrivateInputTest.cpp',
+  '../../../tests/SidecarToConfirmTest.cpp',
 )

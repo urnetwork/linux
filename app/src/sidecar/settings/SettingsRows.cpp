@@ -2,6 +2,7 @@
 #include "sidecar/settings/SettingsRows.hpp"
 
 #include "I18n.hpp"
+#include "sidecar/KitRules.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -35,9 +36,18 @@ std::string RowTitle(const std::string& id) {
 }  // namespace
 
 std::vector<SettingsGroup> SettingsGroupsOf(const std::vector<ShellRow>& rows,
-                                            const std::function<bool(const Route&)>& hasScreen) {
+                                            const std::function<bool(const Route&)>& hasScreen,
+                                            std::optional<int64_t> toConfirm) {
   std::vector<SettingsGroup> groups;
   std::string open;  // the id of the last group
+  if (toConfirm) {
+    open = "approvals";
+    groups.push_back(
+        {GroupTitle(open),
+         {{JoinFacts({T_("settings_confirm_title", "Settings to confirm"),
+                      0 < *toConfirm ? CountText(*toConfirm) : std::string()}),
+           Route{"settings_to_confirm"}}}});
+  }
   for (const ShellRow& row : rows) {
     const std::string group = GroupTitle(row.group);
     const std::string title = RowTitle(row.id);

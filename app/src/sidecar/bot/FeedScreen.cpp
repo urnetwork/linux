@@ -250,6 +250,7 @@ FeedScreen::FeedScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("bot_agents_title", "Agents"), std::move(link)),
       writeTo_(context.route.argument),
       rows_(ListWindow::Newest::Top, T_("bot_agents_title", "Agents")),
+      toConfirm_(context),
       waits_(*this, context, link_, true) {
   ShowsNetwork();
   MakeHead();
@@ -279,6 +280,7 @@ FeedScreen::~FeedScreen() { minute_.disconnect(); }
 
 void FeedScreen::MakeHead() {
   head_.SetUnder(12);
+  head_.AddCard(toConfirm_);
   head_.AddBlock(waits_);
 
   active_.add_css_class("ur-sc-detail");

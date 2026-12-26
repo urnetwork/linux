@@ -134,6 +134,28 @@ class Host {
   void SetAccount(Account account);
   const Account& account() const { return account_; }
   sigc::signal<void()>& signal_account() { return accountChanged_; }
+  // The settings that wait for the person since a device of theirs was removed, as they are
+  // followed while the shell is open (settings/ToConfirm.hpp): how many, and whether the
+  // Bot's models wait for them, all or those that run elsewhere.
+  struct ToConfirm {
+    int64_t count = 0;
+    bool models = false;
+    bool remoteModels = false;
+    // whether the page has something to say, if only of what isn't used any more
+    bool any = false;
+
+    bool operator==(const ToConfirm& other) const {
+      return count == other.count && models == other.models &&
+             remoteModels == other.remoteModels && any == other.any;
+    }
+  };
+  void SetToConfirm(const ToConfirm& waits) {
+    if (waits == toConfirm_) return;
+    toConfirm_ = waits;
+    toConfirmChanged_.emit();
+  }
+  const ToConfirm& toConfirm() const { return toConfirm_; }
+  sigc::signal<void()>& signal_to_confirm() { return toConfirmChanged_; }
   // What the app does of its own on the way of a payment: a guest adds a sign-in, and
   // their account is read again.
   struct AccountSteps {
@@ -244,6 +266,8 @@ class Host {
   AccountSteps accountSteps_;
   bool needsAccountSignIn_ = false;
   sigc::signal<void()> accountChanged_;
+  ToConfirm toConfirm_;
+  sigc::signal<void()> toConfirmChanged_;
   // one read of the shell at a time: what is asked meanwhile is one more
   bool reading_ = false;
   bool readAgain_ = false;

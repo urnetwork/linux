@@ -17,6 +17,7 @@
 #include "sidecar/bot/FeedParts.hpp"
 #include "sidecar/bot/RunComposer.hpp"
 #include "sidecar/bot/WaitCards.hpp"
+#include "sidecar/settings/ToConfirm.hpp"
 
 namespace urnw::sidecar::bot {
 
@@ -98,6 +99,7 @@ class FeedScreen final
 
   WindowedList<RowT> rows_;
   Column head_;
+  settings::ToConfirmRow toConfirm_;
   WaitCards waits_;
   Gtk::Box agentsHead_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Label active_;

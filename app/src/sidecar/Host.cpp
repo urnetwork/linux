@@ -309,6 +309,7 @@ Host::~Host() {
   // nobody hears of the end
   stateChanged_.clear();
   accountChanged_.clear();
+  toConfirmChanged_.clear();
   sidecarChanged_.clear();
   CloseDaemon();
   loops_.worker([shell = shell_] { shell->Close(); });

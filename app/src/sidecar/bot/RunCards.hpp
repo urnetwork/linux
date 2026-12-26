@@ -56,6 +56,8 @@ struct CardActions {
   // the compute balance, for a call that nothing was left to pay: it answers nothing, so
   // the question stays for the person's Retry. Empty where the choice is another's
   std::function<void()> addCredit;
+  // the page of the settings that wait since a device was removed, which answers nothing
+  std::function<void()> openToConfirm;
 
   std::function<void(const std::string& key, int64_t part, int64_t option, bool chosen)> choosePart;
   std::function<void(const std::string& key, int64_t part, bool chosen, const std::string& text)>

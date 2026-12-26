@@ -1842,7 +1842,9 @@ void MainWindow::ApplySidecarSettings() {
   if (sections_) {
     groups = sidecar::SettingsGroupsOf(
         sidecar_->state().settingsRows,
-        [this](const sidecar::Route& route) { return sections_->HasScreen(route); });
+        [this](const sidecar::Route& route) { return sections_->HasScreen(route); },
+        sidecar_->toConfirm().any ? std::optional<int64_t>(sidecar_->toConfirm().count)
+                                  : std::nullopt);
   }
   settingsPage_->ShowSidecarRows(std::move(groups));
   settingsPage_->ShowStartupLine(sections_ != nullptr && sidecar_->state().inApp);
@@ -3365,6 +3367,8 @@ void MainWindow::BuildHome() {
     ApplySections();
     ApplySidecarSettings();
   });
+  // after what tells it, which may be a page of the shell
+  sidecar_->signal_to_confirm().connect([this] { PostToMain([this] { ApplySidecarSettings(); }); });
   // a press on a screen that either of these takes away: after it
   sidecar_->SetWindow({[this] { PostToMain([this] { ShowManageDevicesSheet(false, {}); }); },
                        [this](const std::string& byJwt, std::function<void()> stayed,
