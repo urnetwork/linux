@@ -98,6 +98,7 @@ struct Shell {
     account::AddWaiting(areas);
     account::AddTakeBack(areas);
     storage::AddStorageHome(areas);
+    storage::AddStorageMove(areas);
     account::AddTeamPlan(areas);
     account::AddSignOutPreviews(areas);
     bot::AddBotPreviews(areas);
@@ -495,6 +496,36 @@ void NothingIsLeftOnlyWhereThatIsKnown(Shell& shell) {
          "but an empty list with unsaved work has a row for that work");
 }
 
+// Nothing is given up while a device that may still have its keys could be turned on.
+void ALostDeviceNamesWhatHasToBeOnBeforeWhatIsLost(Shell& shell) {
+  const std::string first = "Turn these on first";
+  {
+    Shown move(shell, "storage-team-lost-turn-on", 1100);
+    Expect(Says(*move.page, first) && Says(*move.page, "sam-tablet") &&
+               Says(*move.page, "Open URnetwork on it"),
+           "the devices to turn on are named, and what a phone needs");
+    Expect(!Says(*move.page, "can’t be kept"), "and nothing is lost yet");
+    Expect(Works(*move.page, "Continue without it") && Works(*move.page, "Other devices"),
+           "the same press asks again, and one that won't come back can be removed");
+  }
+  Shown left(shell, "storage-team-lost-left", 1100);
+  Expect(!Says(*left.page, first) && Says(*left.page, "can’t be kept") &&
+             !ButtonOf(*left.page, "Other devices"),
+         "then the page names what can't be kept");
+}
+
+void ACodeThatNobodyApprovedYetRests(Shell& shell) {
+  {
+    Shown waits(shell, "recovery-code-waits", 900);
+    Expect(Says(*waits.page, "An Owner or admin must approve your code first.") &&
+               Says(*waits.page, "the one that waits never becomes active"),
+           "a code that waits says for whom, and what another one does to it");
+  }
+  Shown restore(shell, "recovery-code-restore", 900);
+  Expect(Says(*restore.page, "one step is left") && Works(*restore.page, "Create a new code"),
+         "where a restore waits for a new code, the code's page says so though the old one counts");
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -517,7 +548,8 @@ extern "C" int __wrap_main(int, char**) {
         AnUnfinishedTurnOnIsStartedAgainHere, AScheduleSaysWhatPausedIt,
         NobodyIsSignedOutWhileNothingAnswers,
         AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft,
-        NothingIsLeftOnlyWhereThatIsKnown, ATeamHasNoRowThatLeadsNowhere})
+        NothingIsLeftOnlyWhereThatIsKnown, ATeamHasNoRowThatLeadsNowhere,
+        ALostDeviceNamesWhatHasToBeOnBeforeWhatIsLost, ACodeThatNobodyApprovedYetRests})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
