@@ -48,3 +48,11 @@ UR_TEST(SidecarFileLinks_EndingOneIsAskedFirst) {
   UR_EXPECT_TRUE(asks != std::string::npos && ends != std::string::npos && asks < ends);
   UR_EXPECT_TRUE(wiring::CountOf(code, "endLink(") == 1);
 }
+
+// What was read says nothing of itself, so nothing stands between the title and the links.
+UR_TEST(SidecarFileLinks_AReadThatWentWellTakesNoRoom) {
+  const std::string show = urnw::testing::wiring::FunctionBody(
+      urnw::testing::wiring::ReadCode("sidecar/account/FileLinks.cpp"), "void FileLinks::Show(");
+  UR_EXPECT_TRUE(urnw::testing::wiring::Contains(
+      show, "read_.set_visible(view.body == ReadBody::Message ||"));
+}

@@ -444,9 +444,11 @@ void FileLinks::Show(const Snapshot* snapshot) {
   }
   const ReadView view = ReadViewFor(snapshot, ReadWords{});
   read_.Show(view);
-  read_.set_visible(view.body != ReadBody::Loading);
   // without any links the two ways in are there all the same
   const bool reads = view.body == ReadBody::Content;
+  // with nothing to say it isn't there, and leaves no room under the title
+  read_.set_visible(view.body == ReadBody::Message ||
+                    (reads && view.stale != Staleness::None));
   const auto& links = ValuesOf(snapshot->links);
   std::vector<std::string> keys{"make", "open"};
   if (reads) {
