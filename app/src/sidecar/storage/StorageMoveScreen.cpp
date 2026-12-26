@@ -886,7 +886,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     others_->set_visible(!keys.empty());
     turnOn_.Show(keys, [&rows](Row& row, size_t index) {
       const TurnOn& device = rows[index];
-      row.SetTitle(device.name.empty() ? std::string(T_("approval_field_device", "Device"))
+      row.SetTitle(device.name.empty() ? std::string(T_("remote_harnesses_unnamed",
+                                                        "Unnamed device"))
                                        : SanitizeExternalDisplayText(device.name));
       row.ShowWhole();
       row.SetNoteLines(-1);

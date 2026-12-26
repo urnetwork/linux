@@ -1050,6 +1050,7 @@ void AddPreviews(Areas& areas) {
   Snapshot code = mine;
   code.sign->state_id = urnet::SidecarTeamStepConfirm;
   code.sign->signature_id.clear();
+  code.sign->completes = true;
   Change& asks = code.waiting->front();
   asks.change_id = urnet::SidecarTeamChangeRecoveryCode;
   asks.subject = SampleSubject("ana@northwind.example");
