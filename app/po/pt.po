@@ -687,6 +687,11 @@ msgid_plural "{} regions excluded"
 msgstr[0] "{} região excluída"
 msgstr[1] "{} regiões excluídas"
 
+#. Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.
+msgctxt "advanced_chip_post_quantum_off"
+msgid "Post-quantum off"
+msgstr "Pós-quântico desativado"
+
 #. Connect drawer, the Advanced row: a small chip that summarizes the provider range the user chose, as in '3–6 providers': {min} is the fewest and {max} the most providers the connection keeps; {max} is always 2 to 10. Not a plural key, since Apple would pick the form by {min}: where the noun must agree with a number, write it as a label before the range ('Providers: 3–6'). Keep it short: it sits in a small pill beside other chips.
 msgctxt "advanced_chip_providers"
 msgid "{0}–{1} providers"
@@ -5431,8 +5436,8 @@ msgstr "Região de ligação, uma configuração para quem está na China contin
 
 #. Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.
 msgctxt "email_re_highlight_post_quantum"
-msgid "Post Quantum Encryption is in the app. Turn it on in the connection options on the Connect screen to seal your session between your device and the provider."
-msgstr "A Encriptação pós-quântica está disponível no app. Ative-a nas opções de conexão da tela Conecte para selar sua sessão entre seu dispositivo e o provedor."
+msgid "Post Quantum Encryption is on by default in the app. It seals your session between your device and the provider."
+msgstr "A Encriptação pós-quântica está ativada por padrão no app. Ela sela sua sessão entre seu dispositivo e o provedor."
 
 #. Re-engagement email R1 subject (users who connected before and then stopped for 30+ days). 25-40 characters, no emoji. It must hold for every item R1 can carry, the outage notice alone included, so it says what changed, not what's new (2026-11-13 review). Also the heading over the 'what changed' items on the apps' welcome-back sheet.
 msgctxt "email_re_r1_subject"
@@ -8798,15 +8803,10 @@ msgctxt "points_short"
 msgid "{} pts"
 msgstr "{} pts"
 
-#. Connect drawer: post quantum encryption toggle label.
+#. Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.
 msgctxt "post_quantum_encryption"
 msgid "Post Quantum Encryption"
 msgstr "Encriptação pós-quântica"
-
-#. Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.
-msgctxt "post_quantum_encryption_fallback_note"
-msgid "Fallback enabled (temporary)"
-msgstr "Fallback ativado (temporário)"
 
 #. Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.
 msgctxt "post_quantum_identity"
@@ -9658,10 +9658,10 @@ msgctxt "reengage_reminder_neutral"
 msgid "URnetwork is ready when you need it. One tap connects you."
 msgstr "O URnetwork está pronto quando precisar. Basta um toque para se ligar."
 
-#. Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).
+#. Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app (post_quantum_encryption), 'Advanced' the row of the connection options that has it (advanced) and 'Connect' the screen's (connect): keep all three identical to the app's labels.
 msgctxt "reengage_reminder_post_quantum"
-msgid "Post Quantum Encryption is ready to use. Turn it on in the connection options on the Connect screen."
-msgstr "A Encriptação pós-quântica está pronta a usar. Ative-a nas opções de conexão do ecrã Ligar."
+msgid "Post Quantum Encryption is on by default. Find it under Advanced in the connection options on the Connect screen."
+msgstr "A Encriptação pós-quântica está ativada por padrão. Você a encontra em Avançado, nas opções de conexão da tela Conecte."
 
 #. Android notification channel for the connection reminders, which the user can mute on its own in the system settings.
 msgctxt "reengage_reminders_channel_name"
