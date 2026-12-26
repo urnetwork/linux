@@ -139,6 +139,38 @@ std::string MovingText(const urnet::SidecarStorageMoving& moving) {
                      moving.holder_name);
 }
 
+// Why the storage on this device isn't open. It is tried again by itself.
+std::string NotOpenText(const std::string& id) {
+  if (id.empty()) return {};
+  if (id == urnet::SidecarStorageNotOpenUnsupported)
+    return T_("storage_not_open_unsupported", "This device can’t keep your storage.");
+  if (id == urnet::SidecarStorageNotOpenHeld)
+    return T_("storage_not_open_held",
+              "Another program on this device has your storage open. Close it, then start this app "
+              "again.");
+  if (id == urnet::SidecarStorageNotOpenDiskFull)
+    return T_("storage_not_open_disk_full",
+              "Your storage can’t open: this device has no room left. Make some room.");
+  if (id == urnet::SidecarStorageNotOpenUnreachable)
+    return T_("storage_not_open_unreachable",
+              "Your storage stopped right after it opened. We try it again soon.");
+  return T_("storage_not_open_failed",
+            "Your storage couldn’t be opened on this device. We keep trying.");
+}
+
+// Why this device keeps a storage of its own beside the network's: nothing is lost by it.
+std::string ApartText(const std::string& id) {
+  if (id == urnet::SidecarStorageApartKeeps)
+    return T_("storage_apart_keeps_own",
+              "This device keeps its own storage. Its files can’t move to your network’s storage "
+              "yet, so your other devices don’t show them.");
+  if (id == urnet::SidecarStorageApartOutside)
+    return T_("storage_apart_outside",
+              "This device keeps its own storage. It can’t join your network’s storage yet, so "
+              "your other devices don’t show what you save here.");
+  return {};
+}
+
 class StorageScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit StorageScreen(const ScreenContext& context)
@@ -146,6 +178,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     ShowsNetwork();
     column().AddCard(notice_);
     column().AddCard(moving_);
+    column().AddCard(notOpen_);
     column().AddBlock(read_);
     // there also while the network's own storage can't be read
     left_.emplace(
@@ -187,6 +220,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     inner().AddCard(innerNotice_);
     repositoryFacts_ = inner().AddNote({});
     inner().AddCard(repositoryAddress_);
+    inner().AddCard(repositoryKept_);
     access_.emplace(*this, inner(), [this](std::function<void(const AccessController&)> act) {
       if (accessHolder_) accessHolder_->Act(std::move(act));
     });
@@ -256,6 +290,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                          [this] { Act([](const Controller& c) { c.dismissNotice(); }); }};
     notice_.Show(notice, dismiss);
     moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
+    notOpen_.Show(snapshot ? NotOpenText(snapshot->not_open_id) : "");
     innerNotice_.Show(notice, dismiss);
     PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
     if (snapshot) {
@@ -343,8 +378,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                   row.SetGo();
                   row.OnPress([this] { context().open(Route{"CL10"}); });
                 });
-    const std::vector<std::string> about =
-        storage.where ? About(storage) : std::vector<std::string>{};
+    std::vector<std::string> about = storage.where ? About(storage) : std::vector<std::string>{};
+    const std::string apart = ApartText(storage.apart_id);
+    if (!apart.empty()) about.insert(about.begin(), apart);
     if (about != aboutShown_) {
       aboutShown_ = about;
       while (auto* child = about_.get_first_child()) about_.remove(*child);
@@ -484,6 +520,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                                 ? std::vector<std::string>{repository->key}
                                 : std::vector<std::string>{},
                             [&](Row& row, size_t) { DrawRepositoryAddress(row, *repository); });
+    DrawKept(repository);
     if (repository && !accessHolder_) {
       accessHolder_ = &Hold<AccessController, RepositoryAccess::Snapshot>(
           [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -493,6 +530,30 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     }
     access_->Open(repository ? repository->key : std::string(),
                   repository ? repository->name : std::string());
+  }
+
+  // Whether what is opened from it stays on this device. The switch shows what the core has,
+  // never the press alone.
+  void DrawKept(const Repository* repository) {
+    repositoryKept_.Show(repository && repository->can_keep_offline
+                             ? std::vector<std::string>{repository->key}
+                             : std::vector<std::string>{},
+                         [&](Row& row, size_t) {
+                           row.SetTitle(T_("storage_keep_offline", "Keep offline"));
+                           row.SetNoteLines(-1);
+                           row.SetNote(T_("storage_keep_offline_note",
+                                          "What you open from it stays on this device, so it opens "
+                                          "while the device that holds your storage is away. "
+                                          "Nothing is downloaded ahead."));
+                           row.SetSwitch(repository->keeps_offline,
+                                         [this, key = repository->key](bool keep) {
+                                           Act([key, keep](const Controller& c) {
+                                             c.setRepositoryKeptOffline(key, keep);
+                                           });
+                                           DrawKept(OpenRepository());
+                                         });
+                           row.SetBusy(shown_->act_id == urnet::SidecarStorageActOffline);
+                         });
   }
 
   // ST4: no cap or a size, with what follows from one below what is used.
@@ -615,6 +676,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
 
   MessageCard notice_;
   MessageCard moving_;
+  MessageCard notOpen_;
   Column content_;
   ReadBox read_;
   std::optional<LeftStorage> left_;
@@ -636,6 +698,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   std::string repository_;
   Gtk::Label* repositoryFacts_ = nullptr;
   KeyedGroup repositoryAddress_;
+  KeyedGroup repositoryKept_;
   std::optional<RepositoryAccess> access_;
   ControllerHolder<AccessController, RepositoryAccess::Snapshot>* accessHolder_ = nullptr;
 
@@ -773,6 +836,8 @@ void AddPreviews(Areas& areas) {
   add("storage-repositories-none", MakesSample<StorageScreen>(git));
   git.repositories = SampleRepositories();
   add("storage-repositories", MakesSample<StorageScreen>(git));
+  git.repositories->rows->front().can_keep_offline = true;
+  git.repositories->rows->front().keeps_offline = true;
   const auto access = [&add, &git](const std::string& name,
                                    const RepositoryAccess::Snapshot& sample) {
     add(name, [git, sample](const ScreenContext& context) -> Screen* {
@@ -819,6 +884,12 @@ void AddPreviews(Areas& areas) {
   git.repositories->answer->refusal_id = urnet::SidecarRepositoryRefusedTaken;
   git.repositories->answer->repository = git.repositories->rows->front();
   newRepository("storage-repository-taken", git, "notes");
+
+  Snapshot apart = island;
+  apart.apart_id = urnet::SidecarStorageApartOutside;
+  add("storage-apart", MakesSample<StorageScreen>(apart));
+  apart.not_open_id = urnet::SidecarStorageNotOpenHeld;
+  add("storage-not-open", MakesSample<StorageScreen>(apart));
 
   Snapshot pro = island;
   pro.included_byte_count = 10'000'000'000;

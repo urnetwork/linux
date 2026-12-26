@@ -306,10 +306,18 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
     const Export picked = has ? *now.export_ : Export{};
     const std::string refusal = has ? RefusalOf(picked) : std::string();
     const bool restores = has && refusal.empty();
-    SetHeard(*made_, has ? Format(T_("storage_restore_made",
-                                     "This export was made on {}. Everything newer will be gone."),
-                                  InSentence(DayText(picked.time_millis)))
-                         : std::string());
+    // what goes, and what was erased since and comes back with it
+    std::string made;
+    if (has && picked.time_millis > 0) {
+      made = Format(T_("storage_restore_made",
+                       "This export was made on {}. Everything newer will be gone."),
+                    InSentence(DayText(picked.time_millis))) +
+             " " + T_("storage_restore_erased", "What was erased since then comes back.");
+    } else if (has) {
+      made = T_("storage_import_erased",
+                "What was erased since the export was made comes back.");
+    }
+    SetHeard(*made_, made);
     size_.Show(has ? std::vector<std::string>{"size"} : std::vector<std::string>{},
                [&picked](Row& row, size_t) {
                  row.SetTitle(T_("storage_move_size", "Size"));

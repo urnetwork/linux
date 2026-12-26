@@ -18,7 +18,6 @@ namespace {
 using Controller = urnet::SidecarComputeViewController;
 using Providers = urnet::SidecarModelProvidersViewController;
 
-constexpr const char* kMigrate = "ur storage migrate";
 constexpr int64_t kWeek = 7;
 constexpr int kChartHeight = 80;
 constexpr size_t kServices = 5;
@@ -630,11 +629,12 @@ void ComputeScreen::DrawWarnings(const Snapshot* snapshot, bool content) {
                    static_cast<unsigned long>(snapshot->storage_days_left)),
                CountText(snapshot->storage_days_left)),
         JoinFacts({ClockText(snapshot->storage_delete_millis),
-                   Format(T_("compute_storage_move_files",
-                             "These files are read-only. To move them to local "
-                             "storage islands, run {} on your computer."),
-                          kMigrate)}),
-        kMigrate, {});
+                   T_("compute_storage_move_home",
+                      "These files are read-only. To keep them, move them to one of your own "
+                      "devices.")}),
+        {},
+        {{T_("storage_move_title", "Move storage"),
+          [this] { this->context().open(Route{"ST7"}); }}});
   }
 }
 
