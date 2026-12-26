@@ -47,6 +47,7 @@
 #include "ExtenderProvidePresentation.hpp"
 #include "InsufficientBalanceNotice.hpp"
 #include "IpFamilyStatusRow.hpp"
+#include "OptimizeRow.hpp"
 #include "PaneKit.hpp"
 #include "ProFeaturesNotice.hpp"
 #include "ProvideSharePresentation.hpp"
@@ -171,6 +172,10 @@ class ConnectPage : public Gtk::Box {
   // every case re-reads through the SdkHost accessors on the GTK thread and
   // re-applies ONE surface.
   void OnHostEvent(DrawerEvent event);
+  // DrawerEvent::Optimize, also while a command runs: the row draws the
+  // snapshot its listener told (SdkHost::Optimize), so nothing here waits on
+  // the device.
+  void OnOptimizeEvent() { ApplyOptimize(); }
   // Re-seed every pane B/C cache from the Current* getters (login, tab entry,
   // window re-show). Idempotent.
   void Resync();
@@ -471,7 +476,8 @@ class ConnectPage : public Gtk::Box {
   void SelectConnection(const std::string& id);
   void ApplySessionCardsVisibility();
   void ApplySessionRows();
-  void ApplyLiveStatsGroup();  // pane C's "Connected to N providers" entry
+  void ApplyLiveStatsGroup();  // the "Connected to N providers" entries
+  void ApplyOptimize();        // the Optimize row, from the sdk's snapshot
   // THE SAME VERDICT THE HEADLINE RENDERED, for every surface that used to ask
   // its own looser version of the question (stats_.connected, connected_, or
   // the two ANDed). Never re-derived — it is what the last ApplyConnectStatus
@@ -878,6 +884,12 @@ class ConnectPage : public Gtk::Box {
   Gtk::Label* peersDot_ = nullptr;
   Gtk::Label* peersText_ = nullptr;
   Gtk::Box* peersHost_ = nullptr;
+  // the provider count under the headline while pane C, which carries it, is
+  // folded, and the Optimize row under it
+  Gtk::Stack* providerCountSlot_ = nullptr;
+  Gtk::Button* statusCountLine_ = nullptr;
+  Gtk::Label* statusCountText_ = nullptr;
+  OptimizeRow* optimizeRow_ = nullptr;
   // the second doors to pane C's sheets, shown while pane C is folded
   // (ApplyFold); the DNS and globe doors follow pane C's own rules for them
   Gtk::Box* foldDoorsHost_ = nullptr;

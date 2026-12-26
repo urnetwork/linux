@@ -242,6 +242,8 @@ executable('urnetwork-gui',
     # check's progress rings
     'src/AdvancedSheet.cpp',
     'src/ProgressRing.cpp',
+    # the connect page's Optimize row
+    'src/OptimizeRow.cpp',
     'src/PaneKit.cpp',
     'src/ReferralRoyalty.cpp',
     'src/ReferralPanel.cpp',
@@ -894,6 +896,10 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ThemeWiringTest.cpp',
     'tests/AdvancedPresentationTest.cpp',
     'tests/AdvancedWiringTest.cpp',
+    # the Optimize row: what it draws of the sdk's snapshot, and its
+    # controller, place and tap
+    'tests/OptimizePresentationTest.cpp',
+    'tests/OptimizeWiringTest.cpp',
     'tests/FailsafeOutOfBalanceTest.cpp',
     'tests/FailsafeClientLimitTest.cpp',
     # connected traffic is held until a provider is available (owner rule
@@ -1072,6 +1078,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # row menu and toast the same way.
               # SplitRulesSheetWiringTest reads the split rules sheet's search, chips and
               # row buttons the same way.
+              # OptimizeWiringTest reads the connect page's Optimize row, its controller
+              # and the window's hand-on of its event the same way.
               # ConnectFoldDoorsWiringTest reads the connect page's second doors the same
               # way.
               # SignOutWiringTest reads SdkHost, the health poll and the pages' sign-out

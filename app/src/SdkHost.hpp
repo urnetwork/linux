@@ -274,6 +274,9 @@ enum class DrawerEvent {
   // presentation): a setting, the row's chips, the carriers, Fixed IP's
   // backup, a row's reason, the exit filter's status, or the speed check
   AdvancedPanel,
+  // the Optimize row's controller changed its snapshot (open with the
+  // presentation): its state, a run's progress or a result
+  Optimize,
   // the split rules screen's controller changed its snapshot (open with the
   // presentation): a rule, the editor's modes, the presets or the counts
   SplitRules,
@@ -1460,6 +1463,20 @@ class SdkHost {
   // editor's writes were; nothing with no controller. The snapshot follows
   // from what it changed.
   void AdvancedPanelAction(std::function<void(const urnet::AdvancedSettingsViewController&)> action);
+
+  // ---- the connect page's Optimize row (sdk OptimizeViewController) ----------
+  // One tap tests the connected providers and removes the slow ones (owner,
+  // 2026-12-26). The run is the device's, in the daemon: it starts by itself
+  // for each new window, with this window shown or not, and goes on when the
+  // controller closes. The controller only reads it, is open with the
+  // presentation while a device is there, and shows a run already going from
+  // its first snapshot; each change is DrawerEvent::Optimize (read again).
+  // The snapshot its listener last told, else as read (ToldValue.hpp); a zero
+  // one (Shown false) with no controller, and from a daemon that has no
+  // Optimize.
+  urnet::OptimizeSnapshot Optimize();
+  // The row's tap, queued behind the commands; nothing with no controller.
+  void StartOptimize();
 
   // ---- Settings' earnings email row (sdk earnings_email.go) ------------------
   // The switch beside product updates (owner 2026-12-09: "Keep it, add a
@@ -3451,6 +3468,10 @@ class SdkHost {
   // presentation while a device is there
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+  // the Optimize row's controller and its listener (Optimize)
+  std::optional<urnet::OptimizeViewController> optimizeVc_;
+  std::optional<urnet::Sub> optimizeSub_;
+  ToldValue<urnet::OptimizeSnapshot> toldOptimize_;
 
   // ---- split tunnel ----
   // The two screens' controllers and the adapter's enforcement (mutex_), and
@@ -3497,6 +3518,8 @@ class SdkHost {
   // device is there and closed with it. Require mutex_.
   void OpenAdvancedPanelLocked();
   void CloseAdvancedPanelLocked();
+  void OpenOptimizeLocked();
+  void CloseOptimizeLocked();
 
   // Settings' earnings email row: the handler, then its controller, the Api
   // handle it was opened on and its listener, under accountPreferencesMutex_,
