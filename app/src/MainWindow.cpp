@@ -4207,7 +4207,7 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) {
     // a sign-in ends what the last sign-out owed the sign-in page
     signInNotice_.Drop();
-    leftTeam_ = {};
+    leftTeam_.clear();
     // the out-of-data upsell and the data and plan alerts start over
     ResetDataPlanAlerts();
     // (with commands outstanding their settle brings the reading)
