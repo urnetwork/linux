@@ -4973,15 +4973,191 @@ msgctxt "best_matches"
 msgid "Best matches"
 msgstr "ผลลัพธ์ที่ตรงกันดีที่สุด"
 
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.
+msgctxt "beta_app_bot_explainer"
+msgid "You need to be in the beta to turn on Bot. Request the beta and we’ll add you from the waitlist; we add people every day."
+msgstr "คุณต้องอยู่ในเบต้าจึงจะเปิด Bot ได้ ขอเข้าร่วมเบต้า แล้วเราจะเพิ่มคุณจากรายชื่อรอ เราเพิ่มคนทุกวัน"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.
+msgctxt "beta_app_bot_guest"
+msgid "You need to be in the beta to turn on Bot, and guest accounts can’t join. Create an account, then request the beta."
+msgstr "คุณต้องอยู่ในเบต้าจึงจะเปิด Bot ได้ และบัญชีผู้เยี่ยมชมเข้าร่วมไม่ได้ สร้างบัญชีก่อน แล้วจึงขอเข้าร่วมเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.
+msgctxt "beta_app_bot_title"
+msgid "Bot is in beta"
+msgstr "Bot อยู่ในช่วงเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).
+msgctxt "beta_app_bot_waiting"
+msgid "You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Bot turns on here when you’re in."
+msgstr "คุณอยู่ในรายชื่อรอ ลำดับของคุณ: {0} จาก {1} เราเพิ่มคนทุกวัน และ Bot จะเปิดที่นี่เมื่อคุณได้เข้าร่วม"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.
+msgctxt "beta_app_burner_explainer"
+msgid "You need to be in the beta to turn on Burner. Request the beta and we’ll add you from the waitlist; we add people every day."
+msgstr "คุณต้องอยู่ในเบต้าจึงจะเปิด Burner ได้ ขอเข้าร่วมเบต้า แล้วเราจะเพิ่มคุณจากรายชื่อรอ เราเพิ่มคนทุกวัน"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.
+msgctxt "beta_app_burner_guest"
+msgid "You need to be in the beta to turn on Burner, and guest accounts can’t join. Create an account, then request the beta."
+msgstr "คุณต้องอยู่ในเบต้าจึงจะเปิด Burner ได้ และบัญชีผู้เยี่ยมชมเข้าร่วมไม่ได้ สร้างบัญชีก่อน แล้วจึงขอเข้าร่วมเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.
+msgctxt "beta_app_burner_title"
+msgid "Burner is in beta"
+msgstr "Burner อยู่ในช่วงเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).
+msgctxt "beta_app_burner_waiting"
+msgid "You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Burner turns on here when you’re in."
+msgstr "คุณอยู่ในรายชื่อรอ ลำดับของคุณ: {0} จาก {1} เราเพิ่มคนทุกวัน และ Burner จะเปิดที่นี่เมื่อคุณได้เข้าร่วม"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.
+msgctxt "beta_card_bot_line"
+msgid "A private bot that remembers, on local models or models in a TEE, with every agent’s work in view."
+msgstr "บอตส่วนตัวที่จดจำได้ ใช้โมเดลในเครื่องหรือโมเดลใน TEE พร้อมเห็นงานของเอเจนต์ทุกตัว"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.
+msgctxt "beta_card_burner_line"
+msgid "Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one’s login."
+msgstr "อีเมลเข้ารหัสที่เซิร์ฟเวอร์อีเมลทำงานบนอุปกรณ์ของคุณเอง ค้นหาได้ทั้งหมด มีที่อยู่ใหม่สำหรับทุกเว็บไซต์ และตัวจัดการรหัสผ่านที่เก็บข้อมูลเข้าสู่ระบบของแต่ละแห่ง"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's first line, under its title. ur.io/app is the web app's address, kept as is.
+msgctxt "beta_card_lead"
+msgid "Burner and Bot are in testing. Join the beta to turn them on in the apps and in ur.io/app."
+msgstr "Burner และ Bot อยู่ระหว่างการทดสอบ เข้าร่วมเบต้าเพื่อเปิดใช้ในแอปและใน ur.io/app"
+
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.
 msgctxt "beta_channel_line"
 msgid "Beta builds come through TestFlight on iPhone, iPad and Mac, and Google Play testing on Android, and the web."
 msgstr "เวอร์ชันเบต้ามาทาง TestFlight บน iPhone, iPad และ Mac ทางการทดสอบของ Google Play บน Android และทางเว็บ"
 
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.
+msgctxt "beta_guest"
+msgid "You’re signed in as a guest. Guest accounts can’t join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta."
+msgstr "คุณลงชื่อเข้าใช้ในฐานะผู้เยี่ยมชม บัญชีผู้เยี่ยมชมเข้าร่วมเบต้าไม่ได้ เพราะเบต้าผูกกับบัญชีของคุณในทุกอุปกรณ์ สร้างบัญชีด้วยอีเมล โทรศัพท์ Apple, Google หรือกระเป๋าเงิน แล้วจึงขอเข้าร่วมเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.
+msgctxt "beta_honesty_line"
+msgid "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified."
+msgstr "Burner และ Bot เป็นของใหม่และยังไม่ได้รับการตรวจสอบ การตรวจสอบของ Cure53 เมื่อเดือนพฤศจิกายน 2026 ครอบคลุมโปรโตคอล connect, data plane, การเข้ารหัสเซสชัน และตัวตนของเพียร์ของ URnetwork โดยข้อค้นพบ 9 รายการได้รับการแก้ไขและยืนยันแล้ว"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.
+msgctxt "beta_how_people_get_in"
+msgid "We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
+msgid_plural "We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
+msgstr[0] "เราเพิ่มคนจากรายชื่อรอทุกวัน วันละ {} คน ตามลำดับที่ขอ โดยมีส่วนน้อยที่สุ่มเลือก เบต้านี้ฟรี การได้เข้าร่วมไม่ขึ้นอยู่กับแพ็กเกจของคุณ การชำระเงิน หรือการเชิญใคร"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card: the small heading over the rule for who gets in (beta_how_people_get_in).
+msgctxt "beta_how_title"
+msgid "How people get in"
+msgstr "วิธีได้เข้าร่วม"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside Android in its row, naming Google Play's testing program.
+msgctxt "beta_in_android_channel"
+msgid "Google Play testing"
+msgstr "การทดสอบของ Google Play"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the Android row. Become a tester is the button on Google Play's testing page, as Google shows it in the reader's language.
+msgctxt "beta_in_android_how"
+msgid "Open the link signed in to the Google account on your phone, tap Become a tester, then update URnetwork in Google Play."
+msgstr "เปิดลิงก์ขณะลงชื่อเข้าใช้บัญชี Google ที่อยู่ในโทรศัพท์ของคุณ แตะ “เป็นผู้ทดสอบ” แล้วอัปเดต URnetwork ใน Google Play"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the Android row's button, which opens Google Play's testing page.
+msgctxt "beta_in_android_open"
+msgid "Open Play testing"
+msgstr "เปิดการทดสอบของ Play"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the iPhone, iPad and Mac row. TestFlight and the App Store are Apple's names; Install is TestFlight's own button, as TestFlight shows it in the reader's language.
+msgctxt "beta_in_apple_how"
+msgid "Get TestFlight from the App Store, then open this link on the device and tap Install. The beta build replaces the App Store app, and you stay signed in."
+msgstr "ดาวน์โหลด TestFlight จาก App Store จากนั้นเปิดลิงก์นี้บนอุปกรณ์แล้วแตะ “ติดตั้ง” เวอร์ชันเบต้าจะแทนที่แอปจาก App Store และคุณจะยังลงชื่อเข้าใช้อยู่"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the name of the row with the TestFlight link for Apple devices. iPhone, iPad and Mac are product names.
+msgctxt "beta_in_apple_name"
+msgid "iPhone, iPad and Mac"
+msgstr "iPhone, iPad และ Mac"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the iPhone, iPad and Mac row's button, which opens the TestFlight link.
+msgctxt "beta_in_apple_open"
+msgid "Open in TestFlight"
+msgstr "เปิดใน TestFlight"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.
+msgctxt "beta_in_body"
+msgid "Burner and Bot are on for {}. Install the beta build on each device where you want them."
+msgstr "Burner และ Bot เปิดใช้อยู่สำหรับ {} ติดตั้งเวอร์ชันเบต้าบนทุกอุปกรณ์ที่คุณต้องการใช้"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
+msgctxt "beta_in_pro_testflight"
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
+msgstr "Pro ที่คุณมีอยู่แล้วจะยังอยู่กับบัญชีของคุณ การซื้อในเวอร์ชัน TestFlight เป็นเพียงการทดสอบ ดังนั้นให้ซื้อหรือต่ออายุ Pro ในแอปจาก App Store หรือที่ ur.io"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
+msgctxt "beta_in_title"
+msgid "You’re in the beta"
+msgstr "คุณอยู่ในเบต้าแล้ว"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the ur.io/app row (the web app's beta mode).
+msgctxt "beta_in_web_how"
+msgid "Burner and Bot are in the sidebar. Nothing to install."
+msgstr "Burner และ Bot อยู่ในแถบด้านข้าง ไม่ต้องติดตั้งอะไร"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside ur.io/app in its row.
+msgctxt "beta_in_web_mode"
+msgid "Beta mode is on"
+msgstr "โหมดเบต้าเปิดอยู่"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the ur.io/app row's button. ur.io/app is the web app's address, kept as is.
+msgctxt "beta_in_web_open"
+msgid "Open ur.io/app"
+msgstr "เปิด ur.io/app"
+
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's title on ur.io/install, in a beta build's Account › Beta, and for a guest account: the invitation to join the beta (decision Q2). Owner-set English (2026-12-16), approved for translation.
 msgctxt "beta_join_title"
 msgid "Join the beta"
 msgstr "เข้าร่วมเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): the button that leaves the beta, after a confirm (beta_leave_beta_confirm); also that confirm's button.
+msgctxt "beta_leave_beta"
+msgid "Leave the beta"
+msgstr "ออกจากเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the beta, shown with Leave the beta and Cancel. Leaving deletes nothing on the person's devices.
+msgctxt "beta_leave_beta_confirm"
+msgid "Leave the beta? Burner and Bot turn off for this account in every app and in ur.io/app. Mail and logins already on your devices stay on them. To go back to the store build, reinstall URnetwork from the App Store or Google Play."
+msgstr "ออกจากเบต้าไหม Burner และ Bot จะปิดสำหรับบัญชีนี้ในทุกแอปและใน ur.io/app อีเมลและข้อมูลเข้าสู่ระบบที่อยู่บนอุปกรณ์ของคุณอยู่แล้วจะยังคงอยู่ที่นั่น หากต้องการกลับไปใช้เวอร์ชันจากสโตร์ ให้ติดตั้ง URnetwork ใหม่จาก App Store หรือ Google Play"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the button that takes the account off the waitlist, after a confirm (beta_leave_waitlist_confirm); also that confirm's button.
+msgctxt "beta_leave_waitlist"
+msgid "Leave the waitlist"
+msgstr "ออกจากรายชื่อรอ"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the waitlist, shown with Leave the waitlist and Cancel. Asking again later joins the end of the list.
+msgctxt "beta_leave_waitlist_confirm"
+msgid "Leave the waitlist? You can ask again any time. A new request joins the list on the day you make it."
+msgstr "ออกจากรายชื่อรอไหม คุณขออีกครั้งได้ทุกเมื่อ คำขอใหม่จะเข้ารายชื่อในวันที่คุณส่งคำขอ"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while more capacity is added.
+msgctxt "beta_pause_reason_capacity"
+msgid "while we add capacity"
+msgstr "ระหว่างที่เราเพิ่มความจุ"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while a problem in the beta is fixed.
+msgctxt "beta_pause_reason_fixing"
+msgid "while we fix a problem in the beta"
+msgstr "ระหว่างที่เราแก้ไขปัญหาในเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.
+msgctxt "beta_pause_reason_review"
+msgid "while a new beta build is in review"
+msgstr "ระหว่างที่เวอร์ชันเบต้าใหม่อยู่ในการตรวจพิจารณา"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.
+msgctxt "beta_paused"
+msgid "We’ve paused adding people to the beta {}. You stay on the waitlist, and adding starts again once that’s done."
+msgstr "เราหยุดเพิ่มคนเข้าเบต้าชั่วคราว{} คุณยังอยู่ในรายชื่อรอ และเราจะเริ่มเพิ่มคนอีกครั้งเมื่อเสร็จสิ้น"
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label at the start of the bar that marks this account's place, the end where the next people get in. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.
 msgctxt "beta_place_bar_front"
@@ -5012,6 +5188,36 @@ msgstr "ในรายชื่อรอ"
 msgctxt "beta_request"
 msgid "Request beta"
 msgstr "ขอเข้าร่วมเบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): opens the existing support channel to send feedback on the beta.
+msgctxt "beta_send_feedback"
+msgid "Send feedback"
+msgstr "ส่งความเห็น"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A small tag: the beta card's state chip before the account asks, and the tag beside Burner and Bot in ur.io/app's sidebar and on the /products tiles.
+msgctxt "beta_tag"
+msgid "Beta"
+msgstr "เบต้า"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: which account is on the waitlist. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.
+msgctxt "beta_waiting_account"
+msgid "Account {}"
+msgstr "บัญชี {}"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.
+msgctxt "beta_waiting_asked_on"
+msgid "Asked on {}"
+msgstr "ขอเมื่อ {}"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.
+msgctxt "beta_waiting_body"
+msgid "We add people every day. When you’re in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot."
+msgstr "เราเพิ่มคนทุกวัน เมื่อคุณได้เข้าร่วม การ์ดนี้จะแสดงลิงก์เบต้าของคุณ และแอปกับ ur.io/app จะเปิด Burner และ Bot"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.
+msgctxt "beta_waiting_title"
+msgid "You’re on the waitlist"
+msgstr "คุณอยู่ในรายชื่อรอ"
 
 #. Used in Main/Account/Wallet/WalletView.swift.
 msgctxt "bittensor"

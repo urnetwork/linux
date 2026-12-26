@@ -4993,15 +4993,206 @@ msgctxt "best_matches"
 msgid "Best matches"
 msgstr "أفضل النتائج المطابقة"
 
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app's banner on every screen while beta mode is on, beside Send feedback, Beta links and Leave the beta.
+msgctxt "beta_app_banner"
+msgid "Beta mode is on. Burner and Bot are new and still in testing."
+msgstr "الوضع التجريبي قيد التشغيل. Burner وBot جديدان وما زالا قيد الاختبار."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app's beta banner: the link to the account's beta links.
+msgctxt "beta_app_banner_links"
+msgid "Beta links"
+msgstr "الروابط التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.
+msgctxt "beta_app_bot_explainer"
+msgid "You need to be in the beta to turn on Bot. Request the beta and we’ll add you from the waitlist; we add people every day."
+msgstr "يجب أن تكون ضمن النسخة التجريبية لتشغيل Bot. اطلب الانضمام إلى النسخة التجريبية وسنضيفك من قائمة الانتظار؛ نضيف أشخاصًا كل يوم."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.
+msgctxt "beta_app_bot_guest"
+msgid "You need to be in the beta to turn on Bot, and guest accounts can’t join. Create an account, then request the beta."
+msgstr "يجب أن تكون ضمن النسخة التجريبية لتشغيل Bot، ولا يمكن لحسابات الضيوف الانضمام. أنشئ حسابًا، ثم اطلب الانضمام إلى النسخة التجريبية."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.
+msgctxt "beta_app_bot_title"
+msgid "Bot is in beta"
+msgstr "Bot في مرحلة تجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).
+msgctxt "beta_app_bot_waiting"
+msgid "You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Bot turns on here when you’re in."
+msgstr "أنت في قائمة الانتظار. مكانك: {0} من {1}. نضيف أشخاصًا كل يوم، وسيعمل Bot هنا عند انضمامك."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.
+msgctxt "beta_app_burner_explainer"
+msgid "You need to be in the beta to turn on Burner. Request the beta and we’ll add you from the waitlist; we add people every day."
+msgstr "يجب أن تكون ضمن النسخة التجريبية لتشغيل Burner. اطلب الانضمام إلى النسخة التجريبية وسنضيفك من قائمة الانتظار؛ نضيف أشخاصًا كل يوم."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.
+msgctxt "beta_app_burner_guest"
+msgid "You need to be in the beta to turn on Burner, and guest accounts can’t join. Create an account, then request the beta."
+msgstr "يجب أن تكون ضمن النسخة التجريبية لتشغيل Burner، ولا يمكن لحسابات الضيوف الانضمام. أنشئ حسابًا، ثم اطلب الانضمام إلى النسخة التجريبية."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.
+msgctxt "beta_app_burner_title"
+msgid "Burner is in beta"
+msgstr "Burner في مرحلة تجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).
+msgctxt "beta_app_burner_waiting"
+msgid "You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Burner turns on here when you’re in."
+msgstr "أنت في قائمة الانتظار. مكانك: {0} من {1}. نضيف أشخاصًا كل يوم، وسيعمل Burner هنا عند انضمامك."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.
+msgctxt "beta_card_bot_line"
+msgid "A private bot that remembers, on local models or models in a TEE, with every agent’s work in view."
+msgstr "بوت خاص يتذكّر، على نماذج محلية أو نماذج داخل TEE، مع رؤية عمل كل وكيل."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.
+msgctxt "beta_card_burner_line"
+msgid "Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one’s login."
+msgstr "بريد إلكتروني مشفّر يعمل خادمه على جهازك أنت. قابل للبحث بالكامل، مع عنوان جديد لكل موقع ومدير كلمات مرور يحفظ بيانات الدخول الخاصة بكل موقع."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's first line, under its title. ur.io/app is the web app's address, kept as is.
+msgctxt "beta_card_lead"
+msgid "Burner and Bot are in testing. Join the beta to turn them on in the apps and in ur.io/app."
+msgstr "Burner وBot قيد الاختبار. انضم إلى النسخة التجريبية لتشغيلهما في التطبيقات وفي ur.io/app."
+
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.
 msgctxt "beta_channel_line"
 msgid "Beta builds come through TestFlight on iPhone, iPad and Mac, and Google Play testing on Android, and the web."
 msgstr "تصل إصدارات النسخة التجريبية عبر TestFlight على iPhone وiPad وMac، وعبر اختبار Google Play على Android، وعلى الويب."
 
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.
+msgctxt "beta_guest"
+msgid "You’re signed in as a guest. Guest accounts can’t join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta."
+msgstr "أنت مسجّل الدخول كضيف. لا يمكن لحسابات الضيوف الانضمام إلى النسخة التجريبية، لأنها ترتبط بحسابك على كل أجهزتك. أنشئ حسابًا ببريد إلكتروني أو هاتف أو Apple أو Google أو محفظة، ثم اطلب الانضمام إلى النسخة التجريبية."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.
+msgctxt "beta_honesty_line"
+msgid "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified."
+msgstr "Burner وBot جديدان ولم يخضعا للتدقيق بعد. شمل تدقيق Cure53 في نوفمبر 2026 بروتوكول connect ومستوى البيانات وتشفير الجلسات وهوية النظراء في URnetwork، مع إصلاح 9 ملاحظات والتحقق منها."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.
+msgctxt "beta_how_people_get_in"
+msgid "We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
+msgid_plural "We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
+msgstr[0] "نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص."
+msgstr[1] "نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص."
+msgstr[2] "نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص."
+msgstr[3] "نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص."
+msgstr[4] "نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص."
+msgstr[5] "نضيف أشخاصًا من قائمة الانتظار كل يوم، بمعدل {} يوميًا، بترتيب طلباتهم، مع اختيار نسبة صغيرة عشوائيًا. النسخة التجريبية مجانية. لا يعتمد الانضمام على خطتك أو على دفع مبلغ أو على دعوة أي شخص."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card: the small heading over the rule for who gets in (beta_how_people_get_in).
+msgctxt "beta_how_title"
+msgid "How people get in"
+msgstr "كيف ينضم الناس"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside Android in its row, naming Google Play's testing program.
+msgctxt "beta_in_android_channel"
+msgid "Google Play testing"
+msgstr "اختبار Google Play"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the Android row. Become a tester is the button on Google Play's testing page, as Google shows it in the reader's language.
+msgctxt "beta_in_android_how"
+msgid "Open the link signed in to the Google account on your phone, tap Become a tester, then update URnetwork in Google Play."
+msgstr "افتح الرابط وأنت مسجّل الدخول بحساب Google الموجود على هاتفك، واضغط على «أصبح مختبِرًا»، ثم حدّث URnetwork في Google Play."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the Android row's button, which opens Google Play's testing page.
+msgctxt "beta_in_android_open"
+msgid "Open Play testing"
+msgstr "فتح اختبار Play"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the iPhone, iPad and Mac row. TestFlight and the App Store are Apple's names; Install is TestFlight's own button, as TestFlight shows it in the reader's language.
+msgctxt "beta_in_apple_how"
+msgid "Get TestFlight from the App Store, then open this link on the device and tap Install. The beta build replaces the App Store app, and you stay signed in."
+msgstr "احصل على TestFlight من App Store، ثم افتح هذا الرابط على الجهاز واضغط على «تثبيت». يحل الإصدار التجريبي محل تطبيق App Store، وتبقى مسجّل الدخول."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the name of the row with the TestFlight link for Apple devices. iPhone, iPad and Mac are product names.
+msgctxt "beta_in_apple_name"
+msgid "iPhone, iPad and Mac"
+msgstr "iPhone وiPad وMac"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the iPhone, iPad and Mac row's button, which opens the TestFlight link.
+msgctxt "beta_in_apple_open"
+msgid "Open in TestFlight"
+msgstr "فتح في TestFlight"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.
+msgctxt "beta_in_body"
+msgid "Burner and Bot are on for {}. Install the beta build on each device where you want them."
+msgstr "Burner وBot قيد التشغيل للحساب {}. ثبّت الإصدار التجريبي على كل جهاز تريدهما عليه."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
+msgctxt "beta_in_pro_testflight"
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
+msgstr "خطة Pro التي لديك تبقى مع حسابك. عمليات الشراء في إصدار TestFlight مجرد اختبارات، لذا اشترِ Pro أو جدّدها في تطبيق App Store أو على ur.io."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
+msgctxt "beta_in_title"
+msgid "You’re in the beta"
+msgstr "أنت ضمن النسخة التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the ur.io/app row (the web app's beta mode).
+msgctxt "beta_in_web_how"
+msgid "Burner and Bot are in the sidebar. Nothing to install."
+msgstr "تجد Burner وBot في الشريط الجانبي. لا شيء لتثبيته."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside ur.io/app in its row.
+msgctxt "beta_in_web_mode"
+msgid "Beta mode is on"
+msgstr "الوضع التجريبي قيد التشغيل"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the ur.io/app row's button. ur.io/app is the web app's address, kept as is.
+msgctxt "beta_in_web_open"
+msgid "Open ur.io/app"
+msgstr "فتح ur.io/app"
+
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's title on ur.io/install, in a beta build's Account › Beta, and for a guest account: the invitation to join the beta (decision Q2). Owner-set English (2026-12-16), approved for translation.
 msgctxt "beta_join_title"
 msgid "Join the beta"
 msgstr "انضم إلى النسخة التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): the button that leaves the beta, after a confirm (beta_leave_beta_confirm); also that confirm's button.
+msgctxt "beta_leave_beta"
+msgid "Leave the beta"
+msgstr "مغادرة النسخة التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the beta, shown with Leave the beta and Cancel. Leaving deletes nothing on the person's devices.
+msgctxt "beta_leave_beta_confirm"
+msgid "Leave the beta? Burner and Bot turn off for this account in every app and in ur.io/app. Mail and logins already on your devices stay on them. To go back to the store build, reinstall URnetwork from the App Store or Google Play."
+msgstr "هل تريد مغادرة النسخة التجريبية؟ سيتوقف Burner وBot لهذا الحساب في كل التطبيقات وفي ur.io/app. يبقى البريد وبيانات تسجيل الدخول الموجودة على أجهزتك فيها. للعودة إلى إصدار المتجر، أعد تثبيت URnetwork من App Store أو Google Play."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the button that takes the account off the waitlist, after a confirm (beta_leave_waitlist_confirm); also that confirm's button.
+msgctxt "beta_leave_waitlist"
+msgid "Leave the waitlist"
+msgstr "مغادرة قائمة الانتظار"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the waitlist, shown with Leave the waitlist and Cancel. Asking again later joins the end of the list.
+msgctxt "beta_leave_waitlist_confirm"
+msgid "Leave the waitlist? You can ask again any time. A new request joins the list on the day you make it."
+msgstr "هل تريد مغادرة قائمة الانتظار؟ يمكنك أن تطلب مجددًا في أي وقت. ينضم الطلب الجديد إلى القائمة في اليوم الذي تقدّمه فيه."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while more capacity is added.
+msgctxt "beta_pause_reason_capacity"
+msgid "while we add capacity"
+msgstr "ريثما نزيد السعة"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while a problem in the beta is fixed.
+msgctxt "beta_pause_reason_fixing"
+msgid "while we fix a problem in the beta"
+msgstr "ريثما نصلح مشكلة في النسخة التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.
+msgctxt "beta_pause_reason_review"
+msgid "while a new beta build is in review"
+msgstr "ريثما تنتهي مراجعة إصدار تجريبي جديد"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.
+msgctxt "beta_paused"
+msgid "We’ve paused adding people to the beta {}. You stay on the waitlist, and adding starts again once that’s done."
+msgstr "أوقفنا مؤقتًا إضافة أشخاص إلى النسخة التجريبية {}. تبقى في قائمة الانتظار، وتُستأنف الإضافة بعد انتهاء ذلك."
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label at the start of the bar that marks this account's place, the end where the next people get in. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.
 msgctxt "beta_place_bar_front"
@@ -5028,10 +5219,95 @@ msgctxt "beta_place_waiting_label"
 msgid "On the waitlist"
 msgstr "في قائمة الانتظار"
 
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the member note's link to the beta links on the Install page.
+msgctxt "beta_products_beta_links"
+msgid "Your beta links"
+msgstr "روابطك التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, once the account is in the beta.
+msgctxt "beta_products_in"
+msgid "You're in the beta. Burner and Bot are on for your account. The beta links are on the Install page."
+msgstr "أنت ضمن النسخة التجريبية. Burner وBot قيد التشغيل لحسابك. تجد الروابط التجريبية في صفحة التثبيت."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, for visitors not on the waitlist (and the static page). The Install page is ur.io/install.
+msgctxt "beta_products_note"
+msgid "Burner and Bot are in beta. You need to be in the beta to turn them on. Request it on the Install page; we add people from the waitlist every day."
+msgstr "Burner وBot في مرحلة تجريبية. يجب أن تكون ضمن النسخة التجريبية لتشغيلهما. اطلب ذلك في صفحة التثبيت؛ نضيف أشخاصًا من قائمة الانتظار كل يوم."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the waiting note's link to the beta card on the Install page.
+msgctxt "beta_products_see_request"
+msgid "See your request"
+msgstr "عرض طلبك"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/products, the note under the Burner and Bot tiles, while the account waits. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).
+msgctxt "beta_products_waiting"
+msgid "You're on the waitlist. Your place: {0} of {1}. Burner and Bot turn on for your account when you're in the beta."
+msgstr "أنت في قائمة الانتظار. مكانك: {0} من {1}. سيعمل Burner وBot لحسابك عندما تصبح ضمن النسخة التجريبية."
+
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's button (ur.io/install, the /products note, ur.io/app's explainer and a beta build's Account › Beta): one tap puts the signed-in account on the waitlist. Signed out on ur.io, it opens the sign-in dialog first. Owner-set English (2026-12-16), approved for translation.
 msgctxt "beta_request"
 msgid "Request beta"
 msgstr "اطلب الانضمام إلى النسخة التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card, signed out: the line under Request beta, which opens the sign-in dialog first.
+msgctxt "beta_request_sign_in_line"
+msgid "You'll sign in with your URnetwork account."
+msgstr "ستسجّل الدخول بحساب URnetwork الخاص بك."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): opens the existing support channel to send feedback on the beta.
+msgctxt "beta_send_feedback"
+msgid "Send feedback"
+msgstr "إرسال ملاحظات"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io's sign-in dialog opened by Request beta: the notice under its title. The waitlist keeps only the account, never an email address.
+msgctxt "beta_sign_in_notice"
+msgid "The waitlist holds your URnetwork account. We don't ask for an email address for it."
+msgstr "تحتفظ قائمة الانتظار بحسابك في URnetwork. لا نطلب منك عنوان بريد إلكتروني لأجلها."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The title of ur.io's sign-in dialog when Request beta opened it (signed out).
+msgctxt "beta_sign_in_title"
+msgid "Sign in to request the beta"
+msgstr "سجّل الدخول لطلب الانضمام إلى النسخة التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip once the account is in the beta.
+msgctxt "beta_state_in"
+msgid "In the beta"
+msgstr "ضمن النسخة التجريبية"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip while adding people to the beta is paused.
+msgctxt "beta_state_paused"
+msgid "Adding paused"
+msgstr "الإضافة متوقفة مؤقتًا"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/install's beta card: the state chip while the account waits on the waitlist.
+msgctxt "beta_state_waitlisted"
+msgid "On the waitlist"
+msgstr "في قائمة الانتظار"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A small tag: the beta card's state chip before the account asks, and the tag beside Burner and Bot in ur.io/app's sidebar and on the /products tiles.
+msgctxt "beta_tag"
+msgid "Beta"
+msgstr "تجريبي"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: which account is on the waitlist. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.
+msgctxt "beta_waiting_account"
+msgid "Account {}"
+msgstr "الحساب {}"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.
+msgctxt "beta_waiting_asked_on"
+msgid "Asked on {}"
+msgstr "تاريخ الطلب: {}"
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.
+msgctxt "beta_waiting_body"
+msgid "We add people every day. When you’re in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot."
+msgstr "نضيف أشخاصًا كل يوم. عند انضمامك، ستعرض هذه البطاقة روابطك التجريبية، وستشغّل التطبيقات وur.io/app كلًا من Burner وBot."
+
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.
+msgctxt "beta_waiting_title"
+msgid "You’re on the waitlist"
+msgstr "أنت في قائمة الانتظار"
 
 #. Used in Main/Account/Wallet/WalletView.swift.
 msgctxt "bittensor"
@@ -31213,6 +31489,551 @@ msgstr "أي مزوّد على الشبكة"
 msgctxt "site_billing_portal_error"
 msgid "Could not open the billing portal."
 msgstr "تعذّر فتح بوابة الفوترة."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: shown in bold inside 'Asked to push … on your phone'.
+msgctxt "site_bot_page_action_approved"
+msgid "you approved"
+msgstr "لقد وافقت"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {file} is a file's path, shown as code, followed by the lines added and removed.
+msgctxt "site_bot_page_action_changed"
+msgid "Changed {}"
+msgstr "غيّر {}"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {agent} is another agent's name, in bold; the quoted words are the message.
+msgctxt "site_bot_page_action_messaged"
+msgid "Messaged {}: \"run the race tests\""
+msgstr "راسل {}: «شغّل اختبارات التسابق»"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {branch} is a branch's name, shown as code; {approved} is 'you approved', in bold.
+msgctxt "site_bot_page_action_push"
+msgid "Asked to push {0}; {1} on your phone"
+msgstr "طلب دفع {0}؛ {1} من هاتفك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: an action. {command} is a command, shown as code.
+msgctxt "site_bot_page_action_ran"
+msgid "Ran {}, which failed 3 of 20 runs"
+msgstr "شغّل {}، وفشل في 3 من 20 تشغيلًا"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: the other agent's reply.
+msgctxt "site_bot_page_action_replied"
+msgid "Replied: \"clean on 50 runs\""
+msgstr "ردّ: «50 تشغيلًا بلا أخطاء»"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration: a new agent's first entry. limiter-fix is an agent's name and build1 a computer's.
+msgctxt "site_bot_page_action_started"
+msgid "Started by limiter-fix on build1 to review the change"
+msgstr "بدأه limiter-fix على build1 لمراجعة التغيير"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the illustration of an agent's record.
+msgctxt "site_bot_page_actions_label"
+msgid "An agent's actions, recorded and visible only to you"
+msgstr "إجراءات وكيل، مسجّلة ولا يراها غيرك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The section's text.
+msgctxt "site_bot_page_actions_lead"
+msgid "Every action an agent takes is recorded as it happens: the commands it ran, the files it changed, what it asked you to approve and every message it sent another agent. The record is encrypted to your devices, so you see all of it and no one else does, URnetwork included."
+msgstr "يُسجَّل كل إجراء يتخذه الوكيل لحظة حدوثه: الأوامر التي شغّلها، والملفات التي غيّرها، وما طلب منك الموافقة عليه، وكل رسالة أرسلها إلى وكيل آخر. السجل مشفّر لأجهزتك، فتراه أنت كله ولا يراه أي أحد آخر، بما في ذلك URnetwork."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration's header: a badge.
+msgctxt "site_bot_page_actions_lock"
+msgid "Only your devices can read this"
+msgstr "لا تستطيع قراءة هذا إلا أجهزتك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A note under the section's text.
+msgctxt "site_bot_page_actions_team"
+msgid "In a team network, the team's admins also see agents' actions and approvals."
+msgstr "في شبكة الفريق، يرى مشرفو الفريق أيضًا إجراءات الوكلاء وموافقاتهم."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on the record of every agent's actions.
+msgctxt "site_bot_page_actions_title"
+msgid "Agent actions in the open, only visible to you"
+msgstr "إجراءات الوكلاء واضحة، ولا يراها غيرك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The record illustration's header: the day shown, after the agent's name.
+msgctxt "site_bot_page_actions_today"
+msgid "today"
+msgstr "اليوم"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Every agent in view' card's text.
+msgctxt "site_bot_page_agents_body"
+msgid "One feed shows each agent's status, summaries, approvals and messages to other agents. Mention one with @, or message them all."
+msgstr "تعرض خلاصة واحدة حالة كل وكيل وملخصاته وموافقاته ورسائله إلى الوكلاء الآخرين. اذكر واحدًا باستخدام @، أو راسلهم جميعًا."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.
+msgctxt "site_bot_page_agents_title"
+msgid "Every agent in view"
+msgstr "كل وكيل أمام عينيك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the screen's title.
+msgctxt "site_bot_page_art_agents"
+msgid "Agents"
+msgstr "الوكلاء"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the message field's recipient, every agent.
+msgctxt "site_bot_page_art_all"
+msgid "All"
+msgstr "الكل"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: one agent's message to another.
+msgctxt "site_bot_page_art_clean"
+msgid "Race detector is clean on 50 runs."
+msgstr "كاشف التسابق: 50 تشغيلًا بلا أخطاء."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the hint in the message field.
+msgctxt "site_bot_page_art_compose"
+msgid "Message all agents, or @ one"
+msgstr "راسل الكل، أو واحدًا عبر @"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the phone illustration beside the heading, which shows Bot's agents.
+msgctxt "site_bot_page_art_label"
+msgid "Bot on a phone: your agents, what they say to each other, and an approval waiting for you"
+msgstr "Bot على هاتف: وكلاؤك، وما يقولونه بعضهم لبعض، وموافقة تنتظرك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: beside an agent's name, its request waits for the person's approval.
+msgctxt "site_bot_page_art_needs_approval"
+msgid "needs approval"
+msgstr "يحتاج إلى موافقة"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: an agent's status line. build1 is a computer's name.
+msgctxt "site_bot_page_art_running"
+msgid "Running the limiter tests on build1"
+msgstr "يشغّل اختبارات limiter على build1"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: under the title, how many agents are working and how many wait for the person. The figures belong to the illustration.
+msgctxt "site_bot_page_art_status"
+msgid "5 active · 1 needs you"
+msgstr "5 نشطون، 1 يحتاج إليك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the features section.
+msgctxt "site_bot_page_does_title"
+msgid "What Bot does"
+msgstr "ما يفعله Bot"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Encrypted enclaves' card's text. A harness runs an agent; a confidential VM is a virtual machine whose memory its host cannot read.
+msgctxt "site_bot_page_enclaves_body"
+msgid "Start a remote harness in a confidential VM. Its keys are made inside it, it keeps working while your phone sleeps, and you attach from any device."
+msgstr "ابدأ أداة تشغيل بعيدة في جهاز افتراضي سري. تُنشأ مفاتيحها داخله، وتواصل العمل بينما هاتفك في وضع السكون، وتتصل بها من أي جهاز."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.
+msgctxt "site_bot_page_enclaves_title"
+msgid "Encrypted enclaves"
+msgstr "بيئات معزولة مشفّرة"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A link to ur.io/cli, the page of URnetwork's command-line tool, which runs Bot's agents in a terminal.
+msgctxt "site_bot_page_install_cli"
+msgid "Install the CLI"
+msgstr "تثبيت أداة CLI"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Local models' card's text.
+msgctxt "site_bot_page_local_body"
+msgid "Small models run on your phone, your computer, or a browser on a computer that supports it, free, and nothing leaves the device."
+msgstr "تعمل النماذج الصغيرة على هاتفك أو حاسوبك أو في متصفح على حاسوب يدعم ذلك، مجانًا، ولا يغادر الجهاز أي شيء."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.
+msgctxt "site_bot_page_local_title"
+msgid "Local models"
+msgstr "النماذج المحلية"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration's header: where the model runs, after the model's name.
+msgctxt "site_bot_page_own_data_device"
+msgid "this phone"
+msgstr "هذا الهاتف"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: what the model found in the files. {path} is a folder's path, shown as is.
+msgctxt "site_bot_page_own_data_files"
+msgid "Found the signed lease in {}"
+msgstr "عثر على عقد الإيجار الموقّع في {}"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: the label of the row about the person's files.
+msgctxt "site_bot_page_own_data_files_label"
+msgid "Files"
+msgstr "الملفات"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the illustration of a local model's work beside the section.
+msgctxt "site_bot_page_own_data_label"
+msgid "A local model sorting your own mail, files and notes on your phone"
+msgstr "نموذج محلي يفرز بريدك وملفاتك وملاحظاتك على هاتفك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'Your own data, organized on your device'.
+msgctxt "site_bot_page_own_data_lead"
+msgid "With a local model, Bot can sort, search and sum up your own mail, files and notes. None of it leaves your device, so you can give it everything."
+msgstr "بنموذج محلي، يستطيع Bot فرز بريدك وملفاتك وملاحظاتك والبحث فيها وتلخيصها. لا يغادر أي شيء منها جهازك، لذا يمكنك أن تعطيه كل شيء."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration's header: a badge.
+msgctxt "site_bot_page_own_data_lock"
+msgid "Nothing leaves this device"
+msgstr "لا شيء يغادر هذا الجهاز"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: what the model did with the mail. {need} is the next line, '3 need you', shown in bold.
+msgctxt "site_bot_page_own_data_mail"
+msgid "Sorted today's 38 messages; {}"
+msgstr "فرز رسائل اليوم الـ38؛ {}"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: the label of the row about the person's mail.
+msgctxt "site_bot_page_own_data_mail_label"
+msgid "Mail"
+msgstr "البريد"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: how many messages wait for the person, shown in bold at the end of 'Sorted today's 38 messages'.
+msgctxt "site_bot_page_own_data_mail_need"
+msgid "3 need you"
+msgstr "3 تحتاج إليك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: what the model did with the notes.
+msgctxt "site_bot_page_own_data_notes"
+msgid "Summed up this week's notes in five lines"
+msgstr "لخّص ملاحظات هذا الأسبوع في خمسة أسطر"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration: the label of the row about the person's notes.
+msgctxt "site_bot_page_own_data_notes_label"
+msgid "Notes"
+msgstr "الملاحظات"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on what a local model does with the person's own data.
+msgctxt "site_bot_page_own_data_title"
+msgid "Your own data, organized on your device"
+msgstr "بياناتك أنت، منظّمة على جهازك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
+msgctxt "site_bot_page_search_body"
+msgid "You and your agents search the web with no account and no address of yours. Parallel, and Vercel, which hosts its gateway, read each search, but neither learns who asked, and no URnetwork server sees it. Parallel may keep searches and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
+msgstr "تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان لك. تقرأ Parallel، وكذلك Vercel التي تستضيف بوابتها، كل عملية بحث، لكن لا تعرف أي منهما من سأل، ولا يراها أي خادم من خوادم URnetwork. قد تحتفظ Parallel بعمليات البحث وتدرّب نماذجها عليها، لذا لا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. تُدفع كل عملية بحث من رصيد الحوسبة لديك."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title (the outbound plan's Q-OB-18).
+msgctxt "site_bot_page_search_title"
+msgid "Web search without an account"
+msgstr "بحث على الويب بلا حساب"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading. A compute plan is one of URnetwork's paid plans. With it, or in a team, URnetwork's servers store the person's content, encrypted, so every device of theirs can read it.
+msgctxt "site_bot_page_sub"
+msgid "Your chats and your agents' work follow you from device to device, with a compute plan, on a team, or once your devices are paired, stored so only your devices can read them. Run models on your own device for free, or larger ones on a provider's TEE hardware, search the web, and give your agents encrypted enclaves of their own."
+msgstr "تنتقل محادثاتك وعمل وكلائك معك من جهاز إلى آخر، مع خطة حوسبة، أو ضمن فريق، أو بعد اقتران أجهزتك، وتُخزَّن بحيث لا تستطيع قراءتها إلا أجهزتك. شغّل النماذج على جهازك مجانًا، أو نماذج أكبر على عتاد TEE لدى مزوّد، وابحث في الويب، وامنح وكلاءك بيئات معزولة مشفّرة خاصة بهم."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'TEE models' card's text.
+msgctxt "site_bot_page_tee_body"
+msgid "Larger models run on a provider's TEE hardware, which proves the machine, not the code that reads your words."
+msgstr "تعمل النماذج الأكبر على عتاد TEE لدى مزوّد، وهو يُثبت هوية الجهاز، لا الشيفرة التي تقرأ كلماتك."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title. A TEE is a trusted execution environment, hardware that proves which machine runs.
+msgctxt "site_bot_page_tee_title"
+msgid "TEE models"
+msgstr "نماذج TEE"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading (the outbound plan's Q-OB-17).
+msgctxt "site_bot_page_title"
+msgid "A private bot that remembers"
+msgstr "بوت خاص يتذكّر"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on the person's own device.
+msgctxt "site_bot_page_words_device"
+msgid "On your device"
+msgstr "على جهازك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model on the person's own device.
+msgctxt "site_bot_page_words_device_what"
+msgid "Stays on the device that runs the model."
+msgstr "يبقى على الجهاز الذي يشغّل النموذج."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a prompt to a model on the person's own device.
+msgctxt "site_bot_page_words_device_who"
+msgid "No one else"
+msgstr "لا أحد غيرك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model reached directly, not in a TEE.
+msgctxt "site_bot_page_words_direct"
+msgid "Direct"
+msgstr "مباشر"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model reached directly. The quoted words are the label Bot shows.
+msgctxt "site_bot_page_words_direct_what"
+msgid "Labeled \"not in a TEE\"; Bot asks before the first use."
+msgstr "يحمل تسمية «ليس داخل TEE»؛ يسألك Bot قبل أول استخدام."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a prompt to a model reached directly.
+msgctxt "site_bot_page_words_direct_who"
+msgid "The model's provider"
+msgstr "مزوّد النموذج"
+
+#. ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_harnesses"
+msgid "Your own harnesses"
+msgstr "أدوات التشغيل الخاصة بك"
+
+#. ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_harnesses_what"
+msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. TEE only stops both."
+msgstr "مهمة ترسلها إلى جلستك في Claude Code أو Codex أو غيرهما، بعد الإفصاح الخاص بها، وما تقرؤه أداة التشغيل تلك عبر أدوات ur التي يسمّيها ur install. يوقف «TEE فقط» كليهما."
+
+#. ur.io/bot, Where your words go, Your own harnesses. Companies that may read the work. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_harnesses_who"
+msgid "The harness's company: Anthropic, OpenAI, SpaceXSI, Google or GitHub, and the company whose model it runs"
+msgstr "شركة أداة التشغيل: Anthropic أو OpenAI أو SpaceXSI أو Google أو GitHub، والشركة التي تشغّل نموذجها"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's first column heading: where the model runs.
+msgctxt "site_bot_page_words_model"
+msgid "Model"
+msgstr "النموذج"
+
+#. ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_plans"
+msgid "Your own plans"
+msgstr "خططك الخاصة"
+
+#. ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_plans_what"
+msgid "Runs on your own ChatGPT, Grok or Google AI plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. TEE only stops it."
+msgstr "يعمل على خطتك الخاصة في ChatGPT أو Grok أو Google AI. تربطها بنفسك، بعد إفصاح يسمّي الإعداد الذي يُبقي عملك خارج التدريب. يوقفه «TEE فقط»."
+
+#. ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_plans_who"
+msgid "The plan's company: OpenAI, xAI or Google"
+msgstr "شركة الخطة: OpenAI أو xAI أو Google"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.
+msgctxt "site_bot_page_words_search"
+msgid "Web search"
+msgstr "البحث على الويب"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
+msgctxt "site_bot_page_words_search_what"
+msgid "Goes through URnetwork's network to Parallel, which may keep it and train on it, never knowing who asked. Your history keeps what you searched for, not the results."
+msgstr "يمرّ عبر شبكة URnetwork إلى Parallel، التي قد تحتفظ به وتدرّب نماذجها عليه، دون أن تعرف أبدًا من سأل. يحتفظ سجلّك بما بحثت عنه، لا بالنتائج."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
+msgctxt "site_bot_page_words_search_who"
+msgid "Parallel, and Vercel, which hosts its gateway"
+msgstr "Parallel، وVercel التي تستضيف بوابتها"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on a provider's TEE hardware.
+msgctxt "site_bot_page_words_tee"
+msgid "In a TEE"
+msgstr "داخل TEE"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model in a TEE.
+msgctxt "site_bot_page_words_tee_what"
+msgid "Runs on the provider's TEE hardware, which proves the machine, not the code that reads your words. The provider is trusted not to attack it."
+msgstr "يعمل على عتاد TEE لدى المزوّد، وهو يُثبت هوية الجهاز، لا الشيفرة التي تقرأ كلماتك. والمزوّد موثوق به في ألا يهاجمه."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a prompt to a model in a TEE.
+msgctxt "site_bot_page_words_tee_who"
+msgid "Only the provider"
+msgstr "المزوّد فقط"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of a table: for each place a prompt can go, what happens to it and who could read it.
+msgctxt "site_bot_page_words_title"
+msgid "Where your words go"
+msgstr "أين تذهب كلماتك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's last row, for URnetwork itself: what it does with a prompt or a search.
+msgctxt "site_bot_page_words_urnetwork_what"
+msgid "Routes and bills each call and search without seeing its content."
+msgstr "يوجّه كل استدعاء وبحث ويحتسب تكلفته دون رؤية محتواه."
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read it, in the row for URnetwork itself: URnetwork never reads a prompt.
+msgctxt "site_bot_page_words_urnetwork_who"
+msgid "Never"
+msgstr "أبدًا"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's second column heading.
+msgctxt "site_bot_page_words_what"
+msgid "What happens to your prompt"
+msgstr "ما يحدث لطلبك"
+
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's third column heading.
+msgctxt "site_bot_page_words_who"
+msgid "Who could read it"
+msgstr "من يمكنه قراءته"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Your addresses' card's text.
+msgctxt "site_burner_page_addresses_body"
+msgid "As many as you want, on your network's own name, each with its own inbox: one for friends, one for receipts, one for work."
+msgstr "بقدر ما تريد، على اسم شبكتك أنت، ولكل منها صندوق وارد خاص: واحد للأصدقاء، وواحد للإيصالات، وواحد للعمل."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A card's label over two example addresses on the person's network name.
+msgctxt "site_burner_page_addresses_label"
+msgid "Your addresses"
+msgstr "عناوينك"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the row that opens every inbox at once.
+msgctxt "site_burner_page_art_all_inboxes"
+msgid "All inboxes"
+msgstr "كل صناديق الوارد"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a category's name, for a bank.
+msgctxt "site_burner_page_art_banking"
+msgid "Banking"
+msgstr "البنك"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the heading over the per-site categories.
+msgctxt "site_burner_page_art_categories"
+msgid "Categories"
+msgstr "الفئات"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the status row of the person's indexer, an always-on device of theirs that receives mail.
+msgctxt "site_burner_page_art_indexer"
+msgid "Indexer online"
+msgstr "المُفهرِس متصل"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: under the indexer's status row.
+msgctxt "site_burner_page_art_indexer_note"
+msgid "Receives while Burner is closed"
+msgstr "يستقبل البريد وBurner مغلق"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Read aloud for the phone illustration beside the heading, which shows Burner's home screen.
+msgctxt "site_burner_page_art_label"
+msgid "Burner on a phone: your inboxes, and categories that each keep a site's password and one-time code"
+msgstr "Burner على هاتف: صناديق الوارد لديك، وفئات تحفظ كل منها كلمة مرور موقع ورمزه لمرة واحدة"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a chip showing that the category keeps notes.
+msgctxt "site_burner_page_art_notes"
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a chip showing that the category keeps a password.
+msgctxt "site_burner_page_art_password"
+msgid "Password"
+msgstr "كلمة المرور"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: a category's name, for the sites a person shops at.
+msgctxt "site_burner_page_art_shopping"
+msgid "Shopping"
+msgstr "التسوق"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Fully encrypted' card's text.
+msgctxt "site_burner_page_encrypted_body"
+msgid "Every message is sealed on your device before it's stored, and it stays sealed wherever it's kept. Our servers never hold a key that opens it."
+msgstr "تُختم كل رسالة على جهازك قبل تخزينها، وتبقى مختومة أينما حُفظت. لا تحمل خوادمنا أبدًا مفتاحًا يفتحها."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.
+msgctxt "site_burner_page_encrypted_title"
+msgid "Fully encrypted"
+msgstr "مشفّر بالكامل"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The third step's text.
+msgctxt "site_burner_page_flow_device_body"
+msgid "The TLS session ends here. It checks the sender, files the message and seals it to you."
+msgstr "تنتهي جلسة TLS هنا. يتحقق الجهاز من المرسل، ويصنّف الرسالة، ويختمها لك."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The third step of the mail's path.
+msgctxt "site_burner_page_flow_device_title"
+msgid "Your device or indexer"
+msgstr "جهازك أو المُفهرِس"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The second step's text.
+msgctxt "site_burner_page_flow_edge_body"
+msgid "Passes sealed bytes on. Sees the sending server, your network's name, the time and the size. Holds no key and keeps no message."
+msgstr "يمرّر بايتات مختومة. يرى الخادم المرسِل واسم شبكتك والوقت والحجم. لا يحمل أي مفتاح ولا يحتفظ بأي رسالة."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The second step of the mail's path, under the label URnetwork: URnetwork's mail edge server.
+msgctxt "site_burner_page_flow_edge_title"
+msgid "The mail edge"
+msgstr "خادم حافة البريد"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A note under the mail's path.
+msgctxt "site_burner_page_flow_hint"
+msgid "If none of your devices is receiving, the sender tries again for hours or days. An indexer, an always-on computer of yours or your own secure enclave, receives at any hour."
+msgstr "إذا لم يكن أي من أجهزتك يستقبل، يعيد المرسل المحاولة لساعات أو أيام. أما المُفهرِس، وهو حاسوب لك يعمل دائمًا أو بيئتك المعزولة الآمنة، فيستقبل في أي ساعة."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'How mail reaches you'.
+msgctxt "site_burner_page_flow_lead"
+msgid "The same internet mail everyone uses, with the decryption moved to your side of the line."
+msgstr "بريد الإنترنت نفسه الذي يستخدمه الجميع، لكن فك التشفير انتقل إلى جهتك من الخط."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The fourth step's text.
+msgctxt "site_burner_page_flow_read_body"
+msgid "Read, search and reply. Every stored copy stays sealed."
+msgstr "اقرأ وابحث وردّ. تبقى كل نسخة مخزّنة مختومة."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The fourth step of the mail's path.
+msgctxt "site_burner_page_flow_read_title"
+msgid "Your phone and computers"
+msgstr "هاتفك وحواسيبك"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The first step's text. ur.network is the domain of Burner's addresses.
+msgctxt "site_burner_page_flow_sender_body"
+msgid "Sends to your ur.network address over TLS, as to any address."
+msgstr "يرسل إلى عنوانك على ur.network عبر TLS، كما إلى أي عنوان آخر."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A small label over the first step of the mail's path: the sender's side.
+msgctxt "site_burner_page_flow_sender_label"
+msgid "Sender"
+msgstr "المرسل"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The first step of the mail's path.
+msgctxt "site_burner_page_flow_sender_title"
+msgid "Their mail server"
+msgstr "خادم بريد المرسل"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section that follows a message from its sender to the person.
+msgctxt "site_burner_page_flow_title"
+msgid "How mail reaches you"
+msgstr "كيف يصل البريد إليك"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A small label over the third and fourth steps of the mail's path: the person's own side.
+msgctxt "site_burner_page_flow_you_label"
+msgid "You"
+msgstr "أنت"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'A password manager, built in' card's text.
+msgctxt "site_burner_page_passwords_body"
+msgid "Each category has its own address and inbox, and keeps a password, a passkey and a one-time code for each site that uses it. On Android, Burner fills them in once you turn that on. On iPhone and iPad you copy passwords and codes from the app. Rotate a password and the old one stays in the notes with its date. Rotate the address and a new one takes over, while the old one goes on receiving until it ends."
+msgstr "لكل فئة عنوانها وصندوق واردها، وتحفظ كلمة مرور ومفتاح مرور ورمزًا لمرة واحدة لكل موقع يستخدمها. على Android، يملؤها Burner بعد أن تشغّل ذلك. على iPhone وiPad، تنسخ كلمات المرور والرموز من التطبيق. إذا غيّرت كلمة مرور، تبقى القديمة في الملاحظات مع تاريخها. وإذا استبدلت العنوان، يحل محله عنوان جديد، بينما يواصل القديم الاستقبال حتى ينتهي."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.
+msgctxt "site_burner_page_passwords_title"
+msgid "A password manager, built in"
+msgstr "مدير كلمات مرور مدمج"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Per-use addresses' card's text. 'Burn' is to throw an address away, the verb in the name Burner.
+msgctxt "site_burner_page_per_use_body"
+msgid "A fresh address for each site or use, with its own login. Burn one and only that site loses you."
+msgstr "عنوان جديد لكل موقع أو استخدام، ببيانات دخول خاصة به. أحرق واحدًا ولن يفقدك إلا ذلك الموقع."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A card's label over an example address made for one site.
+msgctxt "site_burner_page_per_use_label"
+msgid "Per-use addresses"
+msgstr "عناوين لكل استخدام"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'Private by construction'.
+msgctxt "site_burner_page_private_lead"
+msgid "Not a promise to look away: the parts of URnetwork that carry your mail never hold a key that opens it."
+msgstr "ليس هذا وعدًا بألا ننظر: أجزاء URnetwork التي تنقل بريدك لا تحمل أبدًا مفتاحًا يفتحه."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the section on why Burner is private.
+msgctxt "site_burner_page_private_title"
+msgid "Private by construction"
+msgstr "خاص بحكم بنيته"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Full search' card's text. The indexer is the person's own always-on device or secure enclave.
+msgctxt "site_burner_page_search_body"
+msgid "Search every inbox and category at once, typos and partial words included. Recent mail answers on your phone; older mail is searched on your indexer and the answer comes back sealed to you."
+msgstr "ابحث في كل صناديق الوارد والفئات دفعة واحدة، حتى مع الأخطاء الإملائية وأجزاء الكلمات. البريد الحديث يجيب عنه هاتفك؛ أما البريد الأقدم فيُبحث فيه على المُفهرِس ويعود الجواب مختومًا لك."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.
+msgctxt "site_burner_page_search_title"
+msgid "Full search"
+msgstr "بحث كامل"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Your device is the mail server' card's text.
+msgctxt "site_burner_page_server_body"
+msgid "The sender's encrypted session ends on your phone, your computer or your own secure enclave, never on our servers. Our edge passes it on and sees the sending server, your network's name, the time and the size. Your device checks the sender, files the message and seals it."
+msgstr "تنتهي جلسة المرسل المشفّرة على هاتفك أو حاسوبك أو بيئتك المعزولة الآمنة، وليس على خوادمنا أبدًا. يمرّرها خادم الحافة لدينا ويرى الخادم المرسِل واسم شبكتك والوقت والحجم. يتحقق جهازك من المرسل، ويصنّف الرسالة، ويختمها."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title.
+msgctxt "site_burner_page_server_title"
+msgid "Your device is the mail server"
+msgstr "جهازك هو خادم البريد"
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading.
+msgctxt "site_burner_page_sub"
+msgid "Burner is fully encrypted, fully searchable email whose mail server runs on your own device. As many addresses as you want, a fresh one for every site, and a password manager that keeps each one's login."
+msgstr "Burner بريد إلكتروني مشفّر بالكامل وقابل للبحث بالكامل، يعمل خادمه على جهازك أنت. عناوين بقدر ما تريد، وعنوان جديد لكل موقع، ومدير كلمات مرور يحفظ بيانات الدخول الخاصة بكل منها."
+
+#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading.
+msgctxt "site_burner_page_title"
+msgid "Email only you can read"
+msgstr "بريد لا يستطيع قراءته أحد سواك"
 
 #. Account panel: clear the chosen location
 msgctxt "site_clear_location"
