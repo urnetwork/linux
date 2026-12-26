@@ -1886,6 +1886,8 @@ void MainWindow::AddDeveloperShellSwitch() {
 // screen — a tray app spends most of its life hidden, and a slideshow nobody
 // can see is pure wakeups.
 MainWindow::~MainWindow() {
+  // hidden while all it tells of that is still here: Gtk would hide it after the members
+  set_visible(false);
   ext_launch::SetFailureHandler(nullptr);
   host_.teamSignIn().onChange = nullptr;
   host_.SetTeamRepairHandler(nullptr);

@@ -474,6 +474,9 @@ button.ur-compute-bar {
 }
 button.ur-compute-bar:hover { background-color: $liftHover; }
 button.ur-compute-bar:active { background-color: $liftPress; }
+/* its letters follow the person's text size, as the transfer balance's do */
+.ur-compute-parts .ur-caption { font-size: 9pt; }
+button.ur-compute-bar .ur-value { font-size: 9.75pt; }
 
 /* ---- DESIGNSTYLE "Placeholders, not pop-in": the shared skeleton --------
    A faint rounded bar in the EXACT box of the content it stands in for. On a
