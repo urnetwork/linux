@@ -3457,10 +3457,11 @@ class SdkHost {
   // SetConnectOptions' builds, counted as they are asked for: the last one's
   // profile answers the main loop's reads (main loop)
   uint64_t connectOptionsGeneration_ = 0;
-  // the Advanced panel's controller (mutex_) and its listener, with the
-  // presentation while a device is there
+  // the Advanced panel's controller (mutex_) and its listener: the device's,
+  // with the presentation, or with no device the saved settings'
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+  bool advancedPanelStored_ = false;
 
   // ---- split tunnel ----
   // The two screens' controllers and the adapter's enforcement (mutex_), and
@@ -3504,7 +3505,8 @@ class SdkHost {
   void ReconcileStoredLaunchers();
 
   // the Advanced panel's controller, opened with the presentation while a
-  // device is there and closed with it. Require mutex_.
+  // device is there and closed with it; with no device open over the space's
+  // saved settings, from its first read on. Require mutex_.
   void OpenAdvancedPanelLocked();
   void CloseAdvancedPanelLocked();
 

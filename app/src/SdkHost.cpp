@@ -930,8 +930,10 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     localState_ = asyncLocalState_->getLocalState();
     AdoptStoredSignInLocalStateLocked();
     AdoptAppearanceLocalStateLocked();
-    // the split screens over the space's stored rules, before any device
+    // the split screens over the space's stored rules, before any device, and
+    // the Advanced panel over its saved settings
     OpenStoredSplitTunnelLocked();
+    OpenAdvancedPanelLocked();
     // The launch's one read of the stored sign-in, published for the main
     // loop's reads (StoredSignIn): on this thread, before any window, as the
     // launch decides on it whether it is signed in. Nothing in this process
@@ -1581,16 +1583,22 @@ bool SdkHost::CanUseFixedIp(const std::string& windowType) {
 }
 
 void SdkHost::OpenAdvancedPanelLocked() {
-  if (!device_ || advancedPanelVc_) return;
+  if (advancedPanelVc_ || (!device_ && (!api_ || !localState_))) return;
+  // with no device it is over the space's saved settings, which the next
+  // device takes, so they can be changed before a connect
+  advancedPanelStored_ = !device_;
   // its first snapshot is loaded as it opens, with the stored settings, their
   // bounds and the chips (the row and the editor draw it at once, at the
   // presentation's DeviceLifecycle); it asks the api for nothing until the
   // editor's picker wants the carriers
-  advancedPanelVc_ = device_->openAdvancedSettingsViewController();
+  advancedPanelVc_ = device_ ? device_->openAdvancedSettingsViewController()
+                             : api_->openAdvancedSettingsViewController(*localState_);
   // AdvancedSettingsChanged(snapshot): the row and the editor read the
   // snapshot again on the main loop (AdvancedPanel)
   advancedPanelSub_.emplace(advancedPanelVc_->addListener(
       [this](std::optional<urnet::AdvancedSettingsSnapshot>) { EmitDrawerEvent(DrawerEvent::AdvancedPanel); }));
+  // no presentation tells of this one
+  if (advancedPanelStored_) EmitDrawerEvent(DrawerEvent::AdvancedPanel);
 }
 
 void SdkHost::CloseAdvancedPanelLocked() {
@@ -1598,6 +1606,7 @@ void SdkHost::CloseAdvancedPanelLocked() {
   advancedPanelSub_.reset();
   if (advancedPanelVc_) advancedPanelVc_->close();
   advancedPanelVc_.reset();
+  advancedPanelStored_ = false;
 }
 
 urnet::AdvancedSettingsSnapshot SdkHost::AdvancedPanel() {
@@ -2099,7 +2108,9 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // new host, the LocalState holds the new host's jwt
             api_ = networkSpace_->getApi();
             AdoptSpaceApiLocked();
-            // the split screens go with the old space's rules...
+            // the split screens go with the old space's rules, and the Advanced
+            // panel with its settings...
+            CloseAdvancedPanelLocked();
             CloseSplitTunnelLocked();
             asyncLocalState_ = networkSpace_->getAsyncLocalState();
             localState_ = asyncLocalState_->getLocalState();
@@ -2107,6 +2118,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             AdoptAppearanceLocalStateLocked();
             // ...and open over the new space's
             OpenStoredSplitTunnelLocked();
+            OpenAdvancedPanelLocked();
             // One read of the new space's stored sign-in: the Api's token, whether
             // it is signed in, and what the main loop answers once the switch is
             // published (StoredSignIn), for the sign-in the switch starts.
@@ -4797,6 +4809,8 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // the device keeps the rules in memory from here: the stored rules'
     // controllers go, and the device's open with its presentation
     if (splitSource_ == SplitTunnelSource::Stored) CloseSplitTunnelLocked();
+    // and so does the Advanced panel's
+    if (advancedPanelStored_) CloseAdvancedPanelLocked();
     device_ = urnet::newDeviceRemoteWithDefaults(*networkSpace_, clientJwt,
                                                  session.instance_id);
     deviceBound_.store(true);
@@ -6295,8 +6309,9 @@ void SdkHost::ClosePresentationLocked() {
   // the DNS sheet's lookups go with the presentation; a sheet still showing
   // opens them again with the next one
   CloseDnsLookupsLocked();
-  // and so does the Advanced panel's controller
-  CloseAdvancedPanelLocked();
+  // and so does the Advanced panel's controller, the device's (the saved
+  // settings' stays with no device)
+  if (!advancedPanelStored_) CloseAdvancedPanelLocked();
   // and the split tunnel's, the device's (the stored rules' stay with no device)
   if (splitSource_ == SplitTunnelSource::Device) CloseSplitTunnelLocked();
   // and so do the Hotspot proxy sheet's devices
@@ -9745,6 +9760,8 @@ void SdkHost::TeardownDeviceLocked() {
   // with no device the split screens are the stored rules' again, read anew
   // (a sign-out wiped them first)
   ReopenStoredSplitTunnelLocked();
+  // and the Advanced panel is the saved settings'
+  OpenAdvancedPanelLocked();
 }
 
 void SdkHost::RestoreApiAuthorizationLocked() {
@@ -9768,8 +9785,9 @@ void SdkHost::Shutdown() {
   // to the daemon's device, and the machine's network does not wait on them.
   control_.StopTunnel();
   TeardownDeviceLocked();
-  // nothing draws the split screens after a quit
+  // nothing draws the split screens or the Advanced panel after a quit
   CloseSplitTunnelLocked();
+  CloseAdvancedPanelLocked();
   // The daemon's DeviceLocal (and its pinned listener with it) is gone, so the
   // remembered session can no longer be attached to by anything.
   ForgetRpcSession();

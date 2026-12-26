@@ -186,8 +186,8 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   // snapshot for the main loop, queues its actions behind the commands, and
   // closes it with the presentation
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenAdvancedPanelLocked() {"),
-                         {"if (!device_ || advancedPanelVc_) return;",
-                          "device_->openAdvancedSettingsViewController();", "advancedPanelVc_->addListener(",
+                         {"if (advancedPanelVc_ || (!device_ && (!api_ || !localState_))) return;",
+                          "device_ ? device_->openAdvancedSettingsViewController()", "advancedPanelVc_->addListener(",
                           "EmitDrawerEvent(DrawerEvent::AdvancedPanel);"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::CloseAdvancedPanelLocked() {"),
                          {"advancedPanelSub_.reset();", "advancedPanelVc_->close();", "advancedPanelVc_.reset();"}));
@@ -212,6 +212,29 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                          {"locationsSheet_->OpenToPickBackup(", "advancedSheet_->FixedIpBackup()",
                           "advancedSheet_->SetFixedIpBackup(location);"}));
   UR_EXPECT_EQ(2u, wiring::CountOf(window, "advancedSheet_->Refresh();"));
+}
+
+// With no device the panel is the space's saved settings' (sdk
+// Api.OpenAdvancedSettingsViewController), so the row and the editor work
+// before a connect: open from the space's first read on, closed as a device is
+// made and as the space changes, open again once the device is gone, and kept
+// through a window that hides.
+UR_TEST(AdvancedWiring_ThePanelOpensWithNoDevice) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenAdvancedPanelLocked() {"),
+                         {"advancedPanelStored_ = !device_;", "api_->openAdvancedSettingsViewController(*localState_);",
+                          "if (advancedPanelStored_) EmitDrawerEvent(DrawerEvent::AdvancedPanel);"}));
+  UR_EXPECT_TRUE(InOrder(host, {"OpenStoredSplitTunnelLocked();", "OpenAdvancedPanelLocked();",
+                                "CloseAdvancedPanelLocked();", "localState_ = asyncLocalState_->getLocalState();",
+                                "OpenAdvancedPanelLocked();",
+                                "if (advancedPanelStored_) CloseAdvancedPanelLocked();",
+                                "device_ = urnet::newDeviceRemoteWithDefaults("}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {"),
+                                  "if (!advancedPanelStored_) CloseAdvancedPanelLocked();"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::TeardownDeviceLocked() {"),
+                         {"device_.reset();", "OpenAdvancedPanelLocked();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::Shutdown() {"),
+                         {"TeardownDeviceLocked();", "CloseAdvancedPanelLocked();"}));
 }
 
 // The connect options' Advanced row draws the chips of the Advanced panel's

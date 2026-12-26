@@ -13,8 +13,9 @@
 // greyed, the exit filter's status and the speed check, each row with what it
 // draws. A control calls an action (SdkHost::AdvancedPanelAction), and the
 // sheet shows the snapshot the controller reads back at the next
-// DrawerEvent::AdvancedPanel. The controller is open with the presentation
-// (the connect options' row draws its chips); the carriers are asked for only
+// DrawerEvent::AdvancedPanel. The controller is open with the presentation, or
+// with no device over the space's saved settings (the connect options' row
+// draws its chips); the carriers are asked for only
 // while the carrier picker shows (SetCarriersWanted). The sheet keeps its
 // drawing, its words and the plan's gate: a non-Pro tap on an exit type switch
 // takes the existing upgrade flow (on_upgrade).
