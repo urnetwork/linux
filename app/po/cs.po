@@ -767,7 +767,7 @@ msgstr "Momentálně tu není k dispozici žádný unikátní výstup."
 #. Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.
 msgctxt "advanced_providers_note"
 msgid "Web and Streaming use both. Auto uses only the most."
-msgstr "Režimy Web a Streamování používají obě hodnoty. Režim Automaticky používá jen maximum."
+msgstr "Režimy Web a Streamování používají obě hodnoty. Režim Auto používá jen maximum."
 
 #. Advanced provider settings, speed check: the accessibility label of the remove icon next to a provider row, which disconnects that provider.
 msgctxt "advanced_remove_provider"
@@ -1184,12 +1184,12 @@ msgstr "Vzhled"
 #. One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row), and the default: the app follows the device's light or dark setting. Keep it short: the three choices share one row.
 msgctxt "appearance_auto"
 msgid "Auto"
-msgstr "Automaticky"
+msgstr "Auto"
 
 #. Line under the Appearance setting's three choices (Dark, Light and Auto) in Settings, saying what Auto does: the app's colors follow the device's light or dark setting (on a computer, the desktop's). Call Auto by the same word as the Auto choice.
 msgctxt "appearance_auto_note"
 msgid "Auto follows your device's light or dark setting."
-msgstr "Automaticky se řídí světlým nebo tmavým nastavením vašeho zařízení."
+msgstr "Auto se řídí světlým nebo tmavým nastavením vašeho zařízení."
 
 #. One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its dark colors. Keep it short: the three choices share one row.
 msgctxt "appearance_dark"
@@ -2807,7 +2807,7 @@ msgstr "Možnosti připojení"
 #. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
 msgctxt "connect_pill_auto_accessibility"
 msgid "Connection mode Auto, using Quality providers. Switch to Speed."
-msgstr "Režim připojení Automaticky, používá poskytovatele Kvalita. Přepnout na Rychlost."
+msgstr "Režim připojení Auto, používá poskytovatele Kvalita. Přepnout na Rychlost."
 
 #. The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.
 msgctxt "connect_pill_post_quantum"
@@ -2827,17 +2827,17 @@ msgstr "Rychlost"
 #. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
 msgctxt "connect_pill_speed_accessibility"
 msgid "Connection mode Speed. Switch back to Auto, which uses Quality."
-msgstr "Režim připojení Rychlost. Přepnout zpět na Automaticky, který používá Kvalitu."
+msgstr "Režim připojení Rychlost. Přepnout zpět na režim Auto, který používá Kvalitu."
 
 #. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.
 msgctxt "connect_pill_toast_auto"
 msgid "Auto: as a Pro member, Auto uses Quality providers."
-msgstr "Automaticky: pro členy Pro používá režim Automaticky poskytovatele Kvalita."
+msgstr "Auto: pro členy Pro používá režim Auto poskytovatele Kvalita."
 
 #. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.
 msgctxt "connect_pill_toast_speed"
 msgid "Speed: connects to more providers for the fastest setup. Tap again for Auto."
-msgstr "Rychlost: připojí se k více poskytovatelům pro nejrychlejší nastavení. Dalším klepnutím přepnete na Automaticky."
+msgstr "Rychlost: připojí se k více poskytovatelům pro nejrychlejší nastavení. Dalším klepnutím přepnete na Auto."
 
 #. Call to action
 msgctxt "connect_seeker_wallet"
@@ -11035,7 +11035,7 @@ msgstr "Správa předplatného"
 #. Connect drawer: connection mode Auto
 msgctxt "site_app_mode_auto"
 msgid "Auto"
-msgstr "Automaticky"
+msgstr "Auto"
 
 #. Connect drawer: connection mode Streaming
 msgctxt "site_app_mode_streaming"
@@ -14193,7 +14193,7 @@ msgstr "Widgety"
 #. Connect drawer: the auto connection mode (no fixed window type).
 msgctxt "window_type_auto"
 msgid "Auto"
-msgstr "Automaticky"
+msgstr "Auto"
 
 #. A button label that says "Web".
 msgctxt "window_type_quality"
