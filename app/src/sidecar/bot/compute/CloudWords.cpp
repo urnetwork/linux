@@ -137,6 +137,10 @@ std::string CloudErrorWords(const std::string& error, const std::string& cloud) 
     return T_("cloud_error_no_browser",
               "Signing in needs a browser, and "
               "this device has none.");
+  if (error == urnet::SidecarCloudErrorOtherAccount)
+    return T_("cloud_error_other_account",
+              "That sign-in doesn’t reach the project or account this machine is in. Nothing "
+              "was changed. Sign in to the one it was made in.");
   if (error == urnet::SidecarCloudErrorAccessRemoved)
     return Format(T_("cloud_error_access_removed",
                      "This device’s access was removed in {}. Sign in here to manage it again."),

@@ -722,7 +722,7 @@ void RunScreen::DrawUnfinished() {
                                                                 : std::vector<std::string>{},
                    [this](Row& row, size_t) {
                      row.ShowWhole();
-                     row.SetTitle(T_("cloud_unfinished_title", "An unfinished enclave is left"));
+                     row.SetTitle(T_("cloud_unfinished_title", "An unfinished machine is left"));
                      row.SetGo();
                      row.OnPress([this] { context().open(CloudMachinesRoute()); });
                    });

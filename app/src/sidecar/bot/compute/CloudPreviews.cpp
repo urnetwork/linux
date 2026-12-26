@@ -110,8 +110,9 @@ urnet::SidecarCloudMachinesSnapshot CloudMachinesOf() {
   return sample;
 }
 
-// An enclave that the app was making as it closed: as the page opens, once its cloud wants a
-// sign-in first, and once the cloud lets this device in no more.
+// A machine that the app was making as it closed: as the page opens, once its cloud wants a
+// sign-in first, after a sign-in to another project, and once the cloud lets this device in no
+// more.
 urnet::SidecarCloudMachinesSnapshot UnfinishedOf(const std::string& error) {
   urnet::SidecarCloudMachinesSnapshot sample = CloudMachinesOf();
   auto left = CloudMachineOf(urnet::SidecarCloudMachineFailed);
@@ -126,6 +127,7 @@ urnet::SidecarCloudMachinesSnapshot UnfinishedOf(const std::string& error) {
   sample.machine_key = left.key;
   sample.notice_id = urnet::SidecarCloudMachineNoticeRefused;
   sample.notice_error_id = error;
+  sample.needs_sign_in = true;
   sample.can_delete_removed = error == urnet::SidecarCloudErrorAccessRemoved;
   return sample;
 }
@@ -179,6 +181,7 @@ void AddCloudPreviews(Areas& areas) {
   };
   unfinished("compute-cloud-unfinished", "");
   unfinished("compute-cloud-unfinished-sign-in", urnet::SidecarCloudErrorSignIn);
+  unfinished("compute-cloud-unfinished-other", urnet::SidecarCloudErrorOtherAccount);
   unfinished("compute-cloud-unfinished-removed", urnet::SidecarCloudErrorAccessRemoved);
 }
 

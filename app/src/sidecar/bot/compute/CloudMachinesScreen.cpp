@@ -82,7 +82,7 @@ const Machine* MachineOf(const urnet::SidecarCloudMachinesSnapshot& snapshot,
   return found == machines.end() ? nullptr : &*found;
 }
 
-// The machine that has a page now, "" for none: an unfinished enclave has its card in the
+// The machine that has a page now, "" for none: an unfinished machine has its card in the
 // list alone.
 std::string PageOf(const urnet::SidecarCloudMachinesSnapshot& snapshot) {
   const Machine* machine = MachineOf(snapshot, snapshot.machine_key);
@@ -230,7 +230,7 @@ void CloudMachinesScreen::Draw(const Snapshot* snapshot) {
                                           true, menu == "delete"}});
 }
 
-// What was made of an enclave before the app closed: what it may cost, and its Delete. It
+// What was made of a machine before the app closed: what it may cost, and its Delete. It
 // can't be put away. Only the machine that is open has an act or a notice.
 void CloudMachinesScreen::DrawUnfinished(const Snapshot* snapshot) {
   std::vector<Machine> left;
@@ -272,7 +272,7 @@ void CloudMachinesScreen::DrawUnfinished(const Snapshot* snapshot) {
         signsIn
             ? Format(T_("cloud_unfinished_signin", "Sign in to {} to delete all of it."), cloud)
             : Format(T_("cloud_unfinished_line",
-                        "It can’t be finished. It may cost money in your {} account until you "
+                        "Its setup didn’t finish. It may cost money in your {} account until you "
                         "delete it."),
                      cloud);
     const bool paged = open && snapshot->sign_in_page_id != urnet::SidecarSignInPageNone;
@@ -312,7 +312,7 @@ void CloudMachinesScreen::DrawUnfinished(const Snapshot* snapshot) {
            },
            false, idle});
     }
-    cards_[i].second->Show(T_("cloud_unfinished_title", "An unfinished enclave is left"), words, {},
+    cards_[i].second->Show(T_("cloud_unfinished_title", "An unfinished machine is left"), words, {},
                            std::move(acts));
   }
   // what came of the person's own press is said once, and never the list as it opens
