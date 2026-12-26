@@ -503,6 +503,12 @@ void CloudSetupScreen::DrawPick() {
 void CloudSetupScreen::DrawMaking(const Snapshot& snapshot, bool shows) {
   const urnet::SidecarCloudMachine* machine =
       shows && snapshot.machine ? &*snapshot.machine : nullptr;
+  // Google's page is open first, and then the making or its Delete goes on by itself
+  if (shows && snapshot.sign_in_page_id != urnet::SidecarSignInPageNone) {
+    browser_.Show(SignInPageText(), OpenSignInPageAgain([this] {
+                    Act([](const Controller& c) { c.openSignInPageAgain(); });
+                  }));
+  }
   waits_.Show(shows && !machine ? T_("cloud_state_creating", "Creating") : Glib::ustring());
   console_.set_visible(machine && snapshot.waits_for_console);
   if (console_.get_visible())
@@ -565,11 +571,12 @@ void CloudSetupScreen::DrawFoot(const Snapshot* snapshot) {
         {kind, {label, [this, act = std::move(act)] { Act(act); }, danger, enabled}, busy});
   };
   const std::string step = snapshot ? snapshot->step_id : std::string();
-  if (step == urnet::SidecarCloudSetupAccount) {
-    if (snapshot->act_id == urnet::SidecarCloudSetupActSignIn) {
-      add(ButtonKind::Secondary, T_("cancel", "Cancel"),
-          [](const Controller& c) { c.cancelSignIn(); });
-    } else if (!snapshot->projects_in && !snapshot->account_name.empty()) {
+  if ((step == urnet::SidecarCloudSetupAccount || step == urnet::SidecarCloudSetupMaking) &&
+      snapshot->act_id == urnet::SidecarCloudSetupActSignIn) {
+    add(ButtonKind::Secondary, T_("cancel", "Cancel"),
+        [](const Controller& c) { c.cancelSignIn(); });
+  } else if (step == urnet::SidecarCloudSetupAccount) {
+    if (!snapshot->projects_in && !snapshot->account_name.empty()) {
       add(ButtonKind::Primary, T_("continue_txt", "Continue"),
           [](const Controller& c) { c.next(); });
     } else if (!snapshot->projects_in) {
@@ -601,7 +608,10 @@ void CloudSetupScreen::DrawFoot(const Snapshot* snapshot) {
         [](const Controller& c) { c.deleteMade(); },
         snapshot->act_id == urnet::SidecarCloudSetupActDelete, true, true);
     if (snapshot->can_try_again)
-      add(ButtonKind::Primary, T_("try_again", "Try again"),
+      // Google's page opens first where the sign-in has ended
+      add(ButtonKind::Primary,
+          snapshot->signs_in_first ? T_("cloud_step_account", "Sign in to Google Cloud")
+                                   : T_("try_again", "Try again"),
           [](const Controller& c) { c.tryAgain(); });
   } else if (step == urnet::SidecarCloudSetupDone) {
     const bool holds =

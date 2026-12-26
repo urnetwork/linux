@@ -169,6 +169,22 @@ void AddCloudPreviews(Areas& areas) {
   setup("compute-cloud-kind", urnet::SidecarCloudSetupKind);
   setup("compute-cloud-place", urnet::SidecarCloudSetupPlace);
   setup("compute-cloud-making", urnet::SidecarCloudSetupMaking);
+  // Google ended the sign-in in the middle of a making, and its page as it is open again
+  const auto ended = [&areas](const char* name, bool open) {
+    AddPage<CloudSetupScreen, Setup>(areas, name, Section::Account, [open] {
+      Setup sample = CloudSetupOf(urnet::SidecarCloudSetupMaking);
+      sample.waits_for_approval = false;
+      sample.machine->state_id = urnet::SidecarCloudMachineFailed;
+      sample.machine->error_id = urnet::SidecarCloudErrorSignInEnded;
+      sample.makes->at(5).state_id = urnet::SidecarCloudMakeFailed;
+      sample.can_try_again = sample.signs_in_first = true;
+      sample.act_id = open ? urnet::SidecarCloudSetupActSignIn : "";
+      if (open) sample.sign_in_page_id = urnet::SidecarSignInPageOpened;
+      return sample;
+    });
+  };
+  ended("compute-cloud-sign-in-ended", false);
+  ended("compute-cloud-sign-in-again", true);
   AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
       areas, "compute-cloud-machines", Section::Account, CloudMachinesOf);
   AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
@@ -181,6 +197,7 @@ void AddCloudPreviews(Areas& areas) {
   };
   unfinished("compute-cloud-unfinished", "");
   unfinished("compute-cloud-unfinished-sign-in", urnet::SidecarCloudErrorSignIn);
+  unfinished("compute-cloud-unfinished-ended", urnet::SidecarCloudErrorSignInEnded);
   unfinished("compute-cloud-unfinished-other", urnet::SidecarCloudErrorOtherAccount);
   unfinished("compute-cloud-unfinished-removed", urnet::SidecarCloudErrorAccessRemoved);
 }

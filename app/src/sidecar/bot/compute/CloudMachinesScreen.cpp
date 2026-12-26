@@ -265,7 +265,10 @@ void CloudMachinesScreen::DrawUnfinished(const Snapshot* snapshot) {
                          (refused == urnet::SidecarCloudErrorSignIn ||
                           refused == urnet::SidecarCloudErrorAccessRemoved);
     const bool deleting = open && snapshot->act_id == urnet::SidecarCloudMachineActDelete;
-    const bool signsIn = open && !deleting && (snapshot->needs_sign_in || shutOut);
+    // these say what became of the sign-in too: the way out is the same one
+    const bool ended = open && (refused == urnet::SidecarCloudErrorSignInEnded ||
+                                refused == urnet::SidecarCloudErrorOtherAccount);
+    const bool signsIn = open && !deleting && (snapshot->needs_sign_in || shutOut || ended);
     const bool idle = snapshot->act_id.empty();
 
     std::string words =
