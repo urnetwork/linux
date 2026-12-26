@@ -1363,6 +1363,11 @@ msgctxt "back"
 msgid "Back"
 msgstr "返回"
 
+#. Android, a notice over the main screen, shown once: Android's battery setting restricts URnetwork in the background, so Android ends the VPN when the app is left. It is shown only while URnetwork is not connected. 'Battery' and 'Optimized' are names in Android's own settings, and 'allow background usage' is the switch there: use the words Android shows in the language. Buttons: Open Settings, Close.
+msgctxt "background_restricted"
+msgid "Android is set to restrict URnetwork in the background, so the VPN can stop when you leave the app. To change this, open the app's settings, tap Battery, then allow background usage or choose Optimized."
+msgstr "Android 已设置为限制 URnetwork 在后台运行，因此你离开应用后 VPN 可能会停止。如需更改，请打开应用的设置，点按“电池”，然后允许后台使用或选择“优化”。"
+
 #. Wallet Screen
 msgctxt "balance"
 msgid "Balance"
@@ -15682,6 +15687,16 @@ msgstr "Android 不允许 URnetwork 启动 VPN。如果其他 VPN 应用开启�
 msgctxt "vpn_notification_protected"
 msgid "Protected · {}"
 msgstr "受保护 · {}"
+
+#. Android, the text of a silent notification under the title vpn_start_waits_for_app_title: the VPN stopped in the background, or Android refused to start it there. Opening the app connects again by itself; a tap on the notification opens it.
+msgctxt "vpn_start_waits_for_app"
+msgid "The VPN stopped or couldn't start in the background. Open URnetwork to connect again."
+msgstr "VPN 已停止或无法在后台启动。请打开 URnetwork 重新连接。"
+
+#. Android, the title of a silent notification: the user asked for a connection, but the VPN is down and Android starts it again only once the app is open. The text under it is vpn_start_waits_for_app.
+msgctxt "vpn_start_waits_for_app_title"
+msgid "URnetwork isn't connected"
+msgstr "URnetwork 未连接"
 
 #. Connect screen, under the status line, while the user's VPN is on but its tunnel has stopped as it started several times in a row (sdk TunnelStartBackoff.Failing). The VPN stays on: the app starts the tunnel again at a slower pace, and the Reconnect button next to it starts it now. Keep URnetwork as is.
 msgctxt "vpn_tunnel_keeps_stopping"

@@ -1367,6 +1367,11 @@ msgctxt "back"
 msgid "Back"
 msgstr "Πίσω"
 
+#. Android, a notice over the main screen, shown once: Android's battery setting restricts URnetwork in the background, so Android ends the VPN when the app is left. It is shown only while URnetwork is not connected. 'Battery' and 'Optimized' are names in Android's own settings, and 'allow background usage' is the switch there: use the words Android shows in the language. Buttons: Open Settings, Close.
+msgctxt "background_restricted"
+msgid "Android is set to restrict URnetwork in the background, so the VPN can stop when you leave the app. To change this, open the app's settings, tap Battery, then allow background usage or choose Optimized."
+msgstr "Το Android έχει ρυθμιστεί να περιορίζει το URnetwork στο παρασκήνιο, οπότε το VPN μπορεί να σταματήσει όταν φύγετε από την εφαρμογή. Για να το αλλάξετε, ανοίξτε τις ρυθμίσεις της εφαρμογής, πατήστε «Μπαταρία» και μετά επιτρέψτε τη χρήση στο παρασκήνιο ή επιλέξτε «Βελτιστοποιημένη»."
+
 #. Wallet Screen
 msgctxt "balance"
 msgid "Balance"
@@ -13828,6 +13833,16 @@ msgstr "Το Android δεν επέτρεψε στο URnetwork να ξεκινή�
 msgctxt "vpn_notification_protected"
 msgid "Protected · {}"
 msgstr "Προστατευμένο · {}"
+
+#. Android, the text of a silent notification under the title vpn_start_waits_for_app_title: the VPN stopped in the background, or Android refused to start it there. Opening the app connects again by itself; a tap on the notification opens it.
+msgctxt "vpn_start_waits_for_app"
+msgid "The VPN stopped or couldn't start in the background. Open URnetwork to connect again."
+msgstr "Το VPN σταμάτησε ή δεν μπόρεσε να ξεκινήσει στο παρασκήνιο. Ανοίξτε το URnetwork για να συνδεθείτε ξανά."
+
+#. Android, the title of a silent notification: the user asked for a connection, but the VPN is down and Android starts it again only once the app is open. The text under it is vpn_start_waits_for_app.
+msgctxt "vpn_start_waits_for_app_title"
+msgid "URnetwork isn't connected"
+msgstr "Το URnetwork δεν είναι συνδεδεμένο"
 
 #. Connect screen, under the status line, while the user's VPN is on but its tunnel has stopped as it started several times in a row (sdk TunnelStartBackoff.Failing). The VPN stays on: the app starts the tunnel again at a slower pace, and the Reconnect button next to it starts it now. Keep URnetwork as is.
 msgctxt "vpn_tunnel_keeps_stopping"
