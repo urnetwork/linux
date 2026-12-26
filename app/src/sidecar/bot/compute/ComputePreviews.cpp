@@ -323,6 +323,70 @@ void AddRefund(Areas& areas, const char* name, const char* state) {
              }});
 }
 
+urnet::SidecarComputeViewSnapshot PaygoBalanceOf(const urnet::SidecarComputePaygo& paygo) {
+  auto sample = BalanceOf();
+  sample.paygo_state = paygo.state;
+  sample.paygo_block_nano_usd = paygo.block_nano_usd;
+  sample.paygo_added_nano_usd = paygo.added_nano_usd;
+  sample.paygo_cap_nano_usd = paygo.cap_nano_usd;
+  return sample;
+}
+
+// Its page beside or over the balance, and what stands over it once it is on the screen.
+void AddPaygo(Areas& areas, const char* name, const urnet::SidecarComputePaygo& paygo,
+              const std::optional<urnet::SidecarComputePaygoAsk>& ask = {}) {
+  areas.AddPreview(
+      name, {Section::Account, {}, [paygo, ask](const ScreenContext& context) -> Screen* {
+               auto* screen =
+                   Gtk::make_managed<ComputeScreen>(context, std::make_shared<BotLink>());
+               const auto balance = PaygoBalanceOf(paygo);
+               screen->ShowSample(balance);
+               screen->ShowPaygo(paygo, balance);
+               if (!ask) return screen;
+               screen->signal_map().connect([screen, balance, paygo, ask] {
+                 Glib::signal_idle().connect_once([screen, balance, asked = paygo, ask]() mutable {
+                   asked.ask = ask;
+                   screen->ShowPaygo(asked, balance);
+                 });
+               });
+               return screen;
+             }});
+}
+
+void AddPaygoPreviews(Areas& areas) {
+  constexpr const char* kOn = urnet::SidecarComputePaygoOn;
+  constexpr const char* kOff = urnet::SidecarComputePaygoOff;
+  const auto on = PaygoSample(kOn);
+  AddPaygo(areas, "compute-paygo", on);
+  AddPaygo(areas, "compute-paygo-off", PaygoSample(kOff));
+  AddPaygo(areas, "compute-paygo-suspended", PaygoSample(urnet::SidecarComputePaygoSuspended));
+  // set on ur.io's page alone
+  auto web = on;
+  web.can_turn_on = web.can_turn_off = false;
+  web.web_id = urnet::SidecarComputeWebCompute;
+  AddPaygo(areas, "compute-paygo-web", web);
+  // a role that may not change it
+  auto role = on;
+  role.can_turn_on = role.can_turn_off = role.can_open_billing = false;
+  role.reason_id = urnet::SidecarComputeErrorMayNotBuy;
+  AddPaygo(areas, "compute-paygo-role", role);
+
+  AddPaygo(areas, "compute-paygo-limits", on,
+           PaygoAskSample(kOn, urnet::SidecarComputeActionNone));
+  auto wrong = PaygoAskSample(kOn, urnet::SidecarComputeActionNone);
+  wrong.revision.clear();
+  wrong.limit_id = urnet::SidecarComputePaygoCap;
+  wrong.limit_reason_id = urnet::SidecarComputePaygoLimitAdded;
+  wrong.limit_nano_usd = on.added_nano_usd;
+  AddPaygo(areas, "compute-paygo-limits-wrong", on, wrong);
+  AddPaygo(areas, "compute-paygo-limits-opened", on,
+           PaygoAskSample(kOn, urnet::SidecarComputeActionOpened));
+  AddPaygo(areas, "compute-paygo-stop", on,
+           PaygoAskSample(kOff, urnet::SidecarComputeActionNone));
+  AddPaygo(areas, "compute-paygo-stop-unknown", on,
+           PaygoAskSample(kOff, urnet::SidecarComputeActionUnknown));
+}
+
 urnet::SidecarComputeViewSnapshot NoCreditsOf(const std::string& state) {
   auto sample = AccountOf();
   sample.credit_read = SampleRead<Read>(state, "none", state == "failed");
@@ -351,6 +415,42 @@ urnet::SidecarComputeRefund RefundSample(const std::string& state) {
     refund.error_id = urnet::SidecarComputeErrorUnanswered;
   }
   return refund;
+}
+
+urnet::SidecarComputePaygo PaygoSample(const std::string& state) {
+  urnet::SidecarComputePaygo paygo;
+  paygo.shows_off = paygo.open = true;
+  paygo.read = ReadOf();
+  paygo.state = state;
+  paygo.block_nano_usd = 10 * kDollar;
+  paygo.threshold_nano_usd = 5 * kDollar;
+  paygo.bill_at_nano_usd = 50 * kDollar;
+  paygo.cap_nano_usd = 100 * kDollar;
+  if (state != urnet::SidecarComputePaygoOff) paygo.added_nano_usd = 20 * kDollar;
+  // while an invoice is unpaid nothing can be set up, only turned off
+  paygo.can_turn_on = state != urnet::SidecarComputePaygoSuspended;
+  paygo.can_turn_off = state != urnet::SidecarComputePaygoOff;
+  paygo.can_open_billing = true;
+  paygo.ask.emplace();
+  return paygo;
+}
+
+urnet::SidecarComputePaygoAsk PaygoAskSample(const std::string& kind, const std::string& state) {
+  urnet::SidecarComputePaygoAsk ask;
+  ask.kind = kind;
+  ask.state = state;
+  if (kind == urnet::SidecarComputePaygoOn) {
+    ask.threshold_text = "5";
+    ask.bill_at_text = "50";
+    ask.cap_text = "100";
+  }
+  if (state != urnet::SidecarComputeActionDone) ask.revision = "p1";
+  if (state == urnet::SidecarComputeActionUnknown) {
+    ask.error_id = urnet::SidecarComputeErrorUnanswered;
+  } else if (state == urnet::SidecarComputeActionFailed) {
+    ask.error_id = urnet::SidecarComputeErrorOfferChanged;
+  }
+  return ask;
 }
 
 void AddComputePreviews(Areas& areas) {
@@ -402,6 +502,7 @@ void AddComputePreviews(Areas& areas) {
   AddRefund(areas, "compute-refund-done", urnet::SidecarComputeActionDone);
   AddRefund(areas, "compute-refund-unknown", urnet::SidecarComputeActionUnknown);
   AddRefund(areas, "compute-refund-changed", urnet::SidecarComputeActionFailed);
+  AddPaygoPreviews(areas);
   AddSheet(areas, "compute-plans", [] { return PlansOf(urnet::SidecarComputeSheetPlans); });
   AddSheet(areas, "compute-upgrade", [] { return PlansOf(urnet::SidecarComputeSheetUpgrade); });
   AddSheet(areas, "compute-credits", [] { return PlansOf(urnet::SidecarComputeSheetCredits); });

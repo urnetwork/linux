@@ -36,6 +36,8 @@ constexpr const char* kBotCss = R"CSS(
 .ur-bot-field:disabled, .ur-bot-field:disabled > text { color: $textMuted; filter: none; opacity: 1; }
 .ur-bot-added { color: $green; }
 .ur-bot-removed { color: $danger; }
+/* a row whose second line says what went wrong */
+.ur-bot-failed .ur-sc-detail { color: $danger; }
 .ur-bot-thread listview { padding: 4px 0 12px 0; }
 /* a line of either may be all there is room for */
 .ur-bot-thread scrollbar slider, .ur-bot-gives scrollbar slider { min-height: 12px; }

@@ -15,6 +15,7 @@ sidecar_sources += files(
   'ModelWords.cpp',
   'NoModel.cpp',
   'OwnPlanPreviews.cpp',
+  'PaygoPage.cpp',
   'PersonalPlansScreen.cpp',
   'PickerScreen.cpp',
   'PlanParts.cpp',
