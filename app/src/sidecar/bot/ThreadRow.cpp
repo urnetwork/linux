@@ -384,8 +384,8 @@ class ToolPart : public FoldingPart {
     line_ = MakeWords({}, "ur-sc-detail");
     folded_ = MakeWords({}, "ur-sc-code");
     folded_->add_css_class("ur-bot-muted");
-    for (Gtk::Widget* part :
-         std::initializer_list<Gtk::Widget*>{&head_, &mail_, line_, &diff_, folded_, &whole_}) {
+    for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{
+             &head_, &mail_, line_, &notAdded_, &diff_, folded_, &whole_}) {
       column_.append(*part);
     }
     card_.AddBlock(column_);
@@ -416,6 +416,7 @@ class ToolPart : public FoldingPart {
                    parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
                    tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);
+    ShowNotAdded();
     ShowSearch();
     Draw();
   }
@@ -469,6 +470,37 @@ class ToolPart : public FoldingPart {
     kit::SetTextOrCollapse(inbox_, inbox.empty() ? inbox : "ur://mail/" + inbox);
     kit::SetTextOrCollapse(letter_,
                            JoinFacts({Shown(tool_.mail->sender), Shown(tool_.mail->subject)}));
+  }
+
+  // The events that the agent proposed and no linked calendar took: the call ended well, so
+  // nothing else in the row says that they weren't added. It tells what the call came to, and
+  // not whether the person added them since.
+  void ShowNotAdded() {
+    while (auto* child = notAdded_.get_first_child()) notAdded_.remove(*child);
+    notAdded_.set_visible(tool_.calendar_not_added.has_value());
+    if (!tool_.calendar_not_added) return;
+    const auto say = [this](const std::string& text, const char* css) {
+      notAdded_.append(*MakeWords(text, css));
+    };
+    say(T_("calendar_not_added",
+           "URnetwork didn’t add this to your calendar. No linked calendar allowed it."),
+        "ur-sc-body");
+    const std::vector<std::string> titles = ValuesOf(tool_.calendar_not_added->titles);
+    if (!titles.empty()) {
+      const size_t shown = std::min<size_t>(titles.size(), 3);
+      say(T_("calendar_not_added_proposed", "The agent proposed"), "ur-sc-detail");
+      for (size_t i = 0; i < shown; ++i) say(Shown(titles[i]), "ur-sc-body");
+      const int64_t more = tool_.calendar_not_added->count - static_cast<int64_t>(shown);
+      if (more > 0)
+        say(Format(TN_("bridge_holds_more", "{} more", "{} more", more), CountText(more)),
+            "ur-sc-detail");
+    }
+    if (!links_.calendars) return;
+    auto* open = MakeButton(ButtonKind::Secondary, {T_("calendar_links_title", "Calendars"),
+                                                    [this] { links_.calendars(); }});
+    open->set_halign(Gtk::Align::START);
+    open->set_margin_top(4);
+    notAdded_.append(*open);
   }
 
   // Lines beside each other of one kind are one label, in their colour.
@@ -592,6 +624,7 @@ class ToolPart : public FoldingPart {
   Gtk::Box state_{Gtk::Orientation::HORIZONTAL, 0};
   std::string stateId_ = "none yet";
   Gtk::Box mail_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box notAdded_{Gtk::Orientation::VERTICAL, 2};
   Gtk::Label inbox_;
   Gtk::Label letter_;
   Gtk::Label* line_ = nullptr;

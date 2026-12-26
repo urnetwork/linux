@@ -140,6 +140,19 @@ urnet::SidecarThreadSnapshot MailThread() {
   return thread.Take();
 }
 
+// Events that an agent proposed, and no linked calendar took.
+urnet::SidecarThreadSnapshot CalendarThread() {
+  ThreadSample thread;
+  thread.Person("Put the four dentist visits in my calendar.");
+  const std::string adds = "calendar_add";
+  auto& tool = thread.Tool(adds, "c-1", urnet::SidecarThreadToolDone, "");
+  tool.calendar_not_added.emplace();
+  tool.calendar_not_added->count = 5;
+  tool.calendar_not_added->titles = {"Dentist, first visit", "Dentist, second visit",
+                                     "Dentist, third visit", "Dentist, last visit"};
+  return thread.Take();
+}
+
 // Every kind of row, more of them than a page holds.
 urnet::SidecarThreadSnapshot LongThread() {
   ThreadSample thread;
@@ -815,6 +828,7 @@ void AddBotPreviews(Areas& areas) {
 
   run("bot-run", [] { return Running(ShortThread()); });
   run("bot-run-mail", [] { return Running(MailThread()); });
+  run("bot-run-calendar", [] { return Running(CalendarThread()); });
   run("bot-new", [] {
     Sample sample;
     sample.run = RunOf();

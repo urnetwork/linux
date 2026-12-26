@@ -170,6 +170,9 @@ void RunScreen::MakeParts() {
     return files_.Of(text, agent_, std::move(came));
   };
   links_->openFile = [this](const std::string& path) { context().open(FileRoute(agent_, path)); };
+  links_->calendars = [this] {
+    context().follow(Section::Account, {Route{"settings"}, Route{"calendars"}});
+  };
   links_->call = [this](const std::string& callId) -> std::function<bool()> {
     if (callId.empty() || !list_) return {};
     const auto* row = list_->rows().FindIf([&callId](const urnet::SidecarThreadRow& held) {

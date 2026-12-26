@@ -994,6 +994,37 @@ void AMailThatWasReadStandsByWhoWroteIt() {
   Expect(!Stands(row, "message-17"), "and no id");
 }
 
+// Events that no linked calendar took are told in the row itself, folded or not.
+void EventsThatNoCalendarTookAreTold() {
+  urnet::SidecarThreadRow value;
+  value.key = "row1";
+  value.kind = urnet::SidecarThreadTool;
+  value.tool.emplace();
+  value.tool->name = "calendar_add";
+  value.tool->state = urnet::SidecarThreadToolDone;
+  auto links = std::make_shared<bot::ThreadLinks>();
+  int opened = 0;
+  links->calendars = [&opened] { ++opened; };
+  bot::ThreadRow row(links);
+  row.Show(value, "");
+  NarrowPage page(row);
+  Expect(!Stands(row, "The agent proposed"), "a call that added its events says nothing");
+  value.tool->calendar_not_added.emplace();
+  value.tool->calendar_not_added->count = 5;
+  value.tool->calendar_not_added->titles = {"One", "Two", "Three", "Four"};
+  row.Show(value, "");
+  Settle();
+  Expect(Stands(row, "No linked calendar allowed it.") && StandsWhole(row, "One") &&
+             StandsWhole(row, "Three") && !Stands(row, "Four") && StandsWhole(row, "2 more"),
+         "one that added none says so, with the first three and how many more");
+  value.tool->calendar_not_added->titles.reset();
+  row.Show(value, "");
+  Settle();
+  Expect(Stands(row, "No linked calendar allowed it.") && !Stands(row, "The agent proposed"),
+         "and without titles it says that alone");
+  Expect(opened == 0, "nothing opens the calendars by itself");
+}
+
 // The first press shows a file's first lines, one on those opens it, and the line of the
 // email that it was found by opens the email (T43).
 void AFileShowsItsFirstLinesBeforeItOpens() {
@@ -1850,6 +1881,7 @@ extern "C" int __wrap_main(int, char**) {
   ACommandOfOtherLettersStandsWhole();
   ARowShowsAnExactTextWhole();
   AMailThatWasReadStandsByWhoWroteIt();
+  EventsThatNoCalendarTookAreTold();
   AFileShowsItsFirstLinesBeforeItOpens();
   AWayToAModelStandsWhereItLeadsSomewhere();
   ANumberToCompareReadsFromTheLeft();

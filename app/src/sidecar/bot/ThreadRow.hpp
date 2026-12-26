@@ -52,6 +52,7 @@ struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
   using Files = std::vector<urnet::FileEditorNamed>;
   std::function<const Files*(const std::string& text, std::function<void()> came)> files;
   std::function<void(const std::string& path)> openFile;
+  std::function<void()> calendars;  // the person's linked calendars
   std::set<std::string> unfolded;  // the rows shown whole, by key
 };
 
