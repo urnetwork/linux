@@ -1212,7 +1212,8 @@ Screen* PreviewAllowDomain(const ScreenContext& context, const std::string& reco
   auto sheet = std::make_shared<std::unique_ptr<AllowDomainSheet>>();
   screen->signal_map().connect([screen, sheet] {
     if (*sheet) return;
-    *sheet = std::make_unique<AllowDomainSheet>(*screen, "mail.example", [](int) {});
+    *sheet = std::make_unique<AllowDomainSheet>(*screen, "mail.example",
+                                                urnet::SidecarMailAllowWeek, [](int) {});
     MailAllowedDomain domain;
     domain.domain = "mail.example";
     domain.can_allow = true;

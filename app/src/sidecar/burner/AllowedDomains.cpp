@@ -39,12 +39,12 @@ std::string AllowedTaskText(const std::optional<urnet::SidecarMailTask>& task) {
 
 // ---- for how long ---------------------------------------------------------------------
 
-AllowDomainSheet::AllowDomainSheet(Gtk::Widget& over, const std::string& domain,
+AllowDomainSheet::AllowDomainSheet(Gtk::Widget& over, const std::string& domain, int days,
                                    std::function<void(int days)> allow)
     : Sheet(over, Format(T_("burner_allow_domain", "Allow sending to {}"),
                          AddressText(domain))),
       allow_(std::move(allow)),
-      days_(urnet::SidecarMailAllowWeek) {
+      days_(days) {
   auto* body = MakeNote(
       Format(T_("burner_allow_domain_body",
                 "Its mail server can’t be authenticated, so an active URnetwork edge could read "
@@ -54,7 +54,7 @@ AllowDomainSheet::AllowDomainSheet(Gtk::Widget& over, const std::string& domain,
   body->set_margin(0);
   column().append(*body);
   std::vector<Option> options;
-  for (const int days : kDays) options.push_back({std::to_string(days), account::DaysText(days)});
+  for (const int each : kDays) options.push_back({std::to_string(each), account::DaysText(each)});
   auto* choice = Gtk::make_managed<Choice>(T_("expires", "Expires"), options,
                                            [this](const std::string& id) {
                                              days_ = std::stoi(id);
@@ -151,7 +151,8 @@ void AllowDomain::Show(const std::shared_ptr<const MailAllowedSnapshot>& snapsho
 
 void AllowDomain::Press() {
   if (allowed_) return writeAgain_();
-  sheet_ = std::make_unique<AllowDomainSheet>(*this, domain_, [this](int days) {
+  sheet_ = std::make_unique<AllowDomainSheet>(*this, domain_, days_, [this](int days) {
+    days_ = days;
     holder_->Act([domain = domain_, days](const MailAllowed& allowed) {
       allowed.allow(domain, days);
     });
