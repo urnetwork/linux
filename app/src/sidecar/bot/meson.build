@@ -38,6 +38,7 @@ sidecar_sources += files(
 )
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
+  '../../../tests/SidecarAddCreditTest.cpp',
   '../../../tests/SidecarBotThreadTest.cpp',
   '../../../tests/SidecarDeliveryNoticesTest.cpp',
   '../../../tests/SidecarLeftOpenNoticeTest.cpp',

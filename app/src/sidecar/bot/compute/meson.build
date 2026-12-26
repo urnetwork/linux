@@ -29,6 +29,7 @@ sidecar_sources += files(
   'ProviderNotices.cpp',
   'ProviderParts.cpp',
   'ProvidersScreen.cpp',
+  'RefundSheet.cpp',
   'TierParts.cpp',
   'TierPreviews.cpp',
   'TiersPage.cpp',

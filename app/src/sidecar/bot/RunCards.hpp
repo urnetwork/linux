@@ -53,6 +53,9 @@ struct CardActions {
   std::function<void(const std::string& plan, bool wait)> setAlwaysWait;
   // the page of one of the person's own provider keys
   std::function<void(const std::string& key)> openKey;
+  // the compute balance, for a call that nothing was left to pay: it answers nothing, so
+  // the question stays for the person's Retry. Empty where the choice is another's
+  std::function<void()> addCredit;
 
   std::function<void(const std::string& key, int64_t part, int64_t option, bool chosen)> choosePart;
   std::function<void(const std::string& key, int64_t part, bool chosen, const std::string& text)>

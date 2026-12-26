@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "DisplayText.hpp"
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "NetworkSpaceConfig.hpp"
 #include "PaneKit.hpp"
@@ -118,7 +119,8 @@ std::string CreditStateWords(const urnet::SidecarComputeCreditRow& credit) {
   return left();
 }
 
-void DrawCredit(Row& row, const urnet::SidecarComputeCreditRow& credit) {
+void DrawCredit(Row& row, const urnet::SidecarComputeCreditRow& credit,
+                std::function<void()> refund) {
   row.SetTitle(CreditWords(credit.kind));
   // everything else expires with the balance, whose day stands over it
   const bool expires = credit.kind == urnet::SidecarComputeCreditPromotion &&
@@ -126,9 +128,19 @@ void DrawCredit(Row& row, const urnet::SidecarComputeCreditRow& credit) {
   row.SetNote(JoinFacts({CreditStateWords(credit),
                          expires ? T_("expires", "Expires") + std::string(" ") +
                                        DayText(credit.expire_millis)
-                                 : std::string()}));
+                                 : std::string(),
+                         credit.refund_by == urnet::SidecarComputeRefundByCard
+                             ? Format(T_("compute_refund_until", "Can be refunded until {}"),
+                                      DayText(credit.refund_until_millis))
+                             : std::string()}));
   row.SetNoteLines(-1);
-  row.SetValue("+" + Balance(credit.amount_nano_usd));
+  const std::string amount = "+" + Balance(credit.amount_nano_usd);
+  if (refund) {
+    row.SetGo(amount);
+  } else {
+    row.SetValue(amount);
+  }
+  row.OnPress(std::move(refund));
 }
 
 void Say(Gtk::Label& label, const std::string& words) {
@@ -336,9 +348,13 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
   creditsHead_.AddBlock(creditsRead_);
   creditsRead_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
   credits_.failed = T_("compute_credits_unread", "The credits couldn’t be read.");
-  credits_.MakeCards(DrawCredit, [](const urnet::SidecarComputeCreditRow& credit) {
-    return Glib::ustring(DayOf(credit.day));
-  });
+  credits_.MakeCards(
+      [this](Row& row, const urnet::SidecarComputeCreditRow& credit) {
+        DrawCredit(row, credit, RefundOf(credit));
+      },
+      [](const urnet::SidecarComputeCreditRow& credit) {
+        return Glib::ustring(DayOf(credit.day));
+      });
   credits_.SetHead(creditsHead_);
   credits_.onOlder = [this] { Act([](const Controller& c) { c.loadOlderCredits(); }); };
   credits_.onNewer = [this] { Act([](const Controller& c) { c.loadNewerCredits(); }); };
@@ -529,6 +545,7 @@ void ComputeScreen::Draw(const Snapshot* snapshot) {
   DrawTerms(snapshot);
   DrawLists(snapshot);
   DrawRedeem(snapshot);
+  DrawRefund(snapshot);
 }
 
 // What waits on the person: credit that ran low, and hosted files that will go.
@@ -845,6 +862,49 @@ void ComputeScreen::DrawRedeem(const Snapshot* snapshot) {
     return;
   }
   if (redeemSheet_) redeemSheet_->Show(*snapshot);
+}
+
+std::function<void()> ComputeScreen::RefundOf(const urnet::SidecarComputeCreditRow& credit) {
+  if (credit.refund_by == urnet::SidecarComputeRefundByCard) {
+    return [this, key = credit.key] {
+      refundLeft_ = false;
+      refundSheet_.reset();
+      Act([key](const Controller& c) { c.openRefund(key); });
+    };
+  }
+  if (credit.refund_by == urnet::SidecarComputeRefundByAppStore ||
+      credit.refund_by == urnet::SidecarComputeRefundByGooglePlay) {
+    return [this, store = credit.refund_by] {
+      storeSheet_ = std::make_unique<StoreRefundSheet>(
+          *this, store, [](const std::string& address) { ext_launch::OpenUri(address); });
+      storeSheet_->present();
+    };
+  }
+  return {};
+}
+
+// The question is there while the sdk has one open.
+void ComputeScreen::DrawRefund(const Snapshot* snapshot) {
+  if (!snapshot || !snapshot->refund || !snapshot->refund->open) {
+    refundLeft_ = false;
+    refundSheet_.reset();
+    return;
+  }
+  if (refundLeft_) return;
+  const bool isNew = !refundSheet_;
+  if (isNew) {
+    refundSheet_ = std::make_unique<RefundSheet>(
+        *this,
+        [this](const std::string& revision) {
+          Act([revision](const Controller& c) { c.sendRefund(revision); });
+        },
+        [this] {
+          refundLeft_ = true;
+          Act([](const Controller& c) { c.closeRefund(); });
+        });
+  }
+  refundSheet_->Show(*snapshot->refund);
+  if (isNew) refundSheet_->present();
 }
 
 }  // namespace urnw::sidecar::bot

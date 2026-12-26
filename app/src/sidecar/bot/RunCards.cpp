@@ -603,9 +603,15 @@ class RequestCard : public Card {
       SetTier(*row, option.tier_id);
       row->SetGo();
       const bool waits = Decides(request, option);
-      row->OnPress([this, waits, key = request.key, answer = option.option] {
+      const bool adds = option.choice == urnet::SidecarRunChoiceAddCredit && actions_.addCredit;
+      row->OnPress([this, waits, adds, key = request.key, answer = option.option] {
         // the press asks again: a request that has just changed wasn't laid out yet
-        if (!waits || said_->seen().isSeen()) actions_.choose(key, answer);
+        if (waits && !said_->seen().isSeen()) return;
+        if (adds) {
+          actions_.addCredit();
+        } else {
+          actions_.choose(key, answer);
+        }
       });
       group->Add(*row);
       options_.push_back({row, waits});
