@@ -46,3 +46,27 @@ UR_TEST(VerifyRefusalKindWiring_ThePageWordsTheSdksKind) {
   UR_EXPECT_TRUE(page.find("T_(\"there_was_an_error_logging_in\"") != std::string::npos);
   UR_EXPECT_TRUE(page.find("r.refusalText") == std::string::npos);
 }
+
+// Adding an email or phone to this account and converting a guest have the
+// same code step, and their sheets word a failed verify by the same kind. They
+// showed the server's English for a refused code and one generic line for a code
+// that was not checked.
+UR_TEST(VerifyRefusalKindWiring_TheAddedSignInsSheetsWordTheSdksKind) {
+  using urnw::testing::wiring::ReadCode;
+  for (const char* source : {"AccountPage.cpp", "GuestConversionSheet.cpp"}) {
+    const std::string code = ReadCode(source);
+    const size_t start = code.find("void VerifyCode(const std::string& userAuth, const std::string& code,");
+    UR_EXPECT_TRUE_MSG(source, start != std::string::npos);
+    if (start == std::string::npos) continue;
+    const std::string verify = code.substr(start, code.find("private:", start) - start);
+    UR_EXPECT_TRUE_MSG(source, verify.find("const ApiLine line = AddedSignInVerifyLine(result, err);") != std::string::npos);
+    UR_EXPECT_TRUE_MSG(source, verify.find("error = T_(line.key, line.english);") != std::string::npos);
+    UR_EXPECT_TRUE_MSG(source, verify.find("result->error->message") == std::string::npos);
+  }
+  const std::string host = ReadCode("SdkHost.hpp");
+  const size_t start = host.find("inline ApiLine AddedSignInVerifyLine(");
+  UR_EXPECT_TRUE(start != std::string::npos);
+  if (start == std::string::npos) return;
+  const std::string line = host.substr(start, host.find("\n}\n", start) - start);
+  UR_EXPECT_TRUE(line.find("VerifyFailureLine(urnet::verifyRefusalKindForError(") != std::string::npos);
+}
