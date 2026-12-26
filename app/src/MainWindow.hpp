@@ -57,6 +57,8 @@
 #include "SessionsPage.hpp"
 #include "SlowInternet.hpp"
 #include "SsoButtons.hpp"
+#include "TeamSignInPart.hpp"
+#include "sidecar/account/TeamRepair.hpp"
 #include "ProCelebration.hpp"
 #include "GuestConversionSheet.hpp"
 #include "PlanChangeSheet.hpp"
@@ -225,6 +227,16 @@ class MainWindow : public Gtk::ApplicationWindow {
   // A single sign-on stack button (Google and Apple through their own web
   // flow, Microsoft and X through the api's; SdkHost::SignInWithSso).
   void OnSso(const std::string& provider);
+  // ---- signing in through a Team (TeamSignIn.hpp) ---------------------------
+  // Its part of a sign-in page; the window tells every one of them.
+  TeamSignInPart* MakeTeamPart(TeamSignInPart::Place place);
+  // It changed, or the sign-in pages came or went.
+  void ShowTeamSignIn();
+  // An admin lets the person in first, or their account wasn't linked: told
+  // before their own sign-in goes on.
+  void ShowTeamNotice();
+  // An Owner whom the Team's provider keeps out repairs it (TeamRepair.hpp).
+  void OpenTeamRepair(urnet::TeamRepairViewController repair);
   void OnSolanaChooser();  // ONE Solana button -> a Phantom/Solflare chooser
   void OnSolana(WalletConnect::Provider provider);
   void OnBittensor();
@@ -517,6 +529,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   motion::MotionBin* secondaryBin_ = nullptr;  // the icon tiles (four per row)
   // the single sign-on stack, the first of the full-width pills (SsoButtons.hpp)
   SsoButtonStack* ssoStack_ = nullptr;
+  std::vector<TeamSignInPart*> teamParts_;
+  std::string teamState_;  // as it was shown last
+  GtkWidget* teamNotice_ = nullptr;  // weak
+  std::unique_ptr<sidecar::account::TeamRepairWindow> teamRepair_;
   std::vector<Gtk::Widget*> loginAffordances_;  // everything SetLoginBusy toggles
   // armed while a browser sign-in waits on its deep link
   signin::BrowserFlowGate browserSignIn_;

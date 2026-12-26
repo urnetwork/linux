@@ -264,6 +264,8 @@ gui = executable('urnetwork-gui',
     'src/BrandIcons.cpp',
     # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
     'src/SsoButtons.cpp',
+    'src/TeamSignInHost.cpp',
+    'src/TeamSignInPart.cpp',
     'src/SeedphraseSheet.cpp',
     'src/ServiceSetup.cpp',
     'src/NetworkServerSheet.cpp',

@@ -50,6 +50,7 @@
 #include "SessionDestination.hpp"
 #include "SsoBridge.hpp"
 #include "SsoStack.hpp"
+#include "TeamSignInHost.hpp"
 #include "Ui.hpp"  // PostToMain — the only UI dependency here, and only to marshal
 #include "WalletBridgeRoute.hpp"
 
@@ -719,6 +720,22 @@ SdkHost::SdkHost()
     : commands_([](ConnectCommandQueue::Apply apply) { PostToMain(std::move(apply)); }) {
   // the crypto invoice holds nothing until a sign-in opens its controller
   cryptoInvoice_ = std::make_unique<CryptoInvoiceHost>(*this);
+  // ...nor a Team's sign-in before an address is entered
+  teamSignIn_ = std::make_unique<team_sign_in::TeamSignIn>(
+      [this]() -> std::optional<team_sign_in::Server> {
+        std::scoped_lock lock(mutex_);
+        if (!api_ || !networkSpace_) return std::nullopt;
+        const auto handle = api_->handle();
+        return team_sign_in::Server{
+            static_cast<uint64_t>(handle), networkSpace_->getApiUrl(),
+            [this, handle]() -> std::unique_ptr<team_sign_in::Calls> {
+              std::scoped_lock lock(mutex_);
+              if (!api_ || api_->handle() != handle) return nullptr;
+              return team_sign_in::OpenCalls(*api_);
+            }};
+      },
+      team_sign_in::MakeStore(), [](std::function<void()> run) { PostToMain(std::move(run)); },
+      [] { return g_get_real_time() / 1000; });
   // The queue settled: the tap's held state hands back to the device's word,
   // read on the worker after the last command. A reading from before a
   // sign-out describes the account that left, so the default one goes instead.
@@ -1453,6 +1470,13 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
     if (result->user_auth && !result->user_auth->empty()) {
       routing.userAuth = *result->user_auth;  // the normalized echo
     }
+    if (result->error && team_sign_in::Required(result->error->code)) {
+      const AuthResult refused = TeamRequired();
+      routing.error = refused.error;
+      routing.refusalText = refused.refusalText;
+      done(routing);
+      return;
+    }
     // the account's cap of active sessions: the screen says where to sign
     // sessions out (SessionLimitNotice.hpp), not the server's words
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -1471,7 +1495,7 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
     }
     // a jwt straight from discovery (not the user-auth path, but handle it)
     if (result->network && !result->network->by_jwt.empty()) {
-      RegisterNetworkClient(result->network->by_jwt, [done](AuthResult r) {
+      RegisterOwnSignIn(result->network->by_jwt, [done](AuthResult r) {
         LoginRouting routed;
         routed.route = r.ok ? LoginRoute::Login : LoginRoute::Error;
         routed.error = r.error;
@@ -1518,6 +1542,7 @@ void SdkHost::LoginWithPassword(const std::string& userAuth, const std::string& 
     NoteApiError(err);
     if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
+    if (result->error && team_sign_in::Required(result->error->code)) { done(TeamRequired()); return; }
     // the account's cap of active sessions: not an incorrect password
     if (result->error && session_limit::Refused(result->error->code)) {
       AuthResult refused = SignInRefused(result->error->message);
@@ -1531,7 +1556,7 @@ void SdkHost::LoginWithPassword(const std::string& userAuth, const std::string& 
       return;
     }
     if (result->network && result->network->by_jwt) {
-      RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
+      RegisterOwnSignIn(*result->network->by_jwt, done, authEpoch);
       return;
     }
     done(SignInCallFailed("login returned no network"));
@@ -1597,6 +1622,7 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
     NoteApiError(err);
     if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
+    if (result->error && team_sign_in::Required(result->error->code)) { done(TeamRequired()); return; }
     // the account's cap of active sessions: not a wrong phrase
     if (result->error && session_limit::Refused(result->error->code)) {
       AuthResult refused = SignInRefused(result->error->message);
@@ -1610,7 +1636,7 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
-      RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
+      RegisterOwnSignIn(result->network->by_jwt, done, authEpoch);
       return;
     }
     done({false, false, "seedphrase login returned no network"});
@@ -1707,7 +1733,7 @@ void SdkHost::ConfirmInstantAccount(std::function<void(AuthResult)> done) {
     authEpoch = pendingInstantAuthEpoch_;
     pendingInstantJwt_.reset();
   }
-  RegisterNetworkClient(jwt, done, authEpoch);
+  RegisterOwnSignIn(jwt, done, authEpoch);
 }
 
 void SdkHost::DiscardInstantAccount() {
@@ -2739,7 +2765,7 @@ void SdkHost::HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult
       std::scoped_lock lock(mutex_);
       if (pendingWalletAuthEpoch_ == authEpoch) pendingWalletAuth_.reset();  // consumed (only set on the wallet path)
     }
-    RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
+    RegisterOwnSignIn(*result->network->by_jwt, done, authEpoch);
     return;
   }
   done({false, false, "network create returned no network"});
@@ -2885,6 +2911,7 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
     };
     if (err) { done(withKind(SignInCallErrored(*err), err, "", "")); return; }
     if (!result) { done(withKind(SignInCallFailed("no result"), std::nullopt, "", "")); return; }
+    if (result->error && team_sign_in::Required(result->error->code)) { done(TeamRequired()); return; }
     // the account's cap of active sessions: the code itself was good
     if (result->error && session_limit::Refused(result->error->code)) {
       AuthResult refused = withKind(SignInRefused(result->error->message), std::nullopt,
@@ -2895,7 +2922,7 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
     }
     if (result->error && !result->error->message.empty()) { done(withKind(SignInRefused(result->error->message), std::nullopt, result->error->code.value_or(""), result->error->message)); return; }
     if (result->network && !result->network->by_jwt.empty()) {
-      RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
+      RegisterOwnSignIn(result->network->by_jwt, done, authEpoch);
       return;
     }
     done(withKind(SignInCallFailed("verify returned no network"), std::string("verify returned no network"), "", ""));
@@ -3915,6 +3942,12 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
     NoteApiError(err);
     if (err) { fail(*err, ApiFailureOf(err)); return; }
     if (!result) { fail("no result", ApiFailure{api_error::kFailed, 0}); return; }
+    if (result->error && team_sign_in::Required(result->error->code)) {
+      AuthResult refused = TeamRequired();
+      refused.sso = true;
+      if (done) done(refused);
+      return;
+    }
     // the account's cap of active sessions: the screen says where to sign
     // sessions out, not the sso attempt's generic line
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -3936,7 +3969,7 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
-      RegisterNetworkClient(result->network->by_jwt, done ? done : [](AuthResult) {}, authEpoch);
+      RegisterOwnSignIn(result->network->by_jwt, done ? done : [](AuthResult) {}, authEpoch);
       return;
     }
     if (result->auth_allowed && !result->auth_allowed->empty()) {
@@ -4353,6 +4386,11 @@ void SdkHost::HandleDeepLink(const std::string& url) {
     if (onTop200Link_) onTop200Link_(url);
     return;
   }
+  // before any other reader of returns: it is the sdk's own attempt's
+  if (urnet::isTeamSignInReturnUrl(url)) {
+    if (!IsLoggedIn()) teamSignIn_->Returned(url);
+    return;
+  }
   wallet_.HandleDeepLink(url);  // returns false for non-wallet links (future: OAuth)
 }
 
@@ -4390,6 +4428,10 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
     NoteApiError(err);
     if (err) { if (done) done(SignInCallErrored(*err)); return; }
     if (!result) { if (done) done(SignInCallFailed("no result")); return; }
+    if (result->error && team_sign_in::Required(result->error->code)) {
+      if (done) done(TeamRequired());
+      return;
+    }
     // the account's cap of active sessions: not the wallet's proof
     if (result->error && session_limit::Refused(result->error->code)) {
       AuthResult refused = SignInRefused(result->error->message);
@@ -4402,7 +4444,7 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
-      RegisterNetworkClient(result->network->by_jwt, done ? done : [](AuthResult) {}, authEpoch);
+      RegisterOwnSignIn(result->network->by_jwt, done ? done : [](AuthResult) {}, authEpoch);
       return;
     }
     // Wallet authenticated but isn't linked to a network yet. Keep the signed
@@ -4419,6 +4461,41 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
       r.wallet_needs_network = true;
       done(r);
     }
+  });
+}
+
+AuthResult SdkHost::TeamRequired() {
+  PostToMain([this] {
+    if (!api_ || !onTeamRepair_) return;
+    urnet::TeamRepairViewController repair = api_->openTeamRepairViewController();
+    // for an Owner alone, and once for each refusal
+    if (repair) onTeamRepair_(std::move(repair));
+  });
+  AuthResult refused = SignInCallFailed("the Team takes its provider's sign-in alone");
+  refused.apiErrorKind.clear();
+  refused.refusalText = team_sign_in::RequiredText();
+  refused.teamRequired = true;
+  return refused;
+}
+
+void SdkHost::RegisterOwnSignIn(const std::string& byJwt, std::function<void(AuthResult)> done,
+                                uint64_t authEpoch) {
+  if (account_sign_in::AttemptOf(authEpoch) != 0) {
+    // for the account's pages, where no Team's sign-in waits
+    RegisterNetworkClient(byJwt, std::move(done), authEpoch);
+    return;
+  }
+  PostToMain([this, byJwt, done = std::move(done), authEpoch] {
+    if (!AuthEpochCurrent(authEpoch) || !api_) {
+      done({false, false, "superseded by signing out"});
+      return;
+    }
+    teamSignIn_->LinkFirst(
+        static_cast<uint64_t>(api_->handle()), byJwt,
+        [this, byJwt, done, authEpoch](const std::string& teamByJwt) {
+          signedInToTeam_ = !teamByJwt.empty();
+          RegisterNetworkClient(signedInToTeam_ ? teamByJwt : byJwt, done, authEpoch);
+        });
   });
 }
 
@@ -6059,7 +6136,7 @@ void SdkHost::DiscoverPendingSignUp(std::function<void(SignUpDiscovery)> done) {
     settle();
     if (result->network && !result->network->by_jwt.empty()) {
       // the provider's token found the network the first copy made
-      RegisterNetworkClient(
+      RegisterOwnSignIn(
           result->network->by_jwt,
           [done](AuthResult r) {
             SignUpDiscovery signedIn;

@@ -57,6 +57,7 @@ Gtk::Label* MakeStepHeading(const Glib::ustring& text) {
 // end (session_limit::SignInRefusalBody): where to sign sessions out, or the
 // client limit's upgrade or freed slot. Empty for any other refusal.
 Glib::ustring SignInRefusalText(const AuthResult& r) {
+  if (r.teamRequired) return r.refusalText;
   const client_limit::Text* body =
       session_limit::SignInRefusalBody(r.sessionLimit, r.clientLimitPrompt);
   return body ? Glib::ustring(client_limit::BodyText(*body)) : Glib::ustring();
@@ -89,6 +90,15 @@ CreateNetworkPage::~CreateNetworkPage() {
   holdTimer_.disconnect();
   slowTimer_.disconnect();
   host_.SetCreateNetworkNameListener(nullptr);
+}
+
+void CreateNetworkPage::SetTeamParts(Gtk::Widget& over, Gtk::Widget& under) {
+  if (Gtk::Widget* back = get_first_child()) {
+    insert_child_after(over, *back);
+  } else {
+    prepend(over);
+  }
+  append(under);
 }
 
 void CreateNetworkPage::BuildUi() {

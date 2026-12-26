@@ -66,6 +66,7 @@
 #include "AuthLogout.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "SsoBridge.hpp"
+#include "TeamSignIn.hpp"
 #include "ThemePalette.hpp"
 #include "ToldValue.hpp"
 #include "WalletBridgeRoute.hpp"
@@ -131,6 +132,10 @@ struct AuthResult {
   // screens say where to sign sessions out (session_limit::SignInRefusalBody)
   // instead of the server's words. Nothing is kept to try again.
   bool sessionLimit = false;
+  // The person's Team takes only its provider's sign-in (the sdk's
+  // TeamSsoRequiredErrorCode), so their own way was refused: refusalText says
+  // what to do, in this app's words.
+  bool teamRequired = false;
   // The sdk's attempt of browserProvider (Microsoft or X) refused the return
   // (SdkHost::FinishApiSignIn): the sign-in screen words it itself
   // (sso::BrowserFailureTextFor), and a cancel says nothing. `error` keeps the
@@ -2469,6 +2474,18 @@ class SdkHost {
   void SetTop200LinkHandler(std::function<void(const std::string& url)> handler) {
     onTop200Link_ = std::move(handler);
   }
+  // ---- signing in through a Team (TeamSignIn.hpp) ----------------------------
+  // The one of this app, on whichever page it shows. Main loop.
+  team_sign_in::TeamSignIn& teamSignIn() { return *teamSignIn_; }
+  // The person's last sign-in of their own, a new account's included, was
+  // linked to their Team, which signed in in its place. Main loop.
+  bool SignedInToTeam() const { return signedInToTeam_; }
+  // An Owner whom the Team's provider keeps out gets a repair of it with the
+  // refusal of their own sign-in, and with nothing else (sdk GetTeamRepair):
+  // its page opens then. Fired on the GTK loop.
+  void SetTeamRepairHandler(std::function<void(urnet::TeamRepairViewController repair)> handler) {
+    onTeamRepair_ = std::move(handler);
+  }
   // "There is a session I can drive", NOT "I am holding a handle".
   //
   // A urnet::DeviceRemote handle belongs to this process and nothing
@@ -2518,6 +2535,15 @@ class SdkHost {
   bool NetworkServerChangeAllowed();
   void RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
                              uint64_t authEpoch);
+  // The same for a sign-in that the person made on the sign-in pages: a Team's
+  // provider that waits for their account is linked to it first, and the
+  // Team's credential then signs in in its place. What comes from outside (an
+  // auth code, a switch of networks, a stored sign-in) is never linked, and
+  // goes to RegisterNetworkClient.
+  void RegisterOwnSignIn(const std::string& byJwt, std::function<void(AuthResult)> done,
+                         uint64_t authEpoch);
+  // Their own way was refused for the Team's: the words, and an Owner's repair.
+  AuthResult TeamRequired();
   // The same for an attempt made for the account's pages.
   void KeepAccountSignIn(const std::string& byJwt, std::function<void(AuthResult)> done,
                          uint64_t authEpoch);
@@ -2982,6 +3008,9 @@ class SdkHost {
   std::string activeSpaceHost_;
   std::function<void(const std::string& url)> onOnboardingLink_;
   std::function<void(const std::string& url)> onTop200Link_;
+  std::unique_ptr<team_sign_in::TeamSignIn> teamSignIn_;
+  bool signedInToTeam_ = false;
+  std::function<void(urnet::TeamRepairViewController)> onTeamRepair_;
   bool productUpdatesOptOut_ = false;  // the next create's product_updates
   // the sign-up pages' opt-out onto a create's args (absent = opted in)
   void ApplySignupPreferences(urnet::NetworkCreateArgs& args) const;

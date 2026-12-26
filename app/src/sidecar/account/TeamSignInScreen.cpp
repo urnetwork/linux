@@ -6,6 +6,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamProvider.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -94,13 +95,34 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
   explicit TeamSignInScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("team_identity_provider", "Identity provider")),
         form_(*this),
-        sync_(*this) {
+        sync_(*this),
+        change_(*this, {[this](int64_t id, const std::string& secret) {
+                          Act([id, secret](const Controller& c) { c.setNewSecret(id, secret); });
+                        },
+                        [this](int64_t id) {
+                          Act([id](const Controller& c) { c.confirmChange(id); });
+                        },
+                        [this](int64_t id) {
+                          Act([id](const Controller& c) { c.closeChange(id); });
+                        }}) {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(providers_);
+    column().AddCard(require_);
     waits_ = column().AddNote(
         T_("team_provider_note",
            "People sign in with your provider. A new device still waits for approval."));
+    days_ = column().AddNote({});
+    lateTitle_ = column().AddTitle(T_("team_late_title", "Access ended"));
+    lateText_ = column().AddNote(T_("team_late_text",
+                                    "They signed in through a provider the Team removed. Choose whom "
+                                    "to let back in."));
+    column().AddCard(late_);
+    column().AddCard(lateActs_);
+    lateWhy_ = column().AddNote({});
+    lateMore_ = column().AddNote(T_("team_late_more",
+                                    "There are more people than shown here. They’re listed once "
+                                    "these are back in."));
     syncTitle_ = column().AddTitle(T_("team_sync", "Directory sync"));
     column().AddCard(directory_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -116,6 +138,7 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
     const bool shown = snapshot && view.body == ReadBody::Content;
     ShowProviders(shown ? snapshot : nullptr);
     waits_->set_visible(shown);
+    ShowLate(shown ? snapshot : nullptr);
     ShowDirectory(shown ? snapshot : nullptr);
     std::vector<FootButton> foot;
     if (snapshot && ValuesOf(snapshot->providers).empty() &&
@@ -127,29 +150,106 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
     ShowFoot(foot, foot.empty() ? std::string() : TeamReason(snapshot->change_reason_id));
     ShowForm(snapshot ? snapshot->form : std::nullopt);
     ShowSync(snapshot ? snapshot->sync : std::nullopt);
+    change_.Show(snapshot ? snapshot->change : std::nullopt);
   }
 
  private:
   void ShowProviders(const Snapshot* snapshot) {
-    std::vector<std::string> keys;
-    if (snapshot) {
-      for (const auto& provider : ValuesOf(snapshot->providers)) keys.push_back(provider.id);
-      if (keys.empty()) keys.push_back({});
-    }
-    providers_.Show(keys, [&](Row& row, size_t i) {
-      if (keys[i].empty()) {
+    const auto providers =
+        snapshot ? ValuesOf(snapshot->providers) : std::vector<urnet::SidecarTeamProviderRow>{};
+    const bool changes = snapshot && snapshot->change_reason_id.empty();
+    if (snapshot && providers.empty()) {
+      providers_.Show({"none"}, [](Row& row, size_t) {
         row.SetTitle(T_("team_provider_none", "No provider connected"));
-        return;
-      }
-      const auto& provider = snapshot->providers->at(i);
-      row.SetTitle(Outside(provider.issuer));
+      });
+    } else {
+      account::ShowProviders(
+          providers_, providers, snapshot && snapshot->required_known && snapshot->required,
+          {changes, changes},
+          {[this](const std::string& id) {
+             Act([id](const Controller& c) { c.openRenew(id); });
+           },
+           [this](const std::string& id) {
+             Act([id](const Controller& c) { c.openRemove(id); });
+           }});
+    }
+    // nothing to require without one, and it is never told as off where it isn't known
+    const bool switches = changes && !providers.empty() && snapshot->required_known;
+    require_.Show(switches ? std::vector<std::string>{"require"} : std::vector<std::string>{},
+                  [&](Row& row, size_t) {
+                    row.SetTitle(T_("team_provider_require", "Require this sign-in"));
+                    // the switch turns once the person said yes to the question
+                    row.SetSwitch(snapshot->required, [this](bool on) {
+                      Act([on](const Controller& c) { c.openRequire(on); });
+                    });
+                  });
+    const bool tells = snapshot && snapshot->tells_days && snapshot->access_days > 0;
+    if (tells)
+      days_->set_text(Format(
+          TN_("team_provider_days",
+              "Someone you turn off at your provider can keep access for up to {} day. Remove "
+              "them here too to end it now.",
+              "Someone you turn off at your provider can keep access for up to {} days. Remove "
+              "them here too to end it now.",
+              snapshot->access_days),
+          CountText(snapshot->access_days)));
+    days_->set_visible(tells);
+  }
+
+  // The people outside since their provider was removed: the person chooses who comes back.
+  // It is never said that everybody is, since the list can go on where this one ends.
+  void ShowLate(const Snapshot* snapshot) {
+    const std::vector<LatePerson> people =
+        snapshot ? ValuesOf(snapshot->late) : std::vector<LatePerson>{};
+    const bool cannot = snapshot && !snapshot->late_reason_id.empty();
+    std::vector<std::string> keys;
+    int64_t open = 0;
+    bool chosen = false;
+    for (const LatePerson& person : people) {
+      const bool fixed = cannot || !person.reason_id.empty();
+      keys.push_back((fixed ? "fixed " : "") + person.member_id);
+      if (fixed) continue;
+      ++open;
+      chosen = chosen || person.chosen;
+    }
+    lateTitle_->set_visible(!people.empty());
+    lateText_->set_visible(!people.empty());
+    late_.Show(keys, [&](Row& row, size_t i) {
+      const LatePerson& person = people[i];
+      row.SetTitle(PersonName(person.email));
       row.ShowWhole();
       row.SetNoteLines(-1);
-      row.SetNote(JoinFacts(
-          {Outside(provider.client_id), snapshot->required_known && snapshot->required
-                                            ? T_("team_provider_required", "Required to sign in")
-                                            : ""}));
+      row.SetNote(JoinFacts({LateLine(person), cannot ? "" : TeamReason(person.reason_id)}));
+      if (cannot || !person.reason_id.empty()) return;
+      row.SetSwitch(person.chosen, [this, id = person.member_id](bool on) {
+        Act([id, on](const Controller& c) { c.chooseLate(id, on); });
+      });
     });
+    std::vector<std::string> acts;
+    if (chosen) acts.push_back("chosen");
+    if (open > 0) acts.push_back("all");
+    lateActs_.Show(acts, [&](Row& row, size_t i) {
+      const bool all = acts[i] == "all";
+      row.SetTitle(all ? Format(TN_("team_late_let_in_all", "Let {} person back in",
+                                    "Let {} people back in", open),
+                                CountText(open))
+                       : std::string(T_("team_late_let_in", "Let back in")));
+      row.SetGo();
+      row.OnPress([this, all] {
+        Act([all](const Controller& c) {
+          if (all) {
+            c.openReadmitAll();
+          } else {
+            c.openReadmitChosen();
+          }
+        });
+      });
+    });
+    const std::string why =
+        cannot && !people.empty() ? TeamReason(snapshot->late_reason_id) : std::string();
+    lateWhy_->set_text(why);
+    lateWhy_->set_visible(!why.empty());
+    lateMore_->set_visible(snapshot && snapshot->has_more_late && !people.empty());
   }
 
   // Not shown where it isn't known, which is never told as off.
@@ -285,11 +385,20 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
 
   HeadRead read_;
   KeyedGroup providers_;
+  KeyedGroup require_;
   Gtk::Label* waits_ = nullptr;
+  Gtk::Label* days_ = nullptr;
+  Gtk::Label* lateTitle_ = nullptr;
+  Gtk::Label* lateText_ = nullptr;
+  KeyedGroup late_;
+  KeyedGroup lateActs_;
+  Gtk::Label* lateWhy_ = nullptr;
+  Gtk::Label* lateMore_ = nullptr;
   Gtk::Label* syncTitle_ = nullptr;
   KeyedGroup directory_;
   ActSheet form_;
   ActSheet sync_;
+  ProviderChangeSheet change_;
   ProviderFields* fields_ = nullptr;  // in form_, while it asks
 };
 
@@ -307,6 +416,50 @@ Snapshot Sample(bool connected) {
     snapshot.required_known = snapshot.required = true;
     snapshot.sync_on = true;
     snapshot.sync_url = "https://example.com/scim/v2/northwind";
+  }
+  return snapshot;
+}
+
+// Without the directory sync, whose people the provider's own end reaches after days alone.
+Snapshot SampleLate() {
+  Snapshot snapshot = Sample(true);
+  snapshot.sync_on = false;
+  snapshot.sync_url.clear();
+  snapshot.access_days = 7;
+  snapshot.tells_days = true;
+  snapshot.providers->front().can_renew = true;
+  const auto person = [](const char* id, const char* email, const char* reason, bool chosen) {
+    LatePerson late;
+    late.member_id = id;
+    late.email = email;
+    late.role_id = urnet::SidecarTeamRoleMember;
+    late.end_millis = 1782000000000;
+    late.reason_id = reason;
+    late.chosen = chosen;
+    return late;
+  };
+  snapshot.late = {person("a1", "maria@northwind.example", "", true),
+                   person("b2", "", "", false),
+                   person("c3", "sam@northwind.example", urnet::SidecarTeamNotRole, false)};
+  snapshot.has_more_late = true;
+  return snapshot;
+}
+
+Snapshot SampleChange(const char* act, const char* step, const char* error = "") {
+  Snapshot snapshot = SampleLate();
+  ProviderChange& change = snapshot.change.emplace();
+  change.id = 1;
+  change.act_id = act;
+  change.state_id = step;
+  change.error_id = error;
+  change.provider_id = "1";
+  change.issuer = snapshot.providers->front().issuer;
+  change.can_send = std::string(act) != urnet::SidecarTeamSignInRenew;
+  change.needs_secret = !change.can_send;
+  change.ends_required = std::string(act) == urnet::SidecarTeamSignInRemove;
+  if (std::string(act) == urnet::SidecarTeamSignInReadmit) {
+    change.people = {snapshot.late->at(0), snapshot.late->at(1)};
+    change.let_in_count = 2;
   }
   return snapshot;
 }
@@ -346,6 +499,17 @@ void AddPreviews(Areas& areas) {
   add("team-sign-in", Sample(true));
   add("team-sign-in-none", Sample(false));
   add("team-sign-in-form", SampleForm());
+  add("team-sign-in-late", SampleLate());
+  add("team-provider-renew",
+      SampleChange(urnet::SidecarTeamSignInRenew, urnet::SidecarTeamStepConfirm));
+  add("team-provider-remove",
+      SampleChange(urnet::SidecarTeamSignInRemove, urnet::SidecarTeamStepConfirm));
+  add("team-provider-require",
+      SampleChange(urnet::SidecarTeamSignInRequire, urnet::SidecarTeamStepFailed,
+                   urnet::SidecarTeamErrorOwnSignInFirst));
+  add("team-late-confirm",
+      SampleChange(urnet::SidecarTeamSignInReadmit, urnet::SidecarTeamStepConfirm));
+  add("team-late-done", SampleChange(urnet::SidecarTeamSignInReadmit, urnet::SidecarTeamStepDone));
   add("team-sync-new", SampleSync(urnet::SidecarTeamSyncNewToken, urnet::SidecarTeamStepConfirm));
   add("team-sync-token", SampleSync(urnet::SidecarTeamSyncNewToken, urnet::SidecarTeamStepDone));
 }

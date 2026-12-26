@@ -63,6 +63,9 @@ class CreateNetworkPage : public Gtk::Box {
   // past its window: its password sign-in, saying the account may exist
   std::function<void(std::string userAuth)> on_account_may_exist;
 
+  // The Team's part of the page (TeamSignInPart.hpp): over the form, and under it.
+  void SetTeamParts(Gtk::Widget& over, Gtk::Widget& under);
+
  private:
   void BuildUi();
   void OnNetworkNameChanged();

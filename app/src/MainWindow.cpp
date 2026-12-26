@@ -44,6 +44,7 @@
 #include "SsoStack.hpp"
 #include "StatusStripPresentation.hpp"
 #include "SubscriptionState.hpp"
+#include "TeamSignInHost.hpp"
 #include "ThemeHost.hpp"
 #include "Top200Binding.hpp"
 #include "TrayPolicy.hpp"
@@ -617,6 +618,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   host_.SetOnboardingLinkHandler([this](const std::string& url) {
     PostToMain([this, url] { HandleOnboardingLink(url); });
   });
+  host_.teamSignIn().onChange = [this] { ShowTeamSignIn(); };
+  host_.SetTeamRepairHandler(
+      [this](urnet::TeamRepairViewController repair) { OpenTeamRepair(std::move(repair)); });
   host_.SetTop200LinkHandler([this](const std::string& url) {
     PostToMain([this, url] { HandleTop200Link(url); });
   });
@@ -1210,6 +1214,7 @@ void MainWindow::BuildLogin() {
   accountSignInHead_->append(*whySignIn);
   accountSignInHead_->set_visible(false);
   loginPanel_->append(*accountSignInHead_);
+  loginPanel_->append(*MakeTeamPart(TeamSignInPart::Place::Over));
 
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
@@ -1314,6 +1319,7 @@ void MainWindow::BuildLogin() {
   getStartedBtn_->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnGetStarted));
   getStartedBin_ = WrapInBin(*getStartedBtn_);
   loginPanel_->append(*getStartedBin_);
+  loginPanel_->append(*MakeTeamPart(TeamSignInPart::Place::Under));
 
   // URInlineErrorText: a line of coral body text, not an info bar
   loginError_.add_css_class("ur-error-text");
@@ -1880,6 +1886,10 @@ void MainWindow::AddDeveloperShellSwitch() {
 // can see is pure wakeups.
 MainWindow::~MainWindow() {
   ext_launch::SetFailureHandler(nullptr);
+  host_.teamSignIn().onChange = nullptr;
+  host_.SetTeamRepairHandler(nullptr);
+  if (teamNotice_) gtk_window_destroy(GTK_WINDOW(teamNotice_));
+  teamRepair_.reset();
   // the pages go back to the shell that owns them; then the sidecar's screens and
   // their controllers, and the sidecar
   computePage_.reset();
@@ -2450,6 +2460,7 @@ void MainWindow::BuildPasswordStep() {
     stack_.set_visible_child("login");
   });
 
+  scaffold.card->append(*MakeTeamPart(TeamSignInPart::Place::Over));
   scaffold.card->append(
       *MakeStepHeading(T_("its_nice_to_see_you_again", "It's nice to see you again")));
 
@@ -2476,6 +2487,7 @@ void MainWindow::BuildPasswordStep() {
   signInBtn_->add_css_class("suggested-action");
   signInBtn_->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnSignIn));
   scaffold.card->append(*signInBtn_);
+  scaffold.card->append(*MakeTeamPart(TeamSignInPart::Place::Under));
 
   // password reset flow (Api::authPasswordReset behind the reset page)
   auto* forgotRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
@@ -3459,7 +3471,8 @@ void MainWindow::BuildAuthPages() {
   createPage_ = Gtk::make_managed<CreateNetworkPage>(host_);
   createPage_->on_success = [this] {
     // a network was just created: the onboarding flow follows the sign-in
-    prefs::Set(kOnboardingPendingKey, true);
+    // (or the person's Team signed in for the account it was linked to)
+    if (!host_.SignedInToTeam()) prefs::Set(kOnboardingPendingKey, true);
     StartTunnelUi("network created");  // auth handler flips the view
   };
   createPage_->on_verify = [this](std::string userAuth, VerifySendNotice notice) {
@@ -3482,12 +3495,14 @@ void MainWindow::BuildAuthPages() {
     stack_.set_visible_child("password");
     password_.grab_focus();
   };
+  createPage_->SetTeamParts(*MakeTeamPart(TeamSignInPart::Place::Over),
+                            *MakeTeamPart(TeamSignInPart::Place::Under));
   stack_.add(*wrapInScroller(*createPage_), "create");
 
   verifyPage_ = Gtk::make_managed<VerifyPage>(host_);
   verifyPage_->on_success = [this] {
-    // a verified sign-up is a new network
-    if (!accountSignInOpen_) prefs::Set(kOnboardingPendingKey, true);
+    // a verified sign-up is a new network, unless its Team signed in for it
+    if (!accountSignInOpen_ && !host_.SignedInToTeam()) prefs::Set(kOnboardingPendingKey, true);
     StartTunnelUi("sign-up verified");  // auth handler flips the view
   };
   verifyPage_->on_back = [this] { stack_.set_visible_child("login"); };
@@ -3532,6 +3547,8 @@ void MainWindow::OnGetStarted() {
   discoveringLogin_ = true;
   SetLoginBusy(true);
   loginError_.set_text("");
+  // beside the person's own next step, which waits for nothing of it
+  if (!accountSignInOpen_) host_.teamSignIn().Look(userAuth);
   host_.StartLogin(userAuth, [this](LoginRouting routing) {
     PostToMain([this, routing] {
       discoveringLogin_ = false;
@@ -3901,6 +3918,96 @@ void MainWindow::OnSso(const std::string& provider) {
   host_.SignInWithSso(provider, [this](AuthResult r) { OnWalletAuth(r); });
 }
 
+TeamSignInPart* MainWindow::MakeTeamPart(TeamSignInPart::Place place) {
+  auto* part = Gtk::make_managed<TeamSignInPart>(place);
+  part->onOpen = [this] {
+    loginError_.set_text("");
+    host_.teamSignIn().Open();
+  };
+  part->onCancel = [this] { host_.teamSignIn().Cancel(); };
+  teamParts_.push_back(part);
+  return part;
+}
+
+void MainWindow::ShowTeamSignIn() {
+  team_sign_in::TeamSignIn& team = host_.teamSignIn();
+  const bool here = !host_.IsLoggedIn() && !accountSignInOpen_;
+  const std::string before = teamState_;
+  teamState_ = team.shown() ? team.shown()->stateId : std::string();
+  for (TeamSignInPart* part : teamParts_)
+    part->Show(here ? team.shown() : std::optional<team_sign_in::Shown>());
+  if (here) {
+    // the person's own account is asked for now, in whichever way they have
+    if (teamState_ == team_sign_in::kLink && before != teamState_ &&
+        before != team_sign_in::kLinking) {
+      stack_.set_visible_child("login");
+      present();
+    }
+    if (const std::string url = team.TakeUrl();
+        !url.empty() && !ext_launch::OpenSignInPage(url)) {
+      team.Cancel();
+      SetLoginError(T_("there_was_an_error_logging_in", "There was an error logging in"));
+    }
+    if (const std::string byJwt = team.TakeByJwt(); !byJwt.empty()) {
+      // given once: another try starts with the address again
+      team.Close();
+      stack_.set_visible_child("login");
+      present();
+      FinishSignIn(
+          [this, byJwt](std::function<void(AuthResult)> done) {
+            host_.SignInWith(byJwt, std::move(done));
+          },
+          {});
+    }
+  }
+  ShowTeamNotice();
+}
+
+void MainWindow::ShowTeamNotice() {
+  team_sign_in::TeamSignIn& team = host_.teamSignIn();
+  if (!team.HasNotice()) {
+    if (teamNotice_) gtk_window_destroy(GTK_WINDOW(teamNotice_));
+    return;
+  }
+  if (teamNotice_) return;
+  const team_sign_in::Shown& now = *team.shown();
+  const bool waits = now.stateId == team_sign_in::kPending;
+  const std::string title =
+      waits ? std::string(Format(T_("team_sso_waiting_title", "Waiting for an admin of {}"),
+                                 sidecar::InSentence(SanitizeExternalDisplayText(now.networkName))))
+            : std::string(T_("team_sso_continue", "Continue with your Team’s sign-in"));
+  std::string body = waits ? std::string(T_("team_sso_waiting_text",
+                                            "An admin has to let you in. Then sign in through "
+                                            "your Team again."))
+                           : team_sign_in::ErrorWords(now.errorId);
+  if (body.empty()) body = T_("there_was_an_error_logging_in", "There was an error logging in");
+  present();
+  GtkWidget* dialog = adw_message_dialog_new(GTK_WINDOW(gobj()), title.c_str(), body.c_str());
+  teamNotice_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&teamNotice_));
+  adw_message_dialog_add_response(ADW_MESSAGE_DIALOG(dialog), "close", T_("close", "Close"));
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  g_signal_connect(dialog, "response",
+                   G_CALLBACK(+[](AdwMessageDialog*, const char*, gpointer data) {
+                     // after the dialog, which this may end
+                     auto* self = static_cast<MainWindow*>(data);
+                     PostToMain([host = &self->host_] { host->teamSignIn().CloseNotice(); });
+                   }),
+                   this);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::OpenTeamRepair(urnet::TeamRepairViewController repair) {
+  if (!sidecar_) return;
+  teamRepair_ = std::make_unique<sidecar::account::TeamRepairWindow>(
+      *this, sidecar_->loops(), std::move(repair), [this] {
+        PostToMain([this] { teamRepair_.reset(); });
+      });
+  present();
+  teamRepair_->present();
+}
+
 // The Bittensor tile asks which wallet first, and every wallet signs on the
 // ur.io bridge in the browser: Talisman and TAO.com through their extensions,
 // WalletConnect with a QR for Nova, Nightly and other WalletConnect wallets.
@@ -4213,6 +4320,11 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (!loggedIn) ApplyDeviceClock(false);
   if (!loggedIn) RefreshConnectionRegionControl();
   if (!loggedIn) RefreshFinishSigningIn();
+  // nothing of a Team's sign-in is left once somebody is signed in, and signed out the one
+  // that waits for the browser goes on
+  if (loggedIn) teamRepair_.reset();
+  if (loggedIn) host_.teamSignIn().Close();
+  if (!loggedIn) host_.teamSignIn().Resume();
   stack_.set_visible_child(loggedIn ? "home" : "login",
                            firstEntrance ? Gtk::StackTransitionType::CROSSFADE
                                          : Gtk::StackTransitionType::NONE);
