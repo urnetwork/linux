@@ -775,6 +775,10 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_(
         "approval_note_support_readers",
         "URnetwork’s support, and the companies its disclosure names, will read this message.");
+  if (id == "support_readers_own")
+    return T_("approval_note_support_readers_own",
+              "A person on URnetwork’s support team and an AI agent on our own machines will read "
+              "this message.");
   if (id == "support_readers_person")
     return T_("approval_note_support_readers_person",
               "A person on URnetwork’s support team will read this message.");
@@ -894,6 +898,9 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "push_asks") return T_("approval_word_push_asks", "Each push still asks you");
   if (id == "question") return T_("approval_word_question", "Question");
   if (id == "reaches_people") return T_("approval_word_reaches_people", "It reaches other people");
+  if (id == "read_by_own")
+    return T_("approval_word_read_by_own",
+              "A person at URnetwork, and an AI agent on our own machines");
   if (id == "read_by_person") return T_("approval_word_read_by_person", "A person at URnetwork");
   if (id == "read_by_triage")
     return T_("approval_word_read_by_triage",
