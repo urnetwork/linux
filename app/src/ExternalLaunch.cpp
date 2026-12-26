@@ -9,8 +9,10 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <chrono>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gio/gio.h>
@@ -27,6 +29,22 @@ constexpr const char* kPortalOpenUri = "org.freedesktop.portal.OpenURI";
 // The portal is D-Bus activated: the first call may wait for it to start.
 constexpr int kPortalTimeoutMillis = 30000;
 constexpr int kBusQueryTimeoutMillis = 2000;
+// How long a sign-in waits for the main loop to come to its page.
+constexpr std::chrono::seconds kMainLoopWait{10};
+
+// What is opened, and what a log line may call it.
+struct Link {
+  std::string uri;
+  std::string name;
+  // an error's text, and what an opener writes when it fails, can hold the address
+  bool secret = false;
+};
+
+std::string Reason(const GError* error, const Link& link) {
+  if (error == nullptr) return "unknown";
+  if (link.secret) return "error " + std::to_string(error->code);
+  return logtext::WithoutAddresses(error->message);
+}
 
 std::function<void(const std::string&)>& FailureHandlerSlot() {
   static std::function<void(const std::string&)> handler;
@@ -109,8 +127,10 @@ std::string PixbufCachePath() {
 // could not be made, or the opener found no handler) is reported. `what` names
 // the command in the log and in the scope's description: never a whole link
 // (LogText.hpp). The child
-// gets no file descriptor of ours but stdin/out/err (GLib closes the rest).
-bool SpawnInNewScope(const std::vector<std::string>& command, const std::string& what) {
+// gets no file descriptor of ours but stdin/out/err (GLib closes the rest), and with
+// `silent` writes nowhere.
+bool SpawnInNewScope(const std::vector<std::string>& command, const std::string& what,
+                     bool silent = false) {
   const std::string systemdRun = FindProgram("systemd-run");
   if (systemdRun.empty() || command.empty()) return false;
   const std::vector<std::string> argv = SystemdRunArgv(systemdRun, what, command);
@@ -124,8 +144,9 @@ bool SpawnInNewScope(const std::vector<std::string>& command, const std::string&
   cenv.push_back(nullptr);
   GPid pid = 0;
   GError* error = nullptr;
-  const auto flags =
-      static_cast<GSpawnFlags>(G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDIN_FROM_DEV_NULL);
+  const auto flags = static_cast<GSpawnFlags>(
+      G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDIN_FROM_DEV_NULL |
+      (silent ? G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL : 0));
   if (!g_spawn_async(nullptr, cargv.data(), cenv.data(), flags, nullptr, nullptr, &pid, &error)) {
     g_warning("external launch: systemd-run could not start for %s: %s", what.c_str(),
               logtext::WithoutAddresses(error ? error->message : "unknown").c_str());
@@ -146,26 +167,26 @@ bool SpawnInNewScope(const std::vector<std::string>& command, const std::string&
   return true;
 }
 
-bool OpenWithSystemdRun(const std::string& uri) {
+bool OpenWithSystemdRun(const Link& link) {
   const std::vector<std::string> opener =
-      OpenerCommand(FindProgram("xdg-open"), FindProgram("gio"), uri);
+      OpenerCommand(FindProgram("xdg-open"), FindProgram("gio"), link.uri);
   if (opener.empty()) {
     g_warning("external launch: neither xdg-open nor gio is installed to open %s",
-              logtext::LinkName(uri).c_str());
+              link.name.c_str());
     return false;
   }
-  return SpawnInNewScope(opener, logtext::LinkName(uri));
+  return SpawnInNewScope(opener, link.name, link.secret);
 }
 
-void OpenWithPortal(GDBusConnection* bus, const std::string& uri) {
+void OpenWithPortal(GDBusConnection* bus, const Link& link) {
   GVariantBuilder options;
   g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
   g_dbus_connection_call(
       bus, kPortalName, kPortalPath, kPortalOpenUri, "OpenURI",
-      g_variant_new("(ssa{sv})", "", uri.c_str(), &options), G_VARIANT_TYPE("(o)"),
+      g_variant_new("(ssa{sv})", "", link.uri.c_str(), &options), G_VARIANT_TYPE("(o)"),
       G_DBUS_CALL_FLAGS_NONE, kPortalTimeoutMillis, nullptr,
       +[](GObject* source, GAsyncResult* result, gpointer data) {
-        std::unique_ptr<std::string> asked(static_cast<std::string*>(data));
+        std::unique_ptr<Link> asked(static_cast<Link*>(data));
         GError* error = nullptr;
         GVariant* reply =
             g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
@@ -173,15 +194,14 @@ void OpenWithPortal(GDBusConnection* bus, const std::string& uri) {
           g_variant_unref(reply);
           return;
         }
-        g_warning("external launch: the portal did not open %s: %s",
-                  logtext::LinkName(*asked).c_str(),
-                  logtext::WithoutAddresses(error ? error->message : "unknown").c_str());
+        g_warning("external launch: the portal did not open %s: %s", asked->name.c_str(),
+                  Reason(error, *asked).c_str());
         if (error) g_error_free(error);
         const Route next = RouteAfterPortalError(!FindProgram("systemd-run").empty());
         if (next == Route::SystemdRun && OpenWithSystemdRun(*asked)) return;
-        ReportFailure("no portal or systemd-run could open " + logtext::LinkName(*asked));
+        ReportFailure("no portal or systemd-run could open " + asked->name);
       },
-      new std::string(uri));
+      new Link(link));
 }
 
 gboolean LabelActivateLink(GtkLabel*, const gchar* uri) {
@@ -195,6 +215,31 @@ gboolean LinkButtonActivateLink(GtkLinkButton* button) {
   return TRUE;
 }
 
+bool Open(const Link& link) {
+  const bool file = IsFileUri(link.uri);
+  GDBusConnection* bus = file ? nullptr : SessionBus();
+  const Route route = RouteForUri(file, PortalOnBus(bus), !FindProgram("systemd-run").empty());
+  bool started = false;
+  switch (route) {
+    case Route::Portal:
+      OpenWithPortal(bus, link);
+      started = true;
+      break;
+    case Route::SystemdRun:
+      started = OpenWithSystemdRun(link);
+      break;
+    case Route::Refuse:
+      // Fail closed: a program started from here would be born in the GUI's
+      // scope, outside the tunnel (ExternalLaunch.hpp).
+      g_warning("external launch: refused %s: no desktop portal and no systemd-run to start it "
+                "outside the app",
+                link.name.c_str());
+      break;
+  }
+  if (bus != nullptr) g_object_unref(bus);
+  return started;
+}
+
 }  // namespace
 
 bool OpenUri(const std::string& uri) {
@@ -202,28 +247,27 @@ bool OpenUri(const std::string& uri) {
     g_warning("external launch: refused a link that is not a plain URI");
     return false;
   }
-  GDBusConnection* bus = IsFileUri(uri) ? nullptr : SessionBus();
-  const Route route =
-      RouteForUri(IsFileUri(uri), PortalOnBus(bus), !FindProgram("systemd-run").empty());
-  bool started = false;
-  switch (route) {
-    case Route::Portal:
-      OpenWithPortal(bus, uri);
-      started = true;
-      break;
-    case Route::SystemdRun:
-      started = OpenWithSystemdRun(uri);
-      break;
-    case Route::Refuse:
-      // Fail closed: a program started from here would be born in the GUI's
-      // scope, outside the tunnel (ExternalLaunch.hpp).
-      g_warning("external launch: refused %s: no desktop portal and no systemd-run to start it "
-                "outside the app",
-                logtext::LinkName(uri).c_str());
-      break;
+  return Open({uri, logtext::LinkName(uri)});
+}
+
+bool OpenSignInPage(const std::string& url) {
+  if (!IsSignInPage(url)) {
+    g_warning("external launch: refused a sign-in's page that is no https address");
+    return false;
   }
-  if (bus != nullptr) g_object_unref(bus);
-  return started;
+  const Link link{url, "a sign-in's page", true};
+  if (g_main_context_is_owner(g_main_context_default())) return Open(link);
+  using Asked = std::pair<Link, std::shared_ptr<MainLoopAsk>>;
+  const auto ask = std::make_shared<MainLoopAsk>();
+  g_idle_add_full(
+      G_PRIORITY_DEFAULT,
+      +[](gpointer data) -> gboolean {
+        const auto& [page, asked] = *static_cast<Asked*>(data);
+        if (asked->Begin()) asked->Answer(Open(page));
+        return G_SOURCE_REMOVE;
+      },
+      new Asked(link, ask), +[](gpointer data) { delete static_cast<Asked*>(data); });
+  return ask->Wait(kMainLoopWait);
 }
 
 bool OpenFile(const std::string& path) {

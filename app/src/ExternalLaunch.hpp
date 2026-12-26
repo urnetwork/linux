@@ -37,7 +37,10 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
+#include <condition_variable>
 #include <functional>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -74,6 +77,59 @@ inline bool IsFileUri(std::string_view uri) {
   return lower(uri[0]) == 'f' && lower(uri[1]) == 'i' && lower(uri[2]) == 'l' &&
          lower(uri[3]) == 'e' && uri[4] == ':';
 }
+
+// A sign-in's page: https on a host, and no name or password before it. The sdk asks the
+// same of an address before it hands one on.
+inline bool IsSignInPage(std::string_view uri) {
+  constexpr std::string_view scheme = "https://";
+  if (!LaunchableUri(uri) || uri.size() <= scheme.size()) return false;
+  for (size_t i = 0; i < scheme.size(); ++i) {
+    const char c = uri[i];
+    if ((('A' <= c && c <= 'Z') ? static_cast<char>(c + 32) : c) != scheme[i]) return false;
+  }
+  std::string_view host = uri.substr(scheme.size());
+  host = host.substr(0, host.find_first_of("/?#"));
+  // a browser reads '\\' as '/'
+  return !host.empty() && host.front() != ':' && host.find_first_of("@\\") == std::string_view::npos;
+}
+
+// What one thread asks of the main loop and waits for. A wait that ended before the loop
+// came to it leaves nothing to do, so no page opens after "it couldn't be opened".
+class MainLoopAsk {
+ public:
+  // The loop came to it. False: nobody waits any more.
+  bool Begin() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    if (givenUp_) return false;
+    begun_ = true;
+    return true;
+  }
+  void Answer(bool yes) {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    yes_ = yes;
+    answered_ = true;
+    changed_.notify_all();
+  }
+  // The answer, false where the loop hasn't come to it within `wait`.
+  bool Wait(std::chrono::milliseconds wait) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    changed_.wait_for(lock, wait, [this] { return answered_; });
+    if (!begun_) {
+      givenUp_ = true;
+      return false;
+    }
+    changed_.wait(lock, [this] { return answered_; });
+    return yes_;
+  }
+
+ private:
+  std::mutex mutex_;
+  std::condition_variable changed_;
+  bool begun_ = false;
+  bool answered_ = false;
+  bool yes_ = false;
+  bool givenUp_ = false;
+};
 
 // The first route for a URI. The portal first, when there is one on the bus
 // and it takes the URI; then systemd-run; then nothing.
@@ -175,6 +231,12 @@ inline std::vector<std::string> LaunchEnvironment(const std::vector<std::string>
 // not there, or systemd-run could not make the scope) is logged and reported
 // through the failure handler.
 bool OpenUri(const std::string& uri);
+
+// Opens the page of a sign-in that ur runs, which waits for the browser's answer: https alone
+// (IsSignInPage). On any thread; the launch itself is the main loop's. false: nothing was
+// opened. The address is the person's sign-in, so no log and no scope's description has any
+// part of it, nor an error's text, which may.
+bool OpenSignInPage(const std::string& url);
 
 // Opens the file at `path` with the person's app for it, through the portal's
 // OpenFile alone: what a Flatpak can do with a package. false: refused at once,

@@ -193,6 +193,18 @@ UR_TEST(LogText_TheOtherLinesAWalletErrorReaches) {
   }
 }
 
+// The page of a sign-in is the person's sign-in: a line has no part of it, and none of what an
+// error says of it.
+UR_TEST(LogText_ASignInsPageIsInNoLine) {
+  const std::string code = wiring::ReadCode("ExternalLaunch.cpp");
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, "const Link link{url, \"a sign-in's page\", true};"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(code, "std::string Reason("),
+                                "if (link.secret) return", "error->message"));
+  const std::string open = wiring::FunctionBody(code, "bool OpenSignInPage(");
+  for (const std::string& call : LogCalls(open)) UR_EXPECT_FALSE(wiring::Contains(call, "%s"));
+  UR_EXPECT_TRUE(wiring::Before(open, "!IsSignInPage(url)", "Open("));
+}
+
 // A sign-in's and a purchase's lines say that the step ended and how: no email,
 // phone number, sign-in code, token or link that carries one, and of a browser
 // sign-in that failed its code, never the provider's text.
@@ -236,7 +248,11 @@ UR_TEST(LogText_TheSignInAndPurchaseLinesLogNoValueOfTheirs) {
 UR_TEST(LogText_TheLauncherNamesTheLink) {
   const std::string code = wiring::ReadCode("ExternalLaunch.cpp");
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, "SystemdRunArgv(systemdRun, what, command)"));
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, "SpawnInNewScope(opener, logtext::LinkName(uri))"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, "SpawnInNewScope(opener, link.name, link.secret)"));
   UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "SpawnInNewScope(opener, uri)"));
-  UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "+ *asked"));
+  UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "SpawnInNewScope(opener, link.uri)"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, "Open({uri, logtext::LinkName(uri)})"));
+  // the address itself goes to the portal and to the opener, and into no line
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(code, "link.uri") - wiring::CountOf(code, "IsFileUri(link.uri)"));
+  UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "asked->uri"));
 }
