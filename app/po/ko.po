@@ -8017,11 +8017,6 @@ msgctxt "no_email_phone_or_password_needed_your"
 msgid "No email, phone, or password needed. Your account is secured by a seedphrase."
 msgstr "이메일, 전화번호, 비밀번호가 필요 없습니다. 계정은 시드 문구로 보호됩니다."
 
-#. Sign-in screen (android, ethOS build): no ethOS system wallet is available.
-msgctxt "no_ethos_wallet_found"
-msgid "No EthOs wallet found"
-msgstr "EthOs 지갑을 찾을 수 없습니다"
-
 #. Empty state of the Excluded exit locations screen, above its search field.
 msgctxt "no_excluded_exit_locations"
 msgid "No excluded locations yet. Search for a country, region or city to exclude it."
@@ -13896,7 +13891,7 @@ msgctxt "wallet_sign_in_method_added"
 msgid "Wallet sign-in method added"
 msgstr "지갑 로그인 방법이 추가되었습니다"
 
-#. Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.
+#. Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.
 msgctxt "wallet_sign_in_outcome_unknown"
 msgid "We couldn't confirm the sign-in. Sign with your wallet again."
 msgstr "로그인을 확인할 수 없습니다. 지갑으로 다시 서명하세요."

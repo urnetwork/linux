@@ -8036,11 +8036,6 @@ msgctxt "no_email_phone_or_password_needed_your"
 msgid "No email, phone, or password needed. Your account is secured by a seedphrase."
 msgstr "No necesitas correo, teléfono ni contraseña. Tu cuenta se protege con una frase semilla."
 
-#. Sign-in screen (android, ethOS build): no ethOS system wallet is available.
-msgctxt "no_ethos_wallet_found"
-msgid "No EthOs wallet found"
-msgstr "No se encontró ninguna cartera EthOs"
-
 #. Empty state of the Excluded exit locations screen, above its search field.
 msgctxt "no_excluded_exit_locations"
 msgid "No excluded locations yet. Search for a country, region or city to exclude it."
@@ -13937,7 +13932,7 @@ msgctxt "wallet_sign_in_method_added"
 msgid "Wallet sign-in method added"
 msgstr "Método de inicio de sesión con cartera agregado"
 
-#. Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.
+#. Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.
 msgctxt "wallet_sign_in_outcome_unknown"
 msgid "We couldn't confirm the sign-in. Sign with your wallet again."
 msgstr "No pudimos confirmar el inicio de sesión. Vuelve a firmar con tu cartera."
