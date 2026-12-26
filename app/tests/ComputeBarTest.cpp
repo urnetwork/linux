@@ -2,8 +2,8 @@
 // both schemes, that nothing on its page moves as the amount comes, that it stands whole
 // with the largest amount and twice the text size, that it takes no room where it isn't
 // shown, that it is there only while the sidecar's shell is open, and that a press on it
-// opens the compute balance from each place that has one and leads back there. Without a
-// display it is skipped (exit 77).
+// opens the compute balance from each place that has one and leads back there. And the
+// refund of a credit, on that page's Credits. Without a display it is skipped (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
 #include <gtkmm.h>
@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "DrawnFrames.hpp"
@@ -34,6 +35,7 @@
 #include "sidecar/ScreenWindow.hpp"
 #include "sidecar/bot/compute/ComputePreviews.hpp"
 #include "sidecar/bot/compute/ComputeScreen.hpp"
+#include "sidecar/bot/compute/RefundSheet.hpp"
 
 namespace {
 
@@ -415,6 +417,149 @@ void EveryCreditSaysWhatBecameOfIt() {
   Expect(role.Has("Your role can’t see this team’s credits."), "a role that can't see them");
 }
 
+// Only a credit that somebody gives back can be pressed, and it says until when.
+void ACreditThatCanGoBackOpensTheWay() {
+  Page page("compute-balance-credits");
+  Expect(page.Has("Can be refunded until "), "a credit bought by card says until when");
+  int ways = 0;
+  std::function<void(Gtk::Widget&)> count = [&](Gtk::Widget& from) {
+    auto* row = dynamic_cast<Row*>(&from);
+    if (row && row->get_mapped() && row->get_activatable()) ++ways;
+    for (auto* child = from.get_first_child(); child; child = child->get_next_sibling()) {
+      count(*child);
+    }
+  };
+  if (auto* credits = Find<WindowedList<urnet::SidecarComputeCreditRow>>(page.window)) {
+    count(*credits);
+  }
+  Expect(ways == 2, "the card's and the store's credit can be pressed, and no other");
+  page.Press("Bought");  // the first is the card's: the sdk answers it, and here is none
+  Expect(!OpenWindow<bot::RefundSheet>() && !OpenWindow<bot::StoreRefundSheet>(),
+         "the page asks the sdk, and draws no question of its own");
+}
+
+struct Asked {
+  Asked() {
+    window.present();
+    Settle();
+    sheet = std::make_unique<bot::RefundSheet>(
+        window, [this](const std::string& revision) { sent.push_back(revision); },
+        [this] { ++left; });
+  }
+  void Show(const urnet::SidecarComputeRefund& refund) {
+    sheet->Show(refund);
+    sheet->present();
+    Settle();
+  }
+  bool Has(const std::string& words) {
+    return Find<Gtk::Label>(*sheet, [&](Gtk::Label& label) {
+      return Plain(label.get_text()).find(words) != std::string::npos;
+    });
+  }
+  Gtk::Button* ButtonOf(const std::string& words) {
+    return Find<Gtk::Button>(*sheet, [&](Gtk::Button& button) {
+      return Plain(button.get_label()) == words;
+    });
+  }
+
+  Gtk::Window window;
+  std::vector<std::string> sent;
+  int left = 0;
+  std::unique_ptr<bot::RefundSheet> sheet;
+};
+
+void TheRefundIsAskedAndSaysWhatCameOfIt() {
+  const char* const kGoes = "$20.66 goes back to the card";
+  const char* const kFailed = "didn’t go through";
+  const char* const kDone = "$20.66 refunded.";
+  const char* const kUnknown = "We don’t know yet";
+  Asked asked;
+  asked.Show(bot::RefundSample(urnet::SidecarComputeActionNone));
+  Expect(asked.Has(kGoes) && asked.Has("$4.34 stays in the balance") &&
+             asked.Has("$0.00 of compute is left after that."),
+         "the question says what goes back, what stays and what is left, also when it is nothing");
+  auto* cancel = asked.ButtonOf("Cancel");
+  Expect(cancel && asked.sheet->get_focus() == cancel, "Return alone refunds nothing");
+  auto* act = asked.ButtonOf("Refund $20.66");
+  Expect(act && act->get_sensitive(), "its button names the amount");
+  if (act) act->activate();
+  Settle();
+  Expect(asked.sent == std::vector<std::string>{"r1"}, "it sends what is on the screen");
+
+  asked.Show(bot::RefundSample(urnet::SidecarComputeActionSending));
+  act = asked.ButtonOf("Refund $20.66");
+  Expect(asked.Has(kGoes) && (!act || !act->get_sensitive()),
+         "while it sends it takes no second press");
+
+  asked.Show(bot::RefundSample(urnet::SidecarComputeActionUnknown));
+  Expect(asked.Has(kUnknown) && !asked.Has(kFailed) && !asked.Has(kDone),
+         "a lost answer is said as not known, neither failed nor done");
+  Expect(asked.ButtonOf("Try again") && asked.ButtonOf("Cancel"), "it may be sent again, or left");
+
+  auto changed = bot::RefundSample(urnet::SidecarComputeActionFailed);
+  changed.revision = "r2";
+  changed.amount_nano_usd = 18'000'000'000;
+  asked.Show(changed);
+  Expect(asked.Has("The amount changed") && !asked.Has(kUnknown), "another amount is said");
+  act = asked.ButtonOf("Refund $18.00");
+  if (act) act->activate();
+  Settle();
+  Expect(asked.sent == std::vector<std::string>{"r1", "r2"}, "and sent as it is now");
+
+  auto refused = changed;
+  refused.revision.clear();
+  refused.error_id = urnet::SidecarComputeErrorMayNotRefund;
+  asked.Show(refused);
+  Expect(asked.Has("Only an Owner or a Billing admin can refund a credit.") &&
+             !asked.Has("goes back") && asked.ButtonOf("Done") &&
+             !asked.ButtonOf("Refund $18.00"),
+         "with nothing to send there is only Done");
+
+  asked.Show(bot::RefundSample(urnet::SidecarComputeActionDone));
+  Expect(asked.Has(kDone) && !asked.Has("goes back") && !asked.ButtonOf("Cancel"),
+         "once it is made it says that alone");
+  if (auto* done = asked.ButtonOf("Done")) done->activate();
+  Settle();
+  Expect(asked.left == 1 && !asked.sheet->get_visible() && asked.sent.size() == 2,
+         "Done closes the question");
+
+  Asked other;
+  other.Show(bot::RefundSample(urnet::SidecarComputeActionSending));
+  other.sheet->close();
+  Settle();
+  Expect(other.left == 1 && other.sent.empty() && !other.sheet->get_visible(),
+         "it can be closed while it sends, which sends nothing");
+}
+
+void AStoreGivesBackWhatItSold() {
+  Gtk::Window window;
+  window.present();
+  Settle();
+  for (const auto& [store, words, button, address] :
+       {std::tuple{urnet::SidecarComputeRefundByAppStore, "bought in the App Store", "Ask Apple",
+                   urnet::SidecarComputeRefundAppStoreUrl},
+        std::tuple{urnet::SidecarComputeRefundByGooglePlay, "bought in Google Play", "Ask Google",
+                   urnet::SidecarComputeRefundGooglePlayUrl}}) {
+    std::vector<std::string> opened;
+    bot::StoreRefundSheet sheet(window, store,
+                                [&](const std::string& page) { opened.push_back(page); });
+    sheet.present();
+    Settle();
+    Expect(Find<Gtk::Label>(sheet, [words = std::string(words)](Gtk::Label& label) {
+             return label.get_text().raw().find(words) != std::string::npos;
+           }) != nullptr,
+           std::string("it says who decides: ") + words);
+    auto* ask = Find<Gtk::Button>(sheet, [name = std::string(button)](Gtk::Button& at) {
+      return at.get_label().raw() == name;
+    });
+    Expect(ask != nullptr, std::string("there is ") + button);
+    if (ask) ask->activate();
+    Settle();
+    Expect(opened == std::vector<std::string>{address} && !sheet.get_visible(),
+           std::string("it opens ") + address);
+  }
+}
+
 // Presses the bar in `place`, looks at the page, goes back, and finds the bar again.
 void OpensAndComesBack(Gtk::Window& place, const std::string& where) {
   auto* bar = Find<ComputeBar>(place);
@@ -519,6 +664,9 @@ extern "C" int __wrap_main(int, char**) {
   ItShowsOnlyWhileTheBetaIsOn();
   TheBalancesPageBeginsWithTheSame();
   EveryCreditSaysWhatBecameOfIt();
+  ACreditThatCanGoBackOpensTheWay();
+  TheRefundIsAskedAndSaysWhatCameOfIt();
+  AStoreGivesBackWhatItSold();
   EveryPlaceOpensTheComputeBalanceAndComesBack();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

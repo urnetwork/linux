@@ -17,6 +17,7 @@
 #include "sidecar/bot/compute/PlanSheet.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
 #include "sidecar/bot/compute/ProviderParts.hpp"
+#include "sidecar/bot/compute/RefundSheet.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -94,10 +95,14 @@ class ComputeScreen final
   void ReadLists();
   void DrawLists(const Snapshot* snapshot);
   void DrawRedeem(const Snapshot* snapshot);
+  // What a press on a credit does: the way to its refund, or nothing.
+  std::function<void()> RefundOf(const urnet::SidecarComputeCreditRow& credit);
+  void DrawRefund(const Snapshot* snapshot);
 
   Plans* const plans_;  // the link's, null in a preview
   std::string payAct_;
   bool redeeming_ = false;
+  bool refundLeft_ = false;  // the person closed the question, and the sdk hasn't yet
 
   ProviderCards* providers_ = nullptr;
   AttentionCard state_;
@@ -151,6 +156,8 @@ class ComputeScreen final
   WindowedList<urnet::SidecarComputeCreditRow> credits_;
 
   std::unique_ptr<RedeemSheet> redeemSheet_;
+  std::unique_ptr<RefundSheet> refundSheet_;
+  std::unique_ptr<StoreRefundSheet> storeSheet_;
   std::vector<sigc::connection> connections_;
 };
 

@@ -273,6 +273,16 @@ urnet::SidecarComputeViewSnapshot CreditsOf() {
     rows.push_back(std::move(row));
     return std::prev(rows.end());
   };
+  auto card =
+      add("2026-12-20", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditOpen, 2500);
+  card->left_nano_usd = 2500 * kCent;
+  card->refund_by = urnet::SidecarComputeRefundByCard;
+  card->refundable_nano_usd = 2066 * kCent;
+  card->refund_until_millis = Now() + 24 * kDay;
+  auto store =
+      add("2026-12-18", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditOpen, 500);
+  store->left_nano_usd = 500 * kCent;
+  store->refund_by = urnet::SidecarComputeRefundByAppStore;
   add("2026-12-14", urnet::SidecarComputeCreditPlan, urnet::SidecarComputeCreditOpen, 1500)
       ->left_nano_usd = 1240 * kCent;
   auto promotion =
@@ -294,6 +304,25 @@ urnet::SidecarComputeViewSnapshot CreditsOf() {
   return sample;
 }
 
+// The question over the credits, as the page draws a snapshot that has one.
+void AddRefund(Areas& areas, const char* name, const char* state) {
+  areas.AddPreview(
+      name, {Section::Account, {}, [state](const ScreenContext& context) -> Screen* {
+               auto* screen =
+                   Gtk::make_managed<ComputeScreen>(context, std::make_shared<BotLink>());
+               screen->ShowSample(CreditsOf());
+               screen->ShowCredits();
+               screen->signal_map().connect([screen, state] {
+                 Glib::signal_idle().connect_once([screen, state] {
+                   auto sample = CreditsOf();
+                   sample.refund = RefundSample(state);
+                   screen->ShowSample(sample);
+                 });
+               });
+               return screen;
+             }});
+}
+
 urnet::SidecarComputeViewSnapshot NoCreditsOf(const std::string& state) {
   auto sample = AccountOf();
   sample.credit_read = SampleRead<Read>(state, "none", state == "failed");
@@ -303,6 +332,26 @@ urnet::SidecarComputeViewSnapshot NoCreditsOf(const std::string& state) {
 }
 
 }  // namespace
+
+urnet::SidecarComputeRefund RefundSample(const std::string& state) {
+  urnet::SidecarComputeRefund refund;
+  refund.open = true;
+  refund.key = "c0";
+  refund.amount_nano_usd = 2066 * kCent;
+  refund.state = state;
+  if (state == urnet::SidecarComputeActionDone) return refund;
+  refund.revision = "r1";
+  refund.stays_nano_usd = 434 * kCent;
+  refund.until_millis = Now() + 24 * kDay;
+  refund.after_nano_usd = 0;
+  refund.after_known = true;
+  if (state == urnet::SidecarComputeActionFailed) {
+    refund.error_id = urnet::SidecarComputeErrorOfferChanged;
+  } else if (state == urnet::SidecarComputeActionUnknown) {
+    refund.error_id = urnet::SidecarComputeErrorUnanswered;
+  }
+  return refund;
+}
 
 void AddComputePreviews(Areas& areas) {
   using Balance = urnet::SidecarComputeViewSnapshot;
@@ -348,6 +397,11 @@ void AddComputePreviews(Areas& areas) {
       areas, "compute-balance-credits-role", Section::Account,
       [] { return NoCreditsOf("not_allowed"); },
       [](ComputeScreen& screen, const Balance&) { screen.ShowCredits(); });
+  AddRefund(areas, "compute-refund", urnet::SidecarComputeActionNone);
+  AddRefund(areas, "compute-refund-sending", urnet::SidecarComputeActionSending);
+  AddRefund(areas, "compute-refund-done", urnet::SidecarComputeActionDone);
+  AddRefund(areas, "compute-refund-unknown", urnet::SidecarComputeActionUnknown);
+  AddRefund(areas, "compute-refund-changed", urnet::SidecarComputeActionFailed);
   AddSheet(areas, "compute-plans", [] { return PlansOf(urnet::SidecarComputeSheetPlans); });
   AddSheet(areas, "compute-upgrade", [] { return PlansOf(urnet::SidecarComputeSheetUpgrade); });
   AddSheet(areas, "compute-credits", [] { return PlansOf(urnet::SidecarComputeSheetCredits); });

@@ -23,6 +23,7 @@ sidecar_sources = files(
 sidecar_test_sources = files(
   '../../tests/ComputeBarPlacesTest.cpp',
   '../../tests/ComputeBarViewTest.cpp',
+  '../../tests/ComputeRefundTest.cpp',
   '../../tests/SidecarCodeBreaksTest.cpp',
   '../../tests/SidecarEraseTest.cpp',
   '../../tests/SidecarSectionMotionTest.cpp',
