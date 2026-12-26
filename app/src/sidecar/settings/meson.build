@@ -25,5 +25,6 @@ sidecar_test_sources += files(
   '../../../tests/SidecarLastingApprovalsTest.cpp',
   '../../../tests/SidecarPrivacyTest.cpp',
   '../../../tests/SidecarPrivateInputTest.cpp',
+  '../../../tests/SidecarRevokeKeepTest.cpp',
   '../../../tests/SidecarToConfirmTest.cpp',
 )
