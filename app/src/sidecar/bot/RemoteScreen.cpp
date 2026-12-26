@@ -35,18 +35,10 @@ std::string LinkWords(const std::string& errorId, const std::string& name) {
   if (errorId == urnet::SidecarThreadLinkOlder)
     return Format(
         T_("sidecar_thread_link_older", "Update URnetwork on {} to open this session here."), on);
-  if (errorId == urnet::SidecarThreadLinkNotAnswering)
-    return Format(T_("sidecar_thread_link_not_answering", "{} isn’t answering."), on);
-  if (errorId == urnet::SidecarThreadLinkStopped)
-    return Format(T_("sidecar_thread_link_stopped", "{} is stopped."), on);
-  if (errorId == urnet::SidecarThreadLinkStoppedCredit)
-    return Format(T_("sidecar_thread_link_stopped_credit", "{} is stopped until credit is added."),
-                  on);
-  if (errorId == urnet::SidecarThreadLinkDenied)
-    return Format(T_("sidecar_thread_link_denied", "This device may not open sessions on {}."), on);
   if (errorId == urnet::SidecarThreadLinkSessionEnded)
     return Format(T_("sidecar_thread_link_ended", "This session has ended on {}."), on);
-  return DeniedWords(errorId, name);
+  const std::string unread = LinkUnreadWords(errorId, name);
+  return unread.empty() ? DeniedWords(errorId, name) : unread;
 }
 
 bool IsBlank(const std::string& text) {

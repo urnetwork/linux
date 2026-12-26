@@ -138,6 +138,20 @@ std::string AnswerOn(const std::vector<std::string>& devices, bool more) {
                 names[2]);
 }
 
+std::string LinkUnreadWords(const std::string& errorId, const std::string& device) {
+  const std::string on = InSentence(device);
+  if (errorId == urnet::SidecarThreadLinkNotAnswering)
+    return Format(T_("sidecar_thread_link_not_answering", "{} isn’t answering."), on);
+  if (errorId == urnet::SidecarThreadLinkStopped)
+    return Format(T_("sidecar_thread_link_stopped", "{} is stopped."), on);
+  if (errorId == urnet::SidecarThreadLinkStoppedCredit)
+    return Format(T_("sidecar_thread_link_stopped_credit", "{} is stopped until credit is added."),
+                  on);
+  if (errorId == urnet::SidecarThreadLinkDenied)
+    return Format(T_("sidecar_thread_link_denied", "This device may not open sessions on {}."), on);
+  return {};
+}
+
 std::string DeniedWords(const std::string& errorId, const std::string& device) {
   if (errorId == urnet::SidecarHarnessDeniedByFeature)
     return T_("bot_harnesses_denied_feature",

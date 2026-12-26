@@ -31,6 +31,7 @@ void AddAccount(Areas& areas) {
   account::AddBridge(areas);
   account::AddBridgeSignIn(areas);
   account::AddNetworkShares(areas);
+  account::AddPublicNames(areas);
 }
 
 }  // namespace urnw::sidecar

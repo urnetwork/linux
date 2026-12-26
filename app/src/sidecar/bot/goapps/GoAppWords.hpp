@@ -57,6 +57,8 @@ GoAppAllowed GoAppAllowedWords(const urnet::SidecarGoAppPermission& permission);
 std::string GoAppAsksWords(const std::string& name, const urnet::SidecarGoAppQuestion& question);
 // Who may open an address. A newer audience keeps its id: nothing may hide it.
 std::string GoAppAudienceWords(const std::string& audience);
+// For how long it may be open: "7 days", "1h 30m".
+std::string GoAppLengthWords(int64_t millis);
 
 // "Until 29 Dec 2026, 07:00", "" for no end.
 std::string GoAppUntilWords(int64_t atMillis);

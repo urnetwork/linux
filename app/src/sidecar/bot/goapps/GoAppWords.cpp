@@ -140,6 +140,13 @@ std::string GoAppAudienceWords(const std::string& audience) {
   return words.empty() ? Shown(audience) : words;
 }
 
+std::string GoAppLengthWords(int64_t millis) {
+  constexpr int64_t kDay = 24 * int64_t{3'600'000};
+  if (millis < kDay || millis % kDay != 0) return WaitText(millis);
+  const auto days = static_cast<unsigned long>(millis / kDay);
+  return Format(TN_("days_count", "{} day", "{} days", days), days);
+}
+
 std::string GoAppUntilWords(int64_t atMillis) {
   return atMillis == 0 ? std::string()
                        : Format(T_("go_app_until", "Until {}"), ClockText(atMillis));

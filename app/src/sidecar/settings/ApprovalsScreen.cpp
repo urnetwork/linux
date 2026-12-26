@@ -2,6 +2,8 @@
 // What it does stands before its decisions, which stay in view under it.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <string>
+#include <utility>
 
 #include "I18n.hpp"
 #include "PaneKit.hpp"
@@ -190,6 +192,11 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                     T_("approvals_failed", "Couldn’t load approvals.")};
     words.emptyMustBeNew = true;
     ShowRows(snapshot, words);
+    // the one request that the page was opened for, once; one that went meanwhile is told of
+    if (snapshot && snapshot->read && WasRead(*snapshot->read) &&
+        !std::exchange(started_, true) && !route().argument.empty())
+      Act([key = std::string(urnet::SidecarApprovalKindRequest) + ":" + route().argument](
+              const Controller& c) { c.open(key); });
     const bool notUnlocked =
         snapshot && snapshot->outcome_id == urnet::SidecarApprovalsOutcomeUnlock;
     const std::string outcome =
@@ -395,6 +402,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
             [this, version] { Decide(version, urnet::SidecarDecisionRevoke); });
   }
 
+  bool started_ = false;  // the request that the page was opened for
   int64_t shown_ = 0;  // the open item's version, 0 for none
   MessageCard outcome_;
   MessageCard innerOutcome_;
@@ -719,6 +727,7 @@ void AddApprovals(Areas& areas) {
   const auto make = [requests = areas.FindPart("plan_requests")](const ScreenContext& context) {
     return Gtk::make_managed<ApprovalsScreen>(context, requests);
   };
+  // with a request's id as its argument, for that one
   areas.AddScreen("pending_approvals", make);
   // the sdk's name for where the menu's and a notification's "Needs you" lands
   areas.AddScreen("needs_you", make);

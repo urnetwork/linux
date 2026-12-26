@@ -184,6 +184,9 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
     return T_("approval_field_takes_results", "Answers of services in it");
   if (label == "connection") return T_("approval_field_connection", "Connection");
   if (label == "service") return T_("approval_field_service", "Service");
+  if (label == "public_name") return T_("approval_field_public_name", "Public name");
+  if (label == "port_program") return T_("approval_field_port_program", "Program on the port");
+  if (label == "strangers") return T_("approval_field_strangers", "Strangers can reach it");
   if (label == "method") return T_("approval_field_method", "Type of call");
   if (label == "query") return T_("approval_field_query", "Added to the address");
   if (label == "effect") return T_("approval_field_effect", "What it changes");

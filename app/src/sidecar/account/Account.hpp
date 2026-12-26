@@ -55,6 +55,9 @@ inline constexpr const char* kBridge = "BR1";
 inline constexpr const char* kBridgeSignIn = "BR5";
 // devices and services shared with other networks, and from them
 inline constexpr const char* kNetworkShares = "network_shares";
+// the public names that a device gave its ports, by a port to publish and the device: "3000 id",
+// "0 id" for the names alone
+inline constexpr const char* kPublicNames = "BR6";
 
 // The sites that the person signed in to.
 inline constexpr const char* kConnectedApps = "A5";
@@ -100,5 +103,6 @@ void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
 void AddNetworkShares(Areas& areas);
+void AddPublicNames(Areas& areas);
 
 }  // namespace urnw::sidecar::account

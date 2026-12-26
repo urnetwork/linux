@@ -17,15 +17,6 @@ namespace {
 using Controller = urnet::SidecarGoAppViewController;
 using Snapshot = urnet::SidecarGoAppSnapshot;
 
-constexpr int64_t kDay = 24 * int64_t{3'600'000};
-
-// "7 days", "1h 30m".
-std::string LengthText(int64_t millis) {
-  if (millis < kDay || millis % kDay != 0) return WaitText(millis);
-  const auto days = static_cast<unsigned long>(millis / kDay);
-  return Format(TN_("days_count", "{} day", "{} days", days), days);
-}
-
 void SetNote(Gtk::Label& note, const std::string& text) {
   SetWords(note, text);
   note.set_visible(!text.empty());
@@ -248,7 +239,7 @@ void GoAppPublishSheet::Show(const Snapshot& snapshot,
   for (const int64_t length : lengths) keys.push_back(std::to_string(length));
   howLong_.Show(keys, [&](Row& row, size_t index) {
     row.ShowWhole();
-    row.SetTitle(LengthText(lengths[index]));
+    row.SetTitle(GoAppLengthWords(lengths[index]));
     row.SetChoice(lengths[index] == question.duration_millis);
     row.OnPress(choose(question.audience_id, lengths[index]));
     row.set_sensitive(!answers);

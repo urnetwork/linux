@@ -416,6 +416,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     endpointsHead_.AddBlock(endpointsRead_);
     endpointsHead_.AddCard(device_);
     endpointsHead_.AddCard(shareDevice_);
+    endpointsHead_.AddCard(publishDevice_);
     updated_ = endpointsHead_.AddNote({});
     network_.Place(endpointsHead_);
     endpointsHead_.AddBlock(confirm_);
@@ -458,6 +459,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     openName_ = device ? device->name : std::string();
     shownDevice_ = shownDevice;
     ShowShare(shareDevice_, shownDevice);
+    ShowPublicNames(device);
     using_ =
         snapshot && snapshot->use && snapshot->use->state_id == urnet::SidecarBridgeStepWorking;
     if (snapshot && snapshot->endpoints)
@@ -591,6 +593,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         T_("bridge_address_uncertain", "This address may belong to another device."));
     inner().AddCard(signIn_);
     inner().AddCard(port_);
+    inner().AddCard(publish_);
     inner().AddCard(share_);
     ruleTitle_ = inner().AddTitle(T_("bridge_rule_title", "What would open it"));
     inner().AddBlock(ruleRead_);
@@ -636,8 +639,39 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
                    });
                  });
     ShowPort(snapshot);
+    // the form for this one's port, on its device
+    publish_.Show(entry && entry->can_publish_name ? std::vector<std::string>{entry->key}
+                                                   : std::vector<std::string>{},
+                  [&](Row& row, size_t) {
+                    row.SetTitle(T_("publish_name_give", "Give it a public name"));
+                    row.SetGo();
+                    row.OnPress([this, route = Route{kPublicNames, std::to_string(entry->port) +
+                                                                       " " + entry->device_id}] {
+                      context().open(route);
+                    });
+                  });
     ShowShare(share_, entry ? entry->key : std::string());
     ShowRule(snapshot);
+  }
+
+  // The public names of a device's ports. An enclave's have none, and the row says so.
+  void ShowPublicNames(const Device* device) {
+    const std::string can = device ? device->publish_name_id : std::string();
+    const bool enclave = can == urnet::SidecarBridgePublishNameEnclave;
+    const bool shows = enclave || can == urnet::SidecarBridgePublishNameCan;
+    publishDevice_.Show(shows ? std::vector<std::string>{device->key} : std::vector<std::string>{},
+                        [&](Row& row, size_t) {
+                          row.SetTitle(T_("publish_name_title", "Public names"));
+                          row.SetNoteLines(-1);
+                          row.SetNote(enclave ? T_("publish_name_no_enclave",
+                                                   "An enclave’s ports can’t have public names.")
+                                              : "");
+                          row.SetGo();
+                          row.OnPress([this, key = device->key] {
+                            context().open(Route{kPublicNames, "0 " + key});
+                          });
+                          row.set_sensitive(!enclave);
+                        });
   }
 
   // The way to share this one with another network, whose page says who may.
@@ -954,6 +988,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead endpointsRead_;
   FactsCard device_;
   KeyedGroup shareDevice_;
+  KeyedGroup publishDevice_;
   Gtk::Label* updated_ = nullptr;
   Gtk::Box confirm_{Gtk::Orientation::VERTICAL, 0};
   std::string shownUnconfirmed_ = "?";
@@ -969,6 +1004,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* uncertain_ = nullptr;
   KeyedGroup signIn_;
   KeyedGroup port_;
+  KeyedGroup publish_;
   KeyedGroup share_;
   Gtk::Label* ruleTitle_ = nullptr;
   HeadRead ruleRead_;

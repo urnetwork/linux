@@ -27,7 +27,8 @@ UR_TEST(SidecarNetworkShares_WhatIsAgreedToWasReadToItsEnd) {
   UR_EXPECT_TRUE(wiring::Contains(page, "\"look \" + std::to_string(look.revision)"));
   UR_EXPECT_TRUE(
       wiring::Contains(page, "asks.act_id == kTurnOn || asks.act_id == kUse ? shown"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "run && sheet_->isRead()"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/StepSheet.hpp"),
+                                  "run && sheet_->isRead()"));
 }
 
 UR_TEST(SidecarNetworkShares_ACodeIsASecret) {

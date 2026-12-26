@@ -16,6 +16,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/StepSheet.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -661,66 +662,6 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     review_.SetAct(ActText(act), IsDanger(act));
   }
 
-  // One sheet over the page, for as long as the snapshot asks for it.
-  class Step {
-   public:
-    explicit Step(Gtk::Widget& over) : over_(over) {}
-
-    // True where it was opened now, and is empty. One that the person left stays closed
-    // while the snapshot still has it.
-    bool Open(const Glib::ustring& title, std::function<void()> left) {
-      if (open_) return false;
-      open_ = true;
-      presented_ = false;
-      act_ = nullptr;
-      sheet_ = std::make_unique<LiveSheet>(over_, title, std::move(left));
-      return true;
-    }
-    void Close() {
-      if (std::exchange(open_, false)) sheet_->Finish();
-    }
-    void Clear() {
-      // the heading of what waited for its end stands among the words, and stays
-      if (act_) sheet_->SetAccept(*act_, {}, false);
-      while (Gtk::Widget* child = column().get_first_child()) column().remove(*child);
-    }
-    LiveSheet& sheet() { return *sheet_; }
-    Gtk::Box& column() { return sheet_->column(); }
-    // Cancel, which has the focus, and the act.
-    void SetAct(const Glib::ustring& label, bool danger) {
-      auto* foot = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-      foot->set_homogeneous(true);
-      auto* cancel = MakeButton(ButtonKind::Secondary,
-                                {T_("cancel", "Cancel"), [this] { sheet_->close(); }});
-      act_ = MakeButton(ButtonKind::Primary, {label, [this] {
-                                                if (const auto run = run_; run && sheet_->isRead())
-                                                  run();
-                                              }, danger});
-      for (Gtk::Button* button : {cancel, act_}) {
-        button->set_hexpand(true);
-        WrapButton(*button);
-        foot->append(*button);
-      }
-      sheet_->SetFoot(*foot);
-      if (!std::exchange(presented_, true)) sheet_->present();
-      cancel->grab_focus();
-    }
-    // `request`: what the act says yes to, whose end has to be seen first. "" for none.
-    void ShowAct(bool can, bool busy, std::function<void()> run, const std::string& request = {}) {
-      run_ = std::move(run);
-      SetButtonBusy(*act_, busy);
-      sheet_->SetAccept(*act_, request, can && !busy);
-    }
-
-   private:
-    Gtk::Widget& over_;
-    std::unique_ptr<LiveSheet> sheet_;
-    bool open_ = false;  // for the snapshot, also after the person left it
-    bool presented_ = false;
-    Gtk::Button* act_ = nullptr;
-    std::function<void()> run_;
-  };
-
   MessageCard notice_;
   bool goneShown_ = false;  // the open share went, and its page with it
   MessageCard waiting_;
@@ -742,18 +683,18 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* hereTitle_ = nullptr;
   KeyedGroup here_;
   // the sheets
-  Step draft_;
+  StepSheet draft_;
   Gtk::SearchEntry* search_ = nullptr;
   HeadRead* reading_ = nullptr;
   KeyedGroup* candidates_ = nullptr;
-  Step invite_;
-  Step look_;
+  StepSheet invite_;
+  StepSheet look_;
   bool looking_ = false;  // the person opened it
   bool looked_ = false;   // the controller has an answer for it, or is reading one
   int64_t acceptRevision_ = 0;
   Gtk::PasswordEntry* code_ = nullptr;
   Why* lookWhy_ = nullptr;
-  Step review_;
+  StepSheet review_;
   std::string reviewShown_;  // the question that is drawn
   Choice* lifetime_ = nullptr;
 };
