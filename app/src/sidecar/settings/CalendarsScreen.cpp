@@ -267,8 +267,12 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddBlock(*more_);
     truncated_ = column().AddNote(
         T_("calendar_events_truncated", "There are more events than are shown here."));
+    // events can only be read here
+    changeNote_ = column().AddNote(
+        T_("calendar_events_change_note",
+           "To add, change or delete an event, ask an agent or use your calendar app."));
     for (Gtk::Widget* hidden : std::vector<Gtk::Widget*>{full_, eventsTitle_, &eventsRead_, more_,
-                                                         truncated_}) {
+                                                         truncated_, changeNote_}) {
       hidden->set_visible(false);
     }
   }
@@ -342,6 +346,7 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     eventsRead_.set_visible(any);
     more_->set_visible(any && (now.can_show_later || now.showing_later));
     truncated_->set_visible(any && now.truncated);
+    changeNote_->set_visible(any);
     if (!any) return;
     eventsRead_.Show(now.events_read ? ReadViewOf(*now.events_read, words)
                                      : UnavailableView(words));
@@ -769,6 +774,7 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
   std::vector<Day> days_;
   Gtk::Button* more_ = nullptr;
   Gtk::Label* truncated_ = nullptr;
+  Gtk::Label* changeNote_ = nullptr;
 
   FactsCard facts_;
   MessageCard error_;

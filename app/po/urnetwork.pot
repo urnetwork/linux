@@ -12319,6 +12319,11 @@ msgctxt "calendar_events_calendar"
 msgid "Calendar"
 msgstr ""
 
+#. Calendars, under the list of the coming days' events, which can only be read there. An agent is an AI agent; the calendar app is the person's own, such as Google Calendar.
+msgctxt "calendar_events_change_note"
+msgid "To add, change or delete an event, ask an agent or use your calendar app."
+msgstr ""
+
 #. Upcoming events of the person’s calendars, on the Calendars page. Said of an event to which the person answered that they don’t come.
 msgctxt "calendar_events_declined"
 msgid "Declined"
@@ -36047,6 +36052,156 @@ msgstr ""
 #. Moving storage: this item stays where it is, as the person chose
 msgctxt "storage_repo_stays"
 msgid "Stays there"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The part's title.
+msgctxt "storage_repositories"
+msgid "Git repositories"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where it could not be read. The rest of the page is there.
+msgctxt "storage_repositories_failed"
+msgid "Your repositories couldn’t be read."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where there is no repository.
+msgctxt "storage_repositories_none"
+msgid "No repository yet"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). What Copy copies, read out by a screen reader: the address that git clones. {name} is the repository's name, or its id where it has no name.
+msgctxt "storage_repository_address"
+msgid "Address of {}"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can neither read it nor write to it.
+msgctxt "storage_repository_closed"
+msgid "This device can’t open it"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A newer version of the app wrote what is stored.
+msgctxt "storage_repository_error_cant_read"
+msgid "This version can’t read what is stored here. Update URnetwork."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A cloud computer, a tagged server or a device that only reads can't make one.
+msgctxt "storage_repository_error_device"
+msgid "This device can’t make a repository. Use one of your own devices."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. An admin of the Team has to make the Team's first repository that isn't shown to it.
+msgctxt "storage_repository_error_directory"
+msgid "Your team isn’t ready for private repositories yet. An admin of your team has to make the first one."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that the other device began.
+msgctxt "storage_repository_error_elsewhere"
+msgid "Another of your devices is making a repository with this name. Finish it there, or try again in 10 minutes."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A reason that has no words of its own.
+msgctxt "storage_repository_error_failed"
+msgid "That didn’t work. Try again with the same name."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_full"
+msgid "Your network’s storage has no room for another repository."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The network's storage is on a device of the person.
+msgctxt "storage_repository_error_holder_offline"
+msgid "The device that holds your network’s storage is offline. Try again when it’s back."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The person's list of names is full.
+msgctxt "storage_repository_error_max_count"
+msgid "There is no room for another name. Delete a repository first."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_name"
+msgid "This can’t be a name. Choose a short one without slashes."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_no_team"
+msgid "This network has no team to show it to."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_not_enrolled"
+msgid "This device isn’t set up in your network yet."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that has the name.
+msgctxt "storage_repository_error_taken"
+msgid "You already have a repository with this name."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_unavailable"
+msgid "Repositories can’t be made on this device."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. It is begun and not done, or the answer was lost. Beside it stands the button bot_thr_finish.
+msgctxt "storage_repository_error_unfinished"
+msgid "It isn’t finished yet. You can finish it now or later."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_unreachable"
+msgid "The network can’t be reached. Nothing was made."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). A choice in the form, off at first, only in a Team: the Team's list of repositories then shows this one with its name. The line under it is storage_repository_for_team_note.
+msgctxt "storage_repository_for_team"
+msgid "Show it to your team"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the choice storage_repository_for_team. 'They' are the people of the Team; the choice itself gives nobody access.
+msgctxt "storage_repository_for_team_note"
+msgid "They can ask you for access."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). It was made. {name} is the repository's name, as the person wrote it.
+msgctxt "storage_repository_made"
+msgid "{} is ready."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). While it is made.
+msgctxt "storage_repository_making"
+msgid "Making the repository"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the field for the new repository's name, whose label is name_label.
+msgctxt "storage_repository_name_note"
+msgid "Choose a short name without slashes."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The button that opens the form for a new one, and the form's title.
+msgctxt "storage_repository_new"
+msgid "New repository"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can read it and not write to it.
+msgctxt "storage_repository_reads"
+msgid "This device can only read it"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: the Team's list of repositories shows it.
+msgctxt "storage_repository_shown"
+msgid "Shown to your team"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: making it was cut short on this device. Beside it stands the button bot_thr_finish, which goes on with it.
+msgctxt "storage_repository_unfinished"
+msgid "Not finished yet"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: another device of the person began to make it. {device} is that device's name. Nobody knows here whether it goes on.
+msgctxt "storage_repository_unfinished_device"
+msgid "Not finished on {}. It may still be at it."
 msgstr ""
 
 #. ur.io/app and the apps, on the free plan, "Restore from an export": the row that opens it, and its page's title
