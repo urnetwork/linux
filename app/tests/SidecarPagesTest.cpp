@@ -22,6 +22,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/SignOutAsk.hpp"
 #include "sidecar/bot/BotPreviews.hpp"
+#include "sidecar/bot/programs/ProgramsArea.hpp"
 #include "sidecar/storage/Storage.hpp"
 
 namespace {
@@ -99,9 +100,11 @@ struct Shell {
     account::AddTakeBack(areas);
     storage::AddStorageHome(areas);
     storage::AddStorageMove(areas);
+    account::AddTeam(areas);
     account::AddTeamPlan(areas);
     account::AddSignOutPreviews(areas);
     bot::AddBotPreviews(areas);
+    bot::AddProgramPreviews(areas);
     AddBurner(areas);
   }
   urnw::SdkHost sdk;
@@ -167,7 +170,7 @@ void TheWordsGoWhenThePageIsOutOfSight(Shell& shell) {
 }
 
 void AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade(Shell& shell) {
-  Shown own(shell, "set-up-left", 240);
+  Shown own(shell, "set-up-left", 180);
   Expect(!Works(*own.page, "Set up"), "what is lost with this computer has to be seen first");
   own.ScrollTo(1);
   Expect(Works(*own.page, "Set up"), "and then it is set up");

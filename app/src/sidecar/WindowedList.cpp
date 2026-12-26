@@ -2,6 +2,7 @@
 #include "sidecar/WindowedList.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 #include <adwaita.h>
 
@@ -546,8 +547,12 @@ void WindowedListBase::ScrollPage(bool up) {
 void WindowedListBase::KeepNewest() {
   if (!window_.follows()) return;
   const auto place = scroller_.get_vadjustment();
-  place->set_value(
-      newest_ == ListWindow::Newest::Bottom ? place->get_upper() - place->get_page_size() : 0);
+  const double newest = newest_ == ListWindow::Newest::Bottom
+                            ? std::max(0.0, place->get_upper() - place->get_page_size())
+                            : 0;
+  // the layout that this move asks for ends here again
+  window_.Settle(1 <= std::abs(place->get_value() - newest));
+  place->set_value(newest);
 }
 
 void WindowedListBase::JumpToNewest() {

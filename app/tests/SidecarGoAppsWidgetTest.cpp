@@ -191,7 +191,7 @@ struct Shell {
 };
 
 struct Window : Gtk::Window {
-  Window() { set_default_size(1100, 900); }
+  explicit Window(int width = 1100) { set_default_size(width, 900); }
   void Hold(Gtk::Widget& page) {
     set_child(page);
     present();
@@ -527,9 +527,10 @@ void AComputerWithoutTheCompilerStillRunsWhatAnotherBuilt(Shell& shell) {
 // ---- its source and build ------------------------------------------------------------
 
 struct Build {
-  Build(Shell& shell, const App& app)
+  Build(Shell& shell, const App& app, int width = 1100)
       : screen(Gtk::make_managed<GoAppBuildScreen>(shell.context(GoAppBuildRoute(app.key)),
-                                                   std::make_shared<BotLink>())) {
+                                                   std::make_shared<BotLink>())),
+        window(width) {
     screen->ShowSample(app);
     window.Hold(*screen);
   }
@@ -632,10 +633,13 @@ void ASlowRunSaysWhyUnderTheDevices(Shell& shell) {
 void ManyErrorsStandByFileWithASearch(Shell& shell) {
   Build build(shell, GoAppFaultyOf(140));
   Expect(Says(*build.screen, "Errors (140)"), "all of them are counted");
-  Expect(RowOf(*build.screen, "main.go:1") && !RowOf(*build.screen, "store/store.go:3"),
-         "the first file's are open, and the others' folded");
+  Expect(RowOf(*build.screen, "main.go:1") && RowOf(*build.screen, "store/store.go:3"),
+         "where there is room, every file's are open");
   Expect(ButtonOf(*build.screen, "store/store.go 46") != nullptr,
          "each file has a filter with its count");
+  Build narrow(shell, GoAppFaultyOf(140), 500);
+  Expect(RowOf(*narrow.screen, "main.go:1") && !RowOf(*narrow.screen, "store/store.go:3"),
+         "in a narrow window the first file's are open, and the others' folded");
 }
 
 }  // namespace

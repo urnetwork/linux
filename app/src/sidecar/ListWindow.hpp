@@ -108,8 +108,8 @@ class ListWindow {
   Ask OnScroll(const Scroll& scroll) {
     // A change of the place alone is the person's. Rows that came, went or were
     // measured change the length with it, and end no following.
-    const bool byPerson = scroll.value != last_.value && scroll.upper == last_.upper &&
-                          scroll.page == last_.page;
+    const bool byPerson = !settling_ && scroll.value != last_.value &&
+                          scroll.upper == last_.upper && scroll.page == last_.page;
     const Scroll before = std::exchange(last_, scroll);
     const double above = scroll.value;
     const double below = std::max(0.0, scroll.upper - scroll.page - scroll.value);
@@ -149,8 +149,11 @@ class ListWindow {
 
   // The person asked for the newest row.
   void Follow() { following_ = true; }
+  // Whether the list is on its way to its newest row. The rows there are measured as they come
+  // into view, and the place can change with them while the length stays the same.
+  void Settle(bool settling) { settling_ = settling; }
   // The person asked for another row: the list stays there until they come back.
-  void Leave() { following_ = false; }
+  void Leave() { following_ = settling_ = false; }
 
  private:
   // a row's own padding: within it the last row reads as reached
@@ -163,6 +166,7 @@ class ListWindow {
   bool olderAsked_ = false;
   bool newerAsked_ = false;
   bool following_ = true;
+  bool settling_ = false;
 };
 
 }  // namespace urnw::sidecar

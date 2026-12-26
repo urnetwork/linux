@@ -389,6 +389,27 @@ UR_TEST(ASlowScrollLeavesTheNewestRow) {
   UR_EXPECT_TRUE(window.follows());
 }
 
+// The rows at the end are measured as they come into view, and may be as long together as was
+// guessed: the place then moves with them, and nobody scrolled.
+UR_TEST(AListOnItsWayToTheNewestRowKeepsFollowing) {
+  ListWindow window;
+  window.OnScroll({0, 3000, 1000});
+  window.Settle(true);
+  window.OnScroll({2000, 3000, 1000});
+  window.OnScroll({1910, 3000, 1000});
+  UR_EXPECT_TRUE(window.follows());
+  window.OnScroll({2000, 3000, 1000});
+  window.Settle(false);
+  window.OnScroll({1910, 3000, 1000});
+  UR_EXPECT_FALSE(window.follows());
+  // and another row that the person asks for ends it
+  window.Follow();
+  window.Settle(true);
+  window.Leave();
+  window.OnScroll({1500, 3000, 1000});
+  UR_EXPECT_FALSE(window.follows());
+}
+
 UR_TEST(ANewestFirstListTurnsBothEndsAround) {
   ListWindow window(ListWindow::Newest::Top);
   window.SetEnds(ListEnd::More, ListEnd::None);
