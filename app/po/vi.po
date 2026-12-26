@@ -11949,6 +11949,16 @@ msgctxt "calendar_links_writable"
 msgid "Reads and adds events"
 msgstr "Có thể đọc và thêm sự kiện"
 
+#. In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.
+msgctxt "calendar_not_added"
+msgid "URnetwork didn’t add this to your calendar. No linked calendar allowed it."
+msgstr "URnetwork đã không thêm mục này vào lịch của bạn. Không có lịch được liên kết nào cho phép thêm."
+
+#. A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.
+msgctxt "calendar_not_added_proposed"
+msgid "The agent proposed"
+msgstr "Tác nhân đề xuất"
+
 #. Shown when the camera permission was denied on the scan screen.
 msgctxt "camera_permission_needed"
 msgid "Camera access is needed to scan a code."
@@ -28162,6 +28172,161 @@ msgstr "Xóa quy tắc"
 msgctxt "remove_this_sign_in_method"
 msgid "Remove this sign-in method?"
 msgstr "Xóa phương thức đăng nhập này?"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that is read by a secret web address, with no password.
+msgctxt "removed_access_calendar_address"
+msgid "Anyone who has its address can still read it until you change the address at the calendar’s provider."
+msgstr "Bất kỳ ai có địa chỉ của lịch vẫn đọc được cho đến khi bạn đổi địa chỉ tại nhà cung cấp lịch."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar, after the line that says where the person ends its app password or changes its address. The button “Set up again” is beside it.
+msgctxt "removed_access_calendar_again"
+msgid "After that, set this calendar up again."
+msgstr "Sau đó, hãy thiết lập lại lịch này."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The label over the names of the removed devices, on the page of one entry.
+msgctxt "removed_access_devices"
+msgid "Removed devices"
+msgstr "Thiết bị đã gỡ"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. A button at an entry: the person needs no reminder of it any more. It ends no access.
+msgctxt "removed_access_dismiss"
+msgid "Take off this list"
+msgstr "Bỏ khỏi danh sách"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The text of the question after “Take off this list”: it ends no access. “The device” is the one that was removed, which may be lost or stolen.
+msgctxt "removed_access_dismiss_body"
+msgid "URnetwork can’t check that the old access ended. If it didn’t, whoever has the device can still use it."
+msgstr "URnetwork không thể kiểm tra xem quyền truy cập cũ đã kết thúc chưa. Nếu chưa, người đang giữ thiết bị vẫn có thể dùng."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The question after “Take off this list”. {name} is the person’s own name for the account or the calendar.
+msgctxt "removed_access_dismiss_title"
+msgid "Take {} off this list?"
+msgstr "Bỏ {} khỏi danh sách này?"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service, where this app or this device can’t sign in to it.
+msgctxt "removed_access_elsewhere"
+msgid "Replace it in the app on a device where this service is connected."
+msgstr "Hãy thay thế trong ứng dụng trên thiết bị đã kết nối dịch vụ này."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. In place of the list, where it can’t be read. It does not mean that there is nothing.
+msgctxt "removed_access_failed"
+msgid "Couldn’t check what removed devices can still open."
+msgstr "Không kiểm tra được thiết bị đã gỡ còn mở được những gì."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that the person removed from the app since. A line after it says that its app password or its address still works.
+msgctxt "removed_access_gone"
+msgid "You removed this calendar here, but a removed device may still be able to open it."
+msgstr "Bạn đã gỡ lịch này ở đây, nhưng thiết bị đã gỡ có thể vẫn mở được."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is known for certain that a removed device was signed in to it, or held the calendar’s password or address.
+msgctxt "removed_access_held"
+msgid "A removed device had access to this."
+msgstr "Một thiết bị đã gỡ từng có quyền truy cập mục này."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The line under the title.
+msgctxt "removed_access_intro"
+msgid "Removing a device doesn’t end its sign-ins at other services. Check each of these."
+msgstr "Gỡ một thiết bị không kết thúc các lần đăng nhập của nó tại dịch vụ khác. Hãy kiểm tra từng mục."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.
+msgctxt "removed_access_maybe"
+msgid "A removed device may have had access to this."
+msgstr "Một thiết bị đã gỡ có thể từng có quyền truy cập mục này."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.
+msgctxt "removed_access_not_ended"
+msgid "The service didn’t confirm that every old sign-in ended. Try again, or remove URnetwork in your account there."
+msgstr "Dịch vụ không xác nhận rằng mọi lần đăng nhập cũ đã kết thúc. Hãy thử lại, hoặc gỡ URnetwork trong tài khoản của bạn tại đó."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.
+msgctxt "removed_access_page_first"
+msgid "{} can’t end just one sign-in. First remove URnetwork in your account there. Then sign in again here."
+msgstr "{} không cho phép kết thúc chỉ một lần đăng nhập. Trước tiên, hãy gỡ URnetwork trong tài khoản của bạn tại đó. Sau đó đăng nhập lại ở đây."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service: the person signed in to it again after the device was removed, which did not end the old sign-in.
+msgctxt "removed_access_renewed"
+msgid "You signed in again since, but the old sign-in may still work."
+msgstr "Bạn đã đăng nhập lại kể từ đó, nhưng lần đăng nhập cũ có thể vẫn hoạt động."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace ended the old sign-ins and the person did not finish the new one. {name} is the person’s own name for the account.
+msgctxt "removed_access_replace_unfinished"
+msgid "{}: the old sign-ins have ended, but you haven’t signed in again. Your agents can’t use it until you do."
+msgstr "{}: các lần đăng nhập cũ đã kết thúc, nhưng bạn chưa đăng nhập lại. Cho đến lúc đó, tác nhân của bạn không dùng được."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace, where the service ended the old sign-ins. {name} is the person’s own name for the account.
+msgctxt "removed_access_replaced"
+msgid "{}: you’re signed in again, and the old sign-ins have ended."
+msgstr "{}: bạn đã đăng nhập lại và các lần đăng nhập cũ đã kết thúc."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace at a service that ends no single sign-in, so that the old one may still work. {name} is the person’s own name for the account.
+msgctxt "removed_access_replaced_old_stands"
+msgid "{}: you’re signed in again. If you didn’t remove URnetwork in your account there first, the old sign-in still works. Remove it there, then sign in here once more."
+msgstr "{}: bạn đã đăng nhập lại. Nếu trước đó bạn chưa gỡ URnetwork trong tài khoản của mình tại đó, lần đăng nhập cũ vẫn hoạt động. Hãy gỡ tại đó, rồi đăng nhập ở đây một lần nữa."
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.
+msgctxt "removed_access_title"
+msgid "Removed devices may still have access"
+msgstr "Thiết bị đã gỡ có thể vẫn còn quyền truy cập"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.
+msgctxt "removed_deletions_changed"
+msgid "This list changed, and nothing was deleted. Check it again."
+msgstr "Danh sách này đã thay đổi và chưa có gì bị xóa. Hãy kiểm tra lại."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.
+msgctxt "removed_deletions_delete"
+msgid "Delete them"
+msgstr "Xóa các mục này"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.
+msgctxt "removed_deletions_delete_body"
+msgid "These logins and messages are deleted on all your devices. This can’t be undone."
+msgstr "Các thông tin đăng nhập và thư này sẽ bị xóa trên mọi thiết bị của bạn. Không thể hoàn tác."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.
+msgctxt "removed_deletions_delete_title"
+msgid "Delete these for good?"
+msgstr "Xóa vĩnh viễn các mục này?"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.
+msgctxt "removed_deletions_deleted"
+msgid "Deleted for good."
+msgstr "Đã xóa vĩnh viễn."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.
+msgctxt "removed_deletions_deleted_part"
+msgid "Not everything could be deleted yet. What’s left is still listed."
+msgstr "Chưa thể xóa hết. Phần còn lại vẫn nằm trong danh sách."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.
+msgctxt "removed_deletions_failed"
+msgid "Couldn’t check what removed devices had deleted."
+msgstr "Không kiểm tra được thiết bị đã gỡ từng xóa những gì."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.
+msgctxt "removed_deletions_in_app"
+msgid "Answer this in the app on one of your devices."
+msgstr "Hãy trả lời trong ứng dụng trên một trong các thiết bị của bạn."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.
+msgctxt "removed_deletions_intro"
+msgid "Devices you removed had deleted these. URnetwork can’t tell whether you wanted that, so nothing is gone yet."
+msgstr "Những thiết bị bạn đã gỡ từng xóa các mục này. URnetwork không thể biết bạn có muốn vậy hay không, nên chưa có gì mất cả."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.
+msgctxt "removed_deletions_keep"
+msgid "Keep them"
+msgstr "Giữ các mục này"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.
+msgctxt "removed_deletions_kept"
+msgid "Kept. This device won’t ask about them again."
+msgstr "Đã giữ lại. Thiết bị này sẽ không hỏi lại về các mục này."
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.
+msgctxt "removed_deletions_title"
+msgid "Deletions to check"
+msgstr "Các mục xóa cần kiểm tra"
 
 #. Reset link sent
 msgctxt "resend_reset_link"

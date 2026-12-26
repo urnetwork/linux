@@ -110,8 +110,9 @@ std::string NoticeWords(const Snapshot& snapshot) {
   return {};
 }
 
-// What else the app password opens, and where the person ends it.
-std::string ReachWords(const std::string& id) {
+}  // namespace
+
+std::string CalendarReachWords(const std::string& id) {
   if (id == urnet::SidecarCalendarReachIcloud)
     return T_("calendar_add_reach_icloud",
               "This app password also opens your iCloud Mail and Contacts. You can end it at "
@@ -130,6 +131,8 @@ std::string ReachWords(const std::string& id) {
               "your provider’s account settings.");
   return {};
 }
+
+namespace {
 
 // "2026-12-26" at noon here, so that no change of the clocks makes it another day.
 int64_t DayMillis(const std::string& day) {
@@ -235,6 +238,9 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     calendars_.Show(keys, [&](Row& row, size_t at) { DrawCalendar(row, calendars[at]); });
     const bool answered = view.body == ReadBody::Content || (now.read && now.read->state == "empty");
     full_->set_visible(answered && !now.can_add && !calendars.empty());
+    // the calendar that the page was opened for, to be set up again: once, and only its form
+    if (answered && !route().argument.empty() && !std::exchange(startedAgain_, true))
+      Act([key = route().argument](const Controller& c) { c.setAgain(key); });
     DrawEvents(snapshot, !calendars.empty());
     ShowInner();
   }
@@ -720,7 +726,7 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     hosts_->set_text(
         Format(T_("calendar_add_hosts", "Your devices will connect to {}."), hosts));
     hosts_->set_visible(!hosts.empty());
-    const std::string reach = ReachWords(add.reach_id);
+    const std::string reach = CalendarReachWords(add.reach_id);
     reach_->set_text(reach);
     reach_->set_visible(!reach.empty());
     return found.size() > 1 ? T_("calendar_add_found_title", "Which calendar?") : "";
@@ -799,6 +805,7 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup default_;
   Gtk::Label* hosts_ = nullptr;
   Gtk::Label* reach_ = nullptr;
+  bool startedAgain_ = false;  // the calendar that the page was opened for
   Gtk::Label* checking_ = nullptr;
 };
 

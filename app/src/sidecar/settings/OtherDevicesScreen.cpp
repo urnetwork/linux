@@ -12,6 +12,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/settings/RemovedAccess.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "sidecar/settings/ToConfirm.hpp"
 #include "urnetwork_sdk.hpp"
@@ -247,6 +248,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     waitingTitle_ = head().AddTitle(T_("waiting_for_approval", "Waiting for approval"));
     head().AddCard(waiting_);
     head().AddCard(waitingError_);
+    head().AddCard(access_);
     // the others have a name of their own only beside these
     devicesTitle_ = head().AddTitle(T_("other_device_title", "Other devices"));
     head().AddBlock(read());
@@ -391,6 +393,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     outcome_.Show(outcome,
                   Action{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }});
+    ShowAccess(snapshot);
     if (!snapshot || !snapshot->revocation) {
       device_.clear();
       ShowFoot({});
@@ -462,6 +465,25 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
                    });
                  });
                });
+  }
+
+  // What removed devices may still sign in to, all of it seen to in Connected services: here
+  // how many there are, or that it couldn't be read.
+  void ShowAccess(const Snapshot* snapshot) {
+    const RemovedAccessBody body =
+        snapshot ? RemovedAccessBodyOf(snapshot->replaces_read) : RemovedAccessBody::None;
+    const size_t count =
+        body == RemovedAccessBody::Listed ? ValuesOf(snapshot->replaces).size() : 0;
+    const bool shown = body == RemovedAccessBody::Unread || count > 0;
+    access_.Show(shown ? std::vector<std::string>{"access"} : std::vector<std::string>{},
+                 [this, count](Row& row, size_t) {
+                   row.SetTitle(RemovedAccessTitle());
+                   row.ShowWhole();
+                   row.SetNoteLines(-1);
+                   row.SetNote(count > 0 ? RemovedAccessIntro() : RemovedAccessUnread());
+                   row.SetGo(count > 0 ? CountText(static_cast<int64_t>(count)) : std::string());
+                   row.OnPress([this] { this->context().open(Route{"connected_services"}); });
+                 });
   }
 
   // The controller holds the answers: none is chosen before the person gives it. Of a device
@@ -711,6 +733,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   bool drawnRevoking_ = false;
 
   MessageCard outcome_;
+  KeyedGroup access_;
   Gtk::Label* waitingTitle_ = nullptr;
   KeyedGroup waiting_;
   MessageCard waitingError_;
@@ -809,6 +832,13 @@ void AddOtherDevices(Areas& areas) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<OtherDevicesScreen>(sample)});
   };
   add("devices", Sample());
+  Snapshot access = Sample();
+  access.replaces_read = SampleRead<urnet::SidecarReadState>("content");
+  access.replaces = urnet::SidecarConnectionReplaceList(3);
+  add("devices-removed-access", access);
+  access.replaces_read = SampleRead<urnet::SidecarReadState>("failed");
+  access.replaces.reset();
+  add("devices-removed-access-unread", access);
   const auto addWaiting = [&areas](const std::string& name, const WaitingSnapshot& waiting) {
     areas.AddPreview(name, {Section::Account, {}, [waiting](const ScreenContext& context) {
                               auto* screen = Gtk::make_managed<OtherDevicesScreen>(context);

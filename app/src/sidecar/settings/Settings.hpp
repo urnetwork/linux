@@ -20,6 +20,10 @@ void AddMemory(Areas& areas);
 void AddPrivacy(Areas& areas);
 void AddPrivateInput(Areas& areas);
 
+// What else a calendar's app password opens, and where the person ends it, by a
+// SidecarCalendarReach* value. "" for one this build has no words for.
+std::string CalendarReachWords(const std::string& id);
+
 // Why a change of what is remembered was not made (SidecarMemory*), "" for no reason.
 std::string MemoryProblemWords(const std::string& reason);
 

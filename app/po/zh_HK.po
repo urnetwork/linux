@@ -11949,6 +11949,16 @@ msgctxt "calendar_links_writable"
 msgid "Reads and adds events"
 msgstr "可讀取及新增活動"
 
+#. In the thread of an agent, under a step in which it wanted to add events to the person’s calendar: none was added, since no calendar is linked or the linked ones can only be read. It says what happened at that time; the person may have added the events since. “This” is one event or several. A button to the calendars’ settings follows.
+msgctxt "calendar_not_added"
+msgid "URnetwork didn’t add this to your calendar. No linked calendar allowed it."
+msgstr "URnetwork 沒有將此加入你的日曆。沒有已連結的日曆允許加入。"
+
+#. A label under “URnetwork didn’t add this to your calendar”: the titles of the events that the agent wanted to add follow it.
+msgctxt "calendar_not_added_proposed"
+msgid "The agent proposed"
+msgstr "智能體的提議"
+
 #. Shown when the camera permission was denied on the scan screen.
 msgctxt "camera_permission_needed"
 msgid "Camera access is needed to scan a code."
@@ -28162,6 +28172,161 @@ msgstr "移除規則"
 msgctxt "remove_this_sign_in_method"
 msgid "Remove this sign-in method?"
 msgstr "移除此登入方式？"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that is read by a secret web address, with no password.
+msgctxt "removed_access_calendar_address"
+msgid "Anyone who has its address can still read it until you change the address at the calendar’s provider."
+msgstr "在你到日曆供應商處更改地址之前，任何擁有該地址的人都能讀取它。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar, after the line that says where the person ends its app password or changes its address. The button “Set up again” is beside it.
+msgctxt "removed_access_calendar_again"
+msgid "After that, set this calendar up again."
+msgstr "之後，請重新設定此日曆。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The label over the names of the removed devices, on the page of one entry.
+msgctxt "removed_access_devices"
+msgid "Removed devices"
+msgstr "已移除的裝置"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. A button at an entry: the person needs no reminder of it any more. It ends no access.
+msgctxt "removed_access_dismiss"
+msgid "Take off this list"
+msgstr "從清單中移走"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The text of the question after “Take off this list”: it ends no access. “The device” is the one that was removed, which may be lost or stolen.
+msgctxt "removed_access_dismiss_body"
+msgid "URnetwork can’t check that the old access ended. If it didn’t, whoever has the device can still use it."
+msgstr "URnetwork 無法檢查舊的存取權限是否已終止。如果沒有，持有該裝置的人仍可使用。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The question after “Take off this list”. {name} is the person’s own name for the account or the calendar.
+msgctxt "removed_access_dismiss_title"
+msgid "Take {} off this list?"
+msgstr "要從此清單中移走 {} 嗎？"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service, where this app or this device can’t sign in to it.
+msgctxt "removed_access_elsewhere"
+msgid "Replace it in the app on a device where this service is connected."
+msgstr "請在已連接此服務的裝置上，透過應用程式替換。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. In place of the list, where it can’t be read. It does not mean that there is nothing.
+msgctxt "removed_access_failed"
+msgid "Couldn’t check what removed devices can still open."
+msgstr "無法檢查已移除的裝置還能開啟甚麼。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that the person removed from the app since. A line after it says that its app password or its address still works.
+msgctxt "removed_access_gone"
+msgid "You removed this calendar here, but a removed device may still be able to open it."
+msgstr "你已在此處移除此日曆，但已移除的裝置可能仍能開啟它。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is known for certain that a removed device was signed in to it, or held the calendar’s password or address.
+msgctxt "removed_access_held"
+msgid "A removed device had access to this."
+msgstr "有一部已移除的裝置曾能存取此項。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The line under the title.
+msgctxt "removed_access_intro"
+msgid "Removing a device doesn’t end its sign-ins at other services. Check each of these."
+msgstr "移除裝置並不會結束它在其他服務上的登入。請逐項檢查。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.
+msgctxt "removed_access_maybe"
+msgid "A removed device may have had access to this."
+msgstr "可能有已移除的裝置曾能存取此項。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.
+msgctxt "removed_access_not_ended"
+msgid "The service didn’t confirm that every old sign-in ended. Try again, or remove URnetwork in your account there."
+msgstr "該服務未確認所有舊的登入都已結束。請重試，或在該服務的帳戶中移除 URnetwork。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.
+msgctxt "removed_access_page_first"
+msgid "{} can’t end just one sign-in. First remove URnetwork in your account there. Then sign in again here."
+msgstr "{} 無法只結束一個登入。請先在該服務的帳戶中移除 URnetwork，然後在此處重新登入。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service: the person signed in to it again after the device was removed, which did not end the old sign-in.
+msgctxt "removed_access_renewed"
+msgid "You signed in again since, but the old sign-in may still work."
+msgstr "此後你已重新登入，但舊的登入可能仍然有效。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace ended the old sign-ins and the person did not finish the new one. {name} is the person’s own name for the account.
+msgctxt "removed_access_replace_unfinished"
+msgid "{}: the old sign-ins have ended, but you haven’t signed in again. Your agents can’t use it until you do."
+msgstr "{}：舊的登入已結束，但你尚未重新登入。在此之前，你的智能體無法使用它。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace, where the service ended the old sign-ins. {name} is the person’s own name for the account.
+msgctxt "removed_access_replaced"
+msgid "{}: you’re signed in again, and the old sign-ins have ended."
+msgstr "{}：你已重新登入，舊的登入已結束。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace at a service that ends no single sign-in, so that the old one may still work. {name} is the person’s own name for the account.
+msgctxt "removed_access_replaced_old_stands"
+msgid "{}: you’re signed in again. If you didn’t remove URnetwork in your account there first, the old sign-in still works. Remove it there, then sign in here once more."
+msgstr "{}：你已重新登入。如果你沒有先在該服務的帳戶中移除 URnetwork，舊的登入仍然有效。請在那裡移除，然後在此處再登入一次。"
+
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.
+msgctxt "removed_access_title"
+msgid "Removed devices may still have access"
+msgstr "已移除的裝置可能仍有存取權限"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice where the entry came to more or less since the person saw it. Nothing was deleted.
+msgctxt "removed_deletions_changed"
+msgid "This list changed, and nothing was deleted. Check it again."
+msgstr "此清單已變更，沒有刪除任何內容。請重新檢查。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. One of two buttons at an entry, neither chosen ahead: deletes all logins and messages of the entry for good. “Them” are the logins and messages.
+msgctxt "removed_deletions_delete"
+msgid "Delete them"
+msgstr "刪除它們"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The text of the question after “Delete them”.
+msgctxt "removed_deletions_delete_body"
+msgid "These logins and messages are deleted on all your devices. This can’t be undone."
+msgstr "這些登入資料和郵件將從你的所有裝置上刪除。此操作無法還原。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The question after “Delete them”. “These” are the logins and messages of the entry.
+msgctxt "removed_deletions_delete_title"
+msgid "Delete these for good?"
+msgstr "要永久刪除它們嗎？"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them”: all of the entry is gone.
+msgctxt "removed_deletions_deleted"
+msgid "Deleted for good."
+msgstr "已永久刪除。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Delete them” where only a part could be deleted. The rest is listed again.
+msgctxt "removed_deletions_deleted_part"
+msgid "Not everything could be deleted yet. What’s left is still listed."
+msgstr "尚未能全部刪除。餘下的仍在清單中。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. In place of the list, where it can’t be read. It does not mean that there is nothing.
+msgctxt "removed_deletions_failed"
+msgid "Couldn’t check what removed devices had deleted."
+msgstr "無法檢查已移除的裝置曾刪除了甚麼。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.
+msgctxt "removed_deletions_in_app"
+msgid "Answer this in the app on one of your devices."
+msgstr "請在你其中一部裝置的應用程式中回答。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.
+msgctxt "removed_deletions_intro"
+msgid "Devices you removed had deleted these. URnetwork can’t tell whether you wanted that, so nothing is gone yet."
+msgstr "你已移除的裝置曾刪除這些內容。URnetwork 無法判斷這是否你的意思，因此目前甚麼都沒有遺失。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The other button at an entry: nothing is deleted. “Them” are the logins and messages.
+msgctxt "removed_deletions_keep"
+msgid "Keep them"
+msgstr "保留它們"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The notice after “Keep them”. The person’s other devices can still ask.
+msgctxt "removed_deletions_kept"
+msgid "Kept. This device won’t ask about them again."
+msgstr "已保留。此裝置不會再詢問它們。"
+
+#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The title of the list, and of the row that opens it.
+msgctxt "removed_deletions_title"
+msgid "Deletions to check"
+msgstr "待確認的刪除"
 
 #. Reset link sent
 msgctxt "resend_reset_link"

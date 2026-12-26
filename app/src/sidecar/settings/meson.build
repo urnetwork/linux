@@ -13,6 +13,7 @@ sidecar_sources += files(
   'OtherDevicesScreen.cpp',
   'PrivacyScreen.cpp',
   'PrivateInput.cpp',
+  'RemovedAccess.cpp',
   'SettingsArea.cpp',
   'SettingsRows.cpp',
   'ToConfirm.cpp',
@@ -25,6 +26,7 @@ sidecar_test_sources += files(
   '../../../tests/SidecarLastingApprovalsTest.cpp',
   '../../../tests/SidecarPrivacyTest.cpp',
   '../../../tests/SidecarPrivateInputTest.cpp',
+  '../../../tests/SidecarRemovedAccessTest.cpp',
   '../../../tests/SidecarRevokeKeepTest.cpp',
   '../../../tests/SidecarToConfirmTest.cpp',
 )
