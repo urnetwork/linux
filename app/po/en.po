@@ -19475,6 +19475,276 @@ msgctxt "file_not_saved_there"
 msgid "Couldn’t save the file there."
 msgstr "Couldn’t save the file there."
 
+#. File links. The button that picks the file to share by link.
+msgctxt "filelink_choose"
+msgid "Choose a file"
+msgstr "Choose a file"
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_day"
+msgid "24 hours"
+msgstr "24 hours"
+
+#. File links. The list with nothing in it.
+msgctxt "filelink_empty"
+msgid "You’re not sharing any files by link"
+msgstr "You’re not sharing any files by link"
+
+#. File links. The button that ends a link.
+msgctxt "filelink_end"
+msgid "End link"
+msgstr "End link"
+
+#. File links. Under filelink_end_title.
+msgctxt "filelink_end_line"
+msgid "Nobody can open it any more. If someone is getting the file now, that stops. What they already have, they keep."
+msgstr "Nobody can open it any more. If someone is getting the file now, that stops. What they already have, they keep."
+
+#. File links. The question before a link ends.
+msgctxt "filelink_end_title"
+msgid "End this link?"
+msgstr "End this link?"
+
+#. File links, in the sheet of a new link: the heading of the choice how long it works. The choices are filelink_hour, filelink_day, filelink_week and filelink_month.
+msgctxt "filelink_ends"
+msgid "How long it works"
+msgstr "How long it works"
+
+#. File links. The shared file was changed after the link was made, so it isn't given out any more.
+msgctxt "filelink_error_changed"
+msgid "The file was changed after it was shared. Ask for a new link."
+msgstr "The file was changed after it was shared. Ask for a new link."
+
+#. File links. The connection ended while the file came. Trying again goes on from there and doesn't count as another use.
+msgctxt "filelink_error_cut_off"
+msgid "The connection ended. Try again to continue where it stopped."
+msgstr "The connection ended. Try again to continue where it stopped."
+
+#. File links. The link was ended or ran out, or its text isn't complete.
+msgctxt "filelink_error_ended"
+msgid "This link has ended, or part of it is missing"
+msgstr "This link has ended, or part of it is missing"
+
+#. File links. There is a file of that name already.
+msgctxt "filelink_error_exists"
+msgid "There’s already a file with this name. Choose another name."
+msgstr "There’s already a file with this name. Choose another name."
+
+#. File links. Any failure that has no text of its own.
+msgctxt "filelink_error_failed"
+msgid "That didn’t work. Try again."
+msgstr "That didn’t work. Try again."
+
+#. File links. The file changed while its link was made.
+msgctxt "filelink_error_file_changed"
+msgid "The file changed while its link was being made. Try again."
+msgstr "The file changed while its link was being made. Try again."
+
+#. File links. The file is a folder, or gone, or can't be read.
+msgctxt "filelink_error_no_file"
+msgid "This file can’t be read"
+msgstr "This file can’t be read"
+
+#. File links. What was pasted is no link of this kind.
+msgctxt "filelink_error_no_link"
+msgid "That isn’t a file link. Copy the whole link and paste it again."
+msgstr "That isn’t a file link. Copy the whole link and paste it again."
+
+#. File links. The disk is full.
+msgctxt "filelink_error_no_space"
+msgid "There isn’t enough space on this device"
+msgstr "There isn’t enough space on this device"
+
+#. File links. The network's rules don't let this device open links.
+msgctxt "filelink_error_not_allowed"
+msgid "Your network’s rules don’t let this device open the link"
+msgstr "Your network’s rules don’t let this device open the link"
+
+#. File links. The device that shares the file isn't reachable, or the link has ended. The two can't be told apart.
+msgctxt "filelink_error_not_served"
+msgid "The device that shares this file isn’t online, or the link has ended"
+msgstr "The device that shares this file isn’t online, or the link has ended"
+
+#. File links. There is no connection to the network yet.
+msgctxt "filelink_error_offline"
+msgid "This device isn’t connected yet. Try again in a moment."
+msgstr "This device isn’t connected yet. Try again in a moment."
+
+#. File links. The link was made in another network, and works only there.
+msgctxt "filelink_error_other_network"
+msgid "This link is from another network. It only works for devices in that network."
+msgstr "This link is from another network. It only works for devices in that network."
+
+#. File links. It was opened as often as its maker allowed.
+msgctxt "filelink_error_spent"
+msgid "This link has been used as often as it can be. Ask for a new one."
+msgstr "This link has been used as often as it can be. Ask for a new one."
+
+#. File links. The file is larger than the browser can hold.
+msgctxt "filelink_error_too_large"
+msgid "This file is too large for the browser. Use the app for it."
+msgstr "This file is too large for the browser. Use the app for it."
+
+#. File links. The button in the sheet of filelink_open.
+msgctxt "filelink_get"
+msgid "Get the file"
+msgstr "Get the file"
+
+#. File links. While the file comes, over its progress.
+msgctxt "filelink_getting"
+msgid "Getting the file…"
+msgstr "Getting the file…"
+
+#. File links. The file has come and is saved.
+msgctxt "filelink_got"
+msgid "File saved"
+msgstr "File saved"
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_hour"
+msgid "1 hour"
+msgstr "1 hour"
+
+#. File links, in the sheet of a new link on a computer: the shared file is the person's own, not a copy.
+msgctxt "filelink_keep_file"
+msgid "If you change or move the file, the link stops working"
+msgstr "If you change or move the file, the link stops working"
+
+#. File links, in the list: how often a link can still be opened.
+msgctxt "filelink_left"
+msgid "{} left"
+msgstr "{} left"
+
+#. File links. The heading of the sheet once the link is made.
+msgctxt "filelink_made"
+msgid "Your link is ready"
+msgstr "Your link is ready"
+
+#. File links. Under filelink_made: what the other person does with the link. “Bridge” is account_bridge and “Open a link” is filelink_open.
+msgctxt "filelink_made_how"
+msgid "To get the file, they go to Bridge in their app and choose Open a link"
+msgstr "To get the file, they go to Bridge in their app and choose Open a link"
+
+#. File links. Under filelink_made: who has the link can get the file, and it can't be shown again later.
+msgctxt "filelink_made_line"
+msgid "Anyone in your network who has this link can get the file. It’s shown only now."
+msgstr "Anyone in your network who has this link can get the file. It’s shown only now."
+
+#. File links. The action on a file's page and in Bridge that opens the sheet for a new link to a file.
+msgctxt "filelink_make"
+msgid "Share by link"
+msgstr "Share by link"
+
+#. File links. The button that makes the link, in its sheet.
+msgctxt "filelink_make_button"
+msgid "Make link"
+msgstr "Make link"
+
+#. File links. While the file is read and its link is made, which takes a while for a large file.
+msgctxt "filelink_making"
+msgid "Preparing the file…"
+msgstr "Preparing the file…"
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_month"
+msgid "30 days"
+msgstr "30 days"
+
+#. File links. The label of the field in the sheet of filelink_open for the name under which the file is saved.
+msgctxt "filelink_name"
+msgid "Save as"
+msgstr "Save as"
+
+#. File links. Under filelink_name: the link has no file name in it.
+msgctxt "filelink_name_line"
+msgid "The link doesn’t say what the file is called. Ask who sent it if you’re not sure."
+msgstr "The link doesn’t say what the file is called. Ask who sent it if you’re not sure."
+
+#. File links. The action in Bridge that opens a link somebody else made, and the title of its sheet.
+msgctxt "filelink_open"
+msgid "Open a link"
+msgstr "Open a link"
+
+#. File links. The label of the field in the sheet of filelink_open.
+msgctxt "filelink_paste"
+msgid "Paste the link here"
+msgstr "Paste the link here"
+
+#. File links. Under the row's name on the Bridge page: what they are.
+msgctxt "filelink_row"
+msgid "Share a file with people and devices in your network"
+msgstr "Share a file with people and devices in your network"
+
+#. File links. The button that hands the link to the system's share sheet, beside Copy link.
+msgctxt "filelink_send"
+msgid "Send link"
+msgstr "Send link"
+
+#. File links (Bridge). The heading of the page or section that lists the links to files that this device shares, and the name of its row.
+msgctxt "filelink_title"
+msgid "File links"
+msgstr "File links"
+
+#. File links, in the list: a link whose record is damaged. It works for nobody and can only be ended.
+msgctxt "filelink_unread"
+msgid "This link can’t be read and no longer works"
+msgstr "This link can’t be read and no longer works"
+
+#. File links, in the sheet of a new link: the heading of the choice how often it can be opened. The choices are filelink_uses_once, filelink_uses_ten and filelink_uses_any.
+msgctxt "filelink_uses"
+msgid "How often it can be opened"
+msgstr "How often it can be opened"
+
+#. File links, a choice under filelink_uses, and in the list of links.
+msgctxt "filelink_uses_any"
+msgid "Any number of times"
+msgstr "Any number of times"
+
+#. File links, a choice under filelink_uses.
+msgctxt "filelink_uses_once"
+msgid "Once"
+msgstr "Once"
+
+#. File links, a choice under filelink_uses.
+msgctxt "filelink_uses_ten"
+msgid "10 times"
+msgstr "10 times"
+
+#. File links, in the list: a link that nobody can open just now, because this device has no connection. It works again by itself.
+msgctxt "filelink_waiting"
+msgid "Waiting for a connection"
+msgstr "Waiting for a connection"
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_week"
+msgid "7 days"
+msgstr "7 days"
+
+#. File links, in the sheet of a new link, before it is made, on a phone or tablet: how long the link is served.
+msgctxt "filelink_while_app"
+msgid "It works only while this app is open on your screen. To share for longer, make the link on a computer that stays on."
+msgstr "It works only while this app is open on your screen. To share for longer, make the link on a computer that stays on."
+
+#. File links, in the sheet of a new link, before it is made, on a computer where the app itself shares the file: how long the link is served.
+msgctxt "filelink_while_app_runs"
+msgid "It works while this app is running"
+msgstr "It works while this app is running"
+
+#. File links, in the sheet of a new link, before it is made, on a computer: how long the link is served.
+msgctxt "filelink_while_computer"
+msgid "It works while this computer is on and connected"
+msgstr "It works while this computer is on and connected"
+
+#. File links, in the sheet of a new link, before it is made, in the browser: how long the link is served.
+msgctxt "filelink_while_page"
+msgid "It works only while this page is open. To share for longer, make the link on a computer that stays on."
+msgstr "It works only while this page is open. To share for longer, make the link on a computer that stays on."
+
+#. File links, in the sheet of a new link: whom the link works for.
+msgctxt "filelink_who"
+msgid "For people and devices in your network"
+msgstr "For people and devices in your network"
+
 #. Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.
 msgctxt "finish_signing_in"
 msgid "Finish signing in"
