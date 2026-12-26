@@ -58,6 +58,7 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
   const std::string& outcome = approval.outcome_id;
   if (outcome.empty())
     return decides ? "" : AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more);
+  if (outcome == urnet::SidecarApprovalsOutcomeEnded) return settings::ApprovalEndedWords();
   if (outcome == "changed" || outcome == "unknown")
     return T_("settings_approvals_changed",
               "The item changed or could not be "
@@ -107,7 +108,8 @@ class ApprovalCard : public Card {
         Paragraphs({parts ? parts->name : "",
                     approval.tainted ? T_("private_outside",
                                           "This run read outside content. Check the destination.")
-                                     : ""}),
+                                     : "",
+                    detail.retired ? settings::ApprovalRetiredWords() : std::string()}),
         // the core's own English, where the parts don't say all of it
         parts ? std::string() : detail.text, std::move(acts), true, DigestOf(parts));
     std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);

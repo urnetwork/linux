@@ -69,3 +69,18 @@ UR_TEST(SidecarApprovalWords_ARecoverySaysFromWhenItsDeviceCanGetIn) {
   UR_EXPECT_TRUE(wiring::Contains(entry, "time.empty() ? std::string()"));
   UR_EXPECT_TRUE(wiring::Contains(entry, "InSentence(time)"));
 }
+
+// A request whose run ended stays with both its buttons, which are the core's to give, and an
+// approval that did nothing isn't told as one that was recorded.
+UR_TEST(SidecarApprovalWords_ARequestThatNobodyWaitsForSaysSo) {
+  const std::string page = wiring::ReadCode("sidecar/settings/ApprovalsScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "item.retired ? ApprovalRetiredWords()"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "if (detail.retired) reasons.insert("));
+  UR_EXPECT_TRUE(wiring::Contains(page, "detail.can_approve && idle,"));
+  UR_EXPECT_TRUE(!wiring::Contains(page, "!detail.retired"));
+  const std::string cards = wiring::ReadCode("sidecar/bot/RunCards.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(cards, "detail.retired ? settings::ApprovalRetiredWords()"));
+  UR_EXPECT_TRUE(!wiring::Contains(cards, "!detail.retired"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(cards, "std::string ApprovalLine("),
+                                "SidecarApprovalsOutcomeEnded", "\"settings_approvals_recorded\""));
+}

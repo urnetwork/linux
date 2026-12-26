@@ -241,6 +241,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       row.SetNote(JoinFacts(
           {UnnamedApprovalAct(item.kind_id, item.action_id), SubjectOf(item.subject),
            SubjectOf(item.device_name), item.at_millis ? AgoText(item.at_millis) : "",
+           item.retired ? ApprovalRetiredWords() : std::string(),
            item.refused ? T_("approval_refused_here", "This device can’t approve this") : ""}));
       row.SetGo();
       row.SetSelected(item.key == openKey());
@@ -494,6 +495,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       if (detail.offers_approve) buttons.push_back(approve);
     }
     std::vector<ApprovalSentence> reasons = ApprovalReasonsOf(detail);
+    // the buttons stay what they are: whether it can be decided is the core's
+    if (detail.retired) reasons.insert(reasons.begin(), {ApprovalRetiredWords(), {}});
     // what an approval takes from the person stands over the button that does it
     if (detail.access && detail.offers_approve) {
       std::vector<ApprovalSentence> replaces = ReplacesOf(*detail.access);
@@ -861,6 +864,15 @@ void AddPreviews(Areas& areas) {
   access.replaces_access_id = urnet::SidecarAccessWriter;
   access.replaces_until_millis = 0;
   add("approval-access-replaces", asks);
+
+  Snapshot retired = Sample(5);
+  retired.rows->front().retired = true;
+  retired.detail = SampleDetail("request", "mail_send");
+  retired.detail->retired = retired.detail->can_approve = retired.detail->can_deny = true;
+  retired.detail->offers_approve = true;
+  add("approval-retired", retired);
+  retired.outcome_id = urnet::SidecarApprovalsOutcomeEnded;
+  add("approval-ended", retired);
 
   Snapshot revoke = Sample(5);
   revoke.detail = SampleDetail("recovery_unseen", "");

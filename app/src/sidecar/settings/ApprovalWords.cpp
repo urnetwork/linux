@@ -965,6 +965,12 @@ std::string ApprovalOperation(const std::string& operation) {
   return operation;
 }
 
+std::string ApprovalRetiredWords() { return T_("approval_retired", "No longer waited for"); }
+
+std::string ApprovalEndedWords() {
+  return T_("approval_outcome_ended", "The run had already ended. Nothing was done.");
+}
+
 std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
                             const std::string& closed) {
   if (outcome.empty())
@@ -973,6 +979,7 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
                     "The item changed or could not be verified. Review the current list.")
                : "";
   if (outcome == "done") return T_("settings_approvals_recorded", "Decision recorded");
+  if (outcome == urnet::SidecarApprovalsOutcomeEnded) return ApprovalEndedWords();
   if (outcome == "cosign")
     return T_("approval_outcome_cosign", "Signed. Another admin must sign too.");
   if (outcome == "changed")

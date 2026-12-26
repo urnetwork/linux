@@ -27,6 +27,10 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
 std::string ApprovalValueWords(const std::string& id);
 // What an event of a calendar write does.
 std::string ApprovalOperation(const std::string& operation);
+// Of a request that nobody waits for any more, as after its run ended: it stays listed and can
+// still be denied, and approving it does nothing, which the second one says.
+std::string ApprovalRetiredWords();
+std::string ApprovalEndedWords();
 // What came of the last decision, or why the open item is no longer shown. "" for
 // nothing to say.
 std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
