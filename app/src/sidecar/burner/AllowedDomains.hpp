@@ -31,7 +31,7 @@ class AllowDomainSheet : public Sheet {
   // The end of so many days, for each that is offered.
   using Ends = std::map<int, int64_t>;
 
-  AllowDomainSheet(Gtk::Widget& over, const std::string& domain,
+  AllowDomainSheet(Gtk::Widget& over, const std::string& domain, int days,
                    std::function<void(int days)> allow);
   void Show(const MailAllowedDomain& shown);
   void ShowEnds(const Ends& ends);
@@ -65,6 +65,9 @@ class AllowDomain : public Gtk::Box {
   const std::function<void()> writeAgain_;
   Gtk::Button* button_ = nullptr;
   bool allowed_ = false;
+  // Those that were asked for last: the yes to them is for the same days, so a sheet that is
+  // opened again after it starts with them.
+  int days_ = urnet::SidecarMailAllowWeek;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::unique_ptr<AllowDomainSheet> sheet_;
   std::unique_ptr<ControllerHolder<MailAllowed, MailAllowedSnapshot>> holder_;

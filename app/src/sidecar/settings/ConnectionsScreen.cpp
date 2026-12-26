@@ -72,8 +72,8 @@ std::string RefusedWords(const std::string& error, const std::string& text) {
               "This app can’t open a service’s sign-in. Connect it from another device.");
   if (error == urnet::SidecarConnectionErrorNotRevoked)
     return T_("removed_access_not_ended",
-              "The service didn’t confirm that every old sign-in ended. Try again, or remove "
-              "URnetwork in your account there.");
+              "Some old sign-ins may have ended, but the service didn’t confirm that all of them "
+              "did. Try again, or remove URnetwork in your account there.");
   return text.empty() ? T_("connections_refused", "That didn’t go through.") : text;
 }
 
@@ -337,9 +337,10 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
 
   // Of the entry as the person read it: one that changed under the question is asked anew.
   void AskReplace(const RemovedAccess& entry) {
-    Confirm(*this, ReplaceQuestion(entry), [this, key = entry.key, url = entry.page_url] {
+    Confirm(*this, ReplaceQuestion(entry), [this, key = entry.key, keeps = entry.keeps_old] {
       const RemovedAccess* now = AccessOf(key);
-      if (!now || !now->can_replace || now->page_url != url) return;
+      // what the person read must still be so
+      if (!now || !now->can_replace || now->keeps_old != keeps) return;
       Act([key](const Controller& c) { c.replace(key); });
     });
   }
@@ -682,6 +683,7 @@ Snapshot SampleAccess() {
   entry->account_name = "sam@example.com";
   entry->device_names = urnet::StringList{"sam-phone", "travel-laptop"};
   entry->lost_or_stolen = entry->can_replace = true;
+  entry->keeps_old = true;  // and it names no page
   entry = add("b", urnet::SidecarReplaceConnection, "Home");
   entry->service_id = "google";
   entry->service_name = "Google";

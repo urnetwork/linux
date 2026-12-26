@@ -488,6 +488,10 @@ UR_TEST(BurnerAllowsADomainForSomeDaysAndSaysUntilWhen) {
   UR_EXPECT_TRUE(Contains(FunctionBody(parts, "void AllowDomainSheet::Draw("),
                           "set_sensitive(can_ && end != ends_.end() && end->second != 0)"));
   UR_EXPECT_EQ(size_t{1}, CountOf(parts, "allowed.allow("));
+  // after the approval the same days are asked for again, in a new sheet too
+  const std::string press = FunctionBody(parts, "void AllowDomain::Press(");
+  UR_EXPECT_TRUE(Contains(press, "std::make_unique<AllowDomainSheet>(*this, domain_, days_,"));
+  UR_EXPECT_TRUE(Before(press, "days_ = days;", "allowed.allow(domain, days)"));
   const std::string compose = ReadCode("sidecar/burner/ComposeScreen.cpp");
   UR_EXPECT_EQ(size_t{1}, CountOf(compose, "AllowFor(domain.domain)"));
   UR_EXPECT_TRUE(Contains(compose, "if (domain.can_allow) outcome->append("));

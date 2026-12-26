@@ -20,16 +20,17 @@ std::string DevicesOf(const RemovedAccess& access) {
   return names.empty() ? T_("remote_harnesses_unnamed", "Unnamed device") : names;
 }
 
-// What replacing one does, or what comes before it where the service ends no single sign-in.
+// What replacing one does, or what comes before it where the service ends no single sign-in,
+// whether or not a page of its own is known.
 std::string ReplaceWords(const RemovedAccess& access) {
   const std::string service = InSentence(ServiceOf(access));
-  return access.page_url.empty()
-             ? Format(T_("plans_replace_body",
-                         "This ends the login at {} on all your devices. Then you sign in again."),
-                      service)
-             : Format(T_("removed_access_page_first",
+  return access.keeps_old
+             ? Format(T_("removed_access_page_first",
                          "{} can’t end just one sign-in. First remove URnetwork in your account "
                          "there. Then sign in again here."),
+                      service)
+             : Format(T_("plans_replace_body",
+                         "This ends the login at {} on all your devices. Then you sign in again."),
                       service);
 }
 
