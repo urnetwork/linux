@@ -456,6 +456,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // Signs in to another of the person's networks in place of this one.
   // The Team in use is being deleted from its page: as Account does it for an account.
   sidecar::Host::Window::TeamDeletion DeleteTeam();
+  // The person leaves the Team in use from its page: the sign-in ends, and nothing is erased.
+  std::function<void(const std::string& networkId)> LeaveTeam(const std::string& team);
   void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed,
                      std::function<std::vector<sidecar::Route>()> arrive);
   bool AskToSignOut(sidecar::account::SignOutStart start);
@@ -472,6 +474,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // Why the sign-in page shows, or what stayed here of a network deleted here,
   // owed to it by the sign-out that brings it, until ApplyAuthState shows it
   auth_logout::SignInNotice signInNotice_;
+  // The same for a Team that the person left here, by its name. "" for none.
+  Glib::ustring leftTeam_;
   // The account is being deleted here, from the request until what this computer
   // keeps of it is erased. The deletion ends the session too, so a sign-out the
   // server asks for waits in heldSignOut_ and runs only where the deletion failed.

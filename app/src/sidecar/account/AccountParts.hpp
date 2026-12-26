@@ -88,6 +88,10 @@ class ActSheet {
   };
   // Shows `face`, or nothing. True where its words have to be made: column() is empty then.
   bool Show(const std::optional<Face>& face);
+  // As the person's own Cancel, for a button among the words that leads away from it.
+  void Leave() {
+    if (sheet_) sheet_->close();
+  }
   Gtk::Box& column() { return sheet_->column(); }
 
  private:

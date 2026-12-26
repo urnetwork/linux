@@ -15,6 +15,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamDelete.hpp"
+#include "sidecar/account/TeamLeave.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -22,6 +23,7 @@ namespace urnw::sidecar::account {
 namespace {
 
 using Controller = urnet::SidecarTeamViewController;
+using Leaving = urnet::SidecarTeamLeaveViewController;
 using Snapshot = urnet::SidecarTeamSnapshot;
 using TeamRow = urnet::SidecarTeamRow;
 using Network = urnet::SidecarTeamNetworkRow;
@@ -79,6 +81,13 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context, T_("account_team", "Team")),
         charges_(*this),
         ownKeys_(*this),
+        leave_(*this, {[this](int64_t id) { Leave(id); },
+                       [this] { RetryLeaving(); },
+                       [this] { leaving_.reset(); },
+                       [this] {
+                         if (const auto& backUp = this->context().host.window().backUpKey) backUp();
+                       },
+                       [this] { this->context().host.SignInToAccount(); }}),
         deletion_(*this, {[this](int64_t id, const std::string& name) {
                             Act([id, name](const Controller& c) { c.setDeletionName(id, name); });
                           },
@@ -113,7 +122,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       column().AddCard(*section.rows);
     }
     column().AddCard(more_);
-    column().AddCard(delete_);
+    column().AddCard(last_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamViewController(api);
     });
@@ -136,6 +145,16 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
           ShowAsk();
         });
   }
+
+#ifdef UR_DEVELOPER_SHELL
+  // The page with the sheet over it that leaves the Team.
+  void ShowLeaveSample(const Snapshot& page, const TeamLeaveSheet::Snapshot& sample,
+                       bool keyAtRisk) {
+    ShowSample(page);
+    leave_.Open(page.network_name, keyAtRisk);
+    leave_.Show(&sample);
+  }
+#endif
 
  protected:
   void Draw(const Snapshot* snapshot) override {
@@ -171,7 +190,9 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     ShowTeam(now, member);
     ShowSections(now, member);
     ShowMore(now, &now == snapshot);
-    ShowDelete(now);
+    ShowLast(now);
+    // another sidecar, or none
+    if (!snapshot) EndLeaving();
     std::vector<FootButton> foot;
     if (now.show_add)
       foot.push_back(
@@ -441,32 +462,106 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
-  // The Owner's alone. The sheet warns where the Team's key would go with it, so that is
-  // asked before it opens.
-  void ShowDelete(const Snapshot& now) {
-    const std::string& reason = now.delete_reason_id;
-    delete_.Show(now.show_delete ? std::vector<std::string>{reason.empty() ? "on" : "off"}
-                                 : std::vector<std::string>{},
-                 [&](Row& row, size_t) {
-                   row.SetTitle(T_("team_delete_action", "Delete Team"));
-                   if (!reason.empty()) {
-                     row.SetOff(TeamReason(reason));
-                     return;
-                   }
-                   row.SetGo();
-                   row.OnPress([this] {
-                     const auto open = [this, alive = alive()](bool atRisk) {
-                       if (alive.expired()) return;
-                       keyAtRisk_ = atRisk;
-                       Act([](const Controller& c) { c.openDeletion(); });
-                     };
-                     if (const auto& asks = this->context().host.window().keyAtRisk) {
-                       asks(open);
-                     } else {
-                       open(false);
-                     }
-                   });
-                 });
+  // What ends the person's part in the Team, and the Team itself, which is the Owner's alone.
+  void ShowLast(const Snapshot& now) {
+    struct Way {
+      const char* key;
+      std::string reason;
+    };
+    std::vector<Way> ways;
+    if (now.show_leave) ways.push_back({"leave", now.leave_reason_id});
+    if (now.show_delete) ways.push_back({"delete", now.delete_reason_id});
+    std::vector<std::string> keys;
+    for (const Way& way : ways)
+      keys.push_back(std::string(way.key) + (way.reason.empty() ? "" : "-off"));
+    last_.Show(keys, [&](Row& row, size_t i) {
+      const bool leaves = ways[i].key == std::string("leave");
+      row.SetTitle(leaves ? T_("team_leave_action", "Leave the Team")
+                          : T_("team_delete_action", "Delete Team"));
+      if (!ways[i].reason.empty()) {
+        row.SetOff(TeamReason(ways[i].reason));
+        return;
+      }
+      row.SetGo();
+      if (leaves) {
+        row.OnPress([this, team = now.network_name] {
+          AskKeyAtRisk([this, team] { OpenLeaving(team); });
+        });
+      } else {
+        row.OnPress([this] {
+          AskKeyAtRisk([this] { Act([](const Controller& c) { c.openDeletion(); }); });
+        });
+      }
+    });
+  }
+
+  // Each sheet warns where this computer would lose the Team's key, so that is asked before
+  // it opens.
+  void AskKeyAtRisk(std::function<void()> open) {
+    const auto then = [this, open = std::move(open), alive = alive()](bool atRisk) {
+      if (alive.expired()) return;
+      keyAtRisk_ = atRisk;
+      open();
+    };
+    if (const auto& asks = this->context().host.window().keyAtRisk) {
+      asks(then);
+    } else {
+      then(false);
+    }
+  }
+
+  // Each opening of the sheet has a controller of its own.
+  void OpenLeaving(const std::string& team) {
+    EndLeaving();
+    leavesTeam_ = team;
+    leave_.Open(team, keyAtRisk_);
+    StartLeaving();
+  }
+
+  void StartLeaving() {
+    leaving_ = std::make_unique<ControllerHolder<Leaving, TeamLeaveSheet::Snapshot>>(
+        this->context().host.loops(),
+        [this](const std::shared_ptr<const TeamLeaveSheet::Snapshot>& now) {
+          if (now) {
+            leave_.Show(now.get());
+            return;
+          }
+          // no controller to be had
+          TeamLeaveSheet::Snapshot none;
+          none.state_id = urnet::SidecarTeamStepFailed;
+          none.error_id = urnet::SidecarTeamErrorFailed;
+          leave_.Show(&none);
+        });
+    leaving_->SetShown(true);
+    leaving_->Open([attached = this->context().host.attached()] {
+      return attached.sidecar ? attached.sidecar->openTeamLeaveViewController(*attached.api)
+                              : Leaving();
+    });
+  }
+
+  void RetryLeaving() {
+    if (leaving_ && leaving_->snapshot()) {
+      leaving_->Act([](const Leaving& c) { c.retry(); });
+      return;
+    }
+    // after the press, whose button this takes away
+    this->context().host.loops().main([this, alive = alive()] {
+      if (alive.expired()) return;
+      leave_.Show(nullptr);
+      StartLeaving();
+    });
+  }
+
+  void EndLeaving() {
+    leave_.Close();
+    leaving_.reset();
+  }
+
+  // Sent once: the window keeps the sign-in it is sent by, and ends that one alone.
+  void Leave(int64_t id) {
+    const auto& begin = this->context().host.window().leaveTeam;
+    if (!begin || !leaving_) return;
+    leaving_->Act([id, left = begin(leavesTeam_)](const Leaving& c) { c.confirm(id, left); });
   }
 
   void ShowDeletion(const std::optional<urnet::SidecarTeamDeletion>& deletion) {
@@ -501,9 +596,12 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup team_;
   std::map<std::string, Section> sections_;
   KeyedGroup more_;
-  KeyedGroup delete_;
+  KeyedGroup last_;
   ActSheet charges_;
   ActSheet ownKeys_;
+  TeamLeaveSheet leave_;
+  std::unique_ptr<ControllerHolder<Leaving, TeamLeaveSheet::Snapshot>> leaving_;
+  std::string leavesTeam_;  // the Team that is being left, by its name
   TeamDeleteSheet deletion_;
   bool keyAtRisk_ = false;
   int64_t deleting_ = 0;  // the deletion that was confirmed
@@ -617,6 +715,7 @@ Snapshot SampleTeam(const char* role) {
   snapshot.role_id = role;
   snapshot.tier_id = "team";
   snapshot.show_services = true;
+  snapshot.show_leave = true;
   snapshot.show_add = snapshot.show_delete = owner;
   snapshot.sections.emplace();
   const auto add = [&snapshot](const char* id, urnet::SidecarTeamRowList rows) {
@@ -715,6 +814,42 @@ void AddPreviews(Areas& areas) {
   add("team-delete", deletes);
   deletes.deletion->state_id = urnet::SidecarTeamStepFailed;
   add("team-delete-failed", deletes);
+  const auto leave = [&areas](const std::string& name, const char* role,
+                              const TeamLeaveSheet::Snapshot& sample, bool keyAtRisk = false) {
+    areas.AddPreview(name, {Section::Account, {}, [=](const ScreenContext& context) -> Screen* {
+                              auto* screen = Gtk::make_managed<TeamScreen>(context);
+                              screen->ShowLeaveSample(SampleTeam(role), sample, keyAtRisk);
+                              return screen;
+                            }});
+  };
+  TeamLeaveSheet::Snapshot leaves;
+  leaves.id = 1;
+  leaves.state_id = urnet::SidecarTeamStepConfirm;
+  leaves.role_id = urnet::SidecarTeamRoleMember;
+  leaves.can_confirm = true;
+  leave("team-leave", urnet::SidecarTeamRoleMember, leaves);
+  leave("team-leave-key", urnet::SidecarTeamRoleMember, leaves, true);
+  TeamLeaveSheet::Snapshot admin = leaves;
+  admin.role_id = urnet::SidecarTeamRoleAdmin;
+  admin.signs_for_admins = true;
+  admin.waiting_count = 2;
+  leave("team-leave-admin", urnet::SidecarTeamRoleAdmin, admin);
+  TeamLeaveSheet::Snapshot last = admin;
+  last.role_id = urnet::SidecarTeamRoleOwner;
+  last.waiting_count = 0;
+  last.can_confirm = false;
+  last.error_id = urnet::SidecarTeamErrorLastOwner;
+  leave("team-leave-last-owner", urnet::SidecarTeamRoleOwner, last);
+  leaves.state_id = urnet::SidecarTeamStepSending;
+  leave("team-leave-sending", urnet::SidecarTeamRoleMember, leaves);
+  leaves.state_id = urnet::SidecarTeamStepFailed;
+  leaves.error_id = urnet::SidecarTeamErrorTooFewAdmins;
+  leave("team-leave-refused", urnet::SidecarTeamRoleAdmin, leaves);
+  leaves.error_id = urnet::SidecarTeamErrorSignInAgain;
+  leave("team-leave-sign-in", urnet::SidecarTeamRoleMember, leaves);
+  leaves.state_id = urnet::SidecarTeamStepUnknown;
+  leaves.error_id = urnet::SidecarTeamErrorUnknown;
+  leave("team-leave-lost", urnet::SidecarTeamRoleMember, leaves);
   Snapshot personal = SampleOf(urnet::SidecarTeamAccountPersonal);
   personal.show_join = true;
   personal.show_services = true;
