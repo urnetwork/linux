@@ -1022,6 +1022,7 @@ void AddPreviews(Areas& areas) {
   Snapshot plain = Sample();
   plain.has_policy = false;
   plain.own_sessions->edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
+  plain.computer_unlock->state_id = urnet::SidecarTeamUnlockOn;
   plain.computer_unlock->edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
   add("team-rules-default", plain);
   Snapshot some = Sample();
