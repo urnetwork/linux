@@ -23738,6 +23738,401 @@ msgctxt "net_provided"
 msgid "Net Provided"
 msgstr "Net Provided"
 
+#. Shared with other networks (netshare_title): the button that accepts what the code offers.
+msgctxt "netshare_accept"
+msgid "Accept"
+msgstr "Accept"
+
+#. Shared with other networks (netshare_title): under that list, before the button Accept. {network} is the other network's name, or netshare_other_network.
+msgctxt "netshare_accept_line"
+msgid "Every admin and device of yours sees the share. {} sees your network’s name. Nothing of yours is shared."
+msgstr "Every admin and device of yours sees the share. {} sees your network’s name. Nothing of yours is shared."
+
+#. Shared with other networks (netshare_title): under the list, on a device that can't act for the network.
+msgctxt "netshare_blocked_device"
+msgid "This device only shows shares. Use another device."
+msgstr "This device only shows shares. Use another device."
+
+#. Shared with other networks (netshare_title): under the list, for a person who is no admin of the network.
+msgctxt "netshare_blocked_not_admin"
+msgid "Only an admin can share with other networks."
+msgstr "Only an admin can share with other networks."
+
+#. Shared with other networks (netshare_title): under the list, for a plan without it.
+msgctxt "netshare_blocked_plan"
+msgid "Your plan doesn’t include sharing with other networks."
+msgstr "Your plan doesn’t include sharing with other networks."
+
+#. Shared with other networks (netshare_title): under the check number, in the question before a share is turned on.
+msgctxt "netshare_check_line"
+msgid "Compare it with the other person first. If it differs, don’t turn it on."
+msgstr "Compare it with the other person first. If it differs, don’t turn it on."
+
+#. Shared with other networks (netshare_title): the label of a row of digits that both people see and compare.
+msgctxt "netshare_check_number"
+msgid "Check number"
+msgstr "Check number"
+
+#. Shared with other networks (netshare_title): the title over the new invite's code.
+msgctxt "netshare_code"
+msgid "Your code"
+msgstr "Your code"
+
+#. Shared with other networks (netshare_title): the field for that code.
+msgctxt "netshare_code_field"
+msgid "Code from the other network"
+msgstr "Code from the other network"
+
+#. Shared with other networks (netshare_title): under the new invite's code.
+msgctxt "netshare_code_line"
+msgid "Give it to an admin of the other network. It’s shown only now, and works once."
+msgstr "Give it to an admin of the other network. It’s shown only now, and works once."
+
+#. Shared with other networks (netshare_title): under the list, while it lacks some: there are more than it holds, or a part can't be read now.
+msgctxt "netshare_cut"
+msgid "Some shares aren’t shown"
+msgstr "Some shares aren’t shown"
+
+#. Shared with other networks (netshare_title): a warning on a share that works: only that device can keep it going, and it hasn't been online. {date} is a date with its time. {device} is a device's name.
+msgctxt "netshare_due"
+msgid "Ends {0} unless {1} comes online"
+msgstr "Ends {0} unless {1} comes online"
+
+#. Shared with other networks (netshare_title): the page while there is no share in either direction.
+msgctxt "netshare_empty"
+msgid "Nothing is shared with another network"
+msgstr "Nothing is shared with another network"
+
+#. Shared with other networks (netshare_title): the button that ends a share for both networks, and the title of its question.
+msgctxt "netshare_end"
+msgid "End sharing"
+msgstr "End sharing"
+
+#. Shared with other networks (netshare_title): the question before a share is ended.
+msgctxt "netshare_end_line"
+msgid "It ends on both sides, at once and for everybody. What was sent stays sent."
+msgstr "It ends on both sides, at once and for everybody. What was sent stays sent."
+
+#. Shared with other networks (netshare_title): the button for a person who got a code from another network, and the title of the sheet it opens.
+msgctxt "netshare_enter_code"
+msgid "Enter a code"
+msgstr "Enter a code"
+
+#. Shared with other networks (netshare_title): the heading over what this network shares with others.
+msgctxt "netshare_given"
+msgid "You share"
+msgstr "You share"
+
+#. Shared with other networks (netshare_title): the label of the address at which this network's devices reach a target of another network.
+msgctxt "netshare_here"
+msgid "On this device"
+msgstr "On this device"
+
+#. Shared with other networks (netshare_title): what a target is: one device with every port of it.
+msgctxt "netshare_kind_device"
+msgid "Device"
+msgstr "Device"
+
+#. Shared with other networks (netshare_title): what a target is: one service, a protocol and a port on a device.
+msgctxt "netshare_kind_service"
+msgid "Service"
+msgstr "Service"
+
+#. Shared with other networks (netshare_title): what a target is: a range of addresses that a device reaches.
+msgctxt "netshare_kind_subnet"
+msgid "Subnet"
+msgstr "Subnet"
+
+#. Shared with other networks (netshare_title): over the list of what the entered code offers, before anything is accepted. {network} is the other network's name, or netshare_other_network.
+msgctxt "netshare_look_from"
+msgid "{} shares this with your network:"
+msgstr "{} shares this with your network:"
+
+#. Shared with other networks (netshare_title): the entered code's invite needs more free addresses than this network has. Nothing was accepted.
+msgctxt "netshare_look_no_room"
+msgid "Your network has no room for it. End a share you don’t need."
+msgstr "Your network has no room for it. End a share you don’t need."
+
+#. Shared with other networks (netshare_title): the entered code was made in this same network.
+msgctxt "netshare_look_own"
+msgid "This code is from your own network."
+msgstr "This code is from your own network."
+
+#. Shared with other networks (netshare_title): while the entered code's invite is read.
+msgctxt "netshare_look_reading"
+msgid "Looking…"
+msgstr "Looking…"
+
+#. Shared with other networks (netshare_title): the entered code's invite has an address range that no network can take. Nothing was accepted.
+msgctxt "netshare_look_too_large"
+msgid "A shared subnet is too large for your network. Ask for a smaller one."
+msgstr "A shared subnet is too large for your network. Ask for a smaller one."
+
+#. Shared with other networks (netshare_title): the button that makes the invite for what was picked.
+msgctxt "netshare_make_code"
+msgid "Make the code"
+msgstr "Make the code"
+
+#. Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.
+msgctxt "netshare_no_code"
+msgid "This code doesn’t work. Ask for a new one."
+msgstr "This code doesn’t work. Ask for a new one."
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: a code's offer was accepted.
+msgctxt "netshare_notice_accepted"
+msgid "Accepted. The other network turns it on."
+msgstr "Accepted. The other network turns it on."
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: nothing was done, because the share isn't what the person was shown.
+msgctxt "netshare_notice_changed"
+msgid "It changed since you saw it. Look again."
+msgstr "It changed since you saw it. Look again."
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: a share was ended.
+msgctxt "netshare_notice_ended"
+msgid "Sharing ended"
+msgstr "Sharing ended"
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: a code was made.
+msgctxt "netshare_notice_invited"
+msgid "The invite is made"
+msgstr "The invite is made"
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: the person's key or passkey wasn't used.
+msgctxt "netshare_notice_not_confirmed"
+msgid "Not confirmed. Nothing changed."
+msgstr "Not confirmed. Nothing changed."
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: a share was turned on.
+msgctxt "netshare_notice_on"
+msgid "Sharing is on"
+msgstr "Sharing is on"
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: the line of a share that is over was removed.
+msgctxt "netshare_notice_removed"
+msgid "Removed"
+msgstr "Removed"
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: the connection ended before an answer.
+msgctxt "netshare_notice_unsure"
+msgid "No answer came. The list will show how it went."
+msgstr "No answer came. The list will show how it went."
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: this device may use a share.
+msgctxt "netshare_notice_using"
+msgid "This device can use it now"
+msgstr "This device can use it now"
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: an invite's code stopped working.
+msgctxt "netshare_notice_withdrawn"
+msgid "The invite is withdrawn"
+msgstr "The invite is withdrawn"
+
+#. Shared with other networks (netshare_title): what came of the person's act, a short notice: there is no connection; also where a code can't be looked up.
+msgctxt "netshare_offline"
+msgid "You are offline. Nothing changed."
+msgstr "You are offline. Nothing changed."
+
+#. Shared with other networks (netshare_title): stands for the other network's name where that isn't known yet, also as {network} in other texts.
+msgctxt "netshare_other_network"
+msgid "The other network"
+msgstr "The other network"
+
+#. Shared with other networks (netshare_title): the title over the list of devices, services and subnets to pick from.
+msgctxt "netshare_pick"
+msgid "What do you share?"
+msgstr "What do you share?"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: ended, because the network got another address block, so the shared addresses could mean other devices.
+msgctxt "netshare_reason_addresses_changed"
+msgid "Your network’s addresses changed. Share it again."
+msgstr "Your network’s addresses changed. Share it again."
+
+#. Shared with other networks (netshare_title): the reason on a share's line: ended by a person of the other network.
+msgctxt "netshare_reason_ended_there"
+msgid "The other network ended it"
+msgstr "The other network ended it"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: ended, because who made or accepted it left the network or lost the role.
+msgctxt "netshare_reason_maker_left"
+msgid "The person who set it up isn’t an admin any more"
+msgstr "The person who set it up isn’t an admin any more"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: refused, because the other network has no free addresses left for what was shared.
+msgctxt "netshare_reason_no_room"
+msgid "The other network has no room for it"
+msgstr "The other network has no room for it"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: paused by something on the other side, which isn't told here.
+msgctxt "netshare_reason_other_network"
+msgid "The other network can’t share right now"
+msgstr "The other network can’t share right now"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, because this network's plan has no sharing with other networks now.
+msgctxt "netshare_reason_own_plan"
+msgid "Your plan doesn’t include it now"
+msgstr "Your plan doesn’t include it now"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, because this network may not share outward now, for example after an unpaid bill.
+msgctxt "netshare_reason_own_standing"
+msgid "Your network can’t share right now"
+msgstr "Your network can’t share right now"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: paused, until that device is online: only it can keep the share going. {device} is a device's name. Sidecar is the product's name.
+msgctxt "netshare_reason_renewal"
+msgid "Open Sidecar on {}"
+msgstr "Open Sidecar on {}"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: ended, because every shared device or service is gone.
+msgctxt "netshare_reason_targets_gone"
+msgid "What was shared isn’t there any more"
+msgstr "What was shared isn’t there any more"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: ended, because the time that was chosen has run out.
+msgctxt "netshare_reason_time"
+msgid "Its time is over"
+msgstr "Its time is over"
+
+#. Shared with other networks (netshare_title): the reason on a share's line: refused, because one of the shared address ranges is wider than any network can take.
+msgctxt "netshare_reason_too_large"
+msgid "A shared subnet is too large"
+msgstr "A shared subnet is too large"
+
+#. Shared with other networks (netshare_title): the question before the line of a share that is over is removed.
+msgctxt "netshare_remove_line"
+msgid "It only leaves this list."
+msgstr "It only leaves this list."
+
+#. Shared with other networks (netshare_title): the search field over that list.
+msgctxt "netshare_search"
+msgid "Search devices and services"
+msgstr "Search devices and services"
+
+#. Shared with other networks (netshare_title): on the page of one share that has gone from the list.
+msgctxt "netshare_selected_gone"
+msgid "This share isn’t there any more"
+msgstr "This share isn’t there any more"
+
+#. Shared with other networks (netshare_title): the button that starts a new share.
+msgctxt "netshare_share"
+msgid "Share something"
+msgstr "Share something"
+
+#. On the page of a device or a service: opens "Shared with other networks" with this one picked.
+msgctxt "netshare_share_this"
+msgid "Share with another network"
+msgstr "Share with another network"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: the other network entered the code; an admin here now checks it and turns it on. {network} is the other network's name, or netshare_other_network.
+msgctxt "netshare_state_accepted"
+msgid "{} accepted. Check and turn on"
+msgstr "{} accepted. Check and turn on"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: it is over; the reason stands beside it.
+msgctxt "netshare_state_ended"
+msgid "Ended"
+msgstr "Ended"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: the invite's code was made and nobody entered it. {date} is a date with its time.
+msgctxt "netshare_state_invited"
+msgid "Waiting for the other network. The code works until {}"
+msgstr "Waiting for the other network. The code works until {}"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: the invite was made on another device, the only one that can turn the share on.
+msgctxt "netshare_state_invited_elsewhere"
+msgid "Invited on another device. Turn it on there."
+msgstr "Invited on another device. Turn it on there."
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: it works. {date} is a date with its time.
+msgctxt "netshare_state_on"
+msgid "On until {}"
+msgstr "On until {}"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: this device may use what the other network shares. {date} is a date with its time.
+msgctxt "netshare_state_on_here"
+msgid "On for this device until {}"
+msgstr "On for this device until {}"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: it carries nothing now though nobody ended it; the reason stands beside it.
+msgctxt "netshare_state_paused"
+msgid "Paused"
+msgstr "Paused"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: the other network turned it on, and this device hasn't asked to use it.
+msgctxt "netshare_state_ready"
+msgid "Turned on. Not used on this device yet"
+msgstr "Turned on. Not used on this device yet"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: the other network could not take it; the reason stands beside it.
+msgctxt "netshare_state_refused"
+msgid "Refused"
+msgstr "Refused"
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: accepting it here was cut off, and entering the same code again finishes it.
+msgctxt "netshare_state_unfinished"
+msgid "Not finished. Enter the code again."
+msgstr "Not finished. Enter the code again."
+
+#. Shared with other networks (netshare_title): a line of one share, where it stands: accepted here; an admin of the other network has to turn it on. {network} is the other network's name, or netshare_other_network.
+msgctxt "netshare_state_waiting"
+msgid "Waiting for {} to turn it on"
+msgstr "Waiting for {} to turn it on"
+
+#. Shared with other networks (netshare_title): the heading over what other networks share with this one.
+msgctxt "netshare_taken"
+msgid "Shared with you"
+msgstr "Shared with you"
+
+#. Shared with other networks (netshare_title): on one target of a share that still works: this one doesn't.
+msgctxt "netshare_target_gone"
+msgid "Not there any more"
+msgstr "Not there any more"
+
+#. Shared with other networks (netshare_title): the heading over a share's devices, services and subnets.
+msgctxt "netshare_targets"
+msgid "What is shared"
+msgstr "What is shared"
+
+#. Account > Bridge: the row, and the title of the page it opens: what this network shares with networks of other people, and what they share with it.
+msgctxt "netshare_title"
+msgid "Shared with other networks"
+msgstr "Shared with other networks"
+
+#. Shared with other networks (netshare_title): the button on a share the other network accepted, and the title of the question it opens.
+msgctxt "netshare_turn_on"
+msgid "Turn on"
+msgstr "Turn on"
+
+#. Shared with other networks (netshare_title): the question before a share is turned on, over the list of its targets. {network} is the other network's name, or netshare_other_network.
+msgctxt "netshare_turn_on_line"
+msgid "{} can then reach:"
+msgstr "{} can then reach:"
+
+#. Shared with other networks (netshare_title): the button on a share that is turned on and that this device doesn't use yet, and the title of its question.
+msgctxt "netshare_use"
+msgid "Use on this device"
+msgstr "Use on this device"
+
+#. Shared with other networks (netshare_title): the question before this device uses a share.
+msgctxt "netshare_use_line"
+msgid "This device alone can then reach what is shared, for 30 days at most. The other network can’t reach this device."
+msgstr "This device alone can then reach what is shared, for 30 days at most. The other network can’t reach this device."
+
+#. Shared with other networks (netshare_title): the act waits for an approval, which the button beside this opens.
+msgctxt "netshare_waiting_approval"
+msgid "This has to be approved first"
+msgstr "This has to be approved first"
+
+#. Shared with other networks (netshare_title): the button that makes an invite's code stop working, and the title of its question.
+msgctxt "netshare_withdraw"
+msgid "Withdraw invite"
+msgstr "Withdraw invite"
+
+#. Shared with other networks (netshare_title): the question before an invite is withdrawn.
+msgctxt "netshare_withdraw_line"
+msgid "The code stops working."
+msgstr "The code stops working."
+
 #. Provide control mode option that provides bandwidth only to peers in the same network.
 msgctxt "network"
 msgid "Network"
