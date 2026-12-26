@@ -673,7 +673,9 @@ void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::AdvancedSpeedRow& 
   advanced::SpeedRowWords words;
   words.latency = Format(T_("dns_lookup_latency", "{} ms"), result.LatencyMillis);
   words.latencyNone = Format(T_("dns_lookup_latency", "{} ms"), dash);
-  words.speed = Format(T_("provide_share_speed_mbps", "{} Mbps"), result.SpeedMbps);
+  // the test could measure no more: the provider may be faster
+  words.speed = result.SpeedAtLeast ? Format(T_("advanced_speed_at_least", "{} Mbps or more"), result.SpeedMbps)
+                                    : Format(T_("provide_share_speed_mbps", "{} Mbps"), result.SpeedMbps);
   words.speedNone = Format(T_("provide_share_speed_mbps", "{} Mbps"), dash);
   words.dash = dash;
   words.latencyHeading = T_("advanced_latency", "Latency");
