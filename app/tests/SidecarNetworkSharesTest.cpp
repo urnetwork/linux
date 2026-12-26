@@ -60,3 +60,14 @@ UR_TEST(SidecarNetworkShares_OneOfBridgeIsPickedOnce) {
   const std::string bridge = wiring::ReadCode("sidecar/account/BridgeScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(bridge, "context().open(Route{kNetworkShares, key})"));
 }
+
+// A network whose storage isn't with us can't share for now: the page, a share and a step
+// that was refused each say so, and none of them falls back to a word for something else.
+UR_TEST(SidecarNetworkShares_OwnStorageSaysWhy) {
+  const std::string page = Page();
+  for (const char* id :
+       {"id == urnet::SidecarNetworkSharesBlockedOwnStorage)",
+        "id == urnet::SidecarNetworkShareReasonOwnStorage)",
+        "id == urnet::SidecarNetworkShareOutcomeOwnStorage)"})
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, id));
+}

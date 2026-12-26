@@ -57,6 +57,9 @@ std::string BlockedText(const std::string& id) {
     return T_("netshare_blocked_device", "This device only shows shares. Use another device.");
   if (id == urnet::SidecarNetworkSharesBlockedPlan)
     return T_("netshare_blocked_plan", "Your plan doesn’t include sharing with other networks.");
+  if (id == urnet::SidecarNetworkSharesBlockedOwnStorage)
+    return T_("netshare_blocked_own_storage",
+              "Sharing with another network needs your storage with us for now.");
   if (id == urnet::SidecarNetworkSharesBlockedBetaOff) return T_("coming_soon", "Coming soon");
   return T_("sidecar_state_unavailable", "Not available right now");
 }
@@ -70,6 +73,8 @@ std::string ReasonText(const Share& share) {
     return T_("netshare_reason_too_large", "A shared subnet is too large");
   if (id == urnet::SidecarNetworkShareReasonOwnPlan)
     return T_("netshare_reason_own_plan", "Your plan doesn’t include it now");
+  if (id == urnet::SidecarNetworkShareReasonOwnStorage)
+    return T_("netshare_reason_own_storage", "It needs your storage with us for now");
   if (id == urnet::SidecarNetworkShareReasonOwnStanding)
     return T_("netshare_reason_own_standing", "Your network can’t share right now");
   if (id == urnet::SidecarNetworkShareReasonOtherNetwork)
@@ -211,6 +216,8 @@ std::string NoticeText(const std::string& id) {
     return T_("team_reason_role", "Your role doesn’t include this.");
   if (id == urnet::SidecarNetworkShareOutcomePlan)
     return BlockedText(urnet::SidecarNetworkSharesBlockedPlan);
+  if (id == urnet::SidecarNetworkShareOutcomeOwnStorage)
+    return BlockedText(urnet::SidecarNetworkSharesBlockedOwnStorage);
   if (id == urnet::SidecarNetworkShareOutcomeStanding)
     return T_("netshare_reason_own_standing", "Your network can’t share right now");
   if (id == urnet::SidecarNetworkShareOutcomeNoRoom ||
