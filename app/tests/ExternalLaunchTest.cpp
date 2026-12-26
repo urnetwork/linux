@@ -11,12 +11,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <regex>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace el = urnw::ext_launch;
@@ -55,6 +57,60 @@ UR_TEST(ExternalLaunch_OnlyPlainUris) {
   UR_EXPECT_TRUE(el::IsFileUri("file:///tmp"));
   UR_EXPECT_TRUE(el::IsFileUri("FILE:///tmp"));
   UR_EXPECT_FALSE(el::IsFileUri("https://file:"));
+}
+
+// What a sign-in opens is the provider's page: https alone, and no name before the host.
+UR_TEST(ExternalLaunch_ASignInsPageIsHttpsAlone) {
+  for (const char* const page : {"https://accounts.example/authorize?state=s&code_challenge=c",
+                                 "HTTPS://accounts.example", "https://accounts.example:8443/a#b",
+                                 "https://accounts.example?login_hint=a@example.com"}) {
+    UR_EXPECT_TRUE_MSG(page, el::IsSignInPage(page));
+  }
+  for (const char* const other :
+       {"http://accounts.example/authorize", "http://127.0.0.1:8080/", "https://", "https:///path",
+        "https://?state=s", "https://:443/", "https:accounts.example", "https://me@accounts.example/",
+        "https://accounts.example\\@other.example/", "https://a b.example/", "file:///etc/passwd",
+        "javascript:alert(1)", "-https://accounts.example", ""}) {
+    UR_EXPECT_TRUE_MSG(other, !el::IsSignInPage(other));
+  }
+}
+
+// The sign-in's thread is told what became of the page, and a page it no longer waits for
+// isn't opened.
+UR_TEST(ExternalLaunch_TheMainLoopAnswersOrOpensNothing) {
+  using std::chrono::milliseconds;
+  for (const bool opened : {true, false}) {
+    el::MainLoopAsk ask;
+    std::thread loop([&ask, opened] {
+      if (ask.Begin()) ask.Answer(opened);
+    });
+    UR_EXPECT_EQ(opened, ask.Wait(std::chrono::minutes(1)));
+    loop.join();
+  }
+  el::MainLoopAsk late;
+  UR_EXPECT_FALSE(late.Wait(milliseconds(1)));
+  UR_EXPECT_FALSE(late.Begin());
+  // begun in time: its answer counts, however long the launch takes
+  el::MainLoopAsk slow;
+  UR_EXPECT_TRUE(slow.Begin());
+  std::thread loop([&slow] {
+    std::this_thread::sleep_for(milliseconds(20));
+    slow.Answer(true);
+  });
+  UR_EXPECT_TRUE(slow.Wait(milliseconds(1)));
+  loop.join();
+}
+
+// Without an opener the sdk says of every service, cloud and plan that it can't be connected here.
+UR_TEST(ExternalLaunch_EverySidecarOpensItsSignInPages) {
+  const std::string host = wiring::ReadCode("sidecar/Host.cpp");
+  const std::string opens = wiring::FunctionBody(host, "void OpenSignInPagesOf(");
+  UR_EXPECT_TRUE(wiring::Before(opens, "urnet_sidecar_set_page_opener(", "sidecar.handle(),"));
+  UR_EXPECT_TRUE(wiring::Contains(opens, "ext_launch::OpenSignInPage(url)"));
+  // the only place a Sidecar comes from, and before the shell and the pages have it
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(host, "getSidecar()"));
+  UR_EXPECT_TRUE(wiring::Before(host, "OpenSignInPagesOf(sidecar);",
+                                "SetSidecar(std::make_shared<const urnet::Sidecar>("));
 }
 
 UR_TEST(ExternalLaunch_SystemdRunArgv) {

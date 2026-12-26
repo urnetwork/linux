@@ -7,6 +7,7 @@
 
 #include "ApiKeysPresentation.hpp"
 #include "ClientEvents.hpp"
+#include "ExternalLaunch.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 #include "sidecar/EraseRules.hpp"
@@ -14,6 +15,19 @@
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar {
+namespace {
+
+// The page of a sign-in that ur runs, on one of the sdk's threads. Without it no service, cloud
+// or plan can be connected. The sdk's plain call: a sign-in that is under way can outlive the
+// Sidecar, and with it a callback that is kept there.
+void OpenSignInPagesOf(const urnet::Sidecar& sidecar) {
+  urnet_sidecar_set_page_opener(
+      sidecar.handle(),
+      +[](void*, const char* url) { return url != nullptr && ext_launch::OpenSignInPage(url); },
+      nullptr);
+}
+
+}  // namespace
 
 // The sdk's shell controller over the Api in use, and the sidecar it reads for its
 // badges and bar. The worker's alone.
@@ -235,6 +249,8 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     }
     if (!sidecar_ || generation_ != snapshot->generation) {
       generation_ = snapshot->generation;
+      // before any page asks whether a sign-in can begin
+      OpenSignInPagesOf(sidecar);
       SetSidecar(std::make_shared<const urnet::Sidecar>(std::move(sidecar)));
       sidecarEvents_ = sidecar_->addEventListener(
           [changed = Changed()](std::optional<urnet::SidecarEvent>) { changed(); });
