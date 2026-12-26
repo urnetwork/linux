@@ -165,7 +165,9 @@ OptimizeRow::OptimizeRow() {
   content->append(*text_);
   line_->set_child(*content);
   line_->signal_clicked().connect([this] {
-    if (optimize::RowFor(snapshot_).tap && on_optimize) on_optimize();
+    if (!optimize::RowFor(snapshot_).tap || !on_optimize) return;
+    tapped_ = true;
+    on_optimize();
   });
   add(*line_);
   set_visible_child(*empty_);
@@ -193,7 +195,9 @@ Glib::ustring OptimizeRow::Text(optimize::Words words, int64_t removedCount) {
 
 void OptimizeRow::Apply(const optimize::Snapshot& snapshot) {
   if (snapshot == snapshot_) return;  // the page's clock reads it again and again
-  const bool announces = optimize::Announces(snapshot_, snapshot);
+  const bool announces = optimize::Announces(snapshot_, snapshot, tapped_);
+  // the tap is answered by the next state, whatever it is
+  if (snapshot.state != optimize::kStateReady) tapped_ = false;
   snapshot_ = snapshot;
   const optimize::Row row = optimize::RowFor(snapshot);
   if (!row.shows) {

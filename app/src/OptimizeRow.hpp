@@ -41,6 +41,7 @@ class OptimizeRow : public Gtk::Stack {
   ProgressRing* ring_ = nullptr;
   Gtk::Label* text_ = nullptr;
   optimize::Snapshot snapshot_;
+  bool tapped_ = false;  // a tap here not answered yet, for what is announced
   Glib::ustring name_;
 };
 

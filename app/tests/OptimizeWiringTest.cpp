@@ -105,8 +105,8 @@ UR_TEST(OptimizeWiring_TheRowDrawsTheSnapshot) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(page, "void ConnectPage::RefreshFeeds(bool force) {"), "ApplyOptimize();"));
   const std::string row = wiring::ReadCode("OptimizeRow.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(
-      row, "if (optimize::RowFor(snapshot_).tap && on_optimize) on_optimize();"));
+  UR_EXPECT_TRUE(OptimizeInOrder(row, {"if (!optimize::RowFor(snapshot_).tap || !on_optimize) return;",
+                                       "tapped_ = true;", "on_optimize();"}));
   // its ring is the speed check's, at the sdk's progress
   UR_EXPECT_TRUE(wiring::Contains(row, "ring_->SetProgress(snapshot.progress, Glib::ustring());"));
 }
@@ -130,7 +130,8 @@ UR_TEST(OptimizeWiring_TheWordsAreTheCatalogs) {
 UR_TEST(OptimizeWiring_TheLineReadsToAssistiveTech) {
   const std::string row = wiring::ReadCode("OptimizeRow.cpp");
   UR_EXPECT_TRUE(OptimizeInOrder(
-      row, {"optimize::Announces(snapshot_, snapshot);", "advanced::SpeedRingName(",
+      row, {"optimize::Announces(snapshot_, snapshot, tapped_);",
+            "if (snapshot.state != optimize::kStateReady) tapped_ = false;", "advanced::SpeedRingName(",
             "kit::SetAccessibleLabel(*line_, name);", "GTK_ACCESSIBLE_PROPERTY_DESCRIPTION, hint.c_str()",
             "GTK_ACCESSIBLE_STATE_DISABLED", "row.tap ? FALSE : TRUE",
             "if (announces && get_mapped()) {", "gtk_accessible_announce("}));

@@ -122,21 +122,24 @@ UR_TEST(Optimize_TheTapIsTheSdks) {
   UR_EXPECT_FALSE(opt::RowFor(snapshot).tap);
 }
 
-// A screen reader hears a run the user started and each result once; a run
-// that starts by itself says nothing at its start, and neither does a window
-// shown again in the middle of one.
+// A screen reader hears a run the user started on this row and each result
+// once; a run that starts by itself or in the Advanced panel says nothing at
+// its start, and neither does a window shown again in the middle of one.
 UR_TEST(Optimize_WhatAScreenReaderIsTold) {
   const opt::Snapshot removed = Done("removed", 3, "connect_optimize_removed");
-  UR_EXPECT_TRUE(opt::Announces(Ready(), Running(0, false)));
-  UR_EXPECT_FALSE(opt::Announces(Ready(), Running(0, true)));
-  UR_EXPECT_FALSE(opt::Announces(Waiting(), Running(0, true)));
-  UR_EXPECT_FALSE(opt::Announces(Running(0.2, false), Running(0.3, false)));
-  UR_EXPECT_TRUE(opt::Announces(Running(0.9, false), removed));
-  UR_EXPECT_TRUE(opt::Announces(Running(0.9, true), removed));
-  UR_EXPECT_FALSE(opt::Announces(removed, removed));
-  UR_EXPECT_FALSE(opt::Announces(removed, Ready()));
-  UR_EXPECT_FALSE(opt::Announces(opt::Snapshot{}, Running(0.4, false)));
-  UR_EXPECT_FALSE(opt::Announces(opt::Snapshot{}, removed));
+  UR_EXPECT_TRUE(opt::Announces(Ready(), Running(0, false), true));
+  // the Advanced panel's speed check, which nobody tapped here
+  UR_EXPECT_FALSE(opt::Announces(Ready(), Running(0, false), false));
+  UR_EXPECT_FALSE(opt::Announces(Ready(), Running(0, true), false));
+  UR_EXPECT_FALSE(opt::Announces(Ready(), Running(0, true), true));
+  UR_EXPECT_FALSE(opt::Announces(Waiting(), Running(0, true), false));
+  UR_EXPECT_FALSE(opt::Announces(Running(0.2, false), Running(0.3, false), true));
+  UR_EXPECT_TRUE(opt::Announces(Running(0.9, false), removed, false));
+  UR_EXPECT_TRUE(opt::Announces(Running(0.9, true), removed, false));
+  UR_EXPECT_FALSE(opt::Announces(removed, removed, false));
+  UR_EXPECT_FALSE(opt::Announces(removed, Ready(), false));
+  UR_EXPECT_FALSE(opt::Announces(opt::Snapshot{}, Running(0.4, false), true));
+  UR_EXPECT_FALSE(opt::Announces(opt::Snapshot{}, removed, false));
 }
 
 UR_TEST(Optimize_ThePercentIsSpokenInTens) {
