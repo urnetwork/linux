@@ -16,6 +16,7 @@
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamDelete.hpp"
 #include "sidecar/account/TeamLeave.hpp"
+#include "sidecar/account/TeamRepair.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -628,6 +629,8 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddBlock(read_);
     column().AddCard(refused_);
     column().AddCard(networks_);
+    closedTitle_ = column().AddTitle(T_("team_networks_closed", "Closed to you for now"));
+    column().AddCard(closed_);
     Open([](const urnet::Sidecar& sidecar,
             const urnet::Api& api) { return sidecar.openTeamViewController(api); },
          [](const Controller& c) { c.openNetworks(); });
@@ -676,7 +679,15 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
       });
       row.set_sensitive(!going);
     });
-    refused_.Show(change ? RefusalText(change->error_id, change->error_message) : "");
+    ShowRefusal(change, going);
+    ShowClosed(view.body == ReadBody::Content ? ValuesOf(snapshot->networks_closed)
+                                              : std::vector<Closed>{},
+               going, change ? change->network_id : std::string());
+    if (change && change->state_id == urnet::SidecarTeamStepRepair) {
+      OpenRepair();
+    } else {
+      repairs_ = false;
+    }
     // asked once, as if its row was pressed
     for (const Network& network : networks) {
       if (network.network_id != wants_ || std::exchange(asked_, true)) continue;
@@ -685,6 +696,80 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
+  using Closed = urnet::SidecarTeamClosedNetworkRow;
+
+  // Why a switch didn't go through, and what helps.
+  void ShowRefusal(const std::optional<urnet::SidecarTeamSwitch>& change, bool going) {
+    if (!change || change->error_id.empty()) {
+      refused_.Show("");
+      return;
+    }
+    if (change->error_id == urnet::SidecarTeamErrorSignInAgain) {
+      refused_.Show(T_("api_error_sign_in_again", "Sign in again, then try once more."),
+                    Action{T_("sign_in", "Sign in"),
+                           [this] { context().host.SignInToAccount(); }});
+      return;
+    }
+    refused_.Show(change->error_id == urnet::SidecarTeamErrorOwnProvider
+                      ? T_("team_sso_open", "Sign in through your Team to open it")
+                      : RefusalText(change->error_id, change->error_message),
+                  change->can_repair ? std::optional<Action>(RepairAction(change->network_id, going))
+                                     : std::nullopt);
+  }
+
+  // The person's Teams that they can't use now: what each waits for, and no way to it but an
+  // Owner's repair of its sign-in.
+  void ShowClosed(const std::vector<Closed>& closed, bool going, const std::string& changes) {
+    closedTitle_->set_visible(!closed.empty());
+    std::vector<std::string> keys;
+    for (const Closed& team : closed) keys.push_back(team.network_id);
+    closed_.Show(keys, [&](Row& row, size_t i) {
+      const Closed& team = closed[i];
+      row.SetTitle(Outside(team.name));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(JoinFacts({TeamRole(team.role_id), ClosedWords(team.reason_id)}));
+      if (team.can_repair) row.SetAction(RepairAction(team.network_id, going));
+      row.SetBusy(going && changes == team.network_id);
+    });
+  }
+
+  static std::string ClosedWords(const std::string& reason) {
+    if (reason == urnet::SidecarTeamClosedAwaitsAdmin)
+      return T_("team_sso_waiting_text",
+                "An admin has to let you in. Then sign in through your Team again.");
+    if (reason == urnet::SidecarTeamClosedAwaitsSeat)
+      return T_("team_seat_waiting_self",
+                "Every seat in the team is taken. You get access once one is free or added.");
+    if (reason == urnet::SidecarTeamClosedSignInDue)
+      return T_("team_sso_access_ended", "Your access ended. Sign in through your Team again.");
+    return {};
+  }
+
+  Action RepairAction(const std::string& networkId, bool going) {
+    return {T_("team_repair_open", "Repair the sign-in"),
+            [this, networkId] {
+              Act([networkId](const Controller& c) { c.repairSignIn(networkId); });
+            },
+            false, !going};
+  }
+
+  // The answer to that act gave the repair, which the sdk holds until its page takes it.
+  void OpenRepair() {
+    if (std::exchange(repairs_, true)) return;
+    const auto stay = [this, alive = alive()] {
+      if (!alive.expired()) Act([](const Controller& c) { c.stayHere(); });
+    };
+    auto* over = dynamic_cast<Gtk::Window*>(get_root());
+    const auto& api = context().host.attached().api;
+    if (!over || !api) return stay();
+    urnet::TeamRepairViewController repair = api->openTeamRepairViewController();
+    if (!repair) return stay();
+    repair_ = std::make_unique<TeamRepairWindow>(*over, context().host.loops(), std::move(repair),
+                                                 stay);
+    repair_->present();
+  }
+
   // The page that led here is about that Team, so it opens there.
   std::function<std::vector<Route>()> Arrival(const std::string& networkId) const {
     if (wants_.empty() || networkId != wants_) return {};
@@ -706,6 +791,10 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   MessageCard refused_;
   KeyedGroup networks_;
+  Gtk::Label* closedTitle_ = nullptr;
+  KeyedGroup closed_;
+  bool repairs_ = false;  // its window was opened for the act that is there now
+  std::unique_ptr<TeamRepairWindow> repair_;
   bool went_ = false;  // to another network: this one's pages are on their way out
   std::string wants_;  // the network that the page was opened for, "" for none
   bool asked_ = false;
@@ -885,6 +974,27 @@ void AddPreviews(Areas& areas) {
   refused.switching->error_id = urnet::SidecarTeamErrorChanged;
   areas.AddPreview("team-networks-refused",
                    {Section::Account, {}, MakesSample<TeamNetworksScreen>(refused)});
+  Snapshot closed = SampleNetworks();
+  const auto shut = [](const char* id, const char* name, const char* role, const char* reason,
+                       bool repair) {
+    urnet::SidecarTeamClosedNetworkRow row;
+    row.network_id = id;
+    row.name = name;
+    row.role_id = role;
+    row.reason_id = reason;
+    row.can_repair = repair;
+    return row;
+  };
+  closed.networks_closed = {
+      shut("n7", "contoso", urnet::SidecarTeamRoleOwner, urnet::SidecarTeamClosedSignInDue, true),
+      shut("n8", "fabrikam", urnet::SidecarTeamRoleMember, urnet::SidecarTeamClosedAwaitsAdmin,
+           false)};
+  closed.switching = urnet::SidecarTeamSwitch{};
+  closed.switching->network_id = "n7";
+  closed.switching->state_id = urnet::SidecarTeamStepFailed;
+  closed.switching->error_id = urnet::SidecarTeamErrorOwnProvider;
+  areas.AddPreview("team-networks-closed",
+                   {Section::Account, {}, MakesSample<TeamNetworksScreen>(closed)});
 }
 #endif
 
