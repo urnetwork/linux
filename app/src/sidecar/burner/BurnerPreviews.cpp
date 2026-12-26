@@ -93,6 +93,15 @@ void AddPreviews(Areas& areas) {
           R"({"version":1,"need_count":0,"mail_state":"off","turned_off":true,"can_turn_on":true})");
   AddHome(areas, "home-turned-off-member", turnedOff, {},
           R"({"version":1,"need_count":0,"mail_state":"off","turned_off":true})");
+  // the same with addresses, which stay with their mail and logins under it
+  std::string kept = FullHome();
+  const std::string writes = R"("can_add_inbox":true,"can_write":true,)";
+  if (const size_t at = kept.find(writes); at != std::string::npos) kept.erase(at, writes.size());
+  kept.insert(kept.size() - 1, R"(,"turned_off":true)");
+  AddHome(areas, "home-turned-off-mail", kept, kOutbox,
+          R"({"version":1,"need_count":0,"mail_state":"off","turned_off":true,"can_turn_on":true})");
+  AddHome(areas, "home-turned-off-mail-member", kept, {},
+          R"({"version":1,"need_count":0,"mail_state":"off","turned_off":true})");
   // this device was just allowed to receive
   std::string starts = FullHome();
   starts.insert(starts.size() - 1, R"(,"starts_at_millis":)" + Ago(-10));

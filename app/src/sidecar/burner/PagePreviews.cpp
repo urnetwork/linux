@@ -795,6 +795,10 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       With(R"("mail_state":"off","turned_off":true,"can_turn_on":true,"own_domains":["example.com"])"));
   add("records-turned-off-member", records, PreviewRecords,
       With(R"("mail_state":"off","turned_off":true)"));
+  // the sign-in was too old for it
+  add("records-turn-off-sign-in", records, PreviewRecords,
+      Records(R"(,"here_state":"on","can_turn_off_here":true,"can_turn_off":true,"act":"turn_off",
+    "task":{"state":"refused","error_id":"sign_in_again"})"));
   add("records-turning-off", records, PreviewRecords,
       Records(R"(,"here_state":"on","act":"turn_off","task":{"state":"running"})"));
   add("records-turn-off-failed", records, PreviewRecords,

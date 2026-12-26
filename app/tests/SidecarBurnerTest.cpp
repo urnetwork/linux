@@ -426,6 +426,30 @@ UR_TEST(BurnerMailSaysItsTimeItsWeekdayOrItsDate) {
   tzset();
 }
 
+// Mail that is off for the whole network is said over a mailbox too: its addresses stay, so
+// it is never the empty home that alone said it.
+UR_TEST(BurnerSaysThatMailIsOffOverTheListsAsWellAsInTheirPlace) {
+  const std::string home = wiring::ReadCode("sidecar/burner/HomeScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      home, "const bool offOverMail = mail_->get_visible() && held_.turned_off;"));
+  UR_EXPECT_TRUE(wiring::Contains(home, "} else if ((off || offOverMail) && off_->get_visible()) {"));
+  const size_t card = home.find("page_->AddCard(*off_);");
+  UR_EXPECT_TRUE(card != std::string::npos && card < home.find("page_->AddBlock(*mail_);"));
+  UR_EXPECT_TRUE(std::string(MailOffWords(true).key) == "burner_mail_turned_off");
+  UR_EXPECT_TRUE(std::string(TurnOnMailWords(true).key) == "burner_mail_turn_on_again");
+}
+
+// The question before it says what becomes of everybody's waiting messages, always.
+UR_TEST(BurnerTurnOffForTheNetworkSaysWhatWaits) {
+  std::vector<std::string> keys;
+  for (const Words& words : kTurnOffNetworkWords) keys.push_back(words.key);
+  UR_EXPECT_TRUE(keys == (std::vector<std::string>{"burner_mail_turn_off_network_note",
+                                                   "burner_mail_turn_off_network_waiting"}));
+  const std::string records = wiring::ReadCode("sidecar/burner/RecordsScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(records, "WithDomains(TurnOffNetworkText(),"));
+  UR_EXPECT_TRUE(wiring::Contains(records, "errorId == urnet::SidecarTeamErrorSignInAgain"));
+}
+
 // A chip's press ends before its address is taken away, and by then the page may be closed.
 UR_TEST(BurnerAddressIsTakenAwayOnlyWhileItsPageIsThere) {
   const std::string compose = wiring::ReadCode("sidecar/burner/ComposeScreen.cpp");

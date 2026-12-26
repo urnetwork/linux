@@ -37,6 +37,9 @@ Words Refusal(const std::string& errorId) {
     return {"burner_records_admin", "An Owner or Admin can fix this"};
   // turned off while this device was turning it on for itself
   if (errorId == "MAIL_TURNED_OFF") return MailOffWords(true);
+  // refused for the age of the sign-in, and nothing was done
+  if (errorId == urnet::SidecarTeamErrorSignInAgain)
+    return {"api_error_sign_in_again", "Sign in again, then try once more."};
   if (errorId == urnet::SidecarMailErrorBegunElsewhere) {
     return {"burner_records_unfinished_unnamed",
             "Another device started to turn on mail but didn’t finish."};
@@ -610,14 +613,18 @@ class RecordsScreen : public Screen {
     if (!held_.own_domains || held_.own_domains->empty()) return does;
     return does + "\n\n" + Format(format, DomainsText(*held_.own_domains));
   }
+  // For the whole network, so with everybody's messages that wait to go out.
+  static std::string TurnOffNetworkText() {
+    std::string text;
+    for (const Words& words : kTurnOffNetworkWords) {
+      text += (text.empty() ? "" : "\n\n") + std::string(Say_(words));
+    }
+    return text;
+  }
   void AskToTurnOff() {
     Confirm(*this,
             {T_("burner_mail_turn_off_network_ask", "Turn off mail for the whole network?"),
-             WithDomains(T_("burner_mail_turn_off_network_note",
-                            "Mail to all its addresses is refused from then on, and codes sent to "
-                            "them don’t arrive. You may not get into accounts that send codes to "
-                            "these addresses. Your addresses and saved mail stay, and work again "
-                            "when you turn it on."),
+             WithDomains(TurnOffNetworkText(),
                          T_("burner_mail_turn_off_network_domains",
                             "Take out the MX records of {} at your DNS host too. Until then, "
                             "senders keep trying for days before they give up.")),

@@ -427,8 +427,10 @@ class HomeScreen : public Screen {
     const bool off = body == urnet::SidecarBurnerHomeOff;
     const bool never = off && held_.logins_need_mail && !held_.turned_off && !held_.rules;
     never_->set_visible(never);
-    off_->set_visible(!mail_->get_visible() && !elsewhere_->get_visible() && !never &&
-                      !(off && held_.rules));
+    // turned off for the network, which keeps its addresses and saved mail: over them
+    const bool offOverMail = mail_->get_visible() && held_.turned_off;
+    off_->set_visible(offOverMail || (!mail_->get_visible() && !elsewhere_->get_visible() &&
+                                      !never && !(off && held_.rules)));
     const Action turnOn{Say_(TurnOnMailWords(held_.turned_off)),
                         [this] { Open({place::kRecords}); }};
     if (never) {
@@ -444,7 +446,7 @@ class HomeScreen : public Screen {
         attention->set_hexpand(true);
         never_->append(*attention);
       }
-    } else if (off && off_->get_visible()) {
+    } else if ((off || offOverMail) && off_->get_visible()) {
       off_->Say(MailOffText(held_.turned_off, asksToTurnOn_),
                 canTurnOn_ ? std::optional<Action>(turnOn) : std::nullopt);
     } else if (off_->get_visible()) {

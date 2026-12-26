@@ -466,6 +466,18 @@ inline Words TurnOnMailWords(bool turnedOff) {
   return {"burner_records_enable", "Turn on mail"};
 }
 
+// What turning it off for the whole network does, before a person says yes to it. What is
+// left to do for the network's own domains comes after.
+inline constexpr Words kTurnOffNetworkWords[] = {
+    {"burner_mail_turn_off_network_note",
+     "Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. "
+     "You may not get into accounts that send codes to these addresses. Your addresses and "
+     "saved mail stay, and work again when you turn it on."},
+    {"burner_mail_turn_off_network_waiting",
+     "Messages that haven’t gone out yet stay in each person’s Outbox, where they can take them "
+     "back."},
+};
+
 inline Words UnlockWords(const std::string& errorId) {
   if (errorId == "UNLOCK_CHANGED")
     return {"unlock_changed",
