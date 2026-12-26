@@ -14420,7 +14420,7 @@ msgctxt "connections_ending_failed"
 msgid "Couldn’t check what goes with it. Try again."
 msgstr "함께 제거되는 항목을 확인할 수 없습니다. 다시 시도하세요."
 
-#. Settings > Connected services: the sign-in took too long
+#. Settings > Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it
 msgctxt "connections_expired"
 msgid "The sign-in expired. Try again."
 msgstr "로그인이 만료되었습니다. 다시 시도하세요."
@@ -21542,6 +21542,26 @@ msgstr "배수에 대해 자세히 알아보기"
 msgctxt "learn_more_protocol_page"
 msgid "Learn more at the protocol page"
 msgstr "프로토콜 페이지에서 자세히 알아보기"
+
+#. The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.
+msgctxt "left_data_body"
+msgid "This erases the mail, saved logins, sessions and files that earlier sign-ins left here, and their keys. What is only on this device is lost for good, also for other devices that use it. The account still lists this device until you remove it on another one."
+msgstr "이전 로그인이 여기에 남긴 메일, 저장된 로그인 정보, 세션, 파일과 그 키를 지웁니다. 이 기기에만 있는 것은 영구히 사라지며, 이를 사용하는 다른 기기에서도 마찬가지입니다. 다른 기기에서 제거할 때까지 계정에는 이 기기가 계속 표시됩니다."
+
+#. A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.
+msgctxt "left_data_erase"
+msgid "Erase this device’s data"
+msgstr "이 기기의 데이터 지우기"
+
+#. ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.
+msgctxt "left_data_in_use"
+msgid "Somebody is signed in to ur.io in another tab. Sign out there first."
+msgstr "다른 탭에서 ur.io에 로그인되어 있습니다. 먼저 그 탭에서 로그아웃하세요."
+
+#. The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.
+msgctxt "left_data_title"
+msgid "Erase this device’s data?"
+msgstr "이 기기의 데이터를 지울까요?"
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
@@ -29929,7 +29949,7 @@ msgctxt "sign_out_offline"
 msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
 msgstr "오프라인 상태이므로 이 기기는 계속 내 기기로 남습니다. 키와 저장된 내용은 여기에 남아 있으며 다음에 여기에서 로그인하면 다시 찾을 수 있습니다. 이 기기를 제거하려면 온라인일 때 로그아웃하세요."
 
-#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.
 msgctxt "sign_out_own_ur"
 msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
 msgstr "이 컴퓨터에서는 직접 설치한 ur이 Burner와 Bot을 실행하므로 이 컴퓨터는 계속 내 기기로 남습니다. 키와 저장된 내용은 여기에 남아 있으며 ur은 계속 실행됩니다. 이 컴퓨터를 네트워크에서 빼려면 {} 명령을 실행하세요."

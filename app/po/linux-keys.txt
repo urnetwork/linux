@@ -3861,6 +3861,9 @@ leaderboard_tier_rest
 leaderboard_tier_top
 learn_more
 learn_more_protocol_page
+left_data_body
+left_data_erase
+left_data_title
 licenses
 licenses_data_header
 licenses_intro
@@ -4319,6 +4322,7 @@ old_versions_type_name
 old_versions_type_word
 old_versions_uncounted
 old_versions_unnamed
+old_versions_unsent
 old_versions_when
 old_versions_when_now
 old_versions_when_week

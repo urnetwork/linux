@@ -14616,7 +14616,7 @@ msgctxt "connections_ending_failed"
 msgid "Couldn’t check what goes with it. Try again."
 msgstr "Es ließ sich nicht prüfen, was mit entfernt wird. Versuche es noch einmal."
 
-#. Settings > Connected services: the sign-in took too long
+#. Settings > Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it
 msgctxt "connections_expired"
 msgid "The sign-in expired. Try again."
 msgstr "Die Anmeldung ist abgelaufen. Versuche es noch einmal."
@@ -21756,6 +21756,26 @@ msgstr "Mehr über den Multiplikator erfahren"
 msgctxt "learn_more_protocol_page"
 msgid "Learn more at the protocol page"
 msgstr "Mehr erfahren auf der Protokollseite"
+
+#. The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.
+msgctxt "left_data_body"
+msgid "This erases the mail, saved logins, sessions and files that earlier sign-ins left here, and their keys. What is only on this device is lost for good, also for other devices that use it. The account still lists this device until you remove it on another one."
+msgstr "Das löscht die E-Mails, gespeicherten Zugangsdaten, Sitzungen und Dateien, die frühere Anmeldungen hier gelassen haben, und ihre Schlüssel. Was nur auf diesem Gerät ist, geht endgültig verloren, auch für andere Geräte, die es nutzen. Das Konto führt dieses Gerät weiter auf, bis du es auf einem anderen entfernst."
+
+#. A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.
+msgctxt "left_data_erase"
+msgid "Erase this device’s data"
+msgstr "Daten dieses Geräts löschen"
+
+#. ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.
+msgctxt "left_data_in_use"
+msgid "Somebody is signed in to ur.io in another tab. Sign out there first."
+msgstr "In einem anderen Tab ist jemand bei ur.io angemeldet. Melde dich zuerst dort ab."
+
+#. The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.
+msgctxt "left_data_title"
+msgid "Erase this device’s data?"
+msgstr "Daten dieses Geräts löschen?"
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
@@ -30155,11 +30175,6 @@ msgctxt "sign_out_browser_storage_own"
 msgid "Only this browser uses this network’s storage. Removing this browser deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
 msgstr "Nur dieser Browser nutzt den Speicher dieses Netzwerks. Wenn du diesen Browser entfernst, wird der Speicher endgültig gelöscht: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen. URnetwork hat keine Kopie."
 
-#. ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it
-msgctxt "sign_out_browser_storage_shared"
-msgid "Others use this network’s storage in this browser: {}. A browser can’t move its storage yet, so you can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here."
-msgstr "Andere nutzen den Speicher dieses Netzwerks in diesem Browser: {}. Ein Browser kann seinen Speicher noch nicht verschieben, darum kannst du diesen Browser nicht entfernen, solange sie ihn nutzen. Wenn ein Gerät für immer weg ist, entferne es. Du kannst dich trotzdem abmelden und alles hier lassen."
-
 #. ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage can't be read. The button Try again is under it
 msgctxt "sign_out_browser_storage_unknown"
 msgid "The storage in this browser can’t be read right now, so you can’t remove this browser. You can still sign out and leave everything here."
@@ -30205,7 +30220,7 @@ msgctxt "sign_out_offline"
 msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
 msgstr "Du bist offline, darum bleibt dieses Gerät eines deiner Geräte. Seine Schlüssel und was es speichert, bleiben hier, und die nächste Anmeldung hier findet sie wieder. Um dieses Gerät zu entfernen, melde dich ab, wenn du online bist."
 
-#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.
 msgctxt "sign_out_own_ur"
 msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
 msgstr "Burner und Bot laufen auf diesem Computer über das ur, das du installiert hast. Darum bleibt dieser Computer eines deiner Geräte. Seine Schlüssel und was er speichert, bleiben hier, und ur läuft weiter. Um diesen Computer aus deinem Netzwerk zu nehmen, führe {} aus."

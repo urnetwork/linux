@@ -14420,7 +14420,7 @@ msgctxt "connections_ending_failed"
 msgid "Couldn’t check what goes with it. Try again."
 msgstr "無法檢查會一併移除的項目。請重試。"
 
-#. Settings > Connected services: the sign-in took too long
+#. Settings > Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it
 msgctxt "connections_expired"
 msgid "The sign-in expired. Try again."
 msgstr "登入已過期。請重試。"
@@ -21542,6 +21542,26 @@ msgstr "了解更多關於乘數的資訊"
 msgctxt "learn_more_protocol_page"
 msgid "Learn more at the protocol page"
 msgstr "在協議頁面了解更多"
+
+#. The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.
+msgctxt "left_data_body"
+msgid "This erases the mail, saved logins, sessions and files that earlier sign-ins left here, and their keys. What is only on this device is lost for good, also for other devices that use it. The account still lists this device until you remove it on another one."
+msgstr "這會清除之前的登入留在此處的郵件、已儲存的登入資料、工作階段和檔案，以及它們的密鑰。只存在於此裝置的內容將永久遺失，正在使用這些內容的其他裝置也無法再使用。在你從其他裝置移除此裝置之前，帳戶仍會列出它。"
+
+#. A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.
+msgctxt "left_data_erase"
+msgid "Erase this device’s data"
+msgstr "清除此裝置的資料"
+
+#. ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.
+msgctxt "left_data_in_use"
+msgid "Somebody is signed in to ur.io in another tab. Sign out there first."
+msgstr "有人在另一個分頁登入了 ur.io。請先在那裏登出。"
+
+#. The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.
+msgctxt "left_data_title"
+msgid "Erase this device’s data?"
+msgstr "清除此裝置的資料？"
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
@@ -29929,7 +29949,7 @@ msgctxt "sign_out_offline"
 msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
 msgstr "你目前離線，所以此裝置仍是你的裝置之一。它的金鑰和儲存的內容都留在這裡，下次在這裡登入時可以找到。要移除此裝置，請在連線時登出。"
 
-#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.
 msgctxt "sign_out_own_ur"
 msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
 msgstr "此電腦上的 Burner 和 Bot 由你安裝的 ur 執行，所以此電腦仍是你的裝置之一。它的密鑰和儲存的內容都留在這裡，ur 亦會繼續執行。要讓此電腦離開你的網絡，請執行 {}。"

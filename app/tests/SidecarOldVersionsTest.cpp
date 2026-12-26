@@ -52,6 +52,17 @@ UR_TEST(SidecarOldVersions_WhatStaysStandsBeforeTheButton) {
   UR_EXPECT_TRUE(wiring::Before(check, "\"old_versions_when\"", "\"old_versions_type_name\""));
 }
 
+// Changes that only this device has go with the old versions, and nothing brings them back.
+// Their count stands with what goes, before all else, and behind no press.
+UR_TEST(SidecarOldVersions_UnsentChangesAreSaidWithTheCounts) {
+  const std::string check = wiring::FunctionBody(Page(), "void MakeCheck(");
+  UR_EXPECT_TRUE(wiring::Contains(
+      check, "if (0 < choice.unsent_count) tell(UnsentText(choice.unsent_count));"));
+  UR_EXPECT_TRUE(wiring::Before(check, "VersionsText(choice.version_count)", "UnsentText("));
+  UR_EXPECT_TRUE(wiring::Before(check, "UnsentText(", "\"old_versions_check_dates\""));
+  UR_EXPECT_TRUE(wiring::Before(check, "UnsentText(", "ShowFiles("));
+}
+
 UR_TEST(SidecarOldVersions_StoppingIsAskedFirst) {
   const std::string page = Page();
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.stopDeletion("));

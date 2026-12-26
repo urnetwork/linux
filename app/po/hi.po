@@ -14461,7 +14461,7 @@ msgctxt "connections_ending_failed"
 msgid "Couldn’t check what goes with it. Try again."
 msgstr "यह जाँच नहीं हो सकी कि इसके साथ क्या हटेगा। फिर कोशिश करें।"
 
-#. Settings > Connected services: the sign-in took too long
+#. Settings > Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it
 msgctxt "connections_expired"
 msgid "The sign-in expired. Try again."
 msgstr "साइन-इन की समय सीमा ख़त्म हो गई। फिर कोशिश करें।"
@@ -21601,6 +21601,26 @@ msgstr "गुणक के बारे में और जानें"
 msgctxt "learn_more_protocol_page"
 msgid "Learn more at the protocol page"
 msgstr "प्रोटोकॉल पेज पर और जानें"
+
+#. The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.
+msgctxt "left_data_body"
+msgid "This erases the mail, saved logins, sessions and files that earlier sign-ins left here, and their keys. What is only on this device is lost for good, also for other devices that use it. The account still lists this device until you remove it on another one."
+msgstr "इससे पिछले साइन-इन की यहाँ छोड़ी गई मेल, सेव किए गए लॉगिन, सेशन, फ़ाइलें और उनकी कुंजियाँ मिट जाती हैं। जो सिर्फ़ इस डिवाइस पर है, वह हमेशा के लिए चला जाता है, उन दूसरे डिवाइसों के लिए भी जो उसका इस्तेमाल करते हैं। अकाउंट इस डिवाइस को तब तक दिखाता रहेगा, जब तक आप इसे किसी दूसरे डिवाइस पर न हटाएँ।"
+
+#. A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.
+msgctxt "left_data_erase"
+msgid "Erase this device’s data"
+msgstr "इस डिवाइस का डेटा मिटाएँ"
+
+#. ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.
+msgctxt "left_data_in_use"
+msgid "Somebody is signed in to ur.io in another tab. Sign out there first."
+msgstr "किसी दूसरे टैब में कोई ur.io में साइन इन है। पहले वहाँ साइन आउट करें।"
+
+#. The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.
+msgctxt "left_data_title"
+msgid "Erase this device’s data?"
+msgstr "इस डिवाइस का डेटा मिटाएँ?"
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
@@ -30020,7 +30040,7 @@ msgctxt "sign_out_offline"
 msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
 msgstr "आप ऑफ़लाइन हैं, इसलिए यह डिवाइस आपके डिवाइसों में बना रहेगा। इसकी कुंजियाँ और इसमें रखा सब कुछ यहीं रहेगा, और यहाँ अगली बार साइन इन करने पर मिल जाएगा। इस डिवाइस को हटाने के लिए ऑनलाइन रहते हुए साइन आउट करें।"
 
-#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.
 msgctxt "sign_out_own_ur"
 msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
 msgstr "इस कंप्यूटर पर आपका इंस्टॉल किया हुआ ur ही Burner और Bot चलाता है, इसलिए यह कंप्यूटर आपके डिवाइसों में बना रहेगा। इसकी कुंजियाँ और इसमें रखा सब कुछ यहीं रहेगा और ur चलता रहेगा। इस कंप्यूटर को अपने नेटवर्क से निकालने के लिए {} चलाएँ।"

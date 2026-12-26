@@ -8320,6 +8320,45 @@ msgctxt "bot_thr_zero"
 msgid "Nothing left behind"
 msgstr "Nothing left behind"
 
+#. Unsaved work in the Bot tab of ur.io/app (DESIGN-UI.md, T85): files and commits that an agent made in this browser and that stand nowhere else. The sentences over the list of files on its page.
+msgctxt "bot_unsaved_body"
+msgid "This work is only in this browser tab. Closing the tab deletes it. Open a file to export it."
+msgstr "This work is only in this browser tab. Closing the tab deletes it. Open a file to export it."
+
+#. Unsaved work in the Bot tab of ur.io/app (DESIGN-UI.md, T85): files and commits that an agent made in this browser and that stand nowhere else. Under a session's files: git commits that are in no remote repository yet.
+msgctxt "bot_unsaved_commits"
+msgid "{} commit isn’t pushed. Ask the agent to push it."
+msgid_plural "{} commits aren’t pushed. Ask the agent to push them."
+msgstr[0] "{} commit isn’t pushed. Ask the agent to push it."
+msgstr[1] "{} commits aren’t pushed. Ask the agent to push them."
+
+#. Unsaved work in the Bot tab of ur.io/app (DESIGN-UI.md, T85): files and commits that an agent made in this browser and that stand nowhere else. The line where the run stands, with the button "Save" beside it, and under the row in "Left open".
+msgctxt "bot_unsaved_line"
+msgid "This work is only in this browser tab."
+msgstr "This work is only in this browser tab."
+
+#. Unsaved work in the Bot tab of ur.io/app (DESIGN-UI.md, T85): files and commits that an agent made in this browser and that stand nowhere else. Under a session's list of files, which shows the first 200.
+msgctxt "bot_unsaved_more"
+msgid "{} more file isn’t in this list."
+msgid_plural "{} more files aren’t in this list."
+msgstr[0] "{} more file isn’t in this list."
+msgstr[1] "{} more files aren’t in this list."
+
+#. Unsaved work in the Bot tab of ur.io/app (DESIGN-UI.md, T85): files and commits that an agent made in this browser and that stand nowhere else. On its page once nothing is left to save.
+msgctxt "bot_unsaved_none"
+msgid "Everything here is saved."
+msgstr "Everything here is saved."
+
+#. Unsaved work in the Bot tab of ur.io/app (DESIGN-UI.md, T85): files and commits that an agent made in this browser and that stand nowhere else. The page's title, and the row in "Left open" that leads to it.
+msgctxt "bot_unsaved_title"
+msgid "Unsaved work"
+msgstr "Unsaved work"
+
+#. Unsaved work in the Bot tab of ur.io/app (DESIGN-UI.md, T85): files and commits that an agent made in this browser and that stand nowhere else. A line under a session's files, where one of its git repositories couldn't be read, so there may be more than the page lists.
+msgctxt "bot_unsaved_unread"
+msgid "A repository here couldn’t be checked. It may have more unsaved work."
+msgstr "A repository here couldn’t be checked. It may have more unsaved work."
+
 #. The Bot tab shows the run's waits on the terminal and plan screens. A wait holds this entire run.
 msgctxt "bot_wait_holds_run"
 msgid "Run"
@@ -11201,6 +11240,16 @@ msgstr "Stop receiving here"
 msgctxt "burner_receive_title"
 msgid "Mail in this browser"
 msgstr "Mail in this browser"
+
+#. Burner on ur.io/app, the row about which device receives the person's mail. This browser receives it now. Stands after "burner_receive_on".
+msgctxt "burner_receive_turns"
+msgid "Another of your devices takes over when one is on."
+msgstr "Another of your devices takes over when one is on."
+
+#. Burner on ur.io/app, the row about which device receives the person's mail. Another device receives it now. Stands after "burner_provider_elsewhere", which names that device: "it" is the device.
+msgctxt "burner_receive_waits"
+msgid "When it’s off, this browser receives your mail while this page is open."
+msgstr "When it’s off, this browser receives your mail while this page is open."
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_admin"
@@ -15350,7 +15399,7 @@ msgctxt "connections_ending_failed"
 msgid "Couldn’t check what goes with it. Try again."
 msgstr "Couldn’t check what goes with it. Try again."
 
-#. Settings > Connected services: the sign-in took too long
+#. Settings > Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it
 msgctxt "connections_expired"
 msgid "The sign-in expired. Try again."
 msgstr "The sign-in expired. Try again."
@@ -22791,6 +22840,26 @@ msgctxt "learn_more_protocol_page"
 msgid "Learn more at the protocol page"
 msgstr "Learn more at the protocol page"
 
+#. The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.
+msgctxt "left_data_body"
+msgid "This erases the mail, saved logins, sessions and files that earlier sign-ins left here, and their keys. What is only on this device is lost for good, also for other devices that use it. The account still lists this device until you remove it on another one."
+msgstr "This erases the mail, saved logins, sessions and files that earlier sign-ins left here, and their keys. What is only on this device is lost for good, also for other devices that use it. The account still lists this device until you remove it on another one."
+
+#. A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.
+msgctxt "left_data_erase"
+msgid "Erase this device’s data"
+msgstr "Erase this device’s data"
+
+#. ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.
+msgctxt "left_data_in_use"
+msgid "Somebody is signed in to ur.io in another tab. Sign out there first."
+msgstr "Somebody is signed in to ur.io in another tab. Sign out there first."
+
+#. The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.
+msgctxt "left_data_title"
+msgid "Erase this device’s data?"
+msgstr "Erase this device’s data?"
+
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
 msgid "Licenses"
@@ -25470,6 +25539,13 @@ msgstr "This history is too long to count here. You see the files as they are no
 msgctxt "old_versions_unnamed"
 msgid "Unnamed ({})"
 msgstr "Unnamed ({})"
+
+#. Old versions of files (old_versions_title, Account > Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.
+msgctxt "old_versions_unsent"
+msgid "{} change to a deleted file that was made on this device and never got into your storage goes too. No other device has it."
+msgid_plural "{} changes to deleted files that were made on this device and never got into your storage go too. No other device has them."
+msgstr[0] "{} change to a deleted file that was made on this device and never got into your storage goes too. No other device has it."
+msgstr[1] "{} changes to deleted files that were made on this device and never got into your storage go too. No other device has them."
 
 #. Old versions of files (old_versions_title, Account > Storage): the title over the two choices old_versions_when_week and old_versions_when_now. Neither is chosen ahead.
 msgctxt "old_versions_when"
@@ -32810,6 +32886,16 @@ msgctxt "sign_out_browser_still_listed"
 msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
 msgstr "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
 
+#. ur.io only, the dialog that Sign out opens, over the rows Export and Move to URnetwork, which lead to the page Storage. The button Cancel stays signed in
+msgctxt "sign_out_browser_storage_keep"
+msgid "To keep it safe, do one of these first, or stay signed in."
+msgstr "To keep it safe, do one of these first, or stay signed in."
+
+#. ur.io only, the dialog that Sign out and Switch network open, where nothing but this browser holds the network's storage. Its size stands under it, then the rows Export and Move to URnetwork
+msgctxt "sign_out_browser_storage_only"
+msgid "Your network’s storage is in this browser alone, and URnetwork has no copy. It stays here when you sign out. If you lose this device or clear this site’s data, your files, mail, saved logins and sessions are gone."
+msgstr "Your network’s storage is in this browser alone, and URnetwork has no copy. It stays here when you sign out. If you lose this device or clear this site’s data, your files, mail, saved logins and sessions are gone."
+
 #. ur.io/app, the dialog that Sign out opens, under "Delete this network's storage?". A line under it counts what is there
 msgctxt "sign_out_browser_storage_own"
 msgid "Only this browser uses this network’s storage. Removing this browser deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
@@ -32817,8 +32903,8 @@ msgstr "Only this browser uses this network’s storage. Removing this browser d
 
 #. ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it
 msgctxt "sign_out_browser_storage_shared"
-msgid "Others use this network’s storage in this browser: {}. A browser can’t move its storage yet, so you can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here."
-msgstr "Others use this network’s storage in this browser: {}. A browser can’t move its storage yet, so you can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here."
+msgid "Others use this network’s storage in this browser: {}. You can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here."
+msgstr "Others use this network’s storage in this browser: {}. You can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here."
 
 #. ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage can't be read. The button Try again is under it
 msgctxt "sign_out_browser_storage_unknown"
@@ -32865,7 +32951,7 @@ msgctxt "sign_out_offline"
 msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
 msgstr "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
 
-#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.
 msgctxt "sign_out_own_ur"
 msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
 msgstr "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
@@ -34731,6 +34817,466 @@ msgstr "Connect with the free app"
 msgctxt "site_connect_ready"
 msgid "Ready to connect"
 msgstr "Ready to connect"
+
+#. ur.io/authorize: the button that lets the application connect.
+msgctxt "site_consent_allow"
+msgid "Allow"
+msgstr "Allow"
+
+#. ur.io/authorize: under the buttons.
+msgctxt "site_consent_app_disconnect"
+msgid "You can't disconnect an application from your account settings yet. Disconnect it in the application itself. If you sign in with a password, resetting it disconnects every application within an hour."
+msgstr "You can't disconnect an application from your account settings yet. Disconnect it in the application itself. If you sign in with a password, resetting it disconnects every application within an hour."
+
+#. ur.io/authorize: {address} is a link to the application's own page.
+msgctxt "site_consent_app_more"
+msgid "Learn more at {}"
+msgstr "Learn more at {}"
+
+#. ur.io/authorize: goes on from the heading "{app} wants to connect". {network} is the network's name.
+msgctxt "site_consent_app_network"
+msgid "to your network {}"
+msgstr "to your network {}"
+
+#. ur.io/authorize: heading. {app} is the application's own name.
+msgctxt "site_consent_app_title"
+msgid "{} wants to connect"
+msgstr "{} wants to connect"
+
+#. ur.io/authorize and ur.io/authorize/device: stands for the name of an application that has none.
+msgctxt "site_consent_app_unnamed"
+msgid "An application"
+msgstr "An application"
+
+#. ur.io/authorize: while the request is read. A spinner stands above it.
+msgctxt "site_consent_checking"
+msgid "Checking the request…"
+msgstr "Checking the request…"
+
+#. ur.io/authorize and ur.io/authorize/device: the button that allows the command.
+msgctxt "site_consent_command_allow"
+msgid "The codes match: allow"
+msgstr "The codes match: allow"
+
+#. ur.io/authorize and ur.io/authorize/device: above the code that the person compares with the one in their terminal.
+msgctxt "site_consent_command_code"
+msgid "Your terminal shows this code:"
+msgstr "Your terminal shows this code:"
+
+#. ur.io/authorize and ur.io/authorize/device: goes on from the heading "{app} wants to run one command". {network} is the network's name.
+msgctxt "site_consent_command_network"
+msgid "in your network {}"
+msgstr "in your network {}"
+
+#. ur.io/authorize and ur.io/authorize/device: heading of the card that shows a command of a terminal. {app} is the program's own name.
+msgctxt "site_consent_command_title"
+msgid "{} wants to run one command"
+msgstr "{} wants to run one command"
+
+#. ur.io/authorize and ur.io/authorize/device: the warning under a command and its code. What it says must stay as strict as it is. ur is the command's name.
+msgctxt "site_consent_command_warning"
+msgid "Allow only if you ran this yourself and the code above matches the one in your terminal exactly. If it does not, or you did not just run ur, cancel: someone else is asking."
+msgstr "Allow only if you ran this yourself and the code above matches the one in your terminal exactly. If it does not, or you did not just run ur, cancel: someone else is asking."
+
+#. ur.io/authorize, signed out: the text under the heading.
+msgctxt "site_consent_connect_text"
+msgid "An application is asking to connect to your URnetwork account. Create a free account or sign in, and you'll come right back to review what it is requesting."
+msgstr "An application is asking to connect to your URnetwork account. Create a free account or sign in, and you'll come right back to review what it is requesting."
+
+#. ur.io/authorize, signed out: the heading.
+msgctxt "site_consent_connect_title"
+msgid "Connect your URnetwork account"
+msgstr "Connect your URnetwork account"
+
+#. ur.io/authorize and ur.io/authorize/device, signed out: the button under "Sign in with URnetwork".
+msgctxt "site_consent_create_account"
+msgid "Create a free account"
+msgstr "Create a free account"
+
+#. ur.io/authorize: the person cancelled, and there is no address to go back to.
+msgctxt "site_consent_denied"
+msgid "Access was denied."
+msgstr "Access was denied."
+
+#. ur.io/authorize/device: heading after the person allowed the command.
+msgctxt "site_consent_device_allowed"
+msgid "Allowed"
+msgstr "Allowed"
+
+#. ur.io/authorize/device: after the person allowed the command.
+msgctxt "site_consent_device_allowed_text"
+msgid "Your terminal goes on by itself in a few seconds. You can close this window."
+msgstr "Your terminal goes on by itself in a few seconds. You can close this window."
+
+#. ur.io/authorize/device: while the typed code is looked up.
+msgctxt "site_consent_device_checking"
+msgid "Checking the code…"
+msgstr "Checking the code…"
+
+#. ur.io/authorize/device: heading after the person cancelled.
+msgctxt "site_consent_device_denied"
+msgid "Not allowed"
+msgstr "Not allowed"
+
+#. ur.io/authorize/device: after the person cancelled.
+msgctxt "site_consent_device_denied_text"
+msgid "The command was not run, and the terminal that asked stops waiting. You can close this window."
+msgstr "The command was not run, and the terminal that asked stops waiting. You can close this window."
+
+#. ur.io/authorize/device: under the field, for any other refusal.
+msgctxt "site_consent_device_failed"
+msgid "This didn't work. Try again."
+msgstr "This didn't work. Try again."
+
+#. ur.io/authorize/device: under the field, for a wrong, an answered and an old code alike.
+msgctxt "site_consent_device_no_code"
+msgid "Nothing is waiting for this code. It may be mistyped, already answered or too old. For a new code, run the command in your terminal again."
+msgstr "Nothing is waiting for this code. It may be mistyped, already answered or too old. For a new code, run the command in your terminal again."
+
+#. ur.io/authorize/device: under the field, for a member of a Team whose role may not run the command.
+msgctxt "site_consent_device_role"
+msgid "Your role in this network doesn't allow this command. An Owner or Admin can run it."
+msgstr "Your role in this network doesn't allow this command. An Owner or Admin can run it."
+
+#. ur.io/authorize/device: after Allow or Cancel, until the server has it.
+msgctxt "site_consent_device_sending"
+msgid "Sending your answer…"
+msgstr "Sending your answer…"
+
+#. ur.io/authorize/device, signed out: the text under the heading. ur is the command's name.
+msgctxt "site_consent_device_signin_text"
+msgid "A terminal that runs ur is waiting for you. Sign in, and enter the code it shows."
+msgstr "A terminal that runs ur is waiting for you. Sign in, and enter the code it shows."
+
+#. ur.io/authorize/device, signed out: the heading.
+msgctxt "site_consent_device_signin_title"
+msgid "Sign in to answer your terminal"
+msgstr "Sign in to answer your terminal"
+
+#. ur.io/authorize/device: under the field, for a Team that takes only the sign-in of its own identity provider.
+msgctxt "site_consent_device_team_provider"
+msgid "This Team signs in only through its own provider. Sign in that way, then enter the code again."
+msgstr "This Team signs in only through its own provider. Sign in that way, then enter the code again."
+
+#. ur.io/authorize/device: the warning above the field for the code. What it says must stay as strict as it is. ur is the command's name.
+msgctxt "site_consent_device_text"
+msgid "Enter it only if you just ran ur yourself. If somebody sent you a code or a link to this page, close it: they want to get into your account."
+msgstr "Enter it only if you just ran ur yourself. If somebody sent you a code or a link to this page, close it: they want to get into your account."
+
+#. ur.io/authorize/device: heading above the field for the code that the person's terminal shows.
+msgctxt "site_consent_device_title"
+msgid "Enter the code from your terminal"
+msgstr "Enter the code from your terminal"
+
+#. ur.io/authorize for a published site, refused: the heading.
+msgctxt "site_consent_edge_charge_required"
+msgid "This site asks you to pay"
+msgstr "This site asks you to pay"
+
+#. ur.io/authorize for a published site, refused: the text.
+msgctxt "site_consent_edge_charge_required_text"
+msgid "To enter, you need to agree to pay for your own data."
+msgstr "To enter, you need to agree to pay for your own data."
+
+#. ur.io/authorize for a published site.
+msgctxt "site_consent_edge_charge_unavailable"
+msgid "You can't pay for your own data right now. You can still sign in."
+msgstr "You can't pay for your own data right now. You can still sign in."
+
+#. ur.io/authorize for a published site, refused: the heading.
+msgctxt "site_consent_edge_closed"
+msgid "This site can't open now"
+msgstr "This site can't open now"
+
+#. ur.io/authorize for a published site, refused: the text.
+msgctxt "site_consent_edge_closed_text"
+msgid "It asks visitors to pay for their own data, and we can't set that up right now. Try again later."
+msgstr "It asks visitors to pay for their own data, and we can't set that up right now. Try again later."
+
+#. ur.io/authorize for a published site: heading of a notice.
+msgctxt "site_consent_edge_empty"
+msgid "Your data balance is empty"
+msgstr "Your data balance is empty"
+
+#. ur.io/authorize for a published site: the notice "Your data balance is empty". {top_up} is the link "Top up".
+msgctxt "site_consent_edge_empty_text"
+msgid "You can agree and sign in now. The site opens once you add data. {}"
+msgstr "You can agree and sign in now. The site opens once you add data. {}"
+
+#. ur.io/authorize for a published site: above what the checkbox means.
+msgctxt "site_consent_edge_if_agree"
+msgid "If you agree:"
+msgstr "If you agree:"
+
+#. ur.io/authorize for a published site: what the site is told.
+msgctxt "site_consent_edge_learns"
+msgid "The site will learn your account ID, and your network's ID and name."
+msgstr "The site will learn your account ID, and your network's ID and name."
+
+#. ur.io/authorize for a published site: what the checkbox means, fourth name.
+msgctxt "site_consent_edge_long"
+msgid "How long"
+msgstr "How long"
+
+#. ur.io/authorize for a published site: the link in "How long". The two names are ur.io's own, as its app shows them.
+msgctxt "site_consent_edge_long_place"
+msgid "Account › Connected apps"
+msgstr "Account › Connected apps"
+
+#. ur.io/authorize for a published site: beside "How long". {place} is the link "Account › Connected apps".
+msgctxt "site_consent_edge_long_text"
+msgid "Each time you visit, until you end this permission on ur.io, under {}."
+msgstr "Each time you visit, until you end this permission on ur.io, under {}."
+
+#. ur.io/authorize for a published site: under the checkbox.
+msgctxt "site_consent_edge_may_agree"
+msgid "If you don't agree, or your balance runs out, the site pays."
+msgstr "If you don't agree, or your balance runs out, the site pays."
+
+#. ur.io/authorize for a published site: what the checkbox means, second name.
+msgctxt "site_consent_edge_much"
+msgid "How much"
+msgstr "How much"
+
+#. ur.io/authorize for a published site: beside "How much".
+msgctxt "site_consent_edge_much_text"
+msgid "All traffic to and from this site while you're connected. There is no limit. Close the page to stop it."
+msgstr "All traffic to and from this site while you're connected. There is no limit. Close the page to stop it."
+
+#. ur.io/authorize for a published site: under the checkbox that is required.
+msgctxt "site_consent_edge_must_agree"
+msgid "You need to agree to enter."
+msgstr "You need to agree to enter."
+
+#. ur.io/authorize for a published site, refused: the heading.
+msgctxt "site_consent_edge_not_invited"
+msgid "This account can't open the site"
+msgstr "This account can't open the site"
+
+#. ur.io/authorize for a published site, refused: the text.
+msgctxt "site_consent_edge_not_invited_text"
+msgid "The site is open to invited accounts only. Use an invited account, or ask the site's owner to invite you."
+msgstr "The site is open to invited accounts only. Use an invited account, or ask the site's owner to invite you."
+
+#. ur.io/authorize for a published site: the person pressed the button with no connection.
+msgctxt "site_consent_edge_offline"
+msgid "You're offline. Reconnect and try again. No permission was granted."
+msgstr "You're offline. Reconnect and try again. No permission was granted."
+
+#. ur.io/authorize for a published site, refused: the button that signs in as somebody else.
+msgctxt "site_consent_edge_other_account"
+msgid "Use another account"
+msgstr "Use another account"
+
+#. ur.io/authorize for a published site: under the buttons, what the choice means now. {owner} is the name of the network that publishes the site.
+msgctxt "site_consent_edge_owner_pays"
+msgid "{} pays for your traffic."
+msgstr "{} pays for your traffic."
+
+#. ur.io/authorize for a published site: a checkbox, off at first. {site} is the site's address.
+msgctxt "site_consent_edge_pay"
+msgid "Pay for your own data on {}"
+msgstr "Pay for your own data on {}"
+
+#. ur.io/authorize for a published site: a checkbox, off at first, without which nobody enters. {site} is the site's address.
+msgctxt "site_consent_edge_pay_required"
+msgid "Pay for your own data on {} · Required"
+msgstr "Pay for your own data on {} · Required"
+
+#. ur.io/authorize for a published site: a link to the abuse form.
+msgctxt "site_consent_edge_report"
+msgid "Report this name"
+msgstr "Report this name"
+
+#. ur.io/authorize for a published site: the button, once the person agrees to pay.
+msgctxt "site_consent_edge_signin_pay"
+msgid "Sign in and pay for my data"
+msgstr "Sign in and pay for my data"
+
+#. ur.io/authorize for a published site: under the buttons, what the choice means now, where the site's network isn't known.
+msgctxt "site_consent_edge_site_pays"
+msgid "The site pays for your traffic."
+msgstr "The site pays for your traffic."
+
+#. ur.io/authorize for a published site, refused: the heading.
+msgctxt "site_consent_edge_team_closed"
+msgid "This site asks visitors to pay"
+msgstr "This site asks visitors to pay"
+
+#. ur.io/authorize for a published site, refused: the text.
+msgctxt "site_consent_edge_team_closed_text"
+msgid "Your team doesn't pay for data on other people's sites, so you can't open this one."
+msgstr "Your team doesn't pay for data on other people's sites, so you can't open this one."
+
+#. ur.io/authorize for a published site.
+msgctxt "site_consent_edge_team_off"
+msgid "Your team doesn't pay for data on other people's sites. The site pays."
+msgstr "Your team doesn't pay for data on other people's sites. The site pays."
+
+#. ur.io/authorize for a published site: a short line above the heading: who pays for the traffic.
+msgctxt "site_consent_edge_terms_choice"
+msgid "Visitors pay if they choose"
+msgstr "Visitors pay if they choose"
+
+#. ur.io/authorize for a published site: a short line above the heading: who pays for the traffic.
+msgctxt "site_consent_edge_terms_site"
+msgid "Site pays"
+msgstr "Site pays"
+
+#. ur.io/authorize for a published site: a short line above the heading: who pays for the traffic.
+msgctxt "site_consent_edge_terms_visitors"
+msgid "Visitors pay"
+msgstr "Visitors pay"
+
+#. ur.io/authorize for a published site: stands for the address of a site that gave none, in "Sign in to {site}" and "Pay for your own data on {site}".
+msgctxt "site_consent_edge_this_site"
+msgid "this site"
+msgstr "this site"
+
+#. ur.io/authorize for a published site: the link that buys data.
+msgctxt "site_consent_edge_top_up"
+msgid "Top up"
+msgstr "Top up"
+
+#. ur.io/authorize for a published site: what the checkbox means, first name.
+msgctxt "site_consent_edge_who"
+msgid "Who pays"
+msgstr "Who pays"
+
+#. ur.io/authorize for a published site: beside "Who pays". {network} is the network's name.
+msgctxt "site_consent_edge_who_network"
+msgid "Your network {}, from its data balance."
+msgstr "Your network {}, from its data balance."
+
+#. ur.io/authorize for a published site: beside "Who pays", where the network's name isn't known.
+msgctxt "site_consent_edge_who_text"
+msgid "Your network, from its data balance."
+msgstr "Your network, from its data balance."
+
+#. ur.io/authorize for a published site: what the checkbox means, third name.
+msgctxt "site_consent_edge_whom"
+msgid "To whom"
+msgstr "To whom"
+
+#. ur.io/authorize for a published site: beside "To whom". {owner} is the name of the network that publishes the site.
+msgctxt "site_consent_edge_whom_owner"
+msgid "URnetwork, for carrying the traffic. {} receives nothing."
+msgstr "URnetwork, for carrying the traffic. {} receives nothing."
+
+#. ur.io/authorize for a published site: beside "To whom", where the site's network isn't known.
+msgctxt "site_consent_edge_whom_text"
+msgid "URnetwork, for carrying the traffic. The site receives nothing."
+msgstr "URnetwork, for carrying the traffic. The site receives nothing."
+
+#. ur.io/authorize for a published site: under the buttons, what the choice means now.
+msgctxt "site_consent_edge_you_pay"
+msgid "Your data balance pays for your traffic."
+msgstr "Your data balance pays for your traffic."
+
+#. ur.io/authorize: under why the request ends here.
+msgctxt "site_consent_failed_text"
+msgid "Nothing was shared. You can close this window and try again from the application that sent you here."
+msgstr "Nothing was shared. You can close this window and try again from the application that sent you here."
+
+#. ur.io/authorize: heading above why the request ends here.
+msgctxt "site_consent_failed_title"
+msgid "This request could not be completed"
+msgstr "This request could not be completed"
+
+#. ur.io/authorize and ur.io/authorize/device: the server gave no answer.
+msgctxt "site_consent_no_answer"
+msgid "We couldn't reach URnetwork. Check your connection and try again."
+msgstr "We couldn't reach URnetwork. Check your connection and try again."
+
+#. ur.io/authorize: heading above "We couldn't reach URnetwork."
+msgctxt "site_consent_no_answer_title"
+msgid "No answer yet"
+msgstr "No answer yet"
+
+#. ur.io/authorize: allowing failed, and the server gave no reason.
+msgctxt "site_consent_not_completed"
+msgid "The authorization could not be completed."
+msgstr "The authorization could not be completed."
+
+#. ur.io/authorize and ur.io/authorize/device: the button of the card that asks for a newer sign-in.
+msgctxt "site_consent_reauth_button"
+msgid "Sign in again"
+msgstr "Sign in again"
+
+#. ur.io/authorize and ur.io/authorize/device: the text of the card that asks for a newer sign-in. ur is the command's name and is never translated.
+msgctxt "site_consent_reauth_text"
+msgid "A command from the ur command line needs a sign-in from the last few minutes. Sign in again and you will come right back to review it."
+msgstr "A command from the ur command line needs a sign-in from the last few minutes. Sign in again and you will come right back to review it."
+
+#. ur.io/authorize and ur.io/authorize/device: heading of the card that asks for a newer sign-in.
+msgctxt "site_consent_reauth_title"
+msgid "Sign in again to continue"
+msgstr "Sign in again to continue"
+
+#. ur.io/authorize: why the request ends here.
+msgctxt "site_consent_redirect_refused"
+msgid "This application's redirect address is not allowed."
+msgstr "This application's redirect address is not allowed."
+
+#. ur.io/authorize: why the request ends here, where the server gave no reason.
+msgctxt "site_consent_refused"
+msgid "This request could not be verified."
+msgstr "This request could not be verified."
+
+#. ur.io/authorize: one line of what an application may do. Bot is a product's name.
+msgctxt "site_consent_scope_mcp_fetch"
+msgid "Load pages from a location you choose, using your network's data. URnetwork's server loads each page for the agent and reads it and its cookies, so a site login carries across calls. This tool will be retired when Bot launches."
+msgstr "Load pages from a location you choose, using your network's data. URnetwork's server loads each page for the agent and reads it and its cookies, so a site login carries across calls. This tool will be retired when Bot launches."
+
+#. ur.io/authorize: one line of what an application may do.
+msgctxt "site_consent_scope_mcp_read"
+msgid "See the provider locations available on the network"
+msgstr "See the provider locations available on the network"
+
+#. ur.io/authorize: one line of what an application may do.
+msgctxt "site_consent_scope_offline_access"
+msgid "Stay connected without asking you again"
+msgstr "Stay connected without asking you again"
+
+#. ur.io/authorize: one line of what an application may do.
+msgctxt "site_consent_scope_openid"
+msgid "Confirm your identity"
+msgstr "Confirm your identity"
+
+#. ur.io/authorize for a published site, signed out: the text under the heading.
+msgctxt "site_consent_site_text"
+msgid "This site opens with a URnetwork account. Create a free account or sign in, and you'll see what the site learns before you enter."
+msgstr "This site opens with a URnetwork account. Create a free account or sign in, and you'll see what the site learns before you enter."
+
+#. ur.io/authorize for a published site, the heading. {site} is the site's address, or "this site".
+msgctxt "site_consent_site_title"
+msgid "Sign in to {}"
+msgstr "Sign in to {}"
+
+#. ur.io/authorize: where allowing leads, for an app that opens its own kind of link. {links} is that kind, such as "cursor:".
+msgctxt "site_consent_to_app"
+msgid "Allowing opens the app for {} links."
+msgstr "Allowing opens the app for {} links."
+
+#. ur.io/authorize: where allowing leads, for an app on the person's own device. {host} is its address.
+msgctxt "site_consent_to_device"
+msgid "Allowing returns you to an app on this device ({})."
+msgstr "Allowing returns you to an app on this device ({})."
+
+#. ur.io/authorize: where allowing leads. {host} is a site's address.
+msgctxt "site_consent_to_site"
+msgid "Allowing sends you to {}."
+msgstr "Allowing sends you to {}."
+
+#. ur.io/authorize: heading of the notice about an application that somebody else made.
+msgctxt "site_consent_unverified"
+msgid "Not verified by URnetwork"
+msgstr "Not verified by URnetwork"
+
+#. ur.io/authorize: the notice about an application that somebody else made. What it says must stay as strict as it is.
+msgctxt "site_consent_unverified_text"
+msgid "This app is made by a third party and chose its own name. Allow it only if you trust it and you started this connection yourself."
+msgstr "This app is made by a third party and chose its own name. Allow it only if you trust it and you started this connection yourself."
 
 #. Account panel: a copy button after it copied
 msgctxt "site_copied"
@@ -37077,6 +37623,11 @@ msgctxt "storage_browser_cleared"
 msgid "Your browser cleared this storage. What was kept only here is lost."
 msgstr "Your browser cleared this storage. What was kept only here is lost."
 
+#. ur.io only, Account > Storage, under 'Storage full on ...', where not a cap but the browser's own limit is reached
+msgctxt "storage_browser_full"
+msgid "Your browser gives this site no more room. New files, mail and history aren’t saved until there is some, but reading and deleting still work. Free up space on this computer, or delete something here."
+msgstr "Your browser gives this site no more room. New files, mail and history aren’t saved until there is some, but reading and deleting still work. Free up space on this computer, or delete something here."
+
 #. Account > Storage on ur.io/app, on the free plan, where the browser itself holds the network's storage: the first line
 msgctxt "storage_browser_holds"
 msgid "This browser holds your storage."
@@ -37112,6 +37663,11 @@ msgctxt "storage_browser_reload"
 msgid "Reload"
 msgstr "Reload"
 
+#. ur.io only, Account > Storage, where the browser itself holds the network's storage: the most that the browser lets this site keep, and what is left of it. Both are sizes, as 10 GB
+msgctxt "storage_browser_room"
+msgid "Your browser lets this site keep up to {0}, and {1} of that is free."
+msgstr "Your browser lets this site keep up to {0}, and {1} of that is free."
+
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
 msgctxt "storage_cache_cap"
 msgid "This device’s cache: {0} of {1}"
@@ -37126,6 +37682,11 @@ msgstr "This device’s cache: {}, with no cap"
 msgctxt "storage_cap"
 msgid "Storage cap"
 msgstr "Storage cap"
+
+#. ur.io only, the dialog 'Storage cap', under a chosen size that is larger than what the browser has room for. {size} is a size, as 3 GB
+msgctxt "storage_cap_browser_room"
+msgid "Your browser has room for {} now, less than this cap. It can be full before the cap is reached. It may give more once this computer has more free space."
+msgstr "Your browser has room for {} now, less than this cap. It can be full before the cap is reached. It may give more once this computer has more free space."
 
 #. Account > Storage, storage cap of a device that only keeps copies: what the cap does
 msgctxt "storage_cap_cache_note"
@@ -37517,6 +38078,11 @@ msgctxt "storage_move_blocked_refused"
 msgid "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
 msgstr "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
 
+#. ur.io only (ST7 in DESIGN-UI.md). Why the move can't begin or go on now: the page is of an older release than what it would load. The button beside it is 'Reload'.
+msgctxt "storage_move_blocked_reload"
+msgid "ur.io has a newer version. Reload the page, then try again."
+msgstr "ur.io has a newer version. Reload the page, then try again."
+
 #. In place of the offer: that device manages a part of the storage and this one doesn't.
 msgctxt "storage_move_blocked_repo_admin"
 msgid "{} has to allow this device to move some of your files first."
@@ -37526,6 +38092,11 @@ msgstr "{} has to allow this device to move some of your files first."
 msgctxt "storage_move_blocked_room"
 msgid "Free up {} on this device first. The move needs the space for a short time."
 msgstr "Free up {} on this device first. The move needs the space for a short time."
+
+#. ur.io only (ST7 in DESIGN-UI.md). Why the move can't begin or go on now: the page has to start anew for it, and that would cut off the answer of a session that runs in this browser. {name} is that session's name.
+msgctxt "storage_move_blocked_session"
+msgid "A session in this browser is still answering: {}. Wait until it’s done or stop it, then try again."
+msgstr "A session in this browser is still answering: {}. Wait until it’s done or stop it, then try again."
 
 #. In place of the offer: that device runs a version that can't follow the move.
 msgctxt "storage_move_blocked_update"
@@ -37658,6 +38229,16 @@ msgstr "These folders from {} can’t be kept"
 msgctxt "storage_move_listed_first"
 msgid "What moves is listed first. If something needs a look, you’re asked before anything moves."
 msgstr "What moves is listed first. If something needs a look, you’re asked before anything moves."
+
+#. ur.io only (ST7 in DESIGN-UI.md). In place of what the move does, before anything of it begins, and beside 'Resume' where a move stands still: this browser holds the storage, and the program that can move it is a download of its own. {size} is what it downloads. The button under it is 'Continue'. Nothing moves by it.
+msgctxt "storage_move_load"
+msgid "To move it, this browser first loads a larger version of URnetwork. That’s about {}, once."
+msgstr "To move it, this browser first loads a larger version of URnetwork. That’s about {}, once."
+
+#. ur.io only (ST7 in DESIGN-UI.md). Above 'storage_move_load', which offers to try again: the program that moves the storage was loaded and didn't start, and the page came back as it was before.
+msgctxt "storage_move_load_failed"
+msgid "The larger version of URnetwork didn’t start in this browser. Nothing is lost."
+msgstr "The larger version of URnetwork didn’t start in this browser. Nothing is lost."
 
 #. Under storage_move_lost_title. {when} is a date and a time.
 msgctxt "storage_move_lost_body"

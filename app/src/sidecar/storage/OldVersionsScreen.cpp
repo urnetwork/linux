@@ -49,6 +49,17 @@ std::string VersionsText(int64_t count) {
                              CountText(count));
 }
 
+std::string UnsentText(int64_t count) {
+  return Format(
+      TN_("old_versions_unsent",
+          "{} change to a deleted file that was made on this device and never got into your storage "
+          "goes too. No other device has it.",
+          "{} changes to deleted files that were made on this device and never got into your storage "
+          "go too. No other device has them.",
+          count),
+      CountText(count));
+}
+
 std::string FilesText(int64_t count) {
   return count <= 0 ? std::string()
                     : Format(TN_("old_versions_files", "{} file", "{} files", count),
@@ -483,6 +494,8 @@ class OldVersionsScreen : public ControllerScreen<Controller, Snapshot> {
     };
     tell(JoinFacts({choice.is_folder ? FilesText(choice.file_count) : std::string(),
                     VersionsText(choice.version_count)}));
+    // always read, for no other device has them and nothing brings them back
+    if (0 < choice.unsent_count) tell(UnsentText(choice.unsent_count));
     if (0 < choice.oldest_at_millis && 0 < choice.newest_at_millis)
       tell(Format(T_("old_versions_check_dates", "From {0} to {1}"),
                   DayText(choice.oldest_at_millis), DayText(choice.newest_at_millis)));
@@ -723,6 +736,7 @@ Choice SampleCheck() {
   choice.newest_at_millis = kSampleMillis - int64_t{9} * 86'400'000;
   choice.freed_byte_count = 1'900'000'000;
   choice.shared_byte_count = 240'000'000;
+  choice.unsent_count = 2;
   choice.kept_byte_count = 48'000;
   choice.stay_ids = std::vector<std::string>{urnet::SidecarOldVersionsStaySmallFiles,
                                              urnet::SidecarOldVersionsStayMayFullCopies,

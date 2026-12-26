@@ -14780,7 +14780,7 @@ msgctxt "connections_ending_failed"
 msgid "Couldn’t check what goes with it. Try again."
 msgstr "تعذر التحقق مما سيُزال معه. حاول مجددًا."
 
-#. Settings > Connected services: the sign-in took too long
+#. Settings > Connected services: the sign-in took too long. On ur.io: this browser was away for so long that its own sign-in to the network ended; a Retry or Set up button stands beside it
 msgctxt "connections_expired"
 msgid "The sign-in expired. Try again."
 msgstr "انتهت مهلة تسجيل الدخول. حاول مجددًا."
@@ -21992,6 +21992,26 @@ msgstr "معرفة المزيد حول المضاعف"
 msgctxt "learn_more_protocol_page"
 msgid "Learn more at the protocol page"
 msgstr "معرفة المزيد في صفحة البروتوكول"
+
+#. The text of the question left_data_title. Nobody is signed in, so the device can’t say whose the data is, nor whether other devices use the storage that is kept here. The account can’t be told either: it goes on listing this device among its devices.
+msgctxt "left_data_body"
+msgid "This erases the mail, saved logins, sessions and files that earlier sign-ins left here, and their keys. What is only on this device is lost for good, also for other devices that use it. The account still lists this device until you remove it on another one."
+msgstr "يمسح هذا البريد وبيانات الدخول المحفوظة والجلسات والملفات التي تركتها عمليات دخول سابقة هنا، مع مفاتيحها. ما لا يوجد إلا على هذا الجهاز يضيع نهائيًا، حتى للأجهزة الأخرى التي تستخدمه. ويبقى هذا الجهاز في قائمة أجهزة الحساب إلى أن تزيله من جهاز آخر."
+
+#. A quiet button under Sign in, shown while nobody is signed in and this device still keeps what an earlier sign-in left: keys, mail, saved logins, sessions and files. It opens the question left_data_title. ur.io shows it too, where the device is the browser. Never a notice: signing in again finds everything.
+msgctxt "left_data_erase"
+msgid "Erase this device’s data"
+msgstr "امسح بيانات هذا الجهاز"
+
+#. ur.io only, in the question left_data_title: nothing was erased, because somebody is signed in to ur.io in another tab or window of this browser and uses what is kept here.
+msgctxt "left_data_in_use"
+msgid "Somebody is signed in to ur.io in another tab. Sign out there first."
+msgstr "هناك من سجّل الدخول إلى ur.io في علامة تبويب أخرى. سجّل الخروج هناك أولًا."
+
+#. The title of the question that left_data_erase opens. Its text is left_data_body, its buttons Cancel and, in the destructive style, deleted_network_erase.
+msgctxt "left_data_title"
+msgid "Erase this device’s data?"
+msgstr "هل تريد مسح بيانات هذا الجهاز؟"
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
@@ -30519,11 +30539,6 @@ msgctxt "sign_out_browser_storage_own"
 msgid "Only this browser uses this network’s storage. Removing this browser deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
 msgstr "هذا المتصفح وحده يستخدم مساحة تخزين هذه الشبكة. إزالة هذا المتصفح تحذفها نهائيًا: الملفات والبريد وبيانات الدخول المحفوظة والجلسات. وليس لدى URnetwork أي نسخة."
 
-#. ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it
-msgctxt "sign_out_browser_storage_shared"
-msgid "Others use this network’s storage in this browser: {}. A browser can’t move its storage yet, so you can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here."
-msgstr "يستخدم آخرون مساحة تخزين هذه الشبكة في هذا المتصفح: {}. لا يمكن للمتصفح نقل مساحة تخزينه بعد، لذا لا يمكنك إزالة هذا المتصفح ما داموا يستخدمونها. إذا فقدت جهازًا نهائيًا فأزله. لا يزال بإمكانك تسجيل الخروج وترك كل شيء هنا."
-
 #. ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage can't be read. The button Try again is under it
 msgctxt "sign_out_browser_storage_unknown"
 msgid "The storage in this browser can’t be read right now, so you can’t remove this browser. You can still sign out and leave everything here."
@@ -30569,7 +30584,7 @@ msgctxt "sign_out_offline"
 msgid "You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online."
 msgstr "أنت غير متصل بالإنترنت، لذا يبقى هذا الجهاز أحد أجهزتك. وتبقى مفاتيحه وما يخزّنه هنا، ويجدها تسجيل الدخول التالي هنا. لإزالة هذا الجهاز، سجّل الخروج وأنت متصل بالإنترنت."
 
-#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.
+#. Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel. On the Mac it is in place of the question left_data_title, with the button Close: nobody is signed in to the app, and what is kept here can't be erased while that ur runs.
 msgctxt "sign_out_own_ur"
 msgid "The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {}."
 msgstr "يُشغّل ur الذي ثبّتَّه على هذا الكمبيوتر Burner وBot، لذا يبقى هذا الكمبيوتر أحد أجهزتك. وتبقى مفاتيحه وما يخزّنه هنا، ويستمر ur في العمل. لإخراج هذا الكمبيوتر من شبكتك، شغّل {}."
