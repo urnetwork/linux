@@ -282,9 +282,29 @@ void ItsColorsAreItsOwnInBothSchemes() {
   Settle();
 }
 
+int LettersHigh(Shown& shown, const char* words) {
+  auto* label = Find<Gtk::Label>(
+      *shown.bar, [words](Gtk::Label& at) { return at.get_text().raw() == words; });
+  int wide = 0, high = 0;
+  if (label) label->get_layout()->get_pixel_size(wide, high);
+  return high;
+}
+
 void ItStandsWholeAtTwiceTheTextSize() {
   const auto settings = Gtk::Settings::get_default();
+  int name = 0, key = 0;
+  {
+    Shown shown("content");
+    name = LettersHigh(shown, "Compute balance");
+    key = LettersHigh(shown, "Used");
+  }
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
+  {
+    Shown shown("content");
+    Expect(name > 0 && LettersHigh(shown, "Compute balance") > name * 3 / 2 &&
+               key > 0 && LettersHigh(shown, "Used") > key * 3 / 2,
+           "its letters grow with the person's text size");
+  }
   for (const char* state : {"largest", "loading", "content"}) {
     Shown shown(state);
     int least = 0, natural = 0, a = 0, b = 0;
@@ -594,7 +614,7 @@ struct App {
     }
     // as the app starts: the introduction counts its steps in what this opens
     std::string at = "/tmp/compute-bar-XXXXXX";
-    Expect(::mkdtemp(at.data()) && host.Initialize(at, ""), "the app starts with an empty folder");
+    Expect(::mkdtemp(at.data()) && host.Initialize(at, at), "the app starts with an empty folder");
     window = std::make_unique<urnw::MainWindow>(host);
     window->present();
     Settle(2500);
