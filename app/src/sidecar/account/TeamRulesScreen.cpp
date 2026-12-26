@@ -1050,7 +1050,6 @@ void AddPreviews(Areas& areas) {
   Snapshot code = mine;
   code.sign->state_id = urnet::SidecarTeamStepConfirm;
   code.sign->signature_id.clear();
-  code.sign->completes = true;
   Change& asks = code.waiting->front();
   asks.change_id = urnet::SidecarTeamChangeRecoveryCode;
   asks.subject = SampleSubject("ana@northwind.example");
@@ -1058,6 +1057,7 @@ void AddPreviews(Areas& areas) {
   asks.signers.reset();
   asks.signed_count = 0;
   asks.needed_count = 1;
+  asks.completes = true;
   asks.needed_before = asks.needed_after = 0;
   add("team-sign-code-first", code, std::string(kChange) + "1");
   asks.replaces = asks.compromised = true;
