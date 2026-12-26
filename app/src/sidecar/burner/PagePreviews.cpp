@@ -366,6 +366,18 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   const Route inbox{place::kInbox, "sam@lee.ur.xyz"};
   add("mail", all, PreviewMailList, MailList(R"({"state":"content","stale":"none"})"));
   add("mail-loading", all, PreviewMailList, Only(kReading));
+  // a plan that ended is in its grace: the mailbox takes nothing in for a while
+  const std::string waiting =
+      R"(,"waiting_more":true,"waiting":[)" +
+      MailRowOf(71, "Dana Lee", "Saturday", "", 12, R"(,"inbox_name":"sam@lee.ur.xyz")") + "," +
+      MailRowOf(72, "Trains Example", "Your booking is changed", "", 60 * 26,
+                R"(,"attachment_count":2)") +
+      "]";
+  add("mail-waits", all, PreviewMailList,
+      MailList(R"({"state":"content","stale":"none"})", waiting));
+  add("mail-waits-empty", inbox, PreviewMailList,
+      R"({"version":1,"place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"folder":"inbox","read":)" +
+          std::string(kEmpty) + waiting + "}");
   add("mail-empty", inbox, PreviewMailList,
       R"({"version":1,"place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"folder":"inbox","read":)" +
           std::string(kEmpty) + "}");

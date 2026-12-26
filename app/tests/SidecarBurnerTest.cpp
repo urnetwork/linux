@@ -504,3 +504,19 @@ UR_TEST(BurnerReceivesHereOnlyAfterTheQuestion) {
   UR_EXPECT_TRUE(
       Before(FunctionBody(records, "void AskToReceiveHere("), "Confirm(*this", "receiveHere()"));
 }
+
+UR_TEST(SidecarBurner_MailThatWaitsIsTextAlone) {
+  const std::string row = wiring::ReadCode("sidecar/burner/MailRow.cpp");
+  const std::string waits = wiring::FunctionBody(row, "void WaitingMail::Show(");
+  UR_EXPECT_TRUE(wiring::Contains(waits, "row.SetOff("));
+  // the core has no such message until it was let in
+  for (const char* no : {"OnPress", "onOpen", "SetGo", "SetMenu", "SetAction", "snippet", "unread"}) {
+    UR_EXPECT_FALSE(wiring::Contains(waits, no));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(waits, "set_visible(more || !rows.empty())"));
+  const std::string list = wiring::ReadCode("sidecar/burner/MailListScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(list, "waits_->Show(waiting, snapshot->waiting_more)"));
+  // it is no part of the list's rows
+  UR_EXPECT_FALSE(
+      wiring::Contains(wiring::FunctionBody(list, "void DrawRows("), "waiting"));
+}

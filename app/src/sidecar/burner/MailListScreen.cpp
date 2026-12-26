@@ -89,6 +89,18 @@ class MailListScreen : public Screen {
     list_->onNewer = [this] { Act([](const Mail& mail) { mail.loadNewer(); }); };
     list_->onAtNewest = [this](bool at) { Act([at](const Mail& mail) { mail.setAtNewest(at); }); };
     list_->set_vexpand(true);
+    // it goes with the rows as they are read, however much of it there is
+    waits_ = Gtk::make_managed<WaitingMail>();
+    none_ = Gtk::make_managed<Column>();
+    none_->SetUnder(0);
+    none_->AddNote(T_("burner_no_mail", "No mail here yet"));
+    auto* over = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+    over->set_margin_start(kEdge);
+    over->set_margin_end(kEdge);
+    over->append(*waits_);
+    over->append(*none_);
+    none_->set_visible(false);
+    list_->SetHead(*over);
 
     // what stands over the list, or in its place, keeps the page's column: the rows
     // themselves reach from side to side
@@ -178,7 +190,10 @@ class MailListScreen : public Screen {
   }
 #endif
 
-  void ShowRead(const ReadView& view) {
+  // `over`: mail that waits stands over the list, and over an empty folder's own words.
+  void ShowRead(ReadView view, bool over = false) {
+    none_->set_visible(over && view.body == ReadBody::Message);
+    if (over) view.body = ReadBody::Content;
     const bool rows = view.body == ReadBody::Content;
     read_->Show(view);
     // over the rows it is one line at most, whose own edge is theirs
@@ -205,7 +220,16 @@ class MailListScreen : public Screen {
                snapshot->receiver->mode == urnet::SidecarMailPlaceElsewhere) {
       words.unavailable = ElsewhereText(snapshot->receiver);
     }
-    ShowRead(ViewOf(snapshot->read, words));
+    const auto& waiting = ValuesOf(snapshot->waiting);
+    const bool waits = (!waiting.empty() || snapshot->waiting_more) &&
+                       (read.state == urnet::SidecarReadContent ||
+                        read.state == urnet::SidecarReadEmpty);
+    if (waits) {
+      waits_->Show(waiting, snapshot->waiting_more);
+    } else {
+      waits_->Show({}, false);
+    }
+    ShowRead(ViewOf(snapshot->read, words), waits);
 
     manages_ = snapshot->can_manage && IsInbox();
     edits_ = snapshot->can_edit_inbox && IsInbox();
@@ -425,6 +449,8 @@ class MailListScreen : public Screen {
   Gtk::Label* trash_ = nullptr;
   Gtk::Label* unerased_ = nullptr;
   WindowedList<urnet::SidecarMailRow>* list_ = nullptr;
+  WaitingMail* waits_ = nullptr;
+  Column* none_ = nullptr;  // an empty folder's own words, under the mail that waits
   ReadBox* read_ = nullptr;
   GtkWidget* place_ = nullptr;
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};

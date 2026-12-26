@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "sidecar/Page.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -57,6 +58,19 @@ class MailCard : public Gtk::Box {
 
  private:
   Drawn<std::vector<std::pair<std::string, int64_t>>> drawn_;
+};
+
+// The mail that has arrived and that the mailbox can't take in yet, over the list's own rows.
+// There is no such message to open until it was let in: its rows are text, quieter than the
+// list's, with no press, no menu and no unread mark. Nothing of it shows where none waits.
+class WaitingMail : public Gtk::Box {
+ public:
+  WaitingMail();
+  void Show(const std::vector<urnet::SidecarMailRow>& rows, bool more);
+
+ private:
+  KeyedGroup rows_;
+  Gtk::Label* more_ = nullptr;
 };
 
 }  // namespace urnw::sidecar::burner

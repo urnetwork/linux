@@ -163,4 +163,45 @@ void MailCard::Show(const std::vector<urnet::SidecarMailRow>& rows) {
   }
 }
 
+WaitingMail::WaitingMail() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
+  auto* parts = Gtk::make_managed<Column>();
+  parts->SetUnder(0);
+  parts->AddTitle(T_("burner_mail_waits", "Waiting to come in"));
+  parts->AddNote(T_("burner_mail_waits_note",
+                    "Your storage with URnetwork takes nothing new right now, so these messages "
+                    "can’t be opened yet. They come in once you have a plan with storage or your "
+                    "mail has moved."));
+  parts->AddCard(rows_);
+  more_ = parts->AddNote(T_("burner_mail_waits_more", "More messages are waiting."));
+  append(*parts);
+  set_visible(false);
+}
+
+void WaitingMail::Show(const std::vector<urnet::SidecarMailRow>& rows, bool more) {
+  std::vector<std::string> keys;
+  for (const auto& mail : rows) keys.push_back(mail.key);
+  rows_.Show(keys, [&rows](Row& row, size_t index) {
+    const urnet::SidecarMailRow& mail = rows[index];
+    auto* circle = Gtk::make_managed<SenderCircle>();
+    circle->Show(mail.sender_initial, mail.sender_color);
+    row.SetIcon(*circle);
+    std::string from = TheirText(mail.sender_name);
+    if (from.empty()) from = AddressText(mail.sender_address);
+    if (from.empty()) from = T_("burner_no_sender", "Unknown sender");
+    row.SetTitle(from);
+    std::string subject = TheirText(mail.subject);
+    if (subject.empty()) subject = T_("burner_no_subject", "No subject");
+    row.SetNoteLines(2);
+    row.SetOff(JoinFacts(
+        {subject, CalledText(mail.inbox_name),
+         mail.attachment_count > 0 ? Format(TN_("burner_attachments", "{} attachment",
+                                                "{} attachments", mail.attachment_count),
+                                            CountText(mail.attachment_count))
+                                   : std::string()}));
+    row.SetValue(mail.time_millis > 0 ? MailTime(mail.time_millis, {}) : std::string());
+  });
+  more_->set_visible(more);
+  set_visible(more || !rows.empty());
+}
+
 }  // namespace urnw::sidecar::burner
