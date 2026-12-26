@@ -1247,6 +1247,7 @@ bot_run_incomplete
 bot_run_maybe_charged
 bot_run_model_failed
 bot_run_model_stopped
+bot_run_model_stopped_unnamed
 bot_run_models_empty
 bot_run_models_title
 bot_run_needs_approval
@@ -1256,6 +1257,7 @@ bot_run_needs_disclosure
 bot_run_needs_file
 bot_run_needs_private_input
 bot_run_needs_private_input_not_here
+bot_run_needs_private_input_on
 bot_run_new_session
 bot_run_newest
 bot_run_next_model
@@ -3801,7 +3803,6 @@ model_tiers_new
 model_tiers_off_count
 model_tiers_page
 model_tiers_run_stopped
-model_tiers_search_off
 model_tiers_see
 model_tiers_switch
 model_tiers_title
@@ -3819,7 +3820,6 @@ models_cache_share
 models_change_failed
 models_changed
 models_default
-models_downloaded
 models_downloaded_computer
 models_downloading
 models_downloading_percent
@@ -3856,14 +3856,11 @@ models_pull
 models_pull_absent
 models_pull_corrupt
 models_pull_failed
-models_pull_no_space
 models_pull_no_space_computer
-models_pull_refused
 models_pull_refused_computer
 models_pull_resume
 models_pull_unavailable
 models_remove_failed
-models_remove_line
 models_remove_line_computer
 models_remove_title
 models_residency
@@ -3877,9 +3874,6 @@ models_speed
 models_team_rule
 models_team_tee_floor
 models_team_unsupported_harness
-models_tee_only
-models_tee_only_active
-models_tee_only_scope
 models_title
 models_unread
 models_unreadable
@@ -5448,6 +5442,10 @@ storage_move_to_here
 storage_move_to_urnetwork
 storage_move_together
 storage_move_trash
+storage_move_turn_on_body
+storage_move_turn_on_first
+storage_move_turn_on_phone
+storage_move_turn_on_title
 storage_move_unpaid
 storage_move_unpaid_action
 storage_move_unpaid_there
@@ -5973,7 +5971,6 @@ team_roles_policy_groups
 team_roles_range
 team_roles_range_none
 team_roles_rule_count
-team_roles_rules
 team_roles_search
 team_roles_upgrade
 team_rule_added

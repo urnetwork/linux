@@ -19362,6 +19362,16 @@ msgctxt "go_app_area_fetch"
 msgid "Opens web pages."
 msgstr "Abre páginas web."
 
+#. Go apps: what a Go app may do, a line below its name or the question. It connects to a host of the internet.
+msgctxt "go_app_area_internet"
+msgid "Connects to the internet."
+msgstr "Se conecta a internet."
+
+#. Go apps: what a Go app may do, a line below its name or the question. Other devices of the network connect to it by a name.
+msgctxt "go_app_area_listen"
+msgid "Takes connections from your network’s devices."
+msgstr "Acepta conexiones de los dispositivos de tu red."
+
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.
 msgctxt "go_app_area_mail"
 msgid "Sends mail."
@@ -19371,6 +19381,11 @@ msgstr "Envía correo."
 msgctxt "go_app_area_models"
 msgid "Asks AI models."
 msgstr "Consulta modelos de IA."
+
+#. Go apps: what one of its files may use (Go's package net): connections in both directions. Each one is still asked for.
+msgctxt "go_app_area_net"
+msgid "Connects to other computers and takes connections."
+msgstr "Se conecta a otras computadoras y acepta conexiones."
 
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do, by a name that this version of the app does not know.
 msgctxt "go_app_area_other"
@@ -19392,6 +19407,11 @@ msgctxt "go_app_area_tls"
 msgid "Publishes web addresses."
 msgstr "Publica direcciones web."
 
+#. Go apps: the question at the first use. {name} = the Go app, {thing} = a host of the internet or a name in the network.
+msgctxt "go_app_ask_connect"
+msgid "{0} wants to connect to {1}."
+msgstr "{0} quiere conectarse a {1}."
+
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.
 msgctxt "go_app_ask_folder_read"
 msgid "{0} wants to read the folder {1}."
@@ -19401,6 +19421,11 @@ msgstr "{0} quiere leer la carpeta {1}."
 msgctxt "go_app_ask_folder_write"
 msgid "{0} wants to read and write the folder {1}."
 msgstr "{0} quiere leer y escribir en la carpeta {1}."
+
+#. Go apps: the question at the first use. {name} = the Go app, {thing} = the name in the network that others connect to.
+msgctxt "go_app_ask_listen"
+msgid "{0} wants to take connections as {1}."
+msgstr "{0} quiere aceptar conexiones como {1}."
 
 #. Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing an email address.
 msgctxt "go_app_ask_mail"
@@ -23363,6 +23388,11 @@ msgstr "Lo perdí"
 msgctxt "other_device_lost_effect"
 msgid "The device will receive nothing new and cannot act for you. It keeps what it already downloaded."
 msgstr "El dispositivo no recibirá nada nuevo ni podrá actuar en tu nombre. Conservará lo que ya descargó."
+
+#. Other devices, removing one: why an ordinary removal is refused. Two rows follow: continue without the device, and lost or stolen. {device} = its name.
+msgctxt "other_device_moving"
+msgid "Your storage is still moving from {}. What hasn’t arrived yet is only there, so it can’t be removed now."
+msgstr "Tu almacenamiento aún se está trasladando desde {}. Lo que todavía no ha llegado solo está allí, así que ahora no se puede quitar ese dispositivo."
 
 #. Settings > Other devices: the revocation asks for a check of presence, and this device has no key for it
 msgctxt "other_device_no_key_here"
@@ -27515,6 +27545,16 @@ msgctxt "recovery_code_use"
 msgid "Use your recovery code"
 msgstr "Usar tu código de recuperación"
 
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The new code counts only once an Owner or admin approved it. With an older code, recovery_code_old_until stands under it.
+msgctxt "recovery_code_waits"
+msgid "An Owner or admin must approve your code first. Until then it isn’t active."
+msgstr "Primero un propietario o administrador debe aprobar tu código. Hasta entonces no está activo."
+
+#. The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, for a person who isn't an Owner or admin and holds rights by one of the team's own roles. The page is opened again while the code waits; beside the button recovery_code_create_new.
+msgctxt "recovery_code_waits_replace"
+msgid "If you create a new code, the one that waits never becomes active."
+msgstr "Si creas un código nuevo, el que está en espera nunca se activará."
+
 #. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.
 msgctxt "recovery_code_word"
 msgid "Word {} isn’t on the list. Check its spelling."
@@ -31648,6 +31688,16 @@ msgctxt "storage_move_blocked_update"
 msgid "Update URnetwork on {} first."
 msgstr "Primero actualiza URnetwork en {}."
 
+#. Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.
+msgctxt "storage_move_closed"
+msgid "Changes to {} wait until then. You can read it."
+msgstr "Los cambios en {} esperan hasta entonces. Puedes leer la carpeta."
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.
+msgctxt "storage_move_depositing"
+msgid "Until you’ve connected them again, these can’t deliver into this device’s folders: {}"
+msgstr "Hasta que los vuelvas a conectar, estos no pueden entregar nada en las carpetas de este dispositivo: {}"
+
 #. In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.
 msgctxt "storage_move_device_progress"
 msgid "{0} of {1}"
@@ -31727,6 +31777,38 @@ msgstr "Una parte no se pudo leer o comparar y se queda en este dispositivo ({})
 msgctxt "storage_move_kept_until"
 msgid "Everything stays where it is until it’s checked where it goes."
 msgstr "Todo se queda donde está hasta comprobarse en el destino."
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.
+msgctxt "storage_move_left_ask"
+msgid "Continue without these folders too?"
+msgstr "¿Continuar también sin estas carpetas?"
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.
+msgctxt "storage_move_left_body"
+msgid "Yours go to the trash for 7 days. If you can still turn {} on, do that instead, and the move goes on by itself."
+msgstr "Las tuyas van a la papelera durante 7 días. Si aún puedes encender {}, haz eso en su lugar, y el traslado seguirá solo."
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.
+msgctxt "storage_move_left_broken"
+msgid "It didn’t arrive whole, or it’s someone else’s"
+msgstr "No llegó completa o es de otra persona"
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.
+msgctxt "storage_move_left_keyless"
+msgid "Only {} can read it"
+msgstr "Solo {} puede leerla"
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.
+msgctxt "storage_move_left_prompt"
+msgid "Continue without {} folder"
+msgid_plural "Continue without {} folders"
+msgstr[0] "Continuar sin {} carpeta"
+msgstr[1] "Continuar sin {} carpetas"
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.
+msgctxt "storage_move_left_title"
+msgid "These folders from {} can’t be kept"
+msgstr "Estas carpetas de {} no se pueden conservar"
 
 #. Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look
 msgctxt "storage_move_listed_first"
@@ -31923,6 +32005,11 @@ msgctxt "storage_move_pause_session"
 msgid "Pause it"
 msgstr "Pausarla"
 
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.
+msgctxt "storage_move_readers"
+msgid "By your network’s rules, these can read this device’s folders once they’re there: {}"
+msgstr "Según las reglas de tu red, estos podrán leer las carpetas de este dispositivo cuando las carpetas estén allí: {}"
+
 #. Moving storage, done: agents and servers that only the old storage let in
 msgctxt "storage_move_readmit"
 msgid "Agents and servers that only the old storage let in need to be admitted again."
@@ -32028,6 +32115,26 @@ msgctxt "storage_move_trash"
 msgid "These are still in the trash on this device and can’t be restored once it has changed over: {}. Restore now what you want to keep."
 msgstr "Esto sigue en la papelera de este dispositivo y no se podrá restaurar cuando el dispositivo haya pasado al nuevo almacenamiento: {}. Restaura ahora lo que quieras conservar."
 
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under storage_move_turn_on_title and over the list of devices. Nobody could say yet whether one of them has the key of a folder that the lost device brought. {device} is the name of the lost device.
+msgctxt "storage_move_turn_on_body"
+msgid "Each of these may have the key to folders from {}. Turn each one on for a few minutes, or remove those that won’t come back. Then try again."
+msgstr "Cada uno de estos dispositivos puede tener la clave de carpetas de {}. Enciende cada uno durante unos minutos o quita los que no vayan a volver. Después, inténtalo de nuevo."
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), over a list of the person’s other computers and phones: each may still be able to read folders that the lost device brought, so nothing is given up before they were on. “Those” are computers and phones of that list.
+msgctxt "storage_move_turn_on_first"
+msgid "Turn these on first, for a few minutes, or remove those that won’t come back."
+msgstr "Enciende primero estos durante unos minutos o quita los que no vayan a volver."
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. In that list, under the name of a phone, where being on isn’t enough: the app has to be open. URnetwork is the app’s name.
+msgctxt "storage_move_turn_on_phone"
+msgid "Open URnetwork on it"
+msgstr "Abre URnetwork en él"
+
+#. DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), which did nothing yet: the title over a list of the person’s other devices, computers and phones, that have to be on first.
+msgctxt "storage_move_turn_on_title"
+msgid "Turn these on first"
+msgstr "Enciende primero estos"
+
 #. After the first part of the move, before the payment.
 msgctxt "storage_move_unpaid"
 msgid "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before."
@@ -32112,6 +32219,11 @@ msgstr "Adónde"
 msgctxt "storage_move_which"
 msgid "Which move"
 msgstr "Qué traslado"
+
+#. Move storage, before the yes: folders that can't be changed while they move. {names} = their names, with commas.
+msgctxt "storage_move_whole_arrival"
+msgid "While these move, you can read them, and changes to them wait until all of it has arrived: {}"
+msgstr "Mientras estas se trasladan, puedes leerlas, y los cambios en ellas esperan hasta que haya llegado todo: {}"
 
 #. In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.
 msgctxt "storage_moving"
@@ -32432,6 +32544,11 @@ msgstr "Esta exportación tiene otros miembros. Pide a uno de ellos que abra la 
 msgctxt "storage_restore_needs_you"
 msgid "The restore from an export is waiting for you."
 msgstr "La restauración desde una exportación te está esperando."
+
+#. The page "Restore from an export", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new
+msgctxt "storage_restore_new_code"
+msgid "Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it."
+msgstr "Tu almacenamiento ha vuelto y queda un paso. Esta exportación contiene una solicitud abierta para admitir un dispositivo con tus 12 palabras. Crea un código nuevo para cerrarla."
 
 #. The page "Restore from an export", for a person whose only device is this one: refused, because the disk is too full
 msgctxt "storage_restore_no_room_app"
@@ -33755,6 +33872,31 @@ msgstr "Un cambio que esta app no puede mostrar"
 msgctxt "team_change_recovery"
 msgid "With a recovery key"
 msgstr "Con una clave de recuperación"
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The name of its kind, beside “Change roles” and “Remove a device”.
+msgctxt "team_change_recovery_code"
+msgid "Approve a recovery code"
+msgstr "Aprobar un código de recuperación"
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. Under the person's name, always shown.
+msgctxt "team_change_recovery_code_body"
+msgid "With this code, they can let in their next device. Sign only if they told you themselves that they asked for it."
+msgstr "Con este código, esta persona puede admitir su próximo dispositivo. Firma solo si ella misma te dijo que lo pidió."
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person said that somebody else may know their old code.
+msgctxt "team_change_recovery_code_compromised"
+msgid "Somebody else may have their old code."
+msgstr "Puede que otra persona tenga su código anterior."
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has no code yet.
+msgctxt "team_change_recovery_code_first"
+msgid "They have no recovery code yet."
+msgstr "Esta persona aún no tiene código de recuperación."
+
+#. A change by the team’s admins that waits for another admin (TM7). A person who holds rights by one of the team’s own roles asked for a recovery code, 12 words that let in their next device, and an Owner or admin has to approve it. Whoever reads this approves it or not; they never see the code. The person has a code, and this one takes its place.
+msgctxt "team_change_recovery_code_replaces"
+msgid "It replaces the code they have now, which stops working."
+msgstr "Sustituye al código que esta persona tiene ahora, que dejará de funcionar."
 
 #. A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.
 msgctxt "team_change_recovery_wait"
@@ -35590,10 +35732,45 @@ msgctxt "team_rules_tests"
 msgid "Tests that run before each save: {}"
 msgstr "Pruebas que se ejecutan antes de cada guardado: {}"
 
+#. Access rules (TM7): why a switch can’t be turned. The policy holds tests that an admin wrote, and one of them fails, which refuses every save.
+msgctxt "team_rules_tests_fail"
+msgid "A test in the policy fails, so nothing can be saved. Change the test or the rule first."
+msgstr "Una prueba de la política falla, así que no se puede guardar nada. Cambia primero la prueba o la regla."
+
 #. Check access (TM7): the answer, over its reason: neither yes nor no.
 msgctxt "team_rules_unknown"
 msgid "This device can’t tell"
 msgstr "Este dispositivo no puede saberlo"
+
+#. Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. The line beside the switch. Unlock = Windows Hello, Touch ID or the computer’s password. An agent is an AI agent that runs on that computer.
+msgctxt "team_rules_unlock"
+msgid "People can approve what an agent on their own computer asks for with that computer’s unlock."
+msgstr "Cada persona puede aprobar lo que pide un agente en su propia computadora con el desbloqueo de esa computadora."
+
+#. Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned off. Open requests = those that nobody has answered yet.
+msgctxt "team_rules_unlock_ask_off"
+msgid "A computer’s unlock then approves nothing, open requests included. Those stay open for the person’s other devices."
+msgstr "El desbloqueo de una computadora ya no aprueba nada entonces, tampoco las solicitudes abiertas. Esas siguen abiertas para los otros dispositivos de la persona."
+
+#. Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned on.
+msgctxt "team_rules_unlock_ask_on"
+msgid "People can then approve with their computer’s unlock. It counts for the one request that they see."
+msgstr "Cada persona puede aprobar entonces con el desbloqueo de su computadora. Vale solo para la única solicitud que ve."
+
+#. Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below the line, always.
+msgctxt "team_rules_unlock_note"
+msgid "This is Windows Hello, Touch ID or the computer’s password, for one request at a time. When it’s off, another device of the person has to approve."
+msgstr "Es Windows Hello, Touch ID o la contraseña de la computadora, para una solicitud cada vez. Cuando está desactivado, tiene que aprobar otro dispositivo de la persona."
+
+#. Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is on and some rules say otherwise. Proof = how a person shows that it is they who approve.
+msgctxt "team_rules_unlock_on_except"
+msgid "Some rules name their own proofs, and those take no unlock. The switch doesn’t change them."
+msgstr "Algunas reglas indican sus propias pruebas de identidad, y esas no aceptan el desbloqueo. El interruptor no cambia esas reglas."
+
+#. Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is off and some rules say otherwise.
+msgctxt "team_rules_unlock_some"
+msgid "Some rules still take a computer’s unlock. The switch doesn’t change them."
+msgstr "Algunas reglas siguen aceptando el desbloqueo de una computadora. El interruptor no las cambia."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Foot of Access rules and of a group’s page, over Discard and Review. The changes are on this device alone.
 msgctxt "team_rules_unsaved"
