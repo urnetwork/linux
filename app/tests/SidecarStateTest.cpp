@@ -549,6 +549,8 @@ UR_TEST(sidecarHearsTheSignInTheAppStartsWith) {
   const size_t launch = source.find("StartTunnelUi(\"connect on launch\")");
   UR_EXPECT_TRUE(launch != std::string::npos);
   const size_t shown = source.find("ApplyAuthState(true);", launch);
-  const size_t said = source.find("sidecar_->SetSignIn(host_.AuthEpoch());", launch);
+  const size_t said = source.find("TellSidecarSignIn(host_.AuthEpoch());", launch);
   UR_EXPECT_TRUE(said != std::string::npos && said < shown);
+  UR_EXPECT_TRUE(source.find("void MainWindow::TellSidecarSignIn(std::optional<uint64_t> signIn) {\n"
+                             "  sidecar_->SetSignIn(signIn);") != std::string::npos);
 }
