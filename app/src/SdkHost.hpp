@@ -96,6 +96,20 @@ inline ApiFailure ApiFailureOf(const std::optional<std::string>& err) {
   return failure;
 }
 
+// What a sheet that adds an email or phone to this account says when its code
+// did not verify (ApiFailureText.hpp VerifyFailureLine): a refused code, or why
+// the code was not checked, never the server's words or the call's. {"", ""}
+// when it verified. Call it in authVerify's callback, as ApiFailureOf. The
+// session cap's refusal has its own line, which the sheets show first.
+inline ApiLine AddedSignInVerifyLine(const std::optional<urnet::AuthVerifyResult>& result,
+                                     const std::optional<std::string>& err) {
+  const bool refused = result && result->error;
+  if (!err && result && !refused) return ApiLine{"", ""};
+  return VerifyFailureLine(urnet::verifyRefusalKindForError(
+      err, result.has_value(), refused ? SdkText(result->error->code) : std::string(),
+      refused ? SdkText(result->error->message) : std::string()));
+}
+
 struct AuthResult {
   bool ok = false;
   bool verification_required = false;
