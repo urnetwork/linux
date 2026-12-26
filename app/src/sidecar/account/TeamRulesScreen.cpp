@@ -116,6 +116,7 @@ std::string RequestOf(const Change& change) {
   for (const auto& [name, value] : ChangeFacts(change))
     all += "\n" + name.raw() + ": " + value.raw();
   for (const std::string& note : ChangeNotes(change)) all += "\n" + note;
+  all += "\n" + change.enclave_key_sha256;
   if (change.signers) {
     for (const auto& signer : *change.signers)
       all += "\n" + signer.member_id + " " + signer.device_id;
@@ -132,6 +133,8 @@ class ChangePart : public Column {
     AddBlock(why_);
     AddCard(facts_);
     AddBlock(notes_);
+    keyTitle_ = AddTitle(T_("team_change_enclave_key", "Its key"));
+    AddCard(key_);
     signatures_ = AddTitle({});
     AddCard(signers_);
   }
@@ -149,6 +152,10 @@ class ChangePart : public Column {
     why_.Show(why);
     facts_.Show(change ? ChangeFacts(*change) : AccessFacts{});
     notes_.Show(change ? ChangeNotes(*change) : std::vector<std::string>{});
+    // to compare with what the machine's owner sees
+    const std::string key = change ? change->enclave_key_sha256 : std::string();
+    keyTitle_->set_visible(!key.empty());
+    key_.Show(Outside(key));
     signatures_->set_visible(change != nullptr);
     if (change) signatures_->set_text(ChangeSignatures(*change));
     static const urnet::SidecarTeamAccessSubjectList none;
@@ -169,6 +176,8 @@ class ChangePart : public Column {
   Sentences why_;
   FactsCard facts_;
   Sentences notes_;
+  Gtk::Label* keyTitle_ = nullptr;
+  TextCard key_{true};
   Gtk::Label* signatures_ = nullptr;
   KeyedGroup signers_;
 };
@@ -1062,6 +1071,16 @@ void AddPreviews(Areas& areas) {
   add("team-sign-code-first", code, std::string(kChange) + "1");
   asks.replaces = asks.compromised = true;
   add("team-sign-code", code, std::string(kChange) + "1");
+  // a cloud computer that a member's agents work on, and what an older app can't name
+  asks.replaces = asks.compromised = false;
+  asks.change_id = urnet::SidecarTeamChangeEnclaveAdmit;
+  asks.subject->device_id = "019b5a10-0000-0000-0000-00000000000c";
+  asks.enclave_ends_millis = asks.ends_millis + int64_t{30} * 86'400'000;
+  asks.enclave_key_sha256 = "3b7c0f5a9d2e4c61b8a7f03e5d9c1a2b4f6e8d0c7a9b1e3f5d7c9a0b2e4f6a8c";
+  add("team-sign-cloud", code, std::string(kChange) + "1");
+  asks.change_id = "a_later_change";
+  code.sign.reset();
+  add("team-sign-unknown", code, std::string(kChange) + "1");
   Snapshot back = some;
   Change& recovery = back.waiting->front();
   recovery.change_id = urnet::SidecarTeamChangeDeviceAdmit;

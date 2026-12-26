@@ -221,8 +221,10 @@ std::string DeviceOutWords(const std::string& reasonId) {
   return {};
 }
 
-std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change) {
-  const std::string& id = change.change_id;
+namespace {
+
+// "" for a change that this version has no words for.
+std::string KnownChange(const std::string& id) {
   if (id == urnet::SidecarTeamChangeRoles) return T_("team_change_roles", "Change roles");
   if (id == urnet::SidecarTeamChangeRoleRights)
     return T_("team_change_role_rights", "Rights of a role");
@@ -232,6 +234,8 @@ std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change) {
     return T_("team_remove", "Remove from the team");
   if (id == urnet::SidecarTeamChangeDeviceAdmit)
     return T_("team_change_device_admit", "Let a device in");
+  if (id == urnet::SidecarTeamChangeEnclaveAdmit)
+    return T_("team_change_enclave_admit", "Let a cloud computer in");
   if (id == urnet::SidecarTeamChangeDeviceRevoke)
     return T_("team_change_device_revoke", "Remove a device");
   if (id == urnet::SidecarTeamChangeSuspend) return T_("team_change_suspend", "Suspend access");
@@ -239,7 +243,14 @@ std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change) {
     return T_("team_change_unsuspend", "End a suspension");
   if (id == urnet::SidecarTeamChangeRecoveryCode)
     return T_("team_change_recovery_code", "Approve a recovery code");
-  return T_("team_change_other", "A change this app can’t show");
+  return {};
+}
+
+}  // namespace
+
+std::string ChangeTitle(const urnet::SidecarTeamAccessChange& change) {
+  const std::string known = KnownChange(change.change_id);
+  return known.empty() ? T_("team_change_other", "A change this app can’t show") : known;
 }
 
 std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change) {
@@ -251,7 +262,10 @@ std::string OwnerSigns() { return T_("team_sign_owner_needed", "An Owner has to 
 
 std::string ChangeLine(const urnet::SidecarTeamAccessChange& change) {
   std::string whom;
-  if (change.subject) {
+  if (change.subject && change.change_id == urnet::SidecarTeamChangeEnclaveAdmit) {
+    // it has no name yet: whose it is, and which
+    whom = JoinFacts({PersonName(change.subject->email), ShortId(change.subject->device_id)});
+  } else if (change.subject) {
     whom = SubjectTitle(*change.subject);
   } else if (change.roles && change.roles->size() == 1 && change.roles->front().person) {
     // of several people the change's own page names each
@@ -311,6 +325,15 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
 
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change) {
   std::vector<std::string> notes;
+  if (change.change_id == urnet::SidecarTeamChangeEnclaveAdmit) {
+    notes.push_back(T_("team_change_enclave_admit_body",
+                       "This person’s agents work on it. It can read and change everything that "
+                       "this person’s own devices can. It can’t approve anything or let anyone "
+                       "in."));
+    if (0 < change.enclave_ends_millis)
+      notes.push_back(Format(T_("team_change_enclave_until", "Let in until {}"),
+                             DayAndTime(change.enclave_ends_millis)));
+  }
   if (change.needs_owner) notes.push_back(OwnerSigns());
   const bool code = change.change_id == urnet::SidecarTeamChangeRecoveryCode;
   if (code) {
@@ -345,6 +368,7 @@ std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& chang
 }
 
 bool ShowsWhole(const urnet::SidecarTeamAccessChange& change) {
+  if (KnownChange(change.change_id).empty()) return false;
   return change.change_id != urnet::SidecarTeamChangeRoleRights ||
          SaysRights(change.rights_before, change.rights_after, change.people);
 }

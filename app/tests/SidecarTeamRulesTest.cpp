@@ -36,3 +36,20 @@ UR_TEST(SidecarTeamRules_AnAnswerThatCantBeGivenIsNoNo) {
   // the last line, which an answer of a later sdk gets too
   UR_EXPECT_TRUE(denied < unknown);
 }
+
+// A change that this version can't name is signed by nobody here, whatever the sdk says of it.
+// A cloud computer is named as what it is, and its key is part of what is agreed to.
+UR_TEST(SidecarTeamRules_AChangeWithoutWordsIsNotSigned) {
+  const std::string words = wiring::ReadCode("sidecar/account/TeamAccessWords.cpp");
+  const std::string known = wiring::FunctionBody(words, "std::string KnownChange(");
+  UR_EXPECT_TRUE(!wiring::Contains(known, "team_change_other"));
+  UR_EXPECT_TRUE(wiring::Contains(known, "\"team_change_enclave_admit\""));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(words, "bool ShowsWhole("),
+                                "if (KnownChange(change.change_id).empty()) return false;",
+                                "SidecarTeamChangeRoleRights"));
+  const std::string page = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "const bool may = found && found->reason_id.empty() && ShowsWhole(*found) &&"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "std::string RequestOf("),
+                                  "change.enclave_key_sha256"));
+}
