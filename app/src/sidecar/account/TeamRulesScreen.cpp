@@ -400,16 +400,21 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
 
   bool MayEdit() const { return now_.read && now_.edit_reason_id.empty(); }
 
+  // The open page has the list's button too. A change that waits to be signed has none.
+  void ShowAdd() {
+    const bool adds = mayAdd_ && openKey().rfind(kChange, 0) != 0;
+    if (adds == adds_) return;
+    adds_ = adds;
+    SetBarAction(adds ? MakeIconButton("list-add-symbolic", T_("team_rules_new", "New rule"),
+                                       [this] { AskForKind(); })
+                      : nullptr);
+  }
+
   // The way to a new rule, or to a policy of the Team's own first, and what of the policy the
   // page doesn't show.
   void ShowEditing(bool shown) {
-    const bool may = shown && MayEdit();
-    if (may != adds_) {
-      adds_ = may;
-      SetBarAction(may ? MakeIconButton("list-add-symbolic", T_("team_rules_new", "New rule"),
-                                        [this] { AskForKind(); })
-                       : nullptr);
-    }
+    mayAdd_ = shown && MayEdit();
+    ShowAdd();
     const bool starts = shown && now_.edit_reason_id == urnet::SidecarTeamRulesNoPolicy;
     start_.Show(starts ? std::vector<std::string>{"start"} : std::vector<std::string>{},
                 [this](Row& row, size_t) {
@@ -723,6 +728,7 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
   // The head's rows say which of them is open, as the list's do.
   void OnInner() override {
     ListScreen::OnInner();
+    ShowAdd();
     ShowWaiting();
     ShowCheckRow();
   }
@@ -758,6 +764,7 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
   KeyedGroup start_;
   Sentences policy_;  // under the rules: what of the policy isn't shown, and who saved it
   std::unique_ptr<LiveSheet> kinds_;
+  bool mayAdd_ = false;
   bool adds_ = false;  // the bar has the way to a new rule
   std::string menu_;   // what the open rule's menu offers
   TeamCheckPart check_;
