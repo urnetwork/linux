@@ -257,7 +257,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                                             : std::vector<std::string>{},
                [&](Row& row, size_t) {
                  ShowCopyRow(row, T_("burner_address_label", "Address"), name->url, name->host,
-                             name->audience_id == urnet::SidecarBridgeAudienceLink);
+                             true);
                });
     facts_.Show({{T_("publish_name_field", "Name"), Outside(name->host)},
                  {T_("approval_field_port_program", "Program on the port"),

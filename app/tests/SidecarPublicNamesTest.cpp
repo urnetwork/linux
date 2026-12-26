@@ -51,7 +51,7 @@ UR_TEST(SidecarPublicNames_AnAddressIsGivenOnWhileItIsOpen) {
   // it may be a secret link: no text has it, and no log
   UR_EXPECT_TRUE(!wiring::Contains(page, "OpenUri("));
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "ext_launch::OpenSignInPage(url)"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "name->url, name->host,"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "name->url, name->host,\n                             true);"));
   UR_EXPECT_TRUE(wiring::Contains(
       page, "copy_.Show(isOpen && !name->url.empty() ? std::vector<std::string>{name->key}"));
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "std::vector<FootButton> NameFoot("),
