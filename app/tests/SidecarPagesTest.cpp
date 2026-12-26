@@ -309,7 +309,13 @@ void SeatsAreAskedForBeforeTheyCost(Shell& shell) {
 void WhatIsLeftOpenIsFinishedOnceAllOfItWasInView(Shell& shell) {
   Shown review(shell, "bot-left-open-finish", 420);
   Expect(!Works(*review.page, "Finish"), "a command below the edge keeps Finish waiting");
-  auto* more = ButtonOf(*review.page, "More below");
+  // it has an icon beside its words
+  Gtk::Button* more = nullptr;
+  Walk(*review.page, [&](Gtk::Widget& at) {
+    auto* button = dynamic_cast<Gtk::Button*>(&at);
+    if (button && button->get_mapped() && Says(*button, "More below")) more = button;
+    return more != nullptr;
+  });
   Expect(more != nullptr, "and it is said that more follows");
   if (more) g_signal_emit_by_name(more->gobj(), "clicked");
   Settle();
@@ -398,8 +404,11 @@ void AnUnfinishedTurnOnIsStartedAgainHere(Shell& shell) {
 void AScheduleSaysWhatPausedIt(Shell& shell) {
   {
     Shown paused(shell, "bot-program-paused", 1600);
-    Expect(Says(*paused.page, "this schedule’s budget is used up"), "what paused it stands there");
-    Expect(!Says(*paused.page, "Schedule paused"), "and the plain word doesn't stand beside it");
+    // the list beside it has another program, which says only that
+    const auto* why = LabelOf(*paused.page, "this schedule’s budget is used up");
+    Expect(why != nullptr, "what paused it stands there");
+    Expect(why && why->get_text().raw().find("Schedule paused") == std::string::npos,
+           "and the plain word doesn't stand beside it");
   }
   Shown failed(shell, "bot-program-failed", 1600);
   Expect(Says(*failed.page, "failed: the AI model couldn’t be reached.") &&

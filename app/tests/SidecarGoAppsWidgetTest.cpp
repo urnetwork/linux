@@ -638,6 +638,8 @@ void ManyErrorsStandByFileWithASearch(Shell& shell) {
   Expect(ButtonOf(*build.screen, "store/store.go 46") != nullptr,
          "each file has a filter with its count");
   Build narrow(shell, GoAppFaultyOf(140), 500);
+  // they fold with an animation, which takes as long as the machine needs for its frames
+  for (int i = 0; i < 30 && RowOf(*narrow.screen, "store/store.go:3"); ++i) Settle();
   Expect(RowOf(*narrow.screen, "main.go:1") && !RowOf(*narrow.screen, "store/store.go:3"),
          "in a narrow window the first file's are open, and the others' folded");
 }
