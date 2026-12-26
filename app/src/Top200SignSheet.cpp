@@ -128,6 +128,7 @@ Top200SignSheet::Top200SignSheet(SdkHost& host) : host_(host) {
     if (settingText_) return;
     OnTextChanged();
   });
+  KeepDraft(*this, "top200-binding", *text_);
   auto* textScroll = Gtk::make_managed<Gtk::ScrolledWindow>();
   textScroll->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   textScroll->set_min_content_height(96);

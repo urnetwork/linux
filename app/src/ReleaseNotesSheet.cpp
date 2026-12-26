@@ -127,7 +127,7 @@ ReleaseNotesSheet::ReleaseNotesSheet(Gtk::Window& parent,
   set_default_size(kSheetWidth, -1);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   // the UI's language does not change while the app runs: chosen once

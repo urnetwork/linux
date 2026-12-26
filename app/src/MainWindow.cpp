@@ -51,6 +51,8 @@ namespace urnw {
 
 namespace {
 constexpr const char* kOnboardingPendingKey = "onboarding_pending";
+// the pending introduction was closed before its end, once
+constexpr const char* kOnboardingClosedOnceKey = "onboarding_closed_once";
 // the auth code sign-in's line for a sign-in whose outcome is unknown
 constexpr ApiLine kCodeSignInUnconfirmedLine{
     "auth_code_outcome_unknown",
@@ -216,6 +218,7 @@ Glib::ustring DaemonAuthRefusalCopy(DaemonAuthOutcome outcome, const std::string
 
 MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*this, host) {
   set_title("URnetwork");
+  IgnoreDismissalEcho(*this);
   // A link that could not be opened after its launch began (the portal found
   // no handler and there is no systemd-run, or systemd-run could not make its
   // scope): said here, as a refused launch is said where it was asked
@@ -3152,6 +3155,7 @@ void MainWindow::ShowGuestSignIn() {
                      if (g_strcmp0(response, "add") == 0) window->OpenGuestSignIn();
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3202,6 +3206,7 @@ void MainWindow::AskBeforeSignOut(std::function<void()> signOut) {
       }),
       new Ctx{this, guestSignInSession_, *guestSignInSession_, std::move(signOut)},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3291,6 +3296,7 @@ void MainWindow::OnUseCode() {
       }),
       new Ctx{this, field},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3319,6 +3325,7 @@ void MainWindow::OnSolanaChooser() {
                      }
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3462,11 +3469,7 @@ void MainWindow::HandleOnboardingLink(const std::string& url) {
       break;
     case OnboardingLink::Offer:
       if (balance_.OfferActive()) {
-        if (!onboarding_) {
-          onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
-          onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
-          onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
-        }
+        EnsureOnboarding();
         onboarding_->OpenOffer();
       } else {
         OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK, "");
@@ -3514,20 +3517,32 @@ void MainWindow::OpenTop200Claim() {
   earningsPage_->OpenTop200Screen();
 }
 
+void MainWindow::EnsureOnboarding() {
+  if (onboarding_) return;
+  onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
+  onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
+  const auto keep = [](const OnboardingPending& now) {
+    prefs::SetAll({{kOnboardingPendingKey, now.pending}, {kOnboardingClosedOnceKey, now.closedOnce}});
+  };
+  onboarding_->on_finished = [keep] { keep({}); };
+  onboarding_->on_closed = [this, keep] {
+    onboardingClosed_ = true;
+    keep(OnboardingAfterClose({prefs::Get<bool>(kOnboardingPendingKey, false),
+                               prefs::Get<bool>(kOnboardingClosedOnceKey, false)}));
+  };
+}
+
 void MainWindow::OpenOnboardingIfPending() {
   if (!prefs::Get<bool>(kOnboardingPendingKey, false)) return;
   Glib::signal_timeout().connect_once([this] {
     if (!prefs::Get<bool>(kOnboardingPendingKey, false)) return;
     // A repeated logged-in transition (the session reconnecting, a second auth
     // event) must not restart a flow that is already on screen: Open() resets
-    // it to page 1. The persisted pending pref is the only gate; it is cleared
-    // when the flow hides for any reason (Get connected, Skip, Escape, close).
-    if (onboarding_ && onboarding_->get_visible()) return;
-    if (!onboarding_) {
-      onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
-      onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
-      onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
-    }
+    // it to page 1. The persisted pending pref is the gate: cleared at the
+    // flow's end (Get connected, Skip), kept once when it is closed before
+    // that, which brings it back at the next start and not before.
+    if (onboardingClosed_ || (onboarding_ && onboarding_->get_visible())) return;
+    EnsureOnboarding();
     onboarding_->Open();
   }, 600);
 }
@@ -3724,6 +3739,10 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // sign-out before it finished must not show it to the next account signed
     // in (each network starts fresh).
     prefs::Set(kOnboardingPendingKey, false);
+    prefs::Set(kOnboardingClosedOnceKey, false);
+    onboardingClosed_ = false;
+    // and what the departed account had typed into a dialog
+    ForgetDrafts();
     // sign-out lands back on the initial step with a clean login flow
     loginUserAuth_.clear();
     password_.set_text("");
@@ -4234,6 +4253,7 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
                                    nullptr);
   adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "close");
   adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -4294,11 +4314,7 @@ void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) 
 }
 
 void MainWindow::OpenOutOfDataOffer() {
-  if (!onboarding_) {
-    onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
-    onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
-    onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
-  }
+  EnsureOnboarding();
   // the offer page on its own, as the email's offer link opens it: no intro
   // step, no issue of its own, its impressions from out_of_data
   onboarding_->OpenOffer(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, plan_alerts::kOfferSurfaceOutOfData);
@@ -4340,6 +4356,7 @@ void MainWindow::ShowOutOfDataProDialog() {
                      }
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

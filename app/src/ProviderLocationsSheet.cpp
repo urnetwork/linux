@@ -177,7 +177,7 @@ ProviderLocationsSheet::ProviderLocationsSheet(Gtk::Window& parent, SdkHost& hos
   set_modal(true);
   set_default_size(460, 720);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   toastOverlay_ = ADW_TOAST_OVERLAY(adw_toast_overlay_new());
   gtk_window_set_child(GTK_WINDOW(gobj()), GTK_WIDGET(toastOverlay_));

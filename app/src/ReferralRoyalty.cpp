@@ -79,7 +79,7 @@ Gtk::Window* MakeGoldSheet(Gtk::Window& parent, const Glib::ustring& title) {
   sheet->set_default_size(kSheetWidth, -1);
   sheet->set_resizable(false);
   sheet->add_css_class("ur-sheet");
-  AddEscapeToClose(*sheet);
+  CloseOnDismiss(*sheet);
   sheet->set_hide_on_close(true);
   sheet->signal_hide().connect([sheet] {
     Glib::signal_idle().connect_once([sheet] { delete sheet; });

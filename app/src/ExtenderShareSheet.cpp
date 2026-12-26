@@ -144,6 +144,7 @@ ExtenderShareSheet::ExtenderShareSheet(Gtk::Window& parent, SdkHost& host) : hos
   set_default_size(420, -1);
   set_resizable(false);
   add_css_class("ur-sheet");
+  CloseOnDismiss(*this);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);

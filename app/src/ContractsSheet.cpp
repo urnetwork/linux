@@ -616,7 +616,7 @@ ContractsSheet::ContractsSheet(Gtk::Window& parent, SdkHost& host, ContractDetai
   set_modal(true);
   set_default_size(480, 560);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   // AdwToastOverlay (C API) hosts the copied-to-clipboard toast
   toastOverlay_ = ADW_TOAST_OVERLAY(adw_toast_overlay_new());

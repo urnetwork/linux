@@ -123,7 +123,7 @@ GuestConversionSheet::GuestConversionSheet(Gtk::Window& parent, SdkHost& host,
   set_resizable(false);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   // ---- page 1: the sign-in to add ----
   auto* signIn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
@@ -139,6 +139,7 @@ GuestConversionSheet::GuestConversionSheet(Gtk::Window& parent, SdkHost& host,
   auth_ = Gtk::make_managed<Gtk::Entry>();
   auth_->add_css_class("ur-input");
   auth_->signal_changed().connect([this] { Render(); });
+  KeepDraft(*this, "guest-conversion", *auth_);
   signIn->append(*auth_);
   signIn->append(*MakeLabel(T_("password_label", "Password"), "ur-input-label"));
   password_ = Gtk::make_managed<Gtk::PasswordEntry>();

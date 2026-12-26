@@ -1173,17 +1173,16 @@ void ConnectPage::BuildPaneA() {
     auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
     segmented->add_css_class("linked");
     segmented->set_hexpand(true);
-    provideAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("auto", "Auto"));
-    provideAlways_ = Gtk::make_managed<Gtk::ToggleButton>(T_("always", "Always"));
-    provideNetwork_ = Gtk::make_managed<Gtk::ToggleButton>(T_("network", "Network"));
-    provideNever_ = Gtk::make_managed<Gtk::ToggleButton>(T_("never", "Never"));
+    provideAuto_ = kit::MakeSegment(T_("auto", "Auto"));
+    provideAlways_ = kit::MakeSegment(T_("always", "Always"));
+    provideNetwork_ = kit::MakeSegment(T_("network", "Network"));
+    provideNever_ = kit::MakeSegment(T_("never", "Never"));
     provideAlways_->set_group(*provideAuto_);
     provideNetwork_->set_group(*provideAuto_);
     provideNever_->set_group(*provideAuto_);
     provideNever_->set_active(true);  // providing is opt-in
     for (Gtk::ToggleButton* button :
          {provideAuto_, provideAlways_, provideNetwork_, provideNever_}) {
-      button->set_hexpand(true);
       segmented->append(*button);
       button->signal_toggled().connect([this, button] {
         if (button->get_active()) ApplyProvideControlMode();
@@ -1479,14 +1478,13 @@ void ConnectPage::BuildPaneA() {
     auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
     segmented->add_css_class("linked");
     segmented->set_hexpand(true);
-    modeAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("window_type_auto", "Auto"));
-    modeWeb_ = Gtk::make_managed<Gtk::ToggleButton>(T_("window_type_quality", "Web"));
-    modeStreaming_ = Gtk::make_managed<Gtk::ToggleButton>(T_("window_type_speed", "Streaming"));
+    modeAuto_ = kit::MakeSegment(T_("window_type_auto", "Auto"));
+    modeWeb_ = kit::MakeSegment(T_("window_type_quality", "Web"));
+    modeStreaming_ = kit::MakeSegment(T_("window_type_speed", "Streaming"));
     modeWeb_->set_group(*modeAuto_);
     modeStreaming_->set_group(*modeAuto_);
     modeAuto_->set_active(true);  // a nil profile IS Auto
     for (Gtk::ToggleButton* button : {modeAuto_, modeWeb_, modeStreaming_}) {
-      button->set_hexpand(true);
       segmented->append(*button);
       button->signal_toggled().connect([this, button] {
         // one push per SELECTION, not per member toggling off
@@ -1790,12 +1788,7 @@ void ConnectPage::BuildPaneB() {
     segmented->set_valign(Gtk::Align::CENTER);
     auto segment = [this, segmented](Gtk::ToggleButton*& slot, const char* text,
                                      connection_filter::Verdict verdict) {
-      slot = Gtk::make_managed<Gtk::ToggleButton>();
-      auto* label = Gtk::make_managed<Gtk::Label>(text);
-      label->set_ellipsize(Pango::EllipsizeMode::END);
-      slot->set_child(*label);
-      slot->set_hexpand(true);
-      kit::SetAccessibleLabel(*slot, text);
+      slot = kit::MakeSegment(text);
       if (slot != verdictAll_) slot->set_group(*verdictAll_);
       Gtk::ToggleButton* button = slot;
       button->signal_toggled().connect([this, button, verdict] {
@@ -3259,6 +3252,7 @@ void ConnectPage::ResetForSignOut() {
   // account's id, and a menu would rule on its connection
   quickToast_.Dismiss();
   if (rowMenu_) rowMenu_->popdown();
+  if (dnsSheet_) dnsSheet_->ForgetEdits();
   selectedConnectionId_.clear();
   OnConnectionsClearFilters();
   // what the service did to the leaving account's session is not the next one's

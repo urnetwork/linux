@@ -223,7 +223,7 @@ ControlDohSheet::ControlDohSheet(Gtk::Window& parent, SdkHost& host) {
   set_default_size(kSheetWidth, -1);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);
@@ -234,6 +234,7 @@ ControlDohSheet::ControlDohSheet(Gtk::Window& parent, SdkHost& host) {
   heading->set_wrap(true);
   box->append(*heading);
   section_ = Gtk::make_managed<ControlDohSection>(host, /*withTitle=*/false);
+  KeepDraft(*this, "control-doh", section_->Box());
   box->append(*section_);
   set_child(*box);
 }

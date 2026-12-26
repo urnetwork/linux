@@ -521,3 +521,22 @@ UR_TEST(ThemeWiring_TheLightThemeReviewIsInTheApp) {
     UR_EXPECT_TRUE_MSG(file, wiring::Contains(wiring::ReadCode(file), "theme::OnSchemeChanged("));
   }
 }
+
+// A row of linked toggles shows its choice as a fill of the action blue
+// (ThemePaletteTest has its contrast; libadwaita's is one grey on another), a
+// payment tab as a thicker line under it, with no box, and the keyboard's ring
+// sits inside each, where the next one does not cover it.
+UR_TEST(ThemeWiring_TheChoiceShowsInSegmentsAndTabs) {
+  const std::string css = wiring::ReadRaw("UrTheme.cpp");
+  for (const char* rule : {".linked > button:checked { background-color: $blue; color: $onFill; }",
+                           ".linked > button:checked:hover { background-color: $blueHover; }",
+                           ".linked > button:checked:active { background-color: $bluePress; }",
+                           ".linked > button:focus-visible { outline-offset: -4px; }",
+                           ".linked > button:checked:focus-visible { outline-color: $onFill; }",
+                           "button.ur-tab:checked { background: none; box-shadow: inset 0 -3px $blue; }",
+                           "button.ur-tab:focus-visible { outline-offset: -4px; }"}) {
+    UR_EXPECT_TRUE_MSG(rule, wiring::Contains(css, rule));
+  }
+  const std::string tab = Between(css, "button.ur-tab {", "}");
+  UR_EXPECT_TRUE(wiring::Contains(tab, "border-radius: 0; background: none;"));
+}

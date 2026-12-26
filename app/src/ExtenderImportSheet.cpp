@@ -87,6 +87,7 @@ ExtenderImportSheet::ExtenderImportSheet(Gtk::Window& parent, SdkHost& host) : h
   set_default_size(440, -1);
   set_resizable(false);
   add_css_class("ur-sheet");
+  CloseOnDismiss(*this);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);
@@ -124,6 +125,7 @@ ExtenderImportSheet::ExtenderImportSheet(Gtk::Window& parent, SdkHost& host) : h
   text_->set_monospace(true);
   text_->add_css_class("ur-card-bordered");
   kit::SetAccessibleLabel(*text_, T_("paste_share_text", "Paste share text"));
+  KeepDraft(*this, "extender-import", *text_);
   text_->get_buffer()->signal_changed().connect([this] {
     if (settingText_) return;
     SetPayload(text_->get_buffer()->get_text().raw());
@@ -333,6 +335,7 @@ void ExtenderImportSheet::ConfirmThenImport() {
   confirm_->set_title(T_("use_extender_settings", "Use extender settings"));
   confirm_->set_resizable(false);
   confirm_->add_css_class("ur-sheet");
+  CloseOnDismiss(*confirm_);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);

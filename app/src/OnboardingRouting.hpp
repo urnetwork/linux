@@ -51,6 +51,19 @@ inline bool OnboardingShowsSkip(int step, bool offerEnabled) {
   return !(offerEnabled && step == kOnboardingStepOffer);
 }
 
+// The introduction after sign-up, as the app's settings keep it.
+struct OnboardingPending {
+  bool pending = false;     // it opens at the next start
+  bool closedOnce = false;  // it was closed before its end, once
+};
+
+// Closed before its end (Escape, a click outside, the window's x): it comes
+// back once, at the next start; closed a second time, it is finished.
+inline OnboardingPending OnboardingAfterClose(const OnboardingPending& now) {
+  if (now.closedOnce) return {};
+  return {now.pending, now.pending};
+}
+
 inline const char* OnboardingStepName(int step) {
   switch (step) {
     case kOnboardingStepWelcome: return "welcome";

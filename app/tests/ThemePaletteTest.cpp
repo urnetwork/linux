@@ -788,3 +788,25 @@ UR_TEST(ThemePalette_AColorReadsTheSchemeInForce) {
   THEME_EXPECT_TEXT(std::string("#101010"), urnw::HexOf(dark));
   UR_EXPECT_NEAR(0.35, urnw::kUrPink.WithAlpha(0.35).Get().a, 1e-9);
 }
+
+// The choice of a row of linked toggles: the action blue against the toggles
+// beside it (libadwaita's fill, the text color at 10%) on every surface such a
+// row sits on, and its label on the fill, at rest, hovered and pressed.
+UR_TEST(ThemePalette_ASegmentsChoiceShowsInBothSchemes) {
+  for (const theme::Scheme scheme : {theme::Scheme::Dark, theme::Scheme::Light}) {
+    const bool light = scheme == theme::Scheme::Light;
+    const Rgba blue = Hex(Token("blue", scheme));
+    const Rgba ink = Hex(Token("onFill", scheme));
+    const Rgba text = Hex(Token("text", scheme));
+    for (const char* surface : {"page", "raised"}) {
+      ExpectContrast(std::string("a segment's choice on ") + surface, blue,
+                     Over(text, 0.1, Hex(Token(surface, scheme))), 3.0);
+    }
+    ExpectContrast("a segment's label", ink, blue, 4.5);
+    // the css mixes #101010 in at 8% and 12% in dark
+    const Rgba hovered = light ? Hex(Token("blueHover", scheme)) : Over(Hex("#101010"), 0.08, blue);
+    const Rgba pressed = light ? Hex(Token("bluePress", scheme)) : Over(Hex("#101010"), 0.12, blue);
+    ExpectContrast("a segment's label, hovered", ink, hovered, 4.5);
+    ExpectContrast("a segment's label, pressed", ink, pressed, 4.5);
+  }
+}
