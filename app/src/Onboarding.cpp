@@ -366,6 +366,10 @@ OnboardingWindow::OnboardingWindow(Gtk::Window& parent, SdkHost& host,
 }
 
 OnboardingWindow::~OnboardingWindow() {
+  // hidden while all it tells of that is still here: Gtk would hide it after the members, and
+  // the balance would go on being read for a window that is gone
+  set_visible(false);
+  balancePoll_.disconnect();
   if (flightTick_) remove_tick_callback(flightTick_);
 }
 
