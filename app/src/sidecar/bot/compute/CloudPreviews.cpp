@@ -130,6 +130,30 @@ urnet::SidecarCloudMachinesSnapshot UnfinishedOf(const std::string& error) {
   return sample;
 }
 
+// Two that only a removed device wrote down: in the list, with one of them open.
+urnet::SidecarCloudMachinesSnapshot UncheckedOf(bool open) {
+  urnet::SidecarCloudMachinesSnapshot sample = CloudMachinesOf();
+  auto left = CloudMachineOf(urnet::SidecarCloudMachineFailed);
+  left.key = "c4";
+  left.is_unchecked = true;
+  left.by_device_name = "an-old-laptop";
+  left.console_url = "https://console.cloud.example/";
+  auto gone = left;
+  gone.key = "c5";
+  gone.by_device_name.clear();
+  gone.by_device_removed = true;
+  gone.console_url.clear();
+  sample.machines->push_back(left);
+  sample.machines->push_back(gone);
+  sample.unchecked_count = 2;
+  sample.machine.reset();
+  sample.machine_key.clear();
+  if (!open) return sample;
+  sample.machine = left;
+  sample.machine_key = left.key;
+  return sample;
+}
+
 }  // namespace
 
 void AddCloudPreviews(Areas& areas) {
@@ -145,6 +169,10 @@ void AddCloudPreviews(Areas& areas) {
   setup("compute-cloud-making", urnet::SidecarCloudSetupMaking);
   AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
       areas, "compute-cloud-machines", Section::Account, CloudMachinesOf);
+  AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
+      areas, "compute-cloud-unchecked", Section::Account, [] { return UncheckedOf(false); });
+  AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
+      areas, "compute-cloud-unchecked-open", Section::Account, [] { return UncheckedOf(true); });
   const auto unfinished = [&areas](const char* name, const char* error) {
     AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
         areas, name, Section::Account, [error] { return UnfinishedOf(error); });

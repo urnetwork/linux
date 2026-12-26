@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "DisplayText.hpp"
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/SignInPage.hpp"
@@ -30,6 +31,10 @@ std::string NoticeWords(const urnet::SidecarCloudMachinesSnapshot& snapshot,
     return T_("cloud_notice_resized", "The machine was resized.");
   if (notice == urnet::SidecarCloudMachineNoticeDeleted)
     return T_("cloud_notice_deleted", "Deleted.");
+  if (notice == urnet::SidecarCloudMachineNoticeForgotten)
+    return T_("cloud_forget_done",
+              "It’s off the list. If it still runs, it goes on costing money until you delete it "
+              "in the cloud’s console.");
   if (notice == urnet::SidecarCloudMachineNoticeCheck)
     return T_("storage_act_check",
               "No answer came for that "
@@ -38,10 +43,33 @@ std::string NoticeWords(const urnet::SidecarCloudMachinesSnapshot& snapshot,
   return CloudErrorWords(snapshot.notice_error_id, cloud);
 }
 
-// One that isn't made, or whose making failed, goes on in the setup.
+// One that isn't made, or whose making failed, goes on in the setup. One that only a removed
+// device wrote down is said to have failed too, and has nothing to go on with.
 bool InSetup(const Machine& machine) {
-  return machine.state_id == urnet::SidecarCloudMachineCreating ||
-         machine.state_id == urnet::SidecarCloudMachineFailed;
+  return !machine.is_unchecked && (machine.state_id == urnet::SidecarCloudMachineCreating ||
+                                   machine.state_id == urnet::SidecarCloudMachineFailed);
+}
+
+// Who wrote such a machine down, and what it may cost.
+std::string UncheckedLine(const Machine& machine) {
+  const std::string device =
+      machine.by_device_name.empty()
+          ? std::string(T_("settings_confirm_no_device", "a device that was removed"))
+          : InSentence(Shown(machine.by_device_name));
+  return machine.by_device_removed
+             ? Format(T_("cloud_unchecked_removed_line",
+                         "Set up on {}, which was removed, and taken off the list there. Nobody "
+                         "has checked it since, and it may still run and cost money."),
+                      device)
+             : Format(T_("cloud_unchecked_line",
+                         "Set up on {}, which was removed. Nobody has checked it since, and it may "
+                         "still run and cost money."),
+                      device);
+}
+
+std::string UncheckedText(const Machine& machine) {
+  return std::string(T_("cloud_unchecked_title", "Nobody has checked this server")) + "\n" +
+         UncheckedLine(machine);
 }
 
 const Machine* MachineOf(const urnet::SidecarCloudMachinesSnapshot& snapshot,
@@ -153,6 +181,7 @@ CloudMachinesScreen::CloudMachinesScreen(const ScreenContext& context, BotLinkPt
   stoppedBy_ = inner().AddNote({});
   inner().AddBlock(machineRead_);
   machineRead_.OnRetry(refresh);
+  inner().AddCard(unchecked_);
   inner().AddCard(state_);
   inner().AddCard(facts_);
   label_ = inner().AddNote({});
@@ -187,7 +216,8 @@ void CloudMachinesScreen::Draw(const Snapshot* snapshot) {
             [this] { Act([](const Controller& c) { c.cancelStart(); }); });
   DrawFoot(snapshot);
   // the menu of the machine that is open, made again only when it changed: it may be open
-  const bool deletes = !page.empty() && snapshot->machine && !snapshot->needs_sign_in;
+  const bool deletes = !page.empty() && snapshot->machine && !snapshot->needs_sign_in &&
+                       !snapshot->machine->is_unchecked;
   const std::string menu = !deletes ? "" : snapshot->act_id.empty() ? "delete" : "busy";
   if (menu == menu_) return;
   menu_ = menu;
@@ -317,10 +347,15 @@ void CloudMachinesScreen::DrawList(const Snapshot* snapshot) {
     row.ShowWhole();
     row.SetTitle(CloudKindWords(machine.kind_id));
     SetTier(row, machine.tier_id);
-    row.SetNote(JoinFacts(
-        {CloudName(machine.cloud_id), Shown(machine.region_id), Shown(machine.account_name)}));
+    const std::string where = JoinFacts(
+        {CloudName(machine.cloud_id), Shown(machine.region_id), Shown(machine.account_name)});
+    row.SetNote(machine.is_unchecked ? UncheckedText(machine) + "\n" + where : where);
     row.SetNoteLines(-1);
-    ShowCloudState(row, machine.state_id);
+    if (machine.is_unchecked) {
+      row.SetGo();
+    } else {
+      ShowCloudState(row, machine.state_id);
+    }
     row.SetSelected(snapshot->machine_key == machine.key);
     row.set_sensitive(!held);
     row.OnPress([this, machine] {
@@ -395,8 +430,11 @@ void CloudMachinesScreen::DrawMachine(const Snapshot& snapshot) {
   machineRead_.set_visible(machine || !signsIn);
   machineRead_.Show(view);
 
+  // what a removed device wrote down says nothing of the machine as it is now
+  const bool unchecked = machine && machine->is_unchecked;
+  unchecked_.Show(unchecked ? UncheckedText(*machine) : std::string());
   const std::vector<std::string> none;
-  state_.Show(machine ? std::vector<std::string>{"state"} : none, [&](Row& row, size_t) {
+  state_.Show(machine && !unchecked ? std::vector<std::string>{"state"} : none, [&](Row& row, size_t) {
     row.SetTitle(CloudName(cloud));
     SetTier(row, machine->tier_id);
     row.SetNote(TierOffWords(machine->tier_off));
@@ -405,11 +443,13 @@ void CloudMachinesScreen::DrawMachine(const Snapshot& snapshot) {
   });
   facts_.Show(machine ? CloudFacts(*machine, false) : FactsCard::Facts{});
   const std::string label =
-      machine ? CloudLabelWords(machine->kind_id, cloud, machine->confidential_id) : std::string();
+      machine && !unchecked
+          ? CloudLabelWords(machine->kind_id, cloud, machine->confidential_id)
+          : std::string();
   SetWords(*label_, label);
   label_->set_visible(!label.empty());
-  SetWords(*bills_, machine ? CloudBillWords(cloud) : std::string());
-  bills_->set_visible(machine != nullptr);
+  SetWords(*bills_, machine && !unchecked ? CloudBillWords(cloud) : std::string());
+  bills_->set_visible(machine && !unchecked);
   DrawSize(snapshot);
 }
 
@@ -419,7 +459,8 @@ void CloudMachinesScreen::DrawSize(const Snapshot& snapshot) {
   const Machine* machine = snapshot.machine ? &*snapshot.machine : nullptr;
   const bool idle = snapshot.act_id.empty();
   std::vector<std::string> keys;
-  if (machine && !snapshot.needs_sign_in && !ValuesOf(snapshot.size_ids).empty()) {
+  if (machine && !machine->is_unchecked && !snapshot.needs_sign_in &&
+      !ValuesOf(snapshot.size_ids).empty()) {
     keys = {"size", "disk"};
     if (snapshot.size_id != machine->size_id ||
         snapshot.disk_gib != machine->disk_byte_count >> 30) {
@@ -547,7 +588,18 @@ void CloudMachinesScreen::DrawFoot(const Snapshot* snapshot) {
     const auto idle = [&](const char* own) { return act.empty() || act == own; };
     // a machine whose first read was refused is known by its key alone
     const std::string key = snapshot->machine_key;
-    if (snapshot->needs_sign_in) {
+    if (snapshot->machine && snapshot->machine->is_unchecked) {
+      // nothing here can act on it: the cloud's own page can, and the list can let it go
+      add(
+          ButtonKind::Secondary, T_("cloud_forget", "Take it off the list"),
+          urnet::SidecarCloudMachineActForget, [this, key] { AskForget(key); }, act.empty());
+      if (const std::string& console = snapshot->machine->console_url;
+          console.rfind("https://", 0) == 0) {
+        add(
+            ButtonKind::Primary, T_("cloud_unchecked_console", "Look at it in the cloud’s console"),
+            "console", [console] { ext_launch::OpenUri(console); }, true);
+      }
+    } else if (snapshot->needs_sign_in) {
       add(
           ButtonKind::Primary, T_("cloud_sign_in_here", "Sign in here"),
           urnet::SidecarCloudMachineActSignIn,
@@ -575,6 +627,16 @@ void CloudMachinesScreen::DrawFoot(const Snapshot* snapshot) {
     }
   }
   ShowFoot(buttons);
+}
+
+void CloudMachinesScreen::AskForget(const std::string& key) {
+  Confirm(*this,
+          {T_("cloud_forget_ask", "Take this server off the list?"),
+           T_("cloud_forget_means",
+              "This deletes nothing. If the server still runs, it goes on costing money until you "
+              "delete it in the cloud’s console."),
+           T_("cloud_forget", "Take it off the list"), true},
+          [this, key] { Act([key](const Controller& c) { c.forget(key); }); });
 }
 
 }  // namespace urnw::sidecar::bot

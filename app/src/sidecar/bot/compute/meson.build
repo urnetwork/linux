@@ -36,6 +36,7 @@ sidecar_sources += files(
   'WaysView.cpp',
 )
 sidecar_test_sources += files(
+  '../../../../tests/SidecarCloudUncheckedTest.cpp',
   '../../../../tests/SidecarProviderKeysTest.cpp',
   '../../../../tests/SidecarProviderNoticesTest.cpp',
 )

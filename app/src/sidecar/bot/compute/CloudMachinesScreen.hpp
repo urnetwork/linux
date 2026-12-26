@@ -61,6 +61,7 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
   void DrawSize(const Snapshot& snapshot);
   void DrawPick();
   void DrawFoot(const Snapshot* snapshot);
+  void AskForget(const std::string& key);
 
   bool asked_ = false;
   std::optional<Snapshot> shown_;
@@ -80,6 +81,7 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
   KeyedGroup gone_;
   Gtk::Label* stoppedBy_ = nullptr;
   HeadRead machineRead_;
+  MessageCard unchecked_;
   KeyedGroup state_;
   FactsCard facts_;
   Gtk::Label* label_ = nullptr;

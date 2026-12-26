@@ -97,6 +97,8 @@ std::string CloudRegionWords(const urnet::SidecarCloudRegion& region) {
 }
 
 std::string CloudErrorWords(const std::string& error, const std::string& cloud) {
+  if (error == urnet::SidecarCloudErrorUnchecked)
+    return T_("cloud_unchecked_title", "Nobody has checked this server");
   if (error == urnet::SidecarCloudErrorNotOffered)
     return T_("cloud_error_not_offered",
               "This isn’t offered there for your "
