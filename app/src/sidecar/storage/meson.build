@@ -1,6 +1,7 @@
 sidecar_sources += files(
   'GoCompiler.cpp',
   'LeftStorage.cpp',
+  'OldVersionsScreen.cpp',
   'Repositories.cpp',
   'RepositoryAccess.cpp',
   'StorageArea.cpp',
@@ -10,6 +11,7 @@ sidecar_sources += files(
 )
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
+  '../../../tests/SidecarOldVersionsTest.cpp',
   '../../../tests/SidecarRepositoriesTest.cpp',
   '../../../tests/SidecarStorageTest.cpp',
 )

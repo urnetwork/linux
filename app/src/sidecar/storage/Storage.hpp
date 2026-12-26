@@ -16,5 +16,6 @@ inline constexpr const char* kMoveForPro = "pro";
 void AddStorageHome(Areas& areas);    // ST2 to ST5
 void AddStorageMove(Areas& areas);    // ST7 to ST16
 void AddPairedDevices(Areas& areas);  // ST18
+void AddOldVersions(Areas& areas);    // ST19
 
 }  // namespace urnw::sidecar::storage

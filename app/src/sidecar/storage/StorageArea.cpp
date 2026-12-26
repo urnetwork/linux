@@ -10,6 +10,7 @@ void AddStorage(Areas& areas) {
   storage::AddStorageHome(areas);
   storage::AddStorageMove(areas);
   storage::AddPairedDevices(areas);
+  storage::AddOldVersions(areas);
 }
 
 }  // namespace urnw::sidecar

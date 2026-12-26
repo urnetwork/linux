@@ -382,13 +382,21 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   void DrawMore(const Snapshot& storage) {
-    std::vector<std::string> keys;
+    // what makes room is there on every device
+    std::vector<std::string> keys = {"versions"};
     if (storage.can_move_to_hosted) keys.push_back("move");
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
     if (storage.can_export) keys.push_back("export");
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
-      if (keys[index] == "move") {
+      if (keys[index] == "versions") {
+        row.SetTitle(T_("old_versions_title", "Old versions of files"));
+        row.SetNoteLines(-1);
+        row.SetNote(T_("old_versions_row_line",
+                       "See how much room they take, and delete them to make room"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST19"}); });
+      } else if (keys[index] == "move") {
         row.SetTitle(T_("storage_move_to_urnetwork", "Move to URnetwork"));
         row.SetGo();
         row.OnPress([this] { context().open(Route{"ST7", kMoveForPro}); });
