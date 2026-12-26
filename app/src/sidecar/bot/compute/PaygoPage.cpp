@@ -181,12 +181,11 @@ PaygoLimitsSheet::PaygoLimitsSheet(Gtk::Widget& over, const PaygoWays& ways,
 
 void PaygoLimitsSheet::Show(const Paygo& paygo, const PaygoAsk& ask) {
   const PaygoAskView view = PaygoAskViewOf(ask);
-  std::vector<std::string> texts;
-  for (const Field& field : fields_) texts.push_back(ask.*field.text);
-  if (filled_ != texts) {
-    // once for each time that it is asked: they are the limits it began with
-    for (size_t i = 0; i < fields_.size(); ++i) fields_[i].line->Fill(texts[i]);
-    filled_ = std::move(texts);
+  // as the form opens, and then the text is the person's: the sdk follows it. Once it is
+  // sent, the fields have what was sent, not what was typed too late to go with it
+  if (!filled_ || view.sending) {
+    for (const Field& field : fields_) field.line->Fill(ask.*field.text);
+    filled_ = true;
   }
   revision_ = ask.revision;
   failed_.Show(FailedWords(view.said));

@@ -64,8 +64,7 @@ class PaygoLimitsSheet : public LiveSheet {
   Gtk::Button* act_ = nullptr;
   std::string revision_;
   std::string state_;
-  // what the fields were filled from: it stays while the person types
-  std::optional<std::vector<std::string>> filled_;
+  bool filled_ = false;
 };
 
 class PaygoOffSheet : public LiveSheet {

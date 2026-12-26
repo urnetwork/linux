@@ -788,6 +788,8 @@ void TheLimitsAreTheSdksToRead() {
          "each change goes on as it was typed");
 
   ask.revision.clear();
+  // what the sdk had read by then
+  ask.threshold_text = "2,5";
   ask.limit_id = urnet::SidecarComputePaygoCap;
   ask.limit_reason_id = urnet::SidecarComputePaygoLimitAdded;
   ask.limit_nano_usd = 20'000'000'000;
@@ -808,12 +810,19 @@ void TheLimitsAreTheSdksToRead() {
 
   ask = bot::PaygoAskSample(urnet::SidecarComputePaygoOn, urnet::SidecarComputeActionNone);
   ask.revision = "p2";
+  ask.threshold_text = "2,5x";
+  ask.cap_text = "15";
   at.Show(on, ask);
   Expect(!at.Has(*sheet, "cannot exceed"), "a limit that is taken says nothing");
   Expect(at.Press(*sheet, kSetUp) == Asks{"send p2"}, "it sends what is on the screen");
 
+  // typed after the button was pressed: the sdk takes nothing more
+  fields[2]->set_text("150");
+  Settle();
+  at.asked.clear();
   ask.state = urnet::SidecarComputeActionSending;
   at.Show(on, ask);
+  Expect(texts() == "2,5x|50|15|" && at.asked.empty(), "sent, it has what was sent");
   Expect(at.Press(*sheet, kSetUp).empty() && !fields[0]->is_sensitive(),
          "while it sends nothing can be pressed or typed");
   sheet->close();
