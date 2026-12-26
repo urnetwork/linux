@@ -415,6 +415,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     endpointsHead_.AddBlock(filterSlot_);
     endpointsHead_.AddBlock(endpointsRead_);
     endpointsHead_.AddCard(device_);
+    endpointsHead_.AddCard(shareDevice_);
     updated_ = endpointsHead_.AddNote({});
     network_.Place(endpointsHead_);
     endpointsHead_.AddBlock(confirm_);
@@ -456,6 +457,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     openHere_ = device && device->whose_id == kThisDevice;
     openName_ = device ? device->name : std::string();
     shownDevice_ = shownDevice;
+    ShowShare(shareDevice_, shownDevice);
     using_ =
         snapshot && snapshot->use && snapshot->use->state_id == urnet::SidecarBridgeStepWorking;
     if (snapshot && snapshot->endpoints)
@@ -589,6 +591,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         T_("bridge_address_uncertain", "This address may belong to another device."));
     inner().AddCard(signIn_);
     inner().AddCard(port_);
+    inner().AddCard(share_);
     ruleTitle_ = inner().AddTitle(T_("bridge_rule_title", "What would open it"));
     inner().AddBlock(ruleRead_);
     inner().AddCard(ruleNone_);
@@ -633,7 +636,18 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
                    });
                  });
     ShowPort(snapshot);
+    ShowShare(share_, entry ? entry->key : std::string());
     ShowRule(snapshot);
+  }
+
+  // The way to share this one with another network, whose page says who may.
+  void ShowShare(KeyedGroup& card, const std::string& key) {
+    card.Show(key.empty() ? std::vector<std::string>{} : std::vector<std::string>{key},
+              [&](Row& row, size_t) {
+                row.SetTitle(T_("netshare_share_this", "Share with another network"));
+                row.SetGo();
+                row.OnPress([this, key] { context().open(Route{kNetworkShares, key}); });
+              });
   }
 
   void ShowPort(const Snapshot* snapshot) {
@@ -939,6 +953,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   std::string filtersMade_ = "?";
   HeadRead endpointsRead_;
   FactsCard device_;
+  KeyedGroup shareDevice_;
   Gtk::Label* updated_ = nullptr;
   Gtk::Box confirm_{Gtk::Orientation::VERTICAL, 0};
   std::string shownUnconfirmed_ = "?";
@@ -954,6 +969,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* uncertain_ = nullptr;
   KeyedGroup signIn_;
   KeyedGroup port_;
+  KeyedGroup share_;
   Gtk::Label* ruleTitle_ = nullptr;
   HeadRead ruleRead_;
   KeyedGroup ruleNone_;

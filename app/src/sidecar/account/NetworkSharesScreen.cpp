@@ -41,6 +41,13 @@ std::string NetworkOf(const std::string& name) {
                       : Outside(name);
 }
 
+// The name is only what the other network calls itself, so its id stands beside it. "" where
+// nobody took the invite.
+std::string IdText(const std::string& id) {
+  if (id.empty()) return {};
+  return Format(T_("netshare_network_id", "Network ID {}"), Outside(id));
+}
+
 std::string BlockedText(const std::string& id) {
   if (id.empty()) return {};
   if (id == urnet::SidecarNetworkSharesBlockedNotAdmin)
@@ -74,7 +81,12 @@ std::string ReasonText(const Share& share) {
   if (id == urnet::SidecarNetworkShareReasonEndedThere)
     return T_("netshare_reason_ended_there", "The other network ended it");
   if (id == urnet::SidecarNetworkShareReasonMakerLeft)
-    return T_("netshare_reason_maker_left", "The person who set it up isn’t an admin any more");
+    return T_("netshare_reason_maker_left", "The person who set it up left your network");
+  // paused until they are an admin again
+  if (id == "maker_no_admin")
+    return T_("netshare_reason_maker_no_admin", "The person who made it isn’t an admin now");
+  if (id == "accepter_no_admin")
+    return T_("netshare_reason_accepter_no_admin", "The person who accepted it isn’t an admin now");
   if (id == urnet::SidecarNetworkShareReasonAddressesChanged)
     return T_("netshare_reason_addresses_changed",
               "Your network’s addresses changed. Share it again.");
@@ -141,11 +153,19 @@ std::string KindText(const std::string& id) {
   return {};
 }
 
+// Its own word, else the device's, else its address.
+std::string TargetName(const Target& target) {
+  return Outside(!target.name.empty()          ? target.name
+                 : !target.device_name.empty() ? target.device_name
+                                               : target.address);
+}
+
 std::string TargetFacts(const Target& target) {
   const std::string protocol = Glib::ustring(target.protocol).uppercase();
-  return JoinFacts({KindText(target.kind_id),
-                    target.device_name == target.name ? "" : Outside(target.device_name),
-                    Outside(target.address),
+  const std::string name = TargetName(target), device = Outside(target.device_name),
+                    address = Outside(target.address);
+  return JoinFacts({KindText(target.kind_id), device == name ? "" : device,
+                    address == name ? "" : address,
                     Outside(protocol + (protocol.empty() ? "" : " ") + target.ports),
                     target.is_gone ? T_("netshare_target_gone", "Not there any more") : ""});
 }
@@ -214,7 +234,7 @@ std::string LifetimeText(const std::string& id) {
 Gtk::Widget* MakeTargets(const std::vector<Target>& targets) {
   auto* card = Gtk::make_managed<Group>();
   for (const Target& target : targets) {
-    auto* row = Gtk::make_managed<Row>(Outside(target.name));
+    auto* row = Gtk::make_managed<Row>(TargetName(target));
     row->ShowWhole();
     row->SetNoteLines(-1);
     row->SetNote(TargetFacts(target));
@@ -244,6 +264,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(taken_);
     cut_ = column().AddNote(T_("netshare_cut", "Some shares aren’t shown"));
 
+    network_ = inner().AddNote({});
     inner().AddCard(state_);
     inner().AddCard(due_);
     targetsTitle_ = inner().AddTitle(T_("netshare_targets", "What is shared"));
@@ -290,6 +311,9 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
                   Action{T_("other_device_review", "Review"), [this] {
                            this->context().open(Route{"pending_approvals"});
                          }});
+    // opened from the page of one device or service: once, and only where they may share
+    if (shows && !std::exchange(started_, true) && now.may_share && !route().argument.empty())
+      Act([key = route().argument](const Controller& c) { c.startShareOf(key); });
     const std::string blocked = shows && !now.may_share ? BlockedText(now.blocked_id) : "";
     blocked_->set_text(blocked);
     blocked_->set_visible(!blocked.empty());
@@ -318,10 +342,11 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
       // an invite has no network yet
       row.SetTitle(!share.network_name.empty() ? Outside(share.network_name)
                    : targets.empty()           ? NetworkOf({})
-                                               : Outside(targets.front().name));
+                                               : TargetName(targets.front()));
       row.SetNoteLines(-1);
-      const std::string due = DueText(share);
-      row.SetNote(StateText(share) + (due.empty() ? "" : "\n") + due);
+      const std::string network = IdText(share.network_id), due = DueText(share);
+      row.SetNote(network + (network.empty() ? "" : "\n") + StateText(share) +
+                  (due.empty() ? "" : "\n") + due);
       row.SetGo();
       row.SetBusy(share.is_acting);
       row.SetSelected(share.key == selected_ && !openKey().empty());
@@ -339,6 +364,8 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const Share& share = *now.selected;
+    network_->set_text(IdText(share.network_id));
+    network_->set_visible(!share.network_id.empty());
     state_.Show(StateText(share));
     due_.Show(DueText(share));
     const auto& targets = ValuesOf(share.targets);
@@ -351,7 +378,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     targetsTitle_->set_visible(!keys.empty());
     targets_.Show(keys, [&](Row& row, size_t at) {
       row.ShowWhole();
-      row.SetTitle(Outside(targets[at].name));
+      row.SetTitle(TargetName(targets[at]));
       row.SetNoteLines(-1);
       row.SetNote(TargetFacts(targets[at]));
     });
@@ -359,7 +386,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     for (const Target& target : here) keys.push_back(target.key + " " + target.here_address);
     hereTitle_->set_visible(!keys.empty());
     here_.Show(keys, [&](Row& row, size_t at) {
-      ShowCopyRow(row, Outside(here[at].name), here[at].here_address, here[at].here_address,
+      ShowCopyRow(row, TargetName(here[at]), here[at].here_address, here[at].here_address,
                   false);
     });
     OpenInner("share " + share.key, NetworkOf(share.network_name),
@@ -418,18 +445,28 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
                              Act([text](const Controller& c) { c.setTargetQuery(text); });
                            });
       words.append(*search_);
+      reading_ = Gtk::make_managed<HeadRead>();
+      words.append(*reading_);
       candidates_ = Gtk::make_managed<KeyedGroup>();
       words.append(*candidates_);
       draft_.SetAct(T_("netshare_make_code", "Make the code"), false);
     }
     search_->set_visible(draft.size_id == urnet::SidecarSizeLarge);
     const auto& candidates = ValuesOf(draft.candidates);
+    ReadView read;
+    if (!draft.is_reading) {
+      read.body = candidates.empty() ? ReadBody::Message : ReadBody::Content;
+      read.message = draft.query.empty()
+                         ? T_("bridge_no_endpoints", "No endpoints listed")
+                         : T_("bridge_no_matching", "No matching published endpoints.");
+    }
+    reading_->Show(read);
     std::vector<std::string> keys;
     for (const Target& target : candidates) keys.push_back(target.key);
     candidates_->Show(keys, [&](Row& row, size_t at) {
       const Target& target = candidates[at];
       row.ShowWhole();
-      row.SetTitle(Outside(target.name));
+      row.SetTitle(TargetName(target));
       row.SetNoteLines(-1);
       row.SetNote(TargetFacts(target));
       row.SetSwitch(target.is_on, [this, key = target.key](bool on) {
@@ -531,6 +568,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
       const std::string network = NetworkOf(look.network_name);
       words.append(*MakeParagraph(
           Format(T_("netshare_look_from", "{} shares this with your network:"), network)));
+      if (!look.network_id.empty()) words.append(*MakeNote(IdText(look.network_id)));
       words.append(*MakeTargets(ValuesOf(look.targets)));
       words.append(*MakeParagraph(
           Format(T_("netshare_accept_line",
@@ -583,6 +621,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     if (act == kTurnOn) {
       words.append(*MakeParagraph(
           Format(T_("netshare_turn_on_line", "{} can then reach:"), network)));
+      if (!share.network_id.empty()) words.append(*MakeNote(IdText(share.network_id)));
       words.append(*MakeTargets(ValuesOf(share.targets)));
       const Glib::ustring how = T_("filelink_ends", "How long it works");
       words.append(*MakeSectionTitle(how));
@@ -692,8 +731,10 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* takenTitle_ = nullptr;
   KeyedGroup taken_;
   Gtk::Label* cut_ = nullptr;
+  bool started_ = false;  // the share that the page was opened for
   // the open share
   std::string selected_;
+  Gtk::Label* network_ = nullptr;
   MessageCard state_;
   MessageCard due_;
   Gtk::Label* targetsTitle_ = nullptr;
@@ -703,6 +744,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   // the sheets
   Step draft_;
   Gtk::SearchEntry* search_ = nullptr;
+  HeadRead* reading_ = nullptr;
   KeyedGroup* candidates_ = nullptr;
   Step invite_;
   Step look_;
@@ -738,6 +780,7 @@ Share SampleShare(const char* key, const char* side, const char* state, const ch
   share.state_id = state;
   share.reason_id = reason;
   share.network_name = "northwind";
+  share.network_id = "019b5a10-0000-0000-0000-00000000000a";
   share.targets = std::vector<Target>{
       SampleTarget("1", urnet::SidecarNetworkShareKindService, "Vite", "100.88.0.4", "3000"),
       SampleTarget("2", urnet::SidecarNetworkShareKindDevice, "sam-laptop", "100.88.0.4", "")};
@@ -753,7 +796,7 @@ Snapshot SampleShares() {
   snapshot.read = SampleRead<urnet::SidecarReadState>("content");
   snapshot.may_share = true;
   Share invited = SampleShare("1", kGiven, urnet::SidecarNetworkShareStateInvited, "", {kWithdraw});
-  invited.network_name = {};
+  invited.network_name = invited.network_id = {};
   snapshot.given = std::vector<Share>{
       invited,
       SampleShare("2", kGiven, urnet::SidecarNetworkShareStateAccepted, "", {kTurnOn, kWithdraw}),
@@ -836,6 +879,10 @@ void AddPreviews(Areas& areas) {
   draft.draft->picked_count = 1;
   draft.draft->can_make = true;
   add("network-share-pick", draft);
+  draft.draft->candidates.reset();
+  draft.draft->is_reading = true;
+  draft.draft->can_make = false;
+  add("network-share-pick-reads", draft);
   Snapshot invite = all;
   invite.invite.emplace();
   invite.invite->code = "SAMPLE-CODE-ONLY-0000-0000-0000";
@@ -850,6 +897,7 @@ void AddPreviews(Areas& areas) {
   look("network-share-enter-wrong", code);
   code.look->state_id = urnet::SidecarNetworkShareLookReady;
   code.look->network_name = "northwind";
+  code.look->network_id = accepted.network_id;
   code.look->targets = accepted.targets;
   look("network-share-accept", code);
   add("network-share-turn-on", SampleAsk(accepted, kTurnOn));

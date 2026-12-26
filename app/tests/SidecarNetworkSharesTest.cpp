@@ -37,3 +37,25 @@ UR_TEST(SidecarNetworkShares_ACodeIsASecret) {
   for (const char* tells : {"g_message(", "g_warning(", "g_info(", "g_debug("})
     UR_EXPECT_TRUE(!wiring::Contains(page, tells));
 }
+
+// A name is only what the other network calls itself: its id stands wherever something is
+// agreed to by that name.
+UR_TEST(SidecarNetworkShares_TheIdStandsBesideTheName) {
+  const std::string page = Page();
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "Format(T_(\"netshare_look_from\""));
+  UR_EXPECT_TRUE(wiring::Before(page, "Format(T_(\"netshare_look_from\"",
+                                "words.append(*MakeNote(IdText(look.network_id)))"));
+  UR_EXPECT_TRUE(wiring::Before(page, "Format(T_(\"netshare_turn_on_line\"",
+                                "words.append(*MakeNote(IdText(share.network_id)))"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "network_->set_text(IdText(share.network_id));"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "row.SetNote(network + "));
+}
+
+// Opened from a device or a service, that one is picked, once, and nothing is made of it.
+UR_TEST(SidecarNetworkShares_OneOfBridgeIsPickedOnce) {
+  const std::string page = Page();
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.startShareOf(key)"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "!std::exchange(started_, true) && now.may_share"));
+  const std::string bridge = wiring::ReadCode("sidecar/account/BridgeScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(bridge, "context().open(Route{kNetworkShares, key})"));
+}
