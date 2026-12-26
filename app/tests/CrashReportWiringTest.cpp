@@ -51,11 +51,17 @@ UR_TEST(CrashReportWiring_TheFilesAreTakenBeforeTheLogOpens) {
 
 UR_TEST(CrashReportWiring_TheHandlerCallsOnlyWhatASignalHandlerMay) {
   const std::string code = ReadCode("NativeCrashHandler.cpp");
-  UR_EXPECT_TRUE(Contains(code, "kSignals[] = {SIGABRT, SIGTRAP, SIGILL};"));
-  for (const char* go : {"SIGSEGV", "SIGBUS", "SIGFPE", "SIGPIPE"}) {
-    UR_EXPECT_FALSE(Contains(code, go));
-  }
-  UR_EXPECT_TRUE(Contains(code, "action.sa_flags = SA_SIGINFO | SA_ONSTACK;"));
+  UR_EXPECT_TRUE(
+      Contains(code, "kSignals[] = {SIGABRT, SIGTRAP, SIGILL, SIGSEGV, SIGBUS, SIGFPE};"));
+  UR_EXPECT_FALSE(Contains(code, "SIGPIPE"));
+  // on the thread's alternate stack, which Go asks of every handler
+  const std::string install = FunctionBody(code, "void Install(");
+  UR_EXPECT_TRUE(Contains(install, "crash.sa_flags = SA_SIGINFO | SA_ONSTACK;"));
+  UR_EXPECT_TRUE(Contains(install, "fault.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESTART;"));
+  // Go's code is known before the first fault can come
+  UR_EXPECT_TRUE(InOrder(install, {"g_goCode = ReadCode().RangeOf(",
+                                   "sigaction(kSignals[i], nullptr, &g_before[i])",
+                                   "IsFault(kSignals[i]) ? &fault : &crash"}));
 
   const size_t from = code.find("bool ReadMemory(");
   const size_t to = code.find("bool SetPath(");
@@ -68,10 +74,25 @@ UR_TEST(CrashReportWiring_TheHandlerCallsOnlyWhatASignalHandlerMay) {
         "urnet::"}) {
     UR_EXPECT_TRUE_MSG(std::string("the handler uses ") + unsafe, !Contains(handler, unsafe));
   }
-  // whole or not at all, then on to who had the signal
-  UR_EXPECT_TRUE(InOrder(handler, {"open(g_temporaryPath", "rename(g_temporaryPath, g_pendingPath);",
-                                   "sigaction(signum, &g_before[i], nullptr);", "raise(signum);",
-                                   "WriteRecord(signum, context);", "HandOn(signum);"}));
+  // whole or not at all, once in this process
+  UR_EXPECT_TRUE(InOrder(FunctionBody(code, "void WriteRecord("),
+                         {"open(g_temporaryPath", "if (whole) {",
+                          "rename(g_temporaryPath, g_pendingPath);", "unlink(g_temporaryPath);"}));
+  UR_EXPECT_TRUE(InOrder(FunctionBody(code, "void Keep("),
+                         {"if (getpid() != g_process) return;", "if (!g_writing.exchange(true)) {",
+                          "WriteRecord(signum, context);", "g_written.store(true);"}));
+  // the record first, then the signal goes on to who had it
+  UR_EXPECT_TRUE(InOrder(FunctionBody(code, "void OnCrash("),
+                         {"Keep(signum, context);", "sigaction(signum, &Before(signum), nullptr);",
+                          "raise(signum);"}));
+  // a fault in Go's code is Go's, which can recover from it: no record
+  const std::string fault = FunctionBody(code, "void OnFault(");
+  UR_EXPECT_TRUE(InOrder(fault, {"g_goCode.Contains(CrashedRegisters(context).programCounter)",
+                                 "before.sa_sigaction(signum, info, context);", "return;",
+                                 "if (crashed) Keep(signum, context);",
+                                 "sigaction(signum, &before, nullptr);",
+                                 "if (!crashed) raise(signum);"}));
+  UR_EXPECT_EQ(1u, CountOf(fault, "Keep("));
 }
 
 // Asked over the network space in use, and never through the lock a command
