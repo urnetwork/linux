@@ -262,6 +262,7 @@ src/sidecar/account/ConnectedAppsScreen.cpp
 src/sidecar/account/DeletedNetwork.cpp
 src/sidecar/account/FileLinks.cpp
 src/sidecar/account/LostKeysScreen.cpp
+src/sidecar/account/NetworkSharesScreen.cpp
 src/sidecar/account/RestoreScreen.cpp
 src/sidecar/account/SetUpScreen.cpp
 src/sidecar/account/SignOutAsk.cpp

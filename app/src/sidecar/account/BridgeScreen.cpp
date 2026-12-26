@@ -248,10 +248,15 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     ShowLive(snapshot ? snapshot->live : std::nullopt);
   }
 
-  // A file by link, under the devices (BR1).
+  // What goes on under the devices (BR1): what other networks share, and files by link.
   void MakeLinks() {
     under_.SetUnder(kGapBlock);
     devices_.SetTail(under_);
+    auto* shares = under_.AddGroup();
+    auto* row = Gtk::make_managed<Row>(T_("netshare_title", "Shared with other networks"));
+    row->SetGo();
+    row->OnPress([this] { this->context().open(Route{kNetworkShares}); });
+    shares->Add(*row);
     links_ = std::make_unique<FileLinks>(*this, context().host, under_);
     links_->Take(Hold<FileLinks::Controller, FileLinks::Snapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {

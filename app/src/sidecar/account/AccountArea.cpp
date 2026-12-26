@@ -30,6 +30,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamPlan(areas);
   account::AddBridge(areas);
   account::AddBridgeSignIn(areas);
+  account::AddNetworkShares(areas);
 }
 
 }  // namespace urnw::sidecar

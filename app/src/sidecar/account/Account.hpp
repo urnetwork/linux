@@ -53,6 +53,8 @@ inline constexpr const char* kTakeBack = "take_back";
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in, by its port and name: "443 app.example"
 inline constexpr const char* kBridgeSignIn = "BR5";
+// devices and services shared with other networks, and from them
+inline constexpr const char* kNetworkShares = "network_shares";
 
 // The sites that the person signed in to.
 inline constexpr const char* kConnectedApps = "A5";
@@ -97,5 +99,6 @@ void AddTeamGroup(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
+void AddNetworkShares(Areas& areas);
 
 }  // namespace urnw::sidecar::account
