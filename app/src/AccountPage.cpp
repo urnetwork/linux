@@ -2431,14 +2431,16 @@ class AccountDeleteSheet : public Gtk::Window {
   void ApplyTeams(const urnet::AccountDeletionSnapshot& snapshot) {
     while (Gtk::Widget* child = teams_->get_first_child()) teams_->remove(*child);
     const bool read = !snapshot.checking && snapshot.teams.has_value();
-    const auto say = [this](const Glib::ustring& words) {
-      auto* line = MakeSizedLabel({}, 13, "ur-body");
-      SetToned(*line, kUrDanger, words);
+    // the danger colour is for what is known to be wrong, not for what couldn't be read
+    const auto say = [this](const Glib::ustring& words, bool known) {
+      auto* line = MakeSizedLabel(known ? Glib::ustring() : words, 13, "ur-body");
+      if (known) SetToned(*line, kUrDanger, words);
       teams_->append(*line);
     };
     if (read) {
       for (const urnet::AccountDeletionTeam& team : *snapshot.teams) {
-        say(TeamWords(team));
+        say(TeamWords(team), team.reason_id == urnet::SidecarTeamErrorAdminsUnsigned ||
+                                 team.reason_id == urnet::SidecarTeamErrorTooFewAdmins);
         if (!on_open_team) continue;
         auto* open = Gtk::make_managed<Gtk::Button>(T_("team_join_open", "Open the team"));
         open->add_css_class("flat");
@@ -2456,7 +2458,8 @@ class AccountDeleteSheet : public Gtk::Window {
     if (!snapshot.checking && snapshot.teams_unread)
       say(T_("delete_account_teams_unread",
              "We couldn’t check your Teams just now. If you are an Owner or Admin of one, look "
-             "there first whether something waits for your signature."));
+             "there first whether something waits for your signature."),
+          false);
     teams_->set_visible(teams_->get_first_child() != nullptr);
   }
 

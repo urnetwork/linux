@@ -446,10 +446,16 @@ class OldVersionsScreen : public ControllerScreen<Controller, Snapshot> {
       }
     }
     std::string why = ErrorText(choice->error_id);
+    const auto add = [&why](const std::string& words) {
+      why += (why.empty() ? "" : "\n") + words;
+    };
     if (choice->partly)
-      why += std::string("\n") +
-             T_("old_versions_partly",
-                "A part is already deleted, or waits to be. The list of deletions shows it.");
+      add(T_("old_versions_partly",
+             "A part is already deleted, or waits to be. The list of deletions shows it."));
+    // nothing to type for a button that stays off
+    if (!known_)
+      add(T_("old_versions_stays_unknown",
+             "This app can’t show everything that stays. Update it to delete here."));
     why_->Show(why);
     if (!isChecked) {
       check_.ShowAct(!choice->checking, choice->checking,
@@ -462,7 +468,7 @@ class OldVersionsScreen : public ControllerScreen<Controller, Snapshot> {
     when_.now->SetChoice(choice->when_id == urnet::SidecarOldVersionsWhenNow);
     ShowWord(choice->confirm_word);
     for (Gtk::Widget* part : std::vector<Gtk::Widget*>{when_.week, when_.now, name_, word_}) {
-      if (part) part->set_sensitive(!choice->deleting);
+      if (part) part->set_sensitive(!choice->deleting && known_);
     }
     key_ = choice->check_key;
     deleting_ = choice->deleting;

@@ -68,3 +68,12 @@ UR_TEST(SidecarOldVersions_NoNameGoesIntoALog) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(storage, "Route{\"ST19\"}"));
   UR_EXPECT_TRUE(wiring::Contains(storage, "keys = {\"versions\"};"));
 }
+
+// What stays and can't be named here is no reason to guess: the button stays off, and the
+// sheet says why.
+UR_TEST(SidecarOldVersions_AnUnnamedStayKeepsTheButtonOffAndSaysWhy) {
+  const std::string page = wiring::ReadCode("sidecar/storage/OldVersionsScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "if (stays.empty()) known_ = false;"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "can_ && known_, deleting_,"));
+  UR_EXPECT_TRUE(wiring::Before(page, "if (!known_)", "\"old_versions_stays_unknown\""));
+}
