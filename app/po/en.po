@@ -9094,6 +9094,51 @@ msgctxt "burner_all_inboxes"
 msgid "All inboxes"
 msgstr "All inboxes"
 
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email was held back because that domain’s mail server could not prove who it is. The button beside that line, and the title of the question behind it: the person lets their mail go there anyway, for 1, 7 or 30 days.
+msgctxt "burner_allow_domain"
+msgid "Allow sending to {}"
+msgstr "Allow sending to {}"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The question behind “Allow sending to {domain}”, over the choice of 1, 7 or 30 days. An edge is one of URnetwork's own servers that mail passes through; URnetwork is a product name. The choice is this device’s alone and holds for every email it sends there, not for this one only.
+msgctxt "burner_allow_domain_body"
+msgid "Its mail server can’t be authenticated, so an active URnetwork edge could read what you send there. This covers everything this device sends to {} until the time is up. For how long?"
+msgstr "Its mail server can’t be authenticated, so an active URnetwork edge could read what you send there. This covers everything this device sends to {} until the time is up. For how long?"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. Once the person allowed that domain, a button in place of “Allow sending to {domain}”: it opens the same email again, to the people at that domain only, for the person to look at and send.
+msgctxt "burner_allow_domain_write"
+msgid "Write to {} again"
+msgstr "Write to {} again"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of a list: the parts of email addresses after the @, such as example.com, that the person lets this device send mail to although their mail servers can’t prove who they are.
+msgctxt "burner_allowed_domains"
+msgid "Allowed domains"
+msgstr "Allowed domains"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the title “Allowed domains”. The list is this device’s alone; another device of the person has its own.
+msgctxt "burner_allowed_domains_note"
+msgid "This device sends mail to these domains although their mail servers can’t be authenticated."
+msgstr "This device sends mail to these domains although their mail servers can’t be authenticated."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside a domain in the list “Allowed domains”: from now on this device sends no more mail there unless its mail server can prove who it is.
+msgctxt "burner_allowed_end"
+msgid "Stop allowing"
+msgstr "Stop allowing"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown after the person tried to allow one more domain than the list “Allowed domains” holds.
+msgctxt "burner_allowed_full"
+msgid "This device can’t hold more allowed domains. Stop allowing one first."
+msgstr "This device can’t hold more allowed domains. Stop allowing one first."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains” that was allowed without an end, which only the command line offers: it stays allowed until the person ends it.
+msgctxt "burner_allowed_no_end"
+msgid "Allowed until you end it"
+msgstr "Allowed until you end it"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains”: the day and time at which this device stops sending mail to it by itself.
+msgctxt "burner_allowed_until"
+msgid "Allowed until {}"
+msgstr "Allowed until {}"
+
 #. Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.
 msgctxt "burner_approval_creates"
 msgid "Approving creates this address."
@@ -10587,6 +10632,16 @@ msgctxt "burner_mail_pauses_locked"
 msgid "Mail pauses while the app is locked."
 msgstr "Mail pauses while the app is locked."
 
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Mail is on for the network, and the device that receives it is away and may be gone for good. The button that makes this device the one that receives. A question with the same words as its title stands behind it.
+msgctxt "burner_mail_receive_here"
+msgid "Receive mail here"
+msgstr "Receive mail here"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question behind “Receive mail here”: another device of the network receives the mail and can’t be reached. Only the person can know whether it is gone for good. What it held stays on it: its mail and its addresses don’t move to this device.
+msgctxt "burner_mail_receive_here_ask"
+msgid "Another device in your network receives your mail, and it can’t be reached. If it’s gone for good, this device can receive from now on. The mail and addresses on the old device don’t come along."
+msgstr "Another device in your network receives your mail, and it can’t be reached. If it’s gone for good, this device can receive from now on. The mail and addresses on the old device don’t come along."
+
 #. The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.
 msgctxt "burner_mail_starts_at"
 msgid "Mail comes in from {}. Until then, senders try again."
@@ -10994,8 +11049,8 @@ msgstr "Pair with the receiver"
 
 #. Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.
 msgctxt "burner_provider_pair_or_store"
-msgid "Pair with the receiver while it’s online or set up a store indexer."
-msgstr "Pair with the receiver while it’s online or set up a store indexer."
+msgid "Pair with the receiver while it’s online."
+msgstr "Pair with the receiver while it’s online."
 
 #. Draft for Android Burner password and passkey provider. A verified website starts a sign-up.
 msgctxt "burner_provider_signup"
@@ -13671,6 +13726,16 @@ msgstr "For web search"
 msgctxt "compute_held"
 msgid "Held for work under way"
 msgstr "Held for work under way"
+
+#. The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.
+msgctxt "compute_hold"
+msgid "Compute is paused for this network. Your cloud computers were stopped, and what was synced is still there. Contact support."
+msgstr "Compute is paused for this network. Your cloud computers were stopped, and what was synced is still there. Contact support."
+
+#. The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. After the person tried to start a new cloud computer, or to use a paid model or web search: it was refused.
+msgctxt "compute_hold_refused"
+msgid "Compute is paused for this network. Contact support."
+msgstr "Compute is paused for this network. Contact support."
 
 #. The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.
 msgctxt "compute_holder_cathedral"
@@ -37089,8 +37154,8 @@ msgstr "Google Cloud can read that VM’s memory, as any rented server’s, whil
 
 #. Account > Storage, when the person's devices each keep their own storage and can be paired
 msgctxt "storage_devices_own"
-msgid "Each of your devices keeps its own. Pair them to reach one from another, or set up a store indexer to keep one storage for them all."
-msgstr "Each of your devices keeps its own. Pair them to reach one from another, or set up a store indexer to keep one storage for them all."
+msgid "Each of your devices keeps its own. Pair them to reach one from another."
+msgstr "Each of your devices keeps its own. Pair them to reach one from another."
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"
@@ -39618,6 +39683,11 @@ msgid "Person left"
 msgstr "Person left"
 
 #. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_person_let_back_in"
+msgid "Person let back in"
+msgstr "Person let back in"
+
+#. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_person_removed"
 msgid "Person removed"
 msgstr "Person removed"
@@ -39656,6 +39726,16 @@ msgstr "Project partly restored"
 msgctxt "team_audit_provider_added"
 msgid "Identity provider added"
 msgstr "Identity provider added"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_removed"
+msgid "Identity provider removed"
+msgstr "Identity provider removed"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_provider_secret_changed"
+msgid "Identity provider’s client secret changed"
+msgstr "Identity provider’s client secret changed"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_records_changed"
@@ -39701,6 +39781,21 @@ msgstr "Result"
 msgctxt "team_audit_roles_changed"
 msgid "Roles changed"
 msgstr "Roles changed"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sign_in_not_required"
+msgid "Other ways to sign in allowed"
+msgstr "Other ways to sign in allowed"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sign_in_repaired"
+msgid "Owner opened the repair of the sign-in"
+msgstr "Owner opened the repair of the sign-in"
+
+#. Team, the audit log. What an event was, as the title of its row.
+msgctxt "team_audit_sign_in_required"
+msgid "Provider’s sign-in required"
+msgstr "Provider’s sign-in required"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_sync_token_created"
@@ -40177,6 +40272,55 @@ msgctxt "team_key_used"
 msgid "Used {0} of {1}"
 msgstr "Used {0} of {1}"
 
+#. Team, identity provider (TM8). The question, above the names and dates of the people.
+msgctxt "team_late_confirm"
+msgid "Let these people back in?"
+msgstr "Let these people back in?"
+
+#. Team, identity provider (TM8). How many were let in.
+msgctxt "team_late_done"
+msgid "{} person can use the Team again."
+msgid_plural "{} people can use the Team again."
+msgstr[0] "{} person can use the Team again."
+msgstr[1] "{} people can use the Team again."
+
+#. Team, identity provider (TM8). Under the question.
+msgctxt "team_late_effect"
+msgid "They can sign in their own way and use the Team again. The Team’s log keeps it."
+msgstr "They can sign in their own way and use the Team again. The Team’s log keeps it."
+
+#. Team, identity provider (TM8). Beside one of these people. {date} is a day.
+msgctxt "team_late_ended"
+msgid "Ended {}"
+msgstr "Ended {}"
+
+#. Team, identity provider (TM8). The button, once somebody is chosen.
+msgctxt "team_late_let_in"
+msgid "Let back in"
+msgstr "Let back in"
+
+#. Team, identity provider (TM8). The button for everyone who is listed.
+msgctxt "team_late_let_in_all"
+msgid "Let {} person back in"
+msgid_plural "Let {} people back in"
+msgstr[0] "Let {} person back in"
+msgstr[1] "Let {} people back in"
+
+#. Team, identity provider (TM8). Under the list, where there are more people than it shows.
+msgctxt "team_late_more"
+msgid "There are more people than shown here. They’re listed once these are back in."
+msgstr "There are more people than shown here. They’re listed once these are back in."
+
+#. Team, identity provider (TM8). Under team_late_title. These people signed in through a provider that was removed.
+msgctxt "team_late_text"
+msgid "They signed in through a provider the Team removed. Choose whom to let back in."
+msgstr "They signed in through a provider the Team removed. Choose whom to let back in."
+
+#. Team, identity provider (TM8). Above the people who are outside.
+msgctxt "team_late_title"
+msgid "Access ended"
+msgstr "Access ended"
+
 #. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What it does at once.
 msgctxt "team_leave_access"
 msgid "Your access ends now, on all your devices. Your own account stays."
@@ -40278,6 +40422,11 @@ msgstr "MDM profile"
 msgctxt "team_network_switch"
 msgid "Switch network"
 msgstr "Switch network"
+
+#. Team, the list of the person’s networks. Title over the Teams they belong to and can’t open now; each says why.
+msgctxt "team_networks_closed"
+msgid "Closed to you for now"
+msgstr "Closed to you for now"
 
 #. On ur.io, on what a browser can't do: in Account > Team, such as removing a person or letting a waiting device in; and in Burner, changing how a custom domain gets its mail, or making a computer the place where the network's mail is kept
 msgctxt "team_not_here"
@@ -40624,6 +40773,23 @@ msgctxt "team_provider_connect"
 msgid "Connect a provider"
 msgstr "Connect a provider"
 
+#. Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.
+msgctxt "team_provider_days"
+msgid "Someone you turn off at your provider can keep access for up to {} day. Remove them here too to end it now."
+msgid_plural "Someone you turn off at your provider can keep access for up to {} days. Remove them here too to end it now."
+msgstr[0] "Someone you turn off at your provider can keep access for up to {} day. Remove them here too to end it now."
+msgstr[1] "Someone you turn off at your provider can keep access for up to {} days. Remove them here too to end it now."
+
+#. Team, identity provider (TM8). The change was refused.
+msgctxt "team_provider_error_gone"
+msgid "The provider is already removed."
+msgstr "The provider is already removed."
+
+#. Team, identity provider (TM8). The switch was refused: the Owner has not signed in through the provider.
+msgctxt "team_provider_error_own_sign_in"
+msgid "Sign in through your provider yourself first. Then you can require it."
+msgstr "Sign in through your provider yourself first. Then you can require it."
+
 #. Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).
 msgctxt "team_provider_issuer"
 msgid "Issuer URL"
@@ -40634,15 +40800,85 @@ msgctxt "team_provider_none"
 msgid "No provider connected"
 msgstr "No provider connected"
 
+#. Team, identity provider (TM8). Under the question.
+msgctxt "team_provider_not_require_effect"
+msgid "People can sign in to the Team their own way again."
+msgstr "People can sign in to the Team their own way again."
+
+#. Team, identity provider (TM8). The question when the switch is turned off.
+msgctxt "team_provider_not_require_title"
+msgid "Allow other ways to sign in?"
+msgstr "Allow other ways to sign in?"
+
 #. Team, identity provider (TM8). What the company's sign-in does not do.
 msgctxt "team_provider_note"
 msgid "People sign in with your provider. A new device still waits for approval."
 msgstr "People sign in with your provider. A new device still waits for approval."
 
+#. Team, identity provider (TM8). The action, and the button that confirms it.
+msgctxt "team_provider_remove"
+msgid "Remove provider"
+msgstr "Remove provider"
+
+#. Team, identity provider (TM8). Under the question. What happens to the people.
+msgctxt "team_provider_remove_effect"
+msgid "People then sign in their own way. Those whose access has already ended stay out until you let them back in."
+msgstr "People then sign in their own way. Those whose access has already ended stay out until you let them back in."
+
+#. Team, identity provider (TM8). Under the question, for the Team’s only provider while its sign-in is required.
+msgctxt "team_provider_remove_ends_required"
+msgid "Signing in through a provider is no longer required."
+msgstr "Signing in through a provider is no longer required."
+
+#. Team, identity provider (TM8). The question. {provider} is the provider’s address.
+msgctxt "team_provider_remove_title"
+msgid "Remove {}?"
+msgstr "Remove {}?"
+
+#. Team, identity provider (TM8). After the removal.
+msgctxt "team_provider_removed"
+msgid "The provider is removed."
+msgstr "The provider is removed."
+
+#. Team, identity provider (TM8). The action, and the title of its sheet: the provider gets a new client secret here, made at the provider.
+msgctxt "team_provider_renew"
+msgid "Enter a new client secret"
+msgstr "Enter a new client secret"
+
+#. Team, identity provider (TM8). In the sheet that takes the new secret.
+msgctxt "team_provider_renew_text"
+msgid "Make the new secret at your provider first. The old one is replaced here."
+msgstr "Make the new secret at your provider first. The old one is replaced here."
+
+#. Team, identity provider (TM8). After the new secret was kept.
+msgctxt "team_provider_renewed"
+msgid "The new client secret is saved."
+msgstr "The new client secret is saved."
+
+#. Team, identity provider (TM8). The switch that allows only the provider’s sign-in.
+msgctxt "team_provider_require"
+msgid "Require this sign-in"
+msgstr "Require this sign-in"
+
+#. Team, identity provider (TM8). Under the question.
+msgctxt "team_provider_require_effect"
+msgid "Nobody can sign in to the Team another way. Sign in through the provider yourself first."
+msgstr "Nobody can sign in to the Team another way. Sign in through the provider yourself first."
+
+#. Team, identity provider (TM8). The question when the switch is turned on.
+msgctxt "team_provider_require_title"
+msgid "Require your provider’s sign-in?"
+msgstr "Require your provider’s sign-in?"
+
 #. Team, identity provider (TM8). The team has turned every other way to sign in off.
 msgctxt "team_provider_required"
 msgid "Required to sign in"
 msgstr "Required to sign in"
+
+#. Team, identity provider (TM8). Beside the one provider of several that the Team’s people sign in with.
+msgctxt "team_provider_used"
+msgid "Used to sign in"
+msgstr "Used to sign in"
 
 #. Android Team TM2 device QR enrollment
 msgctxt "team_qr_code"
@@ -40743,6 +40979,51 @@ msgstr "Nobody was removed. An admin who left or was removed still counts in thi
 msgctxt "team_removed"
 msgid "Removed. Their access has ended."
 msgstr "Removed. Their access has ended."
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The page is over.
+msgctxt "team_repair_expired"
+msgid "This page has ended. Sign in again to open a new one."
+msgstr "This page has ended. Sign in again to open a new one."
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. After the provider was removed or other ways were allowed: a button follows that goes back to the sign-in.
+msgctxt "team_repair_next_own"
+msgid "Now sign in your own way."
+msgstr "Now sign in your own way."
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. After a new secret was given: a button follows that signs in through the provider.
+msgctxt "team_repair_next_team"
+msgid "Now sign in through your Team again."
+msgstr "Now sign in through your Team again."
+
+#. Team, the list of the person’s networks. For an Owner whom the Team’s own identity provider keeps out: opens the page team_repair_title.
+msgctxt "team_repair_open"
+msgid "Repair the sign-in"
+msgstr "Repair the sign-in"
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. Why removing the provider and allowing other ways are not offered.
+msgctxt "team_repair_other_owner"
+msgid "Another Owner can still sign in. Only they can remove the provider or allow other ways to sign in."
+msgstr "Another Owner can still sign in. Only they can remove the provider or allow other ways to sign in."
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The page is over: the person is an Owner no longer.
+msgctxt "team_repair_refused"
+msgid "You can’t repair this Team’s sign-in."
+msgstr "You can’t repair this Team’s sign-in."
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The title. {team} is the Team’s name.
+msgctxt "team_repair_title"
+msgid "Repair the sign-in of {}"
+msgstr "Repair the sign-in of {}"
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. One act was done already with this page.
+msgctxt "team_repair_used"
+msgid "You did this already."
+msgstr "You did this already."
+
+#. Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The line on top that says why this page opened.
+msgctxt "team_repair_why"
+msgid "{} takes only its provider’s sign-in, so yours didn’t work. As an Owner you can repair the provider here. The rest of the Team opens once you’re signed in."
+msgstr "{} takes only its provider’s sign-in, so yours didn’t work. As an Owner you can repair the provider here. The rest of the Team opens once you’re signed in."
 
 #. Team, one person's page: the button that gives a suspended person their access back.
 msgctxt "team_restore"
@@ -42157,6 +42438,96 @@ msgstr "A newer change is waiting. Sign that one instead."
 msgctxt "team_sign_waits"
 msgid "You signed this. It takes effect once enough other admins have signed too."
 msgstr "You signed this. It takes effect once enough other admins have signed too."
+
+#. Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks whose access ended because their last sign-in through the provider is too long ago.
+msgctxt "team_sso_access_ended"
+msgid "Your access ended. Sign in through your Team again."
+msgstr "Your access ended. Sign in through your Team again."
+
+#. Sign-in through a Team’s own identity provider. The button beside the other ways to sign in, once the address typed belongs to a Team that has one.
+msgctxt "team_sso_continue"
+msgid "Continue with your Team’s sign-in"
+msgstr "Continue with your Team’s sign-in"
+
+#. Sign-in through a Team’s own identity provider. Too many tries from here.
+msgctxt "team_sso_error_busy"
+msgid "Too many tries. Wait a few minutes, then try again."
+msgstr "Too many tries. Wait a few minutes, then try again."
+
+#. Sign-in through a Team’s own identity provider. It took too long, or the return was used already.
+msgctxt "team_sso_error_expired"
+msgid "This sign-in is no longer valid. Try again."
+msgstr "This sign-in is no longer valid. Try again."
+
+#. Sign-in through a Team’s own identity provider. The person is in the Team no longer.
+msgctxt "team_sso_error_no_access"
+msgid "You’re not in this Team. Ask an admin of the Team."
+msgstr "You’re not in this Team. Ask an admin of the Team."
+
+#. Sign-in through a Team’s own identity provider. What the provider said could not be checked.
+msgctxt "team_sso_error_not_verified"
+msgid "Your Team’s sign-in couldn’t be checked. Try again. If it happens again, tell an admin of your Team."
+msgstr "Your Team’s sign-in couldn’t be checked. Try again. If it happens again, tell an admin of your Team."
+
+#. Sign-in through a Team’s own identity provider. The work account is linked to another URnetwork account.
+msgctxt "team_sso_error_other_account"
+msgid "Your work account belongs to another URnetwork account. Sign in to that one, or ask an admin of your Team."
+msgstr "Your work account belongs to another URnetwork account. Sign in to that one, or ask an admin of your Team."
+
+#. Sign-in through a Team’s own identity provider. The provider signed in an address that is on none of the Team’s domains.
+msgctxt "team_sso_error_other_address"
+msgid "Choose your work account at the provider. This one has another address."
+msgstr "Choose your work account at the provider. This one has another address."
+
+#. Sign-in through a Team’s own identity provider. While linking: the person’s own sign-in ended.
+msgctxt "team_sso_error_own_sign_in"
+msgid "Sign in to your URnetwork account again."
+msgstr "Sign in to your URnetwork account again."
+
+#. Sign-in through a Team’s own identity provider. The Team removed the provider.
+msgctxt "team_sso_error_provider_gone"
+msgid "Your Team no longer uses this sign-in. Sign in another way."
+msgstr "Your Team no longer uses this sign-in. Sign in another way."
+
+#. Sign-in through a Team’s own identity provider. While the provider’s page is open in the browser.
+msgctxt "team_sso_finish_in_browser"
+msgid "Finish signing in in your browser."
+msgstr "Finish signing in in your browser."
+
+#. Sign-in through a Team’s own identity provider. Under team_sso_link_title, above the usual ways to sign in and to make an account.
+msgctxt "team_sso_link_text"
+msgid "Now sign in to your URnetwork account, or create one. You do this once. After that, your Team’s sign-in is enough."
+msgstr "Now sign in to your URnetwork account, or create one. You do this once. After that, your Team’s sign-in is enough."
+
+#. Sign-in through a Team’s own identity provider. The provider confirmed the person, and they have to sign in to their URnetwork account once, or make one. {team} is the Team’s name.
+msgctxt "team_sso_link_title"
+msgid "{} confirmed your work account"
+msgstr "{} confirmed your work account"
+
+#. Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks that opens only with its provider’s sign-in.
+msgctxt "team_sso_open"
+msgid "Sign in through your Team to open it"
+msgstr "Sign in through your Team to open it"
+
+#. Sign-in through a Team’s own identity provider. The person signed in their own way, and their Team takes only its provider’s sign-in. The button named here is team_sso_continue.
+msgctxt "team_sso_required"
+msgid "Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”."
+msgstr "Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”."
+
+#. Sign-in through a Team’s own identity provider. The provider doesn’t answer.
+msgctxt "team_sso_unavailable"
+msgid "Your Team’s sign-in doesn’t answer. Try again later."
+msgstr "Your Team’s sign-in doesn’t answer. Try again later."
+
+#. Sign-in through a Team’s own identity provider. Under team_sso_waiting_title.
+msgctxt "team_sso_waiting_text"
+msgid "An admin has to let you in. Then sign in through your Team again."
+msgstr "An admin has to let you in. Then sign in through your Team again."
+
+#. Sign-in through a Team’s own identity provider. The person is known, and an admin of the Team has to let them in. {team} is its name.
+msgctxt "team_sso_waiting_title"
+msgid "Waiting for an admin of {}"
+msgstr "Waiting for an admin of {}"
 
 #. Team (TM1). The network became a team after this device signed in, so its sign-in names no member.
 msgctxt "team_standing"

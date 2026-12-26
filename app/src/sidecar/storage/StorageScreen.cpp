@@ -126,8 +126,7 @@ std::vector<std::string> About(const Snapshot& storage) {
                            InSentence(DayText(ends))));
   if (storage.can_pair)
     lines.push_back(T_("storage_devices_own",
-                       "Each of your devices keeps its own. Pair them to reach one from another, "
-                       "or set up a store indexer to keep one storage for them all."));
+                       "Each of your devices keeps its own. Pair them to reach one from another."));
   return lines;
 }
 

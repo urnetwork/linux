@@ -8840,6 +8840,51 @@ msgctxt "burner_all_inboxes"
 msgid "All inboxes"
 msgstr "همهٔ صندوق‌ها"
 
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email was held back because that domain’s mail server could not prove who it is. The button beside that line, and the title of the question behind it: the person lets their mail go there anyway, for 1, 7 or 30 days.
+msgctxt "burner_allow_domain"
+msgid "Allow sending to {}"
+msgstr "اجازهٔ ارسال به {}"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The question behind “Allow sending to {domain}”, over the choice of 1, 7 or 30 days. An edge is one of URnetwork's own servers that mail passes through; URnetwork is a product name. The choice is this device’s alone and holds for every email it sends there, not for this one only.
+msgctxt "burner_allow_domain_body"
+msgid "Its mail server can’t be authenticated, so an active URnetwork edge could read what you send there. This covers everything this device sends to {} until the time is up. For how long?"
+msgstr "هویت سرور ایمیل آن قابل تأیید نیست، پس یک سرور لبهٔ فعال URnetwork می‌تواند آنچه را به آنجا می‌فرستید بخواند. این برای همهٔ آنچه این دستگاه به {} می‌فرستد تا پایان مدت برقرار است. برای چه مدت؟"
+
+#. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. Once the person allowed that domain, a button in place of “Allow sending to {domain}”: it opens the same email again, to the people at that domain only, for the person to look at and send.
+msgctxt "burner_allow_domain_write"
+msgid "Write to {} again"
+msgstr "نوشتن دوباره به {}"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of a list: the parts of email addresses after the @, such as example.com, that the person lets this device send mail to although their mail servers can’t prove who they are.
+msgctxt "burner_allowed_domains"
+msgid "Allowed domains"
+msgstr "دامنه‌های مجاز"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the title “Allowed domains”. The list is this device’s alone; another device of the person has its own.
+msgctxt "burner_allowed_domains_note"
+msgid "This device sends mail to these domains although their mail servers can’t be authenticated."
+msgstr "این دستگاه به این دامنه‌ها ایمیل می‌فرستد، هرچند هویت سرورهای ایمیلشان قابل تأیید نیست."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside a domain in the list “Allowed domains”: from now on this device sends no more mail there unless its mail server can prove who it is.
+msgctxt "burner_allowed_end"
+msgid "Stop allowing"
+msgstr "پایان اجازه"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown after the person tried to allow one more domain than the list “Allowed domains” holds.
+msgctxt "burner_allowed_full"
+msgid "This device can’t hold more allowed domains. Stop allowing one first."
+msgstr "این دستگاه جای دامنهٔ مجاز بیشتری ندارد. نخست اجازهٔ یکی را پایان دهید."
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains” that was allowed without an end, which only the command line offers: it stays allowed until the person ends it.
+msgctxt "burner_allowed_no_end"
+msgid "Allowed until you end it"
+msgstr "مجاز تا وقتی پایانش دهید"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains”: the day and time at which this device stops sending mail to it by itself.
+msgctxt "burner_allowed_until"
+msgid "Allowed until {}"
+msgstr "مجاز تا {}"
+
 #. Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.
 msgctxt "burner_approval_creates"
 msgid "Approving creates this address."
@@ -10333,6 +10378,16 @@ msgctxt "burner_mail_pauses_locked"
 msgid "Mail pauses while the app is locked."
 msgstr "تا وقتی برنامه قفل است، دریافت ایمیل متوقف می‌شود."
 
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Mail is on for the network, and the device that receives it is away and may be gone for good. The button that makes this device the one that receives. A question with the same words as its title stands behind it.
+msgctxt "burner_mail_receive_here"
+msgid "Receive mail here"
+msgstr "دریافت ایمیل در اینجا"
+
+#. Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question behind “Receive mail here”: another device of the network receives the mail and can’t be reached. Only the person can know whether it is gone for good. What it held stays on it: its mail and its addresses don’t move to this device.
+msgctxt "burner_mail_receive_here_ask"
+msgid "Another device in your network receives your mail, and it can’t be reached. If it’s gone for good, this device can receive from now on. The mail and addresses on the old device don’t come along."
+msgstr "دستگاه دیگری در شبکه شما ایمیل‌هایتان را دریافت می‌کند و در دسترس نیست. اگر برای همیشه از دست رفته، این دستگاه می‌تواند از این پس دریافت کند. ایمیل‌ها و نشانی‌های دستگاه قدیمی به اینجا منتقل نمی‌شوند."
+
 #. The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.
 msgctxt "burner_mail_starts_at"
 msgid "Mail comes in from {}. Until then, senders try again."
@@ -10735,8 +10790,8 @@ msgstr "جفت شدن با گیرنده"
 
 #. Draft for Android Burner password and passkey provider. A receiver is required before a new address can be created.
 msgctxt "burner_provider_pair_or_store"
-msgid "Pair with the receiver while it’s online or set up a store indexer."
-msgstr "هنگامی که گیرنده آنلاین است با آن جفت شوید یا یک نمایه‌ساز فضای ذخیره‌سازی راه‌اندازی کنید."
+msgid "Pair with the receiver while it’s online."
+msgstr "هنگامی که گیرنده آنلاین است با آن جفت شوید."
 
 #. Draft for Android Burner password and passkey provider. A verified website starts a sign-up.
 msgctxt "burner_provider_signup"
@@ -12977,6 +13032,16 @@ msgstr "برای جست‌وجوی وب"
 msgctxt "compute_held"
 msgid "Held for work under way"
 msgstr "رزروشده برای کار در جریان"
+
+#. The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.
+msgctxt "compute_hold"
+msgid "Compute is paused for this network. Your cloud computers were stopped, and what was synced is still there. Contact support."
+msgstr "محاسبات برای این شبکه موقتاً متوقف است. رایانه‌های ابری شما متوقف شدند و آنچه همگام شده همچنان موجود است. با پشتیبانی تماس بگیرید."
+
+#. The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. After the person tried to start a new cloud computer, or to use a paid model or web search: it was refused.
+msgctxt "compute_hold_refused"
+msgid "Compute is paused for this network. Contact support."
+msgstr "محاسبات برای این شبکه موقتاً متوقف است. با پشتیبانی تماس بگیرید."
 
 #. The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.
 msgctxt "compute_holder_cathedral"
@@ -31817,8 +31882,8 @@ msgstr "Google Cloud می‌تواند حافظهٔ آن ماشین مجازی �
 
 #. Account > Storage, when the person's devices each keep their own storage and can be paired
 msgctxt "storage_devices_own"
-msgid "Each of your devices keeps its own. Pair them to reach one from another, or set up a store indexer to keep one storage for them all."
-msgstr "هر دستگاه شما ذخیرهٔ خودش را نگه می‌دارد. آن‌ها را جفت کنید تا از یکی به دیگری برسید، یا یک نمایه‌ساز ذخیره راه بیندازید تا همه یک ذخیره داشته باشند."
+msgid "Each of your devices keeps its own. Pair them to reach one from another."
+msgstr "هر دستگاه شما ذخیرهٔ خودش را نگه می‌دارد. آن‌ها را جفت کنید تا از یکی به دیگری برسید."
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"

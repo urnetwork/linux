@@ -71,18 +71,12 @@ class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
     // what stands here before a first snapshot is the read alone
     intro_->set_visible(false);
     open_->set_visible(false);
-    ShowMenu();
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStoragePairingViewController(api);
     });
   }
 
  protected:
-  void OnInner() override {
-    ListScreen::OnInner();
-    ShowMenu();
-  }
-
   void Draw(const Snapshot* snapshot) override {
     const std::string acting = snapshot ? snapshot->acting_key : "";
     const bool marks = acting != acting_;
@@ -124,14 +118,6 @@ class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
   }
 
  private:
-  // Of the list, not of the number: one storage in pairing's place, which is Burner's,
-  // where an indexer is set up.
-  void ShowMenu() {
-    if (!openKey().empty()) return SetMenu({});
-    SetMenu({{T_("storage_pair_choose", "Choose a store indexer"),
-              [this] { this->context().follow(Section::Burner, {Route{"B10"}}); }}});
-  }
-
   void DrawDevice(Row& row, const Device& device) {
     const std::string name = DeviceName(device.device_name);
     row.SetTitle(name);

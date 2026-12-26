@@ -756,7 +756,7 @@ Gtk::Widget* MakeMailElsewhere(const std::optional<urnet::SidecarMailReceiver>& 
   Gtk::Widget* attention =
       MakeAttention({ElsewhereText(receiver),
                      T_("burner_provider_pair_or_store",
-                        "Pair with the receiver while it’s online or set up a store indexer."),
+                        "Pair with the receiver while it’s online."),
                      {},
                      {}});
   auto* card = dynamic_cast<Gtk::Box*>(attention);
