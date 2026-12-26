@@ -24,6 +24,7 @@ constexpr int kChartHeight = 80;
 constexpr size_t kServices = 5;
 constexpr const char* kActivityKey = "activity";
 constexpr const char* kCreditsKey = "credits";
+constexpr const char* kPaygoKey = "paygo";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
@@ -362,8 +363,16 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
     Act([at](const Controller& c) { c.setCreditsAtNewest(at); });
   };
 
-  connections_.push_back(
-      plans_->signal_changed().connect([this] { renewals_->Show(plans_->snapshot(), true); }));
+  paygo_ = Gtk::make_managed<PaygoPage>(
+      PaygoWaysOf([this](std::function<void(const PaygoWays::Controller&)> act) {
+        plans_->Act(std::move(act));
+      }));
+  inner().AddBlock(*paygo_);
+  connections_.push_back(plans_->signal_changed().connect([this] {
+    renewals_->Show(plans_->snapshot(), true);
+    DrawPlan(lastSnapshot());
+    DrawPaygo();
+  }));
   renewals_->Show(plans_->snapshot(), true);
   const auto built = [](Controller compute) {
     if (compute) compute.setBuild(UrDistribution(), false);
@@ -381,6 +390,7 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
 }
 
 ComputeScreen::~ComputeScreen() {
+  LeavePaygo();
   for (sigc::connection& connection : connections_) connection.disconnect();
 }
 
@@ -482,6 +492,7 @@ void ComputeScreen::MakeSpend() {
 }
 
 void ComputeScreen::OpenList(bool credits) {
+  LeavePaygo();
   OpenInner(
       credits ? kCreditsKey : kActivityKey,
       credits ? T_("compute_credits", "Credits") : T_("activity", "Activity"),
@@ -505,7 +516,54 @@ void ComputeScreen::ReadLists() {
 void ComputeScreen::OnInner() {
   activity_->SetSelected(openKey() == kActivityKey);
   creditsRow_->SetSelected(openKey() == kCreditsKey);
+  if (paygoRow_) paygoRow_->SetSelected(openKey() == kPaygoKey);
 }
+
+// ---- pay as you go
+// -------------------------------------------------------------------------------
+
+const urnet::SidecarComputePaygo* ComputeScreen::paygo() const {
+#ifdef UR_DEVELOPER_SHELL
+  if (paygoSample_) return &*paygoSample_;
+#endif
+  const auto* plans = plans_->snapshot();
+  return plans && plans->paygo ? &*plans->paygo : nullptr;
+}
+
+void ComputeScreen::OpenPaygo() {
+  paygoAsked_ = true;
+  plans_->Act([](const PaygoWays::Controller& c) { c.openPaygo(); });
+}
+
+// Its page over the balance or beside it, while the sdk has it open.
+void ComputeScreen::DrawPaygo() {
+  const auto* now = paygo();
+  const bool open = paygoAsked_ && now && now->open;
+  if (open && openKey() != kPaygoKey) {
+    OpenInner(kPaygoKey, T_("compute_tier_paygo", "Pay as you go"), [this] {
+      LeavePaygo();
+      CloseInner();
+    });
+    ReadLists();
+  } else if (!open && openKey() == kPaygoKey) {
+    paygoAsked_ = false;
+    CloseInner();
+  }
+  paygo_->Show(open ? now : nullptr);
+}
+
+void ComputeScreen::LeavePaygo() {
+  if (std::exchange(paygoAsked_, false)) paygo_->Leave();
+}
+
+#ifdef UR_DEVELOPER_SHELL
+void ComputeScreen::ShowPaygo(const urnet::SidecarComputePaygo& sample, const Snapshot& balance) {
+  paygoSample_ = sample;
+  paygoAsked_ = sample.open;
+  DrawPlan(&balance);
+  DrawPaygo();
+}
+#endif
 
 // The web search clause, whole, and Accept while it isn't accepted.
 void ComputeScreen::MakeTerms() {
@@ -615,8 +673,12 @@ void ComputeScreen::DrawPlan(const Snapshot* snapshot) {
   if (snapshot && !snapshot->plan_name.empty()) {
     keys.push_back("plan");
     if (!market.empty()) keys.push_back("market");
-    if (snapshot->paygo_state == "on") keys.push_back("paygo");
   }
+  const PaygoState paygoState =
+      snapshot ? PaygoRowOf(snapshot->paygo_state, paygo() && paygo()->shows_off)
+               : PaygoState::None;
+  if (paygoState != PaygoState::None) keys.push_back("paygo");
+  paygoRow_ = nullptr;
   plan_.Show(keys, [&](Row& row, size_t index) {
     ShowAll(row);
     if (keys[index] == "plan") {
@@ -638,11 +700,18 @@ void ComputeScreen::DrawPlan(const Snapshot* snapshot) {
             [id](const urnet::SidecarComputePlansViewController& c) { c.manageRenewal(id); });
       });
     } else {
+      paygoRow_ = &row;
       row.SetTitle(T_("compute_tier_paygo", "Pay as you go"));
-      row.SetNote(
-          Format(T_("compute_paygo_state", "Adding {0} as you use it · {1} of {2} this month"),
-                 Balance(snapshot->paygo_block_nano_usd), Balance(snapshot->paygo_added_nano_usd),
-                 Balance(snapshot->paygo_cap_nano_usd)));
+      row.SetNote(PaygoStateWords(paygoState, snapshot->paygo_block_nano_usd,
+                                  snapshot->paygo_added_nano_usd, snapshot->paygo_cap_nano_usd));
+      if (paygoState == PaygoState::Suspended) {
+        row.add_css_class("ur-bot-failed");
+      } else {
+        row.remove_css_class("ur-bot-failed");
+      }
+      row.SetGo();
+      row.SetSelected(openKey() == kPaygoKey);
+      row.OnPress([this] { OpenPaygo(); });
     }
   });
 }
@@ -833,7 +902,8 @@ void ComputeScreen::DrawTerms(const Snapshot* snapshot) {
 // Every charge and every credit, the newest first, by its day.
 void ComputeScreen::DrawLists(const Snapshot* snapshot) {
   if (!snapshot) {
-    CloseInner();
+    // pay as you go is another controller's
+    if (openKey() != kPaygoKey) CloseInner();
     return;
   }
   // a role that may not see the network's credits has no way to them

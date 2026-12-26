@@ -232,6 +232,9 @@ class ControllerScreen : public Screen {
   void Act(std::function<void(const Controller&)> action) {
     if (holder_) holder_->Act(std::move(action));
   }
+  // The one that was drawn last, for what another controller's change draws again. Null
+  // before the first, and in a preview.
+  const Snapshot* lastSnapshot() const { return holder_ ? holder_->snapshot().get() : nullptr; }
   // For what answers later: expired once this screen is gone.
   std::weak_ptr<bool> alive() const { return alive_; }
   // Asks the controller for a value, which `then` gets on the main loop while this

@@ -185,6 +185,7 @@ src/sidecar/bot/compute/ModelRows.cpp
 src/sidecar/bot/compute/ModelSettingsScreen.cpp
 src/sidecar/bot/compute/ModelWords.cpp
 src/sidecar/bot/compute/NoModel.cpp
+src/sidecar/bot/compute/PaygoPage.cpp
 src/sidecar/bot/compute/PersonalPlansScreen.cpp
 src/sidecar/bot/compute/PickerScreen.cpp
 src/sidecar/bot/compute/PlanParts.cpp
