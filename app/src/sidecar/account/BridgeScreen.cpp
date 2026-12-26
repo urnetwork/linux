@@ -11,6 +11,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/BridgeNetwork.hpp"
+#include "sidecar/account/FileLinks.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
@@ -139,12 +140,24 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
       });
     };
     network_.onHarness = [this](const DeviceNetwork::Harness& harness) { OpenHarness(harness); };
+    MakeLinks();
     SetBody(devices_);
     KeepTitleEnd();
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openBridgeViewController(api);
     });
   }
+
+#ifdef UR_DEVELOPER_SHELL
+  // The page with a sample of its file links, and the sheet over it that makes or opens one.
+  enum class LinkSheet { None, Make, Open };
+  void ShowLinksSample(const Snapshot& page, const FileLinks::Snapshot& links, LinkSheet sheet) {
+    ShowSample(page);
+    if (sheet == LinkSheet::None) links_->Show(&links);
+    if (sheet == LinkSheet::Make) links_->ShowMakeSample(links);
+    if (sheet == LinkSheet::Open) links_->ShowOpenSample(links);
+  }
+#endif
 
  protected:
   void Draw(const Snapshot* snapshot) override {
@@ -233,6 +246,18 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     ownOnly_->set_visible(shown && snapshot->own_lists_only);
     incomplete_->set_visible(shown && snapshot->subnets_incomplete);
     ShowLive(snapshot ? snapshot->live : std::nullopt);
+  }
+
+  // A file by link, under the devices (BR1).
+  void MakeLinks() {
+    under_.SetUnder(kGapBlock);
+    devices_.SetTail(under_);
+    links_ = std::make_unique<FileLinks>(*this, context().host, under_);
+    links_->Take(Hold<FileLinks::Controller, FileLinks::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openFileLinksViewController(api);
+        },
+        [this](const FileLinks::Snapshot* snapshot) { links_->Show(snapshot); }));
   }
 
   // Nothing while the page follows the network, which is how it should be.
@@ -889,6 +914,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   const bot::BotLinkPtr link_;
   WindowedList<Device> devices_;
   Column head_;
+  Column under_;
+  std::unique_ptr<FileLinks> links_;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
   KeyedGroup live_;
   std::string shownLive_ = "?";
@@ -1084,6 +1111,51 @@ void AddPreviews(Areas& areas) {
   add("bridge", Sample(urnet::SidecarBridgeLiveReview));
   add("bridge-admin", Sample(urnet::SidecarBridgeLiveNetwork));
   add("bridge-list", Sample());
+  const auto links = [&areas](const std::string& name, const FileLinks::Snapshot& sample,
+                              BridgeScreen::LinkSheet sheet) {
+    areas.AddPreview(name, {Section::Account, {}, [=](const ScreenContext& context) -> Screen* {
+                              auto* screen = Gtk::make_managed<BridgeScreen>(context);
+                              screen->ShowLinksSample(Sample(), sample, sheet);
+                              return screen;
+                            }});
+  };
+  FileLinks::Snapshot files;
+  files.read = SampleRead<urnet::SidecarReadState>("content");
+  files.while_id = urnet::SidecarFileLinkWhileComputerOn;
+  files.links.emplace();
+  const auto file = [&files](const char* id, const char* name, int64_t left, bool serving) {
+    urnet::SidecarFileLink link;
+    link.id = id;
+    link.name = name;
+    link.use_left_count = left;
+    link.ends_at_millis = 1'798'300'000'000;
+    link.serving = serving;
+    link.unread = link.name.empty();
+    files.links->push_back(link);
+  };
+  file("1", "Quarterly report.pdf", 1, true);
+  file("2", "a-recording-of-the-whole-meeting-with-a-very-long-name.webm", -1, false);
+  file("3", "", 0, false);
+  files.count = 3;
+  links("bridge-files", files, BridgeScreen::LinkSheet::None);
+  links("bridge-file-link", files, BridgeScreen::LinkSheet::Make);
+  files.make_step_id = urnet::SidecarFileLinkStepDone;
+  files.made_use_count = urnet::SidecarFileLinkUsesTen;
+  files.made_ends_at_millis = 1'798'300'000'000;
+  links("bridge-file-link-made", files, BridgeScreen::LinkSheet::Make);
+  files.make_step_id = urnet::SidecarFileLinkStepFailed;
+  files.make_error_id = urnet::SidecarFileLinkErrorNoFile;
+  links("bridge-file-link-failed", files, BridgeScreen::LinkSheet::Make);
+  links("bridge-file-open", files, BridgeScreen::LinkSheet::Open);
+  files.open_step_id = urnet::SidecarFileLinkStepRuns;
+  files.open_byte_count = 12'000'000;
+  files.open_total_byte_count = 48'000'000;
+  links("bridge-file-open-getting", files, BridgeScreen::LinkSheet::Open);
+  files.open_step_id = urnet::SidecarFileLinkStepFailed;
+  files.open_error_id = urnet::SidecarFileLinkErrorNotServed;
+  links("bridge-file-open-failed", files, BridgeScreen::LinkSheet::Open);
+  files.open_step_id = urnet::SidecarFileLinkStepDone;
+  links("bridge-file-open-saved", files, BridgeScreen::LinkSheet::Open);
   Snapshot waits = Sample();
   waits.new_enclave->state_id = urnet::SidecarBridgeMakeWaiting;
   add("bridge-enclave-waits", waits);
