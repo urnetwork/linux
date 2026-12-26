@@ -420,7 +420,9 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
       "result.Place.empty()", "T_(\"provider_location_unknown\", \"Location unknown\")",
       "SanitizeExternalDisplayText(result.Place)",
       "Format(T_(\"dns_lookup_latency\", \"{} ms\"), result.LatencyMillis)",
-      "Format(T_(\"provide_share_speed_mbps\", \"{} Mbps\"), result.SpeedMbps)",
+      // a test that could measure no more: the provider may be faster
+      "words.speed = result.SpeedAtLeast ? Format(T_(\"advanced_speed_at_least\", \"{} Mbps or more\"), result.SpeedMbps)",
+      ": Format(T_(\"provide_share_speed_mbps\", \"{} Mbps\"), result.SpeedMbps);",
       "T_(\"advanced_speed_no_answer\", \"No answer\")",
       "row.remove->set_visible(result.Removable && !row.clientId.empty());",
       "kit::SetAccessibleLabel(*row.remove,", "T_(\"advanced_remove_provider\", \"Remove provider\")"}));
