@@ -31912,22 +31912,22 @@ msgctxt "site_clear_location"
 msgid "Clear location"
 msgstr "Borrar ubicación"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the card is charged once this much credit was added, and at the end of the month.
 msgctxt "site_compute_paygo_bill"
 msgid "Billing threshold (USD)"
 msgstr "Umbral de facturación (USD)"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".
 msgctxt "site_compute_paygo_blocks"
-msgid "Set the threshold for billing and the monthly cap in multiples of {block}."
-msgstr "Usa múltiplos de {block} para el umbral de facturación y el límite mensual."
+msgid "Set the threshold for billing and the monthly cap in multiples of {}."
+msgstr "Usa múltiplos de {} para el umbral de facturación y el límite mensual."
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the most credit that is added in a month.
 msgctxt "site_compute_paygo_cap"
 msgid "Monthly cap (USD)"
 msgstr "Límite mensual (USD)"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where it can’t be turned on now.
 msgctxt "site_compute_paygo_closed"
 msgid "New automatic credits are unavailable."
 msgstr "Las nuevas recargas automáticas no están disponibles."
@@ -31937,15 +31937,15 @@ msgctxt "site_compute_paygo_error"
 msgid "Could not confirm the billing settings. Reload to check the current status."
 msgstr "No se pudo confirmar la configuración de facturación. Vuelve a cargar la página para comprobar el estado."
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It is stopped until an invoice is paid.
 msgctxt "site_compute_paygo_failed"
 msgid "An unpaid invoice has paused automatic credit."
 msgstr "Una factura pendiente ha pausado el crédito automático."
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".
 msgctxt "site_compute_paygo_first"
-msgid "Until the first invoice is paid, the billing threshold cannot exceed {max}."
-msgstr "Hasta que se pague la primera factura, el umbral de facturación no puede superar {max}."
+msgid "Until the first invoice is paid, the billing threshold cannot exceed {}."
+msgstr "Hasta que se pague la primera factura, el umbral de facturación no puede superar {}."
 
 #. Account, compute billing
 msgctxt "site_compute_paygo_invalid"
@@ -31962,7 +31962,7 @@ msgctxt "site_compute_paygo_on"
 msgid "On"
 msgstr "Activado"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. In the question whether to turn it off.
 msgctxt "site_compute_paygo_owed"
 msgid "Turning this off stops new credits. You still pay for credits already added."
 msgstr "Al desactivarlo se detienen las recargas nuevas. Los créditos ya añadidos se siguen cobrando."
@@ -31977,27 +31977,27 @@ msgctxt "site_compute_paygo_return"
 msgid "Check the current status below. Changes can take a moment."
 msgstr "Consulta el estado abajo. Los cambios pueden tardar un momento."
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where the person’s role in the Team can’t change it.
 msgctxt "site_compute_paygo_role"
 msgid "Only the owner or a billing admin can change these settings."
 msgstr "Solo el propietario o un administrador de facturación pueden cambiar estos ajustes."
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".
 msgctxt "site_compute_paygo_rule"
-msgid "When the balance falls below your limit, we add {block} in compute credit. Stripe bills for these credits at the billing threshold or at month end."
-msgstr "Si el saldo baja del límite, añadimos {block} en crédito de cómputo. Stripe factura estos créditos al alcanzar el umbral de facturación o al final del mes."
+msgid "When the balance falls below your limit, we add {} in compute credit. Stripe bills for these credits at the billing threshold or at month end."
+msgstr "Si el saldo baja del límite, añadimos {} en crédito de cómputo. Stripe factura estos créditos al alcanzar el umbral de facturación o al final del mes."
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The button that opens the card company Stripe’s page, where the person agrees to it with the limits above.
 msgctxt "site_compute_paygo_setup"
 msgid "Set up in Stripe"
 msgstr "Configurar en Stripe"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The row and the title of the question to turn it off.
 msgctxt "site_compute_paygo_stop"
 msgid "Turn off automatic credit"
 msgstr "Desactivar el crédito automático"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: when the balance falls below this amount, credit is added.
 msgctxt "site_compute_paygo_threshold"
 msgid "Add credit below (USD)"
 msgstr "Añadir crédito por debajo de (USD)"

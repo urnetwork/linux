@@ -31815,22 +31815,22 @@ msgctxt "site_clear_location"
 msgid "Clear location"
 msgstr "清除位置"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the card is charged once this much credit was added, and at the end of the month.
 msgctxt "site_compute_paygo_bill"
 msgid "Billing threshold (USD)"
 msgstr "计费阈值（美元）"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the fields. {block} is the dollar amount that is added each time, such as "$5.00".
 msgctxt "site_compute_paygo_blocks"
-msgid "Set the threshold for billing and the monthly cap in multiples of {block}."
-msgstr "计费阈值和每月上限须为 {block} 的整数倍。"
+msgid "Set the threshold for billing and the monthly cap in multiples of {}."
+msgstr "计费阈值和每月上限须为 {} 的整数倍。"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: the most credit that is added in a month.
 msgctxt "site_compute_paygo_cap"
 msgid "Monthly cap (USD)"
 msgstr "每月上限（美元）"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where it can’t be turned on now.
 msgctxt "site_compute_paygo_closed"
 msgid "New automatic credits are unavailable."
 msgstr "目前无法新增自动充值。"
@@ -31840,15 +31840,15 @@ msgctxt "site_compute_paygo_error"
 msgid "Could not confirm the billing settings. Reload to check the current status."
 msgstr "无法确认计费设置，请刷新页面以查看当前状态。"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It is stopped until an invoice is paid.
 msgctxt "site_compute_paygo_failed"
 msgid "An unpaid invoice has paused automatic credit."
 msgstr "账单尚未支付，自动充值已暂停。"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Under the field "Billing threshold (USD)". {max} is a dollar amount such as "$50.00".
 msgctxt "site_compute_paygo_first"
-msgid "Until the first invoice is paid, the billing threshold cannot exceed {max}."
-msgstr "在首张账单支付前，计费阈值不得超过 {max}。"
+msgid "Until the first invoice is paid, the billing threshold cannot exceed {}."
+msgstr "在首张账单支付前，计费阈值不得超过 {}。"
 
 #. Account, compute billing
 msgctxt "site_compute_paygo_invalid"
@@ -31865,7 +31865,7 @@ msgctxt "site_compute_paygo_on"
 msgid "On"
 msgstr "已开启"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. In the question whether to turn it off.
 msgctxt "site_compute_paygo_owed"
 msgid "Turning this off stops new credits. You still pay for credits already added."
 msgstr "关闭后将停止新充值，已充值的额度仍须付款。"
@@ -31880,27 +31880,27 @@ msgctxt "site_compute_paygo_return"
 msgid "Check the current status below. Changes can take a moment."
 msgstr "请在下方查看当前状态，更改可能需要一点时间。"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where the person’s role in the Team can’t change it.
 msgctxt "site_compute_paygo_role"
 msgid "Only the owner or a billing admin can change these settings."
 msgstr "只有所有者或账单管理员可以更改这些设置。"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. What it does. {block} is the dollar amount that is added each time, such as "$5.00".
 msgctxt "site_compute_paygo_rule"
-msgid "When the balance falls below your limit, we add {block} in compute credit. Stripe bills for these credits at the billing threshold or at month end."
-msgstr "余额低于设定值时，我们将充值 {block} 的算力额度。Stripe 会在达到计费阈值或月末时收取费用。"
+msgid "When the balance falls below your limit, we add {} in compute credit. Stripe bills for these credits at the billing threshold or at month end."
+msgstr "余额低于设定值时，我们将充值 {} 的算力额度。Stripe 会在达到计费阈值或月末时收取费用。"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The button that opens the card company Stripe’s page, where the person agrees to it with the limits above.
 msgctxt "site_compute_paygo_setup"
 msgid "Set up in Stripe"
 msgstr "在 Stripe 中设置"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The row and the title of the question to turn it off.
 msgctxt "site_compute_paygo_stop"
 msgid "Turn off automatic credit"
 msgstr "关闭自动充值"
 
-#. Account, compute billing
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. The label of a field: when the balance falls below this amount, credit is added.
 msgctxt "site_compute_paygo_threshold"
 msgid "Add credit below (USD)"
 msgstr "低于此余额时充值（美元）"

@@ -63,6 +63,38 @@ std::string Reads(const std::string& id) {
   return {};
 }
 
+// Whether the question of the refusal is over the page: asked, or being sent.
+bool Refuses(const Request& request) {
+  return request.state_id == urnet::SidecarTeamStepRefuse ||
+         (request.refusing && request.state_id == urnet::SidecarTeamStepSending);
+}
+bool RefusalFailed(const Request& request) {
+  return request.refusing && request.state_id == urnet::SidecarTeamStepFailed;
+}
+// The device shows another number. A refusal of it that failed says so by what is left:
+// nothing stands in its way, and it still can't be approved.
+bool Mismatched(const Request& request) {
+  return request.state_id == urnet::SidecarTeamStepMismatch ||
+         (RefusalFailed(request) && !request.can_approve && request.row &&
+          request.row->reason_id.empty());
+}
+
+std::string NotRefused(const Request& request) {
+  if (request.error_id == urnet::SidecarTeamErrorWaitingSettled)
+    return T_("team_wait_admitted", "This device is already approved.");
+  if (request.error_id == urnet::SidecarTeamErrorWaitingGone)
+    return T_("team_wait_gone", "This device is no longer waiting.");
+  if (request.error_id == urnet::SidecarTeamErrorWaitingForbidden)
+    return T_("team_wait_refuse_other", "An Owner, Admin or IT admin has to refuse this device.");
+  return RefusalText(request.error_id, request.error_message);
+}
+
+std::string WentWrong(const Request* request) {
+  if (!request) return {};
+  return RefusalFailed(*request) ? NotRefused(*request)
+                                 : RefusalText(request->error_id, request->error_message);
+}
+
 // One request on a page: whose device it is, the number, and what follows from it.
 class RequestParts {
  public:
@@ -78,18 +110,16 @@ class RequestParts {
                                 "Ask this person which number their new device shows. Approve "
                                 "only if it’s the same."));
     reads_ = column.AddNote({});
-    leave_ = column.AddNote(
-        T_("team_wait_leave",
-           "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no "
-           "access until someone approves it."));
+    other_ = column.AddNote(
+        T_("team_wait_refuse_other", "An Owner, Admin or IT admin has to refuse this device."));
   }
 
-  // Null for none. `canRefuse` once the core has such an act.
-  void Show(const Request* request, bool canRefuse) {
+  // Null for none. `notRefused` is why this person can't refuse it, "" where they can.
+  void Show(const Request* request, const std::string& notRefused) {
     const bool shown = request && request->row;
     const Device device = shown ? *request->row : Device{};
-    const bool mismatch = shown && request->state_id == urnet::SidecarTeamStepMismatch;
-    const bool offered = shown && device.reason_id.empty() && !mismatch;
+    const bool mismatch = shown && Mismatched(*request);
+    const bool offered = shown && device.reason_id.empty() && !mismatch && !Refuses(*request);
     device_.Show(shown ? std::vector<std::string>{"device"} : std::vector<std::string>{},
                  [&](Row& row, size_t) {
                    row.SetTitle(DeviceName(device));
@@ -106,7 +136,7 @@ class RequestParts {
                   });
     Set(*waits_, mismatch ? std::string() : WaitsFor(device.reason_id));
     const std::string number =
-        shown && !mismatch ? NumberLines(ValuesOf(request->safety_number)) : std::string();
+        shown && !mismatch && !Refuses(*request) ? NumberLines(ValuesOf(request->safety_number)) : std::string();
     ShowSafetyNumber(*number_, number);
     asked_ = offered
                  ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" + request->reads_id
@@ -115,7 +145,7 @@ class RequestParts {
     // the number of a colleague's device is on a screen this person can't see
     person_->set_visible(offered && !device.mine);
     Set(*reads_, offered ? Reads(request->reads_id) : std::string());
-    leave_->set_visible((offered || mismatch) && !canRefuse);
+    other_->set_visible(shown && notRefused == urnet::SidecarTeamWaitingOther);
   }
   // What the person is asked about it, for Screen::SetFootRequest. "" where nothing is.
   const std::string& asked() const { return asked_; }
@@ -133,35 +163,82 @@ class RequestParts {
   Gtk::Label* question_ = nullptr;
   Gtk::Label* person_ = nullptr;
   Gtk::Label* reads_ = nullptr;
-  Gtk::Label* leave_ = nullptr;
+  Gtk::Label* other_ = nullptr;
   std::string asked_;
 };
 
 // The buttons of a request: "It matches" is the person's word that they compared, and
 // approves, once the page was seen to its end. After "It doesn't match" nothing was
-// refused, and the page only warns.
+// refused, and the page only warns. Refusing it is asked about, and never the primary.
 struct RequestActs {
   std::function<void()> approve;
   std::function<void()> mismatch;
   std::function<void()> leave;
+  std::function<void()> refuse;
 };
 std::vector<FootButton> RequestButtons(const Request* request, const RequestActs& acts) {
   if (!request || !request->row) return {};
-  if (request->state_id == urnet::SidecarTeamStepMismatch)
-    return {{ButtonKind::Primary, {T_("done", "Done"), acts.leave}}};
-  if (!request->row->reason_id.empty()) return {};
+  std::vector<FootButton> refusal;
+  if (request->can_refuse)
+    refusal.push_back({ButtonKind::Secondary, {T_("team_wait_refuse", "Refuse"), acts.refuse, true}});
+  const auto with = [&refusal](std::vector<FootButton> buttons) {
+    buttons.insert(buttons.begin(), refusal.begin(), refusal.end());
+    return buttons;
+  };
+  if (Mismatched(*request))
+    return with({{ButtonKind::Primary, {T_("done", "Done"), acts.leave}}});
+  // the question has its own buttons, over the page
+  if (Refuses(*request) || !request->row->reason_id.empty()) return refusal;
   Action approve{T_("team_wait_matches", "It matches. Approve"), acts.approve, false,
                  request->can_approve};
   approve.approves = true;
-  return {
+  return with({
       {ButtonKind::Secondary,
        {T_("team_wait_no_match", "It doesn’t match"), acts.mismatch, false, request->can_approve}},
-      {ButtonKind::Primary, approve, request->state_id == urnet::SidecarTeamStepSending}};
+      {ButtonKind::Primary, approve, request->state_id == urnet::SidecarTeamStepSending}});
 }
+
+// The question whether to refuse the device, over the page of the request. What went wrong
+// with it stands in the page.
+class RefusalSheet {
+ public:
+  explicit RefusalSheet(Gtk::Widget& over) : sheet_(over) {}
+
+  void Show(const Request* request, const std::function<void()>& refuse,
+            const std::function<void()>& cancel) {
+    if (!request || !Refuses(*request)) {
+      sheet_.Show(std::nullopt);
+      return;
+    }
+    ActSheet::Face face;
+    face.id = request->id;
+    face.phase = "refuse";
+    face.title = T_("team_wait_refuse_title", "Refuse this device?");
+    face.act = Action{T_("team_wait_refuse", "Refuse"), refuse, true};
+    face.busy = request->state_id == urnet::SidecarTeamStepSending;
+    face.left = cancel;
+    if (!sheet_.Show(face)) return;
+    sheet_.column().append(*MakeParagraph(
+        T_("team_wait_refuse_effect",
+           "It leaves the list and gets no access. The same person can ask again.")));
+  }
+
+ private:
+  ActSheet sheet_;
+};
 
 // What came of an approval, "" for none yet. A card of its own: words alone would head the
 // list of those who still wait.
-void ShowApproved(KeyedGroup& card, const std::string& id) {
+void ShowApproved(KeyedGroup& card, const std::string& id, bool refused = false) {
+  if (refused) {
+    card.Show({"refused"}, [](Row& row, size_t) {
+      row.SetTitle(T_("team_wait_refused", "The device is refused. The same person can ask again."));
+      row.ShowWhole();
+      row.SetNote({});
+      row.SetIcon(*MakeStatus(Dot::Idle, {}));
+    });
+    return;
+  }
   card.Show(id.empty() ? std::vector<std::string>{} : std::vector<std::string>{id},
             [&id](Row& row, size_t) {
               const bool waits = id == urnet::SidecarTeamApprovedSigned;
@@ -204,9 +281,9 @@ class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
     ShowRows(snapshot, TeamReadWords(snapshot && snapshot->read ? snapshot->read->error_id : "",
                                      T_("team_wait_empty",
                                         "No device admissions were verified for this sign-in.")));
-    ShowApproved(approved_, snapshot ? snapshot->approved_id : "");
+    ShowApproved(approved_, snapshot ? snapshot->approved_id : "", snapshot && snapshot->refused);
     const Request* request = snapshot && snapshot->request ? &*snapshot->request : nullptr;
-    request_.Show(request, snapshot && snapshot->refuse_reason_id.empty());
+    request_.Show(request, snapshot ? snapshot->refuse_reason_id : std::string());
     SetFootRequest(request_.asked());
     // the request that is drawn: another one of the device has another id
     const int64_t id = request ? request->id : 0;
@@ -221,13 +298,18 @@ class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
     ShowFoot(RequestButtons(
                  request,
                  {[this, id] { Act([id](const Controller& c) { c.approve(id); }); },
-                  [this, id] { Act([id](const Controller& c) { c.sayMismatch(id); }); }, leave}),
-             request ? RefusalText(request->error_id, request->error_message) : "");
+                  [this, id] { Act([id](const Controller& c) { c.sayMismatch(id); }); }, leave,
+                  [this, id] { Act([id](const Controller& c) { c.openRefusal(id); }); }}),
+             WentWrong(request));
+    refusal_.Show(
+        request, [this, id] { Act([id](const Controller& c) { c.refuse(id); }); },
+        [this, id] { Act([id](const Controller& c) { c.cancelRefusal(id); }); });
   }
 
  private:
   KeyedGroup approved_;
   RequestParts request_;
+  RefusalSheet refusal_{*this};
 };
 
 // The person's own new device, by its approval. The controller forgets the device with
@@ -255,9 +337,10 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
     const std::string approved = snapshot ? snapshot->approved_id : std::string();
     // signed here and not in yet: the page says so, and goes only with the person
     const bool waits = approved == urnet::SidecarTeamApprovedSigned;
-    ShowApproved(approved_, waits ? approved : std::string());
+    const bool refused = snapshot && snapshot->refused;
+    ShowApproved(approved_, waits ? approved : std::string(), refused);
     ReadView view = UnavailableView({});
-    if (request || waits) {
+    if (request || waits || refused) {
       view.body = ReadBody::Content;
     } else if (snapshot) {
       // before the device is asked for there is nothing to say of it yet
@@ -265,12 +348,17 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
                                : ReadView{};
     }
     read_.Show(view);
-    request_.Show(request, snapshot && snapshot->refuse_reason_id.empty());
+    request_.Show(request, snapshot ? snapshot->refuse_reason_id : std::string());
     SetFootRequest(request_.asked());
     const auto leave = [this] {
       if (!left_) context().back();
       left_ = true;
     };
+    if (!request) refusal_.Show(nullptr, {}, {});
+    if (refused) {
+      ShowFoot({{ButtonKind::Primary, {T_("done", "Done"), leave}}});
+      return;
+    }
     if (waits) {
       ShowFoot({{ButtonKind::Primary, {T_("done", "Done"), leave}}});
       return;
@@ -279,8 +367,12 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
     ShowFoot(RequestButtons(
                  request,
                  {[this, id] { Act([id](const Controller& c) { c.approve(id); }); },
-                  [this, id] { Act([id](const Controller& c) { c.sayMismatch(id); }); }, leave}),
-             request ? RefusalText(request->error_id, request->error_message) : "");
+                  [this, id] { Act([id](const Controller& c) { c.sayMismatch(id); }); }, leave,
+                  [this, id] { Act([id](const Controller& c) { c.openRefusal(id); }); }}),
+             WentWrong(request));
+    refusal_.Show(
+        request, [this, id] { Act([id](const Controller& c) { c.refuse(id); }); },
+        [this, id] { Act([id](const Controller& c) { c.cancelRefusal(id); }); });
     if (!approved.empty()) {
       // not within the drawing of the page that goes
       Glib::signal_idle().connect_once(sigc::track_object(leave, *this));
@@ -291,6 +383,7 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   KeyedGroup approved_;
   RequestParts request_;
+  RefusalSheet refusal_{*this};
   bool left_ = false;
 };
 
@@ -309,7 +402,6 @@ Device SampleDevice(const char* key, const char* email, bool mine, const char* r
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead<urnet::SidecarReadState>("content");
-  snapshot.refuse_reason_id = urnet::SidecarViewNotBuilt;
   urnet::SidecarTeamWaitingRowList devices = {
       SampleDevice("1", "sam@northwind.example", true),
       SampleDevice("2", "dana@northwind.example", false),
@@ -328,7 +420,10 @@ Snapshot SampleRequest(size_t index, const char* step = urnet::SidecarTeamStepCo
   request.id = 1;
   request.row = snapshot.rows->at(index);
   request.state_id = step;
-  request.can_approve = request.row->reason_id.empty();
+  request.can_approve =
+      request.row->reason_id.empty() && std::string(step) == urnet::SidecarTeamStepConfirm;
+  request.can_refuse = index != 2;
+  if (!request.can_refuse) snapshot.refuse_reason_id = urnet::SidecarTeamWaitingOther;
   request.safety_number = {"48213", "90675", "11820", "64902", "37518", "20946",
                            "85163", "72094", "56381", "03927", "61450", "98276"};
   if (request.row->mine) request.reads_id = urnet::SidecarTeamDeviceReadsMailAndPasswords;
@@ -347,6 +442,14 @@ void AddPreviews(Areas& areas) {
   add("team-request-own", SampleRequest(0));
   add("team-request-other", SampleRequest(2));
   add("team-request-mismatch", SampleRequest(1, urnet::SidecarTeamStepMismatch));
+  add("team-request-refuse", SampleRequest(1, urnet::SidecarTeamStepRefuse));
+  Snapshot failed = SampleRequest(1, urnet::SidecarTeamStepFailed);
+  failed.request->refusing = true;
+  failed.request->error_id = urnet::SidecarTeamErrorWaitingSettled;
+  add("team-request-refuse-failed", failed);
+  Snapshot refused = Sample();
+  refused.refused = true;
+  add("team-waiting-refused", refused);
   areas.AddPreview("device-approval",
                    {Section::Account, {}, MakesSample<DeviceApprovalScreen>(SampleRequest(0))});
 }

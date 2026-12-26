@@ -136,6 +136,27 @@ UR_TEST(SidecarTeamSign_AnApprovalThatStillWaitsIsSaid) {
   UR_EXPECT_TRUE(wiring::Before(draws, "if (waits) {", "signal_idle()"));
 }
 
+// Refusing a waiting device is asked about first, and only by who may. The request that is
+// drawn is the one that is refused, and one that shows another number can't be approved after
+// a refusal of it failed.
+UR_TEST(SidecarTeamSign_RefusingADeviceIsAskedAboutFirst) {
+  const std::string code = wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp");
+  const std::string buttons =
+      wiring::FunctionBody(code, "std::vector<FootButton> RequestButtons(");
+  UR_EXPECT_TRUE(wiring::Contains(buttons, "if (request->can_refuse)"));
+  UR_EXPECT_TRUE(wiring::Before(buttons, "if (Mismatched(*request))", "acts.approve"));
+  UR_EXPECT_FALSE(wiring::Contains(buttons, "c.refuse("));
+  for (const char* page : {"class TeamWaitingScreen", "class DeviceApprovalScreen"}) {
+    const size_t at = code.find(page);
+    UR_EXPECT_TRUE(at != std::string::npos);
+    if (at == std::string::npos) return;
+    const std::string draws = wiring::FunctionBody(code.substr(at), "void Draw(");
+    UR_EXPECT_TRUE(wiring::Contains(draws, "c.openRefusal(id);"));
+    UR_EXPECT_TRUE(wiring::Before(draws, "refusal_.Show(", "c.refuse(id);"));
+    UR_EXPECT_TRUE(wiring::Contains(draws, "c.cancelRefusal(id);"));
+  }
+}
+
 // Where the recovery code alone isn't enough, the waiting device says who has to sign. It has no
 // time to say then.
 UR_TEST(SidecarTeamSign_AWaitingDeviceSaysThatSomebodyHasToSign) {
