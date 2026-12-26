@@ -1038,6 +1038,21 @@ void AddPreviews(Areas& areas) {
   mine.sign->state_id = urnet::SidecarTeamStepDone;
   mine.sign->signature_id = urnet::SidecarTeamSignatureProposed;
   add("team-sign-done", mine, std::string(kChange) + "1");
+  // the recovery code of somebody whose rights come by a role of the Team's own
+  Snapshot code = mine;
+  code.sign->state_id = urnet::SidecarTeamStepConfirm;
+  code.sign->signature_id.clear();
+  Change& asks = code.waiting->front();
+  asks.change_id = urnet::SidecarTeamChangeRecoveryCode;
+  asks.subject = SampleSubject("ana@northwind.example");
+  asks.roles.reset();
+  asks.signers.reset();
+  asks.signed_count = 0;
+  asks.needed_count = 1;
+  asks.needed_before = asks.needed_after = 0;
+  add("team-sign-code-first", code, std::string(kChange) + "1");
+  asks.replaces = asks.compromised = true;
+  add("team-sign-code", code, std::string(kChange) + "1");
   Snapshot back = some;
   Change& recovery = back.waiting->front();
   recovery.change_id = urnet::SidecarTeamChangeDeviceAdmit;
