@@ -138,6 +138,12 @@ std::string AnswerOn(const std::vector<std::string>& devices, bool more) {
                 names[2]);
 }
 
+std::string ComputeHoldWords() {
+  return T_("compute_hold",
+            "Compute is paused for this network. Your cloud computers were stopped, and what was "
+            "synced is still there. Contact support.");
+}
+
 std::string LinkUnreadWords(const std::string& errorId, const std::string& device) {
   const std::string on = InSentence(device);
   if (errorId == urnet::SidecarThreadLinkNotAnswering)
@@ -147,6 +153,7 @@ std::string LinkUnreadWords(const std::string& errorId, const std::string& devic
   if (errorId == urnet::SidecarThreadLinkStoppedCredit)
     return Format(T_("sidecar_thread_link_stopped_credit", "{} is stopped until credit is added."),
                   on);
+  if (errorId == urnet::SidecarThreadLinkStoppedHold) return ComputeHoldWords();
   if (errorId == urnet::SidecarThreadLinkDenied)
     return Format(T_("sidecar_thread_link_denied", "This device may not open sessions on {}."), on);
   return {};

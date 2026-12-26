@@ -6,6 +6,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/account/TeamWords.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::account {
@@ -209,7 +210,9 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
         enclave->stop_step_id == urnet::SidecarBridgeStepFailed ? FailedWords() : std::string();
     row.SetTitle(state.empty() ? std::string(T_("bridge_enclave", "Enclave")) : state);
     row.SetNoteLines(-1);
-    row.SetNote(off + (off.empty() || failed.empty() ? "" : "\n") + failed);
+    const bool held = enclave->stop_cause == urnet::SidecarBridgeStopHold;
+    const std::string why = held && failed.empty() ? bot::ComputeHoldWords() : failed;
+    row.SetNote(off + (off.empty() || why.empty() ? "" : "\n") + why);
     const bool stopping = enclave->stop_step_id == urnet::SidecarBridgeStepWorking;
     if (enclave->can_stop && !stopping) {
       row.SetAction({T_("bridge_enclave_stop", "Stop"),
@@ -217,6 +220,10 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
                        if (onStop) onStop(shown);
                      },
                      true});
+    } else if (held) {
+      row.SetAction({T_("storage_move_support", "Contact Support"), [this] {
+                       if (onSupport) onSupport();
+                     }});
     } else {
       row.SetValue({});
     }

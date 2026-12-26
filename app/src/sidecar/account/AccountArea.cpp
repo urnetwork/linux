@@ -17,6 +17,7 @@ void AddAccount(Areas& areas) {
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
   account::AddTeamWaiting(areas);
+  account::AddTeamInvites(areas);
   account::AddTeamAccess(areas);
   account::AddTeamSignIn(areas);
   account::AddTeamDomains(areas);

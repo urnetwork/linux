@@ -47,6 +47,8 @@ std::string AnswerOn(const std::vector<std::string>& devices, bool more);
 // unlock, or an older ur. "" for none that is to be said. `device` is the name of the one
 // asked, "" where there is no single one.
 std::string DeniedWords(const std::string& errorId, const std::string& device = {});
+// An operator's hold stopped the network's cloud computers. Why isn't known, and never guessed.
+std::string ComputeHoldWords();
 // Why another device doesn't answer on the link to it: a SidecarThreadLink* id, "" for any other.
 std::string LinkUnreadWords(const std::string& errorId, const std::string& device);
 

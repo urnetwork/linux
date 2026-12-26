@@ -263,6 +263,9 @@ std::optional<urnet::SidecarRunRequest> RemoteScreen::Offered(
 std::optional<Action> RemoteScreen::LinkAction(const std::string& errorId) {
   if (errorId == urnet::SidecarThreadLinkStoppedCredit)
     return Action{T_("compute_add_credit", "Add credit"), [this] { context().open({"T7"}); }};
+  if (errorId == urnet::SidecarThreadLinkStoppedHold)
+    return Action{T_("storage_move_support", "Contact Support"),
+                  [this] { context().follow(Section::Support, {}); }};
   if (errorId == urnet::SidecarThreadLinkOlder || errorId == urnet::SidecarThreadLinkNotAnswering ||
       errorId == urnet::SidecarUnlockStillOpen || errorId == urnet::SidecarUnlockTooMany) {
     return Action{T_("retry", "Retry"), [this] { Act([](const auto& c) { c.refresh(); }); }};

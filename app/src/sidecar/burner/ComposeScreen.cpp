@@ -1,6 +1,7 @@
 // New message (B12): one being written, an answer, one sent on, or one the Outbox
 // holds, and what became of it once it went. Nothing is sent but at the person's press.
 // SPDX-License-Identifier: MPL-2.0
+#include <map>
 #include <algorithm>
 #include <string>
 #include <tuple>
@@ -11,6 +12,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/burner/AllowedDomains.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/ComposeWords.hpp"
@@ -851,6 +853,9 @@ class ComposeScreen : public Screen {
   // people of the network.
   void DrawSent(const urnet::SidecarMailSent& sent) {
     if (!drawnSent_.Changes(StampOf(sent))) return;
+    // these stay, with what the person was choosing in them
+    for (const auto& [domain, allow] : allows_)
+      if (auto* parent = dynamic_cast<Gtk::Box*>(allow->get_parent())) parent->remove(*allow);
     sent_->Clear();
     auto* about = sent_->AddGroup();
     const std::string subject = TheirText(sent.subject);
@@ -873,9 +878,11 @@ class ComposeScreen : public Screen {
       for (const auto& domain : *sent.domains) {
         const bool named = domain.recipients && !domain.recipients->empty();
         // the label stays with the message (DESIGN.md I-11)
-        card->AddBlock(
-            *Outcome(named ? *domain.recipients : std::vector<std::string>{domain.domain}, {},
-                     OutcomeText(domain), domain.readable));
+        auto* outcome =
+            Outcome(named ? *domain.recipients : std::vector<std::string>{domain.domain}, {},
+                    OutcomeText(domain), domain.readable);
+        if (domain.can_allow) outcome->append(AllowFor(domain.domain));
+        card->AddBlock(*outcome);
       }
     }
     if (sent.inside && !sent.inside->empty()) {
@@ -890,7 +897,17 @@ class ComposeScreen : public Screen {
     card->set_visible(card->get_first_child() != nullptr);
   }
 
-  static Gtk::Widget* Outcome(const std::vector<std::string>& recipients, const std::string& lead,
+  // One for each domain that the person may allow, for as long as the page shows the message.
+  Gtk::Widget& AllowFor(const std::string& domain) {
+    auto& allow = allows_[domain];
+    if (!allow)
+      allow = std::make_unique<AllowDomain>(context(), domain, [this, domain] {
+        Act([domain](const Compose& compose) { compose.sendToAllowed(domain); });
+      });
+    return *allow;
+  }
+
+  static Gtk::Box* Outcome(const std::vector<std::string>& recipients, const std::string& lead,
                               const Said& said, bool readable) {
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
     for (const std::string& address : recipients) {
@@ -933,6 +950,7 @@ class ComposeScreen : public Screen {
   bool keptHere_ = false;
   Column* other_ = nullptr;
   Column* sent_ = nullptr;
+  std::map<std::string, std::unique_ptr<AllowDomain>> allows_;
   ReadBox* read_ = nullptr;
   Gtk::Box sendFoot_{Gtk::Orientation::VERTICAL, 12};
   Gtk::Box doneFoot_{Gtk::Orientation::VERTICAL, 12};

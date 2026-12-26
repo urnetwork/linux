@@ -23,6 +23,7 @@ sidecar_sources += files(
   'TeamDelete.cpp',
   'TeamDomainsScreen.cpp',
   'TeamGroupScreen.cpp',
+  'TeamInvitesScreen.cpp',
   'TeamJoinScreen.cpp',
   'TeamLeave.cpp',
   'TeamProvider.cpp',

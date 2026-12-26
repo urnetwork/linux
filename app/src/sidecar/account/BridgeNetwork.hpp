@@ -37,6 +37,7 @@ class DeviceNetwork {
   std::function<void(const Harness&)> onHarness;
   std::function<void(const Enclave&)> onStop;
   std::function<void(const Enclave&)> onDelete;
+  std::function<void()> onSupport;
 
   void Place(Column& page);
   // Null where no device is open.

@@ -11668,11 +11668,6 @@ msgctxt "burner_search_verified_by"
 msgid "Verified by {}"
 msgstr "Vérifié par {}"
 
-#. Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.
-msgctxt "burner_secrets_in_app"
-msgid "Passwords can’t be shown on ur.io yet. Open this login in the app."
-msgstr "Les mots de passe ne peuvent pas encore être affichés sur ur.io. Ouvrez ces identifiants dans l’application."
-
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.
 msgctxt "burner_send"
 msgid "Send"
@@ -36678,6 +36673,11 @@ msgstr "La personne qui a cet appareil pourra alors lire vos e-mails, vos mots d
 msgctxt "team_wait_reads_mail"
 msgid "Whoever has that device can then read your mail and passwords."
 msgstr "La personne qui a cet appareil pourra alors lire vos e-mails et vos mots de passe."
+
+#. Team waiting for approval (TM3): the button that takes a waiting device off the list. It gets no access. Also the button of the question before that (team_wait_refuse_title).
+msgctxt "team_wait_refuse"
+msgid "Refuse"
+msgstr "Refuser"
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

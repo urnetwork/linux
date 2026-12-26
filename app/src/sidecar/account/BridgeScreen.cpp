@@ -144,6 +144,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         c.deleteEnclave(id, version);
       });
     };
+    network_.onSupport = [this] { this->context().follow(Section::Support, {}); };
     network_.onHarness = [this](const DeviceNetwork::Harness& harness) { OpenHarness(harness); };
     MakeLinks();
     SetBody(devices_);
@@ -1293,6 +1294,10 @@ void AddPreviews(Areas& areas) {
   add("bridge-enclave-failed-delete", enclave);
   enclave.enclave->delete_step_id = urnet::SidecarBridgeStepFailed;
   add("bridge-enclave-delete-failed", enclave);
+  enclave.enclave->state_id = urnet::SidecarBridgeEnclaveStopped;
+  enclave.enclave->delete_step_id.clear();
+  enclave.enclave->stop_cause = urnet::SidecarBridgeStopHold;
+  add("bridge-enclave-held", enclave);
   add("bridge-everyone", SampleEndpoints(true));
   add("bridge-entry", SampleOpen(1));
   add("bridge-entry-public", SampleOpen(0));

@@ -11927,11 +11927,6 @@ msgctxt "burner_search_verified_by"
 msgid "Verified by {}"
 msgstr "Verified by {}"
 
-#. Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.
-msgctxt "burner_secrets_in_app"
-msgid "Passwords can’t be shown on ur.io yet. Open this login in the app."
-msgstr "Passwords can’t be shown on ur.io yet. Open this login in the app."
-
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.
 msgctxt "burner_send"
 msgid "Send"
@@ -14842,6 +14837,11 @@ msgstr "This signs the change to your team that’s shown above."
 msgctxt "confirm_save_team_delete"
 msgid "This deletes the Team for everyone in it."
 msgstr "This deletes the Team for everyone in it."
+
+#. On ur.io in a browser, in Team, after the person agreed to invite somebody, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person whose address is shown above gets an invitation to the team.
+msgctxt "confirm_save_team_invite"
+msgid "This invites the person shown above to your team."
+msgstr "This invites the person shown above to your team."
 
 #. On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.
 msgctxt "confirm_save_team_roles"
@@ -40197,15 +40197,75 @@ msgctxt "team_identity_provider"
 msgid "Identity provider"
 msgstr "Identity provider"
 
+#. Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.
+msgctxt "team_invite_by"
+msgid "Invited by {}"
+msgstr "Invited by {}"
+
 #. Team, Add to the team (TM2): makes an invitation for one person’s email address. The app gives the invitation to whoever makes it, who sends it. The app sends no email.
 msgctxt "team_invite_email"
 msgid "Invite a person"
 msgstr "Invite a person"
 
+#. On ur.io in a browser, the button that shows the link of an invitation to a team, with a button to copy it. Under team_invite_link_waits.
+msgctxt "team_invite_link_show"
+msgid "Show the link"
+msgstr "Show the link"
+
+#. On ur.io in a browser, on Team > Add to the team, under the email address of a person who was just invited. The invitation is a link that the inviting person copies and sends themselves; the button under it is team_invite_link_show.
+msgctxt "team_invite_link_waits"
+msgid "The invitation’s link is ready. Copy it and send it yourself."
+msgstr "The invitation’s link is ready. Copy it and send it yourself."
+
+#. On ur.io in a browser, where a person invites somebody to their team, under team_invite_send. The invited person's first device has to be approved in the same browser that made the invitation; no other device can do it.
+msgctxt "team_invite_only_here"
+msgid "Only this browser can approve it, so don’t remove this browser until they’re in."
+msgstr "Only this browser can approve it, so don’t remove this browser until they’re in."
+
 #. Team, inviting someone (TM2), under the form. No email is sent: the app gives the invitation to the person who makes it.
 msgctxt "team_invite_send"
 msgid "You send the invitation yourself. Their first device waits for approval."
 msgstr "You send the invitation yourself. Their first device waits for approval."
+
+#. Team, Open invitations (TM2): why an invitation could not be taken back: its person used it first.
+msgctxt "team_invite_take_back_accepted"
+msgid "This person has joined already. To end their access, remove them from the team."
+msgstr "This person has joined already. To end their access, remove them from the team."
+
+#. Team, Open invitations (TM2): under the question whether to take back an invitation. {email} is the address of the invited person.
+msgctxt "team_invite_take_back_effect"
+msgid "The link for {} stops working. You can invite this person again."
+msgstr "The link for {} stops working. You can invite this person again."
+
+#. Team, Open invitations (TM2): why an invitation could not be taken back: its time was up, or somebody else took it back.
+msgctxt "team_invite_take_back_ended"
+msgid "This invitation has already ended."
+msgstr "This invitation has already ended."
+
+#. Team, Open invitations (TM2): the question before an invitation that nobody has accepted yet is ended. The button says approvals_lasting_take_back.
+msgctxt "team_invite_take_back_title"
+msgid "Take back the invitation?"
+msgstr "Take back the invitation?"
+
+#. On ur.io in a browser, on Team > Add to the team, under the email address of a person whose invitation stopped halfway, for example since the page was closed. Its link was never shown, so nobody can join with it. The buttons under it are Create, which makes a new invitation, and Dismiss.
+msgctxt "team_invite_unfinished"
+msgid "Nobody got this invitation’s link, so nobody can use it. Create a new one."
+msgstr "Nobody got this invitation’s link, so nobody can use it. Create a new one."
+
+#. Team, Open invitations (TM2): instead of the list, when no invitation waits to be accepted.
+msgctxt "team_invites_empty"
+msgid "No open invitations"
+msgstr "No open invitations"
+
+#. Team, Open invitations (TM2): under the list, which is very long.
+msgctxt "team_invites_more"
+msgid "There are more open invitations than are shown here."
+msgstr "There are more open invitations than are shown here."
+
+#. Team, Open invitations (TM2): the page, and the row that opens it, that lists the invitations nobody has accepted yet. An invitation is a link that lets one person join the team.
+msgctxt "team_invites_open"
+msgid "Open invitations"
+msgstr "Open invitations"
 
 #. Team (TM2, A4): the page where an invited person joins a team, and the row that opens it.
 msgctxt "team_join"
@@ -42384,6 +42444,11 @@ msgctxt "team_share_terms_notice"
 msgid "The vendor's terms apply to every use of this login, and sharing a consumer subscription across a Team may break them."
 msgstr "The vendor's terms apply to every use of this login, and sharing a consumer subscription across a Team may break them."
 
+#. On ur.io in a browser, in a protected sheet that asks whether to remove a person from the team. The sheet shows the person's email address, their member ID and their role. The team's own signed records hold no address for this person, so the address comes from the website and could be wrong; the member ID and the role are certain.
+msgctxt "team_sheet_address_said"
+msgid "This address comes from the website. Your team hasn’t signed an address for this person, so check the member ID too."
+msgstr "This address comes from the website. Your team hasn’t signed an address for this person, so check the member ID too."
+
 #. Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. The button, a verb.
 msgctxt "team_sign"
 msgid "Sign"
@@ -42683,6 +42748,31 @@ msgstr "Whoever has that device can then read your mail, passwords and bot sessi
 msgctxt "team_wait_reads_mail"
 msgid "Whoever has that device can then read your mail and passwords."
 msgstr "Whoever has that device can then read your mail and passwords."
+
+#. Team waiting for approval (TM3): the button that takes a waiting device off the list. It gets no access. Also the button of the question before that (team_wait_refuse_title).
+msgctxt "team_wait_refuse"
+msgid "Refuse"
+msgstr "Refuse"
+
+#. Team waiting for approval (TM3): under the question whether to refuse a waiting device, what refusing does. Nobody is blocked: the same person may ask again with the same device.
+msgctxt "team_wait_refuse_effect"
+msgid "It leaves the list and gets no access. The same person can ask again."
+msgstr "It leaves the list and gets no access. The same person can ask again."
+
+#. Team waiting for approval (TM3): why the person can't refuse this waiting device themselves. Owner, Admin and IT admin are roles of a team, translated as in team_people_role_owner, team_people_role_admin and team_people_role_it_admin.
+msgctxt "team_wait_refuse_other"
+msgid "An Owner, Admin or IT admin has to refuse this device."
+msgstr "An Owner, Admin or IT admin has to refuse this device."
+
+#. Team waiting for approval (TM3): the question before a waiting device is refused. The device is somebody's new phone or computer that asks to be let into the team's network.
+msgctxt "team_wait_refuse_title"
+msgid "Refuse this device?"
+msgstr "Refuse this device?"
+
+#. Team waiting for approval (TM3): said once a waiting device was refused.
+msgctxt "team_wait_refused"
+msgid "The device is refused. The same person can ask again."
+msgstr "The device is refused. The same person can ask again."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

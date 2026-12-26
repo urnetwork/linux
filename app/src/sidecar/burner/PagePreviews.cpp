@@ -787,6 +787,11 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("records-off-here", records, PreviewRecords,
       Records(R"(,"here_state":"off","can_turn_on_here":true,"others":"none")"));
   // just allowed to receive: mail comes in once its key is known everywhere
+  add("records-receive-here", records, PreviewRecords,
+      Records(R"(,"here_state":"off","can_receive_here":true,"others":"receive")"));
+  const std::string on = Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none")");
+  add("records-allowed-domains", records, PreviewAllowedDomains, on);
+  add("records-allow-domain", records, PreviewAllowDomain, on);
   add("records-starts", records, PreviewRecords,
       Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none","starts_at_millis":)" +
               Ago(-10)));

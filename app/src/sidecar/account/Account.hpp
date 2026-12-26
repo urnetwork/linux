@@ -16,6 +16,8 @@ inline constexpr const char* kTeam = "TM1";
 inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
 inline constexpr const char* kTeamAdd = "TM2";
+// who was invited and hasn't joined yet
+inline constexpr const char* kTeamInvites = "team_invites";
 inline constexpr const char* kTeamJoin = "team_join";
 // this device, which waits outside the Team's network
 inline constexpr const char* kTeamAsk = "team_ask";
@@ -69,8 +71,8 @@ inline constexpr const char* kConnectedApps = "A5";
 // the server answers only the account's sign-in there, never this device's own.
 inline bool NeedsAccountSignIn(std::string_view screen) {
   for (const std::string_view page :
-       {kTeam, kTeamNetworks, kTeamPeople, kTeamAdd, kTeamJoin, kTeamAsk, kTeamWaiting,
-        kTeamAuthKeys, kTeamRoles, kTeamRoleEdit, kTeamRoleRights, kTeamGroup, kTeamRules,
+       {kTeam, kTeamNetworks, kTeamPeople, kTeamAdd, kTeamInvites, kTeamJoin, kTeamAsk,
+        kTeamWaiting, kTeamAuthKeys, kTeamRoles, kTeamRoleEdit, kTeamRoleRights, kTeamGroup, kTeamRules,
         kTeamOauthClients, kTeamSignIn, kTeamDomains, kTeamAudit, kTeamWebhooks, kTeamPlan,
         kConnectedApps, kSetUp, kRestore, kTakeBack}) {
     if (screen == page) return true;
@@ -92,6 +94,7 @@ void AddDeletedNetwork(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);
+void AddTeamInvites(Areas& areas);
 void AddTeamAccess(Areas& areas);
 void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
