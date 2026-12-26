@@ -12,6 +12,7 @@ void AddSettings(Areas& areas) {
   settings::AddLastingApprovals(areas);
   settings::AddDisclosures(areas);
   settings::AddOtherDevices(areas);
+  settings::AddCalendars(areas);
   settings::AddConnections(areas);
   settings::AddMemory(areas);
   settings::AddPrivacy(areas);

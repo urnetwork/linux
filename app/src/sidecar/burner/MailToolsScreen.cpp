@@ -142,6 +142,13 @@ class MailToolsScreen : public Screen {
     read_->OnRetry([this] { Act([](const Tools& tools) { tools.refresh(); }); });
     page_->AddBlock(*read_);
     auto* card = page_->AddGroup();
+    // adding one and taking one away
+    auto* all = Gtk::make_managed<Row>(T_("calendar_links_title", "Calendars"));
+    all->SetGo();
+    all->OnPress([this] {
+      this->context().follow(Section::Account, {Route{"settings"}, Route{"calendars"}});
+    });
+    card->Add(*all);
     events_ = Gtk::make_managed<Row>(T_("burner_mail_tools_events", "Add events from mail"));
     events_->OnPress([this] {
       this->context().follow(Section::Account, {Route{"settings"}, Route{"automatic_approvals"}});
