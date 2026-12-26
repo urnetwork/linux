@@ -3693,8 +3693,8 @@ msgstr "Tuto žádost schválí váš schvalovací klíč na tomto počítači."
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentences are approval_note_unlock_lasting: an unlock approves a single act, and this request allows several, or something that goes on afterwards.
 msgctxt "approval_note_key_lasting"
-msgid "An unlock on this computer approves one act at a time. This request allows more than that. Your approval key on this computer approves this request."
-msgstr "Odemknutím tohoto počítače schválíte vždy jen jeden úkon. Tato žádost dovoluje víc. Tuto žádost schválí váš schvalovací klíč na tomto počítači."
+msgid "This request lasts or allows more than one act. An unlock on this computer approves that only if you started it here yourself. Your approval key on this computer approves this request."
+msgstr "Tato žádost platí trvale nebo dovoluje víc než jeden úkon. Odemknutím tohoto počítače to schválíte jen tehdy, když jste to tu začali sami. Tuto žádost schválí váš schvalovací klíč na tomto počítači."
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentence is approval_note_unlock_policy: the rules of the person's network, which its Admins set, take no unlock for a request like this one, or for any.
 msgctxt "approval_note_key_policy"
@@ -3783,8 +3783,8 @@ msgstr "Tuto zprávu si přečte člověk z týmu podpory URnetwork, agent AI a 
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.
 msgctxt "approval_note_unlock_lasting"
-msgid "An unlock on this computer approves one act at a time. This request allows more than that."
-msgstr "Odemknutím tohoto počítače schválíte vždy jen jeden úkon. Tato žádost dovoluje víc."
+msgid "This request lasts or allows more than one act. An unlock on this computer approves that only if you started it here yourself."
+msgstr "Tato žádost platí trvale nebo dovoluje víc než jeden úkon. Odemknutím tohoto počítače to schválíte jen tehdy, když jste to tu začali sami."
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: the rules of the person's network, which its Admins set, take no unlock for a request like this one. It stands where the button would be.
 msgctxt "approval_note_unlock_policy"
@@ -4441,15 +4441,40 @@ msgctxt "approvals_lasting_ask_access"
 msgid "{} loses this access. To get it again, it has to ask you."
 msgstr "{} o tento přístup přijde. Aby ho získalo znovu, musí vás požádat."
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for the mail address of a group, whose members read what is sent to it. The end of it is a deletion that they approve once more.
+msgctxt "approvals_lasting_ask_address"
+msgid "The address is deleted, and the group gets no more mail there. You’re asked to approve that."
+msgstr "Adresa se smaže a skupině na ni už nepřijde žádná pošta. Budete požádáni o schválení."
+
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for several uses of one action and for finishing work without asking: what changes and what doesn't.
 msgctxt "approvals_lasting_ask_body"
 msgid "From now on, your agent asks you again. What it already did stays as it is."
 msgstr "Od této chvíle se vás agent znovu zeptá. Co už udělal, zůstane, jak je."
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for how a device reaches the internet: through the person's own devices alone, or not at all. The end of it is a change that they approve once more.
+msgctxt "approvals_lasting_ask_egress"
+msgid "Internet access goes back to automatic. You’re asked to approve that."
+msgstr "Přístup k internetu se vrátí na automatický. Budete požádáni o schválení."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a port or a subnet of a device that the person's other devices reach.
+msgctxt "approvals_lasting_ask_expose"
+msgid "Your other devices can’t reach this any more."
+msgstr "Vaše ostatní zařízení se k tomuto už nedostanou."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.
+msgctxt "approvals_lasting_ask_limit"
+msgid "The earlier limit counts again. What was already spent stays spent."
+msgstr "Znovu platí předchozí limit. Co už bylo utraceno, zůstává utracené."
+
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.
 msgctxt "approvals_lasting_ask_network"
 msgid "The other network and yours can’t reach each other this way any more."
 msgstr "Druhá síť a ta vaše se už tímto způsobem nespojí."
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, where ending it is an act that the person approves once more (owner decision 1472), such as setting a device's internet access back to automatic. It stands until they approve the request that waits now in the list of approvals.
+msgctxt "approvals_lasting_asks"
+msgid "Taking this back needs your approval too. The request waits under Approvals."
+msgstr "I odvolání potřebuje vaše schválení. Žádost čeká ve schváleních."
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.
 msgctxt "approvals_lasting_cloud"
@@ -6038,6 +6063,46 @@ msgstr "Zvyšte svou šířku pásma"
 msgctxt "bot_agent_addresses"
 msgid "Addresses"
 msgstr "Adresy"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The button at the end of the page, and in the question it opens. A verb.
+msgctxt "bot_agent_end"
+msgid "End agent"
+msgstr "Ukončit agenta"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The question before it ends: what happens. Claude Code is another company's program, whose sessions the app can't stop.
+msgctxt "bot_agent_end_body"
+msgid "This can’t be undone. Its work on this device stops, and it leaves your lists. What it wrote stays. A session in another program, such as Claude Code, goes on without it."
+msgstr "Tuto akci nelze vrátit. Jeho práce na tomto zařízení se zastaví a zmizí z vašich seznamů. Co napsal, zůstane. Relace v jiném programu, například Claude Code, poběží dál bez něj."
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. It has ended.
+msgctxt "bot_agent_end_done"
+msgid "{} has ended."
+msgstr "Agent {} byl ukončen."
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Ending it failed; it goes on.
+msgctxt "bot_agent_end_failed"
+msgid "{} couldn’t be ended. Try again."
+msgstr "Agenta {} se nepodařilo ukončit. Zkuste to znovu."
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. It has ended here, but the network can't be reached now, so the person's other devices still list it.
+msgctxt "bot_agent_end_later"
+msgid "It leaves the lists on your other devices once this one is online."
+msgstr "Ze seznamů na vašich ostatních zařízeních zmizí, až bude toto zařízení online."
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Nothing happened: only the device that an agent works on can end it.
+msgctxt "bot_agent_end_not_here"
+msgid "{} doesn’t work on this device. End it on the device it works on."
+msgstr "Agent {} na tomto zařízení nepracuje. Ukončete ho na zařízení, na kterém pracuje."
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The title of the question before it ends.
+msgctxt "bot_agent_end_title"
+msgid "End {}?"
+msgstr "Ukončit agenta {}?"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The answer was lost, so the app doesn't know whether it has ended. The page reads the agent again.
+msgctxt "bot_agent_end_unsure"
+msgid "No answer came. {} may have ended."
+msgstr "Nepřišla žádná odpověď. Agent {} už možná byl ukončen."
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card when the agent can no longer be read, for example after signing in to another network.
 msgctxt "bot_agent_gone"
@@ -10500,6 +10565,21 @@ msgctxt "burner_mail_turned_off_ask"
 msgid "An Owner or Admin can turn it on again."
 msgstr "Znovu ji může zapnout vlastník nebo správce."
 
+#. The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The title over these messages, above the list. Each shows who sent it, its subject and its time, and does not open.
+msgctxt "burner_mail_waits"
+msgid "Waiting to come in"
+msgstr "Čeká na přijetí do schránky"
+
+#. The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The last line under these messages where not all of them are shown. How many more there are isn’t known.
+msgctxt "burner_mail_waits_more"
+msgid "More messages are waiting."
+msgstr "Čekají ještě další zprávy."
+
+#. The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The line under the title burner_mail_waits. The messages come in by themselves once the network has a plan with storage, or once its mail has moved to other storage, such as a device of the person's own.
+msgctxt "burner_mail_waits_note"
+msgid "Your storage with URnetwork takes nothing new right now, so these messages can’t be opened yet. They come in once you have a plan with storage or your mail has moved."
+msgstr "Vaše úložiště u URnetwork teď nepřijímá nic nového, proto tyto zprávy zatím nejdou otevřít. Dorazí do schránky, až budete mít plán s úložištěm nebo až se vaše pošta přesune."
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: the email is spam. The person's filter learns from it.
 msgctxt "burner_mark_spam"
 msgid "Mark as spam"
@@ -12492,6 +12572,11 @@ msgctxt "cloud_error_sign_in"
 msgid "This device isn’t signed in to manage it."
 msgstr "Toto zařízení není přihlášeno k jeho správě."
 
+#. The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.
+msgctxt "cloud_error_sign_in_ended"
+msgid "Google ended your sign-in before this was done. Nothing was lost. Sign in to Google again to go on."
+msgstr "Google ukončil vaše přihlášení, než to bylo hotové. Nic se neztratilo. Pokračujte novým přihlášením ke Googlu."
+
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The name of Google's cloud on its card.
 msgctxt "cloud_google"
 msgid "Google Cloud"
@@ -12511,6 +12596,11 @@ msgstr "Google Cloud vám účtuje přímo, za své vlastní ceny. Nic nejde př
 msgctxt "cloud_google_sign_in_stays"
 msgid "Your Google sign-in stays on this device. URnetwork never sees it."
 msgstr "Vaše přihlášení ke Googlu zůstává v tomto zařízení. URnetwork ho nikdy neuvidí."
+
+#. Cloud setup on ur.io: what the key that this browser keeps can do. A disclosure: keep every part. Where it is kept is the next sentence, cloud_key_in_browser.
+msgctxt "cloud_key_does"
+msgid "A key that can start, stop, resize and delete what this app makes, read the machine’s startup messages, and add or remove your devices’ access to it, and nothing else, not even make a new machine."
+msgstr "Klíč, který umí spustit, zastavit, změnit velikost a smazat to, co tato aplikace vytvoří, číst zprávy při spouštění stroje a přidávat či odebírat přístup vašich zařízení k němu, a nic jiného, ani vytvořit nový stroj."
 
 #. ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_key_in_browser"
@@ -12761,11 +12851,6 @@ msgstr "Ve vlastním cloudu"
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
 msgstr "Indexer nebo enkláva ve vašem účtu Google Cloud nebo AWS, účtované tam."
-
-#. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
-msgctxt "cloud_setup_in_app"
-msgid "Set up your own cloud in the URnetwork app on your phone or computer."
-msgstr "Vlastní cloud nastavíte v aplikaci URnetwork v telefonu nebo počítači."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown, with Try again, when this device's signed-in member cannot read the clouds right now (the app is signed in to another network, or this device's enrollment changed).
 msgctxt "cloud_setup_not_here"
@@ -13133,10 +13218,10 @@ msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "Nejdřív enklávu pojmenujte."
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork.
 msgctxt "compute_launch_no_room"
-msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
-msgstr "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Enklávu si tu proto pronajmout nemůžete, ale můžete použít enklávu ve vlastním cloudu."
+msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here."
+msgstr "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Enklávu si tu proto pronajmout nemůžete."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -13989,11 +14074,6 @@ msgctxt "confirm_save_disclosure"
 msgid "Your agents may then send work to {} without asking."
 msgstr "Vaši agenti pak smějí posílat práci poskytovateli {} bez ptaní."
 
-#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.
-msgctxt "confirm_save_disclosure_text"
-msgid "This accepts the text you read, for every later run."
-msgstr "Tím přijímáte přečtený text pro každý další běh."
-
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.
 msgctxt "confirm_save_go_app_budget"
 msgid "The app may spend up to this much every day, from your balance."
@@ -14048,11 +14128,6 @@ msgstr "Každý další běh tohoto programu se bude řídit touto verzí."
 msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "Tím se změní, kdo kontroluje výsledky vašich agentů, než odejdou."
-
-#. On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.
-msgctxt "confirm_save_team_change"
-msgid "This signs the change to your team that’s shown above."
-msgstr "Tím podepíšete výše uvedenou změnu ve svém týmu."
 
 #. On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.
 msgctxt "confirm_save_team_delete"
@@ -24911,7 +24986,7 @@ msgctxt "plans_connect_computer"
 msgid "Connect it on one of your computers. This app can’t open its sign-in yet."
 msgstr "Připojte ho na některém ze svých počítačů. Tato aplikace jeho přihlášení zatím neumí otevřít."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.
 msgctxt "plans_continue_to"
 msgid "Continue to {}"
 msgstr "Pokračovat na {}"
@@ -27922,6 +27997,11 @@ msgctxt "recovery_code_length"
 msgid "A recovery code has 12 words."
 msgstr "Kód pro obnovu má 12 slov."
 
+#. Settings, under the row "Recovery code" (recovery_code), and on the page it opens: when the person made the recovery code that counts now, the 12 words they wrote down. {date} is that date, already formatted by the app ("Oct 29, 2026"), inserted as is, so no case ending or preposition can attach to it. Not shown while the date isn't known.
+msgctxt "recovery_code_made"
+msgid "Created {}"
+msgstr "Vytvořeno: {}"
+
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.
 msgctxt "recovery_code_needs_admin"
 msgid "Another admin must approve this code. Until then it isn’t active."
@@ -28489,10 +28569,10 @@ msgctxt "removed_access_maybe"
 msgid "A removed device may have had access to this."
 msgstr "Odebrané zařízení k tomu mohlo mít přístup."
 
-#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended; some of them, on the person’s own devices too, may have.
 msgctxt "removed_access_not_ended"
-msgid "The service didn’t confirm that every old sign-in ended. Try again, or remove URnetwork in your account there."
-msgstr "Služba nepotvrdila, že skončila všechna stará přihlášení. Zkuste to znovu, nebo tam ve svém účtu odeberte URnetwork."
+msgid "Some old sign-ins may have ended, but the service didn’t confirm that all of them did. Try again, or remove URnetwork in your account there."
+msgstr "Některá stará přihlášení možná skončila, ale služba nepotvrdila, že skončila všechna. Zkuste to znovu, nebo tam ve svém účtu odeberte URnetwork."
 
 #. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.
 msgctxt "removed_access_page_first"
@@ -29327,8 +29407,8 @@ msgstr "Rozšíření URnetwork v prohlížeči nebo jiná aplikace URnetwork v 
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
 msgctxt "set_up_error_no_unlock"
-msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
-msgstr "Tento počítač nedokáže ověřit, že jste to vy, a kód pro obnovu to vyžaduje. Pokračujte zatím bez slov a kód si vytvořte později na jiném zařízení."
+msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now. To make a code here later, give your account on this computer a password, or on Linux install URnetwork’s package."
+msgstr "Tento počítač nedokáže ověřit, že jste to vy, a kód pro obnovu to vyžaduje. Pokračujte zatím bez slov. Chcete-li tu kód vytvořit později, nastavte svému účtu v tomto počítači heslo, nebo v Linuxu nainstalujte balíček URnetwork."
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
 msgctxt "set_up_error_presence"
@@ -33269,6 +33349,189 @@ msgstr[2] "{0} změn čeká na {1}"
 msgctxt "storage_unread"
 msgid "Your storage couldn’t be read."
 msgstr "Úložiště se nepodařilo načíst."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version is deleted for good.
+msgctxt "storage_unsent_ask_mine_lost"
+msgid "The version on this device exists only here. You can’t get it back."
+msgstr "Verze na tomto zařízení existuje jen tady. Zpět ji už nezískáte."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: Put the file back. A repository is a folder of files with their versions, which others may use too.
+msgctxt "storage_unsent_ask_put_back"
+msgid "The file was deleted on another device. It comes back for everyone who uses this repository."
+msgstr "Soubor byl smazán na jiném zařízení. Vrátí se všem, kdo tento repozitář používají."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version goes into the storage, and the one there can still be found.
+msgctxt "storage_unsent_ask_theirs_kept"
+msgid "The other version stays among the file’s old versions."
+msgstr "Druhá verze zůstane mezi starými verzemi souboru."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version replaces the one in the storage, which keeps no old versions of the file, or the app can't tell.
+msgctxt "storage_unsent_ask_theirs_lost"
+msgid "This replaces the other version, and you may not get it back."
+msgstr "Tím se nahradí druhá verze a možná ji už nepůjde získat zpět."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Save mine as a copy. The placeholder {file} is the new file's name, such as notes (copy).md.
+msgctxt "storage_unsent_done_copy"
+msgid "Your version is now {}."
+msgstr "Vaše verze se teď jmenuje {}."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After a choice that was made while the device that holds the storage is off.
+msgctxt "storage_unsent_done_waits"
+msgid "It’s sent once the device that holds your storage is online."
+msgstr "Odešle se, až bude online zařízení, na kterém je vaše úložiště."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice wasn't made, because a version changed after the person had seen it. The page shows the new ones.
+msgctxt "storage_unsent_error_moved"
+msgid "The file has changed again. Look at both versions once more."
+msgstr "Soubor se znovu změnil. Podívejte se na obě verze ještě jednou."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice wasn't made.
+msgctxt "storage_unsent_error_offline"
+msgid "The device that holds your storage is offline. Nothing was changed."
+msgstr "Zařízení, na kterém je vaše úložiště, je offline. Nic se nezměnilo."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. A choice, or saving as a file, didn't work.
+msgctxt "storage_unsent_error_refused"
+msgid "That didn’t work. What you wrote is still here."
+msgstr "To se nepodařilo. Co jste napsali, je stále tady."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The answer was lost, so the app doesn't know whether the choice was made. The list is read again.
+msgctxt "storage_unsent_error_unsure"
+msgid "No answer came. The list shows how it is now."
+msgstr "Nepřišla žádná odpověď. Seznam ukazuje, jak to teď je."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice can't be made yet: the person or an agent changed the file here again, and that newer change hasn't been sent.
+msgctxt "storage_unsent_error_waits"
+msgid "A newer change to this file hasn’t been sent yet. Decide after that."
+msgstr "Novější změna tohoto souboru ještě čeká na odeslání. Rozhodněte se až potom."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button on a deletion that the storage refused: takes it from this list. The file stays in the storage. A verb.
+msgctxt "storage_unsent_forget"
+msgid "Forget this deletion"
+msgstr "Zapomenout na toto smazání"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that leaves the file in the storage as it is, although it was deleted on this device. A verb.
+msgctxt "storage_unsent_keep_file"
+msgid "Keep the file"
+msgstr "Ponechat soubor"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that leaves the file deleted, as another device did, and deletes this device's version. A verb.
+msgctxt "storage_unsent_leave_deleted"
+msgid "Leave it deleted"
+msgstr "Nechat smazaný"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that the person wrote on this device.
+msgctxt "storage_unsent_mine"
+msgid "Your version, on this device"
+msgstr "Vaše verze na tomto zařízení"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that an agent of the person's wrote on this device. The placeholder {agent} is the agent's name.
+msgctxt "storage_unsent_mine_agent"
+msgid "{}’s version, on this device"
+msgstr "Verze agenta {} na tomto zařízení"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that an agent wrote on this device, whose name isn't known any more.
+msgctxt "storage_unsent_mine_some_agent"
+msgid "An agent’s version, on this device"
+msgstr "Verze agenta na tomto zařízení"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Open, for a file that isn't text or is too large to show. The button Save as a file is beside it.
+msgctxt "storage_unsent_no_preview"
+msgid "This file can’t be shown here. Save it as a file to open it."
+msgstr "Tento soubor tu nelze zobrazit. Chcete-li ho otevřít, uložte ho jako soubor."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The list is empty.
+msgctxt "storage_unsent_none"
+msgid "Nothing here waits for your decision."
+msgstr "Nic tu nečeká na vaše rozhodnutí."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. Under the title.
+msgctxt "storage_unsent_note"
+msgid "You or an agent made these changes on this device, and they aren’t in your storage. They stay only here until you decide."
+msgstr "Tyto změny jste na tomto zařízení provedli vy nebo agent a nejsou ve vašem úložišti. Zůstanou jen tady, dokud se nerozhodnete."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button beside a version: shows its text. A verb.
+msgctxt "storage_unsent_open"
+msgid "Open"
+msgstr "Otevřít"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that puts this device's version into the storage, where the file was deleted on another device meanwhile. A verb.
+msgctxt "storage_unsent_put_back"
+msgid "Put the file back"
+msgstr "Vrátit soubor"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: both devices changed the file.
+msgctxt "storage_unsent_reason_changed"
+msgid "The file was changed on another device too."
+msgstr "Soubor byl změněn i na jiném zařízení."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: sending it failed several times, or the storage refused it without a reason that the app knows.
+msgctxt "storage_unsent_reason_failed"
+msgid "It couldn’t be sent to the storage."
+msgstr "Do úložiště se ji nepodařilo odeslat."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: the storage was full.
+msgctxt "storage_unsent_reason_no_room"
+msgid "The storage had no room for it."
+msgstr "V úložišti pro ni nebylo místo."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: the person has no right to write to the repository any more.
+msgctxt "storage_unsent_reason_not_allowed"
+msgid "You can’t write there any more."
+msgstr "Už tam nemůžete zapisovat."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: a file with this name or in this folder can't be stored.
+msgctxt "storage_unsent_reason_not_storable"
+msgid "The storage can’t hold a file with this name."
+msgstr "Úložiště nemůže uchovat soubor s tímto názvem."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: its repository, a folder of files with their versions, isn't there for the person any more.
+msgctxt "storage_unsent_reason_repository_gone"
+msgid "The repository was deleted, or isn’t shared with you any more."
+msgstr "Repozitář byl smazán, nebo už s vámi není sdílený."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The row in Storage that opens the page, shown only while there are such changes: how many.
+msgctxt "storage_unsent_row"
+msgid "{} change isn’t in your storage"
+msgid_plural "{} changes aren’t in your storage"
+msgstr[0] "{} změna není ve vašem úložišti"
+msgstr[1] "{} změny nejsou ve vašem úložišti"
+msgstr[2] "{} změn není ve vašem úložišti"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that writes the versions there are as files outside the storage. It decides nothing. A verb.
+msgctxt "storage_unsent_save"
+msgid "Save as a file"
+msgstr "Uložit jako soubor"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Save as a file.
+msgctxt "storage_unsent_saved"
+msgid "Saved. The change still waits for your decision."
+msgstr "Uloženo. Změna stále čeká na vaše rozhodnutí."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one in the storage. The placeholder {device} is the name of the device that wrote it.
+msgctxt "storage_unsent_theirs"
+msgid "The version from {}"
+msgstr "Verze ze zařízení {}"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. In place of the other version, and in the question before this device's version is deleted without having seen the other one.
+msgctxt "storage_unsent_theirs_offline"
+msgid "The other version is on a device that’s offline, so you can’t see it now."
+msgstr "Druhá verze je na zařízení, které je offline, takže ji teď nemůžete vidět."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one in the storage, where the name of the device that wrote it isn't known.
+msgctxt "storage_unsent_theirs_other"
+msgid "The version from another device"
+msgstr "Verze z jiného zařízení"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. In place of the other version, and in the question before this device's version is deleted without having seen the other one.
+msgctxt "storage_unsent_theirs_unread"
+msgid "The other version can’t be read right now."
+msgstr "Druhou verzi teď nelze načíst."
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The page's title.
+msgctxt "storage_unsent_title"
+msgid "Changes that weren’t sent"
+msgstr "Neodeslané změny"
 
 #. A button beside one of two storages that this device keeps: from then on the device uses this one.
 msgctxt "storage_use"

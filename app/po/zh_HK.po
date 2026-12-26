@@ -3689,8 +3689,8 @@ msgstr "此請求由此電腦上的批准金鑰批准。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentences are approval_note_unlock_lasting: an unlock approves a single act, and this request allows several, or something that goes on afterwards.
 msgctxt "approval_note_key_lasting"
-msgid "An unlock on this computer approves one act at a time. This request allows more than that. Your approval key on this computer approves this request."
-msgstr "在此電腦上解鎖一次只能批准一個操作，而此請求允許的不止於此。此請求由此電腦上的批准金鑰批准。"
+msgid "This request lasts or allows more than one act. An unlock on this computer approves that only if you started it here yourself. Your approval key on this computer approves this request."
+msgstr "此請求會持續有效，或允許不止一個操作。只有當你自己在這裡發起時，在此電腦上解鎖才能批准它。此請求由此電腦上的批准金鑰批准。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentence is approval_note_unlock_policy: the rules of the person's network, which its Admins set, take no unlock for a request like this one, or for any.
 msgctxt "approval_note_key_policy"
@@ -3779,8 +3779,8 @@ msgstr "URnetwork 支援團隊的職員、AI 智能體及其模型供應商會�
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.
 msgctxt "approval_note_unlock_lasting"
-msgid "An unlock on this computer approves one act at a time. This request allows more than that."
-msgstr "在此電腦上解鎖一次只能批准一個操作，而此請求允許的不止於此。"
+msgid "This request lasts or allows more than one act. An unlock on this computer approves that only if you started it here yourself."
+msgstr "此請求會持續有效，或允許不止一個操作。只有當你自己在這裡發起時，在此電腦上解鎖才能批准它。"
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: the rules of the person's network, which its Admins set, take no unlock for a request like this one. It stands where the button would be.
 msgctxt "approval_note_unlock_policy"
@@ -4437,15 +4437,40 @@ msgctxt "approvals_lasting_ask_access"
 msgid "{} loses this access. To get it again, it has to ask you."
 msgstr "{} 會失去此存取權。要重新取得，它必須詢問你。"
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for the mail address of a group, whose members read what is sent to it. The end of it is a deletion that they approve once more.
+msgctxt "approvals_lasting_ask_address"
+msgid "The address is deleted, and the group gets no more mail there. You’re asked to approve that."
+msgstr "該地址將被刪除，群組將不再透過它收到電郵。系統會請你批准此更改。"
+
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for several uses of one action and for finishing work without asking: what changes and what doesn't.
 msgctxt "approvals_lasting_ask_body"
 msgid "From now on, your agent asks you again. What it already did stays as it is."
 msgstr "從現在起，你的智能體會再次詢問你。它已經做過的事維持不變。"
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for how a device reaches the internet: through the person's own devices alone, or not at all. The end of it is a change that they approve once more.
+msgctxt "approvals_lasting_ask_egress"
+msgid "Internet access goes back to automatic. You’re asked to approve that."
+msgstr "互聯網連線將恢復為自動。系統會請你批准此更改。"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a port or a subnet of a device that the person's other devices reach.
+msgctxt "approvals_lasting_ask_expose"
+msgid "Your other devices can’t reach this any more."
+msgstr "你的其他裝置將無法再連接此項。"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a higher spending limit of an agent.
+msgctxt "approvals_lasting_ask_limit"
+msgid "The earlier limit counts again. What was already spent stays spent."
+msgstr "之前的限額將重新生效。已花費的不會退回。"
+
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.
 msgctxt "approvals_lasting_ask_network"
 msgid "The other network and yours can’t reach each other this way any more."
 msgstr "對方網絡與你的網絡將無法再以這種方式互相連接。"
+
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, where ending it is an act that the person approves once more (owner decision 1472), such as setting a device's internet access back to automatic. It stands until they approve the request that waits now in the list of approvals.
+msgctxt "approvals_lasting_asks"
+msgid "Taking this back needs your approval too. The request waits under Approvals."
+msgstr "收回此項也需要你批准。請求正在「批准」中等待。"
 
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of a repository on the person's list: agents on their cloud computers may use it as well.
 msgctxt "approvals_lasting_cloud"
@@ -6028,6 +6053,46 @@ msgstr "提升你的頻寬"
 msgctxt "bot_agent_addresses"
 msgid "Addresses"
 msgstr "地址"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The button at the end of the page, and in the question it opens. A verb.
+msgctxt "bot_agent_end"
+msgid "End agent"
+msgstr "結束智能體"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The question before it ends: what happens. Claude Code is another company's program, whose sessions the app can't stop.
+msgctxt "bot_agent_end_body"
+msgid "This can’t be undone. Its work on this device stops, and it leaves your lists. What it wrote stays. A session in another program, such as Claude Code, goes on without it."
+msgstr "此操作無法復原。它在此裝置上的工作會停止，並會從你的清單中消失。它寫下的內容會保留。其他程式（如 Claude Code）中的工作階段會在沒有它的情況下繼續。"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. It has ended.
+msgctxt "bot_agent_end_done"
+msgid "{} has ended."
+msgstr "{} 已結束。"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Ending it failed; it goes on.
+msgctxt "bot_agent_end_failed"
+msgid "{} couldn’t be ended. Try again."
+msgstr "無法結束 {}。請重試。"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. It has ended here, but the network can't be reached now, so the person's other devices still list it.
+msgctxt "bot_agent_end_later"
+msgid "It leaves the lists on your other devices once this one is online."
+msgstr "此裝置在線後，它會從你其他裝置的清單中消失。"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. Nothing happened: only the device that an agent works on can end it.
+msgctxt "bot_agent_end_not_here"
+msgid "{} doesn’t work on this device. End it on the device it works on."
+msgstr "{} 不在此裝置上工作。請在它工作的裝置上結束它。"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The title of the question before it ends.
+msgctxt "bot_agent_end_title"
+msgid "End {}?"
+msgstr "要結束 {} 嗎？"
+
+#. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The placeholder {name} is the agent's name. The answer was lost, so the app doesn't know whether it has ended. The page reads the agent again.
+msgctxt "bot_agent_end_unsure"
+msgid "No answer came. {} may have ended."
+msgstr "沒有收到回覆。{} 可能已結束。"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card when the agent can no longer be read, for example after signing in to another network.
 msgctxt "bot_agent_gone"
@@ -10446,6 +10511,21 @@ msgctxt "burner_mail_turned_off_ask"
 msgid "An Owner or Admin can turn it on again."
 msgstr "擁有人或管理員可以重新開啟。"
 
+#. The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The title over these messages, above the list. Each shows who sent it, its subject and its time, and does not open.
+msgctxt "burner_mail_waits"
+msgid "Waiting to come in"
+msgstr "等待進入郵箱"
+
+#. The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The last line under these messages where not all of them are shown. How many more there are isn’t known.
+msgctxt "burner_mail_waits_more"
+msgid "More messages are waiting."
+msgstr "還有更多郵件在等待。"
+
+#. The Burner tab's list of mail, in the five-tab app. Burner, a product name, is the app's private email and password manager. The network's storage with URnetwork takes nothing new for a while, because its plan ended or changed. Mail that still arrives is kept, but it is not in the mailbox yet. The line under the title burner_mail_waits. The messages come in by themselves once the network has a plan with storage, or once its mail has moved to other storage, such as a device of the person's own.
+msgctxt "burner_mail_waits_note"
+msgid "Your storage with URnetwork takes nothing new right now, so these messages can’t be opened yet. They come in once you have a plan with storage or your mail has moved."
+msgstr "你在 URnetwork 的儲存空間目前不接收新內容，因此這些郵件尚未能開啟。當你擁有包含儲存空間的計劃，或你的郵件已轉移後，它們便會進入郵箱。"
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: the email is spam. The person's filter learns from it.
 msgctxt "burner_mark_spam"
 msgid "Mark as spam"
@@ -12420,6 +12500,11 @@ msgctxt "cloud_error_sign_in"
 msgid "This device isn’t signed in to manage it."
 msgstr "此裝置尚未登入，無法管理它。"
 
+#. The person was setting up, finishing or deleting a machine in their own Google Cloud, and Google ended the sign-in it was done with, as when a set-up on another of their devices was over. What was made stays as it is. Beside it is a button that signs in again and goes on. Google is a company name.
+msgctxt "cloud_error_sign_in_ended"
+msgid "Google ended your sign-in before this was done. Nothing was lost. Sign in to Google again to go on."
+msgstr "在完成之前，Google 結束了你的登入。沒有遺失任何內容。請重新登入 Google 以繼續。"
+
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The name of Google's cloud on its card.
 msgctxt "cloud_google"
 msgid "Google Cloud"
@@ -12439,6 +12524,11 @@ msgstr "Google Cloud 按其自身價格直接向你收費。不經過 URnetwork�
 msgctxt "cloud_google_sign_in_stays"
 msgid "Your Google sign-in stays on this device. URnetwork never sees it."
 msgstr "你的 Google 登入資料只留在此裝置上。URnetwork 永遠看不到。"
+
+#. Cloud setup on ur.io: what the key that this browser keeps can do. A disclosure: keep every part. Where it is kept is the next sentence, cloud_key_in_browser.
+msgctxt "cloud_key_does"
+msgid "A key that can start, stop, resize and delete what this app makes, read the machine’s startup messages, and add or remove your devices’ access to it, and nothing else, not even make a new machine."
+msgstr "一個金鑰，可以啟動、停止、調整大小和刪除此應用程式建立的內容，讀取機器的啟動訊息，以及新增或移除你的裝置對它的存取權，除此之外什麼都做不了，甚至不能建立新機器。"
 
 #. ur.io's page for setting up a machine in the person's own cloud: where the narrow key for that machine is kept, what is lost with it, and the way back. cloud is the cloud's name, Google Cloud or AWS.
 msgctxt "cloud_key_in_browser"
@@ -12689,11 +12779,6 @@ msgstr "在你自己的雲端中"
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
 msgstr "在你的 Google Cloud 或 AWS 帳戶中運行的索引器或安全飛地，費用由其直接收取。"
-
-#. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
-msgctxt "cloud_setup_in_app"
-msgid "Set up your own cloud in the URnetwork app on your phone or computer."
-msgstr "請在手機或電腦上的 URnetwork 應用程式中設定你自己的雲端。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown, with Try again, when this device's signed-in member cannot read the clouds right now (the app is signed in to another network, or this device's enrollment changed).
 msgctxt "cloud_setup_not_here"
@@ -13057,10 +13142,10 @@ msgctxt "compute_launch_name_needed"
 msgid "Name the enclave first."
 msgstr "請先為安全飛地命名。"
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork.
 msgctxt "compute_launch_no_room"
-msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
-msgstr "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用安全飛地，但可以使用你自己雲端中的安全飛地。"
+msgid "This network’s settings and files are on your own devices. So you can’t rent an enclave here."
+msgstr "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用安全飛地。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
 msgctxt "compute_launch_no_sellers"
@@ -13909,11 +13994,6 @@ msgctxt "confirm_save_disclosure"
 msgid "Your agents may then send work to {} without asking."
 msgstr "之後，你的智能體可以不經詢問就把工作內容傳送給 {}。"
 
-#. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.
-msgctxt "confirm_save_disclosure_text"
-msgid "This accepts the text you read, for every later run."
-msgstr "這表示你接受所讀的文字，並適用於之後的每次執行。"
-
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.
 msgctxt "confirm_save_go_app_budget"
 msgid "The app may spend up to this much every day, from your balance."
@@ -13968,11 +14048,6 @@ msgstr "此計劃之後的每次執行都會遵循此版本。"
 msgctxt "confirm_save_reviewer"
 msgid "This changes who checks your agents’ results before they go out."
 msgstr "這會更改在你的智能體的結果發出之前由誰來檢查。"
-
-#. On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.
-msgctxt "confirm_save_team_change"
-msgid "This signs the change to your team that’s shown above."
-msgstr "這會為上方顯示的團隊變更簽署。"
 
 #. On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.
 msgctxt "confirm_save_team_delete"
@@ -24769,7 +24844,7 @@ msgctxt "plans_connect_computer"
 msgid "Connect it on one of your computers. This app can’t open its sign-in yet."
 msgstr "請在你的一部電腦上連接。此應用程式尚未能開啟其登入頁面。"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.
 msgctxt "plans_continue_to"
 msgid "Continue to {}"
 msgstr "繼續前往 {}"
@@ -27752,6 +27827,11 @@ msgctxt "recovery_code_length"
 msgid "A recovery code has 12 words."
 msgstr "復原碼由 12 個單字組成。"
 
+#. Settings, under the row "Recovery code" (recovery_code), and on the page it opens: when the person made the recovery code that counts now, the 12 words they wrote down. {date} is that date, already formatted by the app ("Oct 29, 2026"), inserted as is, so no case ending or preposition can attach to it. Not shown while the date isn't known.
+msgctxt "recovery_code_made"
+msgid "Created {}"
+msgstr "建立於 {}"
+
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.
 msgctxt "recovery_code_needs_admin"
 msgid "Another admin must approve this code. Until then it isn’t active."
@@ -28313,10 +28393,10 @@ msgctxt "removed_access_maybe"
 msgid "A removed device may have had access to this."
 msgstr "可能有已移除的裝置曾能存取此項。"
 
-#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.
+#. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended; some of them, on the person’s own devices too, may have.
 msgctxt "removed_access_not_ended"
-msgid "The service didn’t confirm that every old sign-in ended. Try again, or remove URnetwork in your account there."
-msgstr "該服務未確認所有舊的登入都已結束。請重試，或在該服務的帳戶中移除 URnetwork。"
+msgid "Some old sign-ins may have ended, but the service didn’t confirm that all of them did. Try again, or remove URnetwork in your account there."
+msgstr "部分舊的登入可能已結束，但該服務未確認全部都已結束。請重試，或在該服務的帳戶中移除 URnetwork。"
 
 #. Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.
 msgctxt "removed_access_page_first"
@@ -29147,8 +29227,8 @@ msgstr "你瀏覽器中的 URnetwork 擴充功能，或此電腦上的另一個 
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.
 msgctxt "set_up_error_no_unlock"
-msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
-msgstr "此電腦無法確認是你本人，而復原碼需要確認。請先不使用單字繼續，稍後在其他裝置上建立復原碼。"
+msgid "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now. To make a code here later, give your account on this computer a password, or on Linux install URnetwork’s package."
+msgstr "此電腦無法確認是你本人，而復原碼需要確認。請先不使用單字繼續。如要日後在此建立復原碼，請為你在此電腦上的帳戶設定密碼；如使用 Linux，請安裝 URnetwork 的套件。"
 
 #. The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.
 msgctxt "set_up_error_presence"
@@ -33061,6 +33141,187 @@ msgstr[0] "{0} 項變更正在等待同步到 {1}"
 msgctxt "storage_unread"
 msgid "Your storage couldn’t be read."
 msgstr "無法讀取你的儲存空間。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version is deleted for good.
+msgctxt "storage_unsent_ask_mine_lost"
+msgid "The version on this device exists only here. You can’t get it back."
+msgstr "此裝置上的版本只存在於這裡。你將無法找回它。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: Put the file back. A repository is a folder of files with their versions, which others may use too.
+msgctxt "storage_unsent_ask_put_back"
+msgid "The file was deleted on another device. It comes back for everyone who uses this repository."
+msgstr "此檔案已在另一部裝置上刪除。放回後，使用此儲存庫的所有人都會重新看到它。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version goes into the storage, and the one there can still be found.
+msgctxt "storage_unsent_ask_theirs_kept"
+msgid "The other version stays among the file’s old versions."
+msgstr "另一個版本會保留在檔案的舊版本中。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version replaces the one in the storage, which keeps no old versions of the file, or the app can't tell.
+msgctxt "storage_unsent_ask_theirs_lost"
+msgid "This replaces the other version, and you may not get it back."
+msgstr "這會取代另一個版本，你可能無法將其找回。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Save mine as a copy. The placeholder {file} is the new file's name, such as notes (copy).md.
+msgctxt "storage_unsent_done_copy"
+msgid "Your version is now {}."
+msgstr "你的版本現在是 {}。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After a choice that was made while the device that holds the storage is off.
+msgctxt "storage_unsent_done_waits"
+msgid "It’s sent once the device that holds your storage is online."
+msgstr "存放你儲存空間的裝置在線後，就會傳送。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice wasn't made, because a version changed after the person had seen it. The page shows the new ones.
+msgctxt "storage_unsent_error_moved"
+msgid "The file has changed again. Look at both versions once more."
+msgstr "檔案又有更改。請再次查看兩個版本。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice wasn't made.
+msgctxt "storage_unsent_error_offline"
+msgid "The device that holds your storage is offline. Nothing was changed."
+msgstr "存放你儲存空間的裝置已離線。未作任何更改。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. A choice, or saving as a file, didn't work.
+msgctxt "storage_unsent_error_refused"
+msgid "That didn’t work. What you wrote is still here."
+msgstr "未能成功。你寫的內容仍在這裡。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The answer was lost, so the app doesn't know whether the choice was made. The list is read again.
+msgctxt "storage_unsent_error_unsure"
+msgid "No answer came. The list shows how it is now."
+msgstr "沒有收到回覆。清單顯示的是目前狀態。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice can't be made yet: the person or an agent changed the file here again, and that newer change hasn't been sent.
+msgctxt "storage_unsent_error_waits"
+msgid "A newer change to this file hasn’t been sent yet. Decide after that."
+msgstr "此檔案的較新更改尚未傳送。請在傳送後再決定。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button on a deletion that the storage refused: takes it from this list. The file stays in the storage. A verb.
+msgctxt "storage_unsent_forget"
+msgid "Forget this deletion"
+msgstr "放棄此次刪除"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that leaves the file in the storage as it is, although it was deleted on this device. A verb.
+msgctxt "storage_unsent_keep_file"
+msgid "Keep the file"
+msgstr "保留檔案"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that leaves the file deleted, as another device did, and deletes this device's version. A verb.
+msgctxt "storage_unsent_leave_deleted"
+msgid "Leave it deleted"
+msgstr "保持刪除狀態"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that the person wrote on this device.
+msgctxt "storage_unsent_mine"
+msgid "Your version, on this device"
+msgstr "你在此裝置上的版本"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that an agent of the person's wrote on this device. The placeholder {agent} is the agent's name.
+msgctxt "storage_unsent_mine_agent"
+msgid "{}’s version, on this device"
+msgstr "{} 在此裝置上的版本"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that an agent wrote on this device, whose name isn't known any more.
+msgctxt "storage_unsent_mine_some_agent"
+msgid "An agent’s version, on this device"
+msgstr "智能體在此裝置上的版本"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Open, for a file that isn't text or is too large to show. The button Save as a file is beside it.
+msgctxt "storage_unsent_no_preview"
+msgid "This file can’t be shown here. Save it as a file to open it."
+msgstr "此檔案無法在這裡顯示。請另存為檔案後開啟。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The list is empty.
+msgctxt "storage_unsent_none"
+msgid "Nothing here waits for your decision."
+msgstr "這裡沒有等待你決定的內容。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. Under the title.
+msgctxt "storage_unsent_note"
+msgid "You or an agent made these changes on this device, and they aren’t in your storage. They stay only here until you decide."
+msgstr "這些更改是你或智能體在此裝置上做的，不在你的儲存空間中。在你決定之前，它們只保留在這裡。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button beside a version: shows its text. A verb.
+msgctxt "storage_unsent_open"
+msgid "Open"
+msgstr "開啟"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that puts this device's version into the storage, where the file was deleted on another device meanwhile. A verb.
+msgctxt "storage_unsent_put_back"
+msgid "Put the file back"
+msgstr "放回檔案"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: both devices changed the file.
+msgctxt "storage_unsent_reason_changed"
+msgid "The file was changed on another device too."
+msgstr "此檔案在另一部裝置上也被更改了。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: sending it failed several times, or the storage refused it without a reason that the app knows.
+msgctxt "storage_unsent_reason_failed"
+msgid "It couldn’t be sent to the storage."
+msgstr "無法將它傳送到儲存空間。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: the storage was full.
+msgctxt "storage_unsent_reason_no_room"
+msgid "The storage had no room for it."
+msgstr "儲存空間不足，放不下它。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: the person has no right to write to the repository any more.
+msgctxt "storage_unsent_reason_not_allowed"
+msgid "You can’t write there any more."
+msgstr "你不能再寫入那裡。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: a file with this name or in this folder can't be stored.
+msgctxt "storage_unsent_reason_not_storable"
+msgid "The storage can’t hold a file with this name."
+msgstr "儲存空間無法保存使用此名稱的檔案。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: its repository, a folder of files with their versions, isn't there for the person any more.
+msgctxt "storage_unsent_reason_repository_gone"
+msgid "The repository was deleted, or isn’t shared with you any more."
+msgstr "儲存庫已被刪除，或不再與你共用。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The row in Storage that opens the page, shown only while there are such changes: how many.
+msgctxt "storage_unsent_row"
+msgid "{} change isn’t in your storage"
+msgid_plural "{} changes aren’t in your storage"
+msgstr[0] "{} 項更改不在你的儲存空間中"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that writes the versions there are as files outside the storage. It decides nothing. A verb.
+msgctxt "storage_unsent_save"
+msgid "Save as a file"
+msgstr "另存為檔案"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Save as a file.
+msgctxt "storage_unsent_saved"
+msgid "Saved. The change still waits for your decision."
+msgstr "已儲存。此更改仍在等待你的決定。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one in the storage. The placeholder {device} is the name of the device that wrote it.
+msgctxt "storage_unsent_theirs"
+msgid "The version from {}"
+msgstr "來自 {} 的版本"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. In place of the other version, and in the question before this device's version is deleted without having seen the other one.
+msgctxt "storage_unsent_theirs_offline"
+msgid "The other version is on a device that’s offline, so you can’t see it now."
+msgstr "另一個版本在一部離線的裝置上，因此你現在無法查看。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one in the storage, where the name of the device that wrote it isn't known.
+msgctxt "storage_unsent_theirs_other"
+msgid "The version from another device"
+msgstr "來自另一部裝置的版本"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. In place of the other version, and in the question before this device's version is deleted without having seen the other one.
+msgctxt "storage_unsent_theirs_unread"
+msgid "The other version can’t be read right now."
+msgstr "目前無法讀取另一個版本。"
+
+#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The page's title.
+msgctxt "storage_unsent_title"
+msgid "Changes that weren’t sent"
+msgstr "未傳送的更改"
 
 #. A button beside one of two storages that this device keeps: from then on the device uses this one.
 msgctxt "storage_use"
