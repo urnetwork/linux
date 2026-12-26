@@ -12319,6 +12319,11 @@ msgctxt "calendar_events_calendar"
 msgid "Calendar"
 msgstr ""
 
+#. Calendars, under the list of the coming days' events, which can only be read there. An agent is an AI agent; the calendar app is the person's own, such as Google Calendar.
+msgctxt "calendar_events_change_note"
+msgid "To add, change or delete an event, ask an agent or use your calendar app."
+msgstr ""
+
 #. Upcoming events of the person’s calendars, on the Calendars page. Said of an event to which the person answered that they don’t come.
 msgctxt "calendar_events_declined"
 msgid "Declined"
@@ -19473,6 +19478,276 @@ msgstr ""
 #. The Bot tab's program pages (T15 in DESIGN-UI.md): the member exported a program and picked a place for its file. The file could not be written to that place; another place may work.
 msgctxt "file_not_saved_there"
 msgid "Couldn’t save the file there."
+msgstr ""
+
+#. File links. The button that picks the file to share by link.
+msgctxt "filelink_choose"
+msgid "Choose a file"
+msgstr ""
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_day"
+msgid "24 hours"
+msgstr ""
+
+#. File links. The list with nothing in it.
+msgctxt "filelink_empty"
+msgid "You’re not sharing any files by link"
+msgstr ""
+
+#. File links. The button that ends a link.
+msgctxt "filelink_end"
+msgid "End link"
+msgstr ""
+
+#. File links. Under filelink_end_title.
+msgctxt "filelink_end_line"
+msgid "Nobody can open it any more. If someone is getting the file now, that stops. What they already have, they keep."
+msgstr ""
+
+#. File links. The question before a link ends.
+msgctxt "filelink_end_title"
+msgid "End this link?"
+msgstr ""
+
+#. File links, in the sheet of a new link: the heading of the choice how long it works. The choices are filelink_hour, filelink_day, filelink_week and filelink_month.
+msgctxt "filelink_ends"
+msgid "How long it works"
+msgstr ""
+
+#. File links. The shared file was changed after the link was made, so it isn't given out any more.
+msgctxt "filelink_error_changed"
+msgid "The file was changed after it was shared. Ask for a new link."
+msgstr ""
+
+#. File links. The connection ended while the file came. Trying again goes on from there and doesn't count as another use.
+msgctxt "filelink_error_cut_off"
+msgid "The connection ended. Try again to continue where it stopped."
+msgstr ""
+
+#. File links. The link was ended or ran out, or its text isn't complete.
+msgctxt "filelink_error_ended"
+msgid "This link has ended, or part of it is missing"
+msgstr ""
+
+#. File links. There is a file of that name already.
+msgctxt "filelink_error_exists"
+msgid "There’s already a file with this name. Choose another name."
+msgstr ""
+
+#. File links. Any failure that has no text of its own.
+msgctxt "filelink_error_failed"
+msgid "That didn’t work. Try again."
+msgstr ""
+
+#. File links. The file changed while its link was made.
+msgctxt "filelink_error_file_changed"
+msgid "The file changed while its link was being made. Try again."
+msgstr ""
+
+#. File links. The file is a folder, or gone, or can't be read.
+msgctxt "filelink_error_no_file"
+msgid "This file can’t be read"
+msgstr ""
+
+#. File links. What was pasted is no link of this kind.
+msgctxt "filelink_error_no_link"
+msgid "That isn’t a file link. Copy the whole link and paste it again."
+msgstr ""
+
+#. File links. The disk is full.
+msgctxt "filelink_error_no_space"
+msgid "There isn’t enough space on this device"
+msgstr ""
+
+#. File links. The network's rules don't let this device open links.
+msgctxt "filelink_error_not_allowed"
+msgid "Your network’s rules don’t let this device open the link"
+msgstr ""
+
+#. File links. The device that shares the file isn't reachable, or the link has ended. The two can't be told apart.
+msgctxt "filelink_error_not_served"
+msgid "The device that shares this file isn’t online, or the link has ended"
+msgstr ""
+
+#. File links. There is no connection to the network yet.
+msgctxt "filelink_error_offline"
+msgid "This device isn’t connected yet. Try again in a moment."
+msgstr ""
+
+#. File links. The link was made in another network, and works only there.
+msgctxt "filelink_error_other_network"
+msgid "This link is from another network. It only works for devices in that network."
+msgstr ""
+
+#. File links. It was opened as often as its maker allowed.
+msgctxt "filelink_error_spent"
+msgid "This link has been used as often as it can be. Ask for a new one."
+msgstr ""
+
+#. File links. The file is larger than the browser can hold.
+msgctxt "filelink_error_too_large"
+msgid "This file is too large for the browser. Use the app for it."
+msgstr ""
+
+#. File links. The button in the sheet of filelink_open.
+msgctxt "filelink_get"
+msgid "Get the file"
+msgstr ""
+
+#. File links. While the file comes, over its progress.
+msgctxt "filelink_getting"
+msgid "Getting the file…"
+msgstr ""
+
+#. File links. The file has come and is saved.
+msgctxt "filelink_got"
+msgid "File saved"
+msgstr ""
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_hour"
+msgid "1 hour"
+msgstr ""
+
+#. File links, in the sheet of a new link on a computer: the shared file is the person's own, not a copy.
+msgctxt "filelink_keep_file"
+msgid "If you change or move the file, the link stops working"
+msgstr ""
+
+#. File links, in the list: how often a link can still be opened.
+msgctxt "filelink_left"
+msgid "{} left"
+msgstr ""
+
+#. File links. The heading of the sheet once the link is made.
+msgctxt "filelink_made"
+msgid "Your link is ready"
+msgstr ""
+
+#. File links. Under filelink_made: what the other person does with the link. “Bridge” is account_bridge and “Open a link” is filelink_open.
+msgctxt "filelink_made_how"
+msgid "To get the file, they go to Bridge in their app and choose Open a link"
+msgstr ""
+
+#. File links. Under filelink_made: who has the link can get the file, and it can't be shown again later.
+msgctxt "filelink_made_line"
+msgid "Anyone in your network who has this link can get the file. It’s shown only now."
+msgstr ""
+
+#. File links. The action on a file's page and in Bridge that opens the sheet for a new link to a file.
+msgctxt "filelink_make"
+msgid "Share by link"
+msgstr ""
+
+#. File links. The button that makes the link, in its sheet.
+msgctxt "filelink_make_button"
+msgid "Make link"
+msgstr ""
+
+#. File links. While the file is read and its link is made, which takes a while for a large file.
+msgctxt "filelink_making"
+msgid "Preparing the file…"
+msgstr ""
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_month"
+msgid "30 days"
+msgstr ""
+
+#. File links. The label of the field in the sheet of filelink_open for the name under which the file is saved.
+msgctxt "filelink_name"
+msgid "Save as"
+msgstr ""
+
+#. File links. Under filelink_name: the link has no file name in it.
+msgctxt "filelink_name_line"
+msgid "The link doesn’t say what the file is called. Ask who sent it if you’re not sure."
+msgstr ""
+
+#. File links. The action in Bridge that opens a link somebody else made, and the title of its sheet.
+msgctxt "filelink_open"
+msgid "Open a link"
+msgstr ""
+
+#. File links. The label of the field in the sheet of filelink_open.
+msgctxt "filelink_paste"
+msgid "Paste the link here"
+msgstr ""
+
+#. File links. Under the row's name on the Bridge page: what they are.
+msgctxt "filelink_row"
+msgid "Share a file with people and devices in your network"
+msgstr ""
+
+#. File links. The button that hands the link to the system's share sheet, beside Copy link.
+msgctxt "filelink_send"
+msgid "Send link"
+msgstr ""
+
+#. File links (Bridge). The heading of the page or section that lists the links to files that this device shares, and the name of its row.
+msgctxt "filelink_title"
+msgid "File links"
+msgstr ""
+
+#. File links, in the list: a link whose record is damaged. It works for nobody and can only be ended.
+msgctxt "filelink_unread"
+msgid "This link can’t be read and no longer works"
+msgstr ""
+
+#. File links, in the sheet of a new link: the heading of the choice how often it can be opened. The choices are filelink_uses_once, filelink_uses_ten and filelink_uses_any.
+msgctxt "filelink_uses"
+msgid "How often it can be opened"
+msgstr ""
+
+#. File links, a choice under filelink_uses, and in the list of links.
+msgctxt "filelink_uses_any"
+msgid "Any number of times"
+msgstr ""
+
+#. File links, a choice under filelink_uses.
+msgctxt "filelink_uses_once"
+msgid "Once"
+msgstr ""
+
+#. File links, a choice under filelink_uses.
+msgctxt "filelink_uses_ten"
+msgid "10 times"
+msgstr ""
+
+#. File links, in the list: a link that nobody can open just now, because this device has no connection. It works again by itself.
+msgctxt "filelink_waiting"
+msgid "Waiting for a connection"
+msgstr ""
+
+#. File links, a choice under filelink_ends.
+msgctxt "filelink_week"
+msgid "7 days"
+msgstr ""
+
+#. File links, in the sheet of a new link, before it is made, on a phone or tablet: how long the link is served.
+msgctxt "filelink_while_app"
+msgid "It works only while this app is open on your screen. To share for longer, make the link on a computer that stays on."
+msgstr ""
+
+#. File links, in the sheet of a new link, before it is made, on a computer where the app itself shares the file: how long the link is served.
+msgctxt "filelink_while_app_runs"
+msgid "It works while this app is running"
+msgstr ""
+
+#. File links, in the sheet of a new link, before it is made, on a computer: how long the link is served.
+msgctxt "filelink_while_computer"
+msgid "It works while this computer is on and connected"
+msgstr ""
+
+#. File links, in the sheet of a new link, before it is made, in the browser: how long the link is served.
+msgctxt "filelink_while_page"
+msgid "It works only while this page is open. To share for longer, make the link on a computer that stays on."
+msgstr ""
+
+#. File links, in the sheet of a new link: whom the link works for.
+msgctxt "filelink_who"
+msgid "For people and devices in your network"
 msgstr ""
 
 #. Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.
@@ -35779,6 +36054,156 @@ msgctxt "storage_repo_stays"
 msgid "Stays there"
 msgstr ""
 
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The part's title.
+msgctxt "storage_repositories"
+msgid "Git repositories"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where it could not be read. The rest of the page is there.
+msgctxt "storage_repositories_failed"
+msgid "Your repositories couldn’t be read."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where there is no repository.
+msgctxt "storage_repositories_none"
+msgid "No repository yet"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). What Copy copies, read out by a screen reader: the address that git clones. {name} is the repository's name, or its id where it has no name.
+msgctxt "storage_repository_address"
+msgid "Address of {}"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can neither read it nor write to it.
+msgctxt "storage_repository_closed"
+msgid "This device can’t open it"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A newer version of the app wrote what is stored.
+msgctxt "storage_repository_error_cant_read"
+msgid "This version can’t read what is stored here. Update URnetwork."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A cloud computer, a tagged server or a device that only reads can't make one.
+msgctxt "storage_repository_error_device"
+msgid "This device can’t make a repository. Use one of your own devices."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. An admin of the Team has to make the Team's first repository that isn't shown to it.
+msgctxt "storage_repository_error_directory"
+msgid "Your team isn’t ready for private repositories yet. An admin of your team has to make the first one."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that the other device began.
+msgctxt "storage_repository_error_elsewhere"
+msgid "Another of your devices is making a repository with this name. Finish it there, or try again in 10 minutes."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A reason that has no words of its own.
+msgctxt "storage_repository_error_failed"
+msgid "That didn’t work. Try again with the same name."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_full"
+msgid "Your network’s storage has no room for another repository."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The network's storage is on a device of the person.
+msgctxt "storage_repository_error_holder_offline"
+msgid "The device that holds your network’s storage is offline. Try again when it’s back."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The person's list of names is full.
+msgctxt "storage_repository_error_max_count"
+msgid "There is no room for another name. Delete a repository first."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_name"
+msgid "This can’t be a name. Choose a short one without slashes."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_no_team"
+msgid "This network has no team to show it to."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_not_enrolled"
+msgid "This device isn’t set up in your network yet."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that has the name.
+msgctxt "storage_repository_error_taken"
+msgid "You already have a repository with this name."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_unavailable"
+msgid "Repositories can’t be made on this device."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. It is begun and not done, or the answer was lost. Beside it stands the button bot_thr_finish.
+msgctxt "storage_repository_error_unfinished"
+msgid "It isn’t finished yet. You can finish it now or later."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.
+msgctxt "storage_repository_error_unreachable"
+msgid "The network can’t be reached. Nothing was made."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). A choice in the form, off at first, only in a Team: the Team's list of repositories then shows this one with its name. The line under it is storage_repository_for_team_note.
+msgctxt "storage_repository_for_team"
+msgid "Show it to your team"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the choice storage_repository_for_team. 'They' are the people of the Team; the choice itself gives nobody access.
+msgctxt "storage_repository_for_team_note"
+msgid "They can ask you for access."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). It was made. {name} is the repository's name, as the person wrote it.
+msgctxt "storage_repository_made"
+msgid "{} is ready."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). While it is made.
+msgctxt "storage_repository_making"
+msgid "Making the repository"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the field for the new repository's name, whose label is name_label.
+msgctxt "storage_repository_name_note"
+msgid "Choose a short name without slashes."
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The button that opens the form for a new one, and the form's title.
+msgctxt "storage_repository_new"
+msgid "New repository"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can read it and not write to it.
+msgctxt "storage_repository_reads"
+msgid "This device can only read it"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: the Team's list of repositories shows it.
+msgctxt "storage_repository_shown"
+msgid "Shown to your team"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: making it was cut short on this device. Beside it stands the button bot_thr_finish, which goes on with it.
+msgctxt "storage_repository_unfinished"
+msgid "Not finished yet"
+msgstr ""
+
+#. Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: another device of the person began to make it. {device} is that device's name. Nobody knows here whether it goes on.
+msgctxt "storage_repository_unfinished_device"
+msgid "Not finished on {}. It may still be at it."
+msgstr ""
+
 #. ur.io/app and the apps, on the free plan, "Restore from an export": the row that opens it, and its page's title
 msgctxt "storage_restore"
 msgid "Restore from an export"
@@ -37620,6 +38045,98 @@ msgstr ""
 #. Team, auth keys. How many devices a key has added, of how many it may.
 msgctxt "team_key_used"
 msgid "Used {0} of {1}"
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What it does at once.
+msgctxt "team_leave_access"
+msgid "Your access ends now, on all your devices. Your own account stays."
+msgstr ""
+
+#. Team, a row on the Team's page and the button that does it: a person ends their own membership of a Team. It is not the deletion of the Team, which team_delete_action names.
+msgctxt "team_leave_action"
+msgid "Leave the Team"
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The button after the answer was lost: it only looks whether the person is still in the Team, and doesn't leave again.
+msgctxt "team_leave_check_again"
+msgid "Check again"
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done. 'Confirm that' is what the other admins' devices do on the Team's page.
+msgctxt "team_leave_error_admins_unsigned"
+msgid "An admin who left or was removed still counts in this Team. Ask the other admins to confirm that first. Then you can leave."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done.
+msgctxt "team_leave_error_changed"
+msgid "The Team or your place in it changed. You are still in the Team. Please look again."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done, for a reason that has no words of its own.
+msgctxt "team_leave_error_failed"
+msgid "It did not work. You are still in the Team."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done.
+msgctxt "team_leave_error_last_owner"
+msgid "You are the Team’s last Owner. Make somebody else an Owner first, or delete the Team."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done.
+msgctxt "team_leave_error_offline"
+msgid "You are offline. Nothing was sent, and you are still in the Team."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done. Changes of a Team's admins need the signatures of a set number of admins.
+msgctxt "team_leave_error_too_few_admins"
+msgid "Without you, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Nobody knows yet whether it was done. The button under it is team_leave_check_again.
+msgctxt "team_leave_error_unknown"
+msgid "The answer was lost. Check again to see whether you left."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What stays with the Team. 'Agents' are AI agents.
+msgctxt "team_leave_keeps"
+msgid "The Team keeps its files, mail and agents, also those you made."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only where this device holds the key that the Team is paid with and nobody has saved it. Beside it stands the button bittensor_key_back_up_first.
+msgctxt "team_leave_key_warning"
+msgid "This device has the Team’s Bittensor key, and it isn’t saved. Once you leave, you can’t get to it here any more."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The Team's encryption keys are not changed yet when the person has left: an admin's device does that later.
+msgctxt "team_leave_keys_change"
+msgid "The Team’s keys change once an admin confirms that you left."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The person can't come back by themselves.
+msgctxt "team_leave_return"
+msgid "Only an invite brings you back."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin, whose devices sign changes of the Team's rules and people.
+msgctxt "team_leave_signs"
+msgid "You no longer sign changes for this Team."
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Its title. {team} is the Team's name, as a person wrote it.
+msgctxt "team_leave_title"
+msgid "Leave {}?"
+msgstr ""
+
+#. Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.
+msgctxt "team_leave_waiting"
+msgid "{} change waits for your signature. Another admin has to sign it."
+msgid_plural "{} changes wait for your signature. Another admin has to sign them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. The page where a person signs in, right after they left a Team, which signed this device out. {team} is the Team's name, as a person wrote it.
+msgctxt "team_left"
+msgid "You left {}."
 msgstr ""
 
 #. Android Team TM2 managed device enrollment

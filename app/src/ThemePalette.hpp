@@ -276,6 +276,15 @@ inline constexpr ThemedRgba kUrFocusRing{RgbHex(0xD6E6F4), RgbHex(0x0039DE)};
 // and the queued spinner take ($blue), on a track in the hairline role.
 inline constexpr ThemedRgba kUrProgressArc{RgbHex(0x638BFC), RgbHex(0x2A60FF)};
 inline constexpr ThemedRgba kUrProgressTrack = kUrBorderBase;
+// The compute balance bar's parts beside its neutral track (kUrDecor, as the transfer
+// balance's bar has it). It begins with the storage that the plan includes, in the green,
+// full for what is used and light for what is left (6.5:1 and 3.7:1 on the light page,
+// 13:1 and 3.5:1 on the dark card); then what was used in the pink and what is set aside in
+// the amber (3.5:1 and 3.3:1 on the light page). Marks, never text, and in no span.
+inline constexpr ThemedRgba kUrComputeStorageUsed = kUrGreen;
+inline constexpr ThemedRgba kUrComputeStorageLeft = Fixed(RgbHex(0x1B8308));
+inline constexpr ThemedRgba kUrComputeUsed{RgbHex(0xED8FFF), RgbHex(0xC320D9)};
+inline constexpr ThemedRgba kUrComputeSetAside{RgbHex(0xF5C242), RgbHex(0x9C7000)};
 
 namespace theme {
 

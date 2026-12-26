@@ -402,8 +402,8 @@ void Host::SetDeveloperShell(bool on) {
   ReadShell(/*ask=*/false);
 }
 
-void Host::ShowPreview(ShellState state) {
-  state.open = true;
+void Host::ShowPreview(ShellState state, bool open) {
+  state.open = open;
   state.developer = state_.developer;
   Publish(std::move(state));
 }

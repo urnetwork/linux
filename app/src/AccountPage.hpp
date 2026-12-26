@@ -66,6 +66,10 @@
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 
+namespace urnw::sidecar {
+class ComputeBarSource;
+}
+
 namespace urnw {
 
 // The usage bar the plan pane draws (file-local to AccountPage.cpp; see the
@@ -174,7 +178,8 @@ struct AccountBalance {
 
 class AccountPage : public Gtk::Box {
  public:
-  explicit AccountPage(SdkHost& host);
+  // `computeBar` is what the bar under the transfer balance's draws, and where it leads.
+  AccountPage(SdkHost& host, sidecar::ComputeBarSource& computeBar);
   ~AccountPage() override;
 
   // nav-select + auth-change API loads (windows AccountPage::LoadAccount +
@@ -407,6 +412,7 @@ class AccountPage : public Gtk::Box {
   void CloseSheets();
 
   SdkHost& host_;
+  sidecar::ComputeBarSource& computeBar_;
   // stale-async guard: bumped by Load(), ResetForSignOut() and the destructor;
   // a completion carrying an older value is dropped before it touches the page
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);

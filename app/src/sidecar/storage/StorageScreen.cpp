@@ -9,6 +9,7 @@
 #include "sidecar/storage/GoCompiler.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/storage/LeftStorage.hpp"
+#include "sidecar/storage/Repositories.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -168,6 +169,14 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       if (compilerHolder_) compilerHolder_->Act([](const CompilerController& c) { c.remove(); });
     });
     content_.AddCard(more_);
+    repositories_.emplace(
+        *this, content_,
+        Repositories::Acts{
+            [this](const std::string& name, bool forTeam) {
+              Act([name, forTeam](const Controller& c) { c.makeRepository(name, forTeam); });
+            },
+            [this] { Act([](const Controller& c) { c.dismissRepositoryAnswer(); }); },
+            [this] { Refresh(); }});
 
     inner().AddCard(innerNotice_);
     capUsed_ = inner().AddNote({});
@@ -208,6 +217,10 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     ShowPage();
   }
   void ShowCompilerSample(const CompilerSnapshot& compiler) { ShowCompiler(&compiler); }
+  void ShowNewRepositorySample(const Snapshot& sample, const std::string& name) {
+    ShowSample(sample);
+    repositories_->ShowNewSample(*sample.repositories, name);
+  }
   void ShowLeftSample() {
     const LeftSnapshot left = SampleLeftStorage();
     left_->Show(&left);
@@ -234,6 +247,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       DrawPart(*snapshot);
       DrawMore(*snapshot);
     }
+    repositories_->Show(snapshot && snapshot->repositories ? &*snapshot->repositories : nullptr);
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
@@ -556,6 +570,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* partTitle_ = nullptr;
   KeyedGroup part_;
   KeyedGroup more_;
+  std::optional<Repositories> repositories_;
 
   MessageCard innerNotice_;
   Gtk::Label* capUsed_ = nullptr;
@@ -587,6 +602,32 @@ Snapshot Sample(const std::string& where) {
   storage.can_export = true;
   storage.can_choose_indexer = true;
   return storage;
+}
+
+urnet::SidecarStorageRepositories SampleRepositories() {
+  urnet::SidecarStorageRepositories repositories;
+  repositories.read = SampleRead<urnet::SidecarReadState>("content");
+  repositories.can_make = repositories.has_team = true;
+  const auto add = [&repositories](const char* name, const char* access) {
+    urnet::SidecarStorageRepository one;
+    one.key = "0193c2f0-7a1b-7c3d-9e4f-5a6b7c8d9e0" +
+              std::to_string(repositories.rows ? repositories.rows->size() : 0);
+    one.name = name;
+    one.access_id = access;
+    one.address = "https://git.example/" + one.key;
+    if (!repositories.rows) repositories.rows.emplace();
+    repositories.rows->push_back(one);
+  };
+  add("notes", urnet::SidecarStorageRepositoryWrites);
+  add("a-repository-with-a-very-long-name-of-its-own", urnet::SidecarStorageRepositoryReads);
+  add("begun-here", urnet::SidecarStorageRepositoryWrites);
+  add("begun-there", urnet::SidecarStorageRepositoryClosed);
+  add("", urnet::SidecarStorageRepositoryClosed);
+  auto& rows = *repositories.rows;
+  rows[1].for_team = rows[2].unfinished = rows[3].unfinished = true;
+  rows[3].device_name = "office-desktop";
+  rows[2].address = rows[3].address = rows[4].address = {};
+  return repositories;
 }
 
 Areas::Factory Inner(Snapshot sample, bool cap) {
@@ -630,6 +671,34 @@ void AddPreviews(Areas& areas) {
   };
   compiler("storage-compiler", {});
   compiler("storage-compiler-busy", urnet::SidecarGoAppErrorNotAllowed);
+
+  Snapshot git = island;
+  git.repositories.emplace();
+  git.repositories->read = SampleRead<urnet::SidecarReadState>("empty");
+  git.repositories->can_make = true;
+  add("storage-repositories-none", MakesSample<StorageScreen>(git));
+  git.repositories = SampleRepositories();
+  add("storage-repositories", MakesSample<StorageScreen>(git));
+  const auto newRepository = [&add](const std::string& name, const Snapshot& sample,
+                                    const std::string& asked) {
+    add(name, [sample, asked](const ScreenContext& context) -> Screen* {
+      auto* screen = Gtk::make_managed<StorageScreen>(context);
+      screen->ShowNewRepositorySample(sample, asked);
+      return screen;
+    });
+  };
+  newRepository("storage-repository-new", git, {});
+  git.repositories->making = true;
+  newRepository("storage-repository-making", git, "notes");
+  git.repositories->making = false;
+  git.repositories->answer.emplace();
+  git.repositories->answer->name = "notes";
+  add("storage-repository-made", MakesSample<StorageScreen>(git));
+  git.repositories->answer->refusal_id = urnet::SidecarRepositoryRefusedUnfinished;
+  newRepository("storage-repository-unfinished", git, "notes");
+  git.repositories->answer->refusal_id = urnet::SidecarRepositoryRefusedTaken;
+  git.repositories->answer->repository = git.repositories->rows->front();
+  newRepository("storage-repository-taken", git, "notes");
 
   Snapshot pro = island;
   pro.included_byte_count = 10'000'000'000;

@@ -49,6 +49,7 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "WindowGeometry.hpp"
+#include "sidecar/ComputeBarSamples.hpp"
 #include "sidecar/EraseRules.hpp"
 #include "sidecar/NoticeTarget.hpp"
 #include "sidecar/account/JoinedInvite.hpp"
@@ -299,7 +300,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     if (settingsPage_) settingsPage_->TurnOnAutoConnect();
   };
   reengage_.sheet_showing = [this] {
-    return sheetOpen_ || (onboarding_ && onboarding_->get_visible());
+    return sheetOpen_ || (onboarding_ && onboarding_->get_visible()) ||
+           (computePage_ && computePage_->get_visible());
   };
   // The product-updates prompt opens over Connect only, and its Open Settings
   // opens Settings at the product-updates row for a visit whose tick records
@@ -316,6 +318,14 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   };
   // the same timer keeps the trial reminder, and hands it back at its time
   reengage_.on_trial_reminder_due = [this] { OnTrialReminderDue(); };
+#ifdef UR_DEVELOPER_SHELL
+  // URNETWORK_PREVIEW_COMPUTE_BAR=<state> (sidecar/ComputeBarSamples.hpp) draws the
+  // compute balance bar where a transfer balance's is, for the same reviews. It shows in
+  // the open shell alone, so the preview opens that first
+  if (const char* sample = g_getenv("URNETWORK_PREVIEW_COMPUTE_BAR"); sample && *sample) {
+    computeFeed_->ShowSample(sidecar::ComputeBarSample(sample));
+  }
+#endif
   // URNW_ONBOARDING_PREVIEW=1 opens the onboarding flow over whatever is
   // showing, for design review without an account (no data behind it)
   if (const char* preview = g_getenv("URNW_ONBOARDING_PREVIEW"); preview && *preview) {
@@ -323,7 +333,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     const int step = std::max(1, atoi(preview));
     Glib::signal_timeout().connect_once([this, tag, step] {
       if (!onboarding_) {
-        onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
+        onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
         onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
       }
       // URNW_ONBOARDING_PREVIEW_OFFER=1 seeds a sample welcome offer (no
@@ -401,6 +411,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // ...and Settings' preferences, when it shows them
     ObserveSettingsFront();
     sidecar_->SetShown(windowVisible_);
+    computeFeed_->SetShown(windowVisible_);
     // ...and a sidecar that was not there is looked for again
     if (windowVisible_) sidecar_->Retry();
     // ...records a connection that is up, and a showing signed in asks about
@@ -581,7 +592,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     PostToMain([this, loggedIn, epoch] {
       if (!host_.AuthEpochCurrent(epoch)) return;
       if (settingsPage_) settingsPage_->SetBlockedLocationsAuthEpoch(epoch);
-      sidecar_->SetSignIn(loggedIn ? std::optional<uint64_t>(epoch) : std::nullopt);
+      TellSidecarSignIn(loggedIn ? std::optional<uint64_t>(epoch) : std::nullopt);
       ApplyAuthState(loggedIn);
     });
   });
@@ -810,7 +821,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // action with an obvious intent, not a launch.
     if (prefs::Get<bool>(prefs::kConnectOnLaunchKey, false)) StartTunnelUi("connect on launch");
     // the sign-in the app starts with; the auth-state handler says each later one
-    sidecar_->SetSignIn(host_.AuthEpoch());
+    TellSidecarSignIn(host_.AuthEpoch());
     ApplyAuthState(true);
   } else {
     ApplyAuthState(false);
@@ -869,6 +880,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
           sections_->ShowPreview(tag.substr(tag.find('.') + 1));
           return;
         }
+        if (g_getenv("URNETWORK_PREVIEW_COMPUTE_BAR")) sidecar_->ShowPreview({});
 #endif
         if (shell_ && !tag.empty() && tag != "1") shell_->Navigate(tag);
 #ifdef UR_DEVELOPER_SHELL
@@ -1746,6 +1758,7 @@ void MainWindow::ApplySections() {
   const bool open = sidecar_->state().open;
   if (!shell_ || open == (sections_ != nullptr)) return;
   if (!open) {
+    computePage_.reset();
     shell_->CloseSections();
     sections_.reset();
     if (settingsPage_) settingsPage_->ShowSurveyRow(false);
@@ -1775,6 +1788,45 @@ void MainWindow::ApplySections() {
   ApplyPageBreakpoint(pageWidthDip_);
   sections_->OpenAppPage(tag);
   OpenArrival();
+}
+
+void MainWindow::TellSidecarSignIn(std::optional<uint64_t> signIn) {
+  sidecar_->SetSignIn(signIn);
+  computeFeed_->Follow();
+}
+
+// The compute balance, from a bar: over the account's page in the shell, whose Back leads
+// there again, and over another window in one of its own. It is a page of the shell, so
+// there is none while that is closed, and no bar either (decision 1429).
+void MainWindow::OpenComputeBalance(Gtk::Widget& bar) {
+  if (!sections_) return;
+  auto* over = dynamic_cast<Gtk::Window*>(bar.get_root());
+  const sidecar::Route balance{"T7"};
+  if (!over || over == this) {
+    sections_->Follow(sidecar::Section::Account, {sidecar::Route{"account"}, balance});
+    return;
+  }
+  computePage_ = std::make_unique<sidecar::ScreenWindow>(
+      *over, *sidecar_, sections_->areas(),
+      T_("account_compute_balance", "Compute balance"), balance,
+      [this](sidecar::Section section, std::vector<sidecar::Route> routes) {
+        LeaveComputePage(section, std::move(routes));
+      });
+  computePage_->signal_hide().connect([this] {
+    PostToMain([this] {
+      if (computePage_ && !computePage_->get_visible()) computePage_.reset();
+    });
+  });
+  computePage_->present();
+}
+
+// To a page that its window has no place for, after the press that asked for it.
+void MainWindow::LeaveComputePage(sidecar::Section section, std::vector<sidecar::Route> routes) {
+  PostToMain([this, section, routes = std::move(routes)] {
+    computePage_.reset();
+    if (onboarding_) onboarding_->set_visible(false);
+    if (sections_) sections_->Follow(section, routes);
+  });
 }
 
 void MainWindow::ShowUpdate() {
@@ -1827,9 +1879,11 @@ MainWindow::~MainWindow() {
   ext_launch::SetFailureHandler(nullptr);
   // the pages go back to the shell that owns them; then the sidecar's screens and
   // their controllers, and the sidecar
+  computePage_.reset();
   if (sections_) shell_->CloseSections();
   sections_.reset();
   signOut_.reset();
+  computeFeed_.reset();
   sidecar_.reset();
   // the Pro features controller's posts carry `this`: none lands after it
   CloseProFeatures();
@@ -2983,7 +3037,7 @@ void MainWindow::BuildHome() {
     if (connectPage_) connectPage_->RevealProvideControls();
   };
   shell_->SetPage("earnings", *gate(*earningsPage_));
-  accountPage_ = Gtk::make_managed<AccountPage>(host_);
+  accountPage_ = Gtk::make_managed<AccountPage>(host_, computeBar_);
   accountPage_->on_snackbar = [this](const Glib::ustring& message, bool error) {
     if (shell_) {
       shell_->snackbar().Show(message, error ? kit::Snackbar::Severity::Error
@@ -3280,6 +3334,9 @@ void MainWindow::BuildHome() {
                            },
                            [this] { PollDaemonHealth(); }});
   sidecar_ = std::make_unique<sidecar::Host>(host_);
+  sidecar_->SetComputeBar(&computeBar_);
+  computeBar_.open = [this](Gtk::Widget& bar) { OpenComputeBalance(bar); };
+  computeFeed_ = std::make_unique<sidecar::ComputeBarFeed>(*sidecar_, computeBar_);
   deletedNetwork_ = std::make_unique<sidecar::account::DeletedNetworkPane>(
       *sidecar_, [this] { return host_.OpenSignedOutSidecarDaemon(); },
       [this] { ShowDeletedNetwork(); });
@@ -3956,7 +4013,7 @@ void MainWindow::HandleOnboardingLink(const std::string& url) {
     case OnboardingLink::Offer:
       if (balance_.OfferActive()) {
         if (!onboarding_) {
-          onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
+          onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
           onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
           onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
         }
@@ -4017,7 +4074,7 @@ void MainWindow::OpenOnboardingIfPending() {
     // when the flow hides for any reason (Get connected, Skip, Escape, close).
     if (onboarding_ && onboarding_->get_visible()) return;
     if (!onboarding_) {
-      onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
+      onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
       onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
       onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
     }
@@ -4150,7 +4207,7 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) {
     // a sign-in ends what the last sign-out owed the sign-in page
     signInNotice_.Drop();
-    leftTeam_ = {};
+    leftTeam_.clear();
     // the out-of-data upsell and the data and plan alerts start over
     ResetDataPlanAlerts();
     // (with commands outstanding their settle brings the reading)
@@ -4835,7 +4892,7 @@ void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) 
 
 void MainWindow::OpenOutOfDataOffer() {
   if (!onboarding_) {
-    onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
+    onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
     onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
     onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
   }

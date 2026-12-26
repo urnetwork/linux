@@ -4,6 +4,8 @@ sidecar_sources = files(
   'AccountList.cpp',
   'Areas.cpp',
   'CodeText.cpp',
+  'ComputeBar.cpp',
+  'ComputeBarFeed.cpp',
   'Host.cpp',
   'Kit.cpp',
   'KitControls.cpp',
@@ -12,6 +14,7 @@ sidecar_sources = files(
   'Notices.cpp',
   'Page.cpp',
   'Screen.cpp',
+  'ScreenWindow.cpp',
   'SectionIcon.cpp',
   'SectionTabs.cpp',
   'ShellFrame.cpp',
@@ -19,6 +22,8 @@ sidecar_sources = files(
   'WindowedList.cpp',
 )
 sidecar_test_sources = files(
+  '../../tests/ComputeBarPlacesTest.cpp',
+  '../../tests/ComputeBarViewTest.cpp',
   '../../tests/SidecarCodeBreaksTest.cpp',
   '../../tests/SidecarEraseTest.cpp',
   '../../tests/SidecarSectionMotionTest.cpp',
