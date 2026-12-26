@@ -2154,7 +2154,11 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // freshly derived Api carries no token, so switching to a space this
             // device is ALREADY signed in to would leave every authenticated read
             // 401ing while the app still looked signed in.
-            if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
+            if (!stored.byJwt.empty()) {
+              api_->setByJwt(stored.byJwt);
+              // renewed in the local state from here on, session or not
+              api_->setNetworkCredentialStore(*localState_);
+            }
             OpenNetworkNameVcLocked();
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
@@ -9790,7 +9794,12 @@ void SdkHost::RestoreApiAuthorizationLocked() {
   if (!api_ || !localState_) return;
   // a stale device the health poll drops on the main loop takes the published
   // stored sign-in (StoredSignIn)
-  if (const std::string byJwt = StoredSignInLocked().byJwt; !byJwt.empty()) api_->setByJwt(byJwt);
+  if (const std::string byJwt = StoredSignInLocked().byJwt; !byJwt.empty()) {
+    api_->setByJwt(byJwt);
+    // setByJwt drops the store the token is renewed in; there is no device to
+    // name it again
+    api_->setNetworkCredentialStore(*localState_);
+  }
 }
 
 void SdkHost::Shutdown() {
