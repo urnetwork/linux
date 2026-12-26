@@ -128,8 +128,10 @@ void LoginEndSheet::Show(const End& end) {
                     end.delete_ == urnet::SidecarMailEndFailed;
   const std::string unlock = UnlockText(errorId);
   Put(*said_, !unlock.empty()  ? unlock
-              : failed && !said ? std::string(T_("burner_unavailable",
-                                                 "Mail isn’t available right now."))
+              : failed && !said ? std::string(Say_(ChangeRefusalWords(
+                                      end.task->state == urnet::SidecarMailTaskRefused
+                                          ? errorId
+                                          : std::string())))
                                 : std::string());
   if (Ended(end.task)) {
     if (!done_) SetSheetDone(*this, {T_("done", "Done"), [this] { close(); }});
@@ -195,9 +197,7 @@ void TrashedLogins::Show(const std::optional<urnet::SidecarMailTrashedLoginList>
   const std::string failed = TaskText(
       task, {{"burner_category_write_unknown",
               "Couldn’t confirm the change. Check the category before trying again."},
-             [](const std::string&) {
-               return Words{"burner_unavailable", "Mail isn’t available right now."};
-             }});
+             ChangeRefusalWords});
   Put(*said_, !failed.empty()  ? failed
               : returnedBurned ? std::string(T_("burner_login_back_burned",
                                                 "The login is back. Its address stays burned."))

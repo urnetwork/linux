@@ -453,6 +453,14 @@ inline Line AddressResult(const std::string& result, const std::string& errorId)
 // Why `ur` did not unlock a login's secret for the person (SidecarUnlock*), in the place of
 // what they asked for. None for any other refusal: the ones that the person knows, such as
 // Cancel, never come to a screen.
+// The words for a task that was refused (SidecarMailTaskRefused), by its id, where the page
+// has none of its own for that id. A change that was refused is not mail that can't be
+// reached. Who refused it isn't said: the id doesn't tell.
+inline Words ChangeRefusalWords(const std::string& errorId) {
+  if (errorId == "MAIL_REFUSED") return {"storage_act_refused", "That change didn’t go through."};
+  return {"burner_unavailable", "Mail isn’t available right now."};
+}
+
 // Why there is no mail: it never was turned on, or an Owner or Admin turned it off for the
 // whole network.
 inline Words MailOffWords(bool turnedOff) {

@@ -33,10 +33,6 @@ Words Unconfirmed() {
           "Couldn’t confirm the change. Check the category before trying again."};
 }
 
-Words Refusal(const std::string&) {
-  return {"burner_unavailable", "Mail isn’t available right now."};
-}
-
 Words LoginRefusal(const std::string& errorId) {
   if (errorId == urnet::SidecarMailErrorLogin) {
     return {"burner_category_login_unavailable", "Login isn’t available."};
@@ -44,7 +40,7 @@ Words LoginRefusal(const std::string& errorId) {
   if (errorId == urnet::SidecarMailErrorNotConsented) {
     return {"burner_logins_not_consented", "This device can’t read your logins."};
   }
-  return Refusal(errorId);
+  return ChangeRefusalWords(errorId);
 }
 
 // What stands in the place of a secret that could not be read or made.
@@ -233,7 +229,7 @@ class AddressSheet : public Sheet {
       act_([now](const Category& category) { category.setStopNow(now); });
     });
     stop_->set_sensitive(!rotation.mode_locked && !running);
-    ShowSaid(*said_, TaskText(rotation.task, {Unconfirmed(), Refusal}));
+    ShowSaid(*said_, TaskText(rotation.task, {Unconfirmed(), ChangeRefusalWords}));
     SetButtonBusy(*primary(), running);
     primary()->set_sensitive(rotation.can_rotate && !running);
   }
@@ -581,7 +577,7 @@ class CategoryScreen : public Screen {
     }
     inbox_->set_visible(!logins);
     allCard_->set_visible(!logins);
-    ShowSaid(*said_, TaskText(snapshot->task, {Unconfirmed(), Refusal}));
+    ShowSaid(*said_, TaskText(snapshot->task, {Unconfirmed(), ChangeRefusalWords}));
     DrawMenu();
     DrawAddresses();
     ReadSecret();

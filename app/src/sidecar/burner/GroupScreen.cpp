@@ -23,9 +23,6 @@ using GroupSnapshot = urnet::SidecarMailGroupSnapshot;
 Words Partial(const std::string&) {
   return {"burner_group_partial", "Some people couldn’t be added."};
 }
-Words Refusal(const std::string&) {
-  return {"burner_unavailable", "Mail isn’t available right now."};
-}
 
 bool Running(const std::optional<urnet::SidecarMailTask>& task) {
   return task && task->state == urnet::SidecarMailTaskRunning;
@@ -147,7 +144,7 @@ class GroupScreen : public Screen {
     read_->Show(view);
     // what adding came to is said where people are added
     ShowSaid(*said_, snapshot->people ? Glib::ustring()
-                                      : TaskText(snapshot->task, {GroupUnconfirmed(), Refusal}));
+                                      : TaskText(snapshot->task, {GroupUnconfirmed(), ChangeRefusalWords}));
     const bool manages =
         view.body == ReadBody::Content && snapshot->manages && snapshot->can_manage;
     if (drawnMenu_.Changes(manages)) {

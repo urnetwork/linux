@@ -26,7 +26,7 @@ Words Refusal(const std::string& errorId) {
   if (errorId == urnet::SidecarMailErrorNotConsented) {
     return {"burner_logins_not_consented", "This device can’t read your logins."};
   }
-  return {"burner_unavailable", "Mail isn’t available right now."};
+  return ChangeRefusalWords(errorId);
 }
 
 bool Running(const std::optional<urnet::SidecarMailTask>& task) {

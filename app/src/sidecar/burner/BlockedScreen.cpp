@@ -26,10 +26,8 @@ bool Running(const std::optional<urnet::SidecarMailTask>& task) {
 }
 
 Glib::ustring UnblockText(const std::optional<urnet::SidecarMailTask>& task) {
-  return TaskText(task, {{"burner_group_write_unknown", "Couldn’t confirm the change."},
-                         [](const std::string&) {
-                           return Words{"burner_unavailable", "Mail isn’t available right now."};
-                         }});
+  return TaskText(
+      task, {{"burner_group_write_unknown", "Couldn’t confirm the change."}, ChangeRefusalWords});
 }
 
 // What was decided about one sender and, before a list is unblocked, that it may not

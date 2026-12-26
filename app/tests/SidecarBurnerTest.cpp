@@ -279,6 +279,24 @@ UR_TEST(BurnerSaysWhyTheComputerDidNotUnlock) {
   }
 }
 
+// A change that was refused is not mail that can't be reached. Every page that asks for one
+// takes these words, and none keeps a sentence of its own for it.
+UR_TEST(BurnerSaysThatAChangeDidNotGoThrough) {
+  UR_EXPECT_TRUE(std::string(ChangeRefusalWords("MAIL_REFUSED").key) == "storage_act_refused");
+  for (const char* id : {"MAIL_UNAVAILABLE", "MAIL_OFFLINE", ""}) {
+    UR_EXPECT_TRUE_MSG(id, std::string(ChangeRefusalWords(id).key) == "burner_unavailable");
+  }
+  for (const char* file : {"CategoryScreen.cpp", "NewCategoryScreen.cpp", "GroupScreen.cpp",
+                           "BlockedScreen.cpp", "CleanupScreen.cpp", "LoginEnd.cpp"}) {
+    std::ifstream in(std::string(UR_SRC_DIR) + "/sidecar/burner/" + file, std::ios::binary);
+    std::stringstream buffer;
+    buffer << in.rdbuf();
+    const std::string text = buffer.str();
+    UR_EXPECT_TRUE_MSG(file, text.find("ChangeRefusalWords") != std::string::npos);
+    UR_EXPECT_TRUE_MSG(file, text.find("burner_unavailable") == std::string::npos);
+  }
+}
+
 UR_TEST(BurnerWritesCountsInThePagesDigitsAndLeavesCodesAlone) {
   OwnZero() = "\u0660";
   UR_EXPECT_TRUE(NamesText({"shop.example", "market.example"}, 3) ==

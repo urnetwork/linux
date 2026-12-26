@@ -89,10 +89,7 @@ class CleanupScreen : public Screen {
     read_->Show(view);
     ShowSaid(*said_, TaskText(snapshot->task,
                               {{"burner_group_write_unknown", "Couldn’t confirm the change."},
-                               [](const std::string&) {
-                                 return Words{"burner_unavailable",
-                                              "Mail isn’t available right now."};
-                               }}));
+                               ChangeRefusalWords}));
 
     const std::string& at = snapshot->page;
     const Card* card = CardAt(snapshot->index);
