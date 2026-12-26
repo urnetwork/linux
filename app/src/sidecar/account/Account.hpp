@@ -91,6 +91,8 @@ void AddLostKeys(Areas& areas);
 void AddTakeBack(Areas& areas);
 // its previews: the page stands outside the shell (DeletedNetwork.hpp)
 void AddDeletedNetwork(Areas& areas);
+// its previews: the button is the sign-in page's (LeftData.hpp)
+void AddLeftData(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);

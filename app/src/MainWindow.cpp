@@ -450,6 +450,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     if (stack_.get_visible_child_name() == "login") {
       RefreshFinishSigningIn();
       ShowDeletedNetwork();
+      if (leftData_) leftData_->Look();
     }
   });
 
@@ -3367,6 +3368,9 @@ void MainWindow::BuildHome() {
       [this] { ShowDeletedNetwork(); });
   deletedNetwork_->SetShown(windowVisible_);
   stack_.add(deletedNetwork_->page(), "deleted_network");
+  leftData_ = std::make_unique<sidecar::account::LeftDataOffer>(
+      sidecar_->loops(), [this] { return host_.OpenSignedOutSidecarDaemon(); });
+  loginPanel_->append(leftData_->widget());
   sidecar_->SetAccountSteps({[this](std::function<void(bool added)> then) {
                                signInAdded_ = false;
                                signInThen_ = std::move(then);
@@ -4455,6 +4459,10 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     sidecar::account::JoinedInvite::Held().Drop();
   }
   if (deletedNetwork_) deletedNetwork_->SetSignedOut(!loggedIn);
+  if (leftData_) {
+    leftData_->SetSignedOut(!loggedIn);
+    leftData_->Look();
+  }
 }
 
 // The tray has no button in front of the user, so it must ask the page — the

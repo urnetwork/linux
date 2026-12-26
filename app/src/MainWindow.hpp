@@ -74,6 +74,7 @@
 #include "sidecar/ScreenWindow.hpp"
 #include "sidecar/ShellFrame.hpp"
 #include "sidecar/account/DeletedNetwork.hpp"
+#include "sidecar/account/LeftData.hpp"
 #include "sidecar/account/SignOutAsk.hpp"
 
 namespace urnw {
@@ -608,6 +609,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   // has its data here (S19). It stands in the sign-in page's place while it has something
   // to say, and names the network by the sign-in that the server ended.
   std::unique_ptr<sidecar::account::DeletedNetworkPane> deletedNetwork_;
+  std::unique_ptr<sidecar::account::LeftDataOffer> leftData_;
   std::vector<sidecar::Route> arrival_;  // opens once the shell is there
   // what the system service needs: its banner and dialog
   std::unique_ptr<ServiceSetup> service_;

@@ -14,6 +14,7 @@ void AddAccount(Areas& areas) {
   account::AddLostKeys(areas);
   account::AddTakeBack(areas);
   account::AddDeletedNetwork(areas);
+  account::AddLeftData(areas);
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
   account::AddTeamWaiting(areas);
