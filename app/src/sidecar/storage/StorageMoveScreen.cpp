@@ -30,6 +30,7 @@ using Clash = urnet::SidecarStorageMoveClash;
 using Place = urnet::SidecarStorageMovePlace;
 using Repo = urnet::SidecarStorageMoveRepoRow;
 using Left = urnet::SidecarStorageMoveLeftRow;
+using TurnOn = urnet::SidecarStorageMoveTurnOnRow;
 
 std::string PlaceName(const std::optional<Place>& place) {
   if (!place) return {};
@@ -293,6 +294,15 @@ std::string LeftWhy(const Left& left, const Move& move) {
                                TheirDevice(move.done_by_name))
                       : std::string(T_("storage_move_left_broken",
                                        "It didn’t arrive whole, or it’s someone else’s"));
+}
+
+// What a device needs that has to be on first: a phone's app has to be open, too.
+std::string TurnOnHow(const TurnOn& device) {
+  return JoinFacts({device.phone ? T_("storage_move_turn_on_phone", "Open URnetwork on it") : "",
+                    device.heard_at_millis <= 0
+                        ? std::string()
+                        : Format(T_("storage_move_heard", "Last heard from it: {}"),
+                                 InSentence(AgoText(device.heard_at_millis)))});
 }
 
 // Why it can't be moved now, "" where it can.
@@ -667,6 +677,11 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     head().AddCard(places_);
     head().AddCard(choices_);
     head().AddBlock(notes_);
+    turnOnSays_ = MakeParagraph(
+        T_("storage_move_turn_on_first",
+           "Turn these on first, for a few minutes, or remove those that won’t come back."));
+    head().AddBlock(*turnOnSays_);
+    head().AddCard(turnOn_);
     leftTitle_ = head().AddTitle({});
     head().AddCard(left_);
     goOn_ = MakeButton(ButtonKind::Text, {T_("storage_move_lost_go_on", "Continue without it"),
@@ -840,6 +855,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   }
   void ShowLost() {
     const bool can = At(urnet::SidecarStorageMoveStepLost) && move()->blocked_id.empty();
+    ShowTurnOn(can);
     ShowLeft(can);
     goOn_->set_visible(can);
     SetButtonBusy(*goOn_, shown_ && shown_->act_id == urnet::SidecarStorageMoveActGoOnWithout);
@@ -848,6 +864,27 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                  (shown_ && shown_->notice_id == urnet::SidecarStorageNoticeNoUnlock));
     // it asked about something that isn't so any more, or it was answered
     if (lost_ && (!can || LostOf(*move()) != lostOf_ || !lost_->get_visible())) lost_.reset();
+  }
+
+  // The devices that have to be on before anybody can say what is lost, over the button that
+  // asks anew.
+  void ShowTurnOn(bool can) {
+    static const std::vector<TurnOn> kNone;
+    const Move* move = this->move();
+    const auto& rows = can ? ValuesOf(move->turn_on) : kNone;
+    std::vector<std::string> keys;
+    for (const TurnOn& device : rows) keys.push_back(device.key);
+    if (drawn_ && !keys.empty() && !turnOnSays_->get_visible())
+      Announce(*this, turnOnSays_->get_text());
+    turnOnSays_->set_visible(!keys.empty());
+    turnOn_.Show(keys, [&rows](Row& row, size_t index) {
+      const TurnOn& device = rows[index];
+      row.SetTitle(device.name.empty() ? std::string(T_("approval_field_device", "Device"))
+                                       : SanitizeExternalDisplayText(device.name));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(TurnOnHow(device));
+    });
   }
 
   // What of that device can't be kept, over the button that asks once more.
@@ -1308,6 +1345,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   MessageCard askDepositing_;
   MessageCard askReaders_;
 
+  Gtk::Label* turnOnSays_ = nullptr;
+  KeyedGroup turnOn_;
   Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;
   Gtk::Button* goOn_ = nullptr;
@@ -1499,6 +1538,15 @@ void AddTeamPreviews(Areas& areas) {
       Left{"01944f2e-7c1a-7b52-9f0e-3a6d1c5b8e28", "holiday-plans", false}};
   add("lost-left", left);
   addQuestion("lost-left-question", left);
+  Snapshot turnOn = lost;
+  turnOn.move->plan_version += 1;
+  TurnOn nas{"nas", "nas"};
+  nas.heard_at_millis = 1'766'000'000'000;
+  TurnOn tablet{"tablet", "sam-tablet"};
+  tablet.phone = true;
+  turnOn.move->turn_on =
+      urnet::SidecarStorageMoveTurnOnRowList{nas, tablet, TurnOn{"unknown", ""}};
+  add("lost-turn-on", turnOn);
   lost.move->blocked_id = urnet::SidecarStorageMoveBlockedOwner;
   add("lost-owner", lost);
   Snapshot failed = TeamSample(urnet::SidecarStorageMoveStepFailed);
