@@ -14,6 +14,7 @@ void AddLastingApprovals(Areas& areas);
 void AddDisclosures(Areas& areas);
 void AddOtherDevices(Areas& areas);
 void AddToConfirm(Areas& areas);
+void AddRemovedDeletions(Areas& areas);
 void AddConnections(Areas& areas);
 void AddCalendars(Areas& areas);
 void AddMemory(Areas& areas);

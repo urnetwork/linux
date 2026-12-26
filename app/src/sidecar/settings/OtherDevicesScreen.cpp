@@ -13,6 +13,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/settings/RemovedAccess.hpp"
+#include "sidecar/settings/RemovedDeletions.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "sidecar/settings/ToConfirm.hpp"
 #include "urnetwork_sdk.hpp"
@@ -249,6 +250,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     head().AddCard(waiting_);
     head().AddCard(waitingError_);
     head().AddCard(access_);
+    head().AddCard(deletions_);
     // the others have a name of their own only beside these
     devicesTitle_ = head().AddTitle(T_("other_device_title", "Other devices"));
     head().AddBlock(read());
@@ -332,6 +334,16 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
           return sidecar.openWaitingDevicesViewController(api);
         },
         [this](const WaitingSnapshot* waiting) { ShowWaiting(waiting); });
+    Hold<RemovedDeletionsController, RemovedDeletionsSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openRemovedDeletionsViewController(api);
+        },
+        [this](const RemovedDeletionsSnapshot* deletions) { ShowDeletions(deletions); });
+  }
+
+  // What removed devices had deleted, which waits for the person's answer on its own page.
+  void ShowDeletions(const RemovedDeletionsSnapshot* snapshot) {
+    deletions_.Show(snapshot, true, [this] { context().open(Route{kRemovedDeletions}); });
   }
 
   // The devices that wait, which have a controller of their own. Whose one is nobody has
@@ -734,6 +746,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
 
   MessageCard outcome_;
   KeyedGroup access_;
+  RemovedDeletionsRow deletions_;
   Gtk::Label* waitingTitle_ = nullptr;
   KeyedGroup waiting_;
   MessageCard waitingError_;

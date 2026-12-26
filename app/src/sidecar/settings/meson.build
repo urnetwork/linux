@@ -14,6 +14,7 @@ sidecar_sources += files(
   'PrivacyScreen.cpp',
   'PrivateInput.cpp',
   'RemovedAccess.cpp',
+  'RemovedDeletionsScreen.cpp',
   'SettingsArea.cpp',
   'SettingsRows.cpp',
   'ToConfirm.cpp',

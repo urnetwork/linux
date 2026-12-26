@@ -15,6 +15,7 @@
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
+#include "sidecar/settings/RemovedDeletions.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::burner {
@@ -137,6 +138,7 @@ class HomeScreen : public Screen {
     recordsHolder_ = Gtk::make_managed<Gtk::Box>();
     column().AddBlock(*recordsHolder_);
     recordsHolder_->set_visible(false);
+    column().AddCard(deletions_);
 
     page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 6);
@@ -229,6 +231,20 @@ class HomeScreen : public Screen {
           return sidecar.openMailRecordsViewController(api);
         },
         [this](const RecordsSnapshot* snapshot) { DrawRecords(snapshot); });
+    Hold<settings::RemovedDeletionsController, settings::RemovedDeletionsSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openRemovedDeletionsViewController(api);
+        },
+        [this](const settings::RemovedDeletionsSnapshot* snapshot) { DrawDeletions(snapshot); });
+  }
+
+  // Logins and mail that a removed device had deleted wait for the person's answer. That
+  // they couldn't be read is said on Other devices alone.
+  void DrawDeletions(const settings::RemovedDeletionsSnapshot* snapshot) {
+    deletions_.Show(snapshot, false, [this] {
+      context().follow(Section::Account,
+                       {Route{"other_devices"}, Route{settings::kRemovedDeletions}});
+    });
   }
 
   // For a preview: nothing it draws needs a sidecar.
@@ -802,6 +818,7 @@ class HomeScreen : public Screen {
   std::optional<Route> chosen_;
 
   Gtk::Box* recordsHolder_ = nullptr;
+  settings::RemovedDeletionsRow deletions_;
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
   MessageCard* off_ = nullptr;
