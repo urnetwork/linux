@@ -30,3 +30,30 @@ UR_TEST(SidecarLastingApprovals_AnUnknownOutcomeIsNotDone) {
   UR_EXPECT_TRUE(body.rfind("approvals_lasting_still") > body.rfind("approvals_lasting_done"));
   UR_EXPECT_TRUE(body.rfind("approvals_lasting_still") > body.rfind("approvals_lasting_unsure"));
 }
+
+// Of a public port, a way out, a group's address and a higher limit.
+UR_TEST(SidecarLastingApprovals_EachNewerKindSaysWhatIsLost) {
+  const std::string page = wiring::ReadCode(kPage);
+  const std::string titles = wiring::FunctionBody(page, "std::string KindTitle(");
+  const std::string asks = wiring::FunctionBody(page, "std::vector<std::string> QuestionWords(");
+  const char* const kinds[][2] = {{"SidecarStandingKindExpose", "\"approvals_lasting_ask_expose\""},
+                                  {"SidecarStandingKindEgress", "\"approvals_lasting_ask_egress\""},
+                                  {"SidecarStandingKindGroupAddress",
+                                   "\"approvals_lasting_ask_address\""},
+                                  {"SidecarStandingKindSpendingLimit",
+                                   "\"approvals_lasting_ask_limit\""}};
+  for (const auto& kind : kinds) {
+    UR_EXPECT_TRUE(wiring::Contains(titles, kind[0]));
+    UR_EXPECT_TRUE(wiring::Before(asks, kind[0], kind[1]));
+    // before the words of a kind that isn't known
+    UR_EXPECT_TRUE(wiring::Before(asks, kind[1], "\"approvals_lasting_ask_access\""));
+  }
+}
+
+// It stands until one more yes, which waits under Approvals.
+UR_TEST(SidecarLastingApprovals_OneThatStillAsksIsNotSaidToHaveEnded) {
+  const std::string words =
+      wiring::FunctionBody(wiring::ReadCode(kPage), "std::string OutcomeWords(");
+  UR_EXPECT_TRUE(
+      wiring::Before(words, "SidecarStandingOutcomeAsks", "\"approvals_lasting_asks\""));
+}

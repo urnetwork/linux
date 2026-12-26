@@ -49,6 +49,7 @@ class GitSheet : public LiveSheet {
   void MakeKey(const Key& key, const Snapshot& now);
   void MakeSteps(const Key& key, const Snapshot& now, const std::string& host, bool replaced);
   void MakeRepository(const Repository& repository, const Snapshot& now);
+  void DrawCloud();
   void MakeHost(const Host& host);
   void MakeRemove(const Glib::ustring& ask, const Glib::ustring& note, bool isItself,
                   const std::vector<std::string>& names, const Glib::ustring& after = {});
@@ -82,6 +83,7 @@ class GitSheet : public LiveSheet {
   account::LineField* email_ = nullptr;
   Gtk::Label* emailNote_ = nullptr;
   Group* makes_ = nullptr;
+  Row* cloud_ = nullptr;
   Row* makesRow_ = nullptr;
   bool makesAddress_ = true;
   account::LineField* added_ = nullptr;

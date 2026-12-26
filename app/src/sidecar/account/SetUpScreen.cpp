@@ -54,7 +54,8 @@ std::string ErrorText(const std::string& error) {
   if (error == urnet::SidecarSetUpErrorNoUnlock)
     return T_("set_up_error_no_unlock",
               "This computer can’t check that it’s you, and a recovery code needs that. Continue "
-              "without the words for now, and make a code later on another device.");
+              "without the words for now. To make a code here later, give your account on this "
+              "computer a password, or on Linux install URnetwork’s package.");
   if (error == urnet::SidecarSetUpErrorHostStore)
     return T_("set_up_error_host_store",
               "The URnetwork extension in your browser, or another URnetwork app on this computer, "
@@ -343,6 +344,9 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
       return T_("set_up_free_plan_computer",
                 "On your plan, each device keeps its own mail and sessions. They aren’t shared "
                 "between devices. If you lose this computer, they’re lost.");
+    // of the code that counts, and not beside one that still waits
+    if (now.code_id == urnet::SidecarSetUpCodeOn && now.code_made_ms > 0)
+      return Format(T_("recovery_code_made", "Created {}"), InSentence(DayText(now.code_made_ms)));
     if (now.state_id != urnet::SidecarSetUpWords) return {};
     if (now.own_store)
       return T_("recovery_code_free_plan",
@@ -511,6 +515,7 @@ Snapshot SampleEnd(const char* code, bool canCreate) {
   now.code_id = code;
   now.can_create_code = canCreate;
   now.code_only = true;
+  if (now.code_id == urnet::SidecarSetUpCodeOn) now.code_made_ms = 1'766'000'000'000;
   now.has_words = now.code_id == urnet::SidecarSetUpCodeUnknown;
   return now;
 }

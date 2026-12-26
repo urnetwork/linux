@@ -137,3 +137,18 @@ UR_TEST(SidecarBotGit_AYesIsToWhatWasRead) {
                                 "c.removeKey(about);"));
   UR_EXPECT_TRUE(wiring::Contains(foot, "SetAccept(*foot_.primary(), said_, !busy_);"));
 }
+
+// Whether the person's cloud computers may use a repository: the switch shows the list's word,
+// and says first what it means.
+UR_TEST(SidecarBotGit_CloudComputersGoByTheList) {
+  const std::string sheet = wiring::ReadCode(kSheet);
+  const std::string draw = wiring::FunctionBody(sheet, "void GitSheet::DrawCloud(");
+  UR_EXPECT_TRUE(wiring::Before(draw, "cloud_->SetSwitch(repository->cloud_computers,",
+                                "c.setRepositoryCloudComputers(name, allowed)"));
+  // drawn again from the list after a press
+  UR_EXPECT_TRUE(wiring::Before(draw, "c.setRepositoryCloudComputers(name, allowed)",
+                                "DrawCloud();"));
+  UR_EXPECT_TRUE(wiring::Contains(draw, "set_sensitive(now_.can_change)"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void GitSheet::MakeRepository("),
+                                  "\"approval_note_does_git_cloud\""));
+}

@@ -733,8 +733,9 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "Your approval key on this computer approves this request.");
   if (id == "key_lasting")
     return T_("approval_note_key_lasting",
-              "An unlock on this computer approves one act at a time. This request allows more "
-              "than that. Your approval key on this computer approves this request.");
+              "This request lasts or allows more than one act. An unlock on this computer approves "
+              "that only if you started it here yourself. Your approval key on this computer "
+              "approves this request.");
   if (id == "key_policy")
     return T_("approval_note_key_policy",
               "Your network’s rules don’t accept an unlock on this computer for this request. "
@@ -791,8 +792,8 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "read this message.");
   if (id == "unlock_lasting")
     return T_("approval_note_unlock_lasting",
-              "An unlock on this computer approves one act at a time. This request allows more than "
-              "that.");
+              "This request lasts or allows more than one act. An unlock on this computer approves "
+              "that only if you started it here yourself.");
   if (id == "unlock_policy")
     return T_("approval_note_unlock_policy",
               "Your network’s rules don’t accept an unlock on this computer for this request.");

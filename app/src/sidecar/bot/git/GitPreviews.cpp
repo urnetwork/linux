@@ -88,6 +88,7 @@ Snapshot PageOf() {
   notes.key_name = "Laptop";
   notes.allowed_at_millis = TwoHoursAgo();
   notes.blocked_id = urnet::SidecarGitRefusedKeyWaiting;
+  notes.cloud_computers = true;
   sample.repositories = urnet::SidecarGitRepositoryList{site, notes};
   return sample;
 }

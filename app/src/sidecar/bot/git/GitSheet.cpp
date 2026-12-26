@@ -59,7 +59,8 @@ std::string Of(const urnet::SidecarGitKey& key) {
 
 std::string Of(const urnet::SidecarGitRepository& repository) {
   return repository.address + "\n" + repository.key_name + "\n" + repository.blocked_id + "\n" +
-         std::to_string(repository.allowed_at_millis);
+         std::to_string(repository.allowed_at_millis) +
+         (repository.cloud_computers ? " cloud" : "");
 }
 
 std::string Of(const urnet::SidecarGitHost& host) {
@@ -121,6 +122,7 @@ void GitSheet::Show(const GitShown& shown, const Snapshot& now) {
                    : GitNoticeWords(now));
   if (email_) ShowAddress();
   if (keys_) DrawKeys(now);
+  DrawCloud();
   ShowFoot();
 }
 
@@ -138,6 +140,7 @@ void GitSheet::Make() {
   name_ = email_ = added_ = nullptr;
   emailNote_ = nullptr;
   makes_ = nullptr;
+  cloud_ = nullptr;
   makesRow_ = nullptr;
   if (key_) body_.remove(*key_);
   key_.reset();
@@ -480,10 +483,35 @@ void GitSheet::MakeRepository(const Repository& repository, const Snapshot& now)
     added->SetValue(AgoText(repository.allowed_at_millis));
     group->Add(*added);
   }
+  if (repository.cloud_computers || now.can_change) {
+    auto* cloud = Gtk::make_managed<Row>(
+        T_("approvals_lasting_cloud", "Agents on your cloud computers can use it too"));
+    cloud->ShowWhole();
+    cloud->SetNoteLines(-1);
+    cloud->SetNote(T_("approval_note_does_git_cloud",
+                      "Agents on your cloud computers can read this repository from now on. What "
+                      "they read there can reach the internet."));
+    group->Add(*cloud);
+    cloud_ = cloud;
+    DrawCloud();
+  }
   body_.append(*group);
   body_.append(*MakeNote(T_("git_repositories_note",
                             "Your agents can read a repository on this list without asking. Each "
                             "push still asks you.")));
+}
+
+// The switch shows what the list has and never the press alone: letting it go there may ask
+// for the person first.
+void GitSheet::DrawCloud() {
+  const Repository* repository = RepositoryOf(now_, shown_.about);
+  if (!cloud_ || !repository) return;
+  cloud_->SetSwitch(repository->cloud_computers, [this, name = shown_.about](bool allowed) {
+    acts_.act([name, allowed](const Controller& c) { c.setRepositoryCloudComputers(name, allowed); });
+    DrawCloud();
+  });
+  cloud_->SetBusy(busy_);
+  cloud_->set_sensitive(now_.can_change);
 }
 
 void GitSheet::MakeHost(const Host& host) {

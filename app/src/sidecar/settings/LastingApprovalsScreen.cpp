@@ -49,6 +49,11 @@ std::string KindTitle(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindDevice)
     return T_("approvals_lasting_shell", "Open a shell");
   if (kind == urnet::SidecarStandingKindNetwork) return act("share");
+  if (kind == urnet::SidecarStandingKindExpose) return act("expose");
+  if (kind == urnet::SidecarStandingKindEgress)
+    return T_("approval_field_internet", "Internet access");
+  if (kind == urnet::SidecarStandingKindGroupAddress) return act("alias_create");
+  if (kind == urnet::SidecarStandingKindSpendingLimit) return act("compute_budget_raise");
   return act("access_request");
 }
 
@@ -70,8 +75,11 @@ bool IsAccess(const Approval& approval) {
          !approval.target_device_name.empty();
 }
 
-// The computer it is for, "" for none on record.
+// The computer it is for, or the agent whose limit it is, "" for none on record.
 std::string ForWhom(const Approval& approval) {
+  if (approval.kind_id == urnet::SidecarStandingKindSpendingLimit &&
+      !approval.for_agent_name.empty())
+    return Format(T_("approvals_lasting_for", "For {}"), Said(approval.for_agent_name));
   const std::string& device =
       IsAccess(approval) ? approval.target_device_name : approval.device_name;
   return device.empty() ? std::string()
@@ -91,9 +99,25 @@ std::string UsesWords(const Approval& approval) {
                 CountText(approval.use_left_count), CountText(approval.use_count));
 }
 
+// How a device reaches the internet by it, "" for a way that this version doesn't know.
+std::string EgressMode(const std::string& mode) {
+  if (mode == urnet::SidecarStandingEgressExits) return ApprovalValueWords("internet_chosen");
+  if (mode == urnet::SidecarStandingEgressNone) return ApprovalValueWords("internet_none");
+  return {};
+}
+
 // Its name whole, and the host of a shared link under it.
 std::string NameLines(const Approval& approval) {
   std::string lines = Name(approval.name);
+  if (approval.kind_id == urnet::SidecarStandingKindEgress) {
+    lines = EgressMode(approval.egress_mode_id);
+  } else if (approval.kind_id == urnet::SidecarStandingKindSpendingLimit) {
+    lines = JoinFacts({lines, approval.period_id == urnet::SidecarStandingPeriodDay
+                                  ? ApprovalValueWords("per_day")
+                              : approval.period_id == urnet::SidecarStandingPeriodMonth
+                                  ? ApprovalValueWords("per_month")
+                                  : std::string()});
+  }
   if (!approval.host_name.empty()) lines += (lines.empty() ? "" : "\n") + Name(approval.host_name);
   return lines;
 }
@@ -121,6 +145,10 @@ std::string OutcomeWords(const std::string& id, const Approval* approval) {
   if (id == urnet::SidecarStandingOutcomeDoneUntold)
     return T_("approvals_lasting_done_untold",
               "Taken back. Your other devices don’t show it yet.");
+  // it stands until that yes, so it is never said to have ended
+  if (id == urnet::SidecarStandingOutcomeAsks)
+    return T_("approvals_lasting_asks",
+              "Taking this back needs your approval too. The request waits under Approvals.");
   if (id == urnet::SidecarStandingOutcomeGone)
     return T_("approvals_lasting_gone", "This had already ended.");
   if (id == urnet::SidecarStandingOutcomeElsewhere || id == urnet::SidecarStandingOutcomeDevice) {
@@ -166,6 +194,18 @@ std::vector<std::string> QuestionWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindNetwork)
     return {T_("approvals_lasting_ask_network",
                "The other network and yours can’t reach each other this way any more.")};
+  if (kind == urnet::SidecarStandingKindExpose)
+    return {T_("approvals_lasting_ask_expose", "Your other devices can’t reach this any more.")};
+  if (kind == urnet::SidecarStandingKindEgress)
+    return {T_("approvals_lasting_ask_egress",
+               "Internet access goes back to automatic. You’re asked to approve that.")};
+  if (kind == urnet::SidecarStandingKindGroupAddress)
+    return {T_("approvals_lasting_ask_address",
+               "The address is deleted, and the group gets no more mail there. You’re asked to "
+               "approve that.")};
+  if (kind == urnet::SidecarStandingKindSpendingLimit)
+    return {T_("approvals_lasting_ask_limit",
+               "The earlier limit counts again. What was already spent stays spent.")};
   // the device that loses it
   const std::string& device =
       approval.device_name.empty() ? approval.target_device_name : approval.device_name;
@@ -537,6 +577,12 @@ std::vector<Approval> EveryKind() {
       SampleOf(urnet::SidecarStandingKindDevice, urnet::SidecarStandingGroupDevices, ""),
       SampleOf(urnet::SidecarStandingKindNetwork, urnet::SidecarStandingGroupNetworks,
                "Fabrikam"),
+      SampleOf(urnet::SidecarStandingKindExpose, urnet::SidecarStandingGroupDevices, "8080"),
+      SampleOf(urnet::SidecarStandingKindEgress, urnet::SidecarStandingGroupDevices, ""),
+      SampleOf(urnet::SidecarStandingKindGroupAddress, urnet::SidecarStandingGroupDevices,
+               "team@northwind.example"),
+      SampleOf(urnet::SidecarStandingKindSpendingLimit, urnet::SidecarStandingGroupRepeated,
+               "$20.00"),
       SampleOf("one-of-a-later-version", "another-group", "printer")};
   all[0].host_name = "share.northwind.example";
   all[0].expires_at_millis = kNow + int64_t{30} * 86'400'000;
@@ -549,6 +595,9 @@ std::vector<Approval> EveryKind() {
   all[9].target_device_name = "nas";
   all[9].approved_with_own_key = true;
   all[10].approved_at_millis = 0;
+  all[12].egress_mode_id = urnet::SidecarStandingEgressNone;
+  all[14].for_agent_name = "site-fix";
+  all[14].period_id = urnet::SidecarStandingPeriodMonth;
   return all;
 }
 
