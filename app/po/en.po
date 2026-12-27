@@ -2869,6 +2869,11 @@ msgctxt "approval_field_public_name"
 msgid "Public name"
 msgstr "Public name"
 
+#. A page on a person’s own domain, such as www.example.com. A line of an approval, under Public name: the second address of the same page, at URnetwork.
+msgctxt "approval_field_public_name_also"
+msgid "Also opens at"
+msgstr "Also opens at"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.
 msgctxt "approval_field_query"
 msgid "Added to the address"
@@ -3559,10 +3564,10 @@ msgctxt "approval_note_check_asks"
 msgid "This wasn’t approved automatically."
 msgstr "This wasn’t approved automatically."
 
-#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open in a harness, for example Claude Code, on one of the person’s devices.
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open on one of the person’s devices, in another harness than URnetwork’s own, for example Claude Code. Keep “another harness”: it is the reason.
 msgctxt "approval_note_check_attached"
-msgid "It gives work to a session on one of your devices."
-msgstr "It gives work to a session on one of your devices."
+msgid "It gives work to a session of another harness on one of your devices."
+msgstr "It gives work to a session of another harness on one of your devices."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Budget = the most the work may spend.
 msgctxt "approval_note_check_budget"
@@ -3683,6 +3688,11 @@ msgstr "It isn’t known what this call to the service does."
 msgctxt "approval_note_disclosure_missing"
 msgid "This device couldn’t show a disclosure that belongs to this request."
 msgstr "This device couldn’t show a disclosure that belongs to this request."
+
+#. The approval of a new device that is a web browser: a warning, shown before the button that approves, on the page that compares the safety number and in Pending approvals, below approval_note_does_admit_device. The person who uses it may be the reader or a colleague. Code: the page's program, which ur.io sends each time it opens. To let in: as in the approval of a new device.
+msgctxt "approval_note_does_admit_browser"
+msgid "This is a browser. While ur.io is open in it, the code that the site sends can act for the person who uses it, and can let in other devices that keep their access."
+msgstr "This is a browser. While ur.io is open in it, the code that the site sends can act for the person who uses it, and can let in other devices that keep their access."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.
 msgctxt "approval_note_does_admit_device"
@@ -3829,6 +3839,11 @@ msgctxt "approval_note_does_price_unknown"
 msgid "Its price isn’t known here."
 msgstr "Its price isn’t known here."
 
+#. Pending approvals, the card of a teammate’s request for a session: what approving does, a sentence under the request’s name. A teammate’s device gives one session of the person’s its tasks. “This person” is the teammate who asks, “the limit here” the amount of money on a line of the same request. A session is one conversation of an AI agent on a device, no sign-in.
+msgctxt "approval_note_does_prompt_agent"
+msgid "This device can give that one session tasks and stop them. The session reads and changes the files it can use now, for this person too. What their tasks cost stops at the limit here, and none of them uses a plan of yours. For them it opens no web page, mail, calendar, connected service or shell, starts no other agent, and writes nothing where others in your team can read it. This person gets an answer only after you read it and send it. The files it changes stay, and you or your agents may run them later. What this person writes stays in the session too, and its agents read it at your next task there."
+msgstr "This device can give that one session tasks and stop them. The session reads and changes the files it can use now, for this person too. What their tasks cost stops at the limit here, and none of them uses a plan of yours. For them it opens no web page, mail, calendar, connected service or shell, starts no other agent, and writes nothing where others in your team can read it. This person gets an answer only after you read it and send it. The files it changes stay, and you or your agents may run them later. What this person writes stays in the session too, and its agents read it at your next task there."
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.
 msgctxt "approval_note_does_push"
 msgid "Approving sends this push to the git host, once."
@@ -3893,6 +3908,11 @@ msgstr "The program runs at these times without asking you, within the limits na
 msgctxt "approval_note_does_scheduled"
 msgid "The program’s schedule asks for your approval here."
 msgstr "The program’s schedule asks for your approval here."
+
+#. Pending approvals, the card of a teammate’s request for a session: what approving does, a sentence under the request’s name. The device sees whether one session of the person’s works or waits, and nothing more. A session is one conversation of an AI agent on a device, no sign-in.
+msgctxt "approval_note_does_see_agent"
+msgid "This device can see whether that one session works or waits, and nothing of what it works on."
+msgstr "This device can see whether that one session works or waits, and nothing of what it works on."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.
 msgctxt "approval_note_does_send_device"
@@ -5372,7 +5392,7 @@ msgctxt "balance_code_transport_error"
 msgid "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again."
 msgstr "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again."
 
-#. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
+#. Guidance for someone who has no code yet, in the sheet that asks for one. Plain text with no link and no button. Shown only in versions that aren't from the App Store or Google Play: those two name no place to pay outside the store.
 msgctxt "balance_code_where_to_buy"
 msgid "Don't have a code? Data codes can be purchased at ur.io and emailed to you."
 msgstr "Don't have a code? Data codes can be purchased at ur.io and emailed to you."
@@ -5539,8 +5559,13 @@ msgctxt "beta_in_body"
 msgid "Burner and Bot are on for {}. Install the beta build on each device where you want them."
 msgstr "Burner and Bot are on for {}. Install the beta build on each device where you want them."
 
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
+#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro). Only on ur.io: beta_in_pro_testflight_store is TestFlight's, and the app from Google Play has no such line.
 msgctxt "beta_in_pro_testflight"
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
+msgstr "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
+
+#. DRAFT (G13, owner approval pending). beta_in_pro_testflight for the app from TestFlight, whose beta card names no place to pay outside the App Store: the same words without "or on ur.io". Once approved, translate it from that key's translations by leaving out "or on ur.io".
+msgctxt "beta_in_pro_testflight_store"
 msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
 msgstr "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
 
@@ -9183,7 +9208,7 @@ msgctxt "bridge_go_apps"
 msgid "Go apps: {}"
 msgstr "Go apps: {}"
 
-#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in bot_harnesses_title. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.
 msgctxt "bridge_harness"
 msgid "Harness"
 msgstr "Harness"
@@ -14253,6 +14278,13 @@ msgctxt "compute_credit_expired"
 msgid "{} expired"
 msgstr "{} expired"
 
+#. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.
+msgctxt "compute_credit_extended"
+msgid "Extended by {} day while compute was unavailable"
+msgid_plural "Extended by {} days while compute was unavailable"
+msgstr[0] "Extended by {} day while compute was unavailable"
+msgstr[1] "Extended by {} days while compute was unavailable"
+
 #. The compute balance page (T7 in DESIGN-UI.md), on its page "Credits", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what is left of that credit. {amount} is a dollar amount such as "$5.00".
 msgctxt "compute_credit_left"
 msgid "{} left"
@@ -14835,6 +14867,11 @@ msgctxt "compute_plan_yours_already"
 msgid "You already have this plan."
 msgstr "You already have this plan."
 
+#. The compute plans (T63 and T64 in DESIGN-UI.md, and the products page), monthly subscriptions of URnetwork that include an enclave, a private server that receives the network's mail. Beside or under a plan, in place of what would buy it, while no such plan is sold to anybody yet. It names no date.
+msgctxt "compute_plans_closed"
+msgid "Not available yet"
+msgstr "Not available yet"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
 msgctxt "compute_plans_failed"
 msgid "The plans couldn’t be read."
@@ -15299,10 +15336,10 @@ msgctxt "compute_tier_more"
 msgid "{} a month more than the cheapest"
 msgstr "{} a month more than the cheapest"
 
-#. Compute plans, balance and storage (T7 and T63–T68). New uploads are paused until you add compute. Everything stored stays readable.
+#. Compute plans, balance and storage (T7 and T63–T68). New uploads are paused until you add compute. After a plan ends, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it.
 msgctxt "compute_tier_paused"
-msgid "New uploads are paused until you add compute. Everything stored stays readable."
-msgstr "New uploads are paused until you add compute. Everything stored stays readable."
+msgid "New uploads are paused until you add compute. After a plan ends, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it."
+msgstr "New uploads are paused until you add compute. After a plan ends, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Pay as you go
 msgctxt "compute_tier_paygo"
@@ -15538,6 +15575,11 @@ msgstr "This deletes the Team for everyone in it."
 msgctxt "confirm_save_team_invited"
 msgid "This invites the person below to your team."
 msgstr "This invites the person below to your team."
+
+#. ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io), over the repository and the Team that sees it: what the confirmation does. Nobody can open the repository by it.
+msgctxt "confirm_save_team_repository"
+msgid "Everyone in the team below then sees this repository’s name and that it’s yours, and can ask you for access."
+msgstr "Everyone in the team below then sees this repository’s name and that it’s yours, and can ask you for access."
 
 #. On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.
 msgctxt "confirm_save_team_roles"
@@ -16979,6 +17021,11 @@ msgstr "Erasing…"
 msgctxt "deleted_network_failed"
 msgid "Something couldn’t be erased. You can’t open it any more."
 msgstr "Something couldn’t be erased. You can’t open it any more."
+
+#. A sentence in the question whether to erase what a device still has of the person’s account or Team, which was deleted. It stands under deleted_network_either and above the button deleted_network_erase. Nobody can sign in to that account or Team any more, so nothing brings the data back.
+msgctxt "deleted_network_last_copy"
+msgid "What this device still has of it may be the last copy. Once erased, it’s gone for good."
+msgstr "What this device still has of it may be the last copy. Once erased, it’s gone for good."
 
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a Team, for every member of it.
 msgctxt "deleted_network_team"
@@ -25784,8 +25831,8 @@ msgstr "Network name unavailable"
 
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_explained"
-msgid "Paired devices reach each other’s services and sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
-msgstr "Paired devices reach each other’s services and sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgid "Paired devices reach each other’s services and bot sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgstr "Paired devices reach each other’s services and bot sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
 
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_indexer"
@@ -30702,10 +30749,35 @@ msgctxt "publish_name_again"
 msgid "Publish again"
 msgstr "Publish again"
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under the address. host is the page’s second address, at URnetwork, such as www-example-com.acme.ur.network.
+msgctxt "publish_name_also"
+msgid "It also opens at {}."
+msgstr "It also opens at {}."
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name: its approval isn’t answered yet.
 msgctxt "publish_name_asking"
 msgid "Waiting for your approval"
 msgstr "Waiting for your approval"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses which domain the address is on. Its choices are the network’s name at URnetwork and the person’s own domains.
+msgctxt "publish_name_domain"
+msgid "Domain"
+msgstr "Domain"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, a row for a network that has proved no domain of its own yet. It opens the page Custom domain.
+msgctxt "publish_name_domain_add"
+msgid "Use your own domain"
+msgstr "Use your own domain"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain. Owner and Admin are roles in a Team.
+msgctxt "publish_name_domain_role"
+msgid "Only an Owner or Admin can use the network’s own domains."
+msgstr "Only an Owner or Admin can use the network’s own domains."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with Retry.
+msgctxt "publish_name_domain_unread"
+msgid "Your own domains couldn’t be read."
+msgstr "Your own domains couldn’t be read."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The page while the computer has no public name.
 msgctxt "publish_name_empty"
@@ -30767,10 +30839,25 @@ msgctxt "publish_name_ended_unanswered"
 msgid "The approval wasn’t answered in time, so nothing was opened."
 msgstr "The approval wasn’t answered in time, so nothing was opened."
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. Custom domain is the page team_custom_domain; use its own title there.
+msgctxt "publish_name_error_address_refused"
+msgid "This address couldn’t be added. Check that the domain is still yours under Custom domain."
+msgstr "This address couldn’t be added. Check that the domain is still yours under Custom domain."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. A plan has a number of DNS entries.
+msgctxt "publish_name_error_entries"
+msgid "Your plan has no DNS entries left for this address."
+msgstr "Your plan has no DNS entries left for this address."
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form.
 msgctxt "publish_name_error_failed"
 msgid "That didn’t work. Nothing was opened."
 msgstr "That didn’t work. Nothing was opened."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. time is a date with a time.
+msgctxt "publish_name_error_first_days"
+msgid "A new network can’t have one more public address before {}."
+msgstr "A new network can’t have one more public address before {}."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field: what was typed can’t be a name. The letters are a to z of the Latin alphabet.
 msgctxt "publish_name_error_invalid"
@@ -30782,10 +30869,25 @@ msgctxt "publish_name_error_limit"
 msgid "Too many names are open or waiting on this computer. Stop one first."
 msgstr "Too many names are open or waiting on this computer. Stop one first."
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address.
+msgctxt "publish_name_error_mapped"
+msgid "This address leads to another page of your network already."
+msgstr "This address leads to another page of your network already."
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: whether the computer took the request isn’t known.
 msgctxt "publish_name_error_not_reached"
 msgid "The computer didn’t answer. Check the list before you try again."
 msgstr "The computer didn’t answer. Check the list before you try again."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error in the form.
+msgctxt "publish_name_error_own_none"
+msgid "This computer can’t get certificates for your own domains."
+msgstr "This computer can’t get certificates for your own domains."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error under the name in the form.
+msgctxt "publish_name_error_own_taken"
+msgid "Another page of this computer has this address already."
+msgstr "Another page of this computer has this address already."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_port.
 msgctxt "publish_name_error_port_closed"
@@ -30802,10 +30904,25 @@ msgctxt "publish_name_error_port_own"
 msgid "URnetwork or an agent’s page uses this port. It can’t be published."
 msgstr "URnetwork or an agent’s page uses this port. It can’t be published."
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. A network is restricted after complaints, until support has looked at it.
+msgctxt "publish_name_error_restricted"
+msgid "Your network can’t have one more public address while it’s restricted."
+msgstr "Your network can’t have one more public address while it’s restricted."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address. Owner and Admin are roles in a Team.
+msgctxt "publish_name_error_role"
+msgid "Only an Owner or Admin can change the network’s addresses."
+msgstr "Only an Owner or Admin can change the network’s addresses."
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form: no rule of the network lets this name be published.
 msgctxt "publish_name_error_rules"
 msgid "The network’s rules don’t let you publish this name."
 msgstr "The network’s rules don’t let you publish this name."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. An error on a page’s address: the server wants a recent sign-in for this.
+msgctxt "publish_name_error_sign_in"
+msgid "Sign in again, then try once more."
+msgstr "Sign in again, then try once more."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the field publish_name_field.
 msgctxt "publish_name_error_taken"
@@ -30887,6 +31004,81 @@ msgctxt "publish_name_opening"
 msgid "Opening. The certificate can take a few minutes. You can close the app."
 msgstr "Opening. The certificate can take a few minutes. You can close the app."
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. A button that adds the address to the network’s DNS zone.
+msgctxt "publish_name_own_allow"
+msgid "Add address"
+msgstr "Add address"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address before its DNS records are looked for.
+msgctxt "publish_name_own_checking"
+msgid "Checking who can get certificates for it. This takes about ten minutes. You can close the app."
+msgstr "Checking who can get certificates for it. This takes about ten minutes. You can close the app."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
+msgctxt "publish_name_own_next"
+msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there."
+msgstr "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate.
+msgctxt "publish_name_own_problem_account"
+msgid "The key for this domain’s certificates is on someone else’s computer. They can share it, or publish the page from there."
+msgstr "The key for this domain’s certificates is on someone else’s computer. They can share it, or publish the page from there."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate. Owner and Admin are roles in a Team.
+msgctxt "publish_name_own_problem_admin"
+msgid "The first page on a domain has to be published from a computer of an Owner or Admin."
+msgstr "The first page on a domain has to be published from a computer of an Owner or Admin."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate. Let’s Encrypt is a name. A CAA record is a DNS record that says who may issue certificates.
+msgctxt "publish_name_own_problem_caa"
+msgid "The domain’s CAA records don’t let Let’s Encrypt give this address a certificate. Add the record below to them."
+msgstr "The domain’s CAA records don’t let Let’s Encrypt give this address a certificate. Add the record below to them."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate. Let’s Encrypt is a name. Stop publishing is a button.
+msgctxt "publish_name_own_problem_terms"
+msgid "Let’s Encrypt changed its terms. Stop publishing, then publish again to agree to them."
+msgstr "Let’s Encrypt changed its terms. Stop publishing, then publish again to agree to them."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under a CAA record, a DNS record that says who may issue certificates.
+msgctxt "publish_name_own_record_caa"
+msgid "Required. It lets only your own certificate account get certificates for this address."
+msgstr "Required. It lets only your own certificate account get certificates for this address."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under a CAA record at the domain itself. A CAA record is a DNS record that says who may issue certificates.
+msgctxt "publish_name_own_record_caa_domain"
+msgid "Required. It counts for the domain and every address under it. If another service gets certificates there, add a CAA record for that service too."
+msgstr "Required. It counts for the domain and every address under it. If another service gets certificates there, add a CAA record for that service too."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address while DNS records that it needs aren’t there. The records follow under it.
+msgctxt "publish_name_own_records"
+msgid "Set these DNS records where you manage the domain. It can take a while until they’re seen everywhere."
+msgstr "Set these DNS records where you manage the domain. It can take a while until they’re seen everywhere."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address while its CAA record isn’t there, before which the address can’t be added. A CAA record is a DNS record that says who may issue certificates. The records follow under it, and a button Add address comes later.
+msgctxt "publish_name_own_records_first"
+msgid "Set these DNS records where you manage the domain. Once the CAA record is seen, you can add the address to your network here."
+msgstr "Set these DNS records where you manage the domain. Once the CAA record is seen, you can add the address to your network here."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address that the server took out, with the button Add address. A CAA record is a DNS record that says who may issue certificates.
+msgctxt "publish_name_own_refused"
+msgid "This address is no longer in your network. The domain or its CAA record may have changed. Check both, then add it again."
+msgstr "This address is no longer in your network. The domain or its CAA record may have changed. Check both, then add it again."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form. The certificate names the whole address. host is a web address such as www.example.com.
+msgctxt "publish_name_own_shown"
+msgid "{} will stay in the public lists of certificates for good."
+msgstr "{} will stay in the public lists of certificates for good."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, with a link to the terms. Let’s Encrypt is a name.
+msgctxt "publish_name_own_terms"
+msgid "Its certificate comes from Let’s Encrypt. By publishing, you agree to Let’s Encrypt’s terms."
+msgstr "Its certificate comes from Let’s Encrypt. By publishing, you agree to Let’s Encrypt’s terms."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. The state of an address that can be added now, with the button Add address.
+msgctxt "publish_name_own_unallowed"
+msgid "Everything is ready. Add this address to your network."
+msgstr "Everything is ready. Add this address to your network."
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The label of the field for the port’s number.
 msgctxt "publish_name_port"
 msgid "Port"
@@ -30921,6 +31113,31 @@ msgstr "Public names"
 msgctxt "publish_name_unknown_service"
 msgid "Unknown program"
 msgstr "Unknown program"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses between two kinds of DNS records.
+msgctxt "publish_name_way"
+msgid "DNS records"
+msgstr "DNS records"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. A choice under DNS records. A and AAAA are names of record types and stay as they are.
+msgctxt "publish_name_way_address"
+msgid "A and AAAA records"
+msgstr "A and AAAA records"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under the choice A and AAAA records. A CAA record is a DNS record that says who may issue certificates; the page lists it with the others. host is a web address such as www.example.com.
+msgctxt "publish_name_way_address_note"
+msgid "With the CAA record beside them, and no other one there, only you can get certificates for {}. If our addresses change, you set the A and AAAA records again."
+msgstr "With the CAA record beside them, and no other one there, only you can get certificates for {}. If our addresses change, you set the A and AAAA records again."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. A choice under DNS records. CNAME is the name of a record type and stays as it is.
+msgctxt "publish_name_way_alias"
+msgid "One CNAME record"
+msgstr "One CNAME record"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Under the choice One CNAME record, as a caution. Whoever has a certificate for an address could pose as it. host is a web address such as www.example.com.
+msgctxt "publish_name_way_alias_note"
+msgid "This is simpler. It also lets URnetwork get certificates for {}."
+msgstr "This is simpler. It also lets URnetwork get certificates for {}."
 
 #. Shown when the post-checkout confirmation poll gives up (2 minutes) without the server confirming the subscription. The purchase is still likely to land later; the background poll and the next launch pick it up. On apple: the delayed phase of PurchaseSuccessView and the MainView snackbar.
 msgctxt "purchase_confirmation_timeout"
@@ -33782,6 +33999,11 @@ msgctxt "sheet_word_provider_stopped"
 msgid "Your whole network stops using this provider"
 msgstr "Your whole network stops using this provider"
 
+#. ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io): the heading over which repository it is and which Team sees it: what happens.
+msgctxt "sheet_word_repository_shown"
+msgid "Shows a repository to the team"
+msgstr "Shows a repository to the team"
+
 #. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over an access rule that gives access only once somebody approves a request: what happens.
 msgctxt "sheet_word_request_rule_added"
 msgid "Adds an access rule for requests that someone approves"
@@ -35224,10 +35446,10 @@ msgctxt "site_app_top200_limit_devices"
 msgid "Bind at most 7 devices, unless the others are already measured. At most 7 devices per fleet draw ahead of the rest to be measured by the validator. A bound device that isn't measured earns no head score and has left the pool, so it earns nothing."
 msgstr "Bind at most 7 devices, unless the others are already measured. At most 7 devices per fleet draw ahead of the rest to be measured by the validator. A bound device that isn't measured earns no head score and has left the pool, so it earns nothing."
 
-#. App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)
+#. App top200 limits: a spot pays only while the validator steers; no share, rate or amount. The page links the word ur.xyz to the explanation there
 msgctxt "site_app_top200_limit_pay"
-msgid "A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until capture the flag starts, and 5% from then on."
-msgstr "A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until capture the flag starts, and 5% from then on."
+msgid "A spot pays only while the SN25 validator steers its weights. ur.xyz explains how rewards are counted."
+msgstr "A spot pays only while the SN25 validator steers its weights. ur.xyz explains how rewards are counted."
 
 #. App top200 limits: a fleet that already published may have to publish again; old-format (Sha256) commitments are not mirrored and a mirror past 100,800 blocks can't bind
 msgctxt "site_app_top200_limit_republish"
@@ -37676,7 +37898,7 @@ msgctxt "site_sub_past_due_body"
 msgid "We couldn't renew UR Pro with your payment method. Update your payment method, or pay the invoice with another card, to keep Pro."
 msgstr "We couldn't renew UR Pro with your payment method. Update your payment method, or pay the invoice with another card, to keep Pro."
 
-#. ur.io Manage subscription: title of the notice shown while a Stripe renewal's payment has failed (a declined card, for example) and Stripe is retrying it. Didn't go through = failed.
+#. ur.io Manage subscription: title of the notice shown while a Stripe renewal's payment has failed (a declined card, for example) and Stripe is retrying it. In the apps from the App Store and Google Play: the whole notice in the plan area after such a payment, which names no way to pay; the other versions show payment_past_due_notice or payment_failed_trial_notice. Didn't go through = failed.
 msgctxt "site_sub_past_due_title"
 msgid "Your payment didn't go through"
 msgstr "Your payment didn't go through"
@@ -39778,8 +40000,8 @@ msgstr "Paired on {}"
 
 #. Line of the offer: what happens to the storage after the plan.
 msgctxt "storage_move_offer_plan_end"
-msgid "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
-msgstr "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
+msgid "When your plan ends, new mail and files need credit. Without credit, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it. We’ll email you first."
+msgstr "When your plan ends, new mail and files need credit. Without credit, you can still read what you’ve stored for 90 days, or for 30 if you ended the plan yourself. Then we delete it. We’ll email you first."
 
 #. Line of the offer, where the network's rules want a second admin.
 msgctxt "storage_move_offer_second"
@@ -40171,10 +40393,10 @@ msgctxt "storage_pair_ended"
 msgid "Pairing ended"
 msgstr "Pairing ended"
 
-#. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
+#. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and bot sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
 msgctxt "storage_pair_intro"
-msgid "Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
-msgstr "Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
+msgid "Paired devices can reach each other’s services and bot sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
+msgstr "Paired devices can reach each other’s services and bot sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
 
 #. Paired devices: under the name of the device that receives the network's mail
 msgctxt "storage_pair_mail"
@@ -40233,8 +40455,8 @@ msgstr "Unpair"
 
 #. Paired devices: what follows from unpairing, before the person confirms
 msgctxt "storage_pair_unpair_body"
-msgid "After that, neither device reaches the other’s services, sessions or mail. Each keeps its own storage."
-msgstr "After that, neither device reaches the other’s services, sessions or mail. Each keeps its own storage."
+msgid "After that, neither device reaches the other’s services, bot sessions or mail. Each keeps its own storage."
+msgstr "After that, neither device reaches the other’s services, bot sessions or mail. Each keeps its own storage."
 
 #. Paired devices: asks before unpairing {device}
 msgctxt "storage_pair_unpair_title"
@@ -48366,6 +48588,11 @@ msgstr "Another device stopped this. This device is still waiting."
 msgctxt "waiting_code_unanswered"
 msgid "Your network shows no answer to this request, and its seven days are over. Look again, or enter your 12 words to ask anew. The three days start over."
 msgstr "Your network shows no answer to this request, and its seven days are over. Look again, or enter your 12 words to ask anew. The three days start over."
+
+#. The page Other devices, the group Waiting for approval: under the name of a device that waits, that it is a web browser and no phone or computer app. A noun of its own, no button.
+msgctxt "waiting_device_browser"
+msgid "Browser"
+msgstr "Browser"
 
 #. The page Other devices, on a device that is in its network. A device that waits to be let in, which is to approve it. It is an old device that has no number to compare. "There" is on that device.
 msgctxt "waiting_device_not_provable"
