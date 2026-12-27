@@ -179,8 +179,13 @@ std::string StateText(const Name& name) {
   if (name.state_id == urnet::SidecarPublishNameStateOpening)
     return T_("publish_name_opening",
               "Opening. The certificate can take a few minutes. You can close the app.");
-  if (name.state_id == urnet::SidecarPublishNameStateOpen)
-    return Format(T_("bot_thr_until", "Until {}"), InSentence(DayAndTime(name.until_millis)));
+  if (name.state_id == urnet::SidecarPublishNameStateOpen) {
+    if (name.until_ended) return T_("publish_name_open_until_ended", "Open until you end it");
+    // 0: when it ends isn't known
+    return name.until_millis <= 0
+               ? std::string()
+               : Format(T_("bot_thr_until", "Until {}"), InSentence(DayAndTime(name.until_millis)));
+  }
   return name.limit ? LimitText(name.limit) : EndedText(name.ended_id);
 }
 
@@ -650,7 +655,10 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     for (const int64_t length : lengths) keys.push_back(std::to_string(length));
     howLong_->Show(keys, [&](Row& row, size_t at) {
       row.ShowWhole();
-      row.SetTitle(bot::GoAppLengthWords(lengths[at]));
+      // the last of them may be no length: it stays until the person ends it (decision 1553)
+      row.SetTitle(lengths[at] == urnet::SidecarPublishNameUntilEndedMillis
+                       ? T_("publish_name_until_ended", "Until I end it")
+                       : bot::GoAppLengthWords(lengths[at]));
       row.SetChoice(lengths[at] == form->duration_millis);
       row.OnPress([this, audience = form->audience_id, millis = lengths[at]] {
         Act([audience, millis](const Controller& c) { c.setChoice(audience, millis); });
@@ -1038,6 +1046,17 @@ void AddPreviews(Areas& areas) {
   add("public-name-ended", all, "4");
   add("public-name-link", all, "5");
   add("public-name-no-link", all, "6");
+  Snapshot stays = all;
+  for (Name& name : *stays.names) {
+    if (name.state_id != urnet::SidecarPublishNameStateOpen) continue;
+    name.until_ended = true;
+    name.until_millis = 0;
+  }
+  add("public-names-until-ended", stays);
+  stays.form = SampleForm();
+  stays.form->durations_millis->push_back(urnet::SidecarPublishNameUntilEndedMillis);
+  stays.form->duration_millis = urnet::SidecarPublishNameUntilEndedMillis;
+  add("public-name-new-until-ended", stays);
   const Snapshot own = SampleOwnNames();
   add("public-names-own", own);
   add("public-name-own-records", own, "1");

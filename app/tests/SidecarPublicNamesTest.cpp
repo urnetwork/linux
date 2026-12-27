@@ -146,3 +146,13 @@ UR_TEST(SidecarPublicNames_TheRecordsToSetAreInSight) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "bool IsOwnOpening("),
                                   "return name.own &&"));
 }
+
+// A name that stays until the person ends it (decision 1553) is never said to have a time, nor
+// a number of days: its choice is a value of the sdk's.
+UR_TEST(SidecarPublicNames_ANameWithoutAnEndSaysSo) {
+  const std::string page = Page();
+  const std::string state = wiring::FunctionBody(page, "std::string StateText(");
+  UR_EXPECT_TRUE(wiring::Before(state, "if (name.until_ended)", "\"bot_thr_until\""));
+  UR_EXPECT_TRUE(wiring::Before(page, "lengths[at] == urnet::SidecarPublishNameUntilEndedMillis",
+                                "bot::GoAppLengthWords(lengths[at])"));
+}
