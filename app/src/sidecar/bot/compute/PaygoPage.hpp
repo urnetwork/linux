@@ -102,6 +102,7 @@ class PaygoPage : public Column {
   const PaygoWays ways_;
   HeadRead read_;
   Gtk::Label* state_ = nullptr;
+  FailedLine refused_;
   Gtk::Button* pay_ = nullptr;
   Gtk::Label* rule_ = nullptr;
   Group limits_;

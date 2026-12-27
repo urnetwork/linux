@@ -41,6 +41,22 @@ std::string BlocksWords(int64_t blockNanoUsd) {
                 Balance(blockNanoUsd));
 }
 
+std::string RefusedWords(PaygoRefused refused) {
+  switch (refused) {
+    case PaygoRefused::Card:
+      return T_("site_compute_paygo_refused_card",
+                "Your last setup in Stripe isn’t used, because its card can’t be billed. Set it up "
+                "again with another card.");
+    case PaygoRefused::Changed:
+      return T_("site_compute_paygo_refused_changed",
+                "Your last setup in Stripe isn’t used, because the settings or your plan changed "
+                "after you opened its page. Set it up again.");
+    case PaygoRefused::None:
+      break;
+  }
+  return {};
+}
+
 // Why it failed, "" for what is no failure.
 std::string FailedWords(Said said) {
   switch (said) {
@@ -63,6 +79,10 @@ std::string FailedWords(Said said) {
       return T_("compute_redeem_rate_limited", "Too many tries. Wait a moment and try again.");
     case Said::NoBrowser:
       return PageFailedWords();
+    case Said::SetupChanged:
+      return RefusedWords(PaygoRefused::Changed);
+    case Said::SetupCard:
+      return RefusedWords(PaygoRefused::Card);
     case Said::PageFailed:
       return T_("compute_paygo_page_failed", "Stripe’s page didn’t open. Nothing was changed.");
     case Said::OffFailed:
@@ -258,6 +278,7 @@ PaygoPage::PaygoPage(PaygoWays ways) : ways_(std::move(ways)) {
   read_.OnRetry([this] { ways_.refresh(); });
   state_ = MakeWords({});
   AddBlock(*state_);
+  AddBlock(refused_);
   pay_ = MakeButton(ButtonKind::Primary, {T_("compute_paygo_pay", "Pay the invoice"),
                                           [this] { ways_.openBilling(); }});
   rule_ = MakeWords({}, "ur-sc-detail");
@@ -338,6 +359,7 @@ void PaygoPage::DrawPage(const Paygo& paygo) {
   }
   if (!before.empty() && !words.empty() && before != words) Announce(*this, words);
 
+  refused_.Show(RefusedWords(view.refused));
   pay_->set_visible(view.pay);
   SetButtonBusy(*pay_, view.opening);
   rule_->set_visible(content);

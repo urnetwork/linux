@@ -28,6 +28,17 @@ inline PaygoState PaygoRowOf(const std::string& state, bool showsOff) {
   return row == PaygoState::Off && !showsOff ? PaygoState::None : row;
 }
 
+// Why the setup finished last on the card company's page isn't used. A reason of a later
+// sdk is the general one, which asks to set it up again.
+enum class PaygoRefused { None, Changed, Card };
+
+// Of an error of the question, None for what is another failure.
+inline PaygoRefused PaygoRefusedOf(const std::string& errorId) {
+  return errorId == "paygo_setup_card"      ? PaygoRefused::Card
+         : errorId == "paygo_setup_changed" ? PaygoRefused::Changed
+                                            : PaygoRefused::None;
+}
+
 struct PaygoPageView {
   enum class Why { None, Role, Closed };
   enum class NotOpened { None, NoCustomer, Failed };
@@ -38,6 +49,8 @@ struct PaygoPageView {
   bool stop = false;
   bool web = false;  // it is set on ur.io's page
   Why why = Why::None;
+  // said once: by the question that waited for that setup, as long as it is there
+  PaygoRefused refused = PaygoRefused::None;
   bool billing = false;  // the card company's page
   bool opening = false;
   NotOpened notOpened = NotOpened::None;
@@ -56,6 +69,12 @@ PaygoPageView PaygoPageViewOf(const Paygo& paygo) {
   view.why = paygo.reason_id == "may_not_buy"    ? PaygoPageView::Why::Role
              : paygo.reason_id == "sales_closed" ? PaygoPageView::Why::Closed
                                                  : PaygoPageView::Why::None;
+  if (!paygo.setup_refused_id.empty() &&
+      !(paygo.ask && PaygoRefusedOf(paygo.ask->error_id) != PaygoRefused::None)) {
+    view.refused = PaygoRefusedOf(paygo.setup_refused_id) == PaygoRefused::Card
+                       ? PaygoRefused::Card
+                       : PaygoRefused::Changed;
+  }
   view.opening = view.billing && paygo.page_state == "sending";
   if ((view.billing || view.web) && paygo.page_state == "failed") {
     view.notOpened = paygo.page_error_id == "no_customer" ? PaygoPageView::NotOpened::NoCustomer
@@ -80,6 +99,8 @@ struct PaygoAskView {
     Offline,
     Busy,
     NoBrowser,
+    SetupChanged,
+    SetupCard,
     PageFailed,
     OffFailed,
   };
@@ -120,6 +141,8 @@ PaygoAskView PaygoAskViewOf(const Ask& ask) {
                 : id == "offline"                ? Said::Offline
                 : id == "rate_limited"           ? Said::Busy
                 : id == "no_browser"             ? Said::NoBrowser
+                : id == "paygo_setup_changed"    ? Said::SetupChanged
+                : id == "paygo_setup_card"       ? Said::SetupCard
                 : on                             ? Said::PageFailed
                                                  : Said::OffFailed;
   }

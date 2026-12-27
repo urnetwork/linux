@@ -3,6 +3,7 @@
 // on what the person does and decides nothing. The page needs GTK and the SDK, so it is
 // read as text here; ComputeBarTest.cpp draws it on a display with a fake controller.
 // SPDX-License-Identifier: MPL-2.0
+#include <optional>
 #include <string>
 
 #include "TestHarness.hpp"
@@ -16,12 +17,22 @@ using urnw::sidecar::bot::PaygoAskView;
 using urnw::sidecar::bot::PaygoAskViewOf;
 using urnw::sidecar::bot::PaygoPageView;
 using urnw::sidecar::bot::PaygoPageViewOf;
+using urnw::sidecar::bot::PaygoRefused;
 using urnw::sidecar::bot::PaygoRowOf;
 using urnw::sidecar::bot::PaygoState;
 using Said = PaygoAskView::Said;
 using Limit = PaygoAskView::Limit;
 using Why = PaygoPageView::Why;
 using NotOpened = PaygoPageView::NotOpened;
+
+struct FakeAsk {
+  std::string kind = "on";
+  std::string revision = "p1";
+  std::string limit_id;
+  std::string limit_reason_id;
+  std::string state;
+  std::string error_id;
+};
 
 // The fields of urnet::SidecarComputePaygo that the page's view reads. As it is made it is
 // a store's: it shows the state, and nothing can be done.
@@ -34,15 +45,8 @@ struct FakePaygo {
   bool can_open_billing = false;
   std::string page_state;
   std::string page_error_id;
-};
-
-struct FakeAsk {
-  std::string kind = "on";
-  std::string revision = "p1";
-  std::string limit_id;
-  std::string limit_reason_id;
-  std::string state;
-  std::string error_id;
+  std::string setup_refused_id;
+  std::optional<FakeAsk> ask;
 };
 
 FakeAsk In(const char* kind, const char* state, const char* errorId = "") {
@@ -106,6 +110,24 @@ UR_TEST(ComputePaygo_why_nothing_can_be_changed) {
   UR_EXPECT_TRUE(PaygoPageViewOf(paygo).why == Why::Closed);
 }
 
+UR_TEST(ComputePaygo_a_setup_that_is_not_used_says_why_once) {
+  FakePaygo paygo;
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).refused == PaygoRefused::None);
+  paygo.setup_refused_id = "paygo_setup_changed";
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).refused == PaygoRefused::Changed);
+  paygo.setup_refused_id = "paygo_setup_other";  // of a later sdk
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).refused == PaygoRefused::Changed);
+  paygo.setup_refused_id = "paygo_setup_card";
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).refused == PaygoRefused::Card);
+  // the form that waited for it says it, and another failure of the form doesn't hide it
+  paygo.ask = In("on", "failed", "paygo_setup_card");
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).refused == PaygoRefused::None);
+  paygo.ask = In("on", "failed", "offline");
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).refused == PaygoRefused::Card);
+  paygo.ask = In("", "");
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).refused == PaygoRefused::Card);
+}
+
 UR_TEST(ComputePaygo_the_card_companys_page_opens_or_says_why_not) {
   FakePaygo paygo;
   paygo.can_open_billing = true;
@@ -160,7 +182,8 @@ UR_TEST(ComputePaygo_each_failure_has_its_own_words) {
           Case{"sales_closed", Said::Closed}, Case{"invoice_unpaid", Said::Unpaid},
           Case{"guest_sign_in_required", Said::Guest}, Case{"sign_in_again", Said::SignInAgain},
           Case{"offline", Said::Offline}, Case{"rate_limited", Said::Busy},
-          Case{"no_browser", Said::NoBrowser}}) {
+          Case{"no_browser", Said::NoBrowser}, Case{"paygo_setup_changed", Said::SetupChanged},
+          Case{"paygo_setup_card", Said::SetupCard}}) {
       UR_EXPECT_TRUE(PaygoAskViewOf(In(kind, "failed", at.id)).said == at.said);
     }
   }
