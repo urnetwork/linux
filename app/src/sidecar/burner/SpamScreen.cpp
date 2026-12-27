@@ -83,9 +83,9 @@ class SpamScreen : public Screen {
     page_->AddTitle(T_("burner_spam_model", "Look for spam with"));
     page_->AddCard(models_);
     page_->AddNote(T_("burner_spam_model_line",
-                      "Your filter always runs. A model also reads new mail that your filter "
-                      "lets through. It never reads mail with sign-in codes, from your contacts, "
-                      "or from people you wrote to lately."));
+                      "Your filter always runs. A model also reads new mail that your filter lets "
+                      "through. It never reads mail with a sign-in code or link. It reads mail "
+                      "from people you wrote to lately only if the sender check failed."));
     auto* reports = page_->AddGroup();
     reports_ = reports;
     report_ = Gtk::make_managed<Row>(T_("burner_spam_report", "Report spam to URnetwork"));
@@ -224,10 +224,11 @@ class SpamScreen : public Screen {
                                   "device sends URnetwork the message’s headers, never its text "
                                   "or attachments. Headers name the sender, the subject, your "
                                   "address and the servers the message passed through. URnetwork "
-                                  "uses them only to find the network that sent the message, "
-                                  "then deletes them, your address included. The report is not "
-                                  "linked to your account. Reporting is on at first; you can "
-                                  "turn it off here.");
+                                  "uses them only to find the network that sent the message, then "
+                                  "deletes them, your address included. The report is not linked "
+                                  "to your account. Reporting is on at first; you can turn it off "
+                                  "here. If you also turn on reporting to the sender’s provider, "
+                                  "that provider gets the whole message and your address.");
     report_->SetNote(snapshot.reports_wait
                          ? notice + "\n\n" + T_("burner_spam_report_wait",
                                                 "Nothing is sent before you agree.")

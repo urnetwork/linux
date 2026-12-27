@@ -660,7 +660,7 @@ inline Line NoticeWords(const std::string& state, const std::string& change, boo
 // What became of a report of spam (SidecarMailReport*), {} for nothing.
 inline Words ReportWords(const std::string& state) {
   if (state == "sending") return {"burner_spam_report_sending", "Reporting…"};
-  if (state == "sent") return {"burner_spam_reported", "Reported to URnetwork"};
+  if (state == "sent") return {"burner_spam_reported", "Reported"};
   if (state == "waiting")
     return {"burner_spam_report_waiting",
             "This report waits for your approval. Approve it, then choose Report spam again."};

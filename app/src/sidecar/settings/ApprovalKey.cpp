@@ -42,15 +42,15 @@ ApprovalKeyPart::ApprovalKeyPart(std::function<void()> makeCode)
   column_.AddCard(message_);
   codeFirst_.append(*MakeParagraph(
       T_("approval_key_code_first",
-         "Make a recovery code first. This is your only device, and if you lose its key, only "
-         "the code lets you back in.")));
+         "This is your only device. Make a recovery code first, so that you can get back in if "
+         "you lose it.")));
   auto* const make = MakeButton(ButtonKind::Primary, {T_("approval_key_make_code",
                                                          "Make a recovery code"),
                                                       [this] { makeCode_(); }});
   make->set_halign(Gtk::Align::START);
   codeFirst_.append(*make);
   withoutCode_ = MakeButton(ButtonKind::Text, {T_("approval_key_without_code",
-                                                  "Add the key without a code"),
+                                                  "Continue without one"),
                                                [this] { AskToAdd(true); }});
   withoutCode_->set_halign(Gtk::Align::START);
   codeFirst_.append(*withoutCode_);

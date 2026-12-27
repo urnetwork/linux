@@ -452,7 +452,7 @@ void CloudSetupScreen::DrawPlace(const Snapshot& snapshot, bool shows) {
     };
     add(T_("cloud_part_vm", "The machine"), snapshot.price->machine_micros);
     add(T_("cloud_disk", "Disk"), snapshot.price->disk_micros);
-    add(T_("cloud_price_boot_disk", "Small start disk"), snapshot.price->boot_disk_micros);
+    add(T_("cloud_price_boot_disk", "The machine's own disks"), snapshot.price->boot_disk_micros);
     add(T_("cloud_price_address", "Public address"), snapshot.price->address_micros);
   }
   prices_.Show(prices);

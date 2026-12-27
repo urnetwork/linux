@@ -134,7 +134,7 @@ void KeyBlock::Show(const std::optional<Keys>& keys, const std::optional<Provide
                                       InSentence(DayText(key->made_millis)));
       row.ShowWhole();
       row.SetNoteLines(-1);
-      row.SetTitle(key->state_id == urnet::SidecarTeamKeyUsed ? T_("team_key_used", "In use")
+      row.SetTitle(key->state_id == urnet::SidecarTeamKeyUsed ? T_("team_key_in_use", "In use")
                    : key->state_id == urnet::SidecarTeamKeyNext
                        ? T_("team_key_next", "New, not in use")
                        : Format(T_("team_key_past", "Old, readable until {}"),

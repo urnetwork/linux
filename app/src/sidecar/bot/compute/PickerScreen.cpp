@@ -246,7 +246,7 @@ void PickerScreen::MakeCombination() {
   combination_.SetUnder(0);
   combination_.AddCard(what_);
   combination_.AddNote(
-      T_("picker_harness_note", "Smaller models get more structure. Stronger models get less."));
+      T_("picker_harness_note", "More structure for smaller models, less for strong ones."));
   usePick_ =
       MakeButton(ButtonKind::Primary, {"", [this] {
                                          Act([key = pickKey_, revision = pickRevision_](

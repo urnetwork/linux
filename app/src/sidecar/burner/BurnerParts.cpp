@@ -941,7 +941,9 @@ void NoticeBar::AskReport() {
                                 "and the servers the message passed through. URnetwork uses them "
                                 "only to find the network that sent the message, then deletes "
                                 "them, your address included. The report is not linked to your "
-                                "account. Reporting is on at first; you can turn it off here.");
+                                "account. Reporting is on at first; you can turn it off here. If "
+                                "you also turn on reporting to the sender’s provider, that "
+                                "provider gets the whole message and your address.");
   report_ = std::make_unique<Sheet>(*this, AskReportWords(now_->report_to));
   report_->column().append(*MakeParagraph(notice));
   auto* foot = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);

@@ -84,11 +84,10 @@ constexpr LineWords kWords[] = {
      "What was stored with URnetwork has been deleted.",
      nullptr, ""},
     {"storage_end_held",
-     "URnetwork still has your mail, sessions and files. No day is set for deleting them, and "
-     "we’ll email you before one is.",
+     "URnetwork still has what you stored. No day is set for deleting it, and we’ll email you "
+     "before one is.",
      nullptr, ""},
-    {"storage_end_kept",
-     "URnetwork keeps your mail, sessions and files until {}. Then they’re deleted for good.",
+    {"storage_end_kept", "URnetwork keeps what you stored until {}. Then it’s deleted for good.",
      nullptr, "Y"},
     {"storage_end_moving",
      "Your storage is moving to a device of yours. Nothing is deleted meanwhile.",
@@ -103,7 +102,7 @@ constexpr LineWords kWords[] = {
      "Your plan has ended",
      nullptr, ""},
     {"storage_end_today",
-     "The last day has come. URnetwork can delete your mail, sessions and files at any moment.",
+     "The last day has come. URnetwork can delete what you stored at any moment.",
      nullptr, ""},
     {"storage_end_what",
      "That’s your files and mail, your agents’ sessions and notes, and the passwords and keys you "

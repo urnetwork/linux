@@ -168,7 +168,7 @@ void RoleChangeSheet::Fill(const Change& change, bool told) {
   if (change.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
   AddInboxLoss(words, change.inbox_keys,
               {change.asks_lose_keys, change.loses_keys,
-               T_("team_role_change_anyway", "I read this. Change it anyway."),
+               T_("team_role_change_anyway", "I read this. Change the role anyway."),
                [this, id = change.id](bool loses) { acts_.lose(id, loses); }});
   if (change.ends_invites)
     words.append(*MakeParagraph(

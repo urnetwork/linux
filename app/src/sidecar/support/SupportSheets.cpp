@@ -273,7 +273,8 @@ void AttachSheet::ShowLogs(const Snapshot& snapshot) {
     row.SetNoteLines(-1);
     row.SetNote(added ? StoredSize(snapshot.device_logs->byte_count)
                       : std::string(T_("support_device_logs_hint",
-                                       "You see the whole text first, then you add it.")));
+                                       "What the app wrote down about its own work. You see all "
+                                       "of it before you add it.")));
     if (reading) {
       row.SetBusy(true);
       return;
@@ -333,14 +334,15 @@ void AttachSheet::OpenPicture(const urnet::SidecarSupportFile& file) {
 // ---- this computer's logs --------------------------------------------------------
 
 DeviceLogsSheet::DeviceLogsSheet(Gtk::Widget& over, Asks ask, Main main, std::function<void()> left)
-    : LiveSheet(over, T_("support_device_logs_title", "This device’s logs"), std::move(left)),
+    : LiveSheet(over, T_("support_device_logs_title", "Logs to add"), std::move(left)),
       ask_(std::move(ask)),
       main_(std::move(main)) {
   column().append(*MakeParagraph(T_(
       "support_device_logs_warning",
-      "Support can read all of this. Keys and addresses are taken out, but look through it before "
-      "you add it.")));
-  column().append(*MakeLines(lines_, T_("support_device_logs_title", "This device’s logs")));
+                                    "This is everything that will be sent. Addresses, ids and "
+                                    "secrets are masked. Names of your devices and networks can "
+                                    "still be in it.")));
+  column().append(*MakeLines(lines_, T_("support_device_logs_title", "Logs to add")));
   full_ = MakeNote(T_("support_device_logs_files_full",
                       "This message can’t take another file. Remove one first."));
   full_->set_visible(false);
@@ -360,7 +362,7 @@ void DeviceLogsSheet::Show(const urnet::SidecarSupportDeviceLogs& logs) {
   foot_.Show({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}},
               // only what stands above goes
               {ButtonKind::Primary,
-               {T_("support_device_logs_add", "Add"),
+               {T_("support_device_logs_add", "Add to message"),
                 [this] { ask_([](const Controller& c) { c.addDeviceLogs(); }); }, false,
                 there_ && logs.can_add}}});
 }

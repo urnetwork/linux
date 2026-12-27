@@ -220,8 +220,8 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     Gtk::Box& words = question_.column();
     words.append(*MakeParagraph(
         Format(T_("storage_copy_take_over_body",
-                  "{0} keeps your network’s storage from now on, and {1} can’t be used for "
-                  "storage again."),
+                  "{0} keeps your network’s storage from now on, and {1} loses its access to your "
+                  "network."),
                device, old)));
     words.append(*MakeParagraph(
         0 < asked.current_at_millis

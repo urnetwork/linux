@@ -36,7 +36,7 @@ std::string CloudPartWords(const std::string& kind) {
   if (kind == urnet::SidecarCloudPartDisk)
     return T_("cloud_part_disk", "Its disk with your data");
   if (kind == urnet::SidecarCloudPartBootDisk)
-    return T_("cloud_part_boot_disk", "Its small start disk");
+    return T_("cloud_part_boot_disk", "Its own disks");
   if (kind == urnet::SidecarCloudPartAddress)
     return T_("cloud_part_address", "Its public address");
   if (kind == urnet::SidecarCloudPartNetwork) return T_("cloud_part_network", "Its network");

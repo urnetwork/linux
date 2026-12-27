@@ -353,7 +353,7 @@ class FolderList : public Gtk::Box {
     });
     const std::string& read = browse->read_id;
     says_.Show(
-        read == urnet::SidecarReadLoading ? std::string(T_("loading", "Loading"))
+        read == urnet::SidecarReadLoading ? std::string(T_("loading", "Loading..."))
         : read == urnet::SidecarReadContent || read == urnet::SidecarReadEmpty
             ? (browse->more  ? T_("repo_folders_browse_more",
                                   "There are more folders. Write the name of one that isn’t here.")

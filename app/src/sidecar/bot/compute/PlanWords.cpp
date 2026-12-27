@@ -44,7 +44,7 @@ std::string PlanErrorWords(const std::string& error, const std::string& other) {
               "setting them aside.");
   if (error == urnet::SidecarComputeErrorNotKept)
     return T_("compute_pay_not_kept",
-              "This device couldn’t save your purchase, so no payment page opened. Free up some "
+              "This device couldn’t save your purchase, so it didn’t go ahead. Free up some "
               "storage and try again.");
   if (error == urnet::SidecarComputeErrorPlanPayer)
     return T_("compute_change_payer",

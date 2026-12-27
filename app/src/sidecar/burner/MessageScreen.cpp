@@ -344,7 +344,7 @@ class MessageScreen : public Screen {
     spam_->set_visible(message.in_spam);
     spam_->SetNote(JoinFacts(
         {SpamText(message.spam_reason, message.spam_percent, message.spam_model_name),
-         message.spam_reported ? T_("burner_spam_reported", "Reported to URnetwork") : ""}));
+         message.spam_reported ? T_("burner_spam_reported", "Reported") : ""}));
     trash_->set_visible(message.in_trash);
     standing_->set_visible(message.in_spam || message.in_trash);
     const Line label = LabelWords(message.label);

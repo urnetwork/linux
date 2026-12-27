@@ -195,8 +195,8 @@ class TeamDomainsScreen : public ControllerScreen<Controller, Snapshot> {
                         : T_("team_mail_way_names", "One by one"));
       row.SetNoteLines(-1);
       row.SetNote(zone ? T_("team_mail_way_zone_note",
-                            "Hand _domainkey of your domain to our name servers. We keep every "
-                            "later key up to date.")
+                            "Hand the name below to our name servers once. We keep every later "
+                            "key up to date.")
                        : T_("team_mail_way_names_note",
                             "Set a record for each key. When a key changes, you set a new "
                             "record."));

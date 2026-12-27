@@ -97,7 +97,9 @@ std::string ErrorWords(const std::string& error, const std::string& name,
   if (error == urnet::SidecarPersonalPlanErrorOff)
     return T_("plans_off", "Your network’s policy turned this plan off.");
   if (error == urnet::SidecarPersonalPlanErrorNotEnded) {
-    return Format(T_("plans_error_not_ended", "{} still has this login. Disconnect again."),
+    return Format(T_("plans_error_not_ended",
+                     "The login is gone from this device, but {} couldn’t be told. Also remove "
+                     "URnetwork in that account’s settings."),
                   InSentence(company));
   }
   return Format(T_("plans_refused", "{}: that didn’t work"), InSentence(name));
