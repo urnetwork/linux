@@ -199,6 +199,7 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "public_name") return T_("approval_field_public_name", "Public name");
   if (label == "public_name_also")
     return T_("approval_field_public_name_also", "Also opens at");
+  if (label == "signs_out") return T_("approval_field_signs_out", "Also signs out");
   if (label == "port_program") return T_("approval_field_port_program", "Program on the port");
   if (label == "strangers") return T_("approval_field_strangers", "Strangers can reach it");
   if (label == "method") return T_("approval_field_method", "Type of call");
@@ -368,6 +369,31 @@ std::string ApprovalFieldText(const std::string& label, const std::string& text)
     if (!text.empty() && *end == '\0') return InOwnDigits(LocalDateTime(millis / 1000));
   }
   return text.empty() ? T_("none", "None") : SanitizeExternalDisplayText(text);
+}
+
+std::string SignsOutWords(const std::string& id, const std::string& device,
+                          const std::string& day, int64_t count, int64_t days) {
+  const bool one = !device.empty() && !day.empty();
+  if (id == "signs_out_browser" && one)
+    return Format(T_("approval_note_signs_out_browser",
+                     "This also signs out {0}, last used on {1}."),
+                  InSentence(device), InSentence(day));
+  if (id == "signs_out_their_browser" && one)
+    return Format(T_("approval_note_signs_out_their_browser",
+                     "This also signs out their browser {0}, last used on {1}."),
+                  InSentence(device), InSentence(day));
+  if (count <= 0 || days <= 0) return {};
+  if (id == "signs_out_browsers")
+    return Format(TN_("approval_note_signs_out_browsers",
+                      "This also signs out {0} browser you haven't used for {1} days.",
+                      "This also signs out {0} browsers you haven't used for {1} days.", count),
+                  CountText(count), CountText(days));
+  if (id == "signs_out_their_browsers")
+    return Format(TN_("approval_note_signs_out_their_browsers",
+                      "This also signs out {0} browser they haven't used for {1} days.",
+                      "This also signs out {0} browsers they haven't used for {1} days.", count),
+                  CountText(count), CountText(days));
+  return {};
 }
 
 std::string ApprovalNoteWords(const std::string& id, const std::string& line,

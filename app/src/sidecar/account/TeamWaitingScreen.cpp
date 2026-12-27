@@ -74,6 +74,22 @@ std::string BrowserNote(const Request& request) {
   return words.empty() ? Outside(request.browser_note_text) : words;
 }
 
+// Which of their browsers go when this one is let in, whole: from two on a line for each.
+std::string SignsOut(const Request& request) {
+  if (request.signs_out_note_id.empty()) return {};
+  const auto& browsers = ValuesOf(request.signs_out_browsers);
+  const bool one = browsers.size() == 1;
+  std::string text = settings::SignsOutWords(
+      request.signs_out_note_id, one ? Outside(browsers.front().name) : std::string(),
+      one ? DayText(browsers.front().last_use_millis) : std::string(),
+      static_cast<int64_t>(browsers.size()), request.signs_out_days);
+  if (text.empty()) text = Outside(request.signs_out_note_text);
+  if (one) return text;
+  for (const urnet::SidecarTeamSignedOutBrowser& browser : browsers)
+    text += "\n" + JoinFacts({Outside(browser.name), DayText(browser.last_use_millis)});
+  return text;
+}
+
 // Whether the question of the refusal is over the page: asked, or being sent.
 bool Refuses(const Request& request) {
   return request.state_id == urnet::SidecarTeamStepRefuse ||
@@ -159,7 +175,10 @@ class RequestParts {
     ShowSafetyNumber(*number_, number);
     const std::string letsIn = offered ? LetsPersonIn(device) : std::string();
     Set(*letsIn_, letsIn);
-    const std::string browser = offered ? BrowserNote(*request) : std::string();
+    std::string browser = offered ? BrowserNote(*request) : std::string();
+    if (const std::string signsOut = offered ? SignsOut(*request) : std::string();
+        !signsOut.empty())
+      browser += (browser.empty() ? "" : "\n\n") + signsOut;
     Set(*browser_, browser);
     asked_ = offered ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" +
                            request->reads_id + "\n" + letsIn + "\n" + browser
@@ -172,8 +191,8 @@ class RequestParts {
   }
   // What the person is asked about it, for Screen::SetFootRequest. "" where nothing is.
   const std::string& asked() const { return asked_; }
-  // The sentence on what a browser can do stands on the page, whole and last over the buttons:
-  // the sdk lets none in before it is told so, for each request anew.
+  // What a browser can do and which others it signs out stand on the page, whole and last over
+  // the buttons: the sdk lets none in before it is told so, for each request anew.
   bool saysBrowser() const { return !browser_->get_text().empty(); }
 
  private:
@@ -493,6 +512,16 @@ void AddPreviews(Areas& areas) {
   browser.request->browser_note_id = "does_admit_browser";
   browser.request->can_approve = false;  // until the page has said that the sentence stands there
   add("team-request-browser", browser);
+  browser.request->signs_out_note_id = "signs_out_their_browsers";
+  browser.request->signs_out_days = 90;
+  browser.request->signs_out_browsers = std::vector<urnet::SidecarTeamSignedOutBrowser>{};
+  for (const char* name : {"Firefox on Windows", "Chrome on macOS"}) {
+    urnet::SidecarTeamSignedOutBrowser gone;
+    gone.name = name;
+    gone.last_use_millis = g_get_real_time() / 1000 - int64_t{120} * 24 * 3600 * 1000;
+    browser.request->signs_out_browsers->push_back(gone);
+  }
+  add("team-request-browser-signs-out", browser);
   Snapshot refused = Sample();
   refused.refused = true;
   add("team-waiting-refused", refused);

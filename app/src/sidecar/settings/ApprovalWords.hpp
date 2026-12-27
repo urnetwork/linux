@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -23,6 +24,11 @@ std::string ApprovalFieldText(const std::string& label, const std::string& text)
 // build has no words for, or that lacks what it speaks of.
 std::string ApprovalNoteWords(const std::string& id, const std::string& line,
                               const std::string& device = {}, const std::string& time = {});
+// Which browsers letting one in signs out: the only one and the day it was last used, or how
+// many there are and for how many days nobody used them. "" for any other id, and for one
+// that lacks what it speaks of.
+std::string SignsOutWords(const std::string& id, const std::string& device,
+                          const std::string& day, int64_t count, int64_t days);
 // A line's value that is one of several choices. "" for one this build has no words for.
 std::string ApprovalValueWords(const std::string& id);
 // What an event of a calendar write does.
