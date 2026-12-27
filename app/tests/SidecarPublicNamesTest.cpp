@@ -35,7 +35,8 @@ UR_TEST(SidecarPublicNames_WhatFollowsStandsInTheForm) {
   const std::string make = wiring::FunctionBody(page, "void MakeForm(");
   UR_EXPECT_TRUE(wiring::Before(make, "words.append(*warned_);", "form_.SetAct("));
   UR_EXPECT_TRUE(wiring::Before(make, "words.append(*network_);", "form_.SetAct("));
-  UR_EXPECT_TRUE(wiring::Before(make, "publish_name_next", "form_.SetAct("));
+  UR_EXPECT_TRUE(wiring::Before(make, "words.append(*next_);", "form_.SetAct("));
+  UR_EXPECT_TRUE(wiring::Contains(form, "\"publish_name_next\""));
 }
 
 UR_TEST(SidecarPublicNames_StoppingIsAskedFirst) {
@@ -49,7 +50,8 @@ UR_TEST(SidecarPublicNames_StoppingIsAskedFirst) {
 UR_TEST(SidecarPublicNames_AnAddressIsGivenOnWhileItIsOpen) {
   const std::string page = Page();
   // it may be a secret link: no text has it, and no log
-  UR_EXPECT_TRUE(!wiring::Contains(page, "OpenUri("));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "OpenUri("));
+  UR_EXPECT_TRUE(wiring::Contains(page, "[url = form->terms_url] { ext_launch::OpenUri(url); }"));
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "ext_launch::OpenSignInPage(url)"));
   UR_EXPECT_TRUE(wiring::Contains(page, "name->url, name->host,\n                             true);"));
   UR_EXPECT_TRUE(wiring::Contains(
@@ -84,4 +86,63 @@ UR_TEST(SidecarPublicNames_TheLinkIsASecretAndANewOneIsAsked) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.newLink("));
   const std::string ask = wiring::FunctionBody(page, "void AskNewLink(");
   UR_EXPECT_TRUE(wiring::Before(ask, "Confirm(*this, question,", "c.newLink(key)"));
+}
+
+// A name on a domain of the network's own (decision 1532): the sdk says who is offered one, and
+// what the records and the simpler way mean stands before Publish, behind no press.
+UR_TEST(SidecarPublicNames_AnOwnDomainSaysWhatFollowsBeforePublish) {
+  const std::string page = Page();
+  const std::string form = wiring::FunctionBody(page, "void ShowForm(");
+  UR_EXPECT_TRUE(wiring::Contains(form, "publish_name_own_shown"));
+  UR_EXPECT_TRUE(wiring::Contains(form, "const bool agrees = own && !form->terms_url.empty();"));
+  UR_EXPECT_TRUE(wiring::Contains(form, "Outside(form->terms_version)"));
+  UR_EXPECT_TRUE(wiring::Before(form, "publish_name_own_next", "\"publish_name_next\""));
+  const std::string make = wiring::FunctionBody(page, "void MakeForm(");
+  for (const char* line : {"words.append(*wayCaution_);", "words.append(*shown_);",
+                           "words.append(*terms_);", "words.append(*next_);"}) {
+    UR_EXPECT_TRUE(wiring::Contains(make, line));
+  }
+  const std::string ways = wiring::FunctionBody(page, "void ShowWays(");
+  UR_EXPECT_TRUE(wiring::Contains(ways, "SetLine(*wayCaution_, !form.domain.empty() && cautions("));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(ways, "c.setRecordWay(way)"));
+  // with none proved the way leads to Custom domain, and nothing else is offered
+  const std::string domains = wiring::FunctionBody(page, "void ShowDomains(");
+  UR_EXPECT_TRUE(wiring::Before(domains, "urnet::SidecarPublishNameDomainsNone", "OpenDomains()"));
+  UR_EXPECT_TRUE(wiring::Contains(domains, "urnet::SidecarPublishNameDomainsRole"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "void OpenDomains("),
+                                  "context().open(Route{kTeamDomains})"));
+}
+
+// The address goes into the network's zone by the person's press alone, and with a CNAME record
+// what that lets URnetwork do stands right over the button, in one block with it.
+UR_TEST(SidecarPublicNames_AnOwnAddressIsAddedByOnePress) {
+  const std::string page = Page();
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.allowHost("));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.checkRecords("));
+  UR_EXPECT_TRUE(wiring::Before(page, "allowBlock_.append(*caution_);", "c.allowHost(key)"));
+  UR_EXPECT_TRUE(wiring::Before(page, "c.allowHost(key)", "allowBlock_.append(*allow_);"));
+  const std::string allow = wiring::FunctionBody(page, "void ShowAllow(");
+  UR_EXPECT_TRUE(wiring::Contains(allow, "name.record_way_id == urnet::SidecarPublishNameWayAlias"));
+  UR_EXPECT_TRUE(wiring::Contains(allow, "const bool offers = name.own && name.can_allow;"));
+  UR_EXPECT_FALSE(wiring::Contains(allow, "allowHost"));
+}
+
+// Each record stands whole with a Copy for its name and its value, unfolded while they are to be
+// set. A name of ours has none, and its page is as it was.
+UR_TEST(SidecarPublicNames_TheRecordsToSetAreInSight) {
+  const std::string page = Page();
+  const std::string record = wiring::FunctionBody(page, "void AddRecord(");
+  UR_EXPECT_TRUE(wiring::Contains(record, "{record.name, record.value}"));
+  UR_EXPECT_TRUE(wiring::Contains(record, "bot::MakeExact(value)"));
+  UR_EXPECT_TRUE(wiring::Contains(record, "CopyText(column, value)"));
+  const std::string shows = wiring::FunctionBody(page, "void ShowRecords(");
+  UR_EXPECT_TRUE(wiring::Contains(shows, "name.own && (toSet || isOpen)"));
+  UR_EXPECT_TRUE(wiring::Contains(shows, "recordsFold_.SetOpen(toSet || recordsShown_, !toSet);"));
+  const std::string state = wiring::FunctionBody(page, "std::string OwnStateText(");
+  UR_EXPECT_TRUE(
+      wiring::Before(state, "if (WaitsForCaa(name))", "publish_name_own_records_first"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "bool WaitsForCaa("),
+                                  "name.record_way_id != urnet::SidecarPublishNameWayAddress"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "bool IsOwnOpening("),
+                                  "return name.own &&"));
 }
