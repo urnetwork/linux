@@ -39,6 +39,9 @@ std::string StateText(const Copy& copy) {
   if (id == urnet::SidecarStorageCopyDamaged)
     return T_("storage_copy_damaged", "Part of it is damaged and is copied again");
   if (id == urnet::SidecarStorageCopyLeaving) return T_("storage_copy_leaving", "Being deleted");
+  if (id == urnet::SidecarStorageCopyAhead)
+    return T_("storage_copy_ahead",
+              "Has changes that your network’s storage doesn’t have, so it stays as it is");
   return {};
 }
 
@@ -76,7 +79,9 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                         [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
     PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
     const std::string holder = DeviceIn(now.holder_name);
-    Set(*about_, view.body == ReadBody::Content
+    // the network's own storage is no device that can be lost
+    Set(*about_, view.body == ReadBody::Content &&
+                         now.holder_kind_id != urnet::SidecarStorageHolderHosted
                      ? Format(T_("storage_copy_about",
                                  "A full copy on another device keeps your files if {} is lost."),
                               holder)
@@ -310,6 +315,13 @@ void AddPreviews(Areas& areas) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<StorageCopiesScreen>(sample)});
   };
   add("storage-copies", Sample());
+  Snapshot hosted = Sample();
+  hosted.holder_kind_id = urnet::SidecarStorageHolderHosted;
+  hosted.holder_name.clear();
+  hosted.rows = std::vector<Copy>{SampleCopy("1", urnet::SidecarStorageCopyGroupCopies,
+                                             "sam-laptop", urnet::SidecarStorageCopyAhead,
+                                             urnet::SidecarStorageCopyActionNone)};
+  add("storage-copies-ahead", hosted);
   Snapshot lost = Sample();
   lost.away_since_millis = 1'766'000'000'000;
   lost.rows->at(0).action_id = urnet::SidecarStorageCopyActionTakeOver;
