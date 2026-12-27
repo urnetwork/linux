@@ -7,6 +7,7 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitRules.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::settings {
 
@@ -187,6 +188,8 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "connection") return T_("approval_field_connection", "Connection");
   if (label == "service") return T_("approval_field_service", "Service");
   if (label == "public_name") return T_("approval_field_public_name", "Public name");
+  if (label == "public_name_also")
+    return T_("approval_field_public_name_also", "Also opens at");
   if (label == "port_program") return T_("approval_field_port_program", "Program on the port");
   if (label == "strangers") return T_("approval_field_strangers", "Strangers can reach it");
   if (label == "method") return T_("approval_field_method", "Type of call");
@@ -423,7 +426,7 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_check_asks", "This wasn’t approved automatically.");
   if (id == "check_attached")
     return T_("approval_note_check_attached",
-              "It gives work to a session on one of your devices.");
+              "It gives work to a session of another harness on one of your devices.");
   if (id == "check_budget")
     return T_("approval_note_check_budget",
               "Its budget is above what can be approved automatically.");
@@ -487,6 +490,24 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_does_admit_device",
               "The new device gets access to your network. Approve only if it shows the same "
               "safety number.");
+  if (id == "does_admit_browser")
+    return T_("approval_note_does_admit_browser",
+              "This is a browser. While ur.io is open in it, the code that the site sends can act "
+              "for the person who uses it, and can let in other devices that keep their access.");
+  if (id == "does_prompt_agent")
+    return T_("approval_note_does_prompt_agent",
+              "This device can give that one session tasks and stop them. The session reads and "
+              "changes the files it can use now, for this person too. What their tasks cost "
+              "stops at the limit here, and none of them uses a plan of yours. For them it "
+              "opens no web page, mail, calendar, connected service or shell, starts no other "
+              "agent, and writes nothing where others in your team can read it. This person "
+              "gets an answer only after you read it and send it. The files it changes stay, "
+              "and you or your agents may run them later. What this person writes stays in the "
+              "session too, and its agents read it at your next task there.");
+  if (id == "does_see_agent")
+    return T_("approval_note_does_see_agent",
+              "This device can see whether that one session works or waits, and nothing of what "
+              "it works on.");
   if (id == "does_attached_task")
     return T_("approval_note_does_attached_task",
               "The whole task goes to a session on that device. It runs on your plan, with that "

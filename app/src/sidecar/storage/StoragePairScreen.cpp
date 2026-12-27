@@ -99,9 +99,9 @@ class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
     intro_->set_text(
         snapshot->can_pair
             ? T_("storage_pair_intro",
-                 "Paired devices can reach each other’s services and sessions and read mail "
-                 "from the receiving device. Each keeps its own storage. Keep the app open "
-                 "on both devices.")
+                 "Paired devices can reach each other’s services and bot sessions and read mail "
+                 "from the receiving device. Each keeps its own storage. Keep the app open on "
+                 "both devices.")
             : CannotPair(snapshot->reason_id));
     if (!snapshot->can_pair) read().set_visible(false);
     if (snapshot->number) {
@@ -147,7 +147,7 @@ class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
     Confirm(*this,
             {Format(T_("storage_pair_unpair_title", "Unpair {}?"), InSentence(name)),
              T_("storage_pair_unpair_body",
-                "After that, neither device reaches the other’s services, sessions or mail. "
+                "After that, neither device reaches the other’s services, bot sessions or mail. "
                 "Each keeps its own storage."),
              T_("storage_pair_unpair", "Unpair"), true},
             // a pairing that ended by itself meanwhile takes no act: the controller

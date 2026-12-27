@@ -372,8 +372,9 @@ std::vector<std::string> OfferLines(const Move& move, const std::string& whole) 
                               "What’s above that is paid from your credit: about {} a month."),
                            InSentence(MoneyText(move.month_nano_usd, Money::Balance))));
   lines.push_back(T_("storage_move_offer_plan_end",
-                     "When your plan ends, what you’ve stored stays readable, but new mail and "
-                     "files need credit."));
+                     "When your plan ends, new mail and files need credit. Without credit, you "
+                     "can still read what you’ve stored for 90 days, or for 30 if you ended the "
+                     "plan yourself. Then we delete it. We’ll email you first."));
   if (!whole.empty()) lines.push_back(whole);
   const auto& devices = ValuesOf(move.devices);
   for (const MoveDevice& device : devices) {
