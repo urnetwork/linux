@@ -12,6 +12,7 @@
 #include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
+#include "sidecar/burner/IndexerNotice.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::burner {
@@ -202,11 +203,20 @@ class ReviewSheet : public Sheet {
              danger});
   }
 
-  void Show(const urnet::SidecarMailIndexerReview& review, const std::vector<std::string>& lines) {
+  // `readers`: who could read the mail there (SidecarMailReaders*), right under the first line.
+  void Show(const urnet::SidecarMailIndexerReview& review, const std::vector<std::string>& lines,
+            const std::string& readers) {
     number_ = review.number;
-    if (drawn_.Changes(lines)) {
+    std::vector<std::string> said = lines;
+    if (const std::string warns = ReadersText(readers); !warns.empty())
+      said.insert(said.begin() + (said.empty() ? 0 : 1), warns);
+    if (drawn_.Changes(said)) {
       while (auto* child = body_->get_first_child()) body_->remove(*child);
-      for (const std::string& line : lines) AddNoteTo(*body_, line);
+      for (size_t at = 0; at < lines.size(); ++at) {
+        AddNoteTo(*body_, lines[at]);
+        if (at > 0) continue;
+        if (auto* warning = MakeReadersWarning(readers)) body_->append(*warning);
+      }
     }
     const std::string why =
         review.error_id.empty() ? std::string() : std::string(Say_(ErrorWords(review.error_id)));
@@ -221,7 +231,7 @@ class ReviewSheet : public Sheet {
       return;
     }
     std::string asked;
-    for (const std::string& line : lines) asked += line + "\n";
+    for (const std::string& line : said) asked += line + "\n";
     SetAccept(*primary(), asked, can);
   }
 
@@ -311,13 +321,23 @@ class IndexerScreen : public Screen {
     waysRead_ = Gtk::make_managed<ReadBox>(*ways_, 3);
     waysRead_->OnRetry([this] { Refresh(); });
     setup_->AddBlock(*waysRead_);
+    ownStorage_ = setup_->AddNote(
+        T_("burner_indexer_own_computer",
+           "This network keeps its own storage. To receive mail while your devices are off, it "
+           "needs an always-on computer of its own running ur, with mail turned on."));
+    askOwner_ = setup_->AddNote(
+        T_("burner_indexer_own_computer_owner", "An Owner of this network can set it up."));
   }
 
   void DrawSetup() {
     receiver_->set_visible(!held_.receiver.empty());
     receiver_->set_text(
         Format(T_("burner_provider_elsewhere", "Mail is on {}."), InSentence(held_.receiver)));
-    ask_->set_visible(held_.ask == urnet::SidecarBurnerAskAdmin);
+    // its mail needs a computer of the network's own, which no rented one is
+    const bool ownStorage = !held_.computer_ask.empty();
+    ownStorage_->set_visible(ownStorage);
+    askOwner_->set_visible(held_.computer_ask == urnet::SidecarBurnerAskOwner);
+    ask_->set_visible(!ownStorage && held_.ask == urnet::SidecarBurnerAskAdmin);
     waysRead_->Show(ViewOf(held_.options_read, {}));
     DrawWays();
     if (!store_.get()) return;
@@ -406,6 +426,8 @@ class IndexerScreen : public Screen {
   void MakeStanding() {
     standing_ = MakeInner();
     page_->AddBlock(*standing_);
+    notice_ = Gtk::make_managed<IndexerNotice>();
+    standing_->AddCard(*notice_);
     auto* card = standing_->AddGroup();
     status_ = Gtk::make_managed<Row>(T_("burner_indexer_standing", "Indexer set up"));
     card->Add(*status_);
@@ -417,6 +439,9 @@ class IndexerScreen : public Screen {
     standing_->AddCard(*problem_);
     machines_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     standing_->AddBlock(*machines_);
+    // every member's own, also of one who may not see the computer
+    saved_ = Gtk::make_managed<KeyedRows>();
+    standing_->AddCard(*saved_);
     standing_->AddTitle(T_("burner_search_indexers", "Search indexers"));
     devices_ = Gtk::make_managed<KeyedRows>();
     searchRead_ = Gtk::make_managed<ReadBox>(*devices_, 2);
@@ -436,7 +461,9 @@ class IndexerScreen : public Screen {
                          : Format(T_("burner_indexer_receives", "Receives mail for {}"), domains));
     full_->set_visible(held_.storage_full);
     problem_->set_visible(held_.receiver_problem);
+    notice_->Show(held_.notice, held_.saved_mail == urnet::SidecarMailSavedShared);
     DrawMachines();
+    DrawSaved();
 
     const ReadView view = ViewOf(held_.search_read, {});
     searchRead_->set_visible(held_.search_read.has_value());
@@ -474,9 +501,37 @@ class IndexerScreen : public Screen {
         }};
   }
 
+  // The switch asks first, both ways, and shows what the core has: it stays as it was until
+  // the person confirmed and the machine has it.
+  void DrawSaved() {
+    const bool shared = held_.saved_mail == urnet::SidecarMailSavedShared;
+    std::vector<KeyedRows::Item> rows;
+    if (shared || held_.saved_mail == urnet::SidecarMailSavedNotShared) {
+      const std::string task = ActText(held_.mailbox_task);
+      const bool busy = Running(held_.mailbox_task);
+      rows.push_back({"saved",
+                      (shared ? "1" : "0") + std::string(held_.can_share_mail ? "c" : "") +
+                          (busy ? "b" : "") + task + std::to_string(held_.version),
+                      [this, shared, task, busy](Row& row) {
+                        row.SetTitle(shared ? T_("burner_indexer_mail_shared",
+                                                 "You let it search your saved mail")
+                                            : T_("burner_indexer_mail_allow",
+                                                 "Let it read your mail"));
+                        row.ShowWhole();
+                        row.SetNoteLines(-1);
+                        row.SetNote(task);
+                        row.SetSwitch(shared, [this](bool on) {
+                          Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); });
+                        });
+                        row.SetBusy(busy);
+                        row.set_sensitive(held_.can_share_mail && !busy);
+                      }});
+    }
+    saved_->Show(rows);
+  }
+
   void DrawMachines() {
-    if (!drawnMachines_.Changes(StampOf(held_.machines) + StampOf(held_.mailbox_task) +
-                                (held_.can_change ? "c" : ""))) {
+    if (!drawnMachines_.Changes(StampOf(held_.machines) + (held_.can_change ? "c" : ""))) {
       return;
     }
     while (auto* child = machines_->get_first_child()) machines_->remove(*child);
@@ -522,8 +577,6 @@ class IndexerScreen : public Screen {
         row->OnPress([this] { context().follow(Section::Bot, {Route{"T7"}}); });
       }
     }
-    const std::string mailbox = ActText(held_.mailbox_task);
-    if (!mailbox.empty()) add(mailbox);
     if (machine.month_nano_usd > 0) {
       add(Format(T_("compute_per_month", "{} a month"),
                  MoneyText(machine.month_nano_usd, Money::Price)));
@@ -554,17 +607,9 @@ class IndexerScreen : public Screen {
   }
 
   std::vector<Action> MachineActions(const Machine& machine) {
-    const bool mailbox = held_.can_change && !Running(held_.mailbox_task);
     const bool stopped =
         machine.state == "stopped" || machine.state == "stopping" || machine.state == "failed";
-    const auto review = [this](bool on) {
-      return [this, on] { Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); }); };
-    };
-    std::vector<Action> actions{
-        {T_("burner_indexer_mail_allow", "Let it read your mail"), review(true), false, mailbox},
-        {T_("burner_indexer_mail_stop", "Stop it reading your mail"), review(false), false,
-         mailbox},
-    };
+    std::vector<Action> actions;
     if (!stopped) {
       actions.push_back({T_("burner_indexer_stop", "Stop the indexer"),
                          [this, id = machine.enclave_id] {
@@ -643,7 +688,13 @@ class IndexerScreen : public Screen {
           }
         }
       }
-      lines.push_back(JoinFacts({name, TheirText(review.terms)}));
+      lines.push_back(name);
+      if (review.on && !review.keeper_id.empty())
+        lines.push_back(Format(T_("burner_indexer_keeper_terms",
+                                  "If Cathedral loses this computer, {} starts a new one by "
+                                  "itself, at most twice a week. Owners and Admins are told each "
+                                  "time."),
+                               InSentence(name)));
     }
     if (!stop && !remove && !keeper) {
       lines.push_back(review.on ? T_("burner_indexer_mail_allow_line",
@@ -667,7 +718,9 @@ class IndexerScreen : public Screen {
                                 "{} is already set aside for it. This doesn’t change that."),
                              MoneyText(review.commitment_nano_usd, Money::Price)));
     }
-    review_.get()->Show(review, lines);
+    // who could read it all is said wherever it is let in, whoever set the computer up
+    const bool lets = !stop && !remove && !keeper && review.on;
+    review_.get()->Show(review, lines, lets && held_.notice ? held_.notice->readers : "");
   }
 
   ControllerHolder<Indexer, IndexerSnapshot>* indexer_ = nullptr;
@@ -687,6 +740,10 @@ class IndexerScreen : public Screen {
   MessageCard* full_ = nullptr;
   MessageCard* problem_ = nullptr;
   Gtk::Box* machines_ = nullptr;
+  IndexerNotice* notice_ = nullptr;
+  KeyedRows* saved_ = nullptr;
+  Gtk::Label* ownStorage_ = nullptr;
+  Gtk::Label* askOwner_ = nullptr;
   ReadBox* searchRead_ = nullptr;
   KeyedRows* devices_ = nullptr;
   Drawn<std::string> drawnMachines_;

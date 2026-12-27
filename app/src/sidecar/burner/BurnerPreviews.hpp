@@ -34,6 +34,13 @@ inline std::string Ago(int64_t minutes) {
   return std::to_string((static_cast<int64_t>(std::time(nullptr)) - minutes * 60) * 1000);
 }
 
+// The notice of a rented computer that receives the mail, as the sdk writes it.
+inline std::string RentedNotice(const std::string& more) {
+  return R"({"key":"k1","enclave_id":"n1","provider":"cathedral","provider_name":"Cathedral","readers":"cathedral",
+    "set_up_by":"Dana Lee","set_up_by_device":"dana-desktop","set_up_at_millis":)" +
+         Ago(60 * 5) + more + "}";
+}
+
 // The pages that open beside Burner's home, `home` being what stands there.
 void AddPagePreviews(Areas& areas, const Areas::Factory& home);
 

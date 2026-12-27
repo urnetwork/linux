@@ -130,11 +130,13 @@ class PlanSheet : public LiveSheet {
   Gtk::Label* reason_ = nullptr;
   std::vector<Gtk::Label*> notes_;
   std::string said_;
+  Gtk::Button* lead_ = nullptr;  // to what an enclave's start is missing
   Gtk::Button* next_ = nullptr;
   Gtk::Button* finish_ = nullptr;
   Gtk::Button* check_ = nullptr;
   Gtk::Button* copy_ = nullptr;
   Gtk::Button* leave_ = nullptr;
+  bool leadsToPlan_ = false;
   std::string offer_;
   std::string url_;
 };

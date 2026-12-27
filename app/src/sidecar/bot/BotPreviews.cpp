@@ -706,6 +706,29 @@ urnet::SidecarComputePlansSnapshot TermsOf() {
   return plans;
 }
 
+// A computer that receives the network's mail: who could read it stands over its button.
+urnet::SidecarComputePlansSnapshot MailTermsOf() {
+  urnet::SidecarComputePlansSnapshot plans = TermsOf();
+  plans.sheet = urnet::SidecarComputeSheetIndexer;
+  auto& launch = *plans.launch;
+  launch.role = launch.terms->role = "indexer";
+  launch.name = launch.terms->name = "mail-indexer";
+  launch.terms->shape = "cpu-1";
+  launch.terms->provider = "cathedral";
+  launch.terms->provider_name = "Cathedral";
+  launch.terms->region_claim.clear();
+  launch.terms->mail_readers = urnet::SidecarMailReadersCathedral;
+  return plans;
+}
+
+// Refused before anything was made or paid for.
+urnet::SidecarComputePlansSnapshot RefusedOf(const char* error) {
+  urnet::SidecarComputePlansSnapshot plans = LaunchOf();
+  plans.launch->error_id = error;
+  plans.launch->device_limit = 12;
+  return plans;
+}
+
 // ---- an agent -------------------------------------------------------------------------
 
 urnet::SidecarAgentSnapshot AgentOf() {
@@ -1207,6 +1230,21 @@ void AddBotPreviews(Areas& areas) {
   harnesses("bot-create-terms", [] {
     HarnessesScreen::Sample sample = HarnessesOf(4);
     sample.plans = TermsOf();
+    return sample;
+  });
+  harnesses("bot-create-mail-terms", [] {
+    HarnessesScreen::Sample sample = HarnessesOf(4);
+    sample.plans = MailTermsOf();
+    return sample;
+  });
+  harnesses("bot-create-credit-first", [] {
+    HarnessesScreen::Sample sample = HarnessesOf(4);
+    sample.plans = RefusedOf(urnet::SidecarComputeErrorCreditFirst);
+    return sample;
+  });
+  harnesses("bot-create-device-limit", [] {
+    HarnessesScreen::Sample sample = HarnessesOf(4);
+    sample.plans = RefusedOf(urnet::SidecarComputeErrorDeviceLimit);
     return sample;
   });
   agent("bot-agent", "", AgentOf);

@@ -1860,6 +1860,8 @@ burner_indexer_not_answered
 burner_indexer_not_set_up
 burner_indexer_notice
 burner_indexer_online
+burner_indexer_own_computer
+burner_indexer_own_computer_owner
 burner_indexer_own_storage
 burner_indexer_pending
 burner_indexer_problem
@@ -3901,6 +3903,8 @@ learn_more_protocol_page
 left_data_body
 left_data_erase
 left_data_title
+left_data_unknown
+left_data_ur_too
 licenses
 licenses_data_header
 licenses_intro
@@ -4113,6 +4117,13 @@ models_residency_custodian
 models_residency_line
 models_residency_off_holder
 models_residency_off_tee
+models_search_engine
+models_search_engine_auto
+models_search_engine_auto_note
+models_search_engine_not_offered
+models_search_engine_one_note
+models_search_engine_price
+models_search_engine_team_off
 models_seller_prices
 models_speed
 models_team_rule
@@ -7095,6 +7106,11 @@ templates_wordings
 thanks_for_building_the_new_internet_with_us
 thanks_for_the_feedback
 there_was_an_error_logging_in
+thread_search_passed_busy
+thread_search_passed_closed
+thread_search_passed_payment
+thread_search_passed_refused
+thread_search_passed_unavailable
 top200
 top200_bound_detail
 top200_bound_status

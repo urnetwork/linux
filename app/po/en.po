@@ -5201,8 +5201,8 @@ msgstr "Burner and Bot are on for {}. Install the beta build on each device wher
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
 msgctxt "beta_in_pro_testflight"
-msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
-msgstr "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
+msgstr "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
 msgctxt "beta_in_title"
@@ -10496,6 +10496,16 @@ msgctxt "burner_indexer_online"
 msgid "Indexer online"
 msgstr "Indexer online"
 
+#. Burner > Mail indexer, where none stands and the network keeps its files and mail on its own devices, not with URnetwork. ur is a program’s name and isn’t translated.
+msgctxt "burner_indexer_own_computer"
+msgid "This network keeps its own storage. To receive mail while your devices are off, it needs an always-on computer of its own running ur, with mail turned on."
+msgstr "This network keeps its own storage. To receive mail while your devices are off, it needs an always-on computer of its own running ur, with mail turned on."
+
+#. Burner > Mail indexer, right after burner_indexer_own_computer, for a person who can’t do it. Owner is a role in the network, as in burner_indexer_ask.
+msgctxt "burner_indexer_own_computer_owner"
+msgid "An Owner of this network can set it up."
+msgstr "An Owner of this network can set it up."
+
 #. Burner, a product name, is the app's private email and password manager. Why the network can't rent a cloud computer for its mail: a network on the free plan, or on Pro without a compute plan, keeps its files on its own devices.
 msgctxt "burner_indexer_own_storage"
 msgid "Your network keeps its own storage, so its mail needs a computer of yours that stays on."
@@ -12521,6 +12531,11 @@ msgstr "This calendar isn’t there anymore."
 msgctxt "calendar_add_error_not_allowed"
 msgid "This device can’t change your calendars. Use another of your devices."
 msgstr "This device can’t change your calendars. Use another of your devices."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add). An error: the address is a name that only the person’s own network answers, for example a NAS at home. Only URnetwork’s program for computers reaches it yet. ur is that program’s command and isn’t translated.
+msgctxt "calendar_add_error_private_name"
+msgid "This address is in your own network. For now it works in the desktop app for Windows or Linux, and in ur."
+msgstr "This address is in your own network. For now it works in the desktop app for Windows or Linux, and in ur."
 
 #. Adding a calendar for the person’s AI agents to use (calendar_add). An error.
 msgctxt "calendar_add_error_rejected"
@@ -15052,6 +15067,11 @@ msgctxt "confirm_save_disclosure_accept"
 msgid "This accepts the text below for every later run."
 msgstr "This accepts the text below for every later run."
 
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say which SSH key is made or added, which git repository agents may use, or which git host is trusted.
+msgctxt "confirm_save_git_host"
+msgid "Your agents can use git outside URnetwork with this. Each push still asks you."
+msgstr "Your agents can use git outside URnetwork with this. Each push still asks you."
+
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.
 msgctxt "confirm_save_go_app_budget"
 msgid "The app may spend up to this much every day, from your balance."
@@ -15116,6 +15136,11 @@ msgstr "Every agent in your network will follow this, not only yours."
 msgctxt "confirm_save_program"
 msgid "Every later run of this program will follow this version."
 msgstr "Every later run of this program will follow this version."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say whose key it is, its models and its monthly limit. The key is the person's own at a company that runs AI models, which bills them.
+msgctxt "confirm_save_provider_key"
+msgid "Your agents can spend from this key without asking you, with these models and up to this limit."
+msgstr "Your agents can spend from this key without asking you, with these models and up to this limit."
 
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.
 msgctxt "confirm_save_reviewer"
@@ -20023,6 +20048,11 @@ msgctxt "extension_waiting_pick_location"
 msgid "You can also pick another location or \"Best available provider\" in the list."
 msgstr "You can also pick another location or \"Best available provider\" in the list."
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.
+msgctxt "extension_waiting_sign_in"
+msgid "You may be out of data. Sign in again to check."
+msgstr "You may be out of data. Sign in again to check."
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
@@ -20657,6 +20687,11 @@ msgctxt "git_key_add"
 msgid "Add an SSH key"
 msgstr "Add an SSH key"
 
+#. ur.io, the key origin's own sheet that takes an SSH key that the person has, under the passphrase's field: advice to keep the key's file safe.
+msgctxt "git_key_bare"
+msgid "A key file without a passphrase works for anyone who gets the file."
+msgstr "A key file without a passphrase works for anyone who gets the file."
+
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The other choice: a key the person already has.
 msgctxt "git_key_bring"
 msgid "Use my key"
@@ -20692,6 +20727,11 @@ msgctxt "git_key_first_note"
 msgid "{} opens with an SSH key, and you have none yet."
 msgstr "{} opens with an SSH key, and you have none yet."
 
+#. ur.io, the key origin's own sheet that makes or takes an SSH key: the git server that the page named, which this sheet can't check. {host} is its name.
+msgctxt "git_key_for"
+msgid "ur.io asks for this key for {host}. The key opens any host that you add it to."
+msgstr "ur.io asks for this key for {host}. The key opens any host that you add it to."
+
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {device} is a device's name.
 msgctxt "git_key_former"
 msgid "{} had this key and isn’t yours any more. Replace the key, then remove the old one at each host."
@@ -20716,6 +20756,16 @@ msgstr "This device makes a new key. You then add its public half at the host."
 msgctxt "git_key_name"
 msgid "Name for this key"
 msgstr "Name for this key"
+
+#. ur.io, the key origin's own sheet that makes or takes an SSH key, above the button: where the key is kept, and that a browser that is the person's only device loses it with its data. Recovery words are the 24 words that restore an account.
+msgctxt "git_key_only_copy"
+msgid "Your own devices keep this key encrypted. If this browser is your only one, clearing its data deletes the key, and your recovery words don’t bring it back."
+msgstr "Your own devices keep this key encrypted. If this browser is your only one, clearing its data deletes the key, and your recovery words don’t bring it back."
+
+#. ur.io, the key origin's own sheet that takes an SSH key that the person has: the label of the field for the private key's text, below the button that chooses its file.
+msgctxt "git_key_paste_field"
+msgid "Or paste the key’s text"
+msgstr "Or paste the key’s text"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Stands for a key's name where it was pasted and not a file.
 msgctxt "git_key_pasted"
@@ -20956,6 +21006,11 @@ msgstr "Your team has turned off git hosts outside URnetwork."
 msgctxt "git_refused_own_connection"
 msgid "Only this device’s own connection reaches this host. Add the host again to allow it."
 msgstr "Only this device’s own connection reaches this host. Add the host again to allow it."
+
+#. ur.io, Git and sign-ins: the git server's port can't be reached by a browser at all. The apps on a phone or a computer reach it.
+msgctxt "git_refused_own_never"
+msgid "A browser can’t reach this host. An app on a phone or a computer can."
+msgstr "A browser can’t reach this host. An app on a phone or a computer can."
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.
 msgctxt "git_refused_own_off"
@@ -23062,6 +23117,16 @@ msgctxt "left_data_title"
 msgid "Erase this device’s data?"
 msgstr "Erase this device’s data?"
 
+#. A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.
+msgctxt "left_data_unknown"
+msgid "Data that can’t be read"
+msgstr "Data that can’t be read"
+
+#. On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.
+msgctxt "left_data_ur_too"
+msgid "If you use {} in the terminal, it is signed out of the chosen networks too."
+msgstr "If you use {} in the terminal, it is signed out of the chosen networks too."
+
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
 msgid "Licenses"
@@ -24328,6 +24393,41 @@ msgstr "Turns off models from {}: no company is named as holding their machines.
 msgctxt "models_residency_off_tee"
 msgid "Turns off models from {}: they don’t run in a TEE."
 msgstr "Turns off models from {}: they don’t run in a TEE."
+
+#. Settings of the bot's models, the row that says which company web searches go to. The row's title, and the setting's name in a list of settings.
+msgctxt "models_search_engine"
+msgid "Web search engine"
+msgstr "Web search engine"
+
+#. Settings of the bot's models, the row that says which company web searches go to. The first choice, and the row's value for it.
+msgctxt "models_search_engine_auto"
+msgid "Automatic"
+msgstr "Automatic"
+
+#. Settings of the bot's models, the row that says which company web searches go to. Under the choice Automatic. {first} and {next} are the companies' names.
+msgctxt "models_search_engine_auto_note"
+msgid "{0} first. {1} gets a search that {0} can't take, and then both may have read it."
+msgstr "{0} first. {1} gets a search that {0} can't take, and then both may have read it."
+
+#. Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.
+msgctxt "models_search_engine_not_offered"
+msgid "{} isn't offered now."
+msgstr "{} isn't offered now."
+
+#. Settings of the bot's models, the row that says which company web searches go to. Under the choice of one company alone, {provider}, which is its name.
+msgctxt "models_search_engine_one_note"
+msgid "Searches go to {} alone. If it can't take one, there is no search."
+msgstr "Searches go to {} alone. If it can't take one, there is no search."
+
+#. Settings of the bot's models, the row that says which company web searches go to. Beside a company: what one search costs, as an amount with its currency.
+msgctxt "models_search_engine_price"
+msgid "{} a search"
+msgstr "{} a search"
+
+#. Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.
+msgctxt "models_search_engine_team_off"
+msgid "Your team doesn't allow searches with {}."
+msgstr "Your team doesn't allow searches with {}."
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
 msgctxt "models_seller_prices"
@@ -29677,11 +29777,6 @@ msgctxt "provider_keys_failed"
 msgid "Your provider keys couldn’t be read."
 msgstr "Your provider keys couldn’t be read."
 
-#. Bot > Plans > Your provider keys on ur.io, where a key can't be typed yet: under the list, and under a notice that asks for a new key
-msgctxt "provider_keys_in_app"
-msgid "Add or replace a key in the app on a phone or computer."
-msgstr "Add or replace a key in the app on a phone or computer."
-
 #. After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.
 msgctxt "provider_keys_removed"
 msgid "Removed from your devices. It still works until you delete it at {}."
@@ -32715,6 +32810,11 @@ msgctxt "sheet_fact_minutes_asked"
 msgid "An agent may ask for at most"
 msgstr "An agent may ask for at most"
 
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the label of a line. After it a model's name and two amounts in dollars that the person typed: for a million tokens of input, and for a million tokens of output.
+msgctxt "sheet_fact_model_price"
+msgid "The price you entered, per million tokens in and out"
+msgstr "The price you entered, per million tokens in and out"
+
 #. A line of what the person’s passkey confirms, in ur.io’s own window in a browser, before old versions of files are deleted (old_versions_title) or before such a deletion is stopped: the label of the line. Before a number: the deletion that is stopped takes that many files beside the one named above.
 msgctxt "sheet_fact_more_files"
 msgid "More files in it"
@@ -32885,10 +32985,25 @@ msgctxt "sheet_window_title"
 msgid "Go on in a window of its own"
 msgstr "Go on in a window of its own"
 
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over whose access to which git repository of the team it is: what happens.
+msgctxt "sheet_word_access_given"
+msgid "Gives access to a repository"
+msgstr "Gives access to a repository"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over whose access to which git repository of the team it is: what happens.
+msgctxt "sheet_word_access_taken_back"
+msgid "Ends access to a repository"
+msgstr "Ends access to a repository"
+
 #. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): in place of a person's address, and warns: the team has signed no address for them, so only their member ID, on the next line, says who they are.
 msgctxt "sheet_word_address_unsigned"
 msgid "Your team hasn’t signed an address for this person. Check the member ID."
 msgstr "Your team hasn’t signed an address for this person. Check the member ID."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the title of one change that the passkey confirms, about a Team. Under it stand how many admins had to sign a change until now, and how many must from now on.
+msgctxt "sheet_word_admins_needed"
+msgid "Changes how many admins must sign"
+msgstr "Changes how many admins must sign"
 
 #. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): after the label Agent: the setting is for each of them.
 msgctxt "sheet_word_all_agents"
@@ -32970,6 +33085,56 @@ msgctxt "sheet_word_files_lost"
 msgid "Nobody can open them any more, on any device. That can’t be undone."
 msgstr "Nobody can open them any more, on any device. That can’t be undone."
 
+#. ur.io, the sheet that asks for the passkey, what happens, above the host's name and its key's fingerprint: git takes this server's key from now on.
+msgctxt "sheet_word_git_host"
+msgid "Trusts a git host’s key"
+msgstr "Trusts a git host’s key"
+
+#. ur.io, the sheet that asks for the passkey, what happens, above the key's name and fingerprint: the person adds an SSH key that they already have.
+msgctxt "sheet_word_git_key_brought"
+msgid "Adds your own SSH key"
+msgstr "Adds your own SSH key"
+
+#. ur.io, the sheet that asks for the passkey, what happens, above the key's name and fingerprint: this browser makes a new SSH key for git.
+msgctxt "sheet_word_git_key_made"
+msgid "Makes a new SSH key"
+msgstr "Makes a new SSH key"
+
+#. ur.io, the sheet that asks for the passkey, what happens, above the new key's name, its fingerprint and the repositories that it opens: an SSH key takes another's place.
+msgctxt "sheet_word_git_key_replaced"
+msgid "Replaces an SSH key"
+msgstr "Replaces an SSH key"
+
+#. ur.io, the sheet that asks for the passkey, what happens, above the repository's name and the key that opens it: the person's agents may use this git repository.
+msgctxt "sheet_word_git_repository"
+msgid "Lets your agents use a repository"
+msgstr "Lets your agents use a repository"
+
+#. ur.io, the sheet that asks for the passkey, what happens, above the repository's name and the key that opens it: the person's agents may use this git repository, also those that run on the person's cloud computers.
+msgctxt "sheet_word_git_repository_cloud"
+msgid "Lets your agents use a repository, on your cloud computers too"
+msgstr "Lets your agents use a repository, on your cloud computers too"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: the models or the monthly limit of the person's own key change.
+msgctxt "sheet_word_key_changed"
+msgid "Changes what your own key may be used for"
+msgstr "Changes what your own key may be used for"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: a key of the person's own at a company that runs AI models is saved for their agents.
+msgctxt "sheet_word_key_connected"
+msgid "Connects your own key"
+msgstr "Connects your own key"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: a device that the person removed had this key too, and they say that it need not be replaced. The device's name follows.
+msgctxt "sheet_word_key_kept"
+msgid "Keeps a key that a device you removed also had"
+msgstr "Keeps a key that a device you removed also had"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens: another key takes the place of the one that the person's agents use.
+msgctxt "sheet_word_key_replaced"
+msgid "Replaces your own key"
+msgstr "Replaces your own key"
+
 #. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over a person's address and role: what happens.
 msgctxt "sheet_word_member_admitted"
 msgid "Lets a person in"
@@ -33045,10 +33210,20 @@ msgctxt "sheet_word_share_used"
 msgid "Lets this browser use what another network shares"
 msgstr "Lets this browser use what another network shares"
 
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the title of one change that the passkey confirms. An SSH key that one of the person's devices registered is removed. The device and the key stand under it.
+msgctxt "sheet_word_ssh_key_revoked"
+msgid "Removes an SSH key"
+msgstr "Removes an SSH key"
+
 #. A line of what the person’s passkey confirms, in ur.io’s own window in a browser, before old versions of files are deleted (old_versions_title) or before such a deletion is stopped: the heading above its lines, which says what happens.
 msgctxt "sheet_word_versions_deleted"
 msgid "Old versions are deleted"
 msgstr "Old versions are deleted"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io), before an enclave is deleted: a warning after the label sheet_fact_cloud_loses (Gone for good). Its machine is the cloud computer; agents worked on it.
+msgctxt "sheet_word_work_lost"
+msgid "Everything on its machine, and work that your agents haven’t pushed to a repository"
+msgstr "Everything on its machine, and work that your agents haven’t pushed to a repository"
 
 #. Long label of the launcher shortcut that connects the VPN.
 msgctxt "shortcut_connect_long"
@@ -33094,6 +33269,11 @@ msgstr "Show URnetwork"
 msgctxt "sidecar_add_sign_in_first"
 msgid "Add a sign-in to this account first, so you can get back to it."
 msgstr "Add a sign-in to this account first, so you can get back to it."
+
+#. A phone's notification while the app is closed: a teammate answered the person's own request for access to something of the team's. It shows on a locked phone too, so it names neither the answer, nor the person, nor what was asked for.
+msgctxt "sidecar_notice_answer"
+msgid "Your request was answered"
+msgstr "Your request was answered"
 
 #. A phone's notification while the app is closed: something an agent or another device asked for waits for the person's approval. It shows on a locked phone too, so it names nothing of the request.
 msgctxt "sidecar_notice_approval"
@@ -34852,10 +35032,10 @@ msgctxt "site_bot_page_own_data_title"
 msgid "Your own data, organized on your device"
 msgstr "Your own data, organized on your device"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
 msgctxt "site_bot_page_search_body"
-msgid "You and your agents search the web with no account and no address of yours. Parallel, and Vercel, which hosts its gateway, read each search, but neither learns who asked, and no URnetwork server sees it. Parallel may keep searches and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
-msgstr "You and your agents search the web with no account and no address of yours. Parallel, and Vercel, which hosts its gateway, read each search, but neither learns who asked, and no URnetwork server sees it. Parallel may keep searches and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
+msgid "You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
+msgstr "You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title (the outbound plan's Q-OB-18).
 msgctxt "site_bot_page_search_title"
@@ -34952,15 +35132,15 @@ msgctxt "site_bot_page_words_search"
 msgid "Web search"
 msgstr "Web search"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
 msgctxt "site_bot_page_words_search_what"
-msgid "Goes through URnetwork's network to Parallel, which may keep it and train on it, never knowing who asked. Your history keeps what you searched for, not the results."
-msgstr "Goes through URnetwork's network to Parallel, which may keep it and train on it, never knowing who asked. Your history keeps what you searched for, not the results."
+msgid "Goes through URnetwork's network to Brave, which may keep it for 90 days, or to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results."
+msgstr "Goes through URnetwork's network to Brave, which may keep it for 90 days, or to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results."
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
 msgctxt "site_bot_page_words_search_who"
-msgid "Parallel, and Vercel, which hosts its gateway"
-msgstr "Parallel, and Vercel, which hosts its gateway"
+msgid "Brave, or Parallel and Vercel, which hosts its gateway"
+msgstr "Brave, or Parallel and Vercel, which hosts its gateway"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on a provider's TEE hardware.
 msgctxt "site_bot_page_words_tee"
@@ -35406,6 +35586,11 @@ msgstr "Your terminal shows this code:"
 msgctxt "site_consent_command_network"
 msgid "in your network {}"
 msgstr "in your network {}"
+
+#. ur.io/authorize and ur.io/authorize/device: a line among the fields of a terminal's command, in place of a secret that the person typed there, such as an identity provider's client secret. ur is the command's name and is never translated.
+msgctxt "site_consent_command_secret"
+msgid "With a secret that ur sends once you allow it"
+msgstr "With a secret that ur sends once you allow it"
 
 #. ur.io/authorize and ur.io/authorize/device: heading of the card that shows a command of a terminal. {app} is the program's own name.
 msgctxt "site_consent_command_title"
@@ -44898,6 +45083,31 @@ msgstr "This purchase couldn't be verified with the App Store, so it can't be ap
 msgctxt "this_region"
 msgid "this region"
 msgstr "this region"
+
+#. A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first had too many at once.
+msgctxt "thread_search_passed_busy"
+msgid "{0} had too many searches at once, so {1} answered this one. {0} may have read it too."
+msgstr "{0} had too many searches at once, so {1} answered this one. {0} may have read it too."
+
+#. A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. URnetwork turned searches with the first off.
+msgctxt "thread_search_passed_closed"
+msgid "Searches with {0} are turned off, so {1} answered this one. {0} may have read it too."
+msgstr "Searches with {0} are turned off, so {1} answered this one. {0} may have read it too."
+
+#. A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first asked for more money than allowed, or for it to be paid to an unknown address.
+msgctxt "thread_search_passed_payment"
+msgid "{0} asked for a payment that isn't allowed, so nothing was paid to it and {1} answered. {0} may have read the search too."
+msgstr "{0} asked for a payment that isn't allowed, so nothing was paid to it and {1} answered. {0} may have read the search too."
+
+#. A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first takes no searches from URnetwork.
+msgctxt "thread_search_passed_refused"
+msgid "{0} refused the search, so {1} answered it. {0} may have read it too."
+msgstr "{0} refused the search, so {1} answered it. {0} may have read it too."
+
+#. A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first gave no answer.
+msgctxt "thread_search_passed_unavailable"
+msgid "{0} didn't answer, so {1} did. {0} may have read the search too."
+msgstr "{0} didn't answer, so {1} did. {0} may have read the search too."
 
 #. Subtitle shown under the Quick Settings tile when the VPN is connected.
 msgctxt "tile_status_connected"

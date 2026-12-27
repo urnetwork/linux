@@ -386,13 +386,22 @@ void PlanSheet::MakeFoot() {
   const auto proceed = [this] {
     actions_.act([offer = offer_](const Controller& c) { c.proceed(offer); });
   };
+  lead_ = MakeButton(ButtonKind::Secondary, {T_("compute_add_credit", "Add credit"), [this] {
+                                               const std::string sheet =
+                                                   leadsToPlan_
+                                                       ? urnet::SidecarComputeSheetPlans
+                                                       : urnet::SidecarComputeSheetCredits;
+                                               actions_.act([sheet](const Controller& c) {
+                                                 c.open(sheet, "enclave");
+                                               });
+                                             }});
   next_ = MakeButton(ButtonKind::Primary, {T_("continue_txt", "Continue"), proceed});
   finish_ = MakeButton(ButtonKind::Primary, {T_("done", "Done"), [this] { close(); }});
   check_ = MakeButton(ButtonKind::Text, {T_("compute_pay_check", "Check again"), proceed});
   copy_ = MakeButton(ButtonKind::Text,
                      {T_("vless_copy_link", "Copy link"), [this] { CopyText(*copy_, url_); }});
   leave_ = MakeButton(ButtonKind::Text, {T_("not_now", "Not now"), [this] { close(); }});
-  for (Gtk::Button* button : {next_, finish_, check_, copy_, leave_}) {
+  for (Gtk::Button* button : {lead_, next_, finish_, check_, copy_, leave_}) {
     WrapButton(*button);
     foot_.append(*button);
   }
@@ -749,9 +758,15 @@ void PlanSheet::DrawStatus(const Snapshot& snapshot) {
       money =
           Format(T_("compute_launch_started", "{} is starting."), InSentence(Shown(launch.name)));
     }
-    why = PlanErrorWords(launch.error_id, T_("compute_launch_failed",
-                                             "That didn’t go through. Check your enclaves, then "
-                                             "try again."));
+    // nothing was made or paid for: the form stays, and the button beside it leads there
+    why = launch.error_id == urnet::SidecarComputeErrorDeviceLimit && launch.device_limit > 0
+              ? Format(T_("compute_launch_device_limit",
+                          "A cloud computer counts as a device. Your plan allows {} at once, and "
+                          "all are in use. Disconnect one, or change your plan."),
+                       CountText(launch.device_limit))
+              : PlanErrorWords(launch.error_id, T_("compute_launch_failed",
+                                                   "That didn’t go through. Check your enclaves, "
+                                                   "then try again."));
   } else if (snapshot.request_state == urnet::SidecarComputeRequestSent) {
     money = T_("compute_request_sent", "Sent to your network’s Owners and Billing admins.");
   } else if (snapshot.request_state == urnet::SidecarComputeRequestFailed) {
@@ -821,6 +836,12 @@ void PlanSheet::DrawFoot(const Snapshot& snapshot) {
   }
   for (size_t i = 0; i < notes_.size(); ++i) Say(*notes_[i], notes[i]);
 
+  const std::string error = snapshot.launch ? snapshot.launch->error_id : std::string();
+  leadsToPlan_ = error == urnet::SidecarComputeErrorDeviceLimit;
+  lead_->set_visible(leadsToPlan_ || error == urnet::SidecarComputeErrorCreditFirst);
+  lead_->set_label(leadsToPlan_ ? T_("compute_tier_plans", "See plans")
+                                : T_("compute_add_credit", "Add credit"));
+  WrapButton(*lead_);
   offer_ = button.offer_id;
   // a payment that isn't confirmed yet: nothing is left to do here, so Done leads, and
   // looking again only reads

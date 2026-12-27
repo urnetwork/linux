@@ -5116,8 +5116,8 @@ msgstr "{}에서 Burner와 Bot이 켜져 있습니다. 사용하려는 기기마
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
 msgctxt "beta_in_pro_testflight"
-msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
-msgstr "이미 보유한 Pro는 계정에 그대로 유지됩니다. TestFlight 빌드에서의 구매는 테스트일 뿐이므로, Pro는 App Store 앱이나 ur.io에서 구매하거나 갱신하세요."
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
+msgstr "이미 보유한 Pro는 계정에 그대로 유지됩니다. TestFlight 빌드에서의 구매는 테스트일 뿐이므로, Pro는 App Store 앱에서 구매하거나 갱신하세요."
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
 msgctxt "beta_in_title"
@@ -18891,6 +18891,11 @@ msgctxt "extension_waiting_pick_location"
 msgid "You can also pick another location or \"Best available provider\" in the list."
 msgstr "목록에서 다른 위치나 \"최상의 사용 가능한 제공자\"를 선택할 수도 있습니다."
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.
+msgctxt "extension_waiting_sign_in"
+msgid "You may be out of data. Sign in again to check."
+msgstr "데이터를 모두 사용했을 수 있습니다. 확인하려면 다시 로그인하세요."
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
@@ -21637,6 +21642,16 @@ msgstr "다른 탭에서 ur.io에 로그인되어 있습니다. 먼저 그 탭�
 msgctxt "left_data_title"
 msgid "Erase this device’s data?"
 msgstr "이 기기의 데이터를 지울까요?"
+
+#. A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.
+msgctxt "left_data_unknown"
+msgid "Data that can’t be read"
+msgstr "읽을 수 없는 데이터"
+
+#. On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.
+msgctxt "left_data_ur_too"
+msgid "If you use {} in the terminal, it is signed out of the chosen networks too."
+msgstr "터미널에서 {}을(를) 사용한다면 선택한 네트워크에서 함께 로그아웃됩니다."
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"

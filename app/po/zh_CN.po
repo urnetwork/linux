@@ -5126,8 +5126,8 @@ msgstr "已为 {} 开启 Burner 和 Bot。请在每台想使用它们的设备�
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
 msgctxt "beta_in_pro_testflight"
-msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
-msgstr "你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用或 ur.io 上购买或续订 Pro。"
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
+msgstr "你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用上购买或续订 Pro。"
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
 msgctxt "beta_in_title"
@@ -19046,6 +19046,11 @@ msgctxt "extension_waiting_pick_location"
 msgid "You can also pick another location or \"Best available provider\" in the list."
 msgstr "您也可以在列表中选择其他位置或“最佳可用提供商”。"
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.
+msgctxt "extension_waiting_sign_in"
+msgid "You may be out of data. Sign in again to check."
+msgstr "你的数据可能已用完。请重新登录以确认。"
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
@@ -21792,6 +21797,16 @@ msgstr "有人在另一个标签页中登录了 ur.io。请先在那里退出登
 msgctxt "left_data_title"
 msgid "Erase this device’s data?"
 msgstr "清除此设备的数据？"
+
+#. A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.
+msgctxt "left_data_unknown"
+msgid "Data that can’t be read"
+msgstr "无法读取的数据"
+
+#. On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.
+msgctxt "left_data_ur_too"
+msgid "If you use {} in the terminal, it is signed out of the chosen networks too."
+msgstr "如果你在终端中使用 {}，它也会从所选网络退出登录。"
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
@@ -27493,11 +27508,6 @@ msgctxt "provider_keys_failed"
 msgid "Your provider keys couldn’t be read."
 msgstr "无法读取你的提供商密钥。"
 
-#. Bot > Plans > Your provider keys on ur.io, where a key can't be typed yet: under the list, and under a notice that asks for a new key
-msgctxt "provider_keys_in_app"
-msgid "Add or replace a key in the app on a phone or computer."
-msgstr "请在手机或电脑上的应用中添加或替换密钥。"
-
 #. After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.
 msgctxt "provider_keys_removed"
 msgid "Removed from your devices. It still works until you delete it at {}."
@@ -31565,10 +31575,10 @@ msgctxt "site_bot_page_own_data_title"
 msgid "Your own data, organized on your device"
 msgstr "你自己的数据，在你的设备上整理"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
 msgctxt "site_bot_page_search_body"
-msgid "You and your agents search the web with no account and no address of yours. Parallel, and Vercel, which hosts its gateway, read each search, but neither learns who asked, and no URnetwork server sees it. Parallel may keep searches and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
-msgstr "你和你的智能体无需账户、也不使用你的地址即可搜索网页。Parallel 以及托管其网关的 Vercel 会读取每次搜索，但两者都不知道是谁在搜索，也没有任何 URnetwork 服务器能看到。Parallel 可能会保留搜索内容并用其训练，因此切勿搜索密码或个人信息。每次搜索的费用从你的算力余额中支付。"
+msgid "You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
+msgstr "你和你的智能体搜索网页时，无需账户，也不会暴露你的地址。Brave 会读取每次搜索。如果 Brave 无法处理，搜索会转到 Parallel，托管其网关的 Vercel 也会读取。它们都不知道是谁在搜索，URnetwork 的服务器也看不到。Brave 最多可将搜索保留 90 天，Parallel 可能保留搜索并用于训练，因此切勿搜索密码或个人信息。每次搜索都从你的计算余额中支付。"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title (the outbound plan's Q-OB-18).
 msgctxt "site_bot_page_search_title"
@@ -31665,15 +31675,15 @@ msgctxt "site_bot_page_words_search"
 msgid "Web search"
 msgstr "网页搜索"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
 msgctxt "site_bot_page_words_search_what"
-msgid "Goes through URnetwork's network to Parallel, which may keep it and train on it, never knowing who asked. Your history keeps what you searched for, not the results."
-msgstr "经由 URnetwork 的网络发送给 Parallel，后者可能会保留并用其训练，但永远不知道是谁在搜索。你的历史记录保留你搜索的内容，不保留结果。"
+msgid "Goes through URnetwork's network to Brave, which may keep it for 90 days, or to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results."
+msgstr "经由 URnetwork 的网络发送到 Brave（最多可保留 90 天）或 Parallel（可能保留并用于训练）。两者都不知道是谁在搜索。你的历史记录只保留搜索内容，不保留结果。"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
 msgctxt "site_bot_page_words_search_who"
-msgid "Parallel, and Vercel, which hosts its gateway"
-msgstr "Parallel，以及托管其网关的 Vercel"
+msgid "Brave, or Parallel and Vercel, which hosts its gateway"
+msgstr "Brave，或 Parallel 以及托管其网关的 Vercel"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on a provider's TEE hardware.
 msgctxt "site_bot_page_words_tee"

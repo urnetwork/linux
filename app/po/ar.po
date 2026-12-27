@@ -5151,8 +5151,8 @@ msgstr "Burner وBot قيد التشغيل للحساب {}. ثبّت الإصد�
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
 msgctxt "beta_in_pro_testflight"
-msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
-msgstr "خطة Pro التي لديك تبقى مع حسابك. عمليات الشراء في إصدار TestFlight مجرد اختبارات، لذا اشترِ Pro أو جدّدها في تطبيق App Store أو على ur.io."
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
+msgstr "خطة Pro التي لديك تبقى مع حسابك. عمليات الشراء في إصدار TestFlight مجرد اختبارات، لذا اشترِ Pro أو جدّدها في تطبيق App Store."
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
 msgctxt "beta_in_title"
@@ -19281,6 +19281,11 @@ msgctxt "extension_waiting_pick_location"
 msgid "You can also pick another location or \"Best available provider\" in the list."
 msgstr "يمكنك أيضًا اختيار موقع آخر أو «أفضل مزود متاح» من القائمة."
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.
+msgctxt "extension_waiting_sign_in"
+msgid "You may be out of data. Sign in again to check."
+msgstr "قد تكون بياناتك قد نفدت. سجّل الدخول مرة أخرى للتحقق."
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
@@ -22087,6 +22092,16 @@ msgstr "هناك من سجّل الدخول إلى ur.io في علامة تبو�
 msgctxt "left_data_title"
 msgid "Erase this device’s data?"
 msgstr "هل تريد مسح بيانات هذا الجهاز؟"
+
+#. A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.
+msgctxt "left_data_unknown"
+msgid "Data that can’t be read"
+msgstr "بيانات لا يمكن قراءتها"
+
+#. On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.
+msgctxt "left_data_ur_too"
+msgid "If you use {} in the terminal, it is signed out of the chosen networks too."
+msgstr "إذا كنت تستخدم {} في الطرفية، فسيُسجَّل خروجه أيضًا من الشبكات المحددة."
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"
@@ -27898,11 +27913,6 @@ msgctxt "provider_keys_failed"
 msgid "Your provider keys couldn’t be read."
 msgstr "تعذّرت قراءة مفاتيح المزوّدين الخاصة بك."
 
-#. Bot > Plans > Your provider keys on ur.io, where a key can't be typed yet: under the list, and under a notice that asks for a new key
-msgctxt "provider_keys_in_app"
-msgid "Add or replace a key in the app on a phone or computer."
-msgstr "أضف مفتاحًا أو استبدله في التطبيق على هاتف أو حاسوب."
-
 #. After the person removed a key from all their devices. {provider} is a company such as Anthropic, or the web address the key was for.
 msgctxt "provider_keys_removed"
 msgid "Removed from your devices. It still works until you delete it at {}."
@@ -32050,10 +32060,10 @@ msgctxt "site_bot_page_own_data_title"
 msgid "Your own data, organized on your device"
 msgstr "بياناتك أنت، منظّمة على جهازك"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
 msgctxt "site_bot_page_search_body"
-msgid "You and your agents search the web with no account and no address of yours. Parallel, and Vercel, which hosts its gateway, read each search, but neither learns who asked, and no URnetwork server sees it. Parallel may keep searches and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
-msgstr "تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان لك. تقرأ Parallel، وكذلك Vercel التي تستضيف بوابتها، كل عملية بحث، لكن لا تعرف أي منهما من سأل، ولا يراها أي خادم من خوادم URnetwork. قد تحتفظ Parallel بعمليات البحث وتدرّب نماذجها عليها، لذا لا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. تُدفع كل عملية بحث من رصيد الحوسبة لديك."
+msgid "You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
+msgstr "تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان يخصك. تقرأ Brave كل بحث. وإذا تعذّر عليها قبول أحدها، ينتقل إلى Parallel، وتقرؤه أيضًا Vercel التي تستضيف بوابتها. لا تعرف أي منها من سأل، ولا يراه أي خادم من خوادم URnetwork. قد تحتفظ Brave بعمليات البحث 90 يومًا، وقد تحتفظ بها Parallel وتدرّب نماذجها عليها، فلا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. يُدفع ثمن كل بحث من رصيد الحوسبة لديك."
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title (the outbound plan's Q-OB-18).
 msgctxt "site_bot_page_search_title"
@@ -32150,15 +32160,15 @@ msgctxt "site_bot_page_words_search"
 msgid "Web search"
 msgstr "البحث على الويب"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
 msgctxt "site_bot_page_words_search_what"
-msgid "Goes through URnetwork's network to Parallel, which may keep it and train on it, never knowing who asked. Your history keeps what you searched for, not the results."
-msgstr "يمرّ عبر شبكة URnetwork إلى Parallel، التي قد تحتفظ به وتدرّب نماذجها عليه، دون أن تعرف أبدًا من سأل. يحتفظ سجلّك بما بحثت عنه، لا بالنتائج."
+msgid "Goes through URnetwork's network to Brave, which may keep it for 90 days, or to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results."
+msgstr "يمر عبر شبكة URnetwork إلى Brave، التي قد تحتفظ به 90 يومًا، أو إلى Parallel، التي قد تحتفظ به وتدرّب نماذجها عليه. لا تعرف أي منهما من سأل. يحتفظ سجلك بما بحثت عنه، لا بالنتائج."
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
+#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
 msgctxt "site_bot_page_words_search_who"
-msgid "Parallel, and Vercel, which hosts its gateway"
-msgstr "Parallel، وVercel التي تستضيف بوابتها"
+msgid "Brave, or Parallel and Vercel, which hosts its gateway"
+msgstr "Brave، أو Parallel وVercel التي تستضيف بوابتها"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on a provider's TEE hardware.
 msgctxt "site_bot_page_words_tee"

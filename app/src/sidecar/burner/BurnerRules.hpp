@@ -540,6 +540,14 @@ inline Words IndexerWords(const std::string& indexer) {
   return {"burner_indexer_unknown", "Couldn’t check for an indexer"};
 }
 
+// When a rented computer receives the network's mail: nothing to say, now, or from a time that
+// is still to come. One whose time has passed without a word of it is said to do neither.
+enum class Receives { Unsaid, Now, Later };
+inline Receives ReceivesOf(bool receiving, int64_t fromMillis, int64_t nowMillis) {
+  if (receiving) return Receives::Now;
+  return fromMillis > nowMillis ? Receives::Later : Receives::Unsaid;
+}
+
 // A message in the Outbox (SidecarMailOutbox*). A state the app does not know may have
 // gone, and never reads as one that did not.
 inline Line OutboxState(const std::string& state) {

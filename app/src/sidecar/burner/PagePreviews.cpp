@@ -770,6 +770,26 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
 
   const Route indexer{place::kIndexer};
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));
+  add("indexer-own-storage", indexer, PreviewIndexer,
+      With(
+          R"("indexer":"none","ask":"ask_admin","computer_ask":"ask_owner","options_read":{"state":"not_allowed","stale":"none"})"));
+  // what a member sees who neither set it up nor may change it
+  const auto told = [](const std::string& notice, const std::string& saved) {
+    return With(R"("indexer":"standing","domains":["lee.ur.xyz"],"saved_mail":")" + saved +
+                R"(","can_share_mail":true,"notice":)" + notice);
+  };
+  add("indexer-member", indexer, PreviewIndexer,
+      told(RentedNotice(",\"receives_from_millis\":" + Ago(-60 * 19)), "not_shared"));
+  add("indexer-member-shared", indexer, PreviewIndexer,
+      told(RentedNotice(",\"receiving\":true,\"answered_at_millis\":" + Ago(3)), "shared"));
+  const std::string restarted = Standing(
+      R"(,"saved_mail":"not_shared","can_share_mail":true,"notice":)" +
+      RentedNotice(
+          R"(,"set_up_by_me":true,"receiving":true,"restarted":true,"started_by_device":"sam-desktop")"));
+  add("indexer-restarted", indexer, PreviewIndexer, restarted);
+  add("indexer-keeper-review", indexer, PreviewIndexer,
+      Standing(
+          R"(,"review":{"number":5,"kind":"keeper","on":true,"keeper_id":"s1","enclave_id":"n1","name":"mail-indexer","can_confirm":true})"));
   add("indexer-ask", indexer, PreviewIndexer,
       With(
           R"("indexer":"none","ask":"ask_admin","receiver":"sam-laptop","options_read":{"state":"not_allowed","stale":"none"})"));
@@ -779,7 +799,8 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
           R"(,"storage_full":true,"receiver_problem":true,"mailbox_task":{"state":"refused","error_id":"indexer_pending"})"));
   add("indexer-review", indexer, PreviewIndexer,
       Standing(
-          R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true})"));
+          R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true},"notice":)" +
+          RentedNotice(R"(,"receiving":true)")));
   // the provider's notice is longer than the sheet: Allow waits for the end of it
   std::string longNotice = Standing(
       R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","can_confirm":true})");

@@ -56,6 +56,16 @@ void AddHome(Areas& areas, const std::string& name, const std::string& home,
 
 void AddPreviews(Areas& areas) {
   AddHome(areas, "home", FullHome(), kOutbox, kRecords);
+  // everybody is told of it, before it receives and after
+  const auto withNotice = [](const std::string& notice) {
+    std::string home = FullHome();
+    return home.insert(home.size() - 1, ",\"indexer_notice\":" + notice);
+  };
+  AddHome(areas, "home-indexer-notice",
+          withNotice(RentedNotice(",\"receives_from_millis\":" + Ago(-60 * 19))), kOutbox, kRecords);
+  AddHome(areas, "home-indexer-restarted",
+          withNotice(RentedNotice(
+              R"(,"receiving":true,"restarted":true,"started_by_device":"sam-desktop")")));
   AddHome(areas, "home-loading", R"({"version":1,"read":{"state":"loading","stale":"none"}})");
   AddHome(areas, "home-failed",
           R"({"version":1,"read":{"state":"failed","stale":"none","can_retry":true}})");

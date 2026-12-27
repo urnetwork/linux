@@ -5121,8 +5121,8 @@ msgstr "Burner e Bot sono attivi per {}. Installa la versione beta su ogni dispo
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).
 msgctxt "beta_in_pro_testflight"
-msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
-msgstr "Il Pro che hai già resta sul tuo account. Gli acquisti in una versione TestFlight sono solo di prova, quindi acquista o rinnova Pro nell’app dell’App Store o su ur.io."
+msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
+msgstr "Il Pro che hai già resta sul tuo account. Gli acquisti in una versione TestFlight sono solo di prova, quindi acquista o rinnova Pro nell’app dell’App Store."
 
 #. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
 msgctxt "beta_in_title"
@@ -18938,6 +18938,11 @@ msgctxt "extension_waiting_pick_location"
 msgid "You can also pick another location or \"Best available provider\" in the list."
 msgstr "Puoi anche scegliere un'altra posizione o \"Miglior provider disponibile\" nell'elenco."
 
+#. Browser extension popup, under extension_waiting_for_provider_held while the status line reads Finding providers…, with a Sign in button (sign_in): the extension is signed in, but the browser restarted since, so it holds no token to read the account with and cannot tell whether the data ran out. Under it, out_of_data_buy_data_disconnect_note says that the button disconnects.
+msgctxt "extension_waiting_sign_in"
+msgid "You may be out of data. Sign in again to check."
+msgstr "Potresti aver esaurito i dati. Accedi di nuovo per verificare."
+
 #. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
 msgctxt "extension_webrtc_not_limited"
 msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
@@ -21696,6 +21701,16 @@ msgstr "Qualcuno ha effettuato l’accesso a ur.io in un’altra scheda. Esci pr
 msgctxt "left_data_title"
 msgid "Erase this device’s data?"
 msgstr "Cancellare i dati di questo dispositivo?"
+
+#. A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.
+msgctxt "left_data_unknown"
+msgid "Data that can’t be read"
+msgstr "Dati che non si possono leggere"
+
+#. On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.
+msgctxt "left_data_ur_too"
+msgid "If you use {} in the terminal, it is signed out of the chosen networks too."
+msgstr "Se usi {} nel terminale, viene disconnesso anche lui dalle reti scelte."
 
 #. Settings row and screen title: the open source licenses and data attributions the app includes
 msgctxt "licenses"

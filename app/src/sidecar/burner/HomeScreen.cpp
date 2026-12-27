@@ -15,6 +15,7 @@
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
+#include "sidecar/burner/IndexerNotice.hpp"
 #include "sidecar/settings/RemovedDeletions.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -141,6 +142,11 @@ class HomeScreen : public Screen {
     column().AddCard(deletions_);
 
     page_ = MakeInner();
+    notice_ = Gtk::make_managed<IndexerNotice>(IndexerNotice::Acts{
+        [this] { Open({place::kIndexer}); },
+        [this](const std::string& key) {
+          if (home_) home_->Act([key](const Home& home) { home.dismissIndexerNotice(key); });
+        }});
     read_ = Gtk::make_managed<ReadBox>(*page_, 6);
     column().AddBlock(*read_);
 
@@ -150,6 +156,7 @@ class HomeScreen : public Screen {
     page_->AddBlock(*never_);
     elsewhere_ = Gtk::make_managed<Gtk::Box>();
     page_->AddBlock(*elsewhere_);
+    page_->AddCard(*notice_);
     MakeRules();
     mail_ = MakeInner();
     page_->AddBlock(*mail_);
@@ -485,6 +492,7 @@ class HomeScreen : public Screen {
     starts_->set_visible(held_.starts_at_millis > 0);
     starts_->set_text(StartsAtText(held_.starts_at_millis));
     full_->set_visible(held_.storage_full);
+    notice_->Show(held_.indexer_notice);
   }
 
   void DrawCreate() {
@@ -822,6 +830,7 @@ class HomeScreen : public Screen {
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
   MessageCard* off_ = nullptr;
+  IndexerNotice* notice_ = nullptr;
   Gtk::Box* never_ = nullptr;
   Gtk::Box* elsewhere_ = nullptr;
   Group* rules_ = nullptr;

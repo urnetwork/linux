@@ -5,6 +5,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
+#include "sidecar/burner/IndexerNotice.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -272,6 +273,10 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
   // a network whose storage is on its own devices is rented none, whatever the shape
   const bool noRoom = launch.sellers_reason == urnet::SidecarComputeReasonNoRoom;
   noSellers_.Show(!shows || !sellers.empty() ? std::string()
+                  : noRoom && launch.role == kIndexer
+                      ? T_("burner_indexer_own_storage",
+                           "Your network keeps its own storage, so its mail needs a computer of "
+                           "yours that stays on.")
                   : noRoom
                       ? T_("compute_launch_no_room",
                            "This network’s settings and files are on your own devices. So you "
@@ -323,6 +328,12 @@ void LaunchBody::DrawTerms(const urnet::SidecarComputeLaunchTerms& terms) {
     if (terms.role == kIndexer && !cathedral) {
       terms_.AddBlock(*MakeWords(
           T_("compute_holder_indexer", "Its holder could read every member’s mail it receives.")));
+    }
+    // last, so it stands over the button that starts it
+    if (auto* warning = burner::MakeReadersWarning(terms.mail_readers)) {
+      terms_.AddBlock(*warning);
+      terms_.AddBlock(*MakeWords(T_("burner_indexer_receives_now",
+                                    "It receives everybody’s new mail as it arrives.")));
     }
   }
 }
