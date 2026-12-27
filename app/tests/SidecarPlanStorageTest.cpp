@@ -68,3 +68,15 @@ UR_TEST(SidecarPlanWords_OfAPauseAndOfAPlanBilledElsewhere) {
   UR_EXPECT_TRUE(says(team, "SidecarTeamReasonElsewhere", "compute_plan_change_there"));
   UR_EXPECT_EQ(size_t{0}, wiring::CountOf(team, "sold on ur.io"));
 }
+
+// A payment that failed is not first learned on the Billing page: the Team's own page says it
+// in the row that leads there, from the plan's own controller, and only once that has read it.
+UR_TEST(SidecarTeamPlan_AFailedPaymentStandsBeforeBillingIsOpened) {
+  const std::string page = wiring::ReadCode("sidecar/account/TeamScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "OpensPlan(context), [this](const Plan* plan)"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "state.id == urnet::SidecarTeamRowBilling && note.empty()"));
+  const std::string words = wiring::FunctionBody(page, "std::string BillingWords(");
+  UR_EXPECT_TRUE(wiring::Before(words, "planRead_->read->state != urnet::SidecarReadContent",
+                                "\"team_plan_payment_due\""));
+  UR_EXPECT_TRUE(wiring::Before(words, "planRead_->payment_due", "\"team_plan_payment_due\""));
+}

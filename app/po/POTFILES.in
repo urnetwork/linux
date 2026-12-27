@@ -101,12 +101,15 @@ src/WelcomeBackSheet.cpp
 # the tray's sidecar menu
 src/NetworkMenuProgress.hpp
 src/NetworkProgramPage.hpp
+src/TeamSignInHost.cpp
+src/TeamSignInPart.cpp
 src/TrayDestination.hpp
 # the sidecar's shell and kit
 src/sidecar/AccountList.cpp
 src/sidecar/ComputeBar.cpp
 src/sidecar/Kit.cpp
 src/sidecar/KitControls.cpp
+src/sidecar/LimitWords.cpp
 src/sidecar/MoreBelow.cpp
 src/sidecar/Page.cpp
 src/sidecar/Screen.cpp
@@ -116,6 +119,7 @@ src/sidecar/Unlock.cpp
 src/sidecar/SignInPage.hpp
 src/sidecar/WindowedList.cpp
 # the sidecar's Burner
+src/sidecar/burner/AllowedDomains.cpp
 src/sidecar/burner/BlockedScreen.cpp
 src/sidecar/burner/BurnerParts.cpp
 src/sidecar/burner/CategoryScreen.cpp
@@ -268,6 +272,7 @@ src/sidecar/account/BridgeSignInScreen.cpp
 src/sidecar/account/ConnectedAppsScreen.cpp
 src/sidecar/account/DeletedNetwork.cpp
 src/sidecar/account/FileLinks.cpp
+src/sidecar/account/LeftData.cpp
 src/sidecar/account/LostKeysScreen.cpp
 src/sidecar/account/NetworkSharesScreen.cpp
 src/sidecar/account/PublicNamesScreen.cpp
@@ -286,6 +291,7 @@ src/sidecar/account/TeamCheckPart.cpp
 src/sidecar/account/TeamDelete.cpp
 src/sidecar/account/TeamDomainsScreen.cpp
 src/sidecar/account/TeamGroupScreen.cpp
+src/sidecar/account/TeamInvitesScreen.cpp
 src/sidecar/account/TeamJoinScreen.cpp
 src/sidecar/account/TeamLeave.cpp
 src/sidecar/account/TeamOwnRoleParts.cpp
@@ -293,6 +299,8 @@ src/sidecar/account/TeamOwnRoleScreen.cpp
 src/sidecar/account/TeamPeopleScreen.cpp
 src/sidecar/account/TeamPlanScreen.cpp
 src/sidecar/account/TeamProjectsScreen.cpp
+src/sidecar/account/TeamProvider.cpp
+src/sidecar/account/TeamRepair.cpp
 src/sidecar/account/TeamRoleChange.cpp
 src/sidecar/account/TeamRolesScreen.cpp
 src/sidecar/account/TeamRuleEditor.cpp
@@ -331,6 +339,8 @@ src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyScreen.cpp
 src/sidecar/settings/PrivateInput.cpp
+src/sidecar/settings/RemovedAccess.cpp
+src/sidecar/settings/RemovedDeletionsScreen.cpp
 src/sidecar/settings/SettingsRows.cpp
 src/sidecar/settings/ToConfirm.cpp
 src/sidecar/settings/ToConfirmScreen.cpp

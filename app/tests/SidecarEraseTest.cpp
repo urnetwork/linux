@@ -62,3 +62,23 @@ UR_TEST(SidecarErase_ComesBeforeTheSignOut) {
   // and an erase nobody answers ends
   UR_EXPECT_TRUE(wiring::Contains(window, "eraseFlow_.Begin(kEraseTimeoutMs,"));
 }
+
+// The erase may be answered after another person signed in: the deleted network keeps its own
+// name, and nothing is armed or ended for them.
+UR_TEST(SidecarErase_ItsAnswerIsForTheSignInThatAsked) {
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const size_t at = window.find("accountPage_->on_erase_deleted = [this](");
+  const size_t end = at == std::string::npos ? at : window.find("eraseFlow_.Settle(", at);
+  UR_EXPECT_TRUE(end != std::string::npos);
+  if (end == std::string::npos) return;
+  const std::string erase = window.substr(at, end - at);
+  UR_EXPECT_TRUE(wiring::Before(erase, "host_.SignInNow(", "const auto finish ="));
+  const std::string finish = erase.substr(erase.find("const auto finish ="));
+  for (const char* act : {"heldSignOut_.reset();", "signInNotice_.ArmEraseFailed();",
+                          "sidecar::account::KeepDeletedNetwork(deleted);"}) {
+    UR_EXPECT_TRUE(wiring::Before(finish, "if (host_.SignsOut(signIn)) {", act));
+  }
+  UR_EXPECT_FALSE(wiring::Contains(finish, "ParseByJwt"));
+  // nor does somebody else's sign-in ask for it
+  UR_EXPECT_TRUE(wiring::Before(erase, "!= networkId) {", "const auto finish ="));
+}

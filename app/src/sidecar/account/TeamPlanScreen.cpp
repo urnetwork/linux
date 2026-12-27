@@ -18,6 +18,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamPlan.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/compute/PlanWords.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
@@ -344,20 +345,14 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
 
     // a guest adds a sign-in first
     account_ = context.host.signal_account().connect([this] {
-      Act([guest = Guest()](const Controller& c) { c.setGuest(guest); });
+      Act([guest = PlanGuest(this->context())](const Controller& c) { c.setGuest(guest); });
     });
     seen_ = signal_map().connect([this] {
       FollowWindow();
       // back from the storage's move: what may be bought has changed
       if (std::exchange(moves_, false)) Act([](const Controller& c) { c.refresh(); });
     });
-    OpenByApi([guest = Guest()](const urnet::Api& api) {
-      Controller plan = api.openSidecarTeamPlanViewController();
-      if (!plan) return plan;
-      plan.setBuild(UrDistribution(), false);
-      plan.setGuest(guest);
-      return plan;
-    });
+    OpenByApi(OpensPlan(context));
   }
   ~TeamPlanScreen() override {
     account_.disconnect();
@@ -827,13 +822,6 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
-  std::string Guest() {
-    const auto guest = context().host.account().guest;
-    return !guest   ? urnet::SidecarComputeGuestUnknown
-           : *guest ? urnet::SidecarComputeGuestYes
-                    : urnet::SidecarComputeGuestNo;
-  }
-
   // The rest of the app learns of a plan that was paid for.
   void TellPaid(const Purchase& purchase) {
     if (purchase.state_id != urnet::SidecarComputePurchaseDone) return;
@@ -1074,6 +1062,23 @@ void AddPreviews(Areas& areas) {
 #endif
 
 }  // namespace
+
+std::string PlanGuest(const ScreenContext& context) {
+  const auto guest = context.host.account().guest;
+  return !guest   ? urnet::SidecarComputeGuestUnknown
+         : *guest ? urnet::SidecarComputeGuestYes
+                  : urnet::SidecarComputeGuestNo;
+}
+
+std::function<Controller(const urnet::Api&)> OpensPlan(const ScreenContext& context) {
+  return [guest = PlanGuest(context)](const urnet::Api& api) {
+    Controller plan = api.openSidecarTeamPlanViewController();
+    if (!plan) return plan;
+    plan.setBuild(UrDistribution(), false);
+    plan.setGuest(guest);
+    return plan;
+  };
+}
 
 void AddTeamPlan(Areas& areas) {
   areas.AddScreen(kTeamPlan, MakesScreen<TeamPlanScreen>());
