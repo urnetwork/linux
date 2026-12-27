@@ -157,6 +157,38 @@ inline std::vector<std::string> NativeResolversOf(const Sources& sources,
   return {};
 }
 
+// Every resolver off this machine that the first source with one names, however
+// many: none where only a resolver on this machine is told, whose own upstream
+// nothing says.
+inline std::vector<std::string> OutsideResolvers(const Sources& sources,
+                                                 const std::vector<std::string>& tunnelResolvers) {
+  const auto pick = [&](const std::string& text) {
+    std::vector<std::string> picked;
+    for (const auto& server : ResolvConfNameservers(text)) {
+      if (IsLoopbackResolver(server) ||
+          std::find(tunnelResolvers.begin(), tunnelResolvers.end(), server) !=
+              tunnelResolvers.end()) {
+        continue;
+      }
+      picked.push_back(server.substr(0, server.find('%')));
+    }
+    return picked;
+  };
+  std::vector<std::string> texts;
+  if (sources.resolvedUplinks) texts.push_back(*sources.resolvedUplinks);
+  if (sources.resolvConfBackup) texts.push_back(*sources.resolvConfBackup);
+  std::string interfaces;
+  for (const auto& [name, text] : sources.resolvconfInterfaces) {
+    if (name != sources.tunName) interfaces += text + "\n";
+  }
+  texts.push_back(interfaces);
+  if (sources.resolvConf) texts.push_back(*sources.resolvConf);
+  for (const auto& text : texts) {
+    if (auto picked = pick(text); !picked.empty()) return picked;
+  }
+  return {};
+}
+
 // The native resolvers: the non-loopback ones of the first source that names
 // any, else, so an app outside the tunnel still resolves, the loopback ones.
 inline std::vector<std::string> NativeResolvers(const Sources& sources,

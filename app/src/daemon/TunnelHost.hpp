@@ -381,6 +381,11 @@ class TunnelHost {
   // bypass_routes); the reaper picks a change up on its next tick.
   void SetBypassHostRoutes(std::vector<std::string> routes);
 
+  // The prefixes behind which the network's own devices are (the sdk device's
+  // bridge routes). The reaper puts a change into the ruleset, which refuses
+  // them off the tunnel, and then into the tunnel's table on its next tick.
+  void SetBridgeRoutes(std::vector<std::string> prefixes);
+
   // The country of the mobile network this machine is on, "" for none
   // (NetworkCountry.hpp, P052; the daemon's NetworkCountryWatcher reads it).
   // Process-wide in the sdk, so it is in force for every device built after
@@ -670,6 +675,7 @@ class TunnelHost {
   // The native resolvers the forwarder asks (NativeDns.hpp), read from the
   // machine's resolver files now; from the forwarder's thread.
   std::vector<std::string> ReadNativeResolvers();
+  native_dns::Sources ReadResolverSources(std::vector<std::string>* tunnelResolvers);
   // Per-app exclusion's availability (AppSplit.hpp): what nftables said
   // (ProbeAppSplit, a bring-up), and whether the kernel refused the slice's
   // rules (InstallFilterLocked). Each takes statusMutex_ and publishes the
@@ -812,6 +818,28 @@ class TunnelHost {
   std::vector<std::string> bypassRoutesRequested_;
   std::vector<std::string> bypassRoutesApplied_;
   std::vector<std::string> BypassHostRoutesRequested() const;
+  // The network's own devices, as the sdk last named them: kept across a
+  // disconnect, so that an armed floor lets nothing to them out, and cleared at
+  // sign-out. Written on an sdk thread.
+  mutable std::mutex bridgeRoutesMutex_;
+  std::vector<std::string> bridgeRoutesRequested_;
+  std::vector<std::string> BridgeRoutesRequested() const;
+  // What they are for the ruleset: without a tunnel, less those that hold an
+  // address of the network this machine is on now. opMutex_.
+  std::vector<std::string> BridgeRoutesForFilterLocked() const;
+  std::vector<std::string> bridgeRoutesInFilter_;  // the last installed ruleset's
+  int bridgeRetryTicks_ = 0;
+  void OpenBridgeRoutesLocked();
+  void MaintainBridgeRoutesLocked();
+  std::optional<urnet::Sub> bridgeRoutesSub_;
+  // This machine's own addresses, its gateways and its resolvers, which the sdk
+  // cuts out of the routes. Read at the start, at each change of the path and
+  // now and then for a lease that changes neither; told only when they changed.
+  // Nothing is told where the machine doesn't tell all three. opMutex_.
+  std::vector<std::string> ownAddresses_;
+  std::vector<std::string> toldAddresses_;
+  int ownAddressTicks_ = 0;
+  void TellOwnAddressesLocked(bool newDevice);
   // The session device's split tunnel plan (opMutex_).
   std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
   // The forwarder of bypassed apps' DNS (NativeDnsForwarder), started by

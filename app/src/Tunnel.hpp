@@ -757,6 +757,12 @@ struct FilterConfig {
   // held under the floor (no address to match). A value that is not an
   // address or a prefix is left out.
   std::vector<std::string> bypass_routes;
+  // The prefixes behind which the network's own devices are (the sdk's bridge
+  // routes, Tunnel::SetBridgeRoutes), refused on every interface but the tun in
+  // every installed state. None in a network without them. Unlike a host bypass
+  // they are never left out to get a ruleset in: a kernel that refuses them
+  // keeps the ruleset it has. A value that is not a prefix is left out.
+  std::vector<std::string> bridge_routes;
   // The kernel log on urnw_probe_tun's rule (TunnelPolicy.hpp, ProbeTunRule),
   // so a leg-3 refusal can say where the packets were going. A diagnostic:
   // NetFilter::Apply loads the ruleset without it when the kernel refuses it.
@@ -793,6 +799,20 @@ bool RulesetRedirectsNativeDns(const FilterConfig& cfg);
 // prefix with its host bits cleared), v4 then v6: FilterConfig::bypass_routes
 // without a value that is no address or prefix, or that another value covers.
 std::vector<std::string> RulesetBypassRoutes(const FilterConfig& cfg);
+
+// The sdk's bridge routes as the kernel takes them, per family: parsed, with
+// their host bits cleared, and none that another covers.
+struct BridgeRoutes {
+  std::vector<std::string> v4;
+  std::vector<std::string> v6;
+  bool operator==(const BridgeRoutes& other) const { return v4 == other.v4 && v6 == other.v6; }
+};
+BridgeRoutes RoutesForBridge(const std::vector<std::string>& prefixes);
+// The prefixes that hold none of this machine's own addresses. While a tunnel
+// runs the sdk cuts them out itself; a floor that outlives the tunnel may meet
+// another network, whose lan has to stay reachable.
+std::vector<std::string> WithoutOwnAddresses(const std::vector<std::string>& prefixes,
+                                             const std::vector<std::string>& own);
 
 // The launcher's state file (NetFilter::ExcludeStatePath), one path per line:
 // the exclude slices in force, then, in include mode, kIncludeModeStateLine
@@ -1272,6 +1292,12 @@ class Tunnel {
 
   DnsBackend dnsBackend() const { return dnsBackend_; }
 
+  // The routes to the network's own devices, beside the capture set and in its
+  // table: `prefixes` is the whole list, and what it no longer has is taken
+  // out. An IPv6 prefix is left out where the v6 half isn't installed. False
+  // with *error where `ip` refused one; the next call tries again.
+  bool SetBridgeRoutes(const std::vector<std::string>& prefixes, std::string* error);
+
   // THE GATE, AND THE ONLY ONE. Every surface that says "egress is protected"
   // — the bring-up refusal, the post-connect gate TunnelHost runs after the
   // Connected ruleset replaces the Connecting one, and the reaper's live
@@ -1371,6 +1397,8 @@ class Tunnel {
   // The v6 half is installed (HostIpv6Available at Configure). Decided once
   // per bring-up so the policy rule, the routes and the witness agree.
   bool ipv6Captured_ = false;
+  // What SetBridgeRoutes put into the table.
+  BridgeRoutes bridgeRoutes_;
   // v4 resolvers first, then v6: what every DNS tier hands the host, and what
   // FilterConfig::tunnel_resolvers is filled from.
   std::vector<std::string> dnsServers_;

@@ -117,6 +117,8 @@ std::string PortName(const Port& port) {
 
 // ---- the page -------------------------------------------------------------------
 
+using DirectLinks = urnet::SidecarDirectLinksSnapshot;
+
 class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   // `link` is what the Bot's screens share: the form of a new enclave, and the sessions
@@ -280,6 +282,46 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
           return sidecar.openFileLinksViewController(api);
         },
         [this](const FileLinks::Snapshot* snapshot) { links_->Show(snapshot); }));
+    under_.AddCard(direct_);
+    directHold_ = &Hold<urnet::SidecarDirectLinksViewController, DirectLinks>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openDirectLinksViewController(api);
+        },
+        [this](const DirectLinks* snapshot) { DrawDirect(snapshot); });
+  }
+
+  // One switch for the whole network, there once it is known how it stands.
+  void DrawDirect(const DirectLinks* links) {
+    const bool shows = links && links->read && links->read->state == urnet::SidecarReadContent;
+    direct_.Show(
+        shows ? std::vector<std::string>{"direct"} : std::vector<std::string>{},
+        [&](Row& row, size_t) {
+          std::string said;
+          if (links->error_id == urnet::SidecarDirectLinksErrorOffline) {
+            said = T_("direct_links_error_offline", "No connection. Nothing changed.");
+          } else if (links->is_fixed || links->error_id == urnet::SidecarDirectLinksErrorRole) {
+            said = T_("direct_links_admin", "Only an Owner or Admin can change this.");
+          } else if (!links->error_id.empty()) {
+            said = T_("direct_links_error_failed", "That didn’t work. Try again.");
+          }
+          row.ShowWhole();
+          row.SetTitle(T_("direct_links_title", "Direct connections"));
+          row.SetNoteLines(-1);
+          row.SetNote(std::string(links->on ? T_("direct_links_on",
+                                                 "Devices of this network connect straight to "
+                                                 "each other where they can. That’s faster, and "
+                                                 "each one sees the other’s internet address. "
+                                                 "Guests always come through relays.")
+                                            : T_("direct_links_off",
+                                                 "Everything between the devices of this "
+                                                 "network goes through relays.")) +
+                      (said.empty() ? "" : "\n" + said));
+          row.SetSwitch(links->on, [this](bool on) {
+            directHold_->Act(
+                [on](const urnet::SidecarDirectLinksViewController& c) { c.setOn(on); });
+          });
+          row.set_sensitive(links->can_change && !links->saving);
+        });
   }
 
   // Nothing while the page follows the network, which is how it should be.
@@ -1119,6 +1161,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   Column head_;
   Column under_;
   std::unique_ptr<FileLinks> links_;
+  KeyedGroup direct_;
+  ControllerHolder<urnet::SidecarDirectLinksViewController, DirectLinks>* directHold_ = nullptr;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
   KeyedGroup live_;
   std::string shownLive_ = "?";

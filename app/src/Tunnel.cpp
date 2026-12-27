@@ -16,6 +16,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cctype>
 #include <cerrno>
 #include <csignal>
@@ -2419,6 +2420,44 @@ void Tunnel::RemovePolicyRules() {
                  kMaxDuplicatePolicyRules, table.c_str(), table.c_str());
   }
   RunCommand({ip, "-6", "route", "flush", "table", table});
+}
+
+bool Tunnel::SetBridgeRoutes(const std::vector<std::string>& prefixes, std::string* error) {
+  BridgeRoutes wanted = RoutesForBridge(prefixes);
+  if (!ipv6Captured_) wanted.v6.clear();
+  if (wanted == bridgeRoutes_) return true;
+  const std::string ip = FindTool("ip");
+  const std::string into = " dev " + name_ + " table " + std::to_string(kTunnelRouteTable) + "\n";
+  bool ok = true;
+  // one `ip` a family, however many devices the network has. -force: a route that
+  // is already gone doesn't keep the others from being set.
+  const auto set = [&](const char* family, std::vector<std::string>* have,
+                       const std::vector<std::string>& want) {
+    const auto lacks = [](const std::vector<std::string>& list, const std::string& prefix) {
+      return std::find(list.begin(), list.end(), prefix) == list.end();
+    };
+    std::string gone;
+    std::string added;
+    for (const auto& prefix : *have) {
+      if (lacks(want, prefix)) gone += "route del " + prefix + into;
+    }
+    for (const auto& prefix : want) {
+      if (lacks(*have, prefix)) added += "route replace " + prefix + into;
+    }
+    if (!gone.empty()) RunCommand({ip, family, "-force", "-batch", "-"}, gone);
+    if (!added.empty()) {
+      const CommandResult r = RunCommand({ip, family, "-force", "-batch", "-"}, added);
+      if (!r.ok()) {
+        ok = false;
+        if (error != nullptr) *error = r.Describe();
+        return;  // *have stays as it was, so the next call sets them again
+      }
+    }
+    *have = want;
+  };
+  set("-4", &bridgeRoutes_.v4, wanted.v4);
+  set("-6", &bridgeRoutes_.v6, wanted.v6);
+  return ok;
 }
 
 bool Tunnel::InstallRoutes(TunnelError* err) {
