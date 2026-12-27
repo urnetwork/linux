@@ -13,6 +13,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/LetIn.hpp"
+#include "sidecar/account/InboxLoss.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/RemovedAccess.hpp"
 #include "sidecar/settings/RemovedDeletions.hpp"
@@ -86,6 +87,8 @@ std::string EffectWords(const std::string& effect) {
   if (effect == urnet::SidecarRevokeEffectVoid) return T_("other_device_void", "Stops working");
   if (effect == urnet::SidecarRevokeEffectPark)
     return T_("other_device_park", "Paused until confirmed");
+  if (effect == urnet::SidecarRevokeEffectLose)
+    return T_("other_device_lose", "May be lost with this device");
   if (effect == urnet::SidecarRevokeEffectReseal)
     return T_("other_device_reseal", "May hold a readable backup. Review this device too.");
   if (effect == urnet::SidecarRevokeEffectKey)
@@ -96,6 +99,7 @@ std::string EffectWords(const std::string& effect) {
 int64_t CountOf(const Revocation& revocation, const std::string& effect) {
   if (effect == urnet::SidecarRevokeEffectVoid) return revocation.void_count;
   if (effect == urnet::SidecarRevokeEffectPark) return revocation.park_count;
+  if (effect == urnet::SidecarRevokeEffectLose) return revocation.lose_count;
   if (effect == urnet::SidecarRevokeEffectReseal) return revocation.reseal_count;
   if (effect == urnet::SidecarRevokeEffectKey) return revocation.key_count;
   return revocation.stands_count;
@@ -327,7 +331,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     planHead_.AddNote(T_("plans_lost_device",
                          "If you signed in to ChatGPT or Grok on this device, also remove "
                          "URnetwork in that account’s settings."));
-    signsOut_ = planHead_.AddNote(SignsOutText());
+    signsOut_ = planHead_.AddNote({});
     plan_.SetHead(planHead_);
     plan_.failed = T_("other_device_plan_failed", "Couldn’t load more.");
     plan_.onOlder = [this] { Act([](const Controller& c) { c.loadMorePlan(); }); };
@@ -421,6 +425,11 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     if (const std::string kept = outcome.empty() ? std::string() : KeptWords(*snapshot);
         !kept.empty())
       outcome += "\n" + kept;
+    if (!outcome.empty() && snapshot->outcome_still_signed_in)
+      outcome += std::string("\n") +
+                 T_("other_device_still_signed_in",
+                    "It’s still signed in to URnetwork, and this device can’t end that. In an app "
+                    "that’s signed in to this account, go to Account > Sessions and sign it out.");
     outcome_.Show(outcome,
                   Action{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }});
@@ -687,12 +696,13 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     presence_->set_visible(revocation.no_presence);
     cosign_->set_visible(revocation.signature_count > 1);
     lost_->set_visible(!used);
-    signsOut_->set_visible(revocation.signs_out);
-    signs_ = revocation.signs_out;
+    signs_ = SignsOutText(revocation.sign_out_hint_id);
+    signsOut_->set_text(signs_);
+    signsOut_->set_visible(!signs_.empty());
     // each effect with how much it reaches, over its rows
     for (const char* effect : {urnet::SidecarRevokeEffectVoid, urnet::SidecarRevokeEffectPark,
-                               urnet::SidecarRevokeEffectReseal, urnet::SidecarRevokeEffectStands,
-                               urnet::SidecarRevokeEffectKey}) {
+                               urnet::SidecarRevokeEffectLose, urnet::SidecarRevokeEffectReseal,
+                               urnet::SidecarRevokeEffectStands, urnet::SidecarRevokeEffectKey}) {
       effects_[effect] = JoinFacts({EffectWords(effect), CountText(CountOf(revocation, effect))});
     }
     if (revocation.list) plan_.ShowRows(*revocation.list, revocation.rows);
@@ -711,6 +721,19 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   }
 
   void DrawLine(Row& row, const Line& line) {
+    if (line.effect_id == urnet::SidecarRevokeEffectLose) {
+      const std::string what =
+          line.kind_id == urnet::SidecarRevokeKindMoved ? urnet::SidecarInboxKindMoved
+                                                        : line.inbox_id;
+      row.SetTitle(account::InboxLossName(what, line.name));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(account::InboxLossWords(what, line.keys_id));
+      row.SetValue({});
+      row.OnPress({});
+      row.set_sensitive(!revoking_);
+      return;
+    }
     const std::string kind = KindWords(line.kind_id);
     row.SetTitle(line.name.empty() ? kind : SanitizeExternalDisplayText(line.name));
     row.ShowWhole();
@@ -754,7 +777,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
                       : std::string(T_("other_device_confirm_body",
                                        "This can’t be undone. To use the device again, it has to "
                                        "be added anew."))) +
-                 (signs_ ? "\n" + SignsOutText() : std::string()),
+                 (signs_.empty() ? "" : "\n") + signs_,
              T_("agent_prefs_revoke", "Revoke"), true},
             // the version of the plan the person read
             [this, version] { Act([version](const Controller& c) { c.revoke(version); }); });
@@ -801,7 +824,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   Gtk::Label* cosign_ = nullptr;
   Gtk::Label* lost_ = nullptr;
   Gtk::Label* signsOut_ = nullptr;
-  bool signs_ = false;  // removing it signs the app on it out too
+  std::string signs_;  // whether removing it signs the app on it out too
   std::map<std::string, Glib::ustring> effects_;
   WindowedList<Line> plan_;
 };

@@ -14,6 +14,7 @@
 #include "sidecar/account/RepoAccessWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/BotLink.hpp"
+#include "sidecar/settings/ApprovalFiles.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/Settings.hpp"
@@ -331,6 +332,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
           {UnnamedApprovalAct(item.kind_id, item.action_id), SubjectOf(item.subject),
            SubjectOf(item.device_name), item.at_millis ? AgoText(item.at_millis) : "",
            item.retired ? ApprovalRetiredWords() : std::string(),
+           item.answer_unsent ? ApprovalOutcome(urnet::SidecarApprovalsOutcomeUnsent, {}, {})
+                              : std::string(),
            item.refused ? T_("approval_refused_here", "This device can’t approve this") : ""}));
       row.SetGo();
       row.SetSelected(item.key == openKey());
@@ -353,6 +356,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     inner().AddCard(safety_);
     inner().AddCard(compare_);
     inner().AddCard(text_);
+    inner().AddBlock(files_);
     inner().AddBlock(events_);
     workersTitle_ = inner().AddTitle(T_("approval_old_devices", "Devices to remove"));
     inner().AddCard(workers_);
@@ -503,6 +507,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
         });
     // the core's own English, where the parts don't say all of it
     text_.Show(detail.worded ? std::string() : SanitizeExternalDisplayText(detail.text));
+    files_.Show(detail.approval_id, detail.files);
     ShowEvents(detail, idle);
     ShowWorkers(ValuesOf(detail.workers));
     const std::string letsIn =
@@ -646,8 +651,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                              deciding == urnet::SidecarDecisionApprove};
     const FootButton revoke{
         ButtonKind::Primary,
-        {T_("agent_prefs_revoke", "Revoke"), [this, version, signsOut = detail.signs_out] { AskRevoke(version, signsOut); }, true,
-         idle},
+        {T_("agent_prefs_revoke", "Revoke"),
+         [this, version, hint = detail.sign_out_hint_id] { AskRevoke(version, hint); }, true, idle},
         deciding == urnet::SidecarDecisionRevoke};
     std::vector<FootButton> buttons;
     if (detail.can_revoke) {
@@ -695,13 +700,14 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     reasons_.Show(reasons);
   }
 
-  void AskRevoke(int64_t version, bool signsOut) {
+  void AskRevoke(int64_t version, const std::string& hint) {
+    const std::string signs = SignsOutText(hint);
     Confirm(*this,
             {T_("approval_revoke_title", "Revoke this device?"),
              std::string(T_("other_device_lost_effect",
                             "The device will receive nothing new and cannot act for you. It keeps "
                             "what it already downloaded.")) +
-                 (signsOut ? "\n" + SignsOutText() : std::string()),
+                 (signs.empty() ? "" : "\n") + signs,
              T_("agent_prefs_revoke", "Revoke"), true},
             [this, version] { Decide(version, urnet::SidecarDecisionRevoke); });
   }
@@ -726,6 +732,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   TextCard safety_{true};
   KeyedGroup compare_;
   TextCard text_;
+  ApprovalFiles files_{*this, context().host};
   Gtk::Box events_{Gtk::Orientation::VERTICAL, kGapBlock};
   std::vector<Row*> eventRows_;
   Gtk::Label* workersTitle_ = nullptr;
@@ -1090,6 +1097,14 @@ void AddPreviews(Areas& areas) {
   retired.detail->retired = retired.detail->can_approve = retired.detail->can_deny = true;
   retired.detail->offers_approve = true;
   add("approval-retired", retired);
+  // one whose files are shown before it can be approved
+  Snapshot files = Sample(5);
+  files.detail = SampleDetail("request", "support_send");
+  files.detail->can_approve = files.detail->can_deny = files.detail->offers_approve = true;
+  files.detail->files.emplace().files = urnet::SidecarApprovalFileCardList{
+      {0, "run.log", "text", 18'204, "a1", true}, {1, "screen.png", "png", 412'880, "b2", false}};
+  files.outcome_id = urnet::SidecarApprovalsOutcomeFiles;
+  add("approval-files", files);
   retired.outcome_id = urnet::SidecarApprovalsOutcomeEnded;
   add("approval-ended", retired);
 

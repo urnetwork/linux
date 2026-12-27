@@ -485,6 +485,9 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "What the agent read may hold instructions hidden for it.");
   if (id == "check_limit")
     return T_("approval_note_check_limit", "Automatic approvals have reached their limit for now.");
+  if (id == "check_marked")
+    return T_("approval_note_check_marked",
+              "You said that requests like this one should come to you.");
   if (id == "check_member")
     return T_("approval_note_check_member", "It reaches another member’s agent, enclave or inbox.");
   if (id == "check_new_destination")
@@ -1077,6 +1080,10 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
                : "";
   if (outcome == "done") return T_("settings_approvals_recorded", "Decision recorded");
   if (outcome == urnet::SidecarApprovalsOutcomeEnded) return ApprovalEndedWords();
+  if (outcome == urnet::SidecarApprovalsOutcomeUnsent)
+    return T_("bot_run_approval_unsent", "You answered, but your answer hasn’t been sent yet");
+  if (outcome == urnet::SidecarApprovalsOutcomeFiles)
+    return T_("approval_files_first", "Open each file before you approve.");
   // the page of the removal says it, and opens at once
   if (outcome == urnet::SidecarApprovalsOutcomeLosesFiles) return {};
   if (outcome == "cosign")
@@ -1207,10 +1214,16 @@ std::string ApprovalAskWords(const std::string& code, bool key) {
   return words;
 }
 
-std::string SignsOutText() {
-  return T_("other_device_signs_out",
-            "It’s also signed out of URnetwork. Its VPN and providing stop until you sign in "
-            "there again.");
+std::string SignsOutText(const std::string& hint) {
+  if (hint == urnet::SidecarSignOutHintEnds)
+    return T_("other_device_signs_out",
+              "It’s also signed out of URnetwork. Its VPN and providing stop until you sign in "
+              "there again.");
+  if (hint == urnet::SidecarSignOutHintUnless)
+    return T_("other_device_signs_out_unless",
+              "It’s also signed out of URnetwork, unless you’ve set up Sidecar there again. Its "
+              "VPN and providing then stop until you sign in there again.");
+  return {};
 }
 
 }  // namespace urnw::sidecar::settings
