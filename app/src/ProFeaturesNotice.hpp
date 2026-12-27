@@ -63,12 +63,13 @@ inline constexpr Text kStoppedGraceBody{
 // (ProFeaturesPromptHostedProxiesProRequired).
 inline constexpr Text kHostedTitle{"hosted_proxies", "Hosted proxies"};
 inline constexpr Text kHostedGraceBody{"hosted_proxies_grace",
-                                       "Hosted proxies are moving to Pro. Yours works until {}."};
+                                       "Your hosted proxies work until {}. Keep them with UR Pro."};
 inline constexpr Text kHostedProRequiredBody{
-    "hosted_proxies_pro_required_message", "Hosted proxies are part of Pro. Upgrade to use them again."};
+    "hosted_proxies_pro_required_message",
+    "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN."};
 // The Settings row's note, which also stands where the account never had a
-// proxy: the body's first sentence, without the call to upgrade.
-inline constexpr Text kHostedProRequiredNote{"hosted_proxies_pro_required", "Hosted proxies are part of Pro."};
+// proxy: the plain offer.
+inline constexpr Text kHostedProRequiredNote{"hosted_proxies_pro_required", "Get hosted proxies with UR Pro."};
 // One line under a notice about hosted proxies as a whole, for someone running
 // many: the Embed plan, a link to its page (ProFeaturesText.hpp
 // MakeEmbedPlanLink). This app ships outside the stores that limit such a link.
