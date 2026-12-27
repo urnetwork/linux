@@ -1309,10 +1309,44 @@ void AddBotPreviews(Areas& areas) {
     page.can_manage = page.can_show = false;
     page.answered_on_name = "studio";
   });
-  shared("bot-agent-team-harness", [](urnet::SidecarTeamAgentPage& page) {
-    page.can_show = false;
+  const auto waysOf = [](urnet::SidecarTeamAgentPage& page, const char* bound) {
     page.harness_name = "Claude Code";
-    page.show_reason_id = urnet::SidecarAgentShowHarness;
+    std::vector<urnet::SidecarTeamAgentWay> ways;
+    for (const char* id : {urnet::SidecarAgentWayCopy, urnet::SidecarAgentWayProgram}) {
+      urnet::SidecarTeamAgentWay way;
+      way.id = id;
+      way.harness_name = page.harness_name;
+      way.bound_id = id == std::string(urnet::SidecarAgentWayCopy)
+                         ? urnet::SidecarAgentBoundSpend
+                         : bound;
+      way.task_count = 20;
+      way.task_minutes = 30;
+      ways.push_back(way);
+    }
+    page.ways = std::move(ways);
+    page.can_choose_way = true;
+    page.way_id = urnet::SidecarAgentWayProgram;
+  };
+  shared("bot-agent-team-ways", [waysOf](urnet::SidecarTeamAgentPage& page) {
+    waysOf(page, urnet::SidecarAgentBoundProgram);
+  });
+  shared("bot-agent-team-ways-time", [waysOf](urnet::SidecarTeamAgentPage& page) {
+    waysOf(page, urnet::SidecarAgentBoundTime);
+  });
+  shared("bot-agent-team-way-shown", [waysOf](urnet::SidecarTeamAgentPage& page) {
+    waysOf(page, urnet::SidecarAgentBoundTime);
+    page.can_choose_way = false;
+    page.shown = true;
+    page.access = GuestsOf();
+    for (auto& access : *page.access) {
+      access.bound_id = urnet::SidecarAgentBoundTime;
+      access.task_count = 20;
+      access.task_used_count = 3;
+    }
+  });
+  shared("bot-agent-team-way-changed", [waysOf](urnet::SidecarTeamAgentPage& page) {
+    waysOf(page, urnet::SidecarAgentBoundProgram);
+    page.shown = page.way_changed = true;
   });
   const auto answered = [&shared](const char* name, const std::string& text,
                                   std::function<void(urnet::SidecarTeamAgentWaitingAnswer&)> set) {

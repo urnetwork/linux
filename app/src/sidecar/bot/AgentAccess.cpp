@@ -33,6 +33,10 @@ AgentAccess::AgentAccess(Gtk::Widget& over, Column& into, std::string name, Act 
   into.AddBlock(answers_);
   title_ = into.AddTitle(T_("approval_field_access", "Access"));
   into.AddBlock(read_);
+  waysTitle_ = into.AddTitle(T_("agent_access_way", "How a teammate's tasks are worked on"));
+  into.AddCard(changed_);
+  into.AddCard(ways_);
+  bound_ = into.AddNote({});
   into.AddCard(shown_);
   said_ = into.AddNote({});
   who_ = into.AddTitle(T_("repo_access_who", "Who has access"));
@@ -58,6 +62,7 @@ void AgentAccess::Show(const Snapshot* snapshot) {
   ReadView view;
   view.body = loads ? ReadBody::Loading : ReadBody::Content;
   read_.Show(view);
+  ShowWays(shows ? page : nullptr);
   ShowShown(shows ? page : nullptr);
   title_->set_visible(loads || shown_.get_visible() || said_->get_visible());
   static const std::vector<Access> noAccess;
@@ -70,8 +75,69 @@ void AgentAccess::Show(const Snapshot* snapshot) {
   ShowEnd(manages && snapshot->end && !snapshot->end->is_own_access ? &*snapshot->end : nullptr);
 }
 
-// The switch, or in its place why there is none: the device it can be done on, a harness whose
-// cost no limit holds, or the team's rules.
+// Every word under a way and the bound stand there whole: showing the session agrees to them.
+void AgentAccess::ShowWays(const Page* page) {
+  static const std::vector<urnet::SidecarTeamAgentWay> none;
+  const auto& all = page ? ValuesOf(page->ways) : none;
+  const urnet::SidecarTeamAgentWay* picked = nullptr;
+  for (const auto& way : all) {
+    if (way.id == page->way_id) picked = &way;
+  }
+  const bool chooses = page && page->can_choose_way && 1 < all.size();
+  std::vector<const urnet::SidecarTeamAgentWay*> shown;
+  std::vector<std::string> keys;
+  for (const auto& way : all) {
+    if (!chooses && &way != picked) continue;
+    shown.push_back(&way);
+    keys.push_back(way.id);
+  }
+  waysTitle_->set_visible(!shown.empty());
+  changed_.Show(page && page->way_changed
+                    ? T_("agent_access_way_changed",
+                         "How this session is shared can't be kept as you agreed. Nothing more "
+                         "is done for teammates until you look at it and show the session again.")
+                    : "");
+  ways_.Show(keys, [&](Row& row, size_t at) {
+    const urnet::SidecarTeamAgentWay& way = *shown[at];
+    const std::string harness = InSentence(account::OneLineOf(way.harness_name));
+    const bool program = way.id == urnet::SidecarAgentWayProgram;
+    row.ShowWhole();
+    row.SetNoteLines(-1);
+    if (program) {
+      row.SetTitle(Format(T_("agent_access_way_program", "By {}"), harness));
+      row.SetNote(Format(T_("agent_access_way_program_note",
+                            "It works on a copy: this session, and the files that git tracks in "
+                            "its folder. {} gets none of its own tools for it, only ours to "
+                            "read and change that copy. Your session and your files stay as "
+                            "they are."),
+                         harness) +
+                  "\n" + account::AgentProgramTerms(way.harness_name));
+    } else if (way.id == urnet::SidecarAgentWayCopy) {
+      row.SetTitle(T_("agent_access_way_copy", "By URnetwork's harness"));
+      row.SetNote(Format(T_("agent_access_way_copy_note",
+                            "It works on a copy: this session as it is when you show it, and "
+                            "the files that git tracks in its folder. {} isn't used, and your "
+                            "session and your files stay as they are."),
+                         harness));
+    } else {
+      row.SetTitle(account::OneLineOf(way.id));
+      row.SetNote({});
+    }
+    if (!chooses) {
+      row.SetValue({});
+      row.OnPress({});
+      return;
+    }
+    row.SetChoice(&way == picked);
+    row.OnPress([this, id = way.id] { act_([id](const Controller& c) { c.setWay(id); }); });
+  });
+  const std::string bound = picked ? account::AgentBound(*picked) : std::string();
+  bound_->set_text(bound);
+  bound_->set_visible(!bound.empty());
+}
+
+// The switch, or in its place why there is none: the device it can be done on, or the team's
+// rules.
 void AgentAccess::ShowShown(const Page* page) {
   const bool can = page && page->can_manage && page->can_show;
   const bool elsewhere = page && !page->can_manage;
@@ -92,20 +158,23 @@ void AgentAccess::ShowShown(const Page* page) {
                                      "Teammates can ask to use it, and you decide.")
                                 : T_("agent_access_for_team_off",
                                      "Your team doesn't see this session."));
-                row.SetSwitch(page->shown, [this](bool on) {
-                  act_([on](const Controller& c) { c.setShown(on); });
-                });
+                if (page->way_changed) {
+                  // what was agreed to is over, so this agrees anew
+                  row.SetAction({T_("agent_access_way_again", "Show it like this"),
+                                 [this] {
+                                   act_([](const Controller& c) { c.setShown(true); });
+                                 },
+                                 false, !page->is_changing});
+                } else {
+                  row.SetSwitch(page->shown, [this](bool on) {
+                    act_([on](const Controller& c) { c.setShown(on); });
+                  });
+                }
                 row.SetBusy(page->is_changing);
               });
   std::string said;
   if (page && !elsewhere && !page->can_show &&
-      page->show_reason_id == urnet::SidecarAgentShowHarness) {
-    said = Format(T_("agent_access_for_team_harness",
-                     "A session of {} can't be shared yet, because what a teammate's tasks "
-                     "cost there can't be limited."),
-                  InSentence(account::OneLineOf(page->harness_name)));
-  } else if (page && !elsewhere && !page->can_show &&
-             page->show_reason_id == urnet::SidecarAgentShowClosed) {
+      page->show_reason_id == urnet::SidecarAgentShowClosed) {
     said = account::AgentAccessError(urnet::SidecarTeamAgentErrorRules, {});
   }
   said_->set_text(said);
@@ -203,6 +272,11 @@ void AgentAccess::DrawAccess(Row& row, const Access& access) {
                      ? Format(T_("agent_access_spent_of", "{0} of {1} spent"),
                               InSentence(account::Outside(access.spent_text)),
                               InSentence(account::Outside(access.limit_text)))
+                     : std::string(),
+                 access.bound_id == urnet::SidecarAgentBoundProgram ||
+                         access.bound_id == urnet::SidecarAgentBoundTime
+                     ? Format(T_("agent_access_tasks_used", "{0} of {1} tasks used"),
+                              CountText(access.task_used_count), CountText(access.task_count))
                      : std::string()});
   const std::string works =
       access.is_working ? std::string(T_("agent_access_works_for_them", "Working for them now"))

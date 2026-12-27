@@ -146,3 +146,25 @@ UR_TEST(SidecarAgentAccess_NoTextSaysAgent) {
     }
   }
 }
+
+// Showing a session agrees to how it is worked on: each way and the bound stand over the switch
+// whole, and what was agreed to and no longer holds is agreed to anew by its own press.
+UR_TEST(SidecarAgentAccess_AWayIsReadBeforeItIsAgreedTo) {
+  const std::string part = wiring::ReadCode("sidecar/bot/AgentAccess.cpp");
+  const std::string ways = wiring::FunctionBody(part, "void AgentAccess::ShowWays(");
+  UR_EXPECT_TRUE(wiring::Contains(ways, "row.ShowWhole();"));
+  UR_EXPECT_TRUE(wiring::Contains(ways, "row.SetNoteLines(-1);"));
+  UR_EXPECT_TRUE(wiring::Contains(ways, "AgentProgramTerms(way.harness_name)"));
+  UR_EXPECT_TRUE(wiring::Contains(ways, "AgentBound(*picked)"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(part, "c.setWay(id)"));
+  UR_EXPECT_TRUE(wiring::Before(part, "into.AddCard(ways_);", "into.AddCard(shown_);"));
+  UR_EXPECT_TRUE(wiring::Before(part, "bound_ = into.AddNote(", "into.AddCard(shown_);"));
+}
+
+UR_TEST(SidecarAgentAccess_TheApprovalSaysWhatLimitsTheTasks) {
+  const std::string page = wiring::ReadCode("sidecar/settings/ApprovalsScreen.cpp");
+  const std::string terms =
+      wiring::FunctionBody(page, "std::vector<ApprovalSentence> SessionTermsOf(");
+  UR_EXPECT_TRUE(wiring::Before(terms, "AgentBound(*agent.way)", "AgentProgramTerms("));
+  UR_EXPECT_TRUE(wiring::Before(terms, "AgentProgramTerms(", "AgentCantYours()"));
+}

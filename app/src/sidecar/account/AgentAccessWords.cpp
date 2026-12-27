@@ -67,6 +67,40 @@ std::string AgentCantYours() {
             "sessions run later. You read its answer first and decide whether they get it.");
 }
 
+std::string AgentBound(const urnet::SidecarTeamAgentWay& way) {
+  if (way.bound_id == urnet::SidecarAgentBoundSpend)
+    return T_("agent_access_bound_spend",
+              "Limited in dollars, counted on this device: once the limit you approve is "
+              "reached, nothing more is done.");
+  if (way.bound_id == urnet::SidecarAgentBoundProgram)
+    return Format(T_("agent_access_bound_program",
+                     "Limited in dollars, as {0} counts them, and to {1} tasks of up to {2} "
+                     "minutes. What it costs you there can differ."),
+                  InSentence(OneLineOf(way.harness_name)), CountText(way.task_count),
+                  CountText(way.task_minutes));
+  if (way.bound_id == urnet::SidecarAgentBoundTime)
+    return Format(T_("agent_access_bound_time",
+                     "Limited to {0} tasks of up to {1} minutes. What they cost is not "
+                     "measured."),
+                  CountText(way.task_count), CountText(way.task_minutes));
+  return {};
+}
+
+std::string AgentTasksYours(const urnet::SidecarTeamAgentWay& way) {
+  if (way.bound_id != urnet::SidecarAgentBoundProgram &&
+      way.bound_id != urnet::SidecarAgentBoundTime)
+    return {};
+  return Format(T_("agent_access_tasks_yours", "Up to {0} tasks of up to {1} minutes"),
+                CountText(way.task_count), CountText(way.task_minutes));
+}
+
+std::string AgentProgramTerms(const std::string& harness) {
+  return Format(T_("agent_access_way_program_terms",
+                   "You agree that {} works for teammates with your sign-in there. The terms "
+                   "of a personal plan may not allow work for other people: check them first."),
+                InSentence(OneLineOf(harness)));
+}
+
 std::string AgentOnlyOn(const std::string& device) {
   return device.empty() ? std::string(T_("bot_run_request_elsewhere",
                                          "This can be answered on another device"))

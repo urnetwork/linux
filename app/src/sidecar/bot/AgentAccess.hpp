@@ -45,6 +45,7 @@ class AgentAccess {
   void ShowAnswers(const std::vector<Waiting>& answers);
   AnswerCard MakeAnswer(const Waiting& answer);
   void ShowShown(const Page* page);
+  void ShowWays(const Page* page);
   void DrawAccess(Row& row, const Access& access);
   void ShowEnd(const urnet::SidecarTeamAgentEnd* end);
 
@@ -55,6 +56,12 @@ class AgentAccess {
   std::map<std::string, AnswerCard> cards_;  // by the answer's id, which is of its very text
   Gtk::Label* title_ = nullptr;
   HeadRead read_;
+  // of a session of another maker's harness: how a teammate's tasks are worked on, and what
+  // limits them, which the switch under it agrees to
+  Gtk::Label* waysTitle_ = nullptr;
+  MessageCard changed_;
+  KeyedGroup ways_;
+  Gtk::Label* bound_ = nullptr;
   KeyedGroup shown_;
   Gtk::Label* said_ = nullptr;
   Gtk::Label* who_ = nullptr;

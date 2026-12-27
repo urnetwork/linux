@@ -9,6 +9,7 @@
 
 namespace urnet {
 struct SidecarTeamAgentNotice;
+struct SidecarTeamAgentWay;
 }  // namespace urnet
 
 namespace urnw::sidecar::account {
@@ -30,6 +31,13 @@ std::string AgentUpTo(const std::string& limit);
 // agreed to, and are shown whole.
 std::string AgentCant(const std::string& person, const std::string& device);
 std::string AgentCantYours();
+// What limits a teammate's tasks in a session of another maker's harness: to whose session it
+// is, who agrees to it, and shorter to who gives the tasks. "" for a bound that this version
+// doesn't know, and at the spending limit to the second.
+std::string AgentBound(const urnet::SidecarTeamAgentWay& way);
+std::string AgentTasksYours(const urnet::SidecarTeamAgentWay& way);
+// What they agree to by letting that harness itself work for others. Never left out.
+std::string AgentProgramTerms(const std::string& harness);
 // That it is done on another device alone: which, where that is known.
 std::string AgentOnlyOn(const std::string& device);
 // Why it was not done, or that nobody knows yet. "" for "".
