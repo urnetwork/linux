@@ -71,3 +71,13 @@ UR_TEST(SidecarNetworkShares_OwnStorageSaysWhy) {
         "id == urnet::SidecarNetworkShareOutcomeOwnStorage)"})
     UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, id));
 }
+
+// What came of a press is said where the person is: on the open share's page, which covers the
+// list, and in the sheet that stays open after a failed step.
+UR_TEST(SidecarNetworkShares_AFailedStepIsSaidWhereItWasPressed) {
+  const std::string page = Page();
+  UR_EXPECT_TRUE(wiring::Contains(page, "inner().AddCard(innerNotice_);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "inner().AddCard(innerWaiting_);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "SayInSheet(*draftWhy_, draft_, told_);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "SayInSheet(*lookWhy_, look_, told_);"));
+}

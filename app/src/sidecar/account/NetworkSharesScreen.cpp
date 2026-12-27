@@ -272,6 +272,9 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(taken_);
     cut_ = column().AddNote(T_("netshare_cut", "Some shares aren’t shown"));
 
+    // the share's own page covers the list: what came of an act stands there too
+    inner().AddCard(innerNotice_);
+    inner().AddCard(innerWaiting_);
     network_ = inner().AddNote({});
     inner().AddCard(state_);
     inner().AddCard(due_);
@@ -306,19 +309,25 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (now.selected) {
       goneShown_ = false;
     }
-    notice_.Show(now.notice    ? NoticeText(now.notice->outcome_id)
-                 : goneShown_ ? T_("netshare_selected_gone", "This share isn’t there any more")
-                              : std::string(),
-                 Action{T_("got_it", "Got it"), [this] {
-                          goneShown_ = false;
-                          notice_.Show({});
-                          Act([](const Controller& c) { c.dismissNotice(); });
-                        }});
-    waiting_.Show(now.waiting ? T_("netshare_waiting_approval", "This has to be approved first")
-                              : "",
-                  Action{T_("other_device_review", "Review"), [this] {
-                           this->context().open(Route{"pending_approvals"});
-                         }});
+    told_ = now.notice ? NoticeText(now.notice->outcome_id) : std::string();
+    const std::string said =
+        told_.empty() && goneShown_
+            ? std::string(T_("netshare_selected_gone", "This share isn’t there any more"))
+            : told_;
+    for (MessageCard* card : {&notice_, &innerNotice_})
+      card->Show(said, Action{T_("got_it", "Got it"), [this] {
+                                goneShown_ = false;
+                                notice_.Show({});
+                                innerNotice_.Show({});
+                                Act([](const Controller& c) { c.dismissNotice(); });
+                              }});
+    const std::string waits =
+        now.waiting ? std::string(T_("netshare_waiting_approval", "This has to be approved first"))
+                    : std::string();
+    for (MessageCard* card : {&waiting_, &innerWaiting_})
+      card->Show(waits, Action{T_("other_device_review", "Review"), [this] {
+                                 this->context().open(Route{"pending_approvals"});
+                               }});
     // opened from the page of one device or service: once, and only where they may share
     if (shows && !std::exchange(started_, true) && now.may_share && !route().argument.empty())
       Act([key = route().argument](const Controller& c) { c.startShareOf(key); });
@@ -457,6 +466,8 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
       words.append(*reading_);
       candidates_ = Gtk::make_managed<KeyedGroup>();
       words.append(*candidates_);
+      draftWhy_ = Gtk::make_managed<Why>();
+      words.append(*draftWhy_);
       draft_.SetAct(T_("netshare_make_code", "Make the code"), false);
     }
     search_->set_visible(draft.size_id == urnet::SidecarSizeLarge);
@@ -481,9 +492,16 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
         Act([key, on](const Controller& c) { c.setTarget(key, on); });
       });
     });
+    SayInSheet(*draftWhy_, draft_, told_);
     draft_.ShowAct(draft.can_make, draft.is_making, [this, revision = draft.revision] {
       Act([revision](const Controller& c) { c.makeInvite(revision); });
     });
+  }
+
+  // Why it didn't go through, in the sheet that stays open over the page and its notice.
+  static void SayInSheet(Why& why, StepSheet& sheet, const std::string& text) {
+    if (!text.empty() && text != why.get_text().raw()) Announce(sheet.sheet(), text);
+    why.Show(text);
   }
 
   // The code is shown once, and is nowhere after this sheet.
@@ -564,8 +582,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
         DrawCodeField();
       }
       const std::string text = LookText(look.state_id);
-      if (!text.empty() && text != lookWhy_->get_text().raw()) Announce(look_.sheet(), text);
-      lookWhy_->Show(text);
+      SayInSheet(*lookWhy_, look_, text.empty() ? told_ : text);
       return;
     }
     if (acceptRevision_ != look.revision || code_) {
@@ -583,8 +600,11 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
                     "Every admin and device of yours sees the share. {} sees your network’s "
                     "name. Nothing of yours is shared."),
                  network)));
+      lookWhy_ = Gtk::make_managed<Why>();
+      words.append(*lookWhy_);
       look_.SetAct(T_("netshare_accept", "Accept"), false);
     }
+    SayInSheet(*lookWhy_, look_, told_);
     look_.ShowAct(true, look.is_accepting,
                   [this, revision = look.revision] {
                     Act([revision](const Controller& c) { c.accept(revision); });
@@ -672,6 +692,10 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard notice_;
   bool goneShown_ = false;  // the open share went, and its page with it
   MessageCard waiting_;
+  // the same two on the open share's page
+  MessageCard innerNotice_;
+  MessageCard innerWaiting_;
+  std::string told_;  // what came of the last act
   HeadRead read_;
   Gtk::Label* blocked_ = nullptr;
   Gtk::Label* givenTitle_ = nullptr;
@@ -694,6 +718,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::SearchEntry* search_ = nullptr;
   HeadRead* reading_ = nullptr;
   KeyedGroup* candidates_ = nullptr;
+  Why* draftWhy_ = nullptr;
   StepSheet invite_;
   StepSheet look_;
   bool looking_ = false;  // the person opened it
@@ -816,6 +841,9 @@ void AddPreviews(Areas& areas) {
   add("network-share", open);
   open.selected = ready;
   add("network-share-taken", open);
+  open.notice = told.notice;
+  open.waiting = told.waiting;
+  add("network-share-waits", open);
   Snapshot draft = all;
   draft.draft.emplace();
   draft.draft->revision = 1;
@@ -827,6 +855,10 @@ void AddPreviews(Areas& areas) {
   draft.draft->picked_count = 1;
   draft.draft->can_make = true;
   add("network-share-pick", draft);
+  draft.notice.emplace();
+  draft.notice->outcome_id = urnet::SidecarNetworkShareOutcomeOffline;
+  add("network-share-pick-failed", draft);
+  draft.notice.reset();
   draft.draft->candidates.reset();
   draft.draft->is_reading = true;
   draft.draft->can_make = false;
