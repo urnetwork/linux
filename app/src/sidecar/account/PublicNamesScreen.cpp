@@ -88,6 +88,36 @@ std::string EndedText(const std::string& id) {
   return T_("publish_name_ended_failed", "It couldn’t be opened. Nobody can reach it.");
 }
 
+// What a name that was open before ur or the app started again there waits for. It opens by
+// itself, which may take days. An id that this app doesn't know is `failed`.
+std::string WaitingText(const std::string& id) {
+  if (id == urnet::SidecarPublishNameWaitsNetwork)
+    return T_("publish_name_waiting_network",
+              "Not open yet: the computer is still connecting to your network. It opens by "
+              "itself.");
+  if (id == urnet::SidecarPublishNameWaitsPortClosed)
+    return T_("publish_name_waiting_port_closed",
+              "Not open: no program is on the port. It opens by itself once the program runs "
+              "again.");
+  if (id == urnet::SidecarPublishNameWaitsChanged)
+    return T_("publish_name_waiting_changed",
+              "Not open: another program is on the port, or one the computer can’t recognize. To "
+              "give it the name, stop this one and publish again.");
+  if (id == urnet::SidecarPublishNameWaitsPlan)
+    return T_("publish_name_waiting_plan",
+              "Not open: your plan doesn’t allow this address now. It opens by itself once it "
+              "does.");
+  if (id == urnet::SidecarPublishNameWaitsRules)
+    return T_("publish_name_waiting_rules",
+              "Not open: the network’s rules don’t allow it now. It opens by itself once they "
+              "do.");
+  if (id == urnet::SidecarPublishNameWaitsTaken)
+    return T_("publish_name_waiting_taken",
+              "Not open: another device has this name. It opens by itself once the name is free.");
+  return T_("publish_name_waiting_failed",
+            "Not open yet: it couldn’t be opened. The computer tries again by itself.");
+}
+
 bool IsOwnOpening(const Name& name) {
   return name.own && name.state_id == urnet::SidecarPublishNameStateOpening;
 }
@@ -186,7 +216,10 @@ std::string StateText(const Name& name) {
                ? std::string()
                : Format(T_("bot_thr_until", "Until {}"), InSentence(DayAndTime(name.until_millis)));
   }
-  return name.limit ? LimitText(name.limit) : EndedText(name.ended_id);
+  // which limit of the plan it is comes before that it is the plan
+  if (name.limit) return LimitText(name.limit);
+  return name.state_id == urnet::SidecarPublishNameStateWaiting ? WaitingText(name.waits_id)
+                                                                : EndedText(name.ended_id);
 }
 
 std::string ServiceText(const std::string& service) {
@@ -696,8 +729,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                  "or the app restarts there.")
             : T_("publish_name_next",
                  "Next, you approve it under Pending approvals. Nothing is open before that. The "
-                 "name works while the computer is awake, and ends when ur or the app restarts "
-                 "there."));
+                 "name works while the computer is awake, and comes back by itself whenever ur "
+                 "or the app runs there again."));
     const std::string why = form->step_id == urnet::SidecarPublishNameStepChanged
                                 ? RefusalText(urnet::SidecarTeamErrorChanged, {})
                             : form->step_id == urnet::SidecarPublishNameStepFailed
@@ -1070,6 +1103,22 @@ void AddPreviews(Areas& areas) {
   stays.form->durations_millis->push_back(urnet::SidecarPublishNameUntilEndedMillis);
   stays.form->duration_millis = urnet::SidecarPublishNameUntilEndedMillis;
   add("public-name-new-until-ended", stays);
+  Snapshot waits = all;
+  waits.names->clear();
+  for (const char* id :
+       {urnet::SidecarPublishNameWaitsNetwork, urnet::SidecarPublishNameWaitsPortClosed,
+        urnet::SidecarPublishNameWaitsChanged, urnet::SidecarPublishNameWaitsPlan,
+        urnet::SidecarPublishNameWaitsRules, urnet::SidecarPublishNameWaitsTaken,
+        urnet::SidecarPublishNameWaitsFailed}) {
+    Name name = SampleName(id, "shop.acme.ur.network", urnet::SidecarPublishNameStateWaiting);
+    name.url.clear();
+    name.until_millis = 0;
+    name.waits_id = id;
+    name.until_ended = name.can_stop = true;
+    waits.names->push_back(name);
+  }
+  add("public-names-waiting", waits);
+  add("public-name-waiting", waits, urnet::SidecarPublishNameWaitsChanged);
   const Snapshot own = SampleOwnNames();
   add("public-names-own", own);
   add("public-name-own-records", own, "1");

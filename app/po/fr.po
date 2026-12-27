@@ -30468,7 +30468,7 @@ msgctxt "publish_name_ended_refused"
 msgid "The approval was declined, so nothing was opened."
 msgstr "L’approbation a été refusée, rien n’a donc été ouvert."
 
-#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.
 msgctxt "publish_name_ended_restarted"
 msgid "Ended because ur or the app restarted on the computer. Nobody can reach it now."
 msgstr "Terminé parce que ur ou l’application a redémarré sur l’ordinateur. Personne ne peut y accéder maintenant."
@@ -30635,8 +30635,8 @@ msgstr "Créer un nouveau lien pour {} ?"
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
 msgctxt "publish_name_next"
-msgid "Next, you approve it under Pending approvals. Nothing is open before that. The name works while the computer is awake, and ends when ur or the app restarts there."
-msgstr "Ensuite, vous l’approuvez dans « Approbations en attente ». Rien n’est ouvert avant. Le nom fonctionne tant que l’ordinateur est actif, et prend fin quand ur ou l’application y redémarre."
+msgid "Next, you approve it under Pending approvals. Nothing is open before that. The name works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
+msgstr "Ensuite, vous l’approuvez dans « Approbations en attente ». Rien n’est ouvert avant. Le nom fonctionne tant que l’ordinateur est actif, et revient tout seul chaque fois que ur ou l’application y fonctionne à nouveau."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.
 msgctxt "publish_name_no_enclave"
@@ -30782,6 +30782,41 @@ msgstr "Programme inconnu"
 msgctxt "publish_name_until_ended"
 msgid "Until I end it"
 msgstr "Jusqu’à ce que j’y mette fin"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.
+msgctxt "publish_name_waiting_changed"
+msgid "Not open: another program is on the port, or one the computer can’t recognize. To give it the name, stop this one and publish again."
+msgstr "Pas ouvert : un autre programme est sur le port, ou un que l’ordinateur ne reconnaît pas. Pour lui donner le nom, arrêtez celui-ci et publiez à nouveau."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.
+msgctxt "publish_name_waiting_failed"
+msgid "Not open yet: it couldn’t be opened. The computer tries again by itself."
+msgstr "Pas encore ouvert : l’ouverture a échoué. L’ordinateur réessaiera tout seul."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.
+msgctxt "publish_name_waiting_network"
+msgid "Not open yet: the computer is still connecting to your network. It opens by itself."
+msgstr "Pas encore ouvert : l’ordinateur se connecte encore à votre réseau. Il s’ouvrira tout seul."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.
+msgctxt "publish_name_waiting_plan"
+msgid "Not open: your plan doesn’t allow this address now. It opens by itself once it does."
+msgstr "Pas ouvert : votre forfait ne permet pas cette adresse actuellement. Elle s’ouvrira toute seule dès qu’il la permettra."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.
+msgctxt "publish_name_waiting_port_closed"
+msgid "Not open: no program is on the port. It opens by itself once the program runs again."
+msgstr "Pas ouvert : aucun programme n’est sur le port. Il s’ouvrira tout seul dès que le programme fonctionnera à nouveau."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.
+msgctxt "publish_name_waiting_rules"
+msgid "Not open: the network’s rules don’t allow it now. It opens by itself once they do."
+msgstr "Pas ouvert : les règles du réseau ne le permettent pas actuellement. Il s’ouvrira tout seul dès qu’elles le permettront."
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.
+msgctxt "publish_name_waiting_taken"
+msgid "Not open: another device has this name. It opens by itself once the name is free."
+msgstr "Pas ouvert : un autre appareil a ce nom. Il s’ouvrira tout seul dès que le nom sera libre."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses between two kinds of DNS records.
 msgctxt "publish_name_way"
