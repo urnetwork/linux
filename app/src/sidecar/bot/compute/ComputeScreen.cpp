@@ -744,11 +744,12 @@ void ComputeScreen::DrawPlan(const Snapshot* snapshot) {
     ShowAll(row);
     if (keys[index] == "plan") {
       row.SetTitle(Shown(snapshot->plan_name));
+      const std::string day = InSentence(DayText(snapshot->plan_renew_millis));
       row.SetNote(JoinFacts(
           {snapshot->plan_credits == 0 ? std::string() : PlanCreditsWords(snapshot->plan_credits),
            snapshot->plan_renew_millis == 0 ? std::string()
-                                            : Format(T_("compute_tier_renews", "Renews {}"),
-                                                     DayText(snapshot->plan_renew_millis))}));
+           : snapshot->plan_ending          ? Format(T_("site_sub_ends_on", "Ends on {}"), day)
+                                   : Format(T_("compute_tier_renews", "Renews {}"), day)}));
       row.SetGo();
       row.OnPress([this, sheet = snapshot->plan_credits == 0
                                      ? urnet::SidecarComputeSheetPlans

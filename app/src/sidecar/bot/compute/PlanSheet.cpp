@@ -741,8 +741,7 @@ void PlanSheet::DrawInForce(const Snapshot& snapshot, bool shows) {
       const std::string day = DayText(snapshot.paid_end_millis);
       row.SetNote(snapshot.paid_end_millis == 0 ? std::string()
                   : snapshot.paid_ending
-                      ? Format(T_("compute_change_ends", "{0} ends on {1}."),
-                               InSentence(Shown(now->name)), day)
+                      ? Format(T_("site_sub_ends_on", "Ends on {}"), InSentence(day))
                       : Format(T_("compute_tier_renews", "Renews {}"), day));
       row.SetValue("");
       row.OnPress({});
