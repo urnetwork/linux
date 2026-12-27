@@ -72,6 +72,14 @@ struct Fleet {
   bool incentiveStale = false;
 };
 
+// The caller's claimed spot that hasn't started (SnTopRow's starts_text,
+// bound_from_epoch and bound_from_time): the first epoch it holds, and about
+// when that epoch starts, 0 while the server doesn't know.
+struct SpotStart {
+  int64_t epoch = 0;
+  int64_t unixSeconds = 0;
+};
+
 // One ranked network.
 struct Row {
   int64_t position = 0;
@@ -93,6 +101,7 @@ struct Row {
   bool closeToLine = false;
   bool isMe = false;
   std::vector<Fleet> fleets;  // empty when unclaimed
+  std::optional<SpotStart> start;  // the caller's own row alone
 };
 
 // One day of the caller's progress.
@@ -106,7 +115,7 @@ struct HistoryPoint {
 // /sn/top/me's answer; owner, 2026-12-08: "Fix now, through the SDK"): which
 // tile, what it offers, and whether the network is close to the line.
 // ProtocolBoard.cpp reads it off the sdk's answer.
-enum class SdkTileKind { None, Claim, Claimed };
+enum class SdkTileKind { None, Claim, Starts, Claimed };
 enum class SdkTileAction { None, Claim, ClaimingSoon, Sign };
 struct SdkTile {
   SdkTileKind kind = SdkTileKind::None;
@@ -266,6 +275,10 @@ inline constexpr Text kBoundDetailText{
     "top200_bound_detail",
     "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be "
     "renewed."};
+inline constexpr Text kStartsText{"top200_starts_epoch",
+                                  "Your spot starts with epoch {0}, around {1}."};
+inline constexpr Text kStartsUndatedText{"top200_starts_epoch_undated",
+                                         "Your spot starts with epoch {}."};
 inline constexpr Text kDemotionText{
     "top200_demotion_warning",
     "Your score is close to the eviction floor. Add routable IPs to keep the spot."};
@@ -279,13 +292,15 @@ inline constexpr Text kSomethingWentWrongText{"something_went_wrong", "Something
 
 // What the platform lends the texts: the catalog (T_), the store's {}
 // substitution (I18n.hpp FormatArgs), and the renderings of a time
-// (Formatters.hpp LocalDate, LocalDateTime).
+// (Formatters.hpp LocalDate, LocalDateTime, LocalMediumDate).
 struct Words {
   std::function<std::string(const Text&)> lookup;
   std::function<std::string(const std::string& pattern, const std::vector<std::string>& args)>
       format;
   std::function<std::string(int64_t unixSeconds)> date;
   std::function<std::string(int64_t unixSeconds)> dateTime;
+  // with the whole year, in every locale
+  std::function<std::string(int64_t unixSeconds)> mediumDate;
 };
 
 // ---- the board's rules -----------------------------------------------------------
@@ -789,6 +804,16 @@ inline std::string NotMeasurableText(const Me& me, const Words& words) {
   return std::string();
 }
 
+// When the network's claimed spot starts; "" for none. The date has its whole
+// year: a binding signed for a wrong epoch can start centuries from now.
+inline std::string SpotStartText(const Row& row, const Words& words) {
+  if (!row.start) return std::string();
+  const std::string epoch = std::to_string(row.start->epoch);
+  if (row.start->unixSeconds <= 0) return words.format(words.lookup(kStartsUndatedText), {epoch});
+  return words.format(words.lookup(kStartsText),
+                      {epoch, words.mediumDate(row.start->unixSeconds)});
+}
+
 struct Card {
   CardBody body = CardBody::Placeholder;
   // the header: the tag and the name others see (or "Anonymous"), and the
@@ -814,6 +839,8 @@ struct Card {
   std::string why;   // "Distinct IP prefixes: 18. Shared with other networks: 3."
   std::string solo;  // "If you claimed alone today: 21.4."
   std::string notMeasurable;  // why the validator cannot score it; ""
+  // when a claimed spot starts, while it hasn't, ranked or not; ""
+  std::string starts;
   ClaimPrompt claim;
   std::string bodyText;  // the line the sign-in, failed and not ranked bodies show
 };
@@ -832,6 +859,7 @@ inline Card CardFor(const MeState& state, const std::optional<Snapshot>& snapsho
     if (card.body == CardBody::LoadFailed) card.bodyText = words.lookup(kSomethingWentWrongText);
     return card;
   }
+  if (state.me) card.starts = SpotStartText(state.me->row, words);
   if (state.snapshot && state.snapshot->id.empty()) {
     // the board before its first snapshot: nobody is ranked yet
     card.body = CardBody::Empty;
@@ -961,6 +989,7 @@ inline Detail DetailFor(const Row& row, const Words& words) {
 
 enum class TileKind {
   Hidden,     // signed out, not loaded, failed, or neither projected inside nor claimed
+  Starting,   // a claimed spot that hasn't started, ranked or not: when it does
   Unclaimed,  // projected inside the top 200: the claim prompt on Earnings
   Claimed,    // a fleet is bound: its UID, validator rank and selection
 };
@@ -976,7 +1005,7 @@ struct Tile {
   std::string title;  // "Top 200"
   Label label = Label::Estimate;
   std::string labelText;
-  std::string position;       // "#173"
+  std::string position;       // "#173"; "" for a starting spot without a rank, as is its label
   std::string projectedLine;  // "projected · +12%"
   std::string body;           // how the board ranks
   bool bindingOpen = false;
@@ -990,6 +1019,8 @@ struct Tile {
   std::string signText;
   std::string borderline;  // within 20% of the line, with the claim button
   std::string warning;     // with the claim button
+  // starting
+  std::string starts;  // "Your spot starts with epoch 13, around Jan 1, 2027."
   // claimed
   std::vector<TileFleet> fleets;
   std::string boundDetail;
@@ -999,7 +1030,8 @@ struct Tile {
 
 // The tile reads GET /sn/top/me, so it shows the same projected position,
 // margin and label as the Protocol tab. It shows for a network the server
-// prompts to claim and for a claimed one; while binding is closed "Claim your
+// prompts to claim, for a claimed one, and for one whose claimed spot hasn't
+// started, with a rank or without; while binding is closed "Claim your
 // spot" becomes the note "Claiming opens soon" and "Sign fleet binding" stays
 // hidden; once binding opens the claim flow is the one the tile always had.
 // The tile has no error state: a 404 or a failure of GET /sn/top/me (before
@@ -1009,23 +1041,27 @@ inline Tile TileFor(const MeState& state, bool signedIn, const Words& words) {
   Tile tile;
   if (!signedIn || !state.loaded || !state.me) return tile;
   const Row& row = state.me->row;
-  // a network that is not ranked (position 0), or a board with no rankings yet,
-  // has no place to show
-  if (row.position <= 0 || (state.snapshot && state.snapshot->id.empty())) return tile;
   // which tile, what it offers and whether the network is close to the line
   // are the sdk's (SnTopTile; owner, 2026-12-08: "Fix now, through the SDK"):
   // a row the server prompts to claim is the claim flow whatever fleets it
   // lists, and one with fleets is claimed
   const SdkTile& sdk = state.me->tile;
   if (sdk.kind == SdkTileKind::None) return tile;
+  // a network that is not ranked (position 0), or a board with no rankings yet,
+  // has no place to show; a claimed spot's start is one without a place too
+  const bool ranked = 0 < row.position && !(state.snapshot && state.snapshot->id.empty());
+  const bool starting = sdk.kind == SdkTileKind::Starts;
+  if (starting ? !row.start : !ranked) return tile;
   const bool claimed = sdk.kind == SdkTileKind::Claimed;
-  tile.kind = claimed ? TileKind::Claimed : TileKind::Unclaimed;
+  tile.kind = starting ? TileKind::Starting : claimed ? TileKind::Claimed : TileKind::Unclaimed;
   tile.title = words.lookup(kTop200Text);
-  tile.label = LabelOf(row);
-  tile.labelText = words.lookup(LabelText(tile.label));
-  tile.position = row.position > 0 ? PositionText(row.position) : std::string("-");
-  tile.projectedLine =
-      words.format(words.lookup(kTileProjectedText), {SignedPercentText(row.margin)});
+  if (ranked) {
+    tile.label = LabelOf(row);
+    tile.labelText = words.lookup(LabelText(tile.label));
+    tile.position = PositionText(row.position);
+    tile.projectedLine =
+        words.format(words.lookup(kTileProjectedText), {SignedPercentText(row.margin)});
+  }
   tile.body = words.lookup(kTileBodyText);
   // binding is open: the claim flow, or a claimed fleet's Sign fleet binding
   tile.bindingOpen = sdk.action == SdkTileAction::Claim || sdk.action == SdkTileAction::Sign;
@@ -1033,6 +1069,11 @@ inline Tile TileFor(const MeState& state, bool signedIn, const Words& words) {
   if (tile.bindingOpen) {
     tile.showSign = true;
     tile.signText = words.lookup(kSignBindingText);
+  }
+  if (starting) {
+    tile.starts = SpotStartText(row, words);
+    tile.boundDetail = words.lookup(kBoundDetailText);
+    return tile;
   }
   if (claimed) {
     for (const Fleet& fleet : row.fleets) {

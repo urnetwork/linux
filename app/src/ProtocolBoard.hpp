@@ -97,6 +97,7 @@ class ProtocolSide {
   Gtk::Widget* placeholderRow_ = nullptr;
   Gtk::Widget* lineRow_ = nullptr;
   Gtk::Label* lineText_ = nullptr;
+  Gtk::Label* lineStarts_ = nullptr;
   Gtk::Button* retry_ = nullptr;
   Gtk::Box* card_ = nullptr;
   Gtk::Label* tag_ = nullptr;
@@ -118,6 +119,8 @@ class ProtocolSide {
   Gtk::Label* solo_ = nullptr;
   Gtk::Widget* notMeasurableRow_ = nullptr;
   Gtk::Label* notMeasurable_ = nullptr;
+  Gtk::Widget* startsRow_ = nullptr;
+  Gtk::Label* starts_ = nullptr;
   Gtk::Widget* promptRow_ = nullptr;
   Gtk::Label* promptHeadline_ = nullptr;
   Gtk::Button* claimButton_ = nullptr;

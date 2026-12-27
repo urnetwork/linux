@@ -12999,6 +12999,16 @@ msgctxt "top200_sign_this_device"
 msgid "This device"
 msgstr "Este dispositivo"
 
+#. Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.
+msgctxt "top200_starts_epoch"
+msgid "Your spot starts with epoch {0}, around {1}."
+msgstr "Sua vaga começa com a época {0}, por volta de {1}."
+
+#. top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.
+msgctxt "top200_starts_epoch_undated"
+msgid "Your spot starts with epoch {}."
+msgstr "Sua vaga começa com a época {}."
+
 #. Headline of the Top 200 tile when eligible.
 msgctxt "top200_you_qualify"
 msgid "You qualify"

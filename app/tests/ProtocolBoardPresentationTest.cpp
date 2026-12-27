@@ -70,6 +70,7 @@ p::Words EnglishWords() {
   words.format = &FormatLike;
   words.date = [](int64_t t) { return "D" + std::to_string(t); };
   words.dateTime = [](int64_t t) { return "DT" + std::to_string(t); };
+  words.mediumDate = [](int64_t t) { return "MD" + std::to_string(t); };
   return words;
 }
 
@@ -723,6 +724,62 @@ UR_TEST(ProtocolBoard_AnUnrankedNetworkSaysWhyAndHasNoTile) {
   // not ranked with a fleet still bound: nothing on the tile either
   state.me->row.fleets = {FleetOf(90)};
   UR_EXPECT_TRUE(p::TileFor(state, true, words).kind == p::TileKind::Hidden);
+}
+
+// The server ends the claim prompt once a binding is on record, and lists its
+// fleets only from their first epoch on: the tile was gone, and with it the
+// claim it shows, from then until the spot started. The sdk's starting tile
+// shows for a network without a rank and before the first rankings too, and the
+// card says the same line.
+UR_TEST(ProtocolBoard_ASpotThatHasNotStartedSaysWhenRankedOrNot) {
+  const p::Words words = EnglishWords();
+  const std::string dated = "Your spot starts with epoch 13, around MD1798828800.";
+  p::Row row = RowAt(173);
+  row.claimPrompt = false;
+  row.start = p::SpotStart{13, 1798828800};
+  const p::SdkTile open = SdkTileOf(p::SdkTileKind::Starts, p::SdkTileAction::Sign);
+  p::MeState state = MeStateOf(row, /*bindingOpen=*/true, open);
+  p::Tile tile = p::TileFor(state, true, words);
+  UR_EXPECT_TRUE(tile.kind == p::TileKind::Starting);
+  UR_EXPECT_TEXT(dated, tile.starts);
+  UR_EXPECT_TEXT("#173", tile.position);
+  UR_EXPECT_TEXT("Estimate", tile.labelText);
+  UR_EXPECT_TRUE(tile.showSign);
+  UR_EXPECT_FALSE(tile.showClaim);
+  UR_EXPECT_FALSE(tile.boundDetail.empty());
+  UR_EXPECT_TEXT("", tile.demotion);
+  p::Card card = p::CardFor(state, std::nullopt, true, words);
+  UR_EXPECT_TRUE(card.body == p::CardBody::Ranked);
+  UR_EXPECT_TEXT(dated, card.starts);
+  UR_EXPECT_FALSE(card.claim.show);
+  // without a rank: the start, and no position, margin or label
+  state.me->row.position = 0;
+  state.me->row.label = "not_measurable";
+  state.me->row.measurable = false;
+  state.me->notMeasurableReason = "not_providing";
+  state.me->tile = SdkTileOf(p::SdkTileKind::Starts, p::SdkTileAction::None);
+  tile = p::TileFor(state, true, words);
+  UR_EXPECT_TRUE(tile.kind == p::TileKind::Starting);
+  UR_EXPECT_TEXT(dated, tile.starts);
+  UR_EXPECT_TEXT("", tile.position);
+  UR_EXPECT_TEXT("", tile.projectedLine);
+  UR_EXPECT_TEXT("", tile.labelText);
+  UR_EXPECT_FALSE(tile.showSign);
+  card = p::CardFor(state, std::nullopt, true, words);
+  UR_EXPECT_TRUE(card.body == p::CardBody::NotRanked);
+  UR_EXPECT_TEXT("Turn on providing to be ranked.", card.bodyText);
+  UR_EXPECT_TEXT(dated, card.starts);
+  // before the board's first snapshot
+  state.snapshot->id.clear();
+  UR_EXPECT_TRUE(p::TileFor(state, true, words).kind == p::TileKind::Starting);
+  UR_EXPECT_TEXT(dated, p::CardFor(state, std::nullopt, true, words).starts);
+  // while the server doesn't know the time, the epoch alone
+  state.me->row.start = p::SpotStart{13, 0};
+  UR_EXPECT_TEXT("Your spot starts with epoch 13.", p::TileFor(state, true, words).starts);
+  // the text is the sdk's to give: a tile without one has nothing to say
+  state.me->row.start.reset();
+  UR_EXPECT_TRUE(p::TileFor(state, true, words).kind == p::TileKind::Hidden);
+  UR_EXPECT_TEXT("", p::CardFor(state, std::nullopt, true, words).starts);
 }
 
 // An empty snapshot id is the board before its first snapshot: no rankings
