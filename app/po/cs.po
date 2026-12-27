@@ -30773,8 +30773,8 @@ msgstr "Zjišťuje se, kdo pro ni může získat certifikáty. Trvá to asi dese
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
 msgctxt "publish_name_own_next"
-msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there."
-msgstr "Potom to schválíte v části Čekající schválení a nastavíte záznamy DNS. Předtím se nic neotevře. Stránka funguje, dokud je počítač vzhůru, a skončí, když se na něm ur nebo aplikace restartuje."
+msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
+msgstr "Potom to schválíte v části Čekající schválení a nastavíte záznamy DNS. Předtím se nic neotevře. Stránka funguje, dokud je počítač vzhůru, a vrátí se sama, kdykoli na něm ur nebo aplikace znovu běží."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate.
 msgctxt "publish_name_own_problem_account"

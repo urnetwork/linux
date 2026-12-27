@@ -725,8 +725,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     next_->set_text(
         own ? T_("publish_name_own_next",
                  "Next, you approve it under Pending approvals and set its DNS records. Nothing is "
-                 "open before that. The page works while the computer is awake, and ends when ur "
-                 "or the app restarts there.")
+                 "open before that. The page works while the computer is awake, and comes back by "
+                 "itself whenever ur or the app runs there again.")
             : T_("publish_name_next",
                  "Next, you approve it under Pending approvals. Nothing is open before that. The "
                  "name works while the computer is awake, and comes back by itself whenever ur "

@@ -30587,8 +30587,8 @@ msgstr "누가 이 주소의 인증서를 받을 수 있는지 확인하는 중�
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
 msgctxt "publish_name_own_next"
-msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there."
-msgstr "다음으로 ‘대기 중인 승인’에서 승인하고 DNS 레코드를 설정합니다. 그 전에는 아무것도 열리지 않습니다. 이 페이지는 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 시작되면 끝납니다."
+msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
+msgstr "다음으로 ‘대기 중인 승인’에서 승인하고 DNS 레코드를 설정합니다. 그 전에는 아무것도 열리지 않습니다. 이 페이지는 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 실행될 때마다 자동으로 돌아옵니다."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate.
 msgctxt "publish_name_own_problem_account"

@@ -30680,8 +30680,8 @@ msgstr "Er wordt gecontroleerd wie er certificaten voor kan krijgen. Dit duurt o
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
 msgctxt "publish_name_own_next"
-msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there."
-msgstr "Hierna keur je het goed onder Openstaande goedkeuringen en stel je de DNS-records in. Daarvoor is er niets open. De pagina werkt zolang de computer wakker is en eindigt als ur of de app daar opnieuw start."
+msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
+msgstr "Hierna keur je het goed onder Openstaande goedkeuringen en stel je de DNS-records in. Daarvoor is er niets open. De pagina werkt zolang de computer wakker is en komt vanzelf terug zodra ur of de app daar weer draait."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate.
 msgctxt "publish_name_own_problem_account"
