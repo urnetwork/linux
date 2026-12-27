@@ -8,6 +8,7 @@ namespace urnw::sidecar {
 
 void AddStorage(Areas& areas) {
   storage::AddStorageHome(areas);
+  storage::AddRepositoryFolders(areas);
   storage::AddStorageMove(areas);
   storage::AddPairedDevices(areas);
   storage::AddOldVersions(areas);

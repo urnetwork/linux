@@ -20,6 +20,7 @@
 #include "sidecar/bot/compute/Plans.hpp"
 #include "sidecar/bot/compute/ProviderParts.hpp"
 #include "sidecar/bot/compute/RefundSheet.hpp"
+#include "sidecar/storage/StorageLines.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -120,7 +121,9 @@ class ComputeScreen final
 
   ProviderCards* providers_ = nullptr;
   AttentionCard state_;
-  AttentionCard storageWarning_;
+  // what our servers still hold of a plan that ended
+  storage::PlanEndCard planEnd_{
+      [this](const Route& route) { storage::OpenAction(this->context(), route); }};
   HeadRead read_;
   Group balance_;
   ComputeBarDrawing bar_;

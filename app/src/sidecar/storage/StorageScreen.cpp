@@ -12,8 +12,10 @@
 #include "sidecar/storage/LeftStorage.hpp"
 #include "sidecar/storage/Repositories.hpp"
 #include "sidecar/storage/RepositoryAccess.hpp"
+#include "sidecar/storage/RepositoryFolders.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageBrought.hpp"
+#include "sidecar/storage/StorageLines.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "sidecar/storage/Takeout.hpp"
 #include "urnetwork_sdk.hpp"
@@ -180,8 +182,7 @@ std::string JoinLine(const Snapshot& storage) {
     return T_("storage_join_looking", "Reading your network’s storage");
   if (id == urnet::SidecarStorageJoinBringing)
     return T_("storage_join_bringing", "Bringing your files in");
-  return JoinText(id, storage.join_holder_kind_id, storage.join_holder_name,
-                  storage.join_some_stays);
+  return JoinText(id, storage.join_holder_kind_id, storage.join_holder_name);
 }
 
 class StorageScreen : public ControllerScreen<Controller, Snapshot> {
@@ -190,6 +191,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
     ShowsNetwork();
     column().AddCard(notice_);
+    column().AddCard(planEnd_);
     column().AddCard(moving_);
     column().AddCard(notOpen_);
     column().AddBlock(read_);
@@ -234,6 +236,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     repositoryFacts_ = inner().AddNote({});
     inner().AddCard(repositoryAddress_);
     inner().AddCard(repositoryKept_);
+    inner().AddCard(repositoryFolders_);
     access_.emplace(*this, inner(), [this](std::function<void(const AccessController&)> act) {
       if (accessHolder_) accessHolder_->Act(std::move(act));
     });
@@ -311,6 +314,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissNotice(); }); }};
     notice_.Show(notice, dismiss);
+    planEnd_.Show(snapshot ? snapshot->plan_end : std::nullopt);
     moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     notOpen_.Show(snapshot ? NotOpenText(snapshot->not_open_id) : "");
     innerNotice_.Show(notice, dismiss);
@@ -322,8 +326,14 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       DrawMore(*snapshot);
     }
     repositories_->Show(snapshot && snapshot->repositories ? &*snapshot->repositories : nullptr);
+    if (opensNew_ && snapshot && snapshot->repositories && snapshot->repositories->can_make) {
+      opensNew_ = false;
+      repositories_->OpenNew();
+    }
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
+    if (opensExport_ && shown_ && shown_->can_export) page_ = Page::Export;
+    if (shown_) opensExport_ = false;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
     if (page_ == Page::Repository && !OpenRepository()) page_ = Page::Home;
     ShowPage();
@@ -443,6 +453,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     if (0 < storage.conflict_count) keys.insert(keys.begin(), "unsent");
     if (!storage.join_state_id.empty()) keys.insert(keys.begin(), "join");
     if (storage.can_move_to_hosted) keys.push_back("move");
+    if (storage.can_move_home) keys.push_back("home");
+    if (storage.can_move_to_device) keys.push_back("device");
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
     if (storage.can_keep_copies) keys.push_back("copies");
@@ -490,6 +502,15 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
         row.SetTitle(T_("storage_move_to_urnetwork", "Move to URnetwork"));
         row.SetGo();
         row.OnPress([this] { context().open(Route{"ST7", kMoveForPro}); });
+      } else if (keys[index] == "home") {
+        row.ShowWhole();
+        row.SetTitle(T_("storage_home_row", "Move to this device"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST7", kMoveHome}); });
+      } else if (keys[index] == "device") {
+        row.SetTitle(T_("storage_device_row", "Move to another device"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST7", kMoveToDevice}); });
       } else if (keys[index] == "pair") {
         row.SetTitle(T_("storage_pair_title", "Paired devices"));
         row.SetGo(storage.paired_count ? CountText(storage.paired_count) : std::string());
@@ -582,6 +603,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                                 : std::vector<std::string>{},
                             [&](Row& row, size_t) { DrawRepositoryAddress(row, *repository); });
     DrawKept(repository);
+    repositoryFolders_.Show(repository && repository->can_open_folders
+                                ? std::vector<std::string>{repository->key}
+                                : std::vector<std::string>{},
+                            [&](Row& row, size_t) {
+                              row.SetTitle(T_("repo_folders_title", "Rules for folders"));
+                              row.SetGo();
+                              row.OnPress([this, key = repository->key, name = repository->name] {
+                                context().open(FoldersRoute(key, name));
+                              });
+                            });
     if (repository && !accessHolder_) {
       accessHolder_ = &Hold<AccessController, RepositoryAccess::Snapshot>(
           [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -738,6 +769,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> shown_;
   Page page_ = Page::Home;
+  bool opensNew_ = route().argument == kNewRepository;
+  bool opensExport_ = route().argument == kExport;  // what the page was opened for
+  PlanEndCard planEnd_{[this](const Route& route) { OpenAction(context(), route); }};
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
   std::string takeoutLine_ = TakeoutLine(nullptr);
@@ -767,6 +801,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* repositoryFacts_ = nullptr;
   KeyedGroup repositoryAddress_;
   KeyedGroup repositoryKept_;
+  KeyedGroup repositoryFolders_;
   std::optional<RepositoryAccess> access_;
   ControllerHolder<AccessController, RepositoryAccess::Snapshot>* accessHolder_ = nullptr;
 

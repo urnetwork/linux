@@ -306,6 +306,13 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
       charges_(ListWindow::Newest::Top, T_("activity", "Activity")),
       credits_(ListWindow::Newest::Top, T_("compute_credits", "Credits")) {
   // what waits on the person first: a provider that charged past a budget
+  Hold<urnet::SidecarStorageViewController, urnet::SidecarStorageSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openStorageViewController(api);
+      },
+      [this](const urnet::SidecarStorageSnapshot* storage) {
+        planEnd_.Show(storage ? storage->plan_end : std::nullopt);
+      });
   auto* providers = &Hold<Providers, urnet::SidecarModelProvidersSnapshot>(
       [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
         return sidecar.openModelProvidersViewController(api);
@@ -408,7 +415,7 @@ ComputeScreen::~ComputeScreen() {
 
 void ComputeScreen::MakeBalance() {
   column().AddCard(state_);
-  column().AddCard(storageWarning_);
+  column().AddCard(planEnd_);
   column().AddBlock(read_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
 
@@ -632,22 +639,6 @@ void ComputeScreen::DrawWarnings(const Snapshot* snapshot, bool content) {
                                  static_cast<unsigned long>(snapshot->at_risk_enclave_count)),
                              CountText(snapshot->at_risk_enclave_count)),
                 "", {});
-  }
-  const bool goes = content && snapshot->storage_days_left > 0;
-  storageWarning_.set_visible(goes);
-  if (goes) {
-    storageWarning_.Show(
-        Format(TN_("compute_storage_delete_days", "Hosted files will be deleted in {} day.",
-                   "Hosted files will be deleted in {} days.",
-                   static_cast<unsigned long>(snapshot->storage_days_left)),
-               CountText(snapshot->storage_days_left)),
-        JoinFacts({ClockText(snapshot->storage_delete_millis),
-                   T_("compute_storage_move_home",
-                      "These files are read-only. To keep them, move them to one of your own "
-                      "devices.")}),
-        {},
-        {{T_("storage_move_title", "Move storage"),
-          [this] { this->context().open(Route{"ST7"}); }}});
   }
 }
 
