@@ -41,6 +41,22 @@ std::string BlocksWords(int64_t blockNanoUsd) {
                 Balance(blockNanoUsd));
 }
 
+std::string RefusedWords(PaygoRefused refused) {
+  switch (refused) {
+    case PaygoRefused::Card:
+      return T_("site_compute_paygo_refused_card",
+                "Your last setup in Stripe isn’t used, because its card can’t be billed. Set it up "
+                "again with another card.");
+    case PaygoRefused::Changed:
+      return T_("site_compute_paygo_refused_changed",
+                "Your last setup in Stripe isn’t used, because the settings or your plan changed "
+                "after you opened its page. Set it up again.");
+    case PaygoRefused::None:
+      break;
+  }
+  return {};
+}
+
 // Why it failed, "" for what is no failure.
 std::string FailedWords(Said said) {
   switch (said) {
@@ -63,6 +79,10 @@ std::string FailedWords(Said said) {
       return T_("compute_redeem_rate_limited", "Too many tries. Wait a moment and try again.");
     case Said::NoBrowser:
       return PageFailedWords();
+    case Said::SetupChanged:
+      return RefusedWords(PaygoRefused::Changed);
+    case Said::SetupCard:
+      return RefusedWords(PaygoRefused::Card);
     case Said::PageFailed:
       return T_("compute_paygo_page_failed", "Stripe’s page didn’t open. Nothing was changed.");
     case Said::OffFailed:
@@ -181,12 +201,11 @@ PaygoLimitsSheet::PaygoLimitsSheet(Gtk::Widget& over, const PaygoWays& ways,
 
 void PaygoLimitsSheet::Show(const Paygo& paygo, const PaygoAsk& ask) {
   const PaygoAskView view = PaygoAskViewOf(ask);
-  std::vector<std::string> texts;
-  for (const Field& field : fields_) texts.push_back(ask.*field.text);
-  if (filled_ != texts) {
-    // once for each time that it is asked: they are the limits it began with
-    for (size_t i = 0; i < fields_.size(); ++i) fields_[i].line->Fill(texts[i]);
-    filled_ = std::move(texts);
+  // as the form opens, and then the text is the person's: the sdk follows it. Once it is
+  // sent, the fields have what was sent, not what was typed too late to go with it
+  if (!filled_ || view.sending) {
+    for (const Field& field : fields_) field.line->Fill(ask.*field.text);
+    filled_ = true;
   }
   revision_ = ask.revision;
   failed_.Show(FailedWords(view.said));
@@ -259,6 +278,7 @@ PaygoPage::PaygoPage(PaygoWays ways) : ways_(std::move(ways)) {
   read_.OnRetry([this] { ways_.refresh(); });
   state_ = MakeWords({});
   AddBlock(*state_);
+  AddBlock(refused_);
   pay_ = MakeButton(ButtonKind::Primary, {T_("compute_paygo_pay", "Pay the invoice"),
                                           [this] { ways_.openBilling(); }});
   rule_ = MakeWords({}, "ur-sc-detail");
@@ -339,6 +359,7 @@ void PaygoPage::DrawPage(const Paygo& paygo) {
   }
   if (!before.empty() && !words.empty() && before != words) Announce(*this, words);
 
+  refused_.Show(RefusedWords(view.refused));
   pay_->set_visible(view.pay);
   SetButtonBusy(*pay_, view.opening);
   rule_->set_visible(content);

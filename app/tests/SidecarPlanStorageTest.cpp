@@ -45,3 +45,26 @@ UR_TEST(SidecarPlanStorage_IsSaidOfEveryPlanAndWhatIsMoreOnce) {
   UR_EXPECT_TRUE(wiring::Contains(sheet, "PlanStorageWords(*team)"));
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(sheet, "StorageBeyondWords()"));
 }
+
+// Who bills, and so what may be bought or turned on here, follows how the build reached the
+// person, in every controller that sells. No setting has a word in it.
+UR_TEST(SidecarPlanBuild_IsTheBuildsOwn) {
+  for (const char* file :
+       {kTeam, "sidecar/bot/compute/Plans.cpp", "sidecar/bot/compute/ComputeScreen.cpp"}) {
+    const std::string source = wiring::ReadCode(file);
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(source, ".setBuild("));
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(source, ".setBuild(UrDistribution(), false)"));
+  }
+}
+
+UR_TEST(SidecarPlanWords_OfAPauseAndOfAPlanBilledElsewhere) {
+  const auto says = [](const std::string& source, const std::string& id, const std::string& key) {
+    const size_t at = source.find(id + ")");
+    return at != std::string::npos &&
+           source.find("T_(\"" + key + "\"", at) < source.find("if (", at);
+  };
+  UR_EXPECT_TRUE(says(wiring::ReadCode(kWords), "SidecarComputeErrorHold", "compute_hold_refused"));
+  const std::string team = wiring::ReadCode(kTeam);
+  UR_EXPECT_TRUE(says(team, "SidecarTeamReasonElsewhere", "compute_plan_change_there"));
+  UR_EXPECT_EQ(size_t{0}, wiring::CountOf(team, "sold on ur.io"));
+}

@@ -103,8 +103,9 @@ std::string ChargeText(int64_t amount, std::string currency) {
 // Why nothing is for sale here, "" where the page says it by itself.
 std::string NotSoldWords(const std::string& reason) {
   if (reason == urnet::SidecarTeamReasonComingSoon) return T_("coming_soon", "Coming soon");
-  if (reason == urnet::SidecarTeamReasonOnWeb)
-    return T_("team_plan_on_web", "More seats are sold on ur.io.");
+  if (reason == urnet::SidecarTeamReasonElsewhere)
+    return T_("compute_plan_change_there",
+              "Your plan is billed somewhere else, so change it there.");
   if (reason == urnet::SidecarComputeReasonNotSoldHere ||
       reason == urnet::SidecarComputeReasonBetaBuild ||
       reason == urnet::SidecarComputeReasonOwnStorage)
@@ -114,7 +115,7 @@ std::string NotSoldWords(const std::string& reason) {
 
 // Why no seat can be added or removed, "" where the page's button sells them.
 std::string SeatsOffWords(const std::string& reason) {
-  if (reason == urnet::SidecarTeamReasonOnWeb || reason == urnet::SidecarTeamReasonComingSoon ||
+  if (reason == urnet::SidecarTeamReasonElsewhere || reason == urnet::SidecarTeamReasonComingSoon ||
       reason == urnet::SidecarComputeReasonOwnStorage)
     return NotSoldWords(reason);
   if (reason == urnet::SidecarTeamReasonFixed)

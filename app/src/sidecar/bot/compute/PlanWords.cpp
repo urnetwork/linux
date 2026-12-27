@@ -114,6 +114,8 @@ std::string PlanErrorWords(const std::string& error, const std::string& other) {
     return T_("compute_launch_changed",
               "The seller’s terms changed. "
               "Check them, then continue.");
+  if (error == urnet::SidecarComputeErrorHold)
+    return T_("compute_hold_refused", "Compute is paused for this network. Contact support.");
   if (error == urnet::SidecarComputeErrorTierOff) return TierOffWords(true);
   return other;
 }
