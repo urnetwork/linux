@@ -3,6 +3,7 @@
 // (sidecar/ListWindow.hpp) and the words of a read's state (sidecar/ReadState.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 
 #include <optional>
 #include <string>
@@ -20,6 +21,8 @@
 using namespace urnw::sidecar;
 
 namespace {
+
+namespace wiring = urnw::testing::wiring;
 
 Navigator TwoPanes() {
   Navigator nav;
@@ -62,7 +65,7 @@ struct SdkBar {
   std::string holder_name;
   std::string destination_name;
   std::optional<std::vector<std::string>> skipped_repo_names;
-  int64_t ends_at_millis = 0;
+  int64_t days_left = 0;
   std::string action_id;
   std::string screen_id;
 };
@@ -549,6 +552,17 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state.bar == MigrationBar{} && state.badges.empty() && state.working.empty() &&
                  state.needing.empty());
+}
+
+// The bar has one sentence for each kind that the sdk has, with the days as it counts them.
+UR_TEST(EachKindOfTheBarHasASentence) {
+  const std::string line =
+      wiring::FunctionBody(wiring::ReadCode("sidecar/ShellFrame.cpp"), "static std::string Line(");
+  for (const char* kind : {"waiting", "moving", "outside", "skipped", "countdown", "ends"})
+    UR_EXPECT_TRUE_MSG(kind, wiring::Contains(line, std::string("migration_bar_") + kind));
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(line, "InDaysText(bar.daysLeft)"));
+  // a plan's end is the sdk's own lines
+  UR_EXPECT_TRUE(wiring::Contains(line, "if (bar.kind == \"plan_end\") return bar.text;"));
 }
 
 UR_TEST(TheSdksScreenNamesHaveTheirRoutes) {

@@ -227,6 +227,7 @@ struct Question {
   Glib::ustring body;
   Glib::ustring act;
   bool danger = false;
+  Glib::ustring stay = {};  // what leaves it as it is, "" for Cancel
 };
 void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed);
 

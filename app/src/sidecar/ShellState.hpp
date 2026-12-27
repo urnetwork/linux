@@ -27,7 +27,7 @@ struct Badge {
 };
 
 struct MigrationBar {
-  // none, waiting, moving, skipped, countdown
+  // none, waiting, moving, outside, skipped, countdown, ends, plan_end
   std::string kind = "none";
   int64_t repoCount = 0;
   int64_t byteCount = 0;
@@ -35,15 +35,17 @@ struct MigrationBar {
   std::string holderName;  // the device or provider that has them
   std::string destinationName;
   std::vector<std::string> skippedRepoNames;
-  int64_t endsAtMillis = 0;
+  int64_t daysLeft = 0;
   std::string action;  // move, open, review, or "" for no button
   std::string screen;  // what the button opens (Navigation.hpp RouteOfScreen)
+  std::string text;    // a plan's end, as the sdk lists it
 
   bool operator==(const MigrationBar& other) const {
     return kind == other.kind && repoCount == other.repoCount && byteCount == other.byteCount &&
            movedByteCount == other.movedByteCount && holderName == other.holderName &&
            destinationName == other.destinationName && skippedRepoNames == other.skippedRepoNames &&
-           endsAtMillis == other.endsAtMillis && action == other.action && screen == other.screen;
+           daysLeft == other.daysLeft && action == other.action && screen == other.screen &&
+           text == other.text;
   }
 };
 
@@ -151,7 +153,8 @@ void TakeShell(ShellState& state, const Snapshot& shell) {
     state.bar = {bar.kind_id,          bar.repo_count,  bar.byte_count,
                  bar.moved_byte_count, bar.holder_name, bar.destination_name,
                  bar.skipped_repo_names ? *bar.skipped_repo_names : std::vector<std::string>{},
-                 bar.ends_at_millis,   bar.action_id,   bar.screen_id};
+                 bar.days_left, bar.action_id,   bar.screen_id,
+                 {}};
   }
 }
 

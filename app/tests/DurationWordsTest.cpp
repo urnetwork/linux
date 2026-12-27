@@ -104,3 +104,13 @@ UR_TEST(DurationWords_EmptyForNothing) {
   EXPECT_TEXT(std::string(), Words(8 * kHour, ""));
   EXPECT_TEXT(std::string(), Format(dc::Duration{}, "en"));
 }
+
+// A time to come, for what ends by itself.
+UR_TEST(DurationWords_InSoManyDays) {
+  using urnw::duration_words::InDays;
+  EXPECT_TEXT(std::string("in 3 days"), InDays(3, "en"));
+  EXPECT_TEXT(std::string("in 1 day"), InDays(1, "en"));
+  EXPECT_TEXT(std::string("in 3 Tagen"), InDays(3, "de"));
+  EXPECT_TEXT(std::string(), InDays(0, "en"));
+  EXPECT_TEXT(std::string(), InDays(3, ""));
+}

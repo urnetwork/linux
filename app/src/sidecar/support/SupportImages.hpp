@@ -17,11 +17,10 @@
 
 namespace urnw::sidecar::support {
 
-// The sdk checks every file against its own bounds (DESIGN-COMPUTE.md 28.7, 28.14);
-// these keep it small. As Android's SupportImageSettings.
+// The bounds are the sdk's.
 struct ImageSettings {
-  size_t maxByteCount = 2 * 1024 * 1024;       // one picture as sent; the sdk takes 10 MiB
-  int maxEdgePixelCount = 3200;                // its longest side, so a screen stays readable
+  size_t maxByteCount = 0;                     // one picture as sent
+  int maxEdgePixelCount = 0;                   // its longest side, so a screen stays readable
   std::vector<int> jpegQualities{92, 80, 65};  // tried in order where the PNG is too large
 };
 
@@ -34,7 +33,7 @@ struct PickedImage {
 // kept from the sweep, so the two may overlap.
 class SupportImages {
  public:
-  explicit SupportImages(std::string directory, ImageSettings settings = {})
+  explicit SupportImages(std::string directory, ImageSettings settings)
       : directory_(std::move(directory)), settings_(std::move(settings)) {}
 
   const std::string& directory() const { return directory_; }

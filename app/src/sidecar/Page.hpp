@@ -34,6 +34,8 @@ namespace urnw::sidecar {
 
 // When a thing was: "9 min. ago", and its date once that is long past. "" for 0.
 std::string AgoText(int64_t atMillis);
+// "in 3 days".
+std::string InDaysText(int64_t days);
 // The day a thing ends or began. "" for 0.
 std::string DayText(int64_t atMillis);
 // A month of a year, 1 to 12, inside a sentence: "December 2025". "" for none.

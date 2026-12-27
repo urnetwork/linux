@@ -63,7 +63,6 @@
 #include "AppLaunchers.hpp"
 #include "AppSplit.hpp"
 #include "ApiFailureText.hpp"
-#include "AuthLogout.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "SsoBridge.hpp"
 #include "TeamSignIn.hpp"
@@ -593,25 +592,6 @@ class SdkHost {
   ~SdkHost();
 
   using AuthStateHandler = std::function<void(bool loggedIn, uint64_t epoch)>;
-  // Fired when the sdk finds the stored auth is no longer valid on the server
-  // (e.g. the client was removed, or this session was signed out from another
-  // device): the sdk has already cleared its local auth state. The report
-  // carries the cause its listener read and the sign-in it was heard in
-  // (AuthLogout.hpp). The handler runs on an sdk thread and must only marshal
-  // -- the ui marshals onto the main loop and, when SignsOut(report), calls
-  // Logout().
-  using AuthInvalidHandler = std::function<void(auth_logout::Report report)>;
-  // Fired when the server rejected the account's own sign-in while this
-  // device's client, which is not of that sign-in's session, stays signed in
-  // (Api.addAccountSignInRequiredListener; REVOKE-FINAL.md §10): the sdk has
-  // cleared the account's credential and kept the device's, so the tunnel
-  // carries on, and what manages the account needs a sign-in again. The report
-  // carries the cause its listener read (Api.getAccountSignInRequiredCause:
-  // auth_logout::kSessionRevoked when the server confirmed the account's
-  // session was revoked, else "") and the sign-in it was heard in. The handler
-  // runs on an sdk thread and must only marshal
-  // (MainWindow::OnAccountSignInRequired).
-  using AccountSignInRequiredHandler = std::function<void(auth_logout::Report report)>;
   using JwtRefreshedHandler = std::function<void()>;
   // The ONE connection feed. It replaced a string push whose five call sites
   // could only ever emit "DESTINATION_SET" or "DISCONNECTED" — a vocabulary
@@ -647,18 +627,11 @@ class SdkHost {
   // App page worker only. Opens a distinct handle for the signed-in
   // device. Its owner closes it with the page or the session.
   urnet::Sidecar OpenDesktopSidecar(uint64_t epoch);
-  // The app's one hold on the sidecar daemon for the sign-in `epoch`, or none where
-  // that is no longer the signed-in one. It runs in this process, unless the person's
-  // own `ur daemon` runs. The caller closes it; the daemon goes on until EndSidecar.
-  // Off the main loop.
-  urnet::SidecarDaemon OpenSidecarDaemon(uint64_t epoch);
-  // One while nobody is signed in, or none where somebody is: for the page of an account
-  // that was deleted while this computer has its data (sidecar/account/DeletedNetwork.hpp).
-  // It starts nothing by itself. The caller closes it. Off the main loop.
-  urnet::SidecarDaemon OpenSignedOutSidecarDaemon();
-  // This app's own device, if it has one, as what forwards for the sidecar. Off the
-  // main loop.
-  void GiveDeviceToSidecar(const urnet::Sidecar& sidecar);
+  // The sdk's host of the sidecar, one for the app's life (sidecar/Host.hpp draws it). It
+  // follows the server in use, the sign-in and its ends, and the device, as this class has
+  // them, and runs in this process unless the person's own `ur daemon` does. Its calls return
+  // at once, on any thread. Null before Initialize, and where the sdk made none.
+  const std::shared_ptr<const urnet::SidecarDesktopHost>& desktop() const { return desktop_; }
   // The member's Api for the sign-in `epoch`, or none where that is no longer the
   // signed-in one. Off the main loop.
   urnet::Api ApiFor(uint64_t epoch);
@@ -1559,44 +1532,9 @@ class SdkHost {
   }
   // The session the window shows now: a launch is in one before any change is reported.
   uint64_t AuthEpoch() const { return signInEpoch_.load(); }
-  void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
-  // The window sets it once it can show the notice, and a notice the sdk kept
-  // from before a restart is reported to it then (ReportKeptAccountSignInNotice).
-  void SetAccountSignInRequiredHandler(AccountSignInRequiredHandler h) {
-    onAccountSignInRequired_ = std::move(h);
-    ReportKeptAccountSignInNotice();
-  }
-  // The sdk keeps the account sign-in notice across restarts, until it is
-  // dismissed or the next sign-in or sign-out, and reports it again as the
-  // Api's listener is added (AdoptSpaceApiLocked). That is before this host has
-  // read whether it is signed in, and before the window has set its handler,
-  // so that report is heard as no sign-in's and drops: a handler set, and a
-  // space switched to, ask the Api here instead and report it in the sign-in
-  // now.
-  void ReportKeptAccountSignInNotice();
-  // The user closed the account sign-in notice: the sdk keeps it no longer, so
-  // it does not show again after a restart (Api.dismissAccountSignInNotice).
-  // The sdk writes that into the stored sign-in, under its auth lock and
-  // through its sync to disk, so it runs on the command queue, after the
-  // commands made before it, never on the main loop. Main loop.
-  void DismissAccountSignInNotice();
-  // Whether a report the auth-invalid handler was given still signs the app
-  // out: it was heard while signed in, and nothing has signed out or in since.
-  // Each listener that hears a rejection reports it (the Api's, and the bound
-  // DeviceRemote's), and only the first of them signs out. The account
-  // sign-in handler's reports are checked the same way. Main loop.
-  bool SignsOut(const auth_logout::Report& report) const { return authLogouts_.SignsOut(report); }
-  // The sign-in an action that ends in a sign-out was made in, read as it
-  // starts (the account deletion's request): its answer signs out only that
-  // sign-in (LogoutIfStill), never one made since (android signOutApplies).
-  // Main loop.
-  auth_logout::Report SignInNow(std::string cause) const {
-    return authLogouts_.Hear(std::move(cause));
-  }
-  // Logout, only while `signIn` is still the sign-in signed in. A server
-  // sign-out and a newer sign-in can land between a deletion's request and its
-  // answer; then nothing is done and false comes back. Main loop.
-  bool LogoutIfStill(const auth_logout::Report& signIn);
+  // Reads the stored sign-in again off the main loop, for a credential that the sdk took out of
+  // it, or put in it, by itself. `then` runs on the reader's thread and only marshals.
+  void ReadStoredSignInAgain(std::function<void()> then) { ReadStoredSignInOffMain(std::move(then)); }
   // The bound device refreshed its jwt. Told on the stored sign-in's reader
   // thread once the refresh's stored sign-in is read and published, so the
   // handler's ParseByJwt answers it; the handler must only marshal.
@@ -2478,6 +2416,10 @@ class SdkHost {
   void SetOnboardingLinkHandler(std::function<void(const std::string& url)> handler) {
     onOnboardingLink_ = std::move(handler);
   }
+  // ur://cloud... links: AWS's console comes back to the app by one. Never log it.
+  void SetCloudLinkHandler(std::function<void(const std::string& url)> handler) {
+    onCloudLink_ = std::move(handler);
+  }
   // urnetwork://top200/... deep links (the ur.io Top 200 page's "Open in the
   // app", Top200Binding.hpp ParseSignLink): routed to the window, which opens
   // the sign sheet pre-filled. Never signs.
@@ -2536,11 +2478,10 @@ class SdkHost {
  private:
   // Requires mutex_. Run right after every `api_ =`: the Api just taken from
   // the space reports this app's client info (NetworkSpaceConfig.hpp
-  // ReportClientInfo), and its own sign-out reaches the auth-invalid handler.
+  // ReportClientInfo).
   void AdoptSpaceApiLocked();
-  // A listener's sign-out, with the cause it read: to the auth-invalid
-  // handler, which marshals (an sdk thread).
-  void ReportAuthLogout(std::string cause);
+  // Makes desktop_ over the space in use. Requires mutex_ and networkSpace_.
+  void StartDesktopLocked();
   uint64_t CaptureAuthEpoch();
   bool NetworkServerChangeAllowed();
   void RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
@@ -3018,6 +2959,7 @@ class SdkHost {
   std::string activeSpaceHost_;
   std::function<void(const std::string& url)> onOnboardingLink_;
   std::function<void(const std::string& url)> onTop200Link_;
+  std::function<void(const std::string& url)> onCloudLink_;
   std::unique_ptr<team_sign_in::TeamSignIn> teamSignIn_;
   bool signedInToTeam_ = false;
   std::function<void(urnet::TeamRepairViewController)> onTeamRepair_;
@@ -3147,10 +3089,8 @@ class SdkHost {
   // start read this first. Atomic: the sign-in's commit lands on the sdk's
   // thread.
   std::atomic<bool> signedOut_{false};
-  // The sign-in the sdk's sign-out reports are heard in and checked against
-  // (AuthLogout.hpp), moved with signedOut_ and at launch. Declared before
-  // every subscription whose listener reads it.
-  auth_logout::Tracker authLogouts_;
+  // set once, by Initialize on the main loop before any window
+  std::shared_ptr<const urnet::SidecarDesktopHost> desktop_;
   // The daemon as a delivery sees it: the session ensured, the status read for
   // this uid, and stop_tunnel. Requires mutex_.
   signout::Daemon SignOutDaemonLocked();
@@ -3687,8 +3627,6 @@ class SdkHost {
   void ArmRowConnectTimer(int64_t delayMillis);
   void OnRowConnectDue();
   void RunRowConnect(const std::optional<urnet::ConnectLocation>& location);
-  AuthInvalidHandler onAuthInvalid_;
-  AccountSignInRequiredHandler onAccountSignInRequired_;
   JwtRefreshedHandler onJwtRefreshed_;
   ApiUnreachableHandler onApiUnreachable_;
   // Hands a failed call's transport error to onApiUnreachable_ when it is a
@@ -3718,13 +3656,6 @@ class SdkHost {
   std::atomic<bool> daemonTunnelGone_{false};
   StatsHandler onStats_;
   DrawerEventHandler onDrawerEvent_;
-  // The Api's own sign-out (AdoptSpaceApiLocked), subscribed on the current
-  // api_ and replaced with it. Declared last so it closes before the handler
-  // it calls and before the Api it listens to.
-  std::optional<urnet::Sub> apiLogoutSub_;
-  // ...and its account's sign-in needed while this device's client stays
-  // signed in, the same way.
-  std::optional<urnet::Sub> apiAccountSignInSub_;
 };
 
 }  // namespace urnw

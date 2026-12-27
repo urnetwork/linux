@@ -6,6 +6,7 @@ sidecar_sources = files(
   'CodeText.cpp',
   'ComputeBar.cpp',
   'ComputeBarFeed.cpp',
+  'HandedFile.cpp',
   'Host.cpp',
   'Kit.cpp',
   'KitControls.cpp',
@@ -28,7 +29,8 @@ sidecar_test_sources = files(
   '../../tests/ComputePaygoTest.cpp',
   '../../tests/ComputeRefundTest.cpp',
   '../../tests/SidecarCodeBreaksTest.cpp',
-  '../../tests/SidecarEraseTest.cpp',
+  '../../tests/SidecarHostTest.cpp',
+  '../../tests/SidecarHandedFileTest.cpp',
   '../../tests/SidecarSectionMotionTest.cpp',
   '../../tests/SidecarSeenToEndTest.cpp',
 )

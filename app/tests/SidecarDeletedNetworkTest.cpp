@@ -46,21 +46,10 @@ UR_TEST(SidecarDeletedNetwork_OnlyThePressErases) {
   const std::string page = wiring::ReadCode(kPage);
   // the sdk's word alone decides whether the button works
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "now.can_erase"));
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "network.erase(key)"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.erase(key)"));
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "onErase(key)"));
   // one place opens it while nobody is signed in
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "openDeletedNetworkViewController("));
-}
-
-// "Not now" and a restart leave it as it is: the page comes back until the data is gone.
-UR_TEST(SidecarDeletedNetwork_IsKeptUntilItIsErased) {
-  const std::string page = wiring::ReadCode(kPage);
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "KeepDeletedNetwork({});"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "now->state_id == urnet::SidecarDeletedNetworkErased"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "KeptDeletedNetwork().id == networkId_"));
-  // kept by the sign-in that the server ended, and where an erase here left something
-  UR_EXPECT_EQ(size_t{2},
-               wiring::CountOf(wiring::ReadCode("MainWindow.cpp"), "KeepDeletedNetwork("));
 }
 
 UR_TEST(SidecarDeletedNetwork_StandsInTheSignInPagesPlace) {

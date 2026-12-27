@@ -122,6 +122,7 @@ src/sidecar/WindowedList.cpp
 # the sidecar's Burner
 src/sidecar/burner/AllowedDomains.cpp
 src/sidecar/burner/BlockedScreen.cpp
+src/sidecar/burner/BrowsersScreen.cpp
 src/sidecar/burner/BurnerParts.cpp
 src/sidecar/burner/CategoryScreen.cpp
 src/sidecar/burner/CleanupScreen.cpp
@@ -156,6 +157,7 @@ src/sidecar/bot/AttachedParts.cpp
 src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
 src/sidecar/bot/BotWords.cpp
+src/sidecar/bot/CalendarOffers.cpp
 src/sidecar/bot/DeliveryNotices.cpp
 src/sidecar/bot/DiffLines.cpp
 src/sidecar/bot/ExitsScreen.cpp
@@ -184,6 +186,7 @@ src/sidecar/bot/WorkLine.cpp
 src/sidecar/bot/compute/AgentSettingsScreen.cpp
 src/sidecar/bot/compute/AmplifiersScreen.cpp
 src/sidecar/bot/compute/CloudMachinesScreen.cpp
+src/sidecar/bot/compute/CloudParts.cpp
 src/sidecar/bot/compute/CloudSetupScreen.cpp
 src/sidecar/bot/compute/CloudWords.cpp
 src/sidecar/bot/compute/ComputeScreen.cpp
@@ -321,11 +324,13 @@ src/sidecar/storage/LeftStorage.cpp
 src/sidecar/storage/OldVersionsScreen.cpp
 src/sidecar/storage/Repositories.cpp
 src/sidecar/storage/RepositoryAccess.cpp
+src/sidecar/storage/RepositoryFoldersScreen.cpp
 src/sidecar/storage/StorageBringBackScreen.cpp
 src/sidecar/storage/StorageBrought.hpp
 src/sidecar/storage/StorageConflictsScreen.cpp
 src/sidecar/storage/StorageCopiesScreen.cpp
 src/sidecar/storage/StorageJoinScreen.cpp
+src/sidecar/storage/StorageLines.cpp
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp
@@ -336,6 +341,7 @@ src/sidecar/settings/ApprovalKey.cpp
 src/sidecar/settings/ApprovalLines.cpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
+src/sidecar/settings/AssistantsScreen.cpp
 src/sidecar/settings/AutoApprovalsScreen.cpp
 src/sidecar/settings/CalendarsScreen.cpp
 src/sidecar/settings/ConnectionsScreen.cpp

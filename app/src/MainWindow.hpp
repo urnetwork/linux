@@ -19,7 +19,6 @@
 
 #include "AdvancedSheet.hpp"
 #include "ApiKeysPage.hpp"
-#include "AuthLogout.hpp"
 #include "AuthViews.hpp"
 #include "BrowserSignInGate.hpp"
 #include "ConnectPage.hpp"
@@ -384,16 +383,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   GtkWidget* guestSignInDialog_ = nullptr;
   GtkWidget* guestSignOutDialog_ = nullptr;
   void NavigateVerify(const std::string& userAuth);
-  // The sdk reported that the server rejected this app's sign-in
-  // (SdkHost::SetAuthInvalidHandler), marshaled here: the normal Logout(), once
-  // per rejection, and the sign-in page's notice its cause allows.
-  void OnAuthLogout(const auth_logout::Report& report);
-  // The sdk reported that the server rejected the account's sign-in while this
-  // device's client stays signed in (SdkHost::SetAccountSignInRequiredHandler),
-  // marshaled here: the normal Logout() after this app signed its own session
-  // out, else a notice that the account needs a sign-in again, with the words
-  // its cause allows, the tunnel left as it is.
-  void OnAccountSignInRequired(const auth_logout::Report& report);
+  // What the sdk's host says of the sign-in itself, and the sign-in page's line about how the
+  // last one ended.
+  void ApplySignInSaid();
+  void ShowSignOutNotice();
+  void ShowLeftData();
   void ApplyAuthState(bool loggedIn);
   // The deleted network's page in the sign-in page's place, or that page again.
   void ShowDeletedNetwork();
@@ -483,10 +477,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Button* createInstantBtn_ = nullptr;    // no new account in it
   Gtk::Button* networkServerLink_ = nullptr;   // ...and no other server
   // Signs in to another of the person's networks in place of this one.
-  // The Team in use is being deleted from its page: as Account does it for an account.
-  sidecar::Host::Window::TeamDeletion DeleteTeam();
-  // The person leaves the Team in use from its page: the sign-in ends, and nothing is erased.
-  std::function<void(const std::string& networkId)> LeaveTeam(const std::string& team);
   void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed,
                      std::function<std::vector<sidecar::Route>()> arrive);
   bool AskToSignOut(sidecar::account::SignOutStart start);
@@ -500,22 +490,13 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Label passwordUserAuth_;           // the discovered auth the password belongs to
   Gtk::Label passwordError_;
   Gtk::Label loginError_;
-  // Why the sign-in page shows, or what stayed here of a network deleted here,
-  // owed to it by the sign-out that brings it, until ApplyAuthState shows it
-  auth_logout::SignInNotice signInNotice_;
-  // The same for a Team that the person left here, by its name. "" for none.
-  Glib::ustring leftTeam_;
-  // The account is being deleted here, from the request until what this computer
-  // keeps of it is erased. The deletion ends the session too, so a sign-out the
-  // server asks for waits in heldSignOut_ and runs only where the deletion failed.
-  bool deletingHere_ = false;
-  std::optional<auth_logout::Report> heldSignOut_;
-  AccountFlow eraseFlow_;
-  AccountFlow teamDeletion_;
-  // The sign-in in which this app confirmed signing its own session out from
-  // Sessions (SdkHost::SignInNow as it was sent); signIn 0 until then. A later
-  // sign-in is another, so it never carries over (OnAccountSignInRequired).
-  auth_logout::Report ownSessionSignOut_;
+  // The line that said why the last sign-in ended, "" for none
+  Glib::ustring signOutNotice_;
+  // What was done already of what the sdk's host said last (ApplySignInSaid)
+  bool accountSignInNeeded_ = false;
+  std::string accountNotice_;
+  std::string deletedNetworkId_;
+  int64_t signOutAsked_ = 0;
 
   // ---- the branded initial step (windows LoginPanel parity) ----------------
   LoginCarousel* carousel_ = nullptr;

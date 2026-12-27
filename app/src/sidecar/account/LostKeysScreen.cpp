@@ -211,7 +211,7 @@ class LostKeysScreen : public ControllerScreen<Controller, Snapshot> {
     Set(*admitter_, shown ? AdmitterText(now) : std::string());
     offline_->set_visible(shown && now.offline);
     SetHeard(*startError_, shown ? StartErrorText(now) : std::string());
-    const bool offers = shown && OffersStartNew(now.admitter_id);
+    const bool offers = shown && now.offers_start_new;
     // with a way to open it all, that comes first
     const bool opens = now.has_pass_field || now.has_code_field;
     start_->set_visible(offers && !opens);
@@ -375,7 +375,7 @@ Snapshot Sample() {
   now.admitter_id = urnet::SidecarLostKeysAdmitterDevice;
   now.code_admits = true;
   now.code_wait_seconds = 72 * 3600;
-  now.can_start_new = true;
+  now.offers_start_new = now.can_start_new = true;
   return now;
 }
 
@@ -404,7 +404,7 @@ void AddSamples(Areas& areas) {
   add("lost-keys-start", alone);
   Snapshot nobody = alone;
   nobody.admitter_id = urnet::SidecarLostKeysAdmitterNobody;
-  nobody.can_start_new = false;
+  nobody.offers_start_new = nobody.can_start_new = false;
   add("lost-keys-nobody", nobody);
   Snapshot offline = Sample();
   offline.admitter_id.clear();

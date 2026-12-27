@@ -41,7 +41,7 @@ class ModelTuningScreen final
   void DrawResult(const Snapshot& now);
   void DrawInUse(const Snapshot& now);
   void DrawFoot(const Snapshot* now);
-  FootButton ButtonOf(TuningAct act, bool first, const Snapshot& now);
+  FootButton ButtonOf(const std::string& act, bool first, const Snapshot& now);
   void DrawSheets();
   void ReadNotice();
   void AskForget(const std::string& tuning);

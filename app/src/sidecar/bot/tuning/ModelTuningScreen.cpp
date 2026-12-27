@@ -591,41 +591,34 @@ void ModelTuningScreen::DrawInUse(const Snapshot& now) {
   forget_->set_sensitive(now.can_forget);
 }
 
-FootButton ModelTuningScreen::ButtonOf(TuningAct act, bool first, const Snapshot& now) {
+FootButton ModelTuningScreen::ButtonOf(const std::string& act, bool first, const Snapshot& now) {
   const ButtonKind kind = first ? ButtonKind::Primary : ButtonKind::Secondary;
   const bool free = now.act.empty();
-  switch (act) {
-    case TuningAct::Stop:
-      return {ButtonKind::Secondary,
-              {T_("bot_run_stop", "Stop"),
-               [this, tuning = now.tuning_id] {
-                 Act([tuning](const Controller& c) { c.stopTuning(tuning); });
-               },
-               false, free},
-              now.act == urnet::SidecarTuningActStop};
-    case TuningAct::GoOn:
-      return {kind,
-              {T_("continue_txt", "Continue"),
-               [this, tuning = now.tuning_id, asks = now.needs_limit] {
-                 const std::string limit = asks && limit_ ? limit_->text() : std::string();
-                 Act([tuning, limit](const Controller& c) { c.goOn(tuning, limit); });
-               },
-               false, now.can_go_on && free},
-              now.act == urnet::SidecarTuningActGoOn};
-    case TuningAct::Use: {
-      const bool can = now.result && now.result->can_use;
-      return {kind,
-              {T_("tuning_use", "Use these settings"),
-               [this, tuning = now.result ? now.result->tuning_id : std::string()] {
-                 Act([tuning](const Controller& c) { c.use(tuning); });
-               },
-               false, can && free},
-              now.act == urnet::SidecarTuningActUse};
-    }
-    case TuningAct::Start:
-    case TuningAct::None:
-      break;
-  }
+  if (act == urnet::SidecarTuningActStop)
+    return {ButtonKind::Secondary,
+            {T_("bot_run_stop", "Stop"),
+             [this, tuning = now.tuning_id] {
+               Act([tuning](const Controller& c) { c.stopTuning(tuning); });
+             },
+             false, free},
+            now.act == urnet::SidecarTuningActStop};
+  if (act == urnet::SidecarTuningActGoOn)
+    return {kind,
+            {T_("continue_txt", "Continue"),
+             [this, tuning = now.tuning_id, asks = now.needs_limit] {
+               const std::string limit = asks && limit_ ? limit_->text() : std::string();
+               Act([tuning, limit](const Controller& c) { c.goOn(tuning, limit); });
+             },
+             false, now.can_go_on && free},
+            now.act == urnet::SidecarTuningActGoOn};
+  if (act == urnet::SidecarTuningActUse)
+    return {kind,
+            {T_("tuning_use", "Use these settings"),
+             [this, tuning = now.result ? now.result->tuning_id : std::string()] {
+               Act([tuning](const Controller& c) { c.use(tuning); });
+             },
+             false, now.result && now.result->can_use && free},
+            now.act == urnet::SidecarTuningActUse};
   const bool again = !now.tuning_id.empty() || now.in_use;
   return {kind,
           {again ? T_("tuning_again", "Tune again") : T_("tuning_start", "Tune this model"),
@@ -634,15 +627,10 @@ FootButton ModelTuningScreen::ButtonOf(TuningAct act, bool first, const Snapshot
 
 void ModelTuningScreen::DrawFoot(const Snapshot* now) {
   std::vector<FootButton> buttons;
-  if (now) {
-    const bool isUsed =
-        now->in_use && now->result && now->in_use->tuning_id == now->result->tuning_id;
-    const TuningFoot foot =
-        TuningFootOf(now->state, now->can_go_on, now->act == urnet::SidecarTuningActGoOn, isUsed,
-                     now->can_open_start);
-    if (foot.second != TuningAct::None) buttons.push_back(ButtonOf(foot.second, false, *now));
-    if (foot.first != TuningAct::None) buttons.push_back(ButtonOf(foot.first, true, *now));
-  }
+  if (now && !now->second_act_id.empty())
+    buttons.push_back(ButtonOf(now->second_act_id, false, *now));
+  if (now && !now->first_act_id.empty())
+    buttons.push_back(ButtonOf(now->first_act_id, true, *now));
   ShowFoot(buttons);
 }
 

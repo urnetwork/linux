@@ -6,7 +6,6 @@
 
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
-#include "sidecar/storage/ConflictRules.hpp"
 
 namespace {
 
@@ -17,22 +16,17 @@ std::string Page() { return wiring::ReadCode("sidecar/storage/StorageConflictsSc
 
 }  // namespace
 
-UR_TEST(SidecarStorageConflicts_WhatCantBeTakenBackAsks) {
-  for (const bool theirsRemoved : {false, true}) {
-    // what was written here goes
-    UR_EXPECT_TRUE(ConflictAskOf("theirs", false, theirsRemoved) == ConflictAsk::Take);
-    UR_EXPECT_TRUE(ConflictAskOf("delete", false, theirsRemoved) == ConflictAsk::Delete);
-    // the file goes
-    UR_EXPECT_TRUE(ConflictAskOf("mine", true, theirsRemoved) == ConflictAsk::KeepDeletes);
-    // a deletion that isn't taken loses nothing
-    UR_EXPECT_TRUE(ConflictAskOf("theirs", true, theirsRemoved) == ConflictAsk::Nothing);
-    UR_EXPECT_TRUE(ConflictAskOf("delete", true, theirsRemoved) == ConflictAsk::Nothing);
-    for (const char* take : {"both", "again"})
-      UR_EXPECT_TRUE(ConflictAskOf(take, false, theirsRemoved) == ConflictAsk::Nothing);
-  }
-  // over the other version, and back over nothing
-  UR_EXPECT_TRUE(ConflictAskOf("mine", false, false) == ConflictAsk::Keep);
-  UR_EXPECT_TRUE(ConflictAskOf("mine", false, true) == ConflictAsk::Nothing);
+// The sdk says which choices there are, what each is called and what it asks first.
+UR_TEST(SidecarStorageConflicts_TheChoicesAreTheSdks) {
+  const std::string page = Page();
+  UR_EXPECT_TRUE(wiring::Contains(page, "for (const Choice& choice : ValuesOf(conflict.choices))"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "choice.asks_id.empty() ? std::nullopt"));
+  const std::string label = wiring::FunctionBody(page, "std::string LabelText(");
+  for (const char* id : {"LabelKeepDeleted", "LabelBringBack", "LabelKeepFile", "LabelForget",
+                         "TakeAgain", "TakeMine", "TakeTheirs", "TakeBoth", "TakeDelete"})
+    UR_EXPECT_TRUE_MSG(id, wiring::Contains(label, std::string("SidecarStorageConflict") + id));
+  // what this version has no word for has no button
+  UR_EXPECT_TRUE(wiring::Contains(page, "if (label.empty()) continue;"));
 }
 
 UR_TEST(SidecarStorageConflicts_AChoiceIsAPressForTheVersionsThatStoodThere) {
@@ -52,32 +46,21 @@ UR_TEST(SidecarStorageConflicts_AChoiceIsAPressForTheVersionsThatStoodThere) {
   UR_EXPECT_TRUE(wiring::Contains(page, "row.set_sensitive(free || busy);"));
 }
 
-// Only what the row allows, each by its own word of the sdk's.
-UR_TEST(SidecarStorageConflicts_OffersWhatTheRowAllows) {
-  const std::string choices = wiring::FunctionBody(Page(), "std::vector<Choice> ChoicesOf(");
-  for (const auto& [can, id] : {std::pair<const char*, const char*>{"can_take_again", "Again"},
-                                {"can_take_mine", "Mine"},
-                                {"can_take_theirs", "Theirs"},
-                                {"can_take_both", "Both"},
-                                {"can_delete", "Delete"}}) {
-    UR_EXPECT_TRUE(wiring::Before(choices, std::string("if (conflict.") + can + ")",
-                                  std::string("SidecarStorageConflictTake") + id));
-  }
-  UR_EXPECT_EQ(size_t{5}, wiring::CountOf(choices, "choices.push_back("));
-  // saving it as a file stands before what deletes the only version
+// Saving it as a file stands before what deletes the only version.
+UR_TEST(SidecarStorageConflicts_SavingStandsBeforeDeleting) {
   UR_EXPECT_TRUE(wiring::Before(
-      Page(), "if (choice.take == urnet::SidecarStorageConflictTakeDelete) {", "save();"));
+      Page(), "if (choice.take_id == urnet::SidecarStorageConflictTakeDelete) {", "save();"));
 }
 
 UR_TEST(SidecarStorageConflicts_TheQuestionSaysWhatIsLost) {
-  const std::string question = wiring::FunctionBody(Page(), "std::optional<Question> QuestionOf(");
-  UR_EXPECT_TRUE(wiring::Before(question, "conflict.keeps_no_old_versions",
+  const std::string question = wiring::FunctionBody(Page(), "Question QuestionOf(");
+  UR_EXPECT_TRUE(wiring::Before(question, "choice.keeps_no_old_versions",
                                 "\"unsent_keep_line_none\""));
   UR_EXPECT_TRUE(wiring::Before(question, "\"unsent_take_title\"", "\"unsent_take_line\""));
-  UR_EXPECT_TRUE(wiring::Before(question, "if (!conflict.theirs)", "\"unsent_take_unseen\""));
+  UR_EXPECT_TRUE(wiring::Before(question, "if (choice.theirs_unseen)", "\"unsent_take_unseen\""));
   UR_EXPECT_TRUE(wiring::Before(question, "\"unsent_delete_title\"", "\"unsent_delete_line\""));
   // sent once more, it may arrive twice: that stands with the button
-  UR_EXPECT_TRUE(wiring::Before(Page(), "SidecarStorageConflictReasonUncertain;",
+  UR_EXPECT_TRUE(wiring::Before(Page(), "choice.may_be_twice ?",
                                 "\"unsent_again_twice\""));
 }
 

@@ -3,6 +3,7 @@ sidecar_sources += files(
   'ApprovalLines.cpp',
   'ApprovalWords.cpp',
   'ApprovalsScreen.cpp',
+  'AssistantsScreen.cpp',
   'AutoApprovalsScreen.cpp',
   'CalendarsScreen.cpp',
   'ConnectionsScreen.cpp',
@@ -23,6 +24,7 @@ sidecar_sources += files(
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
   '../../../tests/SidecarApprovalWordsTest.cpp',
+  '../../../tests/SidecarAssistantsTest.cpp',
   '../../../tests/SidecarAutoApprovalsTest.cpp',
   '../../../tests/SidecarCalendarsTest.cpp',
   '../../../tests/SidecarLastingApprovalsTest.cpp',

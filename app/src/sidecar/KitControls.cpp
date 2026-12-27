@@ -675,8 +675,10 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
   GtkWidget* dialog = adw_message_dialog_new(window ? window->gobj() : nullptr,
                                              question.title.c_str(), question.body.c_str());
   AdwMessageDialog* message = ADW_MESSAGE_DIALOG(dialog);
-  adw_message_dialog_add_responses(message, "cancel", T_("cancel", "Cancel"), "act",
-                                   question.act.c_str(), nullptr);
+  adw_message_dialog_add_responses(message, "cancel",
+                                   question.stay.empty() ? T_("cancel", "Cancel")
+                                                         : question.stay.c_str(),
+                                   "act", question.act.c_str(), nullptr);
   adw_message_dialog_set_response_appearance(
       message, "act", question.danger ? ADW_RESPONSE_DESTRUCTIVE : ADW_RESPONSE_SUGGESTED);
   adw_message_dialog_set_default_response(message, "cancel");

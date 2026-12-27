@@ -221,6 +221,8 @@ class AccountPage : public Gtk::Box {
   // password reset mails a link to it, so a leftover value would mail the
   // PREVIOUS owner.
   void ResetForSignOut();
+  // The deletion's sheet goes: the window itself says what this computer does about it.
+  void CloseDeletion();
 
   // ---- preview harness (--preview-ui) ---------------------------------------
   // Preview runs with NO jwt and NO device: SetPreviewMode makes every server
@@ -300,17 +302,6 @@ class AccountPage : public Gtk::Box {
   std::function<void(std::function<void()> signOut)> before_sign_out;
   // The person signs out: true where the window asks them first and signs out itself.
   std::function<bool()> on_sign_out;
-  // The account's deletion went out, and it failed or was never answered: true where the
-  // server has said meanwhile that the network is gone.
-  std::function<void()> on_deletion_sent;
-  std::function<bool()> on_deletion_failed;
-  // The account was deleted: what this computer keeps of `networkId` goes, and `then`
-  // signs out. Called once, on the main loop, also where something stayed. `signIn` is the
-  // one that sent the deletion. The network may be another one than it is in: somebody signed
-  // in to a Team deletes their account with their personal network.
-  std::function<void(const auth_logout::Report& signIn, const std::string& networkId,
-                     std::function<void()> then)>
-      on_erase_deleted;
   // The window's one-modal-at-a-time gate (§0.8): every sheet path asks first
   // and reports both edges.
   std::function<bool()> sheet_open;

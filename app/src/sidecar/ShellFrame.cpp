@@ -12,6 +12,7 @@
 #include "UrMotion.hpp"
 #include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/Screen.hpp"
 
 namespace urnw::sidecar {
@@ -126,7 +127,11 @@ class ShellFrame::MigrationLine : public ShellLine {
   void Show(const MigrationBar& bar) {
     screen_ = bar.screen;
     // its numbers move many times in a move; only another kind of news is said
-    ShellLine::Show(Line(bar), bar.action.empty() ? nullptr : ActionTitle(bar.action),
+    const bool opens = bar.kind == "plan_end";
+    ShellLine::Show(Line(bar),
+                    opens                ? ActionTitle("open")
+                    : bar.action.empty() ? nullptr
+                                         : ActionTitle(bar.action),
                     std::exchange(kind_, bar.kind) != bar.kind);
   }
 
@@ -135,16 +140,13 @@ class ShellFrame::MigrationLine : public ShellLine {
     const std::string size = InSentence(StoredSize(bar.byteCount));
     const std::string holder = InSentence(bar.holderName);
     const std::string destination = InSentence(bar.destinationName);
-    if (bar.kind == "waiting") {
-      // a store that names no repo or holder still knows how much
-      if (bar.repoCount == 0 || holder.empty() || destination.empty()) {
-        return Format(
-            T_("migration_bar_outside", "{} isn’t in your network’s current store yet"), size);
-      }
+    if (bar.kind == "waiting")
       return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn’t on {3} yet",
                         "{0} repos, {1} on {2} aren’t on {3} yet", bar.repoCount),
                     bar.repoCount, size, holder, destination);
-    }
+    if (bar.kind == "outside")
+      return Format(T_("migration_bar_outside", "{} isn’t in your network’s current store yet"),
+                    size);
     if (bar.kind == "moving") {
       return Format(T_("migration_bar_moving", "Moving to {0}: {1} of {2}"), destination,
                     InSentence(StoredSize(bar.movedByteCount)), size);
@@ -156,10 +158,13 @@ class ShellFrame::MigrationLine : public ShellLine {
       }
       return Format(T_("migration_bar_skipped", "{0} is still only on {1}"), names, holder);
     }
-    if (bar.kind == "countdown") {
+    if (bar.kind == "countdown")
       return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), holder,
-                    InSentence(InOwnDigits(LocalDate(bar.endsAtMillis / 1000))));
-    }
+                    InSentence(InDaysText(bar.daysLeft)));
+    if (bar.kind == "plan_end") return bar.text;
+    if (bar.kind == "ends")
+      return Format(T_("migration_bar_ends", "Your network’s storage ends {}"),
+                    InSentence(InDaysText(bar.daysLeft)));
     return {};
   }
 

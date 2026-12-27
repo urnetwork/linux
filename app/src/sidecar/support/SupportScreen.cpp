@@ -47,7 +47,10 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   explicit SupportScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("support", "Support")),
         list_(ListWindow::Newest::Bottom, T_("support", "Support")),
-        images_(std::make_shared<SupportImages>(SupportImagesDirectory())) {
+        images_(std::make_shared<SupportImages>(
+            SupportImagesDirectory(),
+            ImageSettings{urnet::SidecarSupportPictureMaxByteCount,
+                          int{urnet::SidecarSupportPictureMaxEdgePixelCount}})) {
     search_ = MakeSearch(T_("support_search", "Search messages"), [this](const std::string& query) {
       Act([query](const Controller& c) { c.search(query); });
     });

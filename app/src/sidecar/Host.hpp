@@ -1,22 +1,11 @@
-// The app's one sidecar, for the shell and every screen: which sign-in it belongs
-// to, whether the shell is open, the attached Sidecar, and the thread its
-// controllers run on. The daemon runs in this app's own process (DESIGN.md §18.4,
-// sidecar plan/INAPP.md): the sdk's SidecarDaemon starts it where none runs, and
-// attaches to it over its socket as it does to the person's own `ur daemon`, which
-// it uses where that runs already. So this file holds no key and no state, and has
-// nothing to do at a wake or a clock change, which the daemon follows itself. It is
-// the process's and not a sign-in's: it ends with the app (SdkHost::EndSidecar).
+// The app's one sidecar, for the shell and every screen. The sdk's host has all of it, one for
+// the app's life (SdkHost::desktop()): which sign-in it belongs to, the hold on the daemon,
+// which runs in this app's own process, the shell with its badges and rows, the Sidecar, the
+// account's own sign-in, and what ends one. This class reads its snapshot at each change and
+// draws it, and has nothing to do at a wake or a clock change. Screens never open, close or
+// keep a Sidecar: they take a controller through Screen::Hold.
 //
-// One Host for the app's life, on SdkHost's session, and one SidecarDaemon for
-// each sign-in. A sign-in, a sign-out or another server closes what belonged to
-// the one before it, and everything asked of it answers nobody. Screens never
-// open, close or keep a Sidecar: they take a controller through Screen::Hold.
-//
-// Whether the shell is open, its badges, the migration bar, Settings' rows and
-// where a link lands are the sdk's shell controller's (DESIGN-UI.md Tabs, UI-86).
-// It opens on the Api, before there is a sidecar, and is told of each sign-in, of
-// the window coming back and of the sidecar attached. The shell shows only to
-// somebody signed in, and only as read since they signed in.
+// The shell shows only to somebody the window has signed in, and only as read since then.
 //
 // GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
@@ -24,7 +13,6 @@
 
 #include <cstdint>
 #include <functional>
-#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -47,6 +35,7 @@ class Api;
 class Sidecar;
 class Device;
 class SidecarDaemon;
+class SidecarDesktopHost;
 class SidecarSignOutViewController;
 }  // namespace urnet
 
@@ -75,8 +64,7 @@ class Host {
 
   // SdkHost's auth epoch while signed in, or nullopt.
   void SetSignIn(std::optional<uint64_t> epoch);
-  // Looks for what is not there now: Retry, and the window coming to the front. The
-  // server is asked again whether this network has the sidecar.
+  // Retry, wherever it stands. The server is asked again whether this network has the sidecar.
   void Retry();
   // The rest of what may be done where there is no sidecar (ShellState::action).
   // Each answers in the state.
@@ -85,15 +73,9 @@ class Host {
   // Opens this computer's keys, as the person pressed it: "" has their key store open them,
   // which may ask in a window of its own, else `pass` is what they typed.
   void Unlock(std::string pass);
-  // Erases what this computer keeps of a network whose deletion the person confirmed here,
-  // before they are signed out. `then` hears once, on the main loop, the refusal's code: ""
-  // where nothing is left, and see EraseRules.hpp.
-  void EraseDeletedNetwork(const std::string& networkId,
-                           std::function<void(const std::string& code)> then);
-  // The app's own tunnel may have another device, which forwards for the sidecar.
-  void DeviceChanged();
-  // Whether the window shows. The shell's icons are followed only while it does.
-  void SetShown(bool shown);
+  // The window came to the front, or left it: what was mended meanwhile was mended while it was
+  // away, and the shell's icons are followed only in front.
+  void SetForeground(bool on);
   // Where `link` lands (a notification's name for a place, as "needs_you").
   void Land(const std::string& link, std::function<void(const Landing&)> then);
   // Advanced Mode, which adds Developer to Account's list.
@@ -115,31 +97,14 @@ class Host {
   // On loops().worker.
   using UseDevice = std::function<void(const urnet::Device&)>;
   std::function<void(const UseDevice& use)> device() const;
-  // Who is signed in, for a controller that has to be told (its SetMember): the network,
-  // and the member of it, or its own user. On loops().worker, as api().
-  struct Member {
-    std::string networkId;
-    std::string memberId;
-  };
-  std::function<std::optional<Member>()> member() const;
   // The question before this computer is signed out (account/SignOutAsk.hpp): also where
   // the daemon has no sidecar. A false handle where nobody is there to ask.
   std::function<urnet::SidecarSignOutViewController()> SignOutOpener() const;
-  // What the app itself knows of the person's account and a payment depends on
-  // (MainWindow tells it).
-  struct Account {
-    std::optional<bool> guest;  // none until it was read
-    std::string proStore;       // the family of the store that Pro is paid in, "" for none
-    // when each store renews Pro, in milliseconds; none until it was read
-    std::optional<std::map<std::string, int64_t>> proRenewals;
-
-    bool operator==(const Account& other) const {
-      return guest == other.guest && proStore == other.proStore && proRenewals == other.proRenewals;
-    }
-  };
-  void SetAccount(Account account);
-  const Account& account() const { return account_; }
-  sigc::signal<void()>& signal_account() { return accountChanged_; }
+  // Whether the account has no sign-in of its own yet, none until it was read (MainWindow tells
+  // it): a Team's plan is sold to nobody without one.
+  void SetGuest(std::optional<bool> guest);
+  std::optional<bool> guest() const { return guest_; }
+  sigc::signal<void()>& signal_guest() { return guestChanged_; }
   // The settings that wait for the person since a device of theirs was removed, as they are
   // followed while the shell is open (settings/ToConfirm.hpp): how many, and whether the
   // Bot's models wait for them, all or those that run elsewhere.
@@ -187,14 +152,38 @@ class Host {
       then(false);
     }
   }
-  // Whether the account's own calls wait for that sign-in: the pages that need them ask
-  // for it in their content's place (Screen::ShowHostState).
-  void SetNeedsAccountSignIn(bool needs) {
-    if (needs == needsAccountSignIn_) return;
-    needsAccountSignIn_ = needs;
-    stateChanged_.emit();
-  }
-  bool needsAccountSignIn() const { return needsAccountSignIn_; }
+  // What the sdk's host says of the sign-in itself, also where there is no shell.
+  struct SignIn {
+    // the account's own calls wait for its sign-in: the pages that need it ask for it in their
+    // content's place (Screen::ShowHostState)
+    bool needsAccount = false;
+    // a SidecarAccountNotice* value: the server ended the account's sign-in, and this computer
+    // stays signed in
+    std::string accountNotice;
+    // this computer is being cleared of a network that the person deleted, and its id
+    bool erasing = false;
+    std::string deletedNetworkId;
+    // the app signs its person out now, without a question; 0 for no
+    int64_t signOut = 0;
+    // a SidecarSignOutNotice* value for the sign-in page, and the name that goes with it
+    std::string signOutNotice;
+    std::string signOutName;
+
+    bool operator==(const SignIn& other) const {
+      return needsAccount == other.needsAccount && accountNotice == other.accountNotice &&
+             erasing == other.erasing && deletedNetworkId == other.deletedNetworkId &&
+             signOut == other.signOut && signOutNotice == other.signOutNotice &&
+             signOutName == other.signOutName;
+    }
+  };
+  const SignIn& signInSaid() const { return signInSaid_; }
+  sigc::signal<void()>& signal_sign_in() { return signInChanged_; }
+  bool needsAccountSignIn() const { return signInSaid_.needsAccount; }
+  // The person closed the account's notice, or the sign-in page has said the sign-out's.
+  void DismissAccountNotice();
+  void SignOutNoticeSeen();
+  // The sdk's host itself, for a page outside the shell; null where the sdk made none.
+  const std::shared_ptr<const urnet::SidecarDesktopHost>& desktop() const;
   void ReadAccount() {
     if (accountSteps_.read) accountSteps_.read();
   }
@@ -216,20 +205,6 @@ class Host {
     std::function<bool()> passwordWindow;
     // the same as a banner, for a page with such acts
     std::function<Gtk::Widget*()> passwordBanner;
-    // The Team in use is being deleted from its page, by this sign-in: called as it is
-    // confirmed. `gone` hears from the sdk's thread, also after the page went: what this
-    // computer keeps of the Team goes, and then this sign-in, never one made since. `failed`
-    // is the page's own.
-    struct TeamDeletion {
-      std::function<void(const std::string& networkId)> gone;
-      std::function<void()> failed;
-    };
-    std::function<TeamDeletion()> deleteTeam;
-    // The person leaves the Team in use, called `team`, from its page: called as they confirm
-    // it. What it gives hears from the sdk's thread that they left, also after the page went:
-    // this sign-in ends, never one made since, and this computer keeps all that it has.
-    std::function<std::function<void(const std::string& networkId)>(const std::string& team)>
-        leaveTeam;
     // Whether this computer has the network's key and its words aren't known to be saved,
     // and the page that saves them.
     std::function<void(std::function<void(bool atRisk)> then)> keyAtRisk;
@@ -260,34 +235,32 @@ class Host {
 #endif
 
  private:
-  class Daemon;
-  class Shell;
   struct Reading;
+  class Reader;
 
-  void ReadShell(bool ask);
-  void SetOpen(ShellState state, bool open);
-  void OpenDaemon();
-  void CloseDaemon();
+  void Read();
   void OnRead(Reading reading);
+  void Close();
   void Publish(ShellState state);
+  // `act` on the open hold on the daemon, on the worker, and not where there is none.
+  void Act(std::function<void(const urnet::SidecarDaemon&)> act);
 
   SdkHost& sdk_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::shared_ptr<OrderedWorker> worker_ = std::make_shared<OrderedWorker>();
   Loops loops_;
-  std::shared_ptr<Shell> shell_;
+  std::shared_ptr<Reader> reader_;
   std::optional<uint64_t> signIn_;
-  Account account_;
+  std::optional<bool> guest_;
   AccountSteps accountSteps_;
-  bool needsAccountSignIn_ = false;
-  sigc::signal<void()> accountChanged_;
+  SignIn signInSaid_;
+  sigc::signal<void()> signInChanged_;
+  sigc::signal<void()> guestChanged_;
   ToConfirm toConfirm_;
   sigc::signal<void()> toConfirmChanged_;
-  // one read of the shell at a time: what is asked meanwhile is one more
+  // one read at a time: what is asked meanwhile is one more
   bool reading_ = false;
   bool readAgain_ = false;
-  bool askAgain_ = false;
-  std::shared_ptr<Daemon> daemon_;  // while the shell is open
   Attached attached_;
   ShellState state_;
   Window window_;

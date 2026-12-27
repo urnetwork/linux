@@ -228,16 +228,6 @@ UR_TEST(AnAppThatRunsItItselfSpeaksOfNoUr) {
   UR_EXPECT_FALSE(WordsForActionError("", true).has_value());
 }
 
-UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
-  // gone, and looked for or started again: a short gap says nothing
-  UR_EXPECT_FALSE(IsUrLost("reconnecting", "", ""));
-  UR_EXPECT_FALSE(IsUrLost("reconnecting", "no_daemon", "start"));
-  UR_EXPECT_TRUE(IsUrLost("reconnecting", "not_installed", ""));
-  UR_EXPECT_TRUE(IsUrLost("reconnecting", "start_failed", ""));
-  // attached, the sidecar's own state is what there is to say
-  UR_EXPECT_FALSE(IsUrLost("ready", "", ""));
-}
-
 // Each thing that keeps the key away says what the person can do about it, and each way
 // that Unlock fails says so.
 UR_TEST(LockedKeysSayWhatKeepsThemShut) {
@@ -308,28 +298,8 @@ UR_TEST(OnlyThePressUnlocks) {
 // Online, and not in the person's network: Burner, Bot and Storage would show nothing, and
 // not say why.
 UR_TEST(AComputerOutsideTheNetworkSaysSo) {
-  const auto at = [](const char* state, const char* start, bool waits, const char* by) {
-    const Standing standing = StandingOf(state, "", start, waits, by);
-    return standing.state + "/" + standing.reason;
-  };
-  UR_EXPECT_TRUE(at("online", "started", false, "") == "online/");
-  // not read yet, as offline: nothing is claimed
-  UR_EXPECT_TRUE(at("offline", "", false, "") == "offline/");
-  UR_EXPECT_TRUE(at("online", "absent", false, "") == "set_up/");
-  UR_EXPECT_TRUE(at("online", "asked", false, "") == "set_up/asked");
-  UR_EXPECT_TRUE(at("online", "return", false, "") == "set_up/asked");
-  UR_EXPECT_TRUE(at("online", "started", true, "admin") == "waiting/admin");
-  UR_EXPECT_TRUE(at("offline", "started", true, "") == "waiting/");
-  // with no network there is nobody who could let it in
-  UR_EXPECT_TRUE(at("online", "absent", true, "device") == "set_up/");
-  // but a restore brings one back, and takes the set-up's place
-  UR_EXPECT_TRUE(at("online", "absent", true, "restore") == "waiting/restore");
-  UR_EXPECT_TRUE(at("offline", "started", true, "restore_words") == "waiting/restore_words");
   UR_EXPECT_TRUE(std::string(WordsForState("waiting", "restore_words").key) ==
                  "storage_restore_needs_you");
-  // what stands in the way of the sidecar itself comes first
-  UR_EXPECT_TRUE(at("locked", "absent", true, "device") == "locked/");
-  UR_EXPECT_TRUE(at("revoked", "started", true, "removed") == "revoked/");
   UR_EXPECT_TRUE(IsOutsideNetwork("set_up") && IsOutsideNetwork("waiting"));
   UR_EXPECT_FALSE(IsOutsideNetwork("online") || IsOutsideNetwork("unavailable"));
 }

@@ -314,7 +314,7 @@ void HarnessesScreen::ShowSample(const Sample& sample) {
       if (!plans) return;
       const auto nothing = [](std::function<void(const PlanSheet::Controller&)>) {};
       sampleSheet_ = std::make_unique<PlanSheet>(
-          *this, PlanSheet::Actions{nothing, [](const std::string&) {}, [] {}, [] {}});
+          *this, PlanSheet::Actions{nothing, [] {}, [] {}});
       sampleSheet_->Show(*plans);
       sampleSheet_->present();
     });

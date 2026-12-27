@@ -10,9 +10,9 @@
 #include <vector>
 
 #include "sidecar/ControllerHolder.hpp"
+#include "sidecar/Host.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/account/AccountParts.hpp"
-#include "sidecar/account/LeftDataFlow.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -26,10 +26,12 @@ class LeftDataQuestion {
     std::function<void()> cancel;
     std::function<void(const std::string& id, bool chosen)> choose;
   };
-  void Show(LeftDataFlow::Phase phase, const LeftHere& left, Presses presses);
+  // Whether there is a question to show, or what became of one.
+  static bool Shows(const urnet::SidecarLeftDataSnapshot* now);
+  void Show(const urnet::SidecarLeftDataSnapshot* now, Presses presses);
 
  private:
-  void AddWords(bool done, bool failed, const LeftHere& left);
+  void AddWords(bool done, bool failed, const std::vector<urnet::SidecarLeftDataRow>& rows);
 
   ActSheet sheet_;
   std::function<void(const std::string& id, bool chosen)> choose_;
@@ -40,30 +42,29 @@ class LeftDataQuestion {
 
 class LeftDataOffer {
  public:
-  // `daemon` opens one for nobody's sign-in, off the main loop, or none where somebody is.
-  LeftDataOffer(Loops loops, std::function<urnet::SidecarDaemon()> daemon);
+  explicit LeftDataOffer(Host& host);
 
   LeftDataOffer(const LeftDataOffer&) = delete;
   LeftDataOffer& operator=(const LeftDataOffer&) = delete;
 
   // Under everything else of the sign-in page.
   Gtk::Widget& widget() { return *box_; }
-  void SetSignedOut(bool signedOut) { flow_.SetSignedOut(signedOut); }
-  void Look() { flow_.Look(); }
+  // Whether the sign-in page shows: the sdk looks again by itself while it does.
+  void SetShown(bool shown);
 
  private:
-  void AskLeft(uint64_t call);
-  void AskErase(uint64_t call, const std::vector<std::string>& ids);
-  void Draw();
+  using Controller = urnet::SidecarLeftDataViewController;
+  void Draw(const urnet::SidecarLeftDataSnapshot* now);
 
-  const Loops loops_;
-  const std::function<urnet::SidecarDaemon()> daemon_;
-  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  Host& host_;
   // stays when the button goes, so what is said over it stays too
   Gtk::Box* box_ = nullptr;
   Gtk::Button* button_ = nullptr;
-  LeftDataFlow flow_;
   std::unique_ptr<LeftDataQuestion> question_;
+  bool shown_ = false;
+  bool opened_ = false;
+  // last, so it closes while what it draws still stands
+  ControllerHolder<Controller, urnet::SidecarLeftDataSnapshot> holder_;
 };
 
 }  // namespace urnw::sidecar::account

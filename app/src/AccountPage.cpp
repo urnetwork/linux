@@ -2249,18 +2249,6 @@ class AccountDeleteSheet : public Gtk::Window {
     CloseSubscriptions();
   }
 
-  // The page signs out the sign-in the deletion was made in (`signIn`, read as
-  // the request went out): the session is meaningless once the network is
-  // gone, and a sign-in made since belongs to another network.
-  std::function<void(const auth_logout::Report& signIn)> on_deleted;
-  // The deletion was sent, and ended without deleting anything as far as we know: true where
-  // the server has told this sign-in meanwhile that the network is gone.
-  std::function<void()> on_sent;
-  std::function<bool()> on_failed;
-  // What this computer keeps of the deleted network goes before that sign-out
-  std::function<void(const auth_logout::Report& signIn, const std::string& networkId,
-                     std::function<void()> then)>
-      on_erase;
   // Back up first: the Key screen of the network's one-tap key
   std::function<void()> on_back_up_first;
   // Opens a Team by its network's id. Empty where there is no page to open.
@@ -2274,18 +2262,12 @@ class AccountDeleteSheet : public Gtk::Window {
     ++*epoch_;
     nameFlow_.Abandon();
     deleteFlow_.Abandon();
-    // its answer is dropped
-    if (std::exchange(deleting_, false) && on_failed && on_failed()) {
-      present();
-      Erase(signIn_);
-      return;
-    }
+    deleting_ = false;  // its answer is dropped
     erasing_ = false;
     cancel_->set_sensitive(true);
     backUpFirst_->set_sensitive(true);
     takeOut_->set_sensitive(true);
     name_.clear();
-    deletedNetworkId_.clear();
     confirm_->set_text("");
     confirm_->set_sensitive(false);
     error_->set_visible(false);
@@ -2296,10 +2278,6 @@ class AccountDeleteSheet : public Gtk::Window {
     OpenSubscriptions();
     present();
   }
-
-  // The network the deletion was made for, read with its sign-in as the request
-  // went out: its one-tap key is forgotten after it.
-  const std::string& DeletedNetworkId() const { return deletedNetworkId_; }
 
  private:
   bool CanAct() const { return canAct_ && canAct_(); }
@@ -2617,20 +2595,10 @@ class AccountDeleteSheet : public Gtk::Window {
       deleting_ = false;
       Failed(T_("error_deleting_account", "Sorry, there was an error deleting your account."));
     });
-    if (on_sent) on_sent();
-    // The sign-in being deleted, read now: by the answer a server sign-out
-    // and another sign-in may have landed, and only this one is signed out.
-    const auth_logout::Report signIn = host_.SignInNow("account deleted");
-    signIn_ = signIn;
-    // ...and its network, whose one-tap key goes with it
-    if (const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt()) {
-      deletedNetworkId_ = jwt->NetworkId.value_or(std::string());
-    }
     host_.api().networkDelete(
-        [this, epoch, seen, flow, signIn](std::optional<urnet::NetworkDeleteResult> result,
-                                          std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, signIn, result = std::move(result),
-                      err = std::move(err)] {
+        [this, epoch, seen, flow](std::optional<urnet::NetworkDeleteResult> result,
+                                  std::optional<std::string> err) {
+          PostToMain([this, epoch, seen, flow, result = std::move(result), err = std::move(err)] {
             if (*epoch != seen) return;
             if (!deleteFlow_.Settle(flow, "network delete")) return;
             deleting_ = false;
@@ -2656,11 +2624,7 @@ class AccountDeleteSheet : public Gtk::Window {
               Failed(why);
               return;
             }
-            // the network the server says it deleted
-            if (result->deleted_network_id && !result->deleted_network_id->empty()) {
-              deletedNetworkId_ = *result->deleted_network_id;
-            }
-            Erase(signIn);
+            Erase();
           });
         });
   }
@@ -2679,19 +2643,17 @@ class AccountDeleteSheet : public Gtk::Window {
                          team, id);
   }
 
-  // Still signed in: the sheet stays open and the gate re-arms for a retry. Where the server
-  // says meanwhile that the network is gone, the answer was lost, and the erase comes.
+  // Still signed in: the sheet stays open and the gate re-arms for a retry. Where the answer
+  // was lost and the network is gone, the sdk's host hears it, and the sign-out follows.
   void Failed(const Glib::ustring& words) {
     SetToned(*error_, kUrDanger, words);
     error_->set_visible(true);
     Gate();
-    if (!on_failed || !on_failed()) return;
-    error_->set_visible(false);
-    Erase(signIn_);
   }
 
-  // The deletion is done. The sheet stays and says so while this computer's part goes.
-  void Erase(const auth_logout::Report& signIn) {
+  // The deletion is done. The sdk's host clears this computer of the network and has the app
+  // sign out, and the sheet says so until then.
+  void Erase() {
     erasing_ = true;
     deleteButton_->set_sensitive(false);
     backUpFirst_->set_sensitive(false);
@@ -2700,17 +2662,6 @@ class AccountDeleteSheet : public Gtk::Window {
     confirm_->set_sensitive(false);
     SetToned(*error_, kUrTextMuted, T_("deleted_network_erasing", "Erasing…"));
     error_->set_visible(true);
-    const auto then = [this, epoch = epoch_, seen = *epoch_, signIn] {
-      if (*epoch != seen || !erasing_) return;
-      erasing_ = false;
-      set_visible(false);
-      if (on_deleted) on_deleted(signIn);
-    };
-    if (on_erase) {
-      on_erase(signIn, deletedNetworkId_, then);
-    } else {
-      then();
-    }
   }
 
   SdkHost& host_;
@@ -2730,10 +2681,8 @@ class AccountDeleteSheet : public Gtk::Window {
   Gtk::Label* keyWarning_ = nullptr;
   Gtk::Button* backUpFirst_ = nullptr;
   std::string name_;  // the FRESHLY read name; empty means the gate is closed
-  std::string deletedNetworkId_;
   bool deleting_ = false;
   bool erasing_ = false;  // deleted, and this computer's part of it goes
-  auth_logout::Report signIn_;  // the one that the last deletion was sent with
   // the sdk's AccountDeletionViewController while the sheet shows, its
   // listener, and whether it is still the open one (false once closed)
   std::optional<urnet::AccountDeletionViewController> deletionVc_;
@@ -2987,6 +2936,10 @@ void AccountPage::PutPlanInAccount(bool inAccount) {
 void AccountPage::SetPreviewMode(bool on) { previewMode_ = on; }
 
 void AccountPage::ShowPreviewState() { SettleNoSession(); }
+
+void AccountPage::CloseDeletion() {
+  if (deleteSheet_) deleteSheet_->set_visible(false);
+}
 
 void AccountPage::ResetForSignOut() {
   ++*epoch_;    // a stale answer can never repopulate the next session
@@ -5074,26 +5027,6 @@ void AccountPage::ShowDeleteAccountSheet() {
   if (!deleteSheet_) {
     deleteSheet_ = std::make_unique<AccountDeleteSheet>(
         *root, host_, [this] { return CanCallApi(); });
-    deleteSheet_->on_deleted = [this](const auth_logout::Report& signIn) {
-      // the deleted network's one-tap key goes from this device first, with
-      // its notes and its reminder (3g): the account it paid is gone
-      BittensorKeyForgetNetwork(deleteSheet_->DeletedNetworkId(), nullptr);
-      // the session is meaningless once the network is gone, and only the
-      // deleted network's sign-in is signed out (android signOutApplies)
-      host_.LogoutIfStill(signIn);
-    };
-    deleteSheet_->on_sent = [this] {
-      if (on_deletion_sent) on_deletion_sent();
-    };
-    deleteSheet_->on_failed = [this] { return on_deletion_failed && on_deletion_failed(); };
-    deleteSheet_->on_erase = [this](const auth_logout::Report& signIn,
-                                    const std::string& networkId, std::function<void()> then) {
-      if (on_erase_deleted) {
-        on_erase_deleted(signIn, networkId, std::move(then));
-      } else {
-        then();
-      }
-    };
     // Back up first: the Key screen instead of the deletion
     deleteSheet_->on_back_up_first = [this] {
       deleteSheet_->set_visible(false);

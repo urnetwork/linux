@@ -29,37 +29,15 @@ UR_TEST(SidecarTakeout_EachStateHasItsFace) {
     UR_EXPECT_TRUE(TakeoutFaceOf(state) == TakeoutFace::Unknown);
 }
 
-UR_TEST(SidecarTakeout_BeginsForTheFolderThatWasPicked) {
-  TakeoutPicked now;
-  // the snapshot is of another folder, or still looks at this one
-  now.canBegin = true;
-  UR_EXPECT_TRUE(TakeoutStartOf(now) == TakeoutStart::Wait);
-  now.isPlace = now.isReading = true;
-  UR_EXPECT_TRUE(TakeoutStartOf(now) == TakeoutStart::Wait);
-  now.isReading = false;
-  UR_EXPECT_TRUE(TakeoutStartOf(now) == TakeoutStart::Begin);
-  // no room there: the page says so, and nothing begins later
-  now.canBegin = false;
-  UR_EXPECT_TRUE(TakeoutStartOf(now) == TakeoutStart::Stop);
-  now.canBegin = now.hasError = true;
-  UR_EXPECT_TRUE(TakeoutStartOf(now) == TakeoutStart::Stop);
-}
-
 UR_TEST(SidecarTakeout_OnlyThePressBegins) {
   const std::string page = Page();
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.begin("));
-  // the second is for whoever sees, over the typed word, that it is the wrong folder
-  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "c.choosePlace("));
+  // one press and one call: the sdk begins it once it knows the folder
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.choosePlaceAndBegin("));
+  // for whoever sees, over the typed word, that it is the wrong folder
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.choosePlace("));
   UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "c.goOn("));
-  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void BeginWithPicked("),
-                                "if (!picked_) return;", "c.begin(word)"));
-  // it is picked in the button's own press, and given up as the page leaves the screen. A
-  // computer that asks for a word asks once the folder is there: the next press is for that one
-  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "picked_ = Picked{"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "return !now_.asks_word.empty() && !now_.place.empty() && now_.can_begin;"));
-  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void DrawFoot("), "\"takeout_begin\"",
-                                "picked_ = Picked{"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "signal_unmap().connect([this] { picked_.reset(); });"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "return now_.will_begin || !now_.act_id.empty();"));
   // no route names a folder or begins
   UR_EXPECT_TRUE(!wiring::Contains(page, "route().argument"));
   UR_EXPECT_TRUE(!wiring::Contains(page, "context.route"));

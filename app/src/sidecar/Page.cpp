@@ -5,6 +5,7 @@
 #include <chrono>
 #include <clocale>
 
+#include "DurationWords.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
@@ -16,6 +17,16 @@ namespace urnw::sidecar {
 namespace shipped = urnw::kit;
 
 // ---- words ---------------------------------------------------------------------
+
+std::string InDaysText(int64_t days) {
+  const std::string words = duration_words::InDays(
+      days, device_clock::LanguageOfCatalogHeader(g_dgettext(GETTEXT_PACKAGE, "")));
+  // without ICU, the day itself
+  constexpr int64_t kDaySeconds = 24 * 60 * 60;
+  return !words.empty()
+             ? words
+             : InOwnDigits(LocalDate(g_get_real_time() / G_USEC_PER_SEC + days * kDaySeconds));
+}
 
 std::string AgoText(int64_t atMillis) {
   if (atMillis <= 0) return {};

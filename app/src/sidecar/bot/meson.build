@@ -9,6 +9,7 @@ sidecar_sources += files(
   'BotPreviews.cpp',
   'BotSamples.cpp',
   'BotWords.cpp',
+  'CalendarOffers.cpp',
   'DeliveryNotices.cpp',
   'DiffLines.cpp',
   'ExitsScreen.cpp',
@@ -41,6 +42,7 @@ sidecar_sources += files(
 sidecar_test_sources += files(
   '../../../tests/SidecarAddCreditTest.cpp',
   '../../../tests/SidecarBotThreadTest.cpp',
+  '../../../tests/SidecarCalendarOffersTest.cpp',
   '../../../tests/SidecarDeliveryNoticesTest.cpp',
   '../../../tests/SidecarLeftOpenNoticeTest.cpp',
   '../../../tests/SidecarSessionCountTest.cpp',

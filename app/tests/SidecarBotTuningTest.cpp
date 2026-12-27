@@ -58,20 +58,10 @@ UR_TEST(SidecarBotTuning_ReadsADay) {
     UR_EXPECT_FALSE(TuningDateOf(wrong).isDay());
 }
 
-UR_TEST(SidecarBotTuning_OneThingToDoNext) {
-  const auto foot = [](const char* state, bool goOn, bool used, bool start) {
-    return TuningFootOf(state, goOn, false, used, start);
-  };
-  UR_EXPECT_TRUE(foot("running", false, false, true).first == TuningAct::Stop);
-  UR_EXPECT_TRUE(foot("running", false, false, true).second == TuningAct::None);
-  UR_EXPECT_TRUE(foot("paused", true, false, true).first == TuningAct::GoOn);
-  UR_EXPECT_TRUE(foot("paused", true, false, true).second == TuningAct::Start);
-  UR_EXPECT_TRUE(foot("paused", true, false, false).second == TuningAct::None);
-  UR_EXPECT_TRUE(foot("better", false, false, true).first == TuningAct::Use);
-  UR_EXPECT_TRUE(foot("better", false, false, true).second == TuningAct::Start);
-  UR_EXPECT_TRUE(foot("better", false, true, true).first == TuningAct::Start);
-  UR_EXPECT_TRUE(foot("ready", false, false, true).first == TuningAct::Start);
-  UR_EXPECT_TRUE(foot("elsewhere", false, false, false).first == TuningAct::None);
+UR_TEST(SidecarBotTuning_TheFootIsTheSdks) {
+  const std::string foot =
+      wiring::FunctionBody(wiring::ReadCode(kModel), "void ModelTuningScreen::DrawFoot(");
+  UR_EXPECT_TRUE(wiring::Before(foot, "now->second_act_id, false", "now->first_act_id, true"));
 }
 
 UR_TEST(SidecarBotTuning_ASearchFrom13On) {

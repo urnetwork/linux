@@ -32,8 +32,8 @@ UR_TEST(SidecarLostKeysSaysWhatStartingNewCosts) {
   UR_EXPECT_TRUE(StartCostOf(false, true) == StartCost::Final);
   UR_EXPECT_TRUE(StartCostOf(true, true) == StartCost::BackWithPass);
   UR_EXPECT_TRUE(StartCostOf(true, false) == StartCost::BackWithCode);
-  UR_EXPECT_TRUE(!OffersStartNew("nobody"));
-  UR_EXPECT_TRUE(OffersStartNew("") && OffersStartNew("device") && OffersStartNew("unknown"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/LostKeysScreen.cpp"),
+                                  "const bool offers = shown && now.offers_start_new;"));
 }
 
 // The two fields share their tries, so it is said once that they are used up.

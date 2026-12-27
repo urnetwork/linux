@@ -351,8 +351,6 @@ using ExtenderViewController = FakeExtenderController;
 // the Api's kept account sign-in notice
 class FakeApi {
  public:
-  bool hasAccountSignInNotice() const { return true; }
-  std::string getAccountSignInRequiredCause() const { return "cause-kept"; }
 };
 
 // The daemon's control channel (the extender switches with no device).
@@ -393,15 +391,6 @@ thread_local int ControlLock::depth = 0;
 struct ConnectReading {};
 enum class DrawerEvent {
   RouteLocal, ProviderStatus, Overrides, ExtenderProvideStatus, DnsLookups, Locations, Peers
-};
-namespace auth_logout {
-struct Report {
-  std::string cause;
-};
-}  // namespace auth_logout
-// the sign-in a report is heard in (AuthLogout.hpp)
-struct FakeTracker {
-  auth_logout::Report Hear(std::string cause) const { return auth_logout::Report{std::move(cause)}; }
 };
 struct KillSwitchStatus {
   bool requested = false;
@@ -503,7 +492,6 @@ class SdkHost {
   static std::vector<std::string> IngressCountryCodes() { return {"cn", "ir"}; }
   std::optional<urnet::ExtenderShareResult> BuildExtenderShare(bool includeSettings);
   std::optional<urnet::ExtenderShareDecodeResult> DecodeExtenderShare(const std::string& text);
-  void ReportKeptAccountSignInNotice();
   void ReconcileProviderAfterSpaceChange(const char* reason) {
     effects.Add(std::string("reconcile after ") + reason);
   }
@@ -602,8 +590,6 @@ class SdkHost {
   std::shared_ptr<urnet::FakeExtenderController> extenderVc_;
   std::mutex extenderMutex_;
   std::optional<urnet::FakeApi> api_;
-  FakeTracker authLogouts_;
-  std::function<void(auth_logout::Report)> onAccountSignInRequired_;
   KillSwitchStatus killSwitchStatus_;
   std::atomic<int> killSwitchWritesPending_{0};
   std::optional<urnet::DnsResolverSettings> dns_;
@@ -759,8 +745,6 @@ int main() {
     host.networkSpace_.emplace();
     host.extenderVc_ = std::make_shared<urnet::FakeExtenderController>();
     host.api_.emplace();
-    std::string reported;
-    host.onAccountSignInRequired_ = [&](urnw::auth_logout::Report report) { reported = report.cause; };
 
     bool dnsWritten = false;
     bool transportWritten = false;
@@ -910,7 +894,6 @@ int main() {
                                 [&](bool saved) { privateSaved = saved; });
          }},
 #endif
-        {"ReportKeptAccountSignInNotice", [](SdkHost& h) { h.ReportKeptAccountSignInNotice(); }},
     };
     for (const Call& call : calls) {
       std::promise<void> held;
@@ -974,7 +957,6 @@ int main() {
     expect(shareAnswered, "the share's build or decode did not answer");
     expect(imported, "the extender import did not come back with its result");
     expect(privateSaved, "the private extender's save did not come back saved");
-    expect(reported == "cause-kept", "the kept account sign-in notice was not reported");
     if (!dnsWritten) {
       std::printf("the dns editor's write did not come back written with the settings\n");
       ++failures;
