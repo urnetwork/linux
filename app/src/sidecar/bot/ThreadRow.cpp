@@ -1112,7 +1112,8 @@ RowPart* MakePart(const std::string& kind, ThreadLinks& links) {
 }  // namespace
 
 ThreadRow::ThreadRow(std::shared_ptr<ThreadLinks> links)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 0), links_(std::move(links)) {
+    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 0), links_(std::move(links)) {
+  add_css_class("ur-bot-row");
   set_margin_start(16);
   set_margin_end(16);
 }
@@ -1125,11 +1126,38 @@ void ThreadRow::Show(const Value& row, const std::string& text) {
     if (part_) remove(*part_);
     kind_ = kind;
     part_ = MakePart(kind, *links_);
-    append(*part_);
+    part_->set_hexpand(true);
+    prepend(*part_);
   }
   text_ = text;
+  ShowMore(row);
   part_->set_margin_top(GapOver(row.kind, row.continues));
   part_->Show(row, text_);
+}
+
+// A message's own menu, where the record has something of it to erase. The rows of one that
+// go on from another, or tell its cost, are of the message that has it already.
+void ThreadRow::ShowMore(const Value& row) {
+  const bool offers =
+      links_->erase && !row.entry_ids.empty() && !row.writing && !row.continues && !row.status;
+  const std::string of = offers ? row.run_id + "/" + row.entry_ids : std::string();
+  if (of != moreOf_) {
+    if (more_) remove(*more_);
+    more_ = nullptr;
+    moreOf_ = of;
+    if (offers) {
+      more_ = MakeMenuButton(
+          {{T_("record_erase_menu", "Erase…"),
+            [weak = std::weak_ptr<ThreadLinks>(links_), run = row.run_id, entries = row.entry_ids] {
+              const auto links = weak.lock();
+              if (links && links->erase) links->erase(run, entries);
+            }}});
+      more_->add_css_class("ur-bot-more");
+      more_->set_valign(Gtk::Align::START);
+      append(*more_);
+    }
+  }
+  if (more_) more_->set_margin_top(GapOver(row.kind, row.continues));
 }
 
 void ThreadRow::Grow(const std::string& piece) {

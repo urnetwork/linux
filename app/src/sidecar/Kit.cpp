@@ -905,6 +905,16 @@ void Row::SetMenu(const std::vector<Action>& actions) {
   SetEnd(MakeMenuButton(actions), {});
 }
 
+void Row::SetMore(const std::string& of, const std::vector<Action>& actions) {
+  if (more_ && moreOf_ == of) return;
+  if (more_) line_.remove(*more_);
+  more_ = nullptr;
+  moreOf_ = of;
+  if (actions.empty()) return;
+  more_ = MakeMenuButton(actions);
+  line_.append(*more_);
+}
+
 void Row::SetBusy(bool busy) {
   spinner_.set_visible(busy);
   spinner_.set_spinning(busy);

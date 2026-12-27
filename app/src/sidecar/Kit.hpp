@@ -223,6 +223,9 @@ class Row : public Gtk::ListBoxRow {
   void SetChoice(bool chosen);
   void SetAction(const Action& action);
   void SetMenu(const std::vector<Action>& actions);
+  // A menu beside its end, for what is seldom done. It is made anew only for another `of`,
+  // so an open one stays; none without actions.
+  void SetMore(const std::string& of, const std::vector<Action>& actions);
   // It works on what was pressed and takes no second press.
   void SetBusy(bool busy);
 
@@ -257,6 +260,8 @@ class Row : public Gtk::ListBoxRow {
   Gtk::Spinner spinner_;
   Gtk::Switch* switch_ = nullptr;
   Gtk::Image* check_ = nullptr;
+  Gtk::MenuButton* more_ = nullptr;
+  std::string moreOf_;
   std::string endId_ = "value ";
   // what the end's button does now: a press in progress keeps the button it is on
   std::shared_ptr<std::function<void()>> act_;

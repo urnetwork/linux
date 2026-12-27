@@ -49,11 +49,14 @@ UR_TEST(SidecarPrivacy_AFileOfAHarnessIsRewrittenOnlyByTheQuestionsYes) {
   UR_EXPECT_TRUE(wiring::Contains(parts, "\"private_file_other\""));
 }
 
-// Nothing here erases an entry of the Team's record: only who may do it reads the command.
-UR_TEST(SidecarPrivacy_AFlaggedEntryHasItsCommandOnlyForWhoMayErase) {
+// A flagged entry of the Team's record leads to the page that erases, with its log, and only
+// for who may erase it. Nothing here erases it.
+UR_TEST(SidecarPrivacy_AFlaggedEntryLeadsToItsErasureOnlyForWhoMayErase) {
   const std::string page = wiring::ReadCode("sidecar/settings/PrivacyScreen.cpp");
   const std::string flag = wiring::FunctionBody(page, "void ShowFlag(const Flag& flag)");
-  UR_EXPECT_TRUE(wiring::Before(flag, "if (!flag.CanErase)", "flag.EraseCommand"));
+  UR_EXPECT_TRUE(wiring::Before(flag, "if (!flag.CanErase)", "log = flag.LogId"));
+  UR_EXPECT_TRUE(wiring::Contains(flag, "open(RecordEraseTeamRoute(log, entry))"));
+  UR_EXPECT_FALSE(wiring::Contains(page, "EraseCommand"));
 }
 
 // An agent asks for a service: the card opens the page with it chosen, and connects nothing.

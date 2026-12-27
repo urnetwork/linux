@@ -26,6 +26,7 @@ void AddCalendars(Areas& areas);
 void AddMemory(Areas& areas);
 void AddPrivacy(Areas& areas);
 void AddPrivateInput(Areas& areas);
+void AddRecordErase(Areas& areas);
 
 // What else a calendar's app password opens, and where the person ends it, by a
 // SidecarCalendarReach* value. "" for one this build has no words for.

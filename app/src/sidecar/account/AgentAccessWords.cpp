@@ -13,7 +13,8 @@ namespace urnw::sidecar::account {
 std::string OneLineOf(const std::string& text) {
   constexpr size_t kMostLetters = 120;
   Glib::ustring line = Outside(text);
-  for (const char* space : {"\r", "\n", "\t"}) {
+  // each ends a line, or a paragraph
+  for (const char* space : {"\r", "\n", "\t", "\v", "\f", "\u0085", "\u2028", "\u2029"}) {
     for (size_t at; (at = line.find(space)) != Glib::ustring::npos;) line.replace(at, 1, " ");
   }
   if (line.size() > kMostLetters) line = line.substr(0, kMostLetters - 1) + "…";

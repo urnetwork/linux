@@ -12,6 +12,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/settings/RecordErase.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -78,6 +79,9 @@ RemoteScreen::RemoteScreen(const ScreenContext& context, BotLinkPtr link)
     if (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0) ext_launch::OpenUri(url);
   };
   links->output = [this](const std::string& key) { ReadOutput(key, 0); };
+  links->erase = [this](const std::string& run, const std::string& entries) {
+    this->context().open(settings::RecordEraseMessageRoute(run, entries));
+  };
   links->call = [this](const std::string& callId) -> std::function<bool()> {
     if (callId.empty()) return {};
     const auto* row = list_->rows().FindIf([&callId](const urnet::SidecarThreadRow& held) {
