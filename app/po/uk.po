@@ -84,7 +84,7 @@ msgctxt "account_isn_t_ready_for_purchases"
 msgid "Your account isn't ready for purchases. Please restart the app and try again."
 msgstr "Ваш обліковий запис ще не готовий до покупок. Перезапустіть застосунок і спробуйте ще раз."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Account's row that opens the screen, and the screen's title.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Account's row that opens the screen, and the screen's title.
 msgctxt "account_plans"
 msgid "Plans"
 msgstr "Тарифи"
@@ -1093,11 +1093,6 @@ msgstr "Ви можете лише бачити, чи працює сеанс. �
 msgctxt "agent_access_for_team"
 msgid "Show this session to the team"
 msgstr "Показувати цей сеанс команді"
-
-#. A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the switch, for a session of another maker's program. "Session" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.
-msgctxt "agent_access_for_team_harness"
-msgid "A session of {} can't be shared yet, because what a teammate's tasks cost there can't be limited."
-msgstr "Сеансом {} поки не можна поділитися, бо там не можна обмежити вартість завдань колеги."
 
 #. A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the switch while it is off. "Session" is work with an AI in the Bot area, never a sign-in on a device.
 msgctxt "agent_access_for_team_off"
@@ -3225,6 +3220,26 @@ msgstr "Чому потрібна відповідь"
 msgctxt "approval_field_widens"
 msgid "New in this approval"
 msgstr "Нове в цьому схваленні"
+
+#. The same button as approval_file_open once the person has seen that file whole: it shows the file again.
+msgctxt "approval_file_again"
+msgid "Open again"
+msgstr "Відкрити знову"
+
+#. Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this device can't approve the message.
+msgctxt "approval_file_failed"
+msgid "This file can’t be shown, so you can’t approve the message here."
+msgstr "Цей файл не можна показати, тому схвалити повідомлення тут не можна."
+
+#. Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.
+msgctxt "approval_file_open"
+msgid "Open"
+msgstr "Відкрити"
+
+#. Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.
+msgctxt "approval_files_first"
+msgid "Open each file before you approve."
+msgstr "Відкрийте кожен файл, перш ніж схвалити."
 
 #. Pending approvals, one item: the title over the ids that a person gives to support
 msgctxt "approval_for_support"
@@ -5421,254 +5436,6 @@ msgctxt "best_matches"
 msgid "Best matches"
 msgstr "Найкращі збіги"
 
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.
-msgctxt "beta_app_bot_explainer"
-msgid "You need to be in the beta to turn on Bot. Request the beta and we’ll add you from the waitlist; we add people every day."
-msgstr "Щоб увімкнути Bot, потрібно брати участь у бета-тестуванні. Запросіть бета-доступ, і ми додамо вас зі списку очікування; ми додаємо людей щодня."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.
-msgctxt "beta_app_bot_guest"
-msgid "You need to be in the beta to turn on Bot, and guest accounts can’t join. Create an account, then request the beta."
-msgstr "Щоб увімкнути Bot, потрібно брати участь у бета-тестуванні, а гостьові облікові записи долучитися не можуть. Створіть обліковий запис, а потім запросіть бета-доступ."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.
-msgctxt "beta_app_bot_title"
-msgid "Bot is in beta"
-msgstr "Bot на бета-тестуванні"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).
-msgctxt "beta_app_bot_waiting"
-msgid "You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Bot turns on here when you’re in."
-msgstr "Ви у списку очікування. Ваше місце: {0} із {1}. Ми додаємо людей щодня, і Bot увімкнеться тут, коли ви отримаєте доступ."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.
-msgctxt "beta_app_burner_explainer"
-msgid "You need to be in the beta to turn on Burner. Request the beta and we’ll add you from the waitlist; we add people every day."
-msgstr "Щоб увімкнути Burner, потрібно брати участь у бета-тестуванні. Запросіть бета-доступ, і ми додамо вас зі списку очікування; ми додаємо людей щодня."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.
-msgctxt "beta_app_burner_guest"
-msgid "You need to be in the beta to turn on Burner, and guest accounts can’t join. Create an account, then request the beta."
-msgstr "Щоб увімкнути Burner, потрібно брати участь у бета-тестуванні, а гостьові облікові записи долучитися не можуть. Створіть обліковий запис, а потім запросіть бета-доступ."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.
-msgctxt "beta_app_burner_title"
-msgid "Burner is in beta"
-msgstr "Burner на бета-тестуванні"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).
-msgctxt "beta_app_burner_waiting"
-msgid "You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Burner turns on here when you’re in."
-msgstr "Ви у списку очікування. Ваше місце: {0} із {1}. Ми додаємо людей щодня, і Burner увімкнеться тут, коли ви отримаєте доступ."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.
-msgctxt "beta_card_bot_line"
-msgid "A private bot that remembers, on local models or models in a TEE, with every agent’s work in view."
-msgstr "Приватний бот, який пам’ятає, з локальними моделями або моделями в TEE; робота кожного агента у вас на виду."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.
-msgctxt "beta_card_burner_line"
-msgid "Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one’s login."
-msgstr "Зашифрована пошта, поштовий сервер якої працює на вашому власному пристрої. Повний пошук, нова адреса для кожного сайту та менеджер паролів, що зберігає дані для входу для кожного з них."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's first line, under its title. ur.io/app is the web app's address, kept as is.
-msgctxt "beta_card_lead"
-msgid "Burner and Bot are in testing. Join the beta to turn them on in the apps and in ur.io/app."
-msgstr "Burner і Bot проходять тестування. Приєднайтеся до бета-тестування, щоб увімкнути їх у застосунках і на ur.io/app."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.
-msgctxt "beta_channel_line"
-msgid "Beta builds come through TestFlight on iPhone, iPad and Mac, and Google Play testing on Android, and the web."
-msgstr "Бета-версії надходять через TestFlight на iPhone, iPad і Mac, через тестування в Google Play на Android і у веб-версії."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.
-msgctxt "beta_guest"
-msgid "You’re signed in as a guest. Guest accounts can’t join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta."
-msgstr "Ви ввійшли як гість. Гостьові облікові записи не можуть брати участь у бета-тестуванні, бо бета-доступ прив’язаний до вашого облікового запису на всіх пристроях. Створіть обліковий запис з електронною поштою, телефоном, Apple, Google або гаманцем, а потім запросіть бета-доступ."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.
-msgctxt "beta_honesty_line"
-msgid "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified."
-msgstr "Burner і Bot нові й ще не проходили аудиту. Аудит Cure53 у листопаді 2026 року охопив протокол connect, площину даних, шифрування сеансів та ідентифікацію вузлів URnetwork; 9 знайдених проблем виправлено, а виправлення перевірено."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.
-msgctxt "beta_how_people_get_in"
-msgid "We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
-msgid_plural "We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
-msgstr[0] "Ми додаємо людей зі списку очікування щодня, по {} на день, у порядку надходження запитів, причому невелику частку обирають випадково. Бета-тестування безкоштовне. Доступ не залежить від вашого плану, оплати чи запрошення інших людей."
-msgstr[1] "Ми додаємо людей зі списку очікування щодня, по {} на день, у порядку надходження запитів, причому невелику частку обирають випадково. Бета-тестування безкоштовне. Доступ не залежить від вашого плану, оплати чи запрошення інших людей."
-msgstr[2] "Ми додаємо людей зі списку очікування щодня, по {} на день, у порядку надходження запитів, причому невелику частку обирають випадково. Бета-тестування безкоштовне. Доступ не залежить від вашого плану, оплати чи запрошення інших людей."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card: the small heading over the rule for who gets in (beta_how_people_get_in).
-msgctxt "beta_how_title"
-msgid "How people get in"
-msgstr "Як отримують доступ"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside Android in its row, naming Google Play's testing program.
-msgctxt "beta_in_android_channel"
-msgid "Google Play testing"
-msgstr "Тестування в Google Play"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the Android row. Become a tester is the button on Google Play's testing page, as Google shows it in the reader's language.
-msgctxt "beta_in_android_how"
-msgid "Open the link signed in to the Google account on your phone, tap Become a tester, then update URnetwork in Google Play."
-msgstr "Відкрийте посилання, увійшовши в обліковий запис Google, який використовується на вашому телефоні, торкніться «Стати тестувальником», а потім оновіть URnetwork у Google Play."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the Android row's button, which opens Google Play's testing page.
-msgctxt "beta_in_android_open"
-msgid "Open Play testing"
-msgstr "Відкрити тестування в Play"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the iPhone, iPad and Mac row. TestFlight and the App Store are Apple's names; Install is TestFlight's own button, as TestFlight shows it in the reader's language.
-msgctxt "beta_in_apple_how"
-msgid "Get TestFlight from the App Store, then open this link on the device and tap Install. The beta build replaces the App Store app, and you stay signed in."
-msgstr "Установіть TestFlight з App Store, потім відкрийте це посилання на пристрої й торкніться «Встановити». Бета-версія замінить застосунок з App Store, і ви залишитеся у своєму обліковому записі."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the name of the row with the TestFlight link for Apple devices. iPhone, iPad and Mac are product names.
-msgctxt "beta_in_apple_name"
-msgid "iPhone, iPad and Mac"
-msgstr "iPhone, iPad і Mac"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the iPhone, iPad and Mac row's button, which opens the TestFlight link.
-msgctxt "beta_in_apple_open"
-msgid "Open in TestFlight"
-msgstr "Відкрити в TestFlight"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card once the account is in: the line under the title, over one row per platform with its link. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.
-msgctxt "beta_in_body"
-msgid "Burner and Bot are on for {}. Install the beta build on each device where you want them."
-msgstr "Burner і Bot увімкнено для {}. Установіть бета-версію на кожен пристрій, де вони вам потрібні."
-
-#. DRAFT (G13, owner approval pending). beta_in_pro_testflight for the app from TestFlight, whose beta card names no place to pay outside the App Store: the same words without "or on ur.io". Once approved, translate it from that key's translations by leaving out "or on ur.io".
-msgctxt "beta_in_pro_testflight_store"
-msgid "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
-msgstr "Pro, який у вас уже є, залишається у вашому обліковому записі. Покупки у збірці TestFlight лише тестові, тож купуйте або продовжуйте Pro в застосунку з App Store."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.
-msgctxt "beta_in_title"
-msgid "You’re in the beta"
-msgstr "Ви берете участь у бета-тестуванні"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the how-to in the ur.io/app row (the web app's beta mode).
-msgctxt "beta_in_web_how"
-msgid "Burner and Bot are in the sidebar. Nothing to install."
-msgstr "Burner і Bot — на бічній панелі. Встановлювати нічого не потрібно."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the small label beside ur.io/app in its row.
-msgctxt "beta_in_web_mode"
-msgid "Beta mode is on"
-msgstr "Бета-режим увімкнено"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member: the ur.io/app row's button. ur.io/app is the web app's address, kept as is.
-msgctxt "beta_in_web_open"
-msgid "Open ur.io/app"
-msgstr "Відкрити ur.io/app"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's title on ur.io/install, in a beta build's Account › Beta, and for a guest account: the invitation to join the beta (decision Q2). Owner-set English (2026-12-16), approved for translation.
-msgctxt "beta_join_title"
-msgid "Join the beta"
-msgstr "Приєднатися до бета-тестування"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): the button that leaves the beta, after a confirm (beta_leave_beta_confirm); also that confirm's button.
-msgctxt "beta_leave_beta"
-msgid "Leave the beta"
-msgstr "Вийти з бета-тестування"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the beta, shown with Leave the beta and Cancel. Leaving deletes nothing on the person's devices.
-msgctxt "beta_leave_beta_confirm"
-msgid "Leave the beta? Burner and Bot turn off for this account in every app and in ur.io/app. Mail and logins already on your devices stay on them. To go back to the store build, reinstall URnetwork from the App Store or Google Play."
-msgstr "Вийти з бета-тестування? Burner і Bot вимкнуться для цього облікового запису в усіх застосунках і на ur.io/app. Пошта й дані для входу, які вже є на ваших пристроях, залишаться на них. Щоб повернутися до версії з магазину, перевстановіть URnetwork з App Store або Google Play."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the button that takes the account off the waitlist, after a confirm (beta_leave_waitlist_confirm); also that confirm's button.
-msgctxt "beta_leave_waitlist"
-msgid "Leave the waitlist"
-msgstr "Вийти зі списку очікування"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The confirm after Leave the waitlist, shown with Leave the waitlist and Cancel. Asking again later joins the end of the list.
-msgctxt "beta_leave_waitlist_confirm"
-msgid "Leave the waitlist? You can ask again any time. A new request joins the list on the day you make it."
-msgstr "Вийти зі списку очікування? Ви можете подати запит знову будь-коли. Новий запит потрапить до списку в той день, коли ви його подасте."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while more capacity is added.
-msgctxt "beta_pause_reason_capacity"
-msgid "while we add capacity"
-msgstr "поки збільшуємо потужності"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while a problem in the beta is fixed.
-msgctxt "beta_pause_reason_fixing"
-msgid "while we fix a problem in the beta"
-msgstr "поки виправляємо проблему в бета-версії"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.
-msgctxt "beta_pause_reason_review"
-msgid "while a new beta build is in review"
-msgstr "поки нова бета-версія проходить перевірку"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.
-msgctxt "beta_paused"
-msgid "We’ve paused adding people to the beta {}. You stay on the waitlist, and adding starts again once that’s done."
-msgstr "Ми призупинили додавання людей до бета-тестування, {}. Ви залишаєтеся у списку очікування, і додавання відновиться, коли це завершиться."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label at the start of the bar that marks this account's place, the end where the next people get in. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.
-msgctxt "beta_place_bar_front"
-msgid "Front of the line"
-msgstr "Початок черги"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label at the other end of the same bar, where the most recent request sits. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.
-msgctxt "beta_place_bar_newest"
-msgid "Newest request"
-msgstr "Найновіша заявка"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card, under the place in line: why the place changes. Each day most people get in in the order they asked, and a small share is picked at random from everyone waiting. Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.
-msgctxt "beta_place_note"
-msgid "Your place moves up as people ahead of you get in. Each day a few people are picked at random, so you could get in sooner."
-msgstr "Ваше місце просувається, коли люди попереду вас отримують доступ. Щодня кількох людей обирають випадково, тож ви можете потрапити раніше."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card: the label under the large number that is this account's place in the waitlist (1 is next in line). Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.
-msgctxt "beta_place_position_label"
-msgid "Your place in line"
-msgstr "Ваше місце в черзі"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The waitlist card, beside the place in line: the label under the large number of people waiting on the waitlist in all (a count of people, not this account's state). Owner-set English (SB-3, the place-in-line lines of the beta handoff's section 5, 2026-12-16), approved for translation.
-msgctxt "beta_place_waiting_label"
-msgid "On the waitlist"
-msgstr "У списку очікування"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's button (ur.io/install, the /products note, ur.io/app's explainer and a beta build's Account › Beta): one tap puts the signed-in account on the waitlist. Signed out on ur.io, it opens the sign-in dialog first. Owner-set English (2026-12-16), approved for translation.
-msgctxt "beta_request"
-msgid "Request beta"
-msgstr "Запросити бета-доступ"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. For a beta member (the beta card, ur.io/app's banner, Account › Beta): opens the existing support channel to send feedback on the beta.
-msgctxt "beta_send_feedback"
-msgid "Send feedback"
-msgstr "Надіслати відгук"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A small tag: the beta card's state chip before the account asks, and the tag beside Burner and Bot in ur.io/app's sidebar and on the /products tiles.
-msgctxt "beta_tag"
-msgid "Beta"
-msgstr "Бета"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: which account is on the waitlist. {network_name} is the account's network name (such as quiet-harbor-27), shown as is.
-msgctxt "beta_waiting_account"
-msgid "Account {}"
-msgstr "Обліковий запис {}"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.
-msgctxt "beta_waiting_asked_on"
-msgid "Asked on {}"
-msgstr "Дата запиту: {}"
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.
-msgctxt "beta_waiting_body"
-msgid "We add people every day. When you’re in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot."
-msgstr "Ми додаємо людей щодня. Коли ви отримаєте доступ, у цій картці з’являться ваші посилання на бета-версії, а в застосунках і на ur.io/app увімкнуться Burner і Bot."
-
-#. The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.
-msgctxt "beta_waiting_title"
-msgid "You’re on the waitlist"
-msgstr "Ви у списку очікування"
-
 #. Used in Main/Account/Wallet/WalletView.swift.
 msgctxt "bittensor"
 msgid "Bittensor"
@@ -6741,6 +6508,11 @@ msgctxt "bot_agents_not_sent_to"
 msgid "Not sent to {}"
 msgstr "Не надіслано: {}"
 
+#. The Agents page of the Bot tab (T5 in DESIGN-UI.md): the feed of the person's AI agents, where an agent's request that waits for the person's approval shows. The device could not read all such requests in time, as while many runs write at once. It reads on by itself, and the line goes once all are read.
+msgctxt "bot_agents_requests_unread"
+msgid "Still reading your agents' requests. Some may be missing here."
+msgstr "Запити ваших агентів ще читаються. Деяких тут може бракувати."
+
 #. The agents’ feed (T5, T6).
 msgctxt "bot_agents_search"
 msgid "Search agents and messages"
@@ -6916,11 +6688,6 @@ msgctxt "bot_feed_title"
 msgid "Active sessions"
 msgstr "Активні сеанси"
 
-#. Bot file editor (T43–T46). Can’t be edited here yet
-msgctxt "bot_file_cant_edit"
-msgid "Can’t be edited here yet"
-msgstr "Тут поки не можна редагувати"
-
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed, for example "Changed 5 minutes ago" or "Changed Dec 3".
 msgctxt "bot_file_changed"
 msgid "Changed {}"
@@ -7044,6 +6811,11 @@ msgctxt "bot_file_merged"
 msgid "Changes merged"
 msgstr "Зміни об’єднано"
 
+#. Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.
+msgctxt "bot_file_open_in"
+msgid "Open in {0} on {1}"
+msgstr "Відкрито в {0} на {1}"
+
 #. Bot file editor (T43–T46). Redo
 msgctxt "bot_file_redo"
 msgid "Redo"
@@ -7138,6 +6910,11 @@ msgstr "Сильна оболонка"
 msgctxt "bot_harness_title"
 msgid "Harness"
 msgstr "Оболонка"
+
+#. The bench has not yet measured this model, so its harness uses the default strength.
+msgctxt "bot_harness_unmeasured"
+msgid "Not yet measured"
+msgstr "Ще не виміряно"
 
 #. The Bot run and model picker. A weak harness gives a model less structure.
 msgctxt "bot_harness_weak"
@@ -7324,6 +7101,11 @@ msgstr "Вирішіть на іншому своєму пристрої, клю
 msgctxt "bot_run_approval_title"
 msgid "Approval needed"
 msgstr "Потрібне схвалення"
+
+#. Bot tab, on the card of an agent's request for approval: the person approved or denied it on this device, which has not been able to send the answer yet. It goes out by itself and takes no second answer.
+msgctxt "bot_run_approval_unsent"
+msgid "You answered, but your answer hasn’t been sent yet"
+msgstr "Ви відповіли, але вашу відповідь ще не надіслано"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button on the approval card: lets the agent do what the card describes.
 msgctxt "bot_run_approve"
@@ -9525,11 +9307,6 @@ msgstr[0] "{} вкладення"
 msgstr[1] "{} вкладення"
 msgstr[2] "{} вкладень"
 
-#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the list of files that came with an email: the app cannot open them yet.
-msgctxt "burner_attachments_coming"
-msgid "Opening attachments is coming soon."
-msgstr "Відкриття вкладень незабаром."
-
 #. Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown when the website of the login the person picked did not confirm (or could not be reached to confirm) that the app asking for the login belongs to it, so Burner fills nothing. The placeholder is the site's host name, such as shop.example.
 msgctxt "burner_autofill_app_not_linked"
 msgid "{} didn’t confirm that this app may use its logins, so Burner won’t fill it."
@@ -9589,6 +9366,11 @@ msgstr "Перевірте цю адресу: {}"
 msgctxt "burner_bcc"
 msgid "Bcc"
 msgstr "Прихована копія"
+
+#. The line at the foot of the Burner and Bot pages, until Burner and Bot are audited. Burner and Bot are product names, never translated. Cure53 is an audit firm; the line names its audit only by what it covered.
+msgctxt "burner_bot_audit_line"
+msgid "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified."
+msgstr "Burner і Bot нові й ще не проходили аудиту. Аудит Cure53 у листопаді 2026 року охопив протокол connect, площину даних, шифрування сеансів та ідентифікацію вузлів URnetwork; 9 знайдених проблем виправлено, а виправлення перевірено."
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The button that shows or hides the burned ones, whose addresses were ended for good.
 msgctxt "burner_burned"
@@ -9852,6 +9634,16 @@ msgstr "Заблоковано {} із 5 000"
 msgctxt "burner_cleanup_cleaned"
 msgid "Cleaned up {} senders"
 msgstr "Заблоковано відправників — {}"
+
+#. Android Block Wizard, a button: asks for the phone's permission to read contacts, so that no sender among them is ever offered for blocking.
+msgctxt "burner_cleanup_contacts"
+msgid "Leave out people in my contacts"
+msgstr "Пропускати людей із моїх контактів"
+
+#. Android Block Wizard, below the button burner_cleanup_contacts: what is read and that it leaves the phone never.
+msgctxt "burner_cleanup_contacts_line"
+msgid "Your contacts’ email addresses are read on this phone and never leave it."
+msgstr "Адреси електронної пошти ваших контактів читаються на цьому телефоні й ніколи його не залишають."
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_count"
@@ -12156,21 +11948,6 @@ msgctxt "burner_rules"
 msgid "Rules"
 msgstr "Правила"
 
-#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.
-msgctxt "burner_rules_ask_admin"
-msgid "Nobody in this network can have an address yet. Ask an Owner or Admin of this network to turn addresses on."
-msgstr "У цій мережі ще ніхто не може мати адресу. Попросіть власника або адміністратора цієї мережі ввімкнути адреси."
-
-#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.
-msgctxt "burner_rules_failed"
-msgid "Couldn’t turn on addresses. Try again."
-msgstr "Не вдалося ввімкнути адреси. Спробуйте ще раз."
-
-#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.
-msgctxt "burner_rules_older_devices"
-msgid "Devices with an older version of URnetwork stop syncing until they’re updated."
-msgstr "Пристрої зі старішою версією URnetwork не синхронізуватимуться, доки їх не оновлять."
-
 #. Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.
 msgctxt "burner_rules_on"
 msgid "{} on"
@@ -12183,21 +11960,6 @@ msgstr[2] "{} увімкнено"
 msgctxt "burner_rules_policy"
 msgid "Your network’s policy gives you no address. An Owner or Admin can change that."
 msgstr "Політика вашої мережі не дає вам адреси. Власник або адміністратор може це змінити."
-
-#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.
-msgctxt "burner_rules_turn_on"
-msgid "Nobody in this network can have an address yet. Turn addresses on once, for everyone."
-msgstr "У цій мережі ще ніхто не може мати адресу. Увімкніть адреси один раз для всіх."
-
-#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.
-msgctxt "burner_rules_turn_on_button"
-msgid "Turn on addresses"
-msgstr "Увімкнути адреси"
-
-#. The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.
-msgctxt "burner_rules_wait"
-msgid "Nobody in this network can have an address yet, because URnetwork’s servers aren’t ready for it. Try again later."
-msgstr "У цій мережі ще ніхто не може мати адресу, бо сервери URnetwork до цього не готові. Спробуйте пізніше."
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
@@ -12487,11 +12249,6 @@ msgctxt "burner_text_full"
 msgid "That’s too long for one message. What you just added wasn’t kept."
 msgstr "Це задовго для одного листа. Те, що ви щойно додали, не збережено."
 
-#. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email's text. Pictures in it are not fetched from the web, since that would tell the sender it was read.
-msgctxt "burner_text_only"
-msgid "Shown as text. Loading images is coming soon."
-msgstr "Показано як текст. Завантаження зображень незабаром."
-
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the mail that came in the last days, before yesterday.
 msgctxt "burner_this_week"
 msgid "This week"
@@ -12737,11 +12494,6 @@ msgstr "Цього календаря вже немає."
 msgctxt "calendar_add_error_not_allowed"
 msgid "This device can’t change your calendars. Use another of your devices."
 msgstr "Цей пристрій не може змінювати ваші календарі. Скористайтеся іншим своїм пристроєм."
-
-#. Adding a calendar for the person’s AI agents to use (calendar_add). An error: the address is a name that only the person’s own network answers, for example a NAS at home. Only URnetwork’s program for computers reaches it yet. ur is that program’s command and isn’t translated.
-msgctxt "calendar_add_error_private_name"
-msgid "This address is in your own network. For now it works in the desktop app for Windows or Linux, and in ur."
-msgstr "Ця адреса розташована у вашій власній мережі. Поки що вона працює в застосунку для Windows або Linux та в ur."
 
 #. Adding a calendar for the person’s AI agents to use (calendar_add). An error.
 msgctxt "calendar_add_error_rejected"
@@ -13935,11 +13687,6 @@ msgstr "Приватний ШІ, що запускає локальні моде
 msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
 msgstr "Ваш баланс обчислень і на що він пішов за останні 30 днів і за весь час."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
-msgctxt "coming_plans_line"
-msgid "Your own ChatGPT and Grok plans: sign in once, and use their models in the Bot on all your devices."
-msgstr "Ваші власні плани ChatGPT і Grok: увійдіть один раз і користуйтеся їхніми моделями в Bot на всіх своїх пристроях."
 
 #. A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.
 msgctxt "coming_soon"
@@ -16647,6 +16394,41 @@ msgctxt "delete_account_action"
 msgid "Delete my account"
 msgstr "Видалити мій обліковий запис"
 
+#. The delete-account dialog: the line over the sign-ins at other companies that deleting the account ends, one a line below it.
+msgctxt "delete_account_connections"
+msgid "Deleting your account also ends these sign-ins:"
+msgstr "Видалення облікового запису завершує й ці входи:"
+
+#. The delete-account dialog: the button that deletes the account though a sign-in at another company could not be ended or read.
+msgctxt "delete_account_connections_anyway"
+msgid "Delete anyway"
+msgstr "Усе одно видалити"
+
+#. The delete-account dialog: shown when the person's sign-ins at other companies could not be read. Delete my account reads them again, Delete anyway goes on without the list.
+msgctxt "delete_account_connections_check_failed"
+msgid "Couldn’t read your connected services. Try again, since nothing can end their sign-ins once your account is gone."
+msgstr "Не вдалося прочитати під’єднані сервіси. Спробуйте ще раз, бо після видалення облікового запису ніщо не зможе завершити входи до них."
+
+#. The delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.
+msgctxt "delete_account_connections_checking"
+msgid "Checking your connected services…"
+msgstr "Перевіряємо під’єднані сервіси…"
+
+#. The delete-account dialog: the line over the sign-ins that a company did not end, one a line below it. The account still exists: Delete my account tries them again, Delete anyway goes on without them.
+msgctxt "delete_account_connections_not_ended"
+msgid "Your account isn’t deleted yet, because these sign-ins couldn’t be ended. Try again, or delete it anyway and they end after a time unused:"
+msgstr "Обліковий запис ще не видалено, бо не вдалося завершити ці входи. Спробуйте ще раз або все одно видаліть його, і вони завершаться, якщо певний час ними не користуватися:"
+
+#. The delete-account dialog: the link under a sign-in whose company ends no single one. It opens that company's page, where the person removes URnetwork.
+msgctxt "delete_account_connections_page"
+msgid "Remove URnetwork’s access on {}’s page"
+msgstr "Вилучити доступ URnetwork на сторінці {}"
+
+#. The delete-account dialog: one sign-in that deleting the account ends: its name, then the account it signs in to.
+msgctxt "delete_account_connections_row"
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
 #. Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.
 msgctxt "delete_account_effect"
 msgid "You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain."
@@ -18498,6 +18280,11 @@ msgstr "Годинник цього пристрою відстає, різни�
 msgctxt "device_clock_fix_dual_boot"
 msgid "If this computer also runs another operating system, or this is a virtual machine, they may disagree about the time zone of the hardware clock: set both to keep it in UTC."
 msgstr "Якщо на цьому комп’ютері працює ще й інша операційна система або це віртуальна машина, вони можуть по-різному розуміти часовий пояс апаратного годинника: налаштуйте обидві так, щоб вони зберігали його в UTC."
+
+#. The bar above every tab's content in the five-tab app, while this device's clock is off the platform's by more than 5 minutes, which makes the platform refuse its connections and its changes. The bar's button, which opens the system's own page for the date and time: name it as the system does.
+msgctxt "device_clock_settings"
+msgid "Date and time"
+msgstr "Дата й час"
 
 #. Status label shown when this device can be discovered by peers on the network.
 msgctxt "device_discoverable"
@@ -21633,11 +21420,6 @@ msgctxt "go_app_log"
 msgid "Log"
 msgstr "Журнал"
 
-#. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log: it ran on another device.
-msgctxt "go_app_log_elsewhere"
-msgid "Its log is on {}, and this app can’t read it from here yet."
-msgstr "Журнал зберігається на {}, і цей застосунок поки не може читати його звідси."
-
 #. Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. In the place of the log.
 msgctxt "go_app_log_empty"
 msgid "It has printed nothing yet."
@@ -21936,7 +21718,7 @@ msgctxt "go_app_tools_kept_body"
 msgid "Kept in this browser. If you delete them, the next build downloads them again."
 msgstr "Зберігаються в цьому браузері. Якщо їх видалити, наступне збирання завантажить їх знову."
 
-#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. The title of a question before the first build in this browser, over a sentence with the size of the download. The buttons are Cancel and Build.
+#. Go apps on the web page ur.io/app (T13 and T73 to T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds and runs. "Go" is the name of the language, ur.io the name of the site and URnetwork the name of the app; keep them. The title of a question before the first build in this browser, over a sentence with the size of the download. In the Android app from F-Droid the sentence is go_app_tools_outside and the buttons are Not now and Download; on the web page they are Cancel and Build.
 msgctxt "go_app_tools_title"
 msgid "Download the build tools?"
 msgstr "Завантажити інструменти збирання?"
@@ -22000,111 +21782,6 @@ msgstr "Google"
 msgctxt "google_auth_btn_text"
 msgid "Log in with Google"
 msgstr "Увійти через Google"
-
-#. Android account plans and the Google AI connection screen. AI credits on
-msgctxt "google_plan_credits"
-msgid "AI credits on"
-msgstr "Кредити ШІ ввімкнено"
-
-#. Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.
-msgctxt "google_plan_disconnect"
-msgid "This computer stays signed in. To sign out, use Antigravity on the computer."
-msgstr "На комп’ютері вхід збережеться. Вийти можна в Antigravity на комп’ютері."
-
-#. Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.
-msgctxt "google_plan_enclave_disconnect"
-msgid "This removes the plan’s login from the enclave."
-msgstr "Видаляє дані входу до плану з анклаву."
-
-#. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.
-msgctxt "google_plan_footer"
-msgid "Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login."
-msgstr "Google AI працює в Antigravity від Google. URnetwork ніколи не бачить даних входу Google."
-
-#. Android account plans and the Google AI connection screen. Signed in as {account} {account} is the connected account name.
-msgctxt "google_plan_identity"
-msgid "Signed in as {}"
-msgstr "Ви ввійшли як {}"
-
-#. Android account plans and the Google AI connection screen. Antigravity not found
-msgctxt "google_plan_missing"
-msgid "Antigravity not found"
-msgstr "Antigravity не знайдено"
-
-#. Android account plans and the Google AI connection screen. No eligible computer or enclave is available.
-msgctxt "google_plan_no_machine"
-msgid "No eligible computer or enclave is available."
-msgstr "Немає придатного комп’ютера чи анклаву."
-
-#. Android account plans and the Google AI connection screen. Update Antigravity
-msgctxt "google_plan_old"
-msgid "Update Antigravity"
-msgstr "Оновити Antigravity"
-
-#. Android account plans and the Google AI connection screen. Open
-msgctxt "google_plan_open"
-msgid "Open"
-msgstr "Відкрити"
-
-#. Android account plans and the Google AI connection screen. Open this address and sign in
-msgctxt "google_plan_open_signin"
-msgid "Open this address and sign in"
-msgstr "Відкрийте адресу та ввійдіть"
-
-#. Android account plans and the Google AI connection screen. Paste the code Google shows
-msgctxt "google_plan_paste"
-msgid "Paste the code Google shows"
-msgstr "Вставте код, показаний Google"
-
-#. Android account plans and the Google AI connection screen. {share} left · Resets {reset} {share} is a formatted percentage. {reset} is the local reset time.
-msgctxt "google_plan_remaining"
-msgid "{0} left · Resets {1}"
-msgstr "Залишилось {0} · Скидання {1}"
-
-#. Android account plans and the Google AI connection screen. Sign in again because your enclave restarted.
-msgctxt "google_plan_restart"
-msgid "Sign in again because your enclave restarted."
-msgstr "Увійдіть знову після перезапуску анклаву."
-
-#. Android account plans and the Google AI connection screen. Sandbox {status} {status} is the localized On or Off value.
-msgctxt "google_plan_sandbox"
-msgid "Sandbox {}"
-msgstr "Пісочниця {}"
-
-#. Android account plans and the Google AI connection screen. Set up
-msgctxt "google_plan_setup"
-msgid "Set up"
-msgstr "Налаштувати"
-
-#. Android account plans and the Google AI connection screen. Runs Google’s install command in your enclave.
-msgctxt "google_plan_setup_warning"
-msgid "Runs Google’s install command in your enclave."
-msgstr "Запускає команду встановлення Google у вашому анклаві."
-
-#. Android account plans and the Google AI connection screen. Not signed in
-msgctxt "google_plan_signed_out"
-msgid "Not signed in"
-msgstr "Вхід не виконано"
-
-#. Android account plans and the Google AI connection screen. Google AI
-msgctxt "google_plan_title"
-msgid "Google AI"
-msgstr "Google AI"
-
-#. Android account plans and the Google AI connection screen. Antigravity {version} {version} is the version of Antigravity.
-msgctxt "google_plan_version"
-msgid "Antigravity {}"
-msgstr "Antigravity {}"
-
-#. Android account plans and the Google AI connection screen. Where Antigravity runs
-msgctxt "google_plan_where"
-msgid "Where Antigravity runs"
-msgstr "Де працює Antigravity"
-
-#. Android account plans and the Google AI connection screen. Your Workspace administrator sets the data terms.
-msgctxt "google_plan_workspace"
-msgid "Your Workspace administrator sets the data terms."
-msgstr "Умови обробки даних визначає адміністратор Workspace."
 
 #. Snackbar message displayed when a Google sign-in method is successfully added.
 msgctxt "google_sign_in_method_added"
@@ -24955,11 +24632,6 @@ msgctxt "netshare_blocked_not_admin"
 msgid "Only an admin can share with other networks."
 msgstr "Ділитися з іншими мережами може лише адміністратор."
 
-#. Shared with other networks (netshare_title): under the list, and as the answer to an act: this network keeps its storage on its own devices, and sharing with another network only works while URnetwork's servers hold it.
-msgctxt "netshare_blocked_own_storage"
-msgid "Sharing with another network needs your storage with us for now."
-msgstr "Щоб ділитися з іншою мережею, ваше сховище поки має бути в нас."
-
 #. Shared with other networks (netshare_title): under the list, for a plan without it.
 msgctxt "netshare_blocked_plan"
 msgid "Your plan doesn’t include sharing with other networks."
@@ -25194,11 +24866,6 @@ msgstr "Ваш план зараз цього не включає"
 msgctxt "netshare_reason_own_standing"
 msgid "Your network can’t share right now"
 msgstr "Ваша мережа зараз не може ділитися"
-
-#. Shared with other networks (netshare_title): the reason on a share's line: paused, because this network keeps its storage on its own devices now.
-msgctxt "netshare_reason_own_storage"
-msgid "It needs your storage with us for now"
-msgstr "Поки для цього ваше сховище має бути в нас"
 
 #. Shared with other networks (netshare_title): the reason on a share's line: paused, until that device is online: only it can keep the share going. {device} is a device's name. Sidecar is the product's name.
 msgctxt "netshare_reason_renewal"
@@ -26156,11 +25823,6 @@ msgctxt "old_versions_stays"
 msgid "What stays"
 msgstr "Що залишиться"
 
-#. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. One of the person’s devices keeps a copy of everything.
-msgctxt "old_versions_stays_full_copies"
-msgid "A device set to keep full copies keeps this content for now."
-msgstr "Пристрій, на якому зберігаються повні копії, поки збереже цей вміст."
-
 #. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays, where this device can’t tell whether there is such a device.
 msgctxt "old_versions_stays_may_full_copies"
 msgid "If one of your devices keeps full copies, it keeps this content for now."
@@ -26523,6 +26185,11 @@ msgstr "Коли цей пристрій востаннє був у вас?"
 msgctxt "other_device_live"
 msgid "Active"
 msgstr "Активний"
+
+#. Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.
+msgctxt "other_device_lose"
+msgid "May be lost with this device"
+msgstr "Може бути втрачено разом із цим пристроєм"
 
 #. Android Settings L18 other-device revocation review. It’s lost
 msgctxt "other_device_lost"
@@ -27269,10 +26936,10 @@ msgctxt "picker_hard_bug_example"
 msgid "Trace a difficult defect"
 msgstr "Знайти причину складної помилки"
 
-#. The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.
+#. The Bot model picker, T4, T47 to T49. Explains why models have different amounts of structure.
 msgctxt "picker_harness_note"
-msgid "Smaller models get more structure. Stronger models get less."
-msgstr "Менші моделі отримують більше вказівок, а сильніші менше."
+msgid "More structure for smaller models, less for strong ones."
+msgstr "Більше структури для менших моделей, менше для потужних."
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.
 msgctxt "picker_hidden"
@@ -27362,20 +27029,20 @@ msgctxt "picker_sources"
 msgid "Sources"
 msgstr "Джерела"
 
-#. The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.
+#. The Bot model picker, T4, T47 to T49. A strong harness gives a model more structure.
 msgctxt "picker_strong"
 msgid "Strong harness"
-msgstr "Режим сильної моделі"
+msgstr "Сильна оболонка"
 
 #. The Bot model picker, T4, T47 to T49. Apply this combination to the selected task type. {task} is the localized type.
 msgctxt "picker_use_for"
 msgid "Use for {}"
 msgstr "Використати для «{}»"
 
-#. The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.
+#. The Bot model picker, T4, T47 to T49. A weak harness gives a model less structure.
 msgctxt "picker_weak"
 msgid "Weak harness"
-msgstr "Режим слабкої моделі"
+msgstr "Слабка оболонка"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: the most finished work for the money and the time.
 msgctxt "picker_why_best"
@@ -27650,162 +27317,117 @@ msgctxt "plans_change_to"
 msgid "New account · {}"
 msgstr "Новий обліковий запис · {}"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.
 msgctxt "plans_connect"
 msgid "Connect"
 msgstr "Підключити"
 
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.
-msgctxt "plans_connect_computer"
-msgid "Connect it on one of your computers. This app can’t open its sign-in yet."
-msgstr "Підключіть його на одному зі своїх комп’ютерів. Цей застосунок ще не може відкрити вхід."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names). ur.io also has it while a sign-in in the person's own cloud waits (CL2, CL10): {company} is then Google Cloud or AWS, product names.
 msgctxt "plans_continue_to"
 msgid "Continue to {}"
 msgstr "Перейти до {}"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Above a short code shown for Grok's sign-in: open the address {address} (a web address) in any browser, on any device, and type the code there.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Above a short code shown for Grok's sign-in: open the address {address} (a web address) in any browser, on any device, and type the code there.
 msgctxt "plans_device_code"
 msgid "Open {} in any browser and enter this code:"
 msgstr "Відкрийте {} у будь-якому браузері та введіть цей код:"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and remove it.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and remove it.
 msgctxt "plans_disconnect"
 msgid "Disconnect"
 msgstr "Відключити"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices and is removed.
-msgctxt "plans_disconnect_body"
-msgid "This ends the login at {} on all your devices, and removes it."
-msgstr "Ви вийдете з облікового запису {} на всіх своїх пристроях, і дані для входу буде видалено."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).
 msgctxt "plans_disconnect_title"
 msgid "Disconnect {}?"
 msgstr "Відключити {}?"
 
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.
 msgctxt "plans_error_closed"
 msgid "The {} page was closed before the sign-in finished."
 msgstr "Сторінку {} закрили до завершення входу."
 
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.
-msgctxt "plans_error_code"
-msgid "That isn’t a code Google shows. Copy it again."
-msgstr "Це не код від Google. Скопіюйте його ще раз."
-
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.
 msgctxt "plans_error_denied"
 msgid "The sign-in was declined at {}."
 msgstr "Вхід відхилено на сторінці {}."
 
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after a sign-in that took too long.
 msgctxt "plans_error_expired"
 msgid "The sign-in expired. Connect again."
 msgstr "Час входу минув. Підключіть знову."
 
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.
-msgctxt "plans_error_no_copy"
-msgid "Only a device that holds this login can end it."
-msgstr "Завершити цей вхід може лише пристрій, на якому він є."
-
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.
-msgctxt "plans_error_not_ended"
-msgid "{} still has this login. Disconnect again."
-msgstr "У {} цей вхід ще є. Від’єднайте знову."
-
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
-msgctxt "plans_error_stopped"
-msgid "This enclave is stopped."
-msgstr "Цей анклав зупинено."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
 msgid "Your plans couldn’t be read."
 msgstr "Не вдалося прочитати ваші плани."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.
 msgctxt "plans_gateway_recorded"
 msgid "URnetwork keeps a full, encrypted copy of these calls in your own vault."
 msgstr "URnetwork зберігає повну зашифровану копію цих запитів у вашому власному сховищі."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. One row under that heading: the app {harness} (such as Codex) on the computer {device} (its name, such as "laptop"); On or Off follows beside it.
+#. Account › Your keys: one row under the apps that may use a provider's key: the app {harness} (such as Codex) on the computer {device} (its name, such as "laptop"); On or Off follows beside it.
 msgctxt "plans_gateway_row"
 msgid "{0} on {1}"
 msgstr "{0} на {1}"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A heading over the other AI apps (such as Codex) on the person's computers that may use the plan through URnetwork.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A heading over the other AI apps (such as Codex) on the person's computers that may use the plan through URnetwork.
 msgctxt "plans_gateway_title"
 msgid "Other apps that may use it"
 msgstr "Інші застосунки, яким можна його використовувати"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.
 msgctxt "plans_gateway_warning"
 msgid "{} gives this login to one app, and may block your account for using it in another."
 msgstr "{} надає цей вхід одному застосунку й може заблокувати ваш обліковий запис за використання в іншому."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.
-msgctxt "plans_grok_notice"
-msgid "xAI’s page will say Grok Build, not URnetwork. xAI hasn’t approved URnetwork, and may block this or suspend your Grok account."
-msgstr "На сторінці xAI буде написано Grok Build, а не URnetwork. xAI не схвалювала URnetwork і може заблокувати це або призупинити ваш обліковий запис Grok."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
 msgctxt "plans_limit_reached"
 msgid "Limit reached"
 msgstr "Ліміт вичерпано"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).
 msgctxt "plans_limit_resets"
 msgid "Limit reached. Resets at {}"
 msgstr "Ліміт вичерпано. Оновиться: {}"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.
 msgctxt "plans_off"
 msgid "Your network’s policy turned this plan off."
 msgstr "Політика вашої мережі вимкнула цей план."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.
 msgctxt "plans_refused"
 msgid "{}: that didn’t work"
 msgstr "{}: не вдалося"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company no longer accepts the login; Replace (another key) signs in again.
-msgctxt "plans_rejected"
-msgid "This login stopped working. Replace it to sign in again."
-msgstr "Цей вхід перестав працювати. Замініть його, щоб увійти знову."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and sign in again.
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. Also on the pages of a provider's key and of a connected service: put a new key or sign-in in place of the old one.
 msgctxt "plans_replace"
 msgid "Replace"
 msgstr "Замінити"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices, and they then sign in again.
+#. Under that question: the sign-in at {company} (the service's company, such as Google) ends on all the person's devices, and they then sign in again.
 msgctxt "plans_replace_body"
 msgid "This ends the login at {} on all your devices. Then you sign in again."
 msgstr "Вхід у {} завершиться на всіх ваших пристроях. Потім ви ввійдете знову."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Replace: the plan {name} (ChatGPT or Grok, product names).
+#. The question before a removed device's sign-in to a connected service (such as Google Drive) is replaced: {name} is the service.
 msgctxt "plans_replace_title"
 msgid "Replace your {} login?"
 msgstr "Замінити вхід у {}?"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button on a device that has no copy of the login yet: sign in on this device instead of waiting.
-msgctxt "plans_sign_in_here"
-msgid "Sign in here"
-msgstr "Увійти тут"
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).
+#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).
 msgctxt "plans_signing_in_browser"
 msgid "Finish signing in on the {} page."
 msgstr "Завершіть вхід на сторінці {}."
 
-#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.
 msgctxt "plans_wait_limit"
 msgid "Wait for the limit to reset"
 msgstr "Чекати скидання ліміту"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line on a device still waiting for another of the person's devices to share the login with it.
+#. On the pages of a provider's key and of the Bot's memory: this device waits for another of the person's devices to share its key or copy.
 msgctxt "plans_waiting_for_copy"
 msgid "Waiting for another of your devices"
 msgstr "Очікування іншого вашого пристрою"
@@ -27981,6 +27603,11 @@ msgstr "Значення може залишатися в попередніх �
 msgctxt "private_counts"
 msgid "Matches {0} · Runs {1} · Exports {2}"
 msgstr "Збіги {0} · Запуски {1} · Експорти {2}"
+
+#. The confirmation of a redaction: where else the value stands, under the matches, runs and exports.
+msgctxt "private_counts_more"
+msgid "{0} memory notes · {1} threads · {2} other records"
+msgstr "Нотаток пам’яті {0} · гілок {1} · інших записів {2}"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
 msgctxt "private_decision"
@@ -28234,6 +27861,16 @@ msgstr "Сповіщення для команди очікують на над�
 msgctxt "private_title"
 msgid "Privacy"
 msgstr "Конфіденційність"
+
+#. After a redaction: the places no program can take the text back from.
+msgctxt "private_unreached"
+msgid "Earlier terminal output and logs, paste buffers, notifications, screenshots and pasted copies may still contain the text."
+msgstr "Текст може залишатися в попередньому виводі та журналах термінала, буферах вставлення, сповіщеннях, знімках екрана та вставлених копіях."
+
+#. Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.
+msgctxt "private_unverified"
+msgid "Not confirmed. Nothing was sent. Try again."
+msgstr "Не підтверджено. Нічого не надіслано. Спробуйте ще раз."
 
 #. Android privacy settings and secure prompts. The use run text.
 msgctxt "private_use_run"
@@ -29023,7 +28660,7 @@ msgctxt "programs_place_enclave"
 msgid "Enclave"
 msgstr "Анклав"
 
-#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: the device in hand. Also a choice in the form of a new run (programs_run_where).
 msgctxt "programs_place_this_device"
 msgid "This device"
 msgstr "Цей пристрій"
@@ -29405,6 +29042,11 @@ msgstr "Вони прочитають повні інструкції кожно
 msgctxt "programs_share_closed"
 msgid "Nobody can open it now: your network has turned sharing off, or this device hasn’t read its setting yet"
 msgstr "Зараз його ніхто не може відкрити: ваша мережа вимкнула спільний доступ або цей пристрій ще не прочитав її налаштування"
+
+#. The Bot tab's Programs (T16 in DESIGN-UI.md): sharing a program that was imported from another tool, which has no description of its own. The label of the field in which the person may say what it does; anyone with the link reads it, as the line under the field says.
+msgctxt "programs_share_description"
+msgid "Description (optional)"
+msgstr "Опис (необов’язково)"
 
 #. The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.
 msgctxt "programs_share_held"
@@ -30730,11 +30372,6 @@ msgstr "Створити нове посилання для {}?"
 msgctxt "publish_name_next"
 msgid "Next, you approve it under Pending approvals. Nothing is open before that. The name works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
 msgstr "Тепер схваліть це в розділі «Запити на схвалення». До цього нічого не відкрито. Ім’я працює, поки комп’ютер не спить, і повертається саме щоразу, коли ur або застосунок знову працює на ньому."
-
-#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.
-msgctxt "publish_name_no_enclave"
-msgid "An enclave’s ports can’t have public names."
-msgstr "Порти анклава не можуть мати публічних імен."
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The address is up and no link could be made, so nobody can open it until the person makes one with the button publish_name_new_link.
 msgctxt "publish_name_no_link"
@@ -33292,6 +32929,11 @@ msgctxt "share_urnetwork"
 msgid "Share URnetwork"
 msgstr "Поділитися URnetwork"
 
+#. ur.io, the key origin's own sheet (sidecar.ur.io): the title of the sheet that asks whether this browser joins a store that another device holds, above sheet_storage_join_compare
+msgctxt "sheet_storage_join_title"
+msgid "Join your network’s storage"
+msgstr "Приєднатися до сховища мережі"
+
 #. Long label of the launcher shortcut that connects the VPN.
 msgctxt "shortcut_connect_long"
 msgid "Connect to URnetwork"
@@ -34776,6 +34418,11 @@ msgctxt "skills_setup"
 msgid "Setup download sites"
 msgstr "Сайти завантаження під час встановлення"
 
+#. Getting a skill (the review of what it runs with): the value beside it is the most minutes the skill's setup may take.
+msgctxt "skills_setup_minutes"
+msgid "Setup time limit in minutes"
+msgstr "Ліміт часу встановлення у хвилинах"
+
 #. Android personal skill review, size.
 msgctxt "skills_size"
 msgid "Machine size"
@@ -35657,11 +35304,6 @@ msgstr "AWS може читати пам’ять цієї ВМ, як будь-�
 msgctxt "storage_cloud_vm_memory_gcp"
 msgid "Google Cloud can read that VM’s memory, as any rented server’s, while what it stores stays sealed."
 msgstr "Google Cloud може читати пам’ять цієї ВМ, як будь-якого орендованого сервера, але те, що вона зберігає, лишається запечатаним."
-
-#. Account > Storage, when the person's devices each keep their own storage and can be paired
-msgctxt "storage_devices_own"
-msgid "Each of your devices keeps its own. Pair them to reach one from another."
-msgstr "Кожен пристрій зберігає своє. З’єднайте їх, щоб відкривати один з іншого."
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"
@@ -37265,12 +36907,12 @@ msgctxt "support_attach_bundle_line"
 msgid "What the app did lately: codes, counts and times, never content"
 msgstr "Що застосунок робив останнім часом: коди, кількість і час, без вмісту"
 
-#. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own diagnostic logs, which is not built yet: Coming soon is beneath it.
+#. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own logs, with a switch.
 msgctxt "support_attach_device_logs"
 msgid "This phone’s logs"
 msgstr "Логи цього телефона"
 
-#. Support, adding to a message: the row for the app's own diagnostic logs on this computer. Coming soon is beneath it.
+#. Support, adding to a message: the row for the app's own logs on this computer, with a switch.
 msgctxt "support_attach_device_logs_computer"
 msgid "This computer’s logs"
 msgstr "Логи цього комп’ютера"
@@ -37289,6 +36931,21 @@ msgstr "Знімок екрана"
 msgctxt "support_attach_title"
 msgid "Add to your message"
 msgstr "Додати до повідомлення"
+
+#. The Support tab's settings for the person's AI agents. A switch: whether the app sends the support team a report of its own failures, and of its agents', without asking each time.
+msgctxt "support_automatic"
+msgid "Send failure reports automatically"
+msgstr "Надсилати звіти про збої автоматично"
+
+#. The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names: what an automatic report holds and how long the switch stays on, a number of days.
+msgctxt "support_automatic_detail"
+msgid "When the app or an agent fails, support gets the failure's code, how often it happened, and the app's version, with no text, names, or files. Stops after {} days."
+msgstr "Коли в застосунку або в агента стається збій, підтримка отримує код збою, кількість повторень і версію застосунку, без тексту, імен і файлів. Строк дії в днях: {}."
+
+#. The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names, while it is on: the day it turns itself off.
+msgctxt "support_automatic_until"
+msgid "On until {}"
+msgstr "Увімкнено до {}"
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The support bundle's preview: how many events it holds. {count} is the number.
 msgctxt "support_bundle_events"
@@ -37473,6 +37130,26 @@ msgstr "Залишається приватним"
 msgctxt "support_read_more"
 msgid "Read more"
 msgstr "Читати повністю"
+
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar: how many entries of the record are erased, {erased}, of all of them, {total}.
+msgctxt "support_record_count"
+msgid "{0} of {1}"
+msgstr "{0} з {1}"
+
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. In a Team, what stays after the person erased their own record: the Team's record keeps the time, the size and the writer of each message, never its words. A Team is a group of people with one network.
+msgctxt "support_record_team"
+msgid "A Team keeps its own row of it: the time, the size and who sent it. Only an admin can erase that row."
+msgstr "Команда зберігає власний рядок: час, розмір і відправника. Стерти його може лише адміністратор."
+
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. A part of the record was sealed so that this device could not read it, so it could not tell that it belongs to the item and left it.
+msgctxt "support_record_unread"
+msgid "This device couldn't read some entries, so they are still in your vault."
+msgstr "Деякі записи цей пристрій не зміг прочитати, тож вони досі у вашому сховищі."
+
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar, while the device waits before its next try, for example with no connection. The person need do nothing.
+msgctxt "support_record_waiting"
+msgid "Waiting. Your device tries again by itself."
+msgstr "Очікування. Ваш пристрій сам спробує ще раз."
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Used where the app has no words for the reason; the app's own message is beneath it.
 msgctxt "support_refused"
@@ -39017,6 +38694,36 @@ msgctxt "team_identity_provider"
 msgid "Identity provider"
 msgstr "Постачальник ідентифікаційних даних"
 
+#. Account › Team: what the removal of an identity provider does to people who can sign in through the team's next provider.
+msgctxt "team_idp_bounded"
+msgid "People who have to sign in through the next identity provider before their deadline: {}"
+msgstr "Люди, яким потрібно до свого терміну увійти через наступного постачальника ідентифікаційних даних: {}"
+
+#. Android, the Team page: the identity provider page, below a list that is not complete.
+msgctxt "team_idp_more"
+msgid "The team has more identity providers than are listed here."
+msgstr "У команди більше постачальників ідентифікаційних даних, ніж показано тут."
+
+#. Account › Team: what the removal of an identity provider does. The first people are named below it. The provider may have shut some of them out before; only the Owner can now remove those.
+msgctxt "team_idp_open"
+msgid "People whose access stays open without it: {}. Remove anyone it had already shut out."
+msgstr "Люди, чий доступ залишиться відкритим без нього: {}. Вилучіть тих, кому він уже закрив доступ."
+
+#. Account › Team: below the people named by team_idp_open, where there are more of them.
+msgctxt "team_idp_open_more"
+msgid "More people keep their access than are named here. The team’s log names all of them."
+msgstr "Доступ збережуть більше людей, ніж названо тут. У журналі команди вказано всіх."
+
+#. Account › Team: what the removal of an identity provider does to people whose access had ended already.
+msgctxt "team_idp_over"
+msgid "People whose deadline has passed and who stay out: {}"
+msgstr "Люди, чий термін минув і хто залишається без доступу: {}"
+
+#. Account › Team: what the removal of an identity provider does: the directory changes nothing in the team any more.
+msgctxt "team_idp_sync_ends"
+msgid "Directory sync ends with it."
+msgstr "Разом із ним припиняється синхронізація каталогу."
+
 #. Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.
 msgctxt "team_invite_by"
 msgid "Invited by {}"
@@ -39081,6 +38788,11 @@ msgstr "Ви приєднаєтеся як"
 msgctxt "team_join_done"
 msgid "You’re in the team. This device gets access once someone there approves it."
 msgstr "Ви в команді. Цей пристрій отримає доступ, коли хтось із команди його схвалить."
+
+#. Account › Team: the invite is to the Team this device is in already.
+msgctxt "team_join_here"
+msgid "This device is in that Team already."
+msgstr "Цей пристрій уже в тій команді."
 
 #. Join a team (TM2): under the field, for text that holds no invitation.
 msgctxt "team_join_invalid"
@@ -39281,6 +38993,11 @@ msgctxt "team_mdm_profile"
 msgid "MDM profile"
 msgstr "Профіль MDM"
 
+#. Account > Team > the page to go to another network: under the list of the person's networks, which shows only the first ones.
+msgctxt "team_network_more"
+msgid "You have more networks than are shown here."
+msgstr "У вас є й інші мережі, яких тут не показано."
+
 #. Android Account and Team: Switch network section; status appears on the next line.
 msgctxt "team_network_switch"
 msgid "Switch network"
@@ -39310,6 +39027,11 @@ msgstr "Клієнти OAuth"
 msgctxt "team_one_owner_advice"
 msgid "This team has only one Owner. If they lose their devices and have no recovery key, nobody can name a new Owner. Make a second person an Owner too."
 msgstr "У цієї команди лише один власник. Якщо він втратить свої пристрої й не матиме ключа відновлення, ніхто не зможе призначити нового. Зробіть власником ще одну людину."
+
+#. Android, the Team page: opening another network would sign this device out of an account whose recovery phrase was never saved. Settings shows the phrase.
+msgctxt "team_open_phrase"
+msgid "Save your recovery phrase in Settings first. Without it you can’t come back to this account."
+msgstr "Спочатку збережіть фразу відновлення в налаштуваннях. Без неї ви не повернетеся до цього облікового запису."
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.
 msgctxt "team_own_keys"
@@ -39789,10 +39511,25 @@ msgctxt "team_remove_agents"
 msgid "Agents that stay with the team"
 msgstr "Агенти, що залишаться в команді"
 
+#. Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.
+msgctxt "team_remove_agents_count"
+msgid "Agents of theirs that stay: %1$s"
+msgstr "Агенти цієї особи, що залишаться: %1$s"
+
+#. The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.
+msgctxt "team_remove_anyway"
+msgid "I read this. Remove them anyway."
+msgstr "Я прочитав(-ла) це. Усе одно вилучити."
+
 #. Team, removing a person. Label of a count.
 msgctxt "team_remove_devices"
 msgid "Devices that lose access"
 msgstr "Пристрої, що втратять доступ"
+
+#. Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.
+msgctxt "team_remove_devices_count"
+msgid "Devices that lose access: %1$s"
+msgstr "Пристрої, що втратять доступ: %1$s"
 
 #. Team. Under the question whether to remove a person: what they lose and keep.
 msgctxt "team_remove_effect"
@@ -39803,6 +39540,11 @@ msgstr "Людина втратить доступ до цієї команди 
 msgctxt "team_remove_invites"
 msgid "Open invites they sent or received end too."
 msgstr "Відкриті запрошення, які людина надіслала або отримала, теж перестануть діяти."
+
+#. The same dialog: what the removal can't take back.
+msgctxt "team_remove_keeps"
+msgid "Their devices get nothing new from this network. They keep what they already downloaded."
+msgstr "Пристрої цієї особи більше не отримають нічого нового з цієї мережі. Уже завантажене в них залишиться."
 
 #. Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.
 msgctxt "team_remove_key_admits"
@@ -39818,6 +39560,11 @@ msgstr "Підписано на цьому пристрої. Набуде чин
 msgctxt "team_remove_projects"
 msgid "Projects that get a new key"
 msgstr "Проєкти, що отримають новий ключ"
+
+#. The same dialog: what becomes of the person's sign-ins to services such as Google that they connected to the network.
+msgctxt "team_remove_services"
+msgid "The network’s copy of their sign-ins to connected services is deleted. Google and Microsoft are not told."
+msgstr "Копію входів цієї особи до під’єднаних служб видаляють із мережі. Google і Microsoft не повідомляють."
 
 #. Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. Buttons under it: Try again, and team_suspend.
 msgctxt "team_remove_waits_log"
@@ -40064,6 +39811,11 @@ msgctxt "team_role_empty"
 msgid "Nobody has this role."
 msgstr "Цієї ролі ніхто не має."
 
+#. Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.
+msgctxt "team_role_enclave"
+msgid "The SSH rule to {} lets nobody into an enclave yet."
+msgstr "Правило SSH для {} ще нікого не пускає в анклав."
+
 #. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.
 msgctxt "team_role_gone"
 msgid "The policy doesn’t have this any more."
@@ -40083,6 +39835,26 @@ msgstr "Хто в цій групі"
 msgctxt "team_role_manages"
 msgid "Can manage"
 msgstr "Може керувати"
+
+#. Android Account, Team, a team’s own roles (TM5, TM6): after the listed devices to update, where there are more.
+msgctxt "team_role_moves_more"
+msgid "And more"
+msgstr "Та інші"
+
+#. Android Account, Team, a team’s own roles (TM5, TM6): before a save that turns address moves on for the team.
+msgctxt "team_role_moves_save"
+msgid "From this save on, a device’s address moves with its first role. This can’t be turned off again."
+msgstr "Від цього збереження адреса пристрою змінюється разом з його першою роллю. Вимкнути це знову не можна."
+
+#. Android Account, Team, a team’s own roles (TM5, TM6): this device cannot tell whether every device can take an address move.
+msgctxt "team_role_moves_unknown"
+msgid "Devices keep their addresses. Whether every device can move yet isn’t known here."
+msgstr "Пристрої зберігають свої адреси. Чи може вже перейти кожен пристрій, тут ще не відомо."
+
+#. Android Account, Team, a team’s own roles (TM5, TM6): followed by the devices that must be updated before addresses move with roles.
+msgctxt "team_role_moves_update"
+msgid "Devices keep their addresses until these are updated:"
+msgstr "Пристрої зберігають свої адреси, доки не буде оновлено ці:"
 
 #. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the place of the rules, for a role, a group or a tag alike: nothing in the policy lets it reach any device.
 msgctxt "team_role_no_rules"
