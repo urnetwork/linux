@@ -13,6 +13,7 @@
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/LimitWords.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
@@ -92,7 +93,7 @@ std::string StateText(const Name& name) {
               "Opening. The certificate can take a few minutes. You can close the app.");
   if (name.state_id == urnet::SidecarPublishNameStateOpen)
     return Format(T_("bot_thr_until", "Until {}"), InSentence(DayAndTime(name.until_millis)));
-  return EndedText(name.ended_id);
+  return name.limit ? LimitText(name.limit) : EndedText(name.ended_id);
 }
 
 std::string ServiceText(const std::string& service) {

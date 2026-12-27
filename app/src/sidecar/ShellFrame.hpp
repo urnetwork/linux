@@ -73,6 +73,7 @@ class ShellFrame {
  private:
   class ShellLine;
   class UpdateLine;
+  class LimitLine;
   class MigrationLine;
 
   // One section's part of the content.
@@ -117,6 +118,7 @@ class ShellFrame {
   SectionTabs footTabs_;
   Gtk::Box content_{Gtk::Orientation::VERTICAL, 0};
   std::unique_ptr<UpdateLine> update_;
+  std::unique_ptr<LimitLine> limit_;
   std::unique_ptr<MigrationLine> migration_;
   UnlockAsk unlock_{host_};
   Gtk::Stack sections_;

@@ -12380,7 +12380,7 @@ msgctxt "client_limit_upgrade_message"
 msgid "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgstr "แพ็กเกจฟรีของคุณเชื่อมต่ออุปกรณ์พร้อมกันได้ในจำนวนจำกัด อัปเกรดเป็น UR Pro เพื่อเชื่อมต่อเพิ่ม หรือยกเลิกการเชื่อมต่อ URnetwork บนอุปกรณ์เครื่องอื่น"
 
-#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
+#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
 msgctxt "client_limit_upgrade_message_count"
 msgid "Your free plan connects {} device at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgid_plural "Your free plan connects {} devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
@@ -21699,6 +21699,231 @@ msgctxt "licenses_software_header"
 msgid "Open source software"
 msgstr "ซอฟต์แวร์โอเพนซอร์ส"
 
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Everything that was let in by itself is one entry, a device among them.
+msgctxt "limit_fact_access"
+msgid "Entries in your network’s access list: {0} of {1}."
+msgstr "รายการในรายชื่อการเข้าถึงเครือข่ายของคุณ: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A public address is a name such as demo.acme.ur.network that opens a program on the person's computer. Addresses on their own domain count only in a network's first seven days.
+msgctxt "limit_fact_addresses"
+msgid "Public addresses in use: {0} of {1}."
+msgstr "ที่อยู่สาธารณะที่ใช้อยู่: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_changes"
+msgid "Changes so far: {0} of {1}."
+msgstr "การเปลี่ยนแปลงจนถึงตอนนี้: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_credit"
+msgid "Your compute credit doesn’t cover this."
+msgstr "เครดิตประมวลผลของคุณไม่พอสำหรับสิ่งนี้"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_data"
+msgid "Your data is used up."
+msgstr "ข้อมูลของคุณหมดแล้ว"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are numbers of devices. A device counts once, with everything that runs on it.
+msgctxt "limit_fact_devices"
+msgid "Devices connected: {0} of {1}."
+msgstr "อุปกรณ์ที่เชื่อมต่อ: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Entries of the network's DNS zone, addresses on the person's own domains among them.
+msgctxt "limit_fact_dns"
+msgid "DNS entries: {0} of {1}."
+msgstr "รายการ DNS: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses"
+msgid "Mail addresses: {0} of {1}."
+msgstr "ที่อยู่อีเมล: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses_day"
+msgid "Mail addresses created today: {0} of {1}."
+msgstr "ที่อยู่อีเมลที่สร้างวันนี้: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_burst"
+msgid "Emails sent in a short time: {0} of {1}."
+msgstr "อีเมลที่ส่งในเวลาสั้น ๆ: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_day"
+msgid "Emails sent today: {0} of {1}."
+msgstr "อีเมลที่ส่งวันนี้: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. What helps is limit_help_new_mail, for a network in its first seven days. Keep URnetwork.
+msgctxt "limit_fact_mail_outside"
+msgid "Your network can’t send mail to addresses outside URnetwork yet."
+msgstr "เครือข่ายของคุณยังส่งอีเมลไปยังที่อยู่นอก URnetwork ไม่ได้"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people"
+msgid "People in this email: {0}, at most {1}."
+msgstr "จำนวนคนในอีเมลนี้: {0} สูงสุด {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people_day"
+msgid "People emailed today: {0} of {1}."
+msgstr "จำนวนคนที่คุณส่งอีเมลถึงวันนี้: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size"
+msgid "Size of this email: {0}, at most {1}."
+msgstr "ขนาดของอีเมลนี้: {0} สูงสุด {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size_day"
+msgid "Mail sent today: {0} of {1}."
+msgstr "ขนาดอีเมลที่ส่งวันนี้: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A limit with no words of its own.
+msgctxt "limit_fact_other"
+msgid "Your network has reached one of its limits."
+msgstr "เครือข่ายของคุณถึงขีดจำกัดข้อหนึ่งแล้ว"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.  Shown only where the app sells that itself.
+msgctxt "limit_fact_plan"
+msgid "Your plan doesn’t include this."
+msgstr "แพ็กเกจของคุณไม่รวมสิ่งนี้"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Requests to be let in to something, which another person answers.
+msgctxt "limit_fact_requests"
+msgid "Access requests: {0} of {1}."
+msgstr "คำขอเข้าถึง: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A person looks at a name before it may stand on a public address.
+msgctxt "limit_fact_review"
+msgid "Someone at URnetwork checks this name first."
+msgstr "เจ้าหน้าที่ของ URnetwork จะตรวจสอบชื่อนี้ก่อน"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_rules"
+msgid "Rules: {0} of {1}."
+msgstr "กฎ: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_storage"
+msgid "Storage used: {0} of {1}."
+msgstr "พื้นที่ที่ใช้: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_cap"
+msgid "Space on the device that keeps your files: {0} of {1}."
+msgstr "พื้นที่บนอุปกรณ์ที่เก็บไฟล์ของคุณ: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_disk"
+msgid "The device that keeps your files is almost full."
+msgstr "อุปกรณ์ที่เก็บไฟล์ของคุณเกือบเต็มแล้ว"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_uploads"
+msgid "Uploads today: {0} of {1}."
+msgstr "อัปโหลดวันนี้: {0} จาก {1}"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_verify"
+msgid "This needs a verified email address or phone number."
+msgstr "ต้องมีอีเมลหรือหมายเลขโทรศัพท์ที่ยืนยันแล้ว"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_credit"
+msgid "Add credit, then try again."
+msgstr "เพิ่มเครดิต แล้วลองอีกครั้ง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork.
+msgctxt "limit_help_disconnect"
+msgid "Disconnect URnetwork on another device, then try again."
+msgstr "ยกเลิกการเชื่อมต่อ URnetwork บนอุปกรณ์อื่น แล้วลองอีกครั้ง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork. Shown only where the app sells that itself.
+msgctxt "limit_help_disconnect_plan"
+msgid "Disconnect URnetwork on another device, or change to a bigger plan."
+msgstr "ยกเลิกการเชื่อมต่อ URnetwork บนอุปกรณ์อื่น หรือเปลี่ยนเป็นแพ็กเกจที่ใหญ่ขึ้น"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_later"
+msgid "Try again later."
+msgstr "ลองอีกครั้งภายหลัง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. A network in its first seven days. {date} is the day they end.
+msgctxt "limit_help_new"
+msgid "Your network is new. To prevent abuse, this limit is lower until {}. To add another before that, remove one."
+msgstr "เครือข่ายของคุณยังใหม่ เพื่อป้องกันการใช้งานในทางที่ผิด ขีดจำกัดนี้จะต่ำกว่าปกติจนถึง {} หากต้องการเพิ่มก่อนหน้านั้น ให้ลบรายการอื่นออก"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Mail to addresses outside URnetwork, from a network in its first seven days. {date} is the day it may.
+msgctxt "limit_help_new_mail"
+msgid "To prevent abuse, a new network waits until {}."
+msgstr "เพื่อป้องกันการใช้งานในทางที่ผิด เครือข่ายใหม่ต้องรอจนถึง {}"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_plan"
+msgid "A bigger plan includes it."
+msgstr "แพ็กเกจที่ใหญ่ขึ้นรวมสิ่งนี้ไว้ด้วย"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_remove"
+msgid "Remove one you don’t need, then try again."
+msgstr "ลบสิ่งที่คุณไม่ต้องการออก แล้วลองอีกครั้ง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_remove_plan"
+msgid "Remove one you don’t need, or change to a bigger plan."
+msgstr "ลบสิ่งที่คุณไม่ต้องการออก หรือเปลี่ยนเป็นแพ็กเกจที่ใหญ่ขึ้น"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. The check of a name by a person at URnetwork.
+msgctxt "limit_help_review"
+msgid "Try again once that’s done."
+msgstr "ลองอีกครั้งเมื่อตรวจสอบเสร็จ"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email.
+msgctxt "limit_help_smaller"
+msgid "Make it smaller, or send it to fewer people."
+msgstr "ลดขนาดลง หรือส่งถึงคนน้อยลง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email. Shown only where the app sells that itself.
+msgctxt "limit_help_smaller_plan"
+msgid "Make it smaller, send it to fewer people, or change to a bigger plan."
+msgstr "ลดขนาดลง ส่งถึงคนน้อยลง หรือเปลี่ยนเป็นแพ็กเกจที่ใหญ่ขึ้น"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_space"
+msgid "Delete files or mail you don’t need, then try again."
+msgstr "ลบไฟล์หรืออีเมลที่คุณไม่ต้องการ แล้วลองอีกครั้ง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_space_plan"
+msgid "Delete files or mail you don’t need, or change to a bigger plan."
+msgstr "ลบไฟล์หรืออีเมลที่คุณไม่ต้องการ หรือเปลี่ยนเป็นแพ็กเกจที่ใหญ่ขึ้น"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each.
+msgctxt "limit_help_stop"
+msgid "Stop one, then try again."
+msgstr "หยุดหนึ่งรายการ แล้วลองอีกครั้ง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each. Shown only where the app sells that itself.
+msgctxt "limit_help_stop_plan"
+msgid "Stop one, or change to a bigger plan."
+msgstr "หยุดหนึ่งรายการ หรือเปลี่ยนเป็นแพ็กเกจที่ใหญ่ขึ้น"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email address or a phone number.
+msgctxt "limit_help_verify"
+msgid "Verify one in your account, then try again."
+msgstr "ยืนยันอย่างใดอย่างหนึ่งในบัญชีของคุณ แล้วลองอีกครั้ง"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time.
+msgctxt "limit_help_wait"
+msgid "You can go on from {}."
+msgstr "คุณทำต่อได้ตั้งแต่ {}"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time. Shown only where the app sells that itself.
+msgctxt "limit_help_wait_plan"
+msgid "You can go on from {}, or now with a bigger plan."
+msgstr "คุณทำต่อได้ตั้งแต่ {} หรือทำต่อได้ทันทีด้วยแพ็กเกจที่ใหญ่ขึ้น"
+
 #. A description of the add auth sheet.
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
@@ -22168,7 +22393,7 @@ msgctxt "manage_devices_connecting"
 msgid "Connecting this device…"
 msgstr "กำลังเชื่อมต่ออุปกรณ์นี้…"
 
-#. Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.
+#. Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.
 msgctxt "manage_devices_help"
 msgid "Each connected device or proxy uses a slot of your plan. Remove one you no longer use to free its slot."
 msgstr "อุปกรณ์หรือพร็อกซีที่เชื่อมต่ออยู่แต่ละรายการใช้ช่องหนึ่งในแพ็กเกจของคุณ นำรายการที่ไม่ได้ใช้แล้วออกเพื่อเพิ่มช่องว่าง"

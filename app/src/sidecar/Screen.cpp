@@ -562,7 +562,9 @@ void Screen::ShowHostState() {
     page_.Show(ReadView{});
   } else {
     Glib::ustring sentence = line;
-    if (const auto error = WordsForActionError(state.actionError, state.inApp)) {
+    if (!state.actionLimit.empty()) {
+      sentence += Glib::ustring("\n") + state.actionLimit;
+    } else if (const auto error = WordsForActionError(state.actionError, state.inApp)) {
       sentence += Glib::ustring("\n") + T_(error->key, error->english);
     }
     if (state.actionError == "team_unpaid") {

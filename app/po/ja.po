@@ -12380,7 +12380,7 @@ msgctxt "client_limit_upgrade_message"
 msgid "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgstr "無料プランで同時に接続できるデバイスの数には上限があります。さらに接続するには UR Pro にアップグレードするか、別のデバイスで URnetwork を切断してください。"
 
-#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
+#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
 msgctxt "client_limit_upgrade_message_count"
 msgid "Your free plan connects {} device at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgid_plural "Your free plan connects {} devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
@@ -21699,6 +21699,231 @@ msgctxt "licenses_software_header"
 msgid "Open source software"
 msgstr "オープンソースソフトウェア"
 
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Everything that was let in by itself is one entry, a device among them.
+msgctxt "limit_fact_access"
+msgid "Entries in your network’s access list: {0} of {1}."
+msgstr "ネットワークのアクセスリストの登録：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A public address is a name such as demo.acme.ur.network that opens a program on the person's computer. Addresses on their own domain count only in a network's first seven days.
+msgctxt "limit_fact_addresses"
+msgid "Public addresses in use: {0} of {1}."
+msgstr "使用中の公開アドレス：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_changes"
+msgid "Changes so far: {0} of {1}."
+msgstr "これまでの変更：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_credit"
+msgid "Your compute credit doesn’t cover this."
+msgstr "コンピュート残高が足りません。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_data"
+msgid "Your data is used up."
+msgstr "データを使い切りました。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are numbers of devices. A device counts once, with everything that runs on it.
+msgctxt "limit_fact_devices"
+msgid "Devices connected: {0} of {1}."
+msgstr "接続中のデバイス：{1}台中{0}台。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Entries of the network's DNS zone, addresses on the person's own domains among them.
+msgctxt "limit_fact_dns"
+msgid "DNS entries: {0} of {1}."
+msgstr "DNS エントリ：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses"
+msgid "Mail addresses: {0} of {1}."
+msgstr "メールアドレス：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses_day"
+msgid "Mail addresses created today: {0} of {1}."
+msgstr "今日作成したメールアドレス：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_burst"
+msgid "Emails sent in a short time: {0} of {1}."
+msgstr "短時間に送信したメール：{1}通中{0}通。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_day"
+msgid "Emails sent today: {0} of {1}."
+msgstr "今日送信したメール：{1}通中{0}通。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. What helps is limit_help_new_mail, for a network in its first seven days. Keep URnetwork.
+msgctxt "limit_fact_mail_outside"
+msgid "Your network can’t send mail to addresses outside URnetwork yet."
+msgstr "このネットワークからは、まだ URnetwork の外のアドレスにメールを送れません。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people"
+msgid "People in this email: {0}, at most {1}."
+msgstr "このメールの宛先：{0}人（最大{1}人）。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people_day"
+msgid "People emailed today: {0} of {1}."
+msgstr "今日メールを送った相手：{1}人中{0}人。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size"
+msgid "Size of this email: {0}, at most {1}."
+msgstr "このメールのサイズ：{0}（最大{1}）。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size_day"
+msgid "Mail sent today: {0} of {1}."
+msgstr "今日送信したメールの容量：{1}中{0}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A limit with no words of its own.
+msgctxt "limit_fact_other"
+msgid "Your network has reached one of its limits."
+msgstr "ネットワークが上限の 1 つに達しました。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.  Shown only where the app sells that itself.
+msgctxt "limit_fact_plan"
+msgid "Your plan doesn’t include this."
+msgstr "お使いのプランには含まれていません。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Requests to be let in to something, which another person answers.
+msgctxt "limit_fact_requests"
+msgid "Access requests: {0} of {1}."
+msgstr "アクセスのリクエスト：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A person looks at a name before it may stand on a public address.
+msgctxt "limit_fact_review"
+msgid "Someone at URnetwork checks this name first."
+msgstr "この名前は、先に URnetwork の担当者が確認します。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_rules"
+msgid "Rules: {0} of {1}."
+msgstr "ルール：{1}件中{0}件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_storage"
+msgid "Storage used: {0} of {1}."
+msgstr "使用中のストレージ：{1}中{0}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_cap"
+msgid "Space on the device that keeps your files: {0} of {1}."
+msgstr "ファイルを保管しているデバイスの容量：{1}中{0}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_disk"
+msgid "The device that keeps your files is almost full."
+msgstr "ファイルを保管しているデバイスの空きがほとんどありません。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_uploads"
+msgid "Uploads today: {0} of {1}."
+msgstr "今日のアップロード：{1}中{0}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_verify"
+msgid "This needs a verified email address or phone number."
+msgstr "確認済みのメールアドレスか電話番号が必要です。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_credit"
+msgid "Add credit, then try again."
+msgstr "クレジットを追加してから、もう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork.
+msgctxt "limit_help_disconnect"
+msgid "Disconnect URnetwork on another device, then try again."
+msgstr "別のデバイスで URnetwork を切断してから、もう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork. Shown only where the app sells that itself.
+msgctxt "limit_help_disconnect_plan"
+msgid "Disconnect URnetwork on another device, or change to a bigger plan."
+msgstr "別のデバイスで URnetwork を切断するか、上位のプランに変更してください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_later"
+msgid "Try again later."
+msgstr "あとでもう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. A network in its first seven days. {date} is the day they end.
+msgctxt "limit_help_new"
+msgid "Your network is new. To prevent abuse, this limit is lower until {}. To add another before that, remove one."
+msgstr "新しいネットワークです。不正利用を防ぐため、{} まではこの上限が低くなっています。それまでに追加するには、別のものを削除してください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Mail to addresses outside URnetwork, from a network in its first seven days. {date} is the day it may.
+msgctxt "limit_help_new_mail"
+msgid "To prevent abuse, a new network waits until {}."
+msgstr "不正利用を防ぐため、新しいネットワークは {} まで待つ必要があります。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_plan"
+msgid "A bigger plan includes it."
+msgstr "上位のプランには含まれています。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_remove"
+msgid "Remove one you don’t need, then try again."
+msgstr "不要なものを削除してから、もう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_remove_plan"
+msgid "Remove one you don’t need, or change to a bigger plan."
+msgstr "不要なものを削除するか、上位のプランに変更してください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. The check of a name by a person at URnetwork.
+msgctxt "limit_help_review"
+msgid "Try again once that’s done."
+msgstr "確認が終わってから、もう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email.
+msgctxt "limit_help_smaller"
+msgid "Make it smaller, or send it to fewer people."
+msgstr "サイズを小さくするか、宛先を減らしてください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email. Shown only where the app sells that itself.
+msgctxt "limit_help_smaller_plan"
+msgid "Make it smaller, send it to fewer people, or change to a bigger plan."
+msgstr "サイズを小さくするか、宛先を減らすか、上位のプランに変更してください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_space"
+msgid "Delete files or mail you don’t need, then try again."
+msgstr "不要なファイルやメールを削除してから、もう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_space_plan"
+msgid "Delete files or mail you don’t need, or change to a bigger plan."
+msgstr "不要なファイルやメールを削除するか、上位のプランに変更してください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each.
+msgctxt "limit_help_stop"
+msgid "Stop one, then try again."
+msgstr "どれか 1 つを停止してから、もう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each. Shown only where the app sells that itself.
+msgctxt "limit_help_stop_plan"
+msgid "Stop one, or change to a bigger plan."
+msgstr "どれか 1 つを停止するか、上位のプランに変更してください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email address or a phone number.
+msgctxt "limit_help_verify"
+msgid "Verify one in your account, then try again."
+msgstr "アカウントでどちらかを確認してから、もう一度お試しください。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time.
+msgctxt "limit_help_wait"
+msgid "You can go on from {}."
+msgstr "{} から続けられます。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time. Shown only where the app sells that itself.
+msgctxt "limit_help_wait_plan"
+msgid "You can go on from {}, or now with a bigger plan."
+msgstr "{} から続けられます。上位のプランなら今すぐ続けられます。"
+
 #. A description of the add auth sheet.
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
@@ -22168,7 +22393,7 @@ msgctxt "manage_devices_connecting"
 msgid "Connecting this device…"
 msgstr "このデバイスを接続しています…"
 
-#. Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.
+#. Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.
 msgctxt "manage_devices_help"
 msgid "Each connected device or proxy uses a slot of your plan. Remove one you no longer use to free its slot."
 msgstr "接続中のデバイスやプロキシは、それぞれプランの枠を 1 つ使います。使わなくなったものを削除すると、その枠が空きます。"

@@ -89,6 +89,8 @@ struct ShellState {
   std::string action;
   std::string busy;
   std::string actionError;
+  // the limit of the network behind actionError, in words, "" for another reason
+  std::string actionLimit;
   // why the person signed in now has none, as Support's form names it; "" with one
   std::string helpReason;
   KeyLock lock;
@@ -100,16 +102,21 @@ struct ShellState {
   MigrationBar bar;
   // the network uses something that this version doesn't know (owner decision 1264)
   bool updateRequired = false;
+  // the network has as many devices connected as its plan allows, so this one isn't: the
+  // words of the line over every section, "" for none
+  std::string deviceLimit;
   // Advanced Mode is on: Account's list has Developer
   bool developer = false;
 
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
            action == other.action && busy == other.busy && actionError == other.actionError &&
+           actionLimit == other.actionLimit &&
            helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
            badges == other.badges && working == other.working && needing == other.needing &&
            settingsRows == other.settingsRows && bar == other.bar &&
-           updateRequired == other.updateRequired && developer == other.developer;
+           updateRequired == other.updateRequired && deviceLimit == other.deviceLimit &&
+           developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
 };

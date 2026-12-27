@@ -17,6 +17,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/LimitWords.hpp"
 #include "sidecar/NetworkWatch.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/SecretSight.hpp"
@@ -304,8 +305,8 @@ class SetUpScreen : public ControllerScreen<Controller, Snapshot> {
     list_.Show(words_);
     // the page's last line says so already
     const bool said = now.error_id == urnet::SidecarSetUpErrorOffline && now.offline;
-    const std::string error =
-        now.error_id.empty() || said ? std::string() : ErrorText(now.error_id);
+    std::string error;
+    if (!now.error_id.empty() && !said) error = now.limit ? LimitText(now.limit) : ErrorText(now.error_id);
     if (!error.empty() && error_->get_text().raw() != error) Announce(*this, error);
     Set(*error_, error);
     offline_->set_visible(now.offline);

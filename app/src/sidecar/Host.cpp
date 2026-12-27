@@ -11,6 +11,7 @@
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 #include "sidecar/EraseRules.hpp"
+#include "sidecar/LimitWords.hpp"
 #include "sidecar/StateWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -48,6 +49,7 @@ class Host::Shell {
       const auto snapshot = controller_.getSnapshot();
       if (!snapshot || !snapshot->open) return false;
       TakeShell(state, *snapshot);
+      state.deviceLimit = LimitText(snapshot->device_limit);
       return true;
     } catch (const std::exception&) {
       return false;
@@ -145,6 +147,7 @@ struct Host::Reading {
   std::string action;
   std::string busy;
   std::string actionError;
+  std::string actionLimit;
   std::string helpReason;
   KeyLock lock;
   bool inApp = false;
@@ -237,6 +240,7 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
     reading.action = snapshot->action;
     reading.busy = snapshot->busy;
     reading.actionError = snapshot->action_error;
+    reading.actionLimit = LimitText(snapshot->action_limit);
     reading.helpReason = snapshot->help_reason_id;
     reading.lock = {snapshot->key_store, snapshot->key_store_wait, snapshot->pass_needed,
                     snapshot->retry_after_seconds};
@@ -448,6 +452,7 @@ void Host::ReadShell(bool ask) {
         state.settingsRows = read.settingsRows;
         state.bar = read.bar;
         state.updateRequired = read.updateRequired;
+        state.deviceLimit = read.deviceLimit;
         SetOpen(std::move(state), open);
       }
       if (std::exchange(readAgain_, false)) ReadShell(std::exchange(askAgain_, false));
@@ -532,6 +537,7 @@ void Host::OnRead(Reading reading) {
   state.action = std::move(reading.action);
   state.busy = std::move(reading.busy);
   state.actionError = std::move(reading.actionError);
+  state.actionLimit = std::move(reading.actionLimit);
   state.helpReason = std::move(reading.helpReason);
   state.lock = std::move(reading.lock);
   state.inApp = reading.inApp;
