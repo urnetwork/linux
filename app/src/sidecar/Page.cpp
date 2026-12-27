@@ -69,6 +69,15 @@ std::string StorageLine(const std::string& id, const std::string& device) {
   return words ? T_(words->key, words->english) : "";
 }
 
+std::string OlderProgramLine() {
+  return T_("ur_older_than_app",
+            "ur on this computer is older than this app. Update ur to use this.");
+}
+
+std::string ReadErrorLine(const std::string& id, const std::string& device) {
+  return id == urnet::SidecarViewUpdateRequired ? OlderProgramLine() : StorageLine(id, device);
+}
+
 ReadView UnavailableView(const ReadWords& words) {
   return {ReadBody::Message, UnavailableLine(words), false, Staleness::None, 0};
 }

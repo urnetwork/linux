@@ -276,7 +276,8 @@ void ATeamIsBoughtOnceWhatItMeansWasInView(Shell& shell) {
   buy = Priced(*plan.page, "Buy the Team plan");
   Expect(buy && buy->is_sensitive(), "after the last note it can be bought");
   Shown soon(shell, "team-plan-soon", 700);
-  Expect(Says(*soon.page, "Coming soon") && !Priced(*soon.page, "Buy") && !Says(*soon.page, "$"),
+  Expect(Says(*soon.page, "Not available right now") && !Priced(*soon.page, "Buy") &&
+             !Says(*soon.page, "$"),
          "what isn't for sale yet has neither a price nor a button");
 }
 

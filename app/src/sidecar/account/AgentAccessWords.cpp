@@ -3,6 +3,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/account/RepoAccessWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -111,6 +112,7 @@ std::string AgentOnlyOn(const std::string& device) {
 }
 
 std::string AgentAccessError(const std::string& errorId, const std::string& answeredOn) {
+  if (errorId == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (errorId == urnet::SidecarTeamAgentErrorRules)
     return T_("agent_access_rules_closed",
               "Your team's rules don't allow asking for sessions yet. An administrator has "

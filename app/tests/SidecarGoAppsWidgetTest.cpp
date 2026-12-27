@@ -498,7 +498,7 @@ void WhatNoCoreHasYetSaysSo(Shell& shell) {
   none.read->state = urnet::SidecarReadUnavailable;
   none.read->error_id = urnet::SidecarViewNotBuilt;
   One one(shell, none);
-  Expect(Says(one.column, "This isn’t available yet."), "what no core has yet isn't there yet");
+  Expect(Says(one.column, "Not available right now"), "what this device has no part for says so");
   Expect(one.page.foot().empty() && one.page.menu().empty(), "and offers nothing");
 }
 

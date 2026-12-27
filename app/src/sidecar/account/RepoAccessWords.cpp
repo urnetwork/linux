@@ -3,6 +3,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/goapps/GoAppWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -38,6 +39,7 @@ std::string RepoAnsweredOn(const std::string& device) {
 
 std::string RepoAccessError(const std::string& errorId, const std::string& answeredOn) {
   if (errorId.empty()) return {};
+  if (errorId == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (errorId == urnet::SidecarTeamProjectErrorLimit)
     return T_("repo_access_error_limit",
               "You have too many open requests. Take one back, or wait for an answer.");

@@ -20,6 +20,10 @@ std::string NameErrorText(const std::string& id, int64_t retryAtMillis) {
   const std::string day = InSentence(DayText(retryAtMillis));
   if (id == urnet::SidecarNameErrorChanged)
     return T_("name_error_changed", "Something changed meanwhile. Look at it again.");
+  // the refusal of a claim has the reason's id
+  if (id == urnet::SidecarNameReasonClaimOpen)
+    return T_("name_error_claim_open",
+              "Your claim on this name is still open. Add to it in its case.");
   if (id == urnet::SidecarNameErrorEmail)
     return T_("name_error_email", "That isn’t an email address.");
   if (id == urnet::SidecarNameErrorExpired)

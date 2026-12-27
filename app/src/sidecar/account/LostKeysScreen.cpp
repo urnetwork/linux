@@ -38,8 +38,7 @@ std::string UnavailableText(const Snapshot* now) {
   const std::string id = now && now->read ? now->read->error_id : std::string();
   if (id == urnet::SidecarErrorOtherMember) return OtherSignIn();
   if (id == urnet::SidecarErrorUnsupported)
-    return T_("ur_older_than_app",
-              "ur on this computer is older than this app. Update ur to use this.");
+    return OlderProgramLine();
   return {};
 }
 

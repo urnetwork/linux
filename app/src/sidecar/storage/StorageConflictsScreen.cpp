@@ -61,6 +61,7 @@ std::string ReasonText(const std::string& id) {
 // Why nothing was done, "" for nothing.
 std::string ErrorText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarStorageConflictErrorMoved)
     return T_("unsent_error_moved", "The file changed again. Look at both versions once more.");
   if (id == urnet::SidecarStorageConflictErrorWaits)

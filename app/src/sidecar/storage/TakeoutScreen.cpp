@@ -129,6 +129,7 @@ std::string MissingText(const Missing& missing) {
 // Why it didn't begin, or stopped. "" for nothing, and where the person closed the unlock.
 std::string ErrorText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == "folder")
     return T_("takeout_error_folder", "The folder can’t be written to. Choose another one.");
   if (id == "folder_gone")

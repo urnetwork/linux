@@ -120,6 +120,7 @@ std::string Notes(const std::optional<urnet::StringList>& ids) {
 
 std::string ErrorText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarFoldersErrorElsewhere)
     return T_("repo_folders_error_elsewhere",
               "Only an owner, an admin or an admin of this repository can do this.");

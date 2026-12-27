@@ -196,6 +196,7 @@ std::string LookText(const std::string& id) {
 
 std::string NoticeText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarNetworkShareOutcomeInvited)
     return T_("netshare_notice_invited", "The invite is made");
   if (id == urnet::SidecarNetworkShareOutcomeAccepted)

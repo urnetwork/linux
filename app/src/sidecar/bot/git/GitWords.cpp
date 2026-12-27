@@ -22,6 +22,7 @@ std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(
 
 std::string GitRefusalWords(const std::string& refusal, const std::string& host,
                             const std::optional<urnet::SidecarGitFingerprint>& shown) {
+  if (refusal == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   const auto is = [&](const char* id) { return refusal == id; };
   if (refusal.empty()) return {};
   if (is(urnet::SidecarGitRefusedHostChanged)) {

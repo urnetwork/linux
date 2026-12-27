@@ -5,6 +5,7 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/Page.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -64,10 +65,6 @@ std::string AdminsShort(const std::string& standingId) {
             "more. For that you need a new Team.");
 }
 
-std::string NewerVersion() {
-  return T_("sidecar_update_required", "This network needs a newer version of URnetwork");
-}
-
 std::string TeamReason(const std::string& id) {
   if (id.empty()) return {};
   if (id == urnet::SidecarTeamNotRole)
@@ -78,8 +75,7 @@ std::string TeamReason(const std::string& id) {
   if (id == urnet::SidecarTeamRoleNotAdmitted)
     return T_("team_role_not_let_in",
               "Nobody has let them into the team yet, so their role can’t be changed.");
-  if (id == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
-  if (id == urnet::SidecarViewUpdateRequired) return NewerVersion();
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   return T_("sidecar_state_unavailable", "Not available right now");
 }
 
@@ -97,6 +93,8 @@ std::string InvitationRefusal(const std::string& errorId) {
   if (errorId == urnet::SidecarTeamErrorInviteInviterSignIn)
     return T_("team_invitation_inviter_sign_in",
               "The person who invited you has to sign in again first.");
+  if (errorId == urnet::SidecarTeamErrorInviteHere)
+    return T_("team_join_here", "This device is in that Team already.");
   if (errorId == urnet::SidecarTeamErrorInviteAlreadyMember)
     return T_("team_invitation_already_member", "You’re in this team already.");
   if (errorId == urnet::SidecarTeamErrorInviteKeysUsed)
@@ -109,7 +107,7 @@ std::string RefusalText(const std::string& errorId, const std::string& message) 
   if (errorId.empty()) return {};
   if (const std::string invitation = InvitationRefusal(errorId); !invitation.empty())
     return invitation;
-  if (errorId == urnet::SidecarViewUpdateRequired) return NewerVersion();
+  if (errorId == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (!message.empty()) return Outside(message);
   if (errorId == urnet::SidecarTeamErrorUnknown)
     return T_("product_updates_email_outcome_unknown",
@@ -126,8 +124,7 @@ ReadWords TeamReadWords(const std::string& errorId, const std::string& empty) {
   words.notAllowed = T_("team_reason_role", "Your role doesn’t include this.");
   if (errorId == urnet::SidecarTeamErrorSignedOut)
     words.unavailable = T_("sidecar_state_not_signed_in", "Sign in to use this");
-  if (errorId == urnet::SidecarViewNotBuilt) words.unavailable = T_("coming_soon", "Coming soon");
-  if (errorId == urnet::SidecarViewUpdateRequired) words.unavailable = NewerVersion();
+  if (errorId == urnet::SidecarViewUpdateRequired) words.unavailable = OlderProgramLine();
   return words;
 }
 

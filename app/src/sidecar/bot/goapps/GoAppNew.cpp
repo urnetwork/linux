@@ -27,7 +27,7 @@ std::string ProblemWords(const urnet::SidecarGoAppMake& make) {
   if (make.error_id == urnet::SidecarStaleOffline)
     return T_("go_app_new_offline", "Your network’s storage can’t be reached now.");
   if (make.error_id == urnet::SidecarViewNotBuilt)
-    return T_("not_available_yet", "This isn’t available yet.");
+    return T_("sidecar_state_unavailable", "Not available right now");
   return JoinFacts({T_("go_app_error_failed", "That didn’t work."), Shown(make.error_text)});
 }
 

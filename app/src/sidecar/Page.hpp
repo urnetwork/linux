@@ -49,10 +49,14 @@ std::string LockedLine();
 // Why the person's storage can't be used now, by the id of a read's error or a review's
 // problem; `device` is what its move waits for. "" for any other id.
 std::string StorageLine(const std::string& id, const std::string& device = {});
+// That `ur` on this computer is from before what a page or an act asks of it.
+std::string OlderProgramLine();
+// Why a read has nothing, by the id of its error, where every page says it alike.
+std::string ReadErrorLine(const std::string& id, const std::string& device);
 template <typename Read>
 ReadView ReadViewOf(const Read& read, const ReadWords& words) {
   return ReadViewOf(read, words, UnavailableLine({}), LockedLine(),
-                    StorageLine(read.error_id, read.error_device_name));
+                    ReadErrorLine(read.error_id, read.error_device_name));
 }
 template <typename Snapshot>
 ReadView ReadViewFor(const Snapshot* snapshot, const ReadWords& words) {

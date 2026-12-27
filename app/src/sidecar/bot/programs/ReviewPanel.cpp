@@ -27,10 +27,6 @@ bool Is(const urnet::SidecarReview* review, const char* stage) {
   return review && review->stage == stage;
 }
 
-// The core refuses it on every device for now. The sdk's constant for it comes with a
-// later library than this app is built with.
-constexpr const char* kNotYet = "not_yet";
-
 }  // namespace
 
 std::string ReviewProblemWords(const std::string& problem, const std::string& device) {
@@ -42,11 +38,11 @@ std::string ReviewProblemWords(const std::string& problem, const std::string& de
     return T_("review_expired", "This review is too old to act on. Review it again.");
   if (problem == urnet::SidecarReviewProblemOffline)
     return T_("load_failed", "Couldn't load. Check your connection and try again.");
-  if (problem == urnet::SidecarReviewProblemUnavailable)
+  if (problem == urnet::SidecarReviewProblemUnavailable ||
+      problem == urnet::SidecarReviewProblemNotYet)
     return T_("sidecar_state_unavailable", "Not available right now");
   if (problem == urnet::SidecarReviewProblemNotAllowed)
     return T_("models_not_allowed", "Not allowed");
-  if (problem == kNotYet) return T_("not_available_yet", "This isn’t available yet.");
   return T_("connected_apps_unconfirmed", "Couldn’t confirm the change");
 }
 

@@ -19,7 +19,7 @@ ReadWords GoAppReadWords(const std::optional<urnet::SidecarReadState>& read,
   // without a read the common line says that nothing can be read here
   if (read) {
     words.unavailable = read->error_id == urnet::SidecarViewNotBuilt
-                            ? T_("not_available_yet", "This isn’t available yet.")
+                            ? T_("sidecar_state_unavailable", "Not available right now")
                             : unavailable;
   }
   return words;
@@ -212,7 +212,7 @@ std::string GoAppProblemWords(const urnet::SidecarGoAppSnapshot& snapshot) {
   if (error == urnet::SidecarStaleOffline)
     return T_("connected_apps_unconfirmed", "Couldn’t confirm the change");
   if (error == urnet::SidecarViewNotBuilt)
-    return T_("not_available_yet", "This isn’t available yet.");
+    return T_("sidecar_state_unavailable", "Not available right now");
   return JoinFacts({T_("go_app_error_failed", "That didn’t work."), Shown(snapshot.error_text)});
 }
 

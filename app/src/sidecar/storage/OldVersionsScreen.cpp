@@ -83,6 +83,7 @@ std::string LockedText() {
 // Why something wasn't done, "" for nothing.
 std::string ErrorText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarOldVersionsErrorChanged)
     return T_("old_versions_error_changed",
               "The files changed since this was checked. Check them again.");

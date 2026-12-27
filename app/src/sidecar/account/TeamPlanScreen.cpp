@@ -103,7 +103,8 @@ std::string ChargeText(int64_t amount, std::string currency) {
 
 // Why nothing is for sale here, "" where the page says it by itself.
 std::string NotSoldWords(const std::string& reason) {
-  if (reason == urnet::SidecarTeamReasonComingSoon) return T_("coming_soon", "Coming soon");
+  if (reason == urnet::SidecarTeamReasonComingSoon)
+    return T_("sidecar_state_unavailable", "Not available right now");
   if (reason == urnet::SidecarTeamReasonElsewhere)
     return T_("compute_plan_change_there",
               "Your plan is billed somewhere else, so change it there.");

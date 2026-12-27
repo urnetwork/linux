@@ -36,6 +36,7 @@ std::string LastingBlocked(const urnet::SidecarStandingApproval& approval) {
 // What came of a Take back. One that isn't known never reads as done.
 std::string LastingOutcome(const std::string& id, const urnet::SidecarStandingApproval* approval) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarStandingOutcomeDone) return T_("approvals_lasting_done", "Taken back");
   if (id == urnet::SidecarStandingOutcomeDoneUntold)
     return T_("approvals_lasting_done_untold",
