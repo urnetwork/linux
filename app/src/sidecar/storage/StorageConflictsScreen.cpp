@@ -180,7 +180,8 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
     read_.Show(ReadViewFor(snapshot,
                            ReadWords{T_("unsent_none", "There’s nothing to decide."),
                                      T_("storage_unread", "Your storage couldn’t be read.")}));
-    const auto& rows = ValuesOf(snapshot ? snapshot->rows : std::nullopt);
+    static const std::vector<Conflict> none;
+    const std::vector<Conflict>& rows = snapshot ? ValuesOf(snapshot->rows) : none;
     intro_->set_visible(!rows.empty());
     ShowDone(snapshot && snapshot->done ? &*snapshot->done : nullptr);
     ShowCards(rows);
