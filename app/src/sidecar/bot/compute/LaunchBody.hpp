@@ -28,6 +28,11 @@ class LaunchBody : public Column {
   void Show(const urnet::SidecarComputePlansSnapshot& snapshot);
   // Why it opened where a press elsewhere should have been enough; "" for none.
   void SetWhy(const std::string& why);
+  // The terms that have to be read to their end before they are taken: those of a computer
+  // whose holder could read mail. "" for all others.
+  std::string toRead() const {
+    return warns_ && terms_.get_visible() ? termsDigest_ : std::string();
+  }
 
  private:
   Gtk::Label* why_ = nullptr;
@@ -61,6 +66,7 @@ class LaunchBody : public Column {
 
   Column terms_;
   std::string termsDigest_;
+  bool warns_ = false;
 };
 
 }  // namespace urnw::sidecar::bot

@@ -94,9 +94,13 @@ void IndexerNotice::Show(const std::optional<Notice>& notice, bool shared) {
                InSentence(DateTimeText(notice->receives_from_millis))));
   if (!shared)
     say(T_("burner_indexer_saved_mail", "It can search your saved mail only if you let it."));
-  if (notice->restarted && !notice->started_by_device.empty()) {
-    say(Format(T_("burner_indexer_restarted", "{} started it on a new computer."),
-               NameText(notice->started_by_device)));
+  // told to Owners and Admins alone
+  if (notice->restarted) {
+    say(notice->started_by_device.empty()
+            ? std::string(T_("burner_indexer_restarted_unnamed",
+                             "A device without a name started it on a new computer."))
+            : Format(T_("burner_indexer_restarted", "{} started it on a new computer."),
+                     NameText(notice->started_by_device)));
     say(T_("burner_indexer_restarted_unknown",
            "If you don’t know this device, remove it and stop the indexer."));
   }

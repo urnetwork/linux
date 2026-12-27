@@ -111,6 +111,10 @@ std::string CloudErrorWords(const std::string& error, const std::string& cloud) 
     return T_("cloud_error_sign_in_ended",
               "Google ended your sign-in before this was done. Nothing was lost. Sign in to "
               "Google again to go on.");
+  if (error == urnet::SidecarCloudErrorDeviceLimit)
+    return T_("cloud_error_device_limit",
+              "This computer counts as a device, and your plan has no room for one more right now. "
+              "Disconnect one, or change your plan.");
   if (error == urnet::SidecarCloudErrorHoldsStore)
     return T_("cloud_error_holds_store",
               "Your network’s storage is on it. "

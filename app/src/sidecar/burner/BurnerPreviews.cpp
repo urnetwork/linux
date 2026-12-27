@@ -66,6 +66,8 @@ void AddPreviews(Areas& areas) {
   AddHome(areas, "home-indexer-restarted",
           withNotice(RentedNotice(
               R"(,"receiving":true,"restarted":true,"started_by_device":"sam-desktop")")));
+  AddHome(areas, "home-indexer-restarted-unnamed",
+          withNotice(RentedNotice(R"(,"receiving":true,"restarted":true)")));
   AddHome(areas, "home-loading", R"({"version":1,"read":{"state":"loading","stale":"none"}})");
   AddHome(areas, "home-failed",
           R"({"version":1,"read":{"state":"failed","stale":"none","can_retry":true}})");

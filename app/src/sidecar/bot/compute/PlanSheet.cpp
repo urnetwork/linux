@@ -395,7 +395,9 @@ void PlanSheet::MakeFoot() {
                                                  c.open(sheet, "enclave");
                                                });
                                              }});
-  next_ = MakeButton(ButtonKind::Primary, {T_("continue_txt", "Continue"), proceed});
+  next_ = MakeButton(ButtonKind::Primary, {T_("continue_txt", "Continue"), [this, proceed] {
+                                             if (isRead()) proceed();
+                                           }});
   finish_ = MakeButton(ButtonKind::Primary, {T_("done", "Done"), [this] { close(); }});
   check_ = MakeButton(ButtonKind::Text, {T_("compute_pay_check", "Check again"), proceed});
   copy_ = MakeButton(ButtonKind::Text,
@@ -853,7 +855,8 @@ void PlanSheet::DrawFoot(const Snapshot& snapshot) {
   next_->set_label(ButtonWords(snapshot));
   WrapButton(*next_);
   SetButtonBusy(*next_, busy || button.reason == urnet::SidecarComputeReasonLoading);
-  next_->set_sensitive(ready);
+  // terms that let others read mail are read to their end before they are taken
+  SetAccept(*next_, snapshot.launch ? launch_.toRead() : std::string(), ready);
   url_ = purchase.url;
   copy_->set_visible(!checks && !url_.empty());
   leave_->set_visible(!checks);

@@ -88,8 +88,26 @@ UR_TEST(SidecarMailIndexer_TheStartWarnsAndSaysWhatIsMissing) {
   UR_EXPECT_TRUE(wiring::Before(start, "MakeReadersWarning(terms.mail_readers)",
                                 "\"burner_indexer_receives_now\""));
   const std::string sheet = wiring::ReadCode("sidecar/bot/compute/PlanSheet.cpp");
+  // the button waits until the end of the terms was on screen, and the warning is there
+  UR_EXPECT_TRUE(wiring::Before(start, "warns_ = warning != nullptr;", "terms_.AddBlock(*warning);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      sheet, "SetAccept(*next_, snapshot.launch ? launch_.toRead() : std::string(), ready);"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "if (isRead()) proceed();"));
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "next_->set_sensitive("));
   UR_EXPECT_TRUE(wiring::Contains(sheet, "\"compute_launch_device_limit\""));
   UR_EXPECT_TRUE(wiring::Contains(sheet, "urnet::SidecarComputeErrorCreditFirst"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/bot/compute/PlanWords.cpp"),
                                   "\"compute_launch_credit_first\""));
+}
+
+// An Owner or Admin is always told why the notice came back, also where the device that started
+// the computer anew has no name.
+UR_TEST(SidecarMailIndexer_ADeviceWithoutANameIsToldOfToo) {
+  const std::string shows =
+      wiring::FunctionBody(wiring::ReadCode(kNotice), "void IndexerNotice::Show(");
+  UR_EXPECT_TRUE(wiring::Contains(shows, "if (notice->restarted) {"));
+  UR_EXPECT_TRUE(wiring::Before(shows, "notice->started_by_device.empty()",
+                                "\"burner_indexer_restarted_unnamed\""));
+  UR_EXPECT_TRUE(wiring::Before(shows, "\"burner_indexer_restarted\"",
+                                "\"burner_indexer_restarted_unknown\""));
 }

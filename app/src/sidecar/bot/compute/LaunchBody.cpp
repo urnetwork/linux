@@ -274,9 +274,10 @@ void LaunchBody::DrawChoice(const urnet::SidecarComputePlansSnapshot& snapshot, 
   const bool noRoom = launch.sellers_reason == urnet::SidecarComputeReasonNoRoom;
   noSellers_.Show(!shows || !sellers.empty() ? std::string()
                   : noRoom && launch.role == kIndexer
-                      ? T_("burner_indexer_own_storage",
-                           "Your network keeps its own storage, so its mail needs a computer of "
-                           "yours that stays on.")
+                      ? T_("burner_indexer_own_computer",
+                           "This network keeps its own storage. To receive mail while your devices "
+                           "are off, it needs an always-on computer of its own running ur, with "
+                           "mail turned on.")
                   : noRoom
                       ? T_("compute_launch_no_room",
                            "This network’s settings and files are on your own devices. So you "
@@ -329,8 +330,10 @@ void LaunchBody::DrawTerms(const urnet::SidecarComputeLaunchTerms& terms) {
       terms_.AddBlock(*MakeWords(
           T_("compute_holder_indexer", "Its holder could read every member’s mail it receives.")));
     }
-    // last, so it stands over the button that starts it
-    if (auto* warning = burner::MakeReadersWarning(terms.mail_readers)) {
+    // last, and the button that starts it waits until it was on screen
+    auto* warning = burner::MakeReadersWarning(terms.mail_readers);
+    warns_ = warning != nullptr;
+    if (warning) {
       terms_.AddBlock(*warning);
       terms_.AddBlock(*MakeWords(T_("burner_indexer_receives_now",
                                     "It receives everybody’s new mail as it arrives.")));
