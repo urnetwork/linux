@@ -5,6 +5,7 @@
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamGroupParts.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleRules.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
@@ -327,6 +328,11 @@ void AddItem(Gtk::Box& words, const urnet::SidecarTeamRulesChangeItem& item) {
   }
   AddText(words, T_("team_rules_before", "Before"), item.before);
   AddText(words, T_("team_rules_after", "After"), item.after);
+  // a role that goes follows nothing any more
+  if (item.mark_id == urnet::SidecarTeamRulesMarkRemoved) return;
+  if (const std::string follows = FollowsGroupWords(item.group, item.follows_group);
+      !follows.empty())
+    words.append(*MakeParagraph(follows));
 }
 
 }  // namespace

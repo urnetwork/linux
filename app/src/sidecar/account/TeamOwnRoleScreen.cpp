@@ -11,6 +11,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamGroupParts.hpp"
 #include "sidecar/account/TeamNameFill.hpp"
 #include "sidecar/account/TeamOwnRoleParts.hpp"
 #include "sidecar/account/TeamOwnRoleRules.hpp"
@@ -96,6 +97,7 @@ class RoleEditScreen : public OwnRoleScreen {
     name_.onEdit = [this](const std::string& name) {
       Act([name](const Controller& c) { c.setName(name); });
     };
+    follows_ = column().AddNote({});
     column().AddCard(whom_);
     column().AddCard(range_);
     rangeAbout_ = column().AddNote(
@@ -182,6 +184,9 @@ class RoleEditScreen : public OwnRoleScreen {
       if (last)
         row.SetOff(T_("team_own_role_for_one", "A role is for people, for devices or for both."));
     };
+    // whoever leaves that group loses the role
+    follows_->set_text(has ? FollowsGroupWords(role.name, role.follows_group) : std::string());
+    follows_->set_visible(!follows_->get_text().empty());
     const bool people = role.for_people, devices = role.for_devices;
     // a row that comes to work or stops is another one
     whom_.Show(has ? std::vector<std::string>{people && !devices ? "people off" : "people",
@@ -250,6 +255,7 @@ class RoleEditScreen : public OwnRoleScreen {
   Gtk::Label* why_ = nullptr;
   LineField name_;
   TeamNameFill fill_;
+  Gtk::Label* follows_ = nullptr;
   KeyedGroup whom_;
   KeyedGroup range_;
   Gtk::Label* rangeAbout_ = nullptr;
@@ -448,6 +454,7 @@ Snapshot Sample() {
   role.for_people = role.for_devices = true;
   role.range_sizes = std::vector<int64_t>{14, 30, 62, 126, 254};
   role.range_size = 30;
+  role.follows_group = "support-team";
   sample.role = role;
   return sample;
 }
