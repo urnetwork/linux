@@ -371,6 +371,13 @@ std::function<void(const Host::UseDaemon&)> Host::daemon() const {
   };
 }
 
+std::function<void(const Host::UseDevice&)> Host::device() const {
+  return [&sdk = sdk_](const UseDevice& use) {
+    std::unique_lock<std::mutex> held;
+    if (const urnet::DeviceRemote* device = sdk.LockedDevice(held)) use(*device);
+  };
+}
+
 std::function<std::optional<Host::Member>()> Host::member() const {
   return [&sdk = sdk_]() -> std::optional<Member> {
     const auto claims = sdk.ParseByJwt();

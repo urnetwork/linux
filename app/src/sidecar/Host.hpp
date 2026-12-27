@@ -109,6 +109,11 @@ class Host {
   // lost keys: `use` gets it, and is not called where there is none. On loops().worker.
   using UseDaemon = std::function<void(const urnet::SidecarDaemon&)>;
   std::function<void(const UseDaemon& use)> daemon() const;
+  // The background service's own device, for a controller that asks it something: `use` gets
+  // it, and is not called while there is none. Nothing in `use` may call back into the app.
+  // On loops().worker.
+  using UseDevice = std::function<void(const urnet::Device&)>;
+  std::function<void(const UseDevice& use)> device() const;
   // Who is signed in, for a controller that has to be told (its SetMember): the network,
   // and the member of it, or its own user. On loops().worker, as api().
   struct Member {

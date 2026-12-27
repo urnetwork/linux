@@ -35,10 +35,27 @@ bool ApprovalKeyPart::CanBeHere() {
   return !g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS);
 }
 
-ApprovalKeyPart::ApprovalKeyPart() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
+ApprovalKeyPart::ApprovalKeyPart(std::function<void()> makeCode)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 0), makeCode_(std::move(makeCode)) {
   column_.AddTitle(T_("approval_key_title", "Approval key"));
   column_.AddCard(outcome_);
   column_.AddCard(message_);
+  codeFirst_.append(*MakeParagraph(
+      T_("approval_key_code_first",
+         "Make a recovery code first. This is your only device, and if you lose its key, only "
+         "the code lets you back in.")));
+  auto* const make = MakeButton(ButtonKind::Primary, {T_("approval_key_make_code",
+                                                         "Make a recovery code"),
+                                                      [this] { makeCode_(); }});
+  make->set_halign(Gtk::Align::START);
+  codeFirst_.append(*make);
+  withoutCode_ = MakeButton(ButtonKind::Text, {T_("approval_key_without_code",
+                                                  "Add the key without a code"),
+                                               [this] { AskToAdd(true); }});
+  withoutCode_->set_halign(Gtk::Align::START);
+  codeFirst_.append(*withoutCode_);
+  codeFirst_.set_visible(false);
+  column_.AddBlock(codeFirst_);
   column_.AddCard(own_);
   note_ = column_.AddNote({});
   othersTitle_ = column_.AddTitle(T_("other_device_title", "Other devices"));
@@ -46,6 +63,15 @@ ApprovalKeyPart::ApprovalKeyPart() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   column_.SetUnder(0);
   append(column_);
   set_visible(false);
+  // back from the page where the code is made
+  signal_map().connect([this] {
+    if (codeFirst_.get_visible()) Act([](const ApprovalKeyController& c) { c.refresh(); });
+  });
+}
+
+void ApprovalKeyPart::ShowCodeFirst(bool shows, bool busy) {
+  codeFirst_.set_visible(shows);
+  withoutCode_->set_sensitive(!busy);
 }
 
 void ApprovalKeyPart::Act(std::function<void(const ApprovalKeyController&)> act) {
@@ -89,7 +115,8 @@ void ApprovalKeyPart::ShowOwn(const Snapshot& now) {
                                        Act([](const ApprovalKeyController& c) { c.refresh(); });
                                      }})
                                : std::nullopt);
-  own_.Show(holds || canAdd ? std::vector<std::string>{"own"} : std::vector<std::string>{},
+  ShowCodeFirst(now.asks_recovery_code, isChanging);
+  own_.Show(holds || (canAdd && !now.asks_recovery_code) ? std::vector<std::string>{"own"} : std::vector<std::string>{},
             [&](Row& row, size_t) {
               if (holds) {
                 row.SetTitle(T_("other_device_live", "Active"));
@@ -99,7 +126,7 @@ void ApprovalKeyPart::ShowOwn(const Snapshot& now) {
               } else {
                 row.SetTitle(T_("private_add_key", "Add an approval key"));
                 row.SetNote({});
-                row.SetAction({T_("add", "Add"), [this] { AskToAdd(); }, false, now.can_add});
+                row.SetAction({T_("add", "Add"), [this] { AskToAdd(false); }, false, now.can_add});
               }
               row.SetBusy(isOwn);
             });
@@ -137,7 +164,7 @@ void ApprovalKeyPart::ShowOthers(const Snapshot& now) {
   });
 }
 
-void ApprovalKeyPart::AskToAdd() {
+void ApprovalKeyPart::AskToAdd(bool withoutCode) {
   // The network counts on a lost key until another device removes it or its year is over. An
   // agent's single request still takes the computer's password then, so not everything ends.
   const std::string lost =
@@ -151,7 +178,11 @@ void ApprovalKeyPart::AskToAdd() {
                           "approve changes itself. Plug it in, then add it.")) +
                "\n" + lost,
            T_("add", "Add"), false},
-          [this] { Act([](const ApprovalKeyController& c) { c.add(); }); });
+          [this, withoutCode] {
+            Act([withoutCode](const ApprovalKeyController& c) {
+              withoutCode ? c.addWithoutRecoveryCode() : c.add();
+            });
+          });
 }
 
 void ApprovalKeyPart::AskToRemove(const std::string& key, const std::string& device) {

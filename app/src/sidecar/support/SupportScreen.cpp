@@ -98,6 +98,8 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       Controller controller = sidecar.openSupportViewController(api);
       if (controller) {
         controller.setFileRoot(images->directory());
+        // the app itself holds nothing back that isn't in its log files
+        controller.setDeviceLogsHost([] { return std::string(); });
         if (!kept->empty()) controller.restore(*kept);
       }
       ++*opened;
@@ -362,7 +364,13 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       wantsNotice_ = true;
       ShowSheets();
     };
-    composer_.onAttach = [this] { Act([](const Controller& c) { c.openAttach(); }); };
+    composer_.onAttach = [this] {
+      Act([device = context().host.device()](const Controller& c) {
+        // the background service has logs of its own, which the sdk asks it for
+        device([&c](const urnet::Device& service) { c.setDeviceLogsDevice(service); });
+        c.openAttach();
+      });
+    };
     composer_.onUnread = [this] { Act([](const Controller& c) { c.showUnread(); }); };
     composer_.onRefresh = [this] { Act([](const Controller& c) { c.refresh(); }); };
     composer_.onClearReply = [this] { Act([](const Controller& c) { c.clearReply(); }); };
@@ -520,6 +528,17 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
           [this] { Act([](const Controller& c) { c.closeAttach(); }); });
     });
     if (attach_) attach_->Show(now, picking_, pickFailed_);
+
+    ShowWhile(logs_,
+              now.attach_open && now.device_logs &&
+                  now.device_logs->state_id == urnet::SidecarSupportDeviceLogsShown,
+              [&] {
+                Gtk::Widget& over = attach_ ? static_cast<Gtk::Widget&>(*attach_) : *this;
+                return std::make_unique<DeviceLogsSheet>(
+                    over, Asking(), context().host.loops().main,
+                    [this] { Act([](const Controller& c) { c.closeDeviceLogs(); }); });
+              });
+    if (logs_) logs_->Show(*now.device_logs);
 
     ShowWhile(bundle_, now.bundle.has_value(), [&] {
       Gtk::Widget& over = attach_ ? static_cast<Gtk::Widget&>(*attach_) : *this;
@@ -686,6 +705,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   bool wantsAgents_ = false;
   std::unique_ptr<NoticeSheet> notice_;
   std::unique_ptr<AttachSheet> attach_;
+  std::unique_ptr<DeviceLogsSheet> logs_;  // over attach_, so it goes first
   std::unique_ptr<BundleSheet> bundle_;
   std::unique_ptr<AgentsSheet> agents_;
   std::unique_ptr<ErasureSheet> erasure_;

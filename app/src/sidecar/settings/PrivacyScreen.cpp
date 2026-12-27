@@ -366,7 +366,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard savedNone_;
   KeyedGroup saved_;
   Gtk::SearchEntry* search_ = nullptr;
-  ApprovalKeyPart key_;
+  ApprovalKeyPart key_{[this] { context().open(Route{account::kRecoveryCode}); }};
 
   Gtk::Label* recommended_ = nullptr;
   Gtk::Label* leaves_ = nullptr;

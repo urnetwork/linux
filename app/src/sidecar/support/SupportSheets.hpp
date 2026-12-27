@@ -40,7 +40,7 @@ class NoticeSheet : public LiveSheet {
   std::string opened_;
 };
 
-// Pictures the person picks and the support bundle. Each can be seen first, and
+// Pictures the person picks, the support bundle and this computer's logs. Each can be seen first, and
 // nothing goes unless it is switched on.
 class AttachSheet : public LiveSheet {
  public:
@@ -51,6 +51,7 @@ class AttachSheet : public LiveSheet {
  private:
   void ShowPictures(const std::vector<urnet::SidecarSupportFile>& files, bool canAdd);
   void OpenPicture(const urnet::SidecarSupportFile& file);
+  void ShowLogs(const Snapshot& snapshot);
 
   const Asks ask_;
   const std::function<void()> pick_;
@@ -63,6 +64,26 @@ class AttachSheet : public LiveSheet {
   KeyedGroup bundle_;
   KeyedGroup logs_;
   Foot foot_;
+};
+
+// This computer's logs whole, as they would go: masked by the sdk, and added only from here.
+class DeviceLogsSheet : public LiveSheet {
+ public:
+  using Main = std::function<void(std::function<void()>)>;
+  DeviceLogsSheet(Gtk::Widget& over, Asks ask, Main main, std::function<void()> left);
+  void Show(const urnet::SidecarSupportDeviceLogs& logs);
+
+ private:
+  void Read(int64_t parts);
+
+  const Asks ask_;
+  const Main main_;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  Gtk::TextView lines_;
+  Gtk::Label* full_ = nullptr;
+  Foot foot_;
+  std::string read_;  // the text that was asked for, by its size
+  bool there_ = false;
 };
 
 // Every event of the support bundle, as support would read it.
