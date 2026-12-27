@@ -70,8 +70,9 @@ std::string RefusedWords(const std::string& errorId) {
   if (errorId == urnet::SidecarTeamOwnSessionsEnclavesOff ||
       errorId == urnet::SidecarTeamRulesNoPolicy)
     return OwnSessionsReason(errorId);
-  if (errorId == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
-  if (errorId == urnet::SidecarViewUpdateRequired) return NewerVersion();
+  if (errorId == urnet::SidecarViewNotBuilt)
+    return T_("sidecar_state_unavailable", "Not available right now");
+  if (errorId == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   return T_("storage_act_refused", "That change didn’t go through.");
 }
 
@@ -156,6 +157,12 @@ std::string WarningWords(const urnet::SidecarTeamRulesWarning& warning) {
   if (id == urnet::SidecarTeamRulesWarnApprover)
     return Format(T_("team_rules_warn_approver", "People can ask, but nobody can approve: {}"),
                   who);
+  if (id == urnet::SidecarTeamRulesWarnFollows)
+    return Format(T_("team_rules_warn_follows_group",
+                     "{0}: the role follows the group {1} at your sign-in provider. A person who "
+                     "has left that group loses the role again, usually within minutes. An Admin, "
+                     "Billing admin or Auditor may keep it for up to a day."),
+                  who, InSentence(PartsLine(warning.parts)));
   return {};
 }
 
@@ -230,6 +237,8 @@ void AddRecords(Gtk::Box& words, const char* title, const char* about,
   words.append(*MakeFacts(facts));
 }
 
+}  // namespace
+
 // What the save does to the addresses of the Team's devices. One that moves connects again.
 void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& addresses) {
   if (addresses.state_id == urnet::SidecarTeamAddressesTurnOn)
@@ -271,6 +280,8 @@ void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& address
     words.append(*MakeNote(Format(
         T_("team_rules_effects_more", "Not all of them are listed. {} more"), CountText(more))));
 }
+
+namespace {
 
 void AddItem(Gtk::Box& words, const urnet::SidecarTeamRulesChangeItem& item) {
   words.append(*MakeSectionTitle(MarkWords(item.mark_id)));

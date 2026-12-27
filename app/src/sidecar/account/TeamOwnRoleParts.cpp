@@ -7,6 +7,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamGroupParts.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
@@ -49,7 +50,7 @@ std::string NotTurnedOn(const urnet::SidecarTeamRolesTurnOn& question) {
   if (question.error_id == urnet::SidecarTeamRolesOnNotYet)
     return T_("sidecar_state_unavailable", "Not available right now");
   if (question.error_id == urnet::SidecarTeamAccessUpgrade)
-    return NewerVersion();
+    return OlderProgramLine();
   return SignatureError(question.error_id, question.presence_id);
 }
 
@@ -196,7 +197,7 @@ void TurnOnSheet::Fill(const urnet::SidecarTeamRolesTurnOn& question) {
          "Until then, these devices don’t learn who was removed from the team.")));
 }
 
-void RightsChangeSheet::Show(const std::optional<Change>& change) {
+void RightsChangeSheet::Show(const std::optional<Change>& change, const std::string& role) {
   if (!change) {
     sheet_.Show(std::nullopt);
     return;
@@ -217,10 +218,10 @@ void RightsChangeSheet::Show(const std::optional<Change>& change) {
     face.busy = sending;
   }
   face.left = [this, id] { acts_.cancel(id); };
-  if (sheet_.Show(face)) Fill(*change);
+  if (sheet_.Show(face)) Fill(*change, role);
 }
 
-void RightsChangeSheet::Fill(const Change& change) {
+void RightsChangeSheet::Fill(const Change& change, const std::string& role) {
   Gtk::Box& words = sheet_.column();
   const std::string& step = change.state_id;
   if (step == urnet::SidecarTeamStepFailed) {
@@ -246,9 +247,9 @@ void RightsChangeSheet::Fill(const Change& change) {
   }
   auto* card = Gtk::make_managed<Group>();
   // the role itself first: whoever gets it later gets these too
-  if (const std::string role = RightsMovedLines(change.rights_before, change.rights_after);
-      !role.empty())
-    AddRow(*card, T_("team_role_manages", "Can manage"), role);
+  if (const std::string rights = RightsMovedLines(change.rights_before, change.rights_after);
+      !rights.empty())
+    AddRow(*card, T_("team_role_manages", "Can manage"), rights);
   for (const urnet::SidecarTeamRightsPerson& person : ValuesOf(change.people))
     AddRow(*card, PersonName(person.email), RightsLines(person));
   words.append(*card);
@@ -258,6 +259,8 @@ void RightsChangeSheet::Fill(const Change& change) {
                   "Admins who must sign: {}, including you. Nothing changes until they have."),
                CountText(change.signatures_needed))));
   if (change.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
+  if (const std::string follows = FollowsGroupWords(role, change.follows_group); !follows.empty())
+    words.append(*MakeParagraph(follows));
   if (change.replaces_waiting)
     words.append(*MakeParagraph(
         T_("team_role_change_replaces",

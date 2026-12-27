@@ -51,7 +51,7 @@ UR_TEST(SidecarTeamSign_AnOlderProgramNeedsANewerVersionAndIsNotStillToCome) {
   UR_EXPECT_EQ(size_t{3}, wiring::CountOf(wiring::ReadCode("sidecar/account/TeamWords.cpp"),
                                           "urnet::SidecarViewUpdateRequired) "));
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamRulesChange.cpp"),
-                                  "urnet::SidecarViewUpdateRequired) return NewerVersion();"));
+                                  "urnet::SidecarViewUpdateRequired) return OlderProgramLine();"));
 }
 
 UR_TEST(SidecarTeamSign_NoAdminIsToldToStopAnOwnersRecovery) {

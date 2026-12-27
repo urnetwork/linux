@@ -58,10 +58,11 @@ class RightsChangeSheet {
     std::function<void(int64_t id)> cancel;
   };
   RightsChangeSheet(Gtk::Widget& over, Acts acts) : sheet_(over), acts_(std::move(acts)) {}
-  void Show(const std::optional<Change>& change);
+  // `role`: its name, as the page has it.
+  void Show(const std::optional<Change>& change, const std::string& role);
 
  private:
-  void Fill(const Change& change);
+  void Fill(const Change& change, const std::string& role);
 
   ActSheet sheet_;
   const Acts acts_;

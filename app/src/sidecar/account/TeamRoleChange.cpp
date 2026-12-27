@@ -4,6 +4,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/account/InboxLoss.hpp"
+#include "sidecar/account/TeamGroupParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
@@ -166,6 +167,10 @@ void RoleChangeSheet::Fill(const Change& change, bool told) {
                   "Admins who must sign: {}, including you. Nothing changes until they have."),
                CountText(change.signatures_needed))));
   if (change.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
+  if (const std::string follows =
+          FollowsGroupWords(TeamRole(change.to_role_id), change.follows_group);
+      !follows.empty())
+    words.append(*MakeParagraph(follows));
   AddInboxLoss(words, change.inbox_keys,
               {change.asks_lose_keys, change.loses_keys,
                T_("team_role_change_anyway", "I read this. Change the role anyway."),

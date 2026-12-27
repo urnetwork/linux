@@ -11,6 +11,7 @@
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamCheckPart.hpp"
+#include "sidecar/account/TeamGroupParts.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleEditor.hpp"
 #include "sidecar/account/TeamRuleRules.hpp"
@@ -138,7 +139,9 @@ class ChangePart : public Column {
     AddCard(signers_);
   }
   // `became`: what the person's signature came to, empty before there is one.
-  void Show(const Change* change, const std::vector<std::string>& became) {
+  // `losing`: who loses a role by it, which the opening for the signature reads.
+  void Show(const Change* change, const std::vector<std::string>& became,
+            const std::vector<std::string>& losing) {
     gone_.Show(change || !became.empty()
                    ? ""
                    : T_("team_change_gone", "This change isn’t waiting anymore."));
@@ -150,7 +153,11 @@ class ChangePart : public Column {
     }
     why_.Show(why);
     facts_.Show(change ? ChangeFacts(*change) : AccessFacts{});
-    notes_.Show(change ? ChangeNotes(*change) : std::vector<std::string>{});
+    std::vector<std::string> notes = losing;
+    if (change) {
+      for (std::string& note : ChangeNotes(*change)) notes.push_back(std::move(note));
+    }
+    notes_.Show(notes);
     // to compare with what the machine's owner sees
     const std::string key = change ? change->enclave_key_sha256 : std::string();
     keyTitle_->set_visible(!key.empty());
@@ -623,7 +630,10 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
         if (waits.key == change) found = &waits;
       }
       ShowSign(change, found);
-      changePart_.Show(found, became_);
+      const auto* sign = now_.sign && now_.sign->key == change ? &*now_.sign : nullptr;
+      changePart_.Show(found, became_,
+                       sign ? FollowLosses(sign->losing, sign->by_sign_in)
+                            : std::vector<std::string>{});
       title = found ? ChangeTitle(*found)
                     : std::string(T_("other_device_pending", "Waiting for another admin"));
     } else {

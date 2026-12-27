@@ -12,7 +12,9 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/InboxLoss.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamGroupParts.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRulesChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
@@ -29,26 +31,6 @@ using Change = urnet::SidecarTeamGroupRolesChange;
 
 std::string RoleName(const std::optional<urnet::SidecarTeamAccessChoice>& role) {
   return role ? ChoiceTitle(*role) : T_("team_groups_no_role", "No role");
-}
-
-std::string PersonReason(const std::string& id) {
-  if (id == urnet::SidecarTeamGroupNoDevice)
-    return T_("team_groups_reason_no_device", "None of their devices is in the team.");
-  if (id == urnet::SidecarTeamGroupWaits)
-    return T_("team_groups_reason_waits", "Another change waits for its signatures.");
-  if (id == urnet::SidecarTeamGroupSignatures)
-    return T_("team_groups_reason_signatures",
-              "Without them, changes would need fewer signatures.");
-  if (id == urnet::SidecarTeamGroupOwner)
-    return T_("team_groups_reason_owner", "They are an Owner.");
-  if (id == urnet::SidecarTeamGroupOtherRole)
-    return T_("team_groups_reason_other_role",
-              "Another of their groups has a role that comes first.");
-  return TeamReason(id);
-}
-
-std::string PersonFacts(const Person& person) {
-  return JoinFacts({RoleName(person.role), Outside(person.group)});
 }
 
 std::string GroupFacts(const ProviderGroup& group) {
@@ -226,11 +208,11 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
       row.SetTitle(PersonName(person.email));
       row.SetNoteLines(-1);
       if (!person.reason_id.empty()) {
-        row.SetNote(PersonFacts(person) + "\n" + PersonReason(person.reason_id));
+        row.SetNote(GroupPersonLines(person));
         row.SetValue({});
         return;
       }
-      row.SetNote(PersonFacts(person));
+      row.SetNote(GroupPersonLines(person));
       row.SetSwitch(person.chosen, [this, key = person.key](bool on) {
         Act([key, on](const Controller& c) { c.choosePerson(key, on); });
       });
@@ -262,8 +244,7 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
       row.ShowWhole();
       row.SetTitle(PersonName(person.email));
       row.SetNoteLines(-1);
-      const std::string reason = PersonReason(person.reason_id);
-      row.SetNote(PersonFacts(person) + (reason.empty() ? "" : "\n" + reason));
+      row.SetNote(GroupPersonLines(person));
       if (!person.can_take) {
         row.SetValue({});
         return;
@@ -350,6 +331,12 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
                                       "to it here. Update the app.")));
       return;
     }
+    // who loses the role comes before how many keep it
+    for (const std::string& line : FollowLosses(change->losing, change->by_sign_in)) {
+      auto* label = MakeParagraph(line);
+      label->add_css_class("ur-sc-warned");
+      column.append(*label);
+    }
     for (const std::string& line : words.effect) column.append(*MakeParagraph(line));
     AddRulesWarnings(column, change->warnings, change->needs_understood, change->understood,
                      [this, id](bool on) {
@@ -362,11 +349,18 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
         auto* row = Gtk::make_managed<Row>(PersonName(person.email));
         row->ShowWhole();
         row->SetNoteLines(-1);
-        row->SetNote(PersonFacts(person));
+        row->SetNote(GroupPersonLines(person));
         card->Add(*row);
       }
       column.append(*card);
     }
+    if (change->addresses) AddAddresses(column, *change->addresses);
+    AddInboxLoss(column, change->inbox_keys,
+                 {change->asks_lose_keys, change->loses_keys,
+                  T_("team_role_change_anyway", "I read this. Change the role anyway."),
+                  [this, id](bool loses) {
+                    Act([id, loses](const Controller& c) { c.setChangeLosesKeys(id, loses); });
+                  }});
     if (1 < change->needed_count)
       column.append(*MakeNote(
           Format(T_("team_groups_signatures", "{} Owners and Admins have to sign."),
@@ -463,6 +457,10 @@ void AddPreviews(Areas& areas) {
     change.role = SampleRole("build");
     change.manages = true;
     change.lack_count = 4;
+    if (std::string(act) == urnet::SidecarTeamGroupFollow) {
+      change.losing = std::vector<Person>{SamplePerson("2", "sam@northwind.example", "")};
+      change.by_sign_in = true;
+    }
     change.beside_count = 2;
     change.needed_count = 2;
     change.can_send = true;

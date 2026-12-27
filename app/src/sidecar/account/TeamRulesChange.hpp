@@ -28,6 +28,9 @@ void AddRulesWarnings(Gtk::Box& words,
 // Whether this version has words for each of them. Nobody confirms another here.
 bool KnowsRulesWarnings(const std::optional<urnet::SidecarTeamRulesWarningList>& warnings);
 
+// What a change does to the addresses of the Team's devices.
+void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& addresses);
+
 class RulesChangeSheet {
  public:
   // The controller's five calls, each with the change's id.

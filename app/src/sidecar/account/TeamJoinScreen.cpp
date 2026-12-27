@@ -53,17 +53,21 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     const bool sending = shown && snapshot->state_id == urnet::SidecarTeamStepSending;
     canJoin_ = shown && !joined && !sending && snapshot->can_join;
     if (joined) invite_.Clear();
-    // the invitation was to the Team that is open here, so there is nothing to go to
-    const bool here = joined && snapshot->here;
-    joined_.Show(!joined ? ""
-                 : here  ? T_("team_join_here", "This device is in that Team already.")
+    std::string end = !joined ? ""
+                 : snapshot->was_member
+                     ? T_("team_invitation_already_member", "You’re in this team already.")
                  : snapshot->waiting_for_seat
                      ? T_("team_seat_waiting_self",
                           "Every seat in the team is taken. You get access once one is free or "
                           "added.")
                      : T_("team_join_done",
                           "You’re in the team. This device gets access once someone there "
-                          "approves it."));
+                          "approves it.");
+    if (joined && snapshot->not_kept)
+      end += "\n" + std::string(T_("team_join_not_kept",
+                                   "This device couldn’t save the invitation. Keep it until "
+                                   "someone lets this device in."));
+    joined_.Show(end);
     role_.Show(joined && !snapshot->role_id.empty()
                    ? FactsCard::Facts{{T_("team_join_role", "Your role"),
                                        TeamRole(snapshot->role_id)}}
@@ -85,8 +89,6 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
                row.SetNote(addresses);
              });
     if (!shown) {
-      ShowFoot({});
-    } else if (here) {
       ShowFoot({});
     } else if (joined) {
       ShowOpen(*snapshot);
@@ -265,8 +267,12 @@ void AddPreviews(Areas& areas) {
   Snapshot waits = Sample(urnet::SidecarTeamStepDone);
   waits.waiting_for_seat = true;
   add("team-joined-waits", waits);
-  joined.here = true;
-  add("team-joined-here", joined);
+  joined.was_member = joined.not_kept = true;
+  add("team-joined-again", joined);
+  Snapshot here = Sample(urnet::SidecarTeamStepFailed);
+  here.error_id = urnet::SidecarTeamErrorInviteHere;
+  here.can_join = false;
+  add("team-join-here", here);
 }
 #endif
 

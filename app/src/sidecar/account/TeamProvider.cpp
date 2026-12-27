@@ -219,42 +219,40 @@ namespace {
 
 // What the removal does to people's access, and once it is done what it did. Whose access
 // stays open is read before the yes.
-void AddRemoval(Gtk::Box& column, const urnet::SidecarTeamProviderRemoval& removal) {
+void AddEffect(Gtk::Box& column, const urnet::SidecarTeamProviderEffect& effect) {
   std::vector<std::string> says;
-  if (0 < removal.open_count)
+  if (0 < effect.open_count)
     says.push_back(Format(T_("team_idp_open",
                              "People whose access stays open without it: {}. Remove anyone it had "
                              "already shut out."),
-                          CountText(removal.open_count)));
-  if (0 < removal.bounded_count)
+                          CountText(effect.open_count)));
+  if (0 < effect.bounded_count)
     says.push_back(Format(T_("team_idp_bounded",
                              "People who have to sign in through the next identity provider before "
                              "their deadline: {}"),
-                          CountText(removal.bounded_count)));
-  if (0 < removal.over_count)
+                          CountText(effect.bounded_count)));
+  if (0 < effect.over_count)
     says.push_back(Format(T_("team_idp_over",
                              "People whose deadline has passed and who stay out: {}"),
-                          CountText(removal.over_count)));
-  if (removal.ends_sync)
+                          CountText(effect.over_count)));
+  if (effect.ends_sync)
     says.push_back(T_("team_idp_sync_ends", "Directory sync ends with it."));
   for (const std::string& text : says) column.append(*MakeParagraph(text));
-  const auto& people = ValuesOf(removal.people);
+  const auto& people = ValuesOf(effect.open);
   if (!people.empty()) {
     auto* card = Gtk::make_managed<Group>();
-    for (const urnet::SidecarTeamProviderPerson& person : people) {
+    for (const urnet::SidecarTeamOpenPerson& person : people) {
       auto* row = Gtk::make_managed<Row>();
       row->SetTitle(PersonName(person.email));
       row->ShowWhole();
       row->SetNoteLines(-1);
-      row->SetNote(JoinFacts(
-          {PersonId(person.email, person.member_id), TeamRole(person.role_id),
-           0 < person.end_millis ? InOwnDigits(LocalDate(person.end_millis / 1000))
-                                 : std::string()}));
+      row->SetNote(
+          JoinFacts({PersonId(person.email, person.member_id), TeamRole(person.role_id)}));
       card->Add(*row);
     }
     column.append(*card);
   }
-  if (removal.has_more)
+  if (effect.has_more_open)
     column.append(*MakeNote(T_("team_idp_open_more",
                                "More people keep their access than are named here. The team’s log "
                                "names all of them.")));
@@ -295,7 +293,7 @@ void ProviderChangeSheet::Show(const std::optional<ProviderChange>& change) {
   // what a removal does to people's access is read first
   const bool checks = change->state_id == urnet::SidecarTeamStepChecking;
   const bool unread =
-      failed && change->act_id == urnet::SidecarTeamSignInRemove && !change->removal;
+      failed && change->act_id == urnet::SidecarTeamSignInRemove && !change->effect;
   const bool over = done || unknown || unread;
   ActSheet::Face face;
   const int64_t id = face.id = change->id;
@@ -314,7 +312,7 @@ void ProviderChangeSheet::Show(const std::optional<ProviderChange>& change) {
     Gtk::Box& column = sheet_.column();
     if (over) {
       column.append(*MakeParagraph(unknown || unread ? Refusal(*change) : words.done));
-      if (done && change->removal) AddRemoval(column, *change->removal);
+      if (done && change->effect) AddEffect(column, *change->effect);
       return;
     }
     if (checks) {
@@ -327,7 +325,7 @@ void ProviderChangeSheet::Show(const std::optional<ProviderChange>& change) {
                   T_("team_provider_remove_ends_required",
                      "Signing in through a provider is no longer required.")
             : words.effect));
-    if (change->removal) AddRemoval(column, *change->removal);
+    if (change->effect) AddEffect(column, *change->effect);
     if (change->act_id == urnet::SidecarTeamSignInRenew) {
       secret_ = Gtk::make_managed<LineField>(T_("team_auth_client_secret", "Client secret"),
                                              LineField::Kind::Secret);

@@ -508,20 +508,16 @@ Snapshot SampleChange(const char* act, const char* step, const char* error = "")
   change.needs_secret = !change.can_send;
   change.ends_required = std::string(act) == urnet::SidecarTeamSignInRemove;
   if (change.ends_required && std::string(step) != urnet::SidecarTeamStepChecking) {
-    auto& removal = change.removal.emplace();
-    removal.open_count = 2;
-    removal.over_count = 1;
-    removal.ends_sync = removal.has_more = true;
-    for (const auto& [email, access] :
-         {std::pair{"dana@example.com", urnet::SidecarTeamProviderAccessOpen},
-          {"kim@example.com", urnet::SidecarTeamProviderAccessOver}}) {
-      urnet::SidecarTeamProviderPerson person;
-      person.member_id = email;
-      person.email = email;
+    auto& effect = change.effect.emplace();
+    effect.open_count = 3;
+    effect.over_count = 1;
+    effect.ends_sync = effect.has_more_open = true;
+    for (const char* email : {"dana@example.com", "kim@example.com"}) {
+      urnet::SidecarTeamOpenPerson person;
+      person.member_id = person.email = email;
       person.role_id = urnet::SidecarTeamRoleMember;
-      person.access_id = access;
-      if (!removal.people) removal.people.emplace();
-      removal.people->push_back(person);
+      if (!effect.open) effect.open.emplace();
+      effect.open->push_back(person);
     }
   }
   if (std::string(act) == urnet::SidecarTeamSignInReadmit) {
