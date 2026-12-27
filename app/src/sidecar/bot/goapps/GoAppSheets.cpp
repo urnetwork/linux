@@ -62,34 +62,28 @@ void GoAppSheet::ShowButtons(std::vector<FootButton> buttons, const std::string&
   if (auto* button = foot_.primary()) SetAccept(*button, text, can);
 }
 
-// ---- before a run --------------------------------------------------------------------
+// ---- what it may do ------------------------------------------------------------------
 
-GoAppReviewSheet::GoAppReviewSheet(Gtk::Widget& over, const std::string& name, GoAppAct act,
-                                   std::function<void()> left)
-    : GoAppSheet(over, Format(T_("go_app_run_title", "Run {}?"), Within(name)), std::move(act),
-                 std::move(left)) {
-  words_.set_margin(0);
-  words_.SetUnder(0);
+GoAppReviewWords::GoAppReviewWords(GoAppAct act) : act_(std::move(act)) {
+  set_margin(0);
+  SetUnder(0);
   agent_ = MakeWords({}, "ur-sc-warned");
-  words_.AddBlock(*agent_);
-  words_.AddTitle(T_("go_app_may", "What it may do"));
-  words_.AddCard(areas_);
-  budget_ = words_.AddNote(T_("go_app_needs_budget",
-                              "It can use things you pay for. Without a daily budget it can’t "
-                              "spend anything."));
-  changesTitle_ = words_.AddTitle(T_("go_app_changes", "What changed in the source"));
-  words_.AddCard(changes_);
-  beforeTitle_ = words_.AddTitle(T_("go_app_allowed_before", "Allowed before"));
-  before_ = words_.AddNote(T_("go_app_allowed_before_body",
-                              "This is a new file, so none of this counts for it. Turn on what "
-                              "it may keep."));
-  words_.AddCard(permissions_);
-  column().append(words_);
+  AddBlock(*agent_);
+  AddTitle(T_("go_app_may", "What it may do"));
+  AddCard(areas_);
+  budget_ = AddNote(T_("go_app_needs_budget",
+                       "It can use things you pay for. Without a daily budget it can’t "
+                       "spend anything."));
+  changesTitle_ = AddTitle(T_("go_app_changes", "What changed in the source"));
+  AddCard(changes_);
+  beforeTitle_ = AddTitle(T_("go_app_allowed_before", "Allowed before"));
+  before_ = AddNote(T_("go_app_allowed_before_body",
+                       "This is a new file, so none of this counts for it. Turn on what "
+                       "it may keep."));
+  AddCard(permissions_);
 }
 
-void GoAppReviewSheet::Show(const Snapshot& snapshot) {
-  if (!snapshot.review) return;
-  const auto& review = *snapshot.review;
+void GoAppReviewWords::Show(const urnet::SidecarGoAppReview& review, bool held) {
   SetNote(*agent_, review.agent_name.empty()
                        ? std::string()
                        : Format(T_("go_app_agent_built",
@@ -122,24 +116,12 @@ void GoAppReviewSheet::Show(const Snapshot& snapshot) {
     row.SetSwitch(permission.kept, [this, key = permission.key](bool kept) {
       act_([key, kept](const Controller& c) { c.keepPermission(key, kept); });
     });
-    row.set_sensitive(snapshot.making_id.empty());
+    row.set_sensitive(!held);
   });
-
-  ShowProblem(snapshot, urnet::SidecarGoAppDoRun);
-  const bool runs = snapshot.making_id == urnet::SidecarGoAppDoRun;
-  SetHeld(runs);
-  ShowButtons({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }, false, !runs}},
-               {ButtonKind::Primary,
-                {T_("programs_run", "Run"),
-                 [this, digest = review.digest] {
-                   act_([digest](const Controller& c) { c.confirmRun(digest); });
-                 }},
-                runs}},
-              review.digest);
 }
 
 // A row for each file, and its lines under it once it is opened.
-void GoAppReviewSheet::ShowChanges(const std::vector<urnet::SidecarGoAppChange>& changes) {
+void GoAppReviewWords::ShowChanges(const std::vector<urnet::SidecarGoAppChange>& changes) {
   changesTitle_->set_visible(!changes.empty());
   changes_.set_visible(!changes.empty());
   const bool same = std::equal(
@@ -183,6 +165,34 @@ void GoAppReviewSheet::ShowChanges(const std::vector<urnet::SidecarGoAppChange>&
     while (auto* child = held.lines->get_first_child()) held.lines->remove(*child);
     if (open) held.lines->append(*MakeDiff(*change.lines));
   }
+}
+
+// ---- before a run --------------------------------------------------------------------
+
+GoAppReviewSheet::GoAppReviewSheet(Gtk::Widget& over, const std::string& name, GoAppAct act,
+                                   std::function<void()> left)
+    : GoAppSheet(over, Format(T_("go_app_run_title", "Run {}?"), Within(name)), std::move(act),
+                 std::move(left)),
+      words_(act_) {
+  column().append(words_);
+}
+
+void GoAppReviewSheet::Show(const Snapshot& snapshot) {
+  if (!snapshot.review) return;
+  const auto& review = *snapshot.review;
+  words_.Show(review, !snapshot.making_id.empty());
+
+  ShowProblem(snapshot, urnet::SidecarGoAppDoRun);
+  const bool runs = snapshot.making_id == urnet::SidecarGoAppDoRun;
+  SetHeld(runs);
+  ShowButtons({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }, false, !runs}},
+               {ButtonKind::Primary,
+                {T_("programs_run", "Run"),
+                 [this, digest = review.digest] {
+                   act_([digest](const Controller& c) { c.confirmRun(digest); });
+                 }},
+                runs}},
+              review.digest);
 }
 
 // ---- a publish -----------------------------------------------------------------------
@@ -285,14 +295,17 @@ void GoAppPublishSheet::Show(const Snapshot& snapshot,
 
 // ---- keep running on -----------------------------------------------------------------
 
-GoAppPlacesSheet::GoAppPlacesSheet(Gtk::Widget& over, GoAppAct act,
+GoAppPlacesSheet::GoAppPlacesSheet(Gtk::Widget& over, bool runsHere, GoAppAct act,
                                    std::function<void()> moveStorage, std::function<void()> left)
-    : GoAppSheet(over, T_("go_app_run_on", "Keep running on"), std::move(act), std::move(left)) {
+    : GoAppSheet(over, GoAppRunOnWords(runsHere), std::move(act), std::move(left)),
+      review_(act_) {
   words_.set_margin(0);
   words_.SetUnder(0);
   words_.AddBlock(read_);
   read_.OnRetry([this] { act_([](const Controller& c) { c.refresh(); }); });
   words_.AddCard(places_);
+  // a file that never ran: the yes to its place is the yes to what it may do too
+  words_.AddBlock(review_);
   hosts_ = words_.AddNote({});
   data_ = words_.AddNote({});
   move_ = MakeButton(ButtonKind::Text, {T_("storage_move_title", "Move storage"),
@@ -338,6 +351,8 @@ void GoAppPlacesSheet::Show(const Snapshot& snapshot) {
     }
     row.set_sensitive(!starts && place.can_pick);
   });
+  review_.set_visible(shown.review.has_value());
+  if (shown.review) review_.Show(*shown.review, starts || !snapshot.making_id.empty());
   const auto& hosts = ValuesOf(shown.hosts);
   SetNote(*hosts_, places.empty() || hosts.empty()
                        ? std::string()
@@ -362,13 +377,16 @@ void GoAppPlacesSheet::Show(const Snapshot& snapshot) {
   ShowButtons({{ButtonKind::Primary,
                 {picked ? Format(T_("go_app_run_on_start", "Run on {}"),
                                  Within(picked->device_name))
-                        : std::string(T_("go_app_run_on", "Keep running on")),
+                        : std::string(GoAppRunOnWords(shown.runs_here)),
                  [this, device, digest = shown.digest] {
                    act_([device, digest](const Controller& c) { c.runOn(device, digest); });
                  },
                  false, shown.can_run_on && picked},
                 starts}},
-              picked ? shown.digest + "\n" + device : std::string());
+              // read again to its end where what it may do changed
+              picked ? shown.digest + "\n" + device +
+                           (shown.review ? "\n" + shown.review->digest : std::string())
+                     : std::string());
 }
 
 // ---- the budget ----------------------------------------------------------------------
@@ -431,7 +449,7 @@ void GoAppSheets::Show(const Snapshot& snapshot) {
   Keep(
       places_, snapshot.places.has_value(),
       [&] {
-        return std::make_unique<GoAppPlacesSheet>(over_, acts_.act, acts_.moveStorage, [this] {
+        return std::make_unique<GoAppPlacesSheet>(over_, snapshot.places->runs_here, acts_.act, acts_.moveStorage, [this] {
           acts_.act([](const Controller& c) { c.openPlaces(false); });
         });
       },

@@ -46,6 +46,7 @@ class GoAppLogTail : public Column {
   Gtk::Button* all_ = nullptr;
   Gtk::Widget* loading_ = nullptr;
   Gtk::Label* none_ = nullptr;
+  Gtk::Label* asOf_ = nullptr;
   Group card_;
   Gtk::Box lines_{Gtk::Orientation::VERTICAL, 4};
   HeldRows<urnet::SidecarGoAppLogRow> held_;
@@ -66,6 +67,7 @@ class GoAppLogScreen final
   Column head_;
   Gtk::SearchEntry* search_ = nullptr;
   HeadRead read_;
+  Gtk::Label* asOf_ = nullptr;
   WindowedList<urnet::SidecarGoAppLogRow> list_;
   Gtk::Overlay over_;
   Gtk::Button* newest_ = nullptr;

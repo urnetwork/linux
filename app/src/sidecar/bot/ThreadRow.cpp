@@ -485,9 +485,14 @@ class ToolPart : public FoldingPart {
   }
 
   // The events that the agent proposed and no linked calendar took: the call ended well, so
-  // nothing else in the row says that they weren't added. It tells what the call came to, and
-  // not whether the person added them since.
+  // nothing else in the row says that they weren't added. Each has a card with which the
+  // person adds it by hand.
   void ShowNotAdded() {
+    const std::string offer =
+        tool_.calendar_not_added && links_.offers ? tool_.calendar_not_added->offer : std::string();
+    // its cards stay as they are while the row does: they follow their own controller
+    if (!offer.empty() && offer == offer_) return;
+    offer_ = offer;
     while (auto* child = notAdded_.get_first_child()) notAdded_.remove(*child);
     notAdded_.set_visible(tool_.calendar_not_added.has_value());
     if (!tool_.calendar_not_added) return;
@@ -498,7 +503,9 @@ class ToolPart : public FoldingPart {
            "URnetwork didn’t add this to your calendar. No linked calendar allowed it."),
         "ur-sc-body");
     const std::vector<std::string> titles = ValuesOf(tool_.calendar_not_added->titles);
-    if (!titles.empty()) {
+    if (!offer.empty()) {
+      notAdded_.append(*links_.offers(offer));
+    } else if (!titles.empty()) {
       const size_t shown = std::min<size_t>(titles.size(), 3);
       say(T_("calendar_not_added_proposed", "The agent proposed"), "ur-sc-detail");
       for (size_t i = 0; i < shown; ++i) say(Shown(titles[i]), "ur-sc-body");
@@ -643,6 +650,7 @@ class ToolPart : public FoldingPart {
   std::string stateId_ = "none yet";
   Gtk::Box mail_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box notAdded_{Gtk::Orientation::VERTICAL, 2};
+  std::string offer_;  // whose cards stand in it
   Gtk::Label inbox_;
   Gtk::Label letter_;
   Gtk::Label* line_ = nullptr;

@@ -157,6 +157,11 @@ std::string GoAppSeenWords(int64_t seenAtMillis) {
                            : Format(T_("go_app_last_seen", "As of {}"), AgoText(seenAtMillis));
 }
 
+const char* GoAppRunOnWords(bool runsHere) {
+  return runsHere ? T_("go_app_run_on", "Keep running on")
+                  : T_("go_app_run_on_other", "Run on another device");
+}
+
 bool GoAppIsBuilding(const std::optional<urnet::SidecarGoAppBuild>& build) {
   return build && !build->phase_id.empty() && !build->preparing;
 }

@@ -43,17 +43,18 @@ class GoAppSheet : public LiveSheet {
 };
 
 // T74: all that the file is able to use, and after a rebuild what changed in the source and
-// what of the permissions before it may stay.
-class GoAppReviewSheet : public GoAppSheet {
+// what of the permissions before it may stay. In the card before a run, and in the one that
+// runs a file on another device for the first time.
+class GoAppReviewWords : public Column {
  public:
-  GoAppReviewSheet(Gtk::Widget& over, const std::string& name, GoAppAct act,
-                   std::function<void()> left);
-  void Show(const urnet::SidecarGoAppSnapshot& snapshot);
+  explicit GoAppReviewWords(GoAppAct act);
+  // `held`: the yes to it is under way, so nothing in it changes.
+  void Show(const urnet::SidecarGoAppReview& review, bool held);
 
  private:
   void ShowChanges(const std::vector<urnet::SidecarGoAppChange>& changes);
 
-  Column words_;
+  const GoAppAct act_;
   Gtk::Label* agent_ = nullptr;
   Group areas_;
   std::string areasShown_ = "none yet";
@@ -71,6 +72,16 @@ class GoAppReviewSheet : public GoAppSheet {
   Gtk::Label* beforeTitle_ = nullptr;
   Gtk::Label* before_ = nullptr;
   KeyedGroup permissions_;
+};
+
+class GoAppReviewSheet : public GoAppSheet {
+ public:
+  GoAppReviewSheet(Gtk::Widget& over, const std::string& name, GoAppAct act,
+                   std::function<void()> left);
+  void Show(const urnet::SidecarGoAppSnapshot& snapshot);
+
+ private:
+  GoAppReviewWords words_;
 };
 
 // T75: who may open the address and for how long, and what follows from it over the button
@@ -97,18 +108,20 @@ class GoAppPublishSheet : public GoAppSheet {
   Gtk::Label* strangers_ = nullptr;
 };
 
-// T77: the person's computers that run ur, and their enclaves. One yes covers the run there
-// and its addresses.
+// T77: the person's computers that run ur, and their enclaves. One yes covers the run there,
+// its addresses and, for a file that never ran, what it may do.
 class GoAppPlacesSheet : public GoAppSheet {
  public:
-  GoAppPlacesSheet(Gtk::Widget& over, GoAppAct act, std::function<void()> moveStorage,
-                   std::function<void()> left);
+  // `runsHere`: it goes on there. Else it runs there and nowhere before.
+  GoAppPlacesSheet(Gtk::Widget& over, bool runsHere, GoAppAct act,
+                   std::function<void()> moveStorage, std::function<void()> left);
   void Show(const urnet::SidecarGoAppSnapshot& snapshot);
 
  private:
   Column words_;
   HeadRead read_;
   KeyedGroup places_;
+  GoAppReviewWords review_;
   Gtk::Label* hosts_ = nullptr;
   Gtk::Label* data_ = nullptr;
   Gtk::Button* move_ = nullptr;
