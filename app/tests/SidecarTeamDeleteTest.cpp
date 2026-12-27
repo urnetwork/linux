@@ -32,7 +32,7 @@ UR_TEST(SidecarTeamDelete_EndsItsOwnSignInAfterTheErase) {
   const std::string body = window.substr(start, window.find("\n}\n", start) - start);
   const size_t signIn = body.find("host_.SignInNow(");
   const size_t sent = body.find("on_deletion_sent()");
-  const size_t erase = body.find("on_erase_deleted(networkId");
+  const size_t erase = body.find("on_erase_deleted(signIn, networkId");
   const size_t key = body.find("BittensorKeyForgetNetwork(networkId");
   const size_t out = body.find("host_.LogoutIfStill(signIn)");
   UR_EXPECT_TRUE(signIn < sent && sent < erase && erase < key && key < out);

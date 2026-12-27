@@ -528,6 +528,9 @@ static_assert(std::string_view(auth_logout::kSessionRevoked) ==
 static_assert(std::string_view(auth_logout::kNetworkDeleted) ==
                   std::string_view(urnet::AuthLogoutCauseNetworkDeleted),
               "the sign-in page's notice reads the sdk's network-deleted cause");
+static_assert(std::string_view(auth_logout::kErasePending) ==
+                  std::string_view(urnet::SidecarErrorErasePending),
+              "the sign-in page's notice reads the sdk's code of an erase that goes on");
 
 static_assert(std::string_view(session_limit::kRefusalCode) ==
                   std::string_view(urnet::SessionErrorCodeLimitReached),

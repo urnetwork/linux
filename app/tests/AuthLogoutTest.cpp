@@ -297,7 +297,9 @@ UR_TEST(AuthLogout_TheNoticeSaysWhichSignOutItWas) {
   notice.Arm(a::kNetworkDeleted);
   UR_EXPECT_TRUE(key() == "deleted_network_either");
   UR_EXPECT_TRUE(key() == "");
-  notice.ArmEraseFailed();
+  notice.ArmEraseFailed("failed");
   UR_EXPECT_TRUE(key() == "deleted_network_failed");
+  notice.ArmEraseFailed(a::kErasePending);
+  UR_EXPECT_TRUE(key() == "deleted_network_waits");
   UR_EXPECT_TRUE(key() == "");
 }

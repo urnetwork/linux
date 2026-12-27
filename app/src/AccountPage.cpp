@@ -2258,7 +2258,9 @@ class AccountDeleteSheet : public Gtk::Window {
   std::function<void()> on_sent;
   std::function<bool()> on_failed;
   // What this computer keeps of the deleted network goes before that sign-out
-  std::function<void(const std::string& networkId, std::function<void()> then)> on_erase;
+  std::function<void(const auth_logout::Report& signIn, const std::string& networkId,
+                     std::function<void()> then)>
+      on_erase;
   // Back up first: the Key screen of the network's one-tap key
   std::function<void()> on_back_up_first;
   // Opens a Team by its network's id. Empty where there is no page to open.
@@ -2705,7 +2707,7 @@ class AccountDeleteSheet : public Gtk::Window {
       if (on_deleted) on_deleted(signIn);
     };
     if (on_erase) {
-      on_erase(deletedNetworkId_, then);
+      on_erase(signIn, deletedNetworkId_, then);
     } else {
       then();
     }
@@ -5084,9 +5086,10 @@ void AccountPage::ShowDeleteAccountSheet() {
       if (on_deletion_sent) on_deletion_sent();
     };
     deleteSheet_->on_failed = [this] { return on_deletion_failed && on_deletion_failed(); };
-    deleteSheet_->on_erase = [this](const std::string& networkId, std::function<void()> then) {
+    deleteSheet_->on_erase = [this](const auth_logout::Report& signIn,
+                                    const std::string& networkId, std::function<void()> then) {
       if (on_erase_deleted) {
-        on_erase_deleted(networkId, std::move(then));
+        on_erase_deleted(signIn, networkId, std::move(then));
       } else {
         then();
       }

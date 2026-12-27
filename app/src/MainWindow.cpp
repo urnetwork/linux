@@ -2151,7 +2151,7 @@ sidecar::Host::Window::TeamDeletion MainWindow::DeleteTeam() {
     if (*over || deleted.empty() || deleted != networkId || !host_.SignsOut(signIn)) return;
     *over = true;
     teamDeletion_.Abandon();
-    accountPage_->on_erase_deleted(networkId, [this, signIn, networkId] {
+    accountPage_->on_erase_deleted(signIn, networkId, [this, signIn, networkId] {
       BittensorKeyForgetNetwork(networkId, nullptr);
       host_.LogoutIfStill(signIn);
     });
@@ -3275,17 +3275,20 @@ void MainWindow::BuildHome() {
   };
   // the account was deleted here: what this computer keeps of it goes before the sign-out,
   // which would end `ur`'s way to ask the server whether it is gone (D-UI-141)
-  accountPage_->on_erase_deleted = [this](const std::string& networkId,
+  accountPage_->on_erase_deleted = [this](const auth_logout::Report& signIn,
+                                          const std::string& networkId,
                                           std::function<void()> then) {
-    const auth_logout::Report signIn = host_.SignInNow("deleted network erased");
-    const auto claims = host_.ParseByJwt();
-    const sidecar::account::KeptNetwork deleted{networkId,
-                                                claims ? claims->NetworkName : std::string()};
     // somebody else has signed in since the deletion was sent: they erase nothing
-    if (claims && claims->NetworkId && *claims->NetworkId != networkId) {
+    if (!host_.SignsOut(signIn)) {
       then();
       return;
     }
+    // somebody in a Team deleted their account, and so their personal network: this sign-in has
+    // the Team's name
+    const auto claims = host_.ParseByJwt();
+    const bool its = claims && claims->NetworkId.value_or(std::string()) == networkId;
+    const sidecar::account::KeptNetwork deleted{networkId,
+                                                its ? claims->NetworkName : std::string()};
     const auto finish = [this, signIn, deleted, then = std::move(then)](const std::string& code) {
       // the answer takes a while. Whoever signed in meanwhile has their own notice, their own
       // sign-out that waits, and a network that is there
@@ -3295,7 +3298,7 @@ void MainWindow::BuildHome() {
         if (sidecar::SaysSomethingStayed(code)) {
           g_warning("account: the deleted network wasn't erased from this computer (%s)",
                     code.c_str());
-          signInNotice_.ArmEraseFailed();
+          signInNotice_.ArmEraseFailed(code);
           // so its page can offer it again
           sidecar::account::KeepDeletedNetwork(deleted);
         }
@@ -4352,7 +4355,8 @@ void MainWindow::ShowDeletedNetwork() {
   // only in the sign-in page's place, and never in the middle of a step after it
   if (page != "login") return;
   // it says what the notice says, and more
-  for (const auto& text : {auth_logout::kNetworkDeletedText, auth_logout::kEraseFailedText}) {
+  for (const auto& text : {auth_logout::kNetworkDeletedText, auth_logout::kEraseFailedText,
+                           auth_logout::kEraseWaitsText}) {
     if (loginError_.get_text() == T_(text.key, text.english)) loginError_.set_text("");
   }
   stack_.set_visible_child("deleted_network");

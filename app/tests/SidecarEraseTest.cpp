@@ -44,7 +44,7 @@ UR_TEST(SidecarErase_ComesBeforeTheSignOut) {
   const std::string erase =
       wiring::FunctionBody(page, "void Erase(const auth_logout::Report& signIn) {");
   UR_EXPECT_TRUE(wiring::Before(erase, "if (on_deleted) on_deleted(signIn);",
-                                "on_erase(deletedNetworkId_, then);"));
+                                "on_erase(signIn, deletedNetworkId_, then);"));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   const std::string logout = wiring::FunctionBody(window, "void MainWindow::OnAuthLogout(");
   UR_EXPECT_TRUE(wiring::Before(logout, "if (deletingHere_) {", "host_.Logout();"));
@@ -72,13 +72,31 @@ UR_TEST(SidecarErase_ItsAnswerIsForTheSignInThatAsked) {
   UR_EXPECT_TRUE(end != std::string::npos);
   if (end == std::string::npos) return;
   const std::string erase = window.substr(at, end - at);
-  UR_EXPECT_TRUE(wiring::Before(erase, "host_.SignInNow(", "const auto finish ="));
+  UR_EXPECT_FALSE(wiring::Contains(erase, "SignInNow"));
   const std::string finish = erase.substr(erase.find("const auto finish ="));
-  for (const char* act : {"heldSignOut_.reset();", "signInNotice_.ArmEraseFailed();",
+  for (const char* act : {"heldSignOut_.reset();", "signInNotice_.ArmEraseFailed(code);",
                           "sidecar::account::KeepDeletedNetwork(deleted);"}) {
     UR_EXPECT_TRUE(wiring::Before(finish, "if (host_.SignsOut(signIn)) {", act));
   }
   UR_EXPECT_FALSE(wiring::Contains(finish, "ParseByJwt"));
   // nor does somebody else's sign-in ask for it
-  UR_EXPECT_TRUE(wiring::Before(erase, "!= networkId) {", "const auto finish ="));
+  UR_EXPECT_TRUE(wiring::Before(erase, "if (!host_.SignsOut(signIn)) {", "const auto finish ="));
+}
+
+// Somebody signed in to a Team deletes their account: the server names their personal network.
+// It is erased all the same, and isn't kept under the Team's name.
+UR_TEST(SidecarErase_TheDeletedNetworkMayBeAnotherOne) {
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const size_t at = window.find("accountPage_->on_erase_deleted = [this](");
+  const size_t end = at == std::string::npos ? at : window.find("eraseFlow_.Settle(", at);
+  UR_EXPECT_TRUE(end != std::string::npos);
+  if (end == std::string::npos) return;
+  const std::string erase = window.substr(at, end - at);
+  // only the sign-in stops the erase, and the name is the one thing the network decides
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(erase, "return;"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(erase, "== networkId"));
+  UR_EXPECT_FALSE(wiring::Contains(erase, "!= networkId"));
+  UR_EXPECT_TRUE(wiring::Contains(erase, "its ? claims->NetworkName : std::string()"));
+  UR_EXPECT_TRUE(wiring::Before(erase, "if (!host_.SignsOut(signIn)) {",
+                                "sidecar_->EraseDeletedNetwork(networkId,"));
 }
