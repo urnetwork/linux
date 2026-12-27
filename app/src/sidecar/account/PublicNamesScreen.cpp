@@ -723,6 +723,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
       keys.insert(keys.end(), domains.begin(), domains.end());
     } else if (form.domains_reason_id == urnet::SidecarPublishNameDomainsNone) {
       keys.push_back("add");
+    } else if (form.domains_reason_id == urnet::SidecarPublishNameDomainsSignIn) {
+      keys.push_back("sign in");
     } else if (form.domains_reason_id == urnet::SidecarPublishNameDomainsUnread) {
       keys.push_back("retry");
     }
@@ -739,6 +741,10 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
         row.SetTitle(T_("publish_name_domain_add", "Use your own domain"));
         row.SetGo();
         row.OnPress([this] { OpenDomains(); });
+      } else if (keys[at] == "sign in") {
+        row.SetTitle(T_("publish_name_domain_sign_in",
+                        "To use your own domain, sign in to your account again."));
+        row.SetAction({T_("sign_in", "Sign in"), [this] { SignInForDomains(); }});
       } else {
         row.SetTitle(T_("publish_name_domain_unread", "Your own domains couldn’t be read."));
         row.SetAction(
@@ -751,6 +757,13 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                                    "Only an Owner or Admin can use the network’s own domains.")
                               : "");
     domainTitle_->set_visible(!keys.empty() || domainNote_->get_visible());
+  }
+
+  // The domains are read again once the person is signed in, which can take minutes.
+  void SignInForDomains() {
+    context().host.SignInToAccount(Host::AccountSignInFor::Pages, [this, alive = alive()](bool kept) {
+      if (kept && alive.lock()) Act([](const Controller& c) { c.refresh(); });
+    });
   }
 
   // Custom domain, in place of the sheet: not within the press, whose row goes with it.
@@ -1083,6 +1096,8 @@ void AddPreviews(Areas& areas) {
   form.form = SampleForm();
   form.form->domains_reason_id = urnet::SidecarPublishNameDomainsNone;
   add("public-name-new-no-domain", form);
+  form.form->domains_reason_id = urnet::SidecarPublishNameDomainsSignIn;
+  add("public-name-new-domain-sign-in", form);
   form.form->domains_reason_id = {};
   form.form->domains = std::vector<std::string>{"example.com", "example.org"};
   form.form->domain = "example.com";

@@ -109,6 +109,10 @@ UR_TEST(SidecarPublicNames_AnOwnDomainSaysWhatFollowsBeforePublish) {
   const std::string domains = wiring::FunctionBody(page, "void ShowDomains(");
   UR_EXPECT_TRUE(wiring::Before(domains, "urnet::SidecarPublishNameDomainsNone", "OpenDomains()"));
   UR_EXPECT_TRUE(wiring::Contains(domains, "urnet::SidecarPublishNameDomainsRole"));
+  // where this app holds no sign-in to the account, Retry would never help
+  UR_EXPECT_TRUE(wiring::Contains(domains, "urnet::SidecarPublishNameDomainsSignIn"));
+  const std::string signs = wiring::FunctionBody(page, "void SignInForDomains(");
+  UR_EXPECT_TRUE(wiring::Contains(signs, "if (kept && alive.lock()) Act("));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "void OpenDomains("),
                                   "context().open(Route{kTeamDomains})"));
 }
