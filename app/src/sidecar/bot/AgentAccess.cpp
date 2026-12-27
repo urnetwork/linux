@@ -105,7 +105,7 @@ void AgentAccess::ShowShown(const Page* page) {
     said = account::AgentAccessError(urnet::SidecarTeamAgentErrorRules, {});
   std::string copied;
   if (can && page->is_copied) {
-    copied = account::AgentCopyYours(page->harness_name, page->folder);
+    copied = account::AgentCopyYours(page->harness_name, page->folder, page->shown);
     if (page->shown)
       copied += "\n" + Format(T_("agent_access_copy_files", "Copied files: {}"),
                               CountText(page->copied_file_count));
