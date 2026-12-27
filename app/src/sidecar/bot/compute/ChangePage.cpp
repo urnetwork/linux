@@ -283,9 +283,9 @@ void ChangePage::DrawRows(const Change& change) {
       const std::string why = says ? PlanReasonWords(each.reason_id) : std::string();
       row.SetNote(why.empty() ? facts : facts + "\n" + why);
       if (each.current) {
-        row.SetPill({T_("compute_plan_yours", "Your plan"), PillTone::Good});
+        row.SetPill(Pill{T_("compute_plan_yours", "Your plan"), PillTone::Good});
       } else if (each.next) {
-        row.SetPill({T_("compute_change_next", "Starts at the renewal"), PillTone::Plain});
+        row.SetPill(Pill{T_("compute_change_next", "Starts at the renewal"), PillTone::Plain});
       } else {
         row.SetPill({});
       }
