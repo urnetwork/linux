@@ -1448,7 +1448,7 @@ msgctxt "battery_optimization_settings_hint"
 msgid "Tap to open Android's battery optimization list. If URnetwork isn't listed, switch the filter to “All apps”, then choose URnetwork and “Don't optimize”."
 msgstr "点按即可打开 Android 的电池优化列表。如果列表中没有 URnetwork，请将筛选条件切换为“所有应用”，然后选择 URnetwork 并选择“不优化”。"
 
-#. Settings
+#. The button that gets UR Pro: the Android settings, and the browser extension's screen that offers it. Keep UR Pro as it is.
 msgctxt "become_supporter"
 msgid "Get UR Pro"
 msgstr "升级为 UR Pro"
@@ -6074,10 +6074,15 @@ msgctxt "extension_data_limit_disconnect_first"
 msgid "To buy data, press Disconnect first. Payment can't get through until you do."
 msgstr "要购买数据，请先选择“断开连接”。在此之前，付款无法完成。"
 
-#. What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.
+#. What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: it works for this account until {date}, and UR Pro keeps it. The button beside it gets Pro. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep UR Pro as it is.
 msgctxt "extension_grace"
-msgid "The browser extension is moving to Pro. Yours works until {}."
-msgstr "浏览器扩展将改为 Pro 功能。您的扩展可使用至 {}。"
+msgid "Your browser extension works until {}. Keep it with UR Pro."
+msgstr "您的浏览器扩展可使用至 {}。升级到 UR Pro 即可继续使用。"
+
+#. Browser extension, the hover text of its toolbar icon while the icon has a badge because the extension took its proxy off and the account needs Pro. A click opens the screen with the offer. To connect here means to use URnetwork in this browser. No full stop. Keep UR Pro as it is.
+msgctxt "extension_icon_get_ur_pro"
+msgid "Get UR Pro to connect this browser"
+msgstr "升级为 UR Pro 以连接此浏览器"
 
 #. Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.
 msgctxt "extension_ip_checking"
@@ -6129,10 +6134,10 @@ msgctxt "extension_pro_price_on_site"
 msgid "You'll see the price on ur.io before you pay."
 msgstr "付款前，您会在 ur.io 上看到价格。"
 
-#. What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.
+#. What ur.io and the browser extension say to an account that needs Pro to use the extension: an offer, and never an error. On ur.io the free app is named right after it. To connect here means to use URnetwork in this browser. Shown only when the server says so. Keep UR Pro as it is.
 msgctxt "extension_pro_required"
-msgid "The browser extension is part of Pro."
-msgstr "浏览器扩展属于 Pro 功能。"
+msgid "Connect this browser with UR Pro."
+msgstr "使用 UR Pro 连接此浏览器。"
 
 #. The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.
 msgctxt "extension_pro_trial_cancel"
@@ -6169,10 +6174,10 @@ msgctxt "extension_status_proxy_policy"
 msgid "Proxy managed by policy"
 msgstr "代理由政策管理"
 
-#. Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.
+#. Browser extension popup, the screen that offers UR Pro, under what UR Pro adds: only after the extension took its own proxy off because the server refuses it. The browser is online on its own connection again, so sites see its real IP address. Say it plainly and calmly: this is the one place that tells the person. It blames nobody and is no error. Keep URnetwork as it is.
 msgctxt "extension_traffic_direct_now"
-msgid "This browser's traffic now goes out directly, without URnetwork."
-msgstr "此浏览器的流量现在直接发出，不经过 URnetwork。"
+msgid "URnetwork is off in this browser right now, so sites see your own IP address."
+msgstr "URnetwork 目前在此浏览器中已关闭，因此网站会看到您自己的 IP 地址。"
 
 #. Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.
 msgctxt "extension_turn_on_alerts"
@@ -6562,20 +6567,20 @@ msgctxt "hosted_proxies"
 msgid "Hosted proxies"
 msgstr "托管代理"
 
-#. What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.
+#. What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: the account's own ones work until {date}, and UR Pro keeps them. The button beside it gets Pro. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep UR Pro as it is.
 msgctxt "hosted_proxies_grace"
-msgid "Hosted proxies are moving to Pro. Yours works until {}."
-msgstr "托管代理将改为 Pro 功能。您的代理可使用至 {}。"
+msgid "Your hosted proxies work until {}. Keep them with UR Pro."
+msgstr "您的托管代理可使用至 {}。升级到 UR Pro 即可继续使用。"
 
-#. What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.
+#. What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. An offer, and never an error. The button beside it gets Pro. Shown only when the server says so. Keep UR Pro as it is.
 msgctxt "hosted_proxies_pro_required"
-msgid "Hosted proxies are part of Pro."
-msgstr "托管代理属于 Pro 功能。"
+msgid "Get hosted proxies with UR Pro."
+msgstr "升级到 UR Pro 即可使用托管代理。"
 
-#. Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.
+#. Body of the notice, titled hosted_proxies, for an account without Pro that had hosted proxies before: UR Pro has them again. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. The text must not promise that the same proxy is still there. The button beside it gets Pro. Keep UR Pro and the four names as they are.
 msgctxt "hosted_proxies_pro_required_message"
-msgid "Hosted proxies are part of Pro. Upgrade to use them again."
-msgstr "托管代理属于 Pro 功能。升级即可重新使用。"
+msgid "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN."
+msgstr "升级到 UR Pro，重新使用托管代理：HTTPS、SOCKS、WireGuard 和 OpenVPN。"
 
 #. The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
 msgctxt "hosted_proxy_smtp_warning_message"
