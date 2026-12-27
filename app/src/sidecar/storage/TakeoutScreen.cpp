@@ -5,6 +5,7 @@
 //
 // Folders are the person's own: text, and in no log.
 // SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
 #include <functional>
 #include <optional>
 #include <string>
@@ -33,9 +34,12 @@ using Controller = urnet::SidecarTakeoutViewController;
 using Snapshot = urnet::SidecarTakeoutSnapshot;
 using Part = urnet::SidecarTakeoutPart;
 using Left = urnet::SidecarTakeoutLeft;
+using Missing = urnet::SidecarTakeoutMissing;
 
 // What isn't in the copy, before the person asks for all of it.
 constexpr size_t kLeftShown = 3;
+// What a copy goes without: more of it is shown at once.
+constexpr size_t kMissingShown = 5;
 
 // "" for one that this version can't name.
 std::string PartText(const std::string& id) {
@@ -92,8 +96,34 @@ std::string LeftText(const Left& left) {
     return Format(TN_("takeout_left_drafts", "{} branch that only one device keeps",
                       "{} branches that only one device keeps", left.count),
                   count);
+  if (id == "team_closed")
+    return Format(TN_("takeout_left_team_closed",
+                      "{} folder or repository of your Team that its Owner can’t open. Whoever "
+                      "made it has it in their copy.",
+                      "{} folders and repositories of your Team that its Owner can’t open. "
+                      "Whoever made them has them in their copy.",
+                      left.count),
+                  count);
+  if (id == "groups")
+    return Format(TN_("takeout_left_groups",
+                      "Mail of {} group in your Team that you aren’t in. It goes into its "
+                      "members’ copies.",
+                      "Mail of {} groups in your Team that you aren’t in. It goes into their "
+                      "members’ copies.",
+                      left.count),
+                  count);
   if (id == "unread") return UnreadText(left.count);
   return {};
+}
+
+// A part, or a folder or a repository in one, that the copy goes without. One that this
+// version doesn't know is named by its id: less than all is never said to be all.
+std::string MissingText(const Missing& missing) {
+  std::string part = PartText(missing.part_id);
+  if (part.empty()) part = SanitizeExternalDisplayText(missing.part_id);
+  if (missing.name.empty()) return part;
+  return Format(T_("takeout_missing_named", "{0}: {1}"), part,
+                InSentence(SanitizeExternalDisplayText(missing.name)));
 }
 
 // Why it didn't begin, or stopped. "" for nothing, and where the person closed the unlock.
@@ -164,6 +194,16 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
                     "open with ordinary programs. Nothing here is changed or deleted."));
     ask_.AddCard(parts_);
     whole_ = ask_.AddNote({});
+    // in the tone of a warning, before the button
+    missesNow_ = MakeAttention(
+        {T_("takeout_missing_now",
+            "Some things can’t be read right now. A copy you make now goes without some or all "
+            "of:"),
+         {},
+         {},
+         {}});
+    ask_.AddBlock(*missesNow_);
+    ask_.AddCard(missingNow_);
     leftTitle_ = ask_.AddTitle(T_("takeout_left_title", "Not in the copy"));
     ask_.AddCard(left_);
     ask_.AddCard(logins_);
@@ -182,7 +222,18 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
     stopped_.AddNote(T_("takeout_stopped_line",
                         "What’s there stays. If you go on, only the rest is copied."));
 
-    done_.AddTitle(T_("takeout_done", "Your copy is ready"));
+    // one of the two: a copy that goes without something isn't called ready
+    missesDone_ = MakeAttention(
+        {T_("takeout_missing_done",
+            "This copy isn’t complete. Try again later, or on another device of yours. It goes "
+            "without some or all of:"),
+         {},
+         {},
+         {}});
+    done_.AddBlock(*missesDone_);
+    done_.AddCard(missingDone_);
+    missingMore_ = done_.AddNote({});
+    doneTitle_ = done_.AddTitle(T_("takeout_done", "Your copy is ready"));
     doneLine_ = done_.AddNote({});
     doneUnread_ = done_.AddNote({});
     done_.AddCard(folder_);
@@ -257,6 +308,8 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
     if (HasPlaceForWord()) whole = SanitizeExternalDisplayText(now_.place) + "\n" + whole;
     whole_->set_text(whole);
     whole_->set_visible(!whole.empty());
+    missesNow_->set_visible(now_.missing_count > 0);
+    DrawMissing(missingNow_);
     DrawLeft();
 
     logins_.Show(now_.can_logins ? std::vector<std::string>{"logins"} : std::vector<std::string>{},
@@ -278,6 +331,36 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
       Press([include](const Controller& c) { c.setLogins(include); });
     });
     row.set_sensitive(!IsBeginning());
+  }
+
+  // What belongs in the copy and couldn't be read: the first of it, and the rest by a press.
+  void DrawMissing(KeyedGroup& card) {
+    const auto& missing = ValuesOf(now_.missing);
+    const size_t shown = allMissing_ ? missing.size() : std::min(missing.size(), kMissingShown);
+    std::vector<std::string> keys;
+    for (size_t i = 0; i < shown; ++i)
+      keys.push_back(std::to_string(i) + " " + missing[i].part_id + "/" + missing[i].name);
+    if (shown < missing.size()) keys.push_back("more");
+    card.Show(keys, [this, &card, &missing, shown](Row& row, size_t i) {
+      row.ShowWhole();
+      if (i < shown) {
+        const Missing& one = missing[i];
+        row.SetTitle(MissingText(one));
+        row.SetNote(one.count > 0 ? Format(TN_("takeout_missing_count", "About {} missing",
+                                               "About {} missing", one.count),
+                                           CountText(one.count))
+                                  : std::string());
+        row.SetValue(one.byte_count > 0 ? Size(one.byte_count) : std::string());
+        return;
+      }
+      row.SetTitle(T_("bot_run_show_more", "Show more"));
+      // not within the press, whose row goes
+      row.OnPress([this, &card] {
+        allMissing_ = true;
+        Glib::signal_idle().connect_once(
+            sigc::track_object([this, &card] { DrawMissing(card); }, *this));
+      });
+    });
   }
 
   void DrawLeft() {
@@ -361,6 +444,19 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   void DrawDone() {
+    const bool misses = now_.missing_count > 0;
+    missesDone_->set_visible(misses);
+    doneTitle_->set_visible(!misses);
+    DrawMissing(missingDone_);
+    // those that the list hasn't
+    const int64_t more = now_.missing_count - int64_t(ValuesOf(now_.missing).size());
+    missingMore_->set_visible(more > 0);
+    if (more > 0)
+      missingMore_->set_text(
+          Format(TN_("takeout_missing_more",
+                     "And {} more. The file index.csv in the copy names it.",
+                     "And {} more. The file index.csv in the copy names them all.", more),
+                 CountText(more)));
     const bool known = now_.done.has_value();
     doneLine_->set_visible(known);
     doneUnread_->set_visible(known && now_.done->unread_count > 0);
@@ -517,12 +613,15 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
   std::optional<Picked> picked_;
   bool noPath_ = false;
   bool allLeft_ = false;
+  bool allMissing_ = false;
 
   HeadRead read_;
   Gtk::Label* ended_ = nullptr;
   Column ask_, running_, stopped_, done_;
   KeyedGroup parts_;
   Gtk::Label* whole_ = nullptr;
+  Gtk::Widget* missesNow_ = nullptr;
+  KeyedGroup missingNow_;
   Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;
   KeyedGroup logins_;
@@ -531,6 +630,10 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
   std::string asked_;
   Group progressCard_;
   Progress progress_;
+  Gtk::Widget* missesDone_ = nullptr;
+  KeyedGroup missingDone_;
+  Gtk::Label* missingMore_ = nullptr;
+  Gtk::Label* doneTitle_ = nullptr;
   Gtk::Label* doneLine_ = nullptr;
   Gtk::Label* doneUnread_ = nullptr;
   TextCard folder_{true};
@@ -619,6 +722,29 @@ void AddPreviews(Areas& areas) {
   done.done->byte_count = 4'498'000'000;
   done.done->unread_count = 3;
   add("takeout-done", done);
+  const auto misses = [](Snapshot& now, int count) {
+    now.missing.emplace();
+    const auto one = [&now](const char* part, const std::string& name, int64_t count,
+                            int64_t bytes) {
+      Missing missing;
+      missing.part_id = part;
+      missing.name = name;
+      missing.count = count;
+      missing.byte_count = bytes;
+      now.missing->push_back(missing);
+    };
+    one("mail", "", 0, 0);
+    one("files", "Photos of the harbor, 2019 to 2026", 1'204, 2'100'000'000);
+    one("repositories", "harbor-site", 1, 0);
+    for (int i = 4; i <= count; ++i) one("files", "Folder " + std::to_string(i), i, 0);
+    now.missing_count = count;
+  };
+  Snapshot lacks = ready;
+  misses(lacks, 3);
+  add("takeout-missing", lacks);
+  misses(done, 12);
+  done.missing_count = 90;
+  add("takeout-done-missing", done);
 }
 #endif
 
@@ -632,6 +758,8 @@ std::string TakeoutLine(const Snapshot* now) {
       case TakeoutFace::Stopped:
         return T_("takeout_stopped", "The copy isn’t finished");
       case TakeoutFace::Done:
+        // one that goes without something isn't called ready
+        if (now->missing_count > 0) return UnreadText(now->missing_count);
         return T_("takeout_done", "Your copy is ready");
       case TakeoutFace::Ask:
       case TakeoutFace::Unknown:

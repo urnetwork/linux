@@ -41279,6 +41279,11 @@ msgctxt "takeout_before_delete"
 msgid "Take everything out first"
 msgstr ""
 
+#. The page that deletes the person's account, in place of the button takeout_before_delete while they are signed in to a Team: the deletion takes their personal network, and a copy made here would be the Team's.
+msgctxt "takeout_before_delete_personal"
+msgid "You’re signed in to a Team. Switch to your personal network first and take everything out there: a copy made here has nothing from it."
+msgstr ""
+
 #. Account > Storage, Take everything out (takeout_title): the page's one button. It opens the system's folder picker first.
 msgctxt "takeout_begin"
 msgid "Take everything out"
@@ -41359,6 +41364,11 @@ msgctxt "takeout_go_on"
 msgid "Go on"
 msgstr ""
 
+#. ur.io, Take everything out (takeout_title), under the bar while the copy runs. In a browser a copy can't go on after its page was closed.
+msgctxt "takeout_keep_open_page"
+msgid "Keep this page open until the copy is finished. If you close it, the copy starts from the beginning."
+msgstr ""
+
 #. Account > Storage, Take everything out (takeout_title), takeout_left_title: calendars are only linked.
 msgctxt "takeout_left_calendars"
 msgid "Calendars. They’re only linked here, so export them where you keep them."
@@ -41375,6 +41385,13 @@ msgstr[1] ""
 msgctxt "takeout_left_elsewhere"
 msgid "{} folder that this device can’t open"
 msgid_plural "{} folders that this device can’t open"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Account > Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.
+msgctxt "takeout_left_groups"
+msgid "Mail of {} group in your Team that you aren’t in. It goes into its members’ copies."
+msgid_plural "Mail of {} groups in your Team that you aren’t in. It goes into their members’ copies."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -41419,6 +41436,13 @@ msgid_plural "{} folders of your Team. Its Owner can take them out."
 msgstr[0] ""
 msgstr[1] ""
 
+#. Account > Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.
+msgctxt "takeout_left_team_closed"
+msgid "{} folder or repository of your Team that its Owner can’t open. Whoever made it has it in their copy."
+msgid_plural "{} folders and repositories of your Team that its Owner can’t open. Whoever made them has them in their copy."
+msgstr[0] ""
+msgstr[1] ""
+
 #. Account > Storage, Take everything out (takeout_title): over the list of what the copy leaves out.
 msgctxt "takeout_left_title"
 msgid "Not in the copy"
@@ -41444,6 +41468,35 @@ msgstr ""
 #. Account > Storage, Take everything out (takeout_title): it counts what there is, before the person can start.
 msgctxt "takeout_measuring"
 msgid "Counting what you have"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.
+msgctxt "takeout_missing_count"
+msgid "About {} missing"
+msgid_plural "About {} missing"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Account > Storage, Take everything out (takeout_title), in place of takeout_done where the finished copy lacks something that belongs in it. The list of parts and folders follows.
+msgctxt "takeout_missing_done"
+msgid "This copy isn’t complete. Try again later, or on another device of yours. It goes without some or all of:"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.
+msgctxt "takeout_missing_more"
+msgid "And {} more. The file index.csv in the copy names it."
+msgid_plural "And {} more. The file index.csv in the copy names them all."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Account > Storage, Take everything out (takeout_title), a line under takeout_missing_now or takeout_missing_done: {part} is the part, as takeout_part_files, and {name} the folder's or repository's own name.
+msgctxt "takeout_missing_named"
+msgid "{0}: {1}"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), before the button takeout_begin, a warning: what belongs in the copy and can't be read at the moment. The list of parts and folders follows.
+msgctxt "takeout_missing_now"
+msgid "Some things can’t be read right now. A copy you make now goes without some or all of:"
 msgstr ""
 
 #. Account > Storage, Take everything out (takeout_title): the room the copy needs and what is free in the chosen place.
@@ -41498,12 +41551,17 @@ msgstr ""
 
 #. Account > Storage, Take everything out (takeout_title): where the copy can't be a folder, on phones and in a browser. {size} is the most one file has.
 msgctxt "takeout_parts"
-msgid "It’s saved as ZIP files of up to {}. Unpack them all into the same folder."
+msgid "It’s saved as ZIP files of about {} each. Unpack them all into the same folder."
 msgstr ""
 
 #. Account > Storage, Take everything out (takeout_title): a caution above the button, before the person chooses where the copy goes.
 msgctxt "takeout_plain"
 msgid "The copy isn’t encrypted. Anyone who has it can read all of it."
+msgstr ""
+
+#. ur.io, the key origin's own sheet that asks for the passkey before Take everything out (takeout_title): what the person says yes to. ur.io's page, and not only the sheet, gets the files.
+msgctxt "takeout_plain_page"
+msgid "The copy isn’t encrypted, and ur.io’s page saves it on this computer."
 msgstr ""
 
 #. Account > Storage, Take everything out (takeout_title): the row's line where the plan has ended or isn't paid, and the network can only be read.
