@@ -19,16 +19,14 @@ bool Has(const std::optional<urnet::StringList>& ids, const std::string& id) {
 std::string FailedText(const urnet::SidecarRunActs& acts) {
   if (acts.failed.empty()) return {};
   const std::string& id = acts.failed_id;
-  if (id == urnet::SidecarRunActTaken) return T_("run_act_failed_taken",
-                                                 "The agent has read this message already.");
-  if (id == urnet::SidecarRunActOlder) return T_("run_act_failed_older",
-                                                 "Update URnetwork on the other device first.");
-  if (id == urnet::SidecarRunActNotSent) return T_("run_act_failed_not_sent",
-                                                   "The other device wasn’t reached. Nothing "
-                                                   "changed.");
-  if (id == urnet::SidecarRunActUnsure) return T_("run_act_failed_unsure",
-                                                  "No answer came. The session shows what "
-                                                  "happened.");
+  if (id == urnet::SidecarRunActTaken)
+    return T_("run_act_failed_taken", "The agent has read this message already.");
+  if (id == urnet::SidecarRunActOlder)
+    return T_("run_act_failed_older", "Update URnetwork on the other device first.");
+  if (id == urnet::SidecarRunActNotSent)
+    return T_("run_act_failed_not_sent", "The other device wasn’t reached. Nothing changed.");
+  if (id == urnet::SidecarRunActUnsure)
+    return T_("run_act_failed_unsure", "No answer came. The session shows what happened.");
   return acts.failed == urnet::SidecarRunActStopJob
              ? T_("run_act_failed_refused_job", "This job has ended or can’t be stopped.")
              : T_("run_act_failed_refused_message", "This message can’t be taken back.");
@@ -62,14 +60,14 @@ void QueuedMessages::Show(const std::optional<urnet::SidecarQueuedMessageList>& 
     const auto& message = messages[at - 1];
     row.SetTitleLines(3);
     row.SetTitle(SanitizeExternalDisplayText(message.text));
-    row.SetNote(message.how == urnet::SidecarThreadSaySteer ? T_("run_act_queued_steer",
-                                                                 "Read after this step")
-                                                         : T_("run_act_queued_follow_up",
-                                                              "Read when the agent is done"));
+    row.SetNote(message.how == urnet::SidecarThreadSaySteer
+                    ? T_("run_act_queued_steer", "Read after this step")
+                    : T_("run_act_queued_follow_up", "Read when the agent is done"));
     if (acts && Has(acts->taking_back_ids, message.id)) {
       row.SetBusy(true);
     } else if (message.can_take_back) {
-      row.SetAction({T_("run_act_take_back", "Take back"), [this, id = message.id] { takeBack_(id); }});
+      row.SetAction(
+          {T_("run_act_take_back", "Take back"), [this, id = message.id] { takeBack_(id); }});
     } else {
       row.SetValue({});  // an agent's, a schedule's or another person's
     }

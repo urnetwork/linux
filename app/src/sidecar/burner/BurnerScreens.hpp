@@ -104,6 +104,7 @@ Screen* PreviewAllowDomain(const ScreenContext& context, const std::string& reco
 Screen* PreviewCopiedStep(const ScreenContext& context, const std::string& records);
 Screen* PreviewSearch(const ScreenContext& context, const std::string& search);
 Screen* PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
+Screen* PreviewSpam(const ScreenContext& context, const std::string& spam);
 Screen* PreviewBlocked(const ScreenContext& context, const std::string& blocked);
 #endif
 

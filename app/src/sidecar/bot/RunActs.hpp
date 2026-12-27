@@ -10,6 +10,7 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "urnetwork_sdk.hpp"
 

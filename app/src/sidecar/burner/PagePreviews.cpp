@@ -768,6 +768,24 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       Blocked(
           R"(,"full":true,"oldest":[{"key":"list:old.example","version":1,"name":"Old News","kind":"list","state":"blocked","can_unblock":true}])"));
 
+  const Route spam{place::kSpam};
+  const auto spamOf = [](const std::string& rest) {
+    return R"({"read":{"state":"content","stale":"none"},"choices":[)"
+           R"({"key":"filter","version":1,"kind_id":"filter","selected":true,"can_choose":true},)"
+           R"({"key":"device","version":1,"id":"d","kind_id":"device","model_name":"Qwen3 4B",)"
+           R"("can_choose":true},)"
+           R"({"key":"sealed","version":1,"id":"s","kind_id":"sealed","model_name":"GLM 5.2",)"
+           R"("tier_id":"T2","can_choose":true},)"
+           R"({"key":"key","version":1,"id":"k","kind_id":"key","model_name":"Sonnet 5",)"
+           R"("provider_name":"Anthropic","tier_id":"T5","can_choose":true}],)"
+           R"("reports":true,"can_set_reports":true)" +
+           rest + "}";
+  };
+  add("spam", spam, PreviewSpam, spamOf({}));
+  add("spam-agree", spam, PreviewSpam, spamOf(R"(,"reports_wait":true)"));
+  add("spam-refused", spam, PreviewSpam,
+      spamOf(R"(,"refused_model_id":"s","refused_id":"no_balance")"));
+
   const Route indexer{place::kIndexer};
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));
   add("indexer-own-storage", indexer, PreviewIndexer,

@@ -37,4 +37,5 @@ sidecar_test_sources += files(
   '../../../tests/SidecarBrowsersTest.cpp',
   '../../../tests/SidecarBurnerTest.cpp',
   '../../../tests/SidecarMailIndexerTest.cpp',
+  '../../../tests/SidecarMailSpamTest.cpp',
 )

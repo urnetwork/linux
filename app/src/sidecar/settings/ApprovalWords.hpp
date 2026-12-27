@@ -38,6 +38,8 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
 // Why this computer was not unlocked for an approval (SidecarUnlock*), and that nothing was
 // approved. "" where the person closed the prompt, who knows.
 std::string ApprovalUnlockWords(const std::string& unlock);
+// One way to approve it all the same (SidecarUnlockWay*). "" for one this app doesn't know.
+std::string UnlockWayWords(const std::string& way);
 // What stands beside Approve where the system's own prompt follows it: the code it shows.
 std::string ApprovalUnlockCode(const std::string& code);
 

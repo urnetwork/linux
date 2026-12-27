@@ -1088,6 +1088,31 @@ std::string ApprovalKeyWords(const std::string& key) {
             "The approval key can’t be used right now. Nothing changed. Try again.");
 }
 
+std::string UnlockWayWords(const std::string& way) {
+  if (way == urnet::SidecarUnlockWayDevice)
+    return T_("unlock_way_device", "Approve it on another of your devices.");
+  if (way == urnet::SidecarUnlockWayPackage)
+    return T_("unlock_way_package",
+              "Install the URnetwork package for your system. It adds the part that asks for your "
+              "password.");
+  if (way == urnet::SidecarUnlockWayPassword)
+    return T_("unlock_way_password",
+              "Give your account on this computer a password in the system’s settings.");
+  if (way == urnet::SidecarUnlockWayTerminal)
+    return T_("unlock_way_terminal",
+              "Open a terminal and run ur approve. It asks for your password there.");
+  if (way == urnet::SidecarUnlockWayHere)
+    return T_("unlock_way_here", "Sign in at this computer’s own screen and approve it there.");
+  if (way == urnet::SidecarUnlockWayKey)
+    return T_("unlock_way_key",
+              "Add an approval key to this device, for example a security key.");
+  if (way == urnet::SidecarUnlockWayBrowser)
+    return T_("unlock_way_browser",
+              "Open ur.io in this computer’s browser and sign in. Let the browser in here, then "
+              "approve it there.");
+  return {};
+}
+
 std::string ApprovalUnlockWords(const std::string& unlock) {
   if (unlock.empty() || unlock == "UNLOCK_DECLINED" || unlock == "UNLOCK_ENDED" ||
       unlock == "UNLOCK_TIMED_OUT") {

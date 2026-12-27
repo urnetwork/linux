@@ -46,6 +46,7 @@ sidecar_test_sources += files(
   '../../../tests/SidecarCalendarOffersTest.cpp',
   '../../../tests/SidecarDeliveryNoticesTest.cpp',
   '../../../tests/SidecarLeftOpenNoticeTest.cpp',
+  '../../../tests/SidecarRunActsTest.cpp',
   '../../../tests/SidecarSessionCountTest.cpp',
 )
 subdir('compute')

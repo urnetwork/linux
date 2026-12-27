@@ -286,6 +286,17 @@ void AnUnlockSaysWhatCameOfIt() {
            "each reason has words of its own");
     said.push_back(words);
   }
+  // and what can be done about it: each way its own line, one that isn't known none
+  for (const char* way :
+       {urnet::SidecarUnlockWayDevice, urnet::SidecarUnlockWayPackage,
+        urnet::SidecarUnlockWayPassword, urnet::SidecarUnlockWayTerminal,
+        urnet::SidecarUnlockWayHere, urnet::SidecarUnlockWayKey, urnet::SidecarUnlockWayBrowser}) {
+    const std::string words = settings::UnlockWayWords(way);
+    Expect(!words.empty() && std::find(said.begin(), said.end(), words) == said.end(),
+           "each way has words of its own");
+    said.push_back(words);
+  }
+  Expect(settings::UnlockWayWords("later").empty(), "an unknown way draws nothing");
   // beside Approve: the code that the system's prompt has, and the key's turn only while it waits
   const std::string code = settings::ApprovalAskWords("K7Q2M4", false);
   const std::string key = settings::ApprovalAskWords("K7Q2M4", true);

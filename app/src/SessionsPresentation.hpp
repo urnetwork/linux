@@ -254,6 +254,8 @@ inline std::optional<Text> MethodFor(const std::string& kind) {
   if (kind == "password") return Text{"sessions_kind_password", "Password"};
   if (kind == "verify") return Text{"sessions_kind_verify", "Verification code"};
   if (kind == "apple") return Text{"sessions_kind_apple", "Apple"};
+  // it ends by itself after some minutes
+  if (kind == "terminal") return Text{"sessions_kind_terminal", "For one command of ur"};
   if (kind == "google") return Text{"sessions_kind_google", "Google"};
   if (kind == "microsoft") return Text{"sessions_kind_microsoft", "Microsoft"};
   if (kind == "x") return Text{"sessions_kind_x", "X"};

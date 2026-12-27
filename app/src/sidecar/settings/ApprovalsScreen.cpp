@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
@@ -326,6 +327,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       : ListScreen(context, T_("settings_pending_approvals", "Pending approvals")),
         toConfirm_(context) {
     head().AddCard(outcome_);
+    head().AddCard(ways_);
     head().AddCard(toConfirm_);
     if (planRequests) head().AddBlock(*planRequests(*this, this->context()));
     // what a session answered a teammate, over the requests: its own page has all of it
@@ -345,6 +347,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     list().onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
 
     inner().AddCard(innerOutcome_);
+    inner().AddCard(innerWays_);
     inner().AddBlock(meanings_);
     // before what they are about, so they are read first
     inner().AddBlock(warnings_);
@@ -397,6 +400,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }};
     outcome_.Show(outcome, dismiss);
+    ShowWays(ways_, snapshot);
     OpenLoss(snapshot);
     if (!snapshot || !snapshot->detail) {
       shown_ = 0;
@@ -407,10 +411,32 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
       return;
     }
     innerOutcome_.Show(outcome, dismiss);
+    ShowWays(innerWays_, snapshot);
     ShowDetail(*snapshot->detail, snapshot->deciding_id);
   }
 
  private:
+  // What a person can do where this computer couldn't ask for its unlock. The request waits.
+  void ShowWays(KeyedGroup& group, const Snapshot* snapshot) {
+    std::vector<std::string> ways;
+    if (snapshot) {
+      for (const auto& way : ValuesOf(snapshot->outcome_unlock_ways))
+        if (!UnlockWayWords(way).empty()) ways.push_back(way);
+    }
+    group.Show(ways, [&](Row& row, size_t at) {
+      const std::string way = ways[at];
+      row.ShowWhole();
+      row.SetTitle(UnlockWayWords(way));
+      if (way == urnet::SidecarUnlockWayKey) {
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"privacy"}); });
+      } else if (way == urnet::SidecarUnlockWayBrowser) {
+        row.SetGo();
+        row.OnPress([this] { ext_launch::OpenUri("https://ur.io"); });
+      }
+    });
+  }
+
   // Nothing was signed, since files would open on no device any more: the removal's own page
   // shows which, and asks again. Told before that page opens, so that coming back doesn't
   // open it once more.
@@ -692,9 +718,11 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   bool lossOpened_ = false;  // the page of the removal, for the answer that is shown
   int64_t shown_ = 0;  // the open item's version, 0 for none
   MessageCard outcome_;
+  KeyedGroup ways_;
   ToConfirmRow toConfirm_;
   KeyedGroup answers_;  // of the person's sessions, for teammates
   MessageCard innerOutcome_;
+  KeyedGroup innerWays_;
   ApprovalSentences meanings_;
   ApprovalSentences warnings_{true};
   ApprovalLinesCard about_;
@@ -928,6 +956,8 @@ void AddPreviews(Areas& areas) {
   keyed.deciding_id.clear();
   keyed.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
   keyed.outcome_unlock_id = urnet::SidecarUnlockNoKey;
+  keyed.outcome_unlock_ways = urnet::StringList{
+      urnet::SidecarUnlockWayDevice, urnet::SidecarUnlockWayKey, urnet::SidecarUnlockWayBrowser};
   add("approval-key-none", keyed);
   // one that lasts, for which the unlock is not enough here
   Snapshot lasting = record;
