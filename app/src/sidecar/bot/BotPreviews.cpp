@@ -868,11 +868,16 @@ void AddBotPreviews(Areas& areas) {
                }});
   };
   const auto shared = [&areas](const char* name,
-                               std::function<void(urnet::SidecarTeamAgentPage&)> set) {
+                               std::function<void(urnet::SidecarTeamAgentPage&)> set,
+                               bool gone = false) {
     areas.AddPreview(
-        name, {Section::Bot, {}, [set = std::move(set)](ScreenContext context) -> Screen* {
-                 const urnet::SidecarAgentSnapshot sample = AgentOf();
+        name, {Section::Bot, {}, [set = std::move(set), gone](ScreenContext context) -> Screen* {
+                 urnet::SidecarAgentSnapshot sample = AgentOf();
                  context.route = AgentRoute(sample.name);
+                 if (gone) {
+                   sample.facts.reset();
+                   sample.read = SampleRead<urnet::SidecarReadState>("empty");
+                 }
                  auto* screen =
                      Gtk::make_managed<AgentScreen>(context, std::make_shared<BotLink>());
                  urnet::SidecarTeamAgentsSnapshot access;
@@ -1336,6 +1341,23 @@ void AddBotPreviews(Areas& areas) {
     answer.can_send = false;
     answer.blocked_id = urnet::SidecarAgentBlockedLong;
   });
+  // the session itself is gone, and its answer and the access are still decided on
+  shared(
+      "bot-agent-team-gone",
+      [said](urnet::SidecarTeamAgentPage& page) {
+        page.can_show = false;
+        page.access = GuestsOf();
+        urnet::SidecarTeamAgentWaitingAnswer answer;
+        answer.id = "a1";
+        answer.agent_name = page.name;
+        answer.person_name = "ana@example.com";
+        answer.task_text = "Why does the front page load twice?";
+        answer.text = said;
+        answer.until_millis = 1'798'300'000'000;
+        answer.can_send = true;
+        page.answers = std::vector<urnet::SidecarTeamAgentWaitingAnswer>{answer};
+      },
+      true);
   answered("bot-agent-answer-ended", said, [](urnet::SidecarTeamAgentWaitingAnswer& answer) {
     answer.can_send = false;
     answer.blocked_id = urnet::SidecarAgentBlockedEnded;

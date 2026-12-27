@@ -25,6 +25,10 @@ class AgentAccess {
   AgentAccess(Gtk::Widget& over, Column& into, std::string name, Act act);
 
   void Show(const Snapshot* snapshot);
+  bool isShown() const {
+    return notice_.get_visible() || answers_.get_visible() || title_->get_visible() ||
+           who_->get_visible();
+  }
 
  private:
   using Page = urnet::SidecarTeamAgentPage;

@@ -89,6 +89,20 @@ UR_TEST(SidecarAgentAccess_AnAnswerIsReadWholeBeforeItGoes) {
   UR_EXPECT_FALSE(wiring::Contains(rows, "endAnswer("));
 }
 
+// A session that has ended still has answers that wait and access that somebody holds: they
+// stand beside what is read of it, never inside.
+UR_TEST(SidecarAgentAccess_AnEndedSessionStillShowsThem) {
+  const std::string page = wiring::ReadCode("sidecar/bot/AgentScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "column().AddBlock(shared_);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "access_.emplace(*this, shared_, name_,"));
+  UR_EXPECT_FALSE(wiring::Contains(page, "content_.AddBlock(shared_)"));
+  // shown by what it holds, whatever was read of the session
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "shared_.set_visible("));
+  UR_EXPECT_TRUE(wiring::Contains(page, "shared_.set_visible(access_->isShown());"));
+  // while its End goes with the session
+  UR_EXPECT_TRUE(wiring::Contains(page, "if (!reads) end_.Show({},"));
+}
+
 // Only the device that the session is on has the switch, the list and the answers.
 UR_TEST(SidecarAgentAccess_AnotherDeviceOnlySaysWhere) {
   const std::string own = Own();

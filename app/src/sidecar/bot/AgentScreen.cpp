@@ -53,13 +53,19 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
     if (shown_ && shown_->facts)
       this->context().open(AmplifiersRoute(shown_->facts->open_agent_id));
   });
-  access_.emplace(*this, content_, name_, [this](std::function<void(const AgentAccess::Controller&)> act) {
-    if (accessHolder_) accessHolder_->Act(std::move(act));
-  });
-  // apart from what it has, and the last
-  content_.AddCard(end_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
   column().AddBlock(read_);
+  // not a part of what is read of the session: an answer that waits and somebody's access are
+  // still decided on here once the session has ended
+  shared_.SetUnder(0);
+  access_.emplace(*this, shared_, name_,
+                  [this](std::function<void(const AgentAccess::Controller&)> act) {
+                    if (accessHolder_) accessHolder_->Act(std::move(act));
+                  });
+  column().AddBlock(shared_);
+  ShowAccess(nullptr);
+  // apart from what it has, and the last
+  column().AddCard(end_);
 
   summaries_.set_visible(false);
   inner().AddCard(summaries_);
@@ -75,7 +81,7 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
       [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
         return sidecar.openTeamAgentsViewController(api);
       },
-      [this](const AgentAccess::Snapshot* access) { access_->Show(access); },
+      [this](const AgentAccess::Snapshot* access) { ShowAccess(access); },
       [name = name_](const AgentAccess::Controller& c) { c.openPage(name); });
   // the rows' times
   minute_ = Glib::signal_timeout().connect_seconds(
@@ -90,13 +96,16 @@ AgentScreen::~AgentScreen() { minute_.disconnect(); }
 
 void AgentScreen::Draw(const Snapshot* snapshot) {
   shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
-  read_.Show(
+  const ReadView view =
       ReadViewFor(snapshot, ReadWords{T_("bot_agent_gone", "This is no longer available"),
-                                      T_("something_went_wrong", "Something went wrong.")}));
+                                      T_("something_went_wrong", "Something went wrong.")});
+  read_.Show(view);
+  const bool reads = snapshot && snapshot->facts && view.body == ReadBody::Content;
+  if (!reads) end_.Show({}, [](Row&, size_t) {});
   if (snapshot && snapshot->facts) {
     DrawFacts();
     DrawParts();
-    DrawEnd();
+    if (reads) DrawEnd();
   } else if (!part_.empty()) {
     // what it had goes with it
     OpenPart("");
@@ -117,6 +126,11 @@ void AgentScreen::Draw(const Snapshot* snapshot) {
                          follow(Section::Bot, {});
                        }})
                  : std::nullopt);
+}
+
+void AgentScreen::ShowAccess(const AgentAccess::Snapshot* access) {
+  access_->Show(access);
+  shared_.set_visible(access_->isShown());
 }
 
 void AgentScreen::DrawFacts() {
@@ -406,7 +420,7 @@ void AgentScreen::ShowSample(const Snapshot& sample, const std::string& part,
   urnet::SidecarAgentSnapshot page = sample;
   page.open_thread_key.clear();
   Draw(&page);
-  if (access) access_->Show(access);
+  if (access) ShowAccess(access);
   if (!part.empty()) OpenPart(part);
   if (sample.open_thread_key.empty()) return;
   // over a window that is there

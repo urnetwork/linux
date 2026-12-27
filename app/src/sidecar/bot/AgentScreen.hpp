@@ -38,6 +38,7 @@ class AgentScreen final
   using Snapshot = urnet::SidecarAgentSnapshot;
 
   void SetPart(Row& row, const char* part, int64_t count, const std::string& none);
+  void ShowAccess(const AgentAccess::Snapshot* access);
   void DrawFacts();
   std::string NotEnded(const std::string& outcome) const;
   void DrawEnd();
@@ -63,6 +64,7 @@ class AgentScreen final
   Row* reviewer_ = nullptr;
   Row* amplifiers_ = nullptr;
   bool runsFailed_ = false;
+  Column shared_;  // what the team may do with it
   std::optional<AgentAccess> access_;
   ControllerHolder<AgentAccess::Controller, AgentAccess::Snapshot>* accessHolder_ = nullptr;
   KeyedGroup end_;
