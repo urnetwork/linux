@@ -254,7 +254,7 @@ void AddSheet(Areas& areas, const char* name,
                    *sheet = std::make_unique<PlanSheet>(
                        *screen,
                        PlanSheet::Actions{[](std::function<void(const PlanSheet::Controller&)>) {},
-                                          [](const std::string&) {}, [] {}, [] {}});
+                                          [] {}, [] {}});
                    (*sheet)->Show(sample());
                    (*sheet)->present();
                  });
@@ -479,8 +479,6 @@ void AddComputePreviews(Areas& areas) {
       [] {
         auto sample = BalanceOf("low");
         sample.at_risk_enclave_count = 2;
-        sample.storage_days_left = 6;
-        sample.storage_delete_millis = Now() + 6 * kDay;
         sample.reserves->front().need_nano_usd = 6 * kDollar;
         sample.reserves->front().renew = false;
         sample.search_current = sample.search_accepted = false;

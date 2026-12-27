@@ -56,7 +56,6 @@ class Plans {
   void DrawSheet();
   void DropSheet();
   void Run(const urnet::SidecarComputeHandoff& handoff);
-  void TellAccount();
 
   Host& host_;
   std::function<void(Route)> open_;

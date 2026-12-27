@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "DisplayText.hpp"
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
@@ -290,7 +291,11 @@ std::string LimitWords(const urnet::SidecarRunRequest& request) {
       request.reset_millis > 0
           ? Format(T_("plan_limit_resets", "It resets at {}"), ClockText(request.reset_millis))
           : T_("plan_limit_resets_unknown", "The company didn’t say when it resets");
-  return reset + "\n" +
+  const std::string again =
+      request.reset_millis > 0 || request.retry_millis <= 0
+          ? std::string()
+          : PlanRetryWords(request.plan_company, request.retry_millis) + "\n";
+  return reset + "\n" + again +
          T_("plan_limit_nothing_yet", "Nothing runs and nothing is charged until you choose.");
 }
 
@@ -356,7 +361,8 @@ std::string FailureWords(const urnet::SidecarRunRequest& request) {
 }
 
 // An answer the app has words for; else the program's own.
-std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
+std::string ChoiceWords(const urnet::SidecarRunRequest& request,
+                        const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
   if (choice == urnet::SidecarRunChoicePaidModel && option.has_price) {
     return Format(T_("plan_limit_paid", "Carry on with {0}: {1} in, {2} out per million tokens"),
@@ -369,7 +375,9 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
     return T_("bot_run_choose_paid", "Choose a paid model");
   if (choice == urnet::SidecarRunChoiceLocalModel)
     return T_("bot_run_use_local", "Use a local model");
-  if (choice == urnet::SidecarRunChoiceRetry) return T_("retry", "Retry");
+  if (choice == urnet::SidecarRunChoiceRetry)
+    return request.purpose == urnet::SidecarRunPurposePlanLimit ? T_("plans_try_again", "Try again")
+                                                                : T_("retry", "Retry");
   if (choice == urnet::SidecarRunChoiceAnotherModel)
     return T_("bot_run_another_model", "Another model");
   if (choice == urnet::SidecarRunChoiceAnotherProvider)
@@ -380,7 +388,8 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   if (choice == urnet::SidecarRunChoiceOnce) return T_("approval_word_once", "Once");
   if (choice == urnet::SidecarRunChoiceAlways) return T_("always", "Always");
   if (choice == urnet::SidecarRunChoiceWaitForReset)
-    return T_("plan_limit_wait", "Wait until it resets");
+    return request.reset_millis > 0 ? T_("plan_limit_wait", "Wait until it resets")
+                                    : T_("plan_limit_wait_unknown", "Wait and try again");
   if (choice == urnet::SidecarRunChoiceStop) return T_("bot_run_stop", "Stop");
   if (choice == urnet::SidecarRunChoiceConfirmSettings)
     return T_("settings_confirm_do", "Confirm");
@@ -625,7 +634,7 @@ class RequestCard : public Card {
       group->Add(*row);
     }
     for (const auto& option : options) {
-      auto* row = Gtk::make_managed<Row>(ChoiceWords(option));
+      auto* row = Gtk::make_managed<Row>(ChoiceWords(request, option));
       // an answer is chosen by its words, a paid model by its price, and any by who reads it
       row->ShowWhole();
       SetTier(*row, option.tier_id);
@@ -651,6 +660,13 @@ class RequestCard : public Card {
       row->ShowWhole();
       row->SetGo();
       row->OnPress([this] { actions_.openToConfirm(); });
+      group->Add(*row);
+    }
+    if (!request.usage_url.empty()) {
+      auto* row = Gtk::make_managed<Row>(T_("plans_manage_usage", "Manage usage"));
+      row->ShowWhole();
+      row->SetGo();
+      row->OnPress([url = request.usage_url] { ext_launch::OpenUri(url); });
       group->Add(*row);
     }
     if (request.can_always_wait) {

@@ -23,8 +23,6 @@ using ModelRow = urnet::SidecarModelRow;
 
 // the design's small size: a list of this many has no search
 constexpr int64_t kSmallCount = 12;
-// app_prefs.json: the type of task that the person's own picker showed last
-constexpr const char* kTaskPref = "sidecar_model_task";
 constexpr const char* kMethodKey = "method";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
@@ -62,7 +60,7 @@ Target TargetOf(const Route& route) {
   } else if (route == ModelChoiceRoute()) {
     target.use = urnet::SidecarModelUseChoice;
   } else {
-    target.task = route.argument.empty() ? prefs::Get<std::string>(kTaskPref, "") : route.argument;
+    target.task = route.argument;
   }
   return target;
 }
@@ -178,8 +176,6 @@ void PickerScreen::MakeHead() {
                                           tasks_->Show(TaskOptions(), {task});
                                           return;
                                         }
-                                        if (use_ == urnet::SidecarModelUsePersonal)
-                                          prefs::Set<std::string>(kTaskPref, task);
                                         Act([task](const Controller& c) { c.setTask(task); });
                                       });
   tasks_->set_visible(false);
@@ -208,7 +204,7 @@ void PickerScreen::MakeHead() {
 void PickerScreen::MakeTail() {
   tail_.AddCard(tiersOff_);
   localNone_ = tail_.AddNote({});
-  tail_.AddCard(google_);
+  tail_.AddCard(ownPlan_);
   tail_.AddCard(ownKey_);
   searchesTitle_ = tail_.AddTitle(T_("compute_service_web_search", "Web search"));
   tail_.AddCard(searches_);
@@ -395,13 +391,13 @@ void PickerScreen::DrawTail(const Snapshot& snapshot) {
   SetWords(*localNone_, none);
   localNone_->set_visible(!none.empty());
 
-  google_.Show(content && snapshot.can_connect_google ? std::vector<std::string>{"google"}
-                                                      : std::vector<std::string>{},
-               [this](Row& row, size_t) {
-                 row.SetTitle(T_("google_plan_title", "Google AI"));
-                 row.SetAction({T_("plans_connect", "Connect"),
-                                [this] { OpenFix(urnet::SidecarModelFixGoogle); }});
-               });
+  ownPlan_.Show(content && snapshot.can_connect_plan ? std::vector<std::string>{"plan"}
+                                                     : std::vector<std::string>{},
+                [this](Row& row, size_t) {
+                  row.SetTitle(T_("plans_connect_yours", "Connect an AI plan you already have"));
+                  row.SetGo();
+                  row.OnPress([this] { OpenFix(urnet::SidecarModelFixPlans); });
+                });
   // a person's own way to pay for a model, so not in a program's list
   ownKey_.Show(content && use_ == urnet::SidecarModelUsePersonal ? std::vector<std::string>{"key"}
                                                                 : std::vector<std::string>{},
@@ -661,7 +657,6 @@ void PickerScreen::OpenTiers() {
 void PickerScreen::OpenFix(const std::string& fix, const std::string& provider) {
   if (fix == urnet::SidecarModelFixProviders) context().open(ProvidersRoute());
   if (fix == urnet::SidecarModelFixPlans) context().open(PersonalPlansRoute());
-  if (fix == urnet::SidecarModelFixGoogle) context().open(PersonalPlansRoute("google"));
   if (fix == urnet::SidecarModelFixKey) context().open(ProviderKeyRoute(provider));
 }
 

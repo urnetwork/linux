@@ -96,7 +96,7 @@ void ProviderKeysPart::DrawRow(Row& row, const KeyRow& key, bool free) {
     return;
   }
   const std::string state = KeyStateWords(key);
-  const int64_t asks = AsksOfPerson(ValuesOf(key.notices));
+  const int64_t asks = key.asks_count;
   if (asks > 0) {
     // the dot and what it is: a new key, or a question on its page
     row.SetNote(KeyMonthWords(key));

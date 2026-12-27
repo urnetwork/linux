@@ -33,7 +33,6 @@ Plans::Plans(const ScreenContext& context)
               [this](const std::shared_ptr<const Snapshot>& snapshot) { Draw(snapshot); }) {
   Use(context);
   connections_.push_back(host_.signal_sidecar().connect([this] { OpenController(); }));
-  connections_.push_back(host_.signal_account().connect([this] { TellAccount(); }));
   holder_.SetShown(true);
   OpenController();
 }
@@ -66,23 +65,7 @@ void Plans::OpenController() {
     return attached.sidecar ? OpenPlans(attached.sidecar.get(), *attached.api)
                             : OpenPlans(nullptr, now);
   });
-  TellAccount();
   if (attached.sidecar && asked && goesOn) holder_.Act(asked);
-}
-
-// What the app knows of the person's account, and a payment depends on.
-void Plans::TellAccount() {
-  holder_.Act([account = host_.account()](const Controller& c) {
-    c.setGuest(!account.guest   ? urnet::SidecarComputeGuestUnknown
-               : *account.guest ? urnet::SidecarComputeGuestYes
-                                : urnet::SidecarComputeGuestNo);
-    c.setProStore(account.proStore);
-    if (!account.proRenewals) return;  // not read yet
-    for (const char* store : {"google", "apple", "stripe"}) {
-      const auto renews = account.proRenewals->find(store);
-      c.setProRenewal(store, renews == account.proRenewals->end() ? 0 : renews->second);
-    }
-  });
 }
 
 void Plans::Ask(std::function<void(const Controller&)> open) {
@@ -157,14 +140,13 @@ void Plans::DrawSheet() {
   if (!window) return;
   // back from the page where the person pays
   active_.disconnect();
-  active_ = window->property_is_active().signal_changed().connect([this] {
-    if (sheet_) holder_.Act([](const Controller& c) { c.refresh(); });
+  active_ = window->property_is_active().signal_changed().connect([this, window] {
+    if (window->property_is_active()) holder_.Act([](const Controller& c) { c.returned(); });
   });
   sheet_ = std::make_unique<PlanSheet>(
       *window, PlanSheet::Actions{[this](std::function<void(const Controller&)> act) {
                                     holder_.Act(std::move(act));
                                   },
-                                  [](const std::string& url) { ext_launch::OpenUri(url); },
                                   [this] {
                                     holder_.Act([](const Controller& c) { c.dismiss(); });
                                     if (open_) open_(CloudSetupRoute());

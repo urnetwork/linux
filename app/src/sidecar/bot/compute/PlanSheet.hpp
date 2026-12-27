@@ -60,7 +60,6 @@ class PlanSheet : public LiveSheet {
   using Controller = urnet::SidecarComputePlansViewController;
   struct Actions {
     std::function<void(std::function<void(const Controller&)>)> act;
-    std::function<void(const std::string& url)> openPage;
     std::function<void()> openCloud;
     std::function<void()> openSupport;
   };

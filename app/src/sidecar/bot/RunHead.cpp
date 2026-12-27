@@ -138,6 +138,7 @@ RunHead::RunHead(HeadRoutes routes) {
 
   harness_ = MakePill(routes.harnesses, true);
   model_ = MakePill(routes.models, true);
+  plan_ = MakePill(routes.plans, false);
   agents_ = MakePill(routes.agents, false);
   balance_ = MakePill(routes.balance, false);
   leftOpen_ = MakePill(routes.leftOpen, false);
@@ -264,6 +265,11 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* snapshot, const LeftOpenF
   } else {
     SetPill(model_, T_("models_title", "Models"));
   }
+  // a plan of the person's own answers, and what is used counts there
+  SetPill(plan_, model && !model->plan_name.empty()
+                     ? Format(T_("plans_using", "Using {} plan"),
+                              InSentence(SanitizeExternalDisplayText(model->plan_name)))
+                     : std::string());
   counted_ = snapshot && snapshot->has_agent_count;
   agentCount_ = counted_ ? snapshot->agent_count : 0;
   agentsWait_ = snapshot && snapshot->agents_wait;

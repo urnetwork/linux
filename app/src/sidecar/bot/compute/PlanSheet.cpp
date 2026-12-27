@@ -18,8 +18,6 @@
 namespace urnw::sidecar::bot {
 namespace {
 
-// The web page where pay as you go is set.
-constexpr const char* kWebPage = "https://ur.io/app/account/compute";
 constexpr const char* kIndexer = "indexer";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
@@ -487,9 +485,9 @@ void PlanSheet::Show(const Snapshot& snapshot) {
                                                      : std::vector<std::string>{},
               [this](Row& row, size_t) {
                 ShowAll(row);
-                row.SetTitle(T_("compute_tier_raise", "Raise your cap on the web"));
+                row.SetTitle(T_("compute_paygo_raise", "Raise your monthly cap"));
                 row.SetGo();
-                row.OnPress([this] { actions_.openPage(kWebPage); });
+                row.OnPress([this] { actions_.act([](const Controller& c) { c.openPaygo(); }); });
               });
   DrawFoot(snapshot);
 }

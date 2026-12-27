@@ -17,6 +17,7 @@
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/CalendarOffers.hpp"
 #include "sidecar/bot/SentDraft.hpp"
 #include "sidecar/settings/ToConfirm.hpp"
 
@@ -147,7 +148,8 @@ void RunScreen::MakeParts() {
     return [this, screen] { context().open({screen}); };
   };
   head_ = std::make_unique<RunHead>(
-      HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"), open("T7"), open("T35"),
+      HeadRoutes{open("T9"), open("T2"), open("T4"),
+                 [this] { this->context().open(PersonalPlansRoute()); }, open("T5"), open("T7"), open("T35"),
                  open("T85")});
 
   links_->link = [](const std::string& url) {
@@ -172,6 +174,9 @@ void RunScreen::MakeParts() {
   links_->openFile = [this](const std::string& path) { context().open(FileRoute(agent_, path)); };
   links_->calendars = [this] {
     context().follow(Section::Account, {Route{"settings"}, Route{"calendars"}});
+  };
+  links_->offers = [&host = context().host](const std::string& offer) -> Gtk::Widget* {
+    return Gtk::make_managed<CalendarOffers>(host, offer);
   };
   links_->call = [this](const std::string& callId) -> std::function<bool()> {
     if (callId.empty() || !list_) return {};

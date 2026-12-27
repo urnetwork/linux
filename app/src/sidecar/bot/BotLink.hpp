@@ -197,7 +197,7 @@ inline Route ExitsRoute(const std::string& provider = {}, const std::string& awa
 // The runs that were sent to harnesses open elsewhere (T19), at one of them.
 inline Route AttachedRunsRoute(const std::string& run = {}) { return {"T19", run}; }
 // The picker (T4) on a type of task, the settings of the models (T49), the providers and one
-// of them (T60), and the plans of other companies, one of them to connect at once (A6, T61).
+// of them (T60), and the plans of other companies (A6), or the keys under them.
 inline Route ModelsRoute(const std::string& task = {}) { return {"T4", task}; }
 inline Route ModelSettingsRoute() { return {"T49"}; }
 inline Route ProvidersRoute(const std::string& provider = {}) { return {"T60", provider}; }

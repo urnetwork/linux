@@ -4,6 +4,7 @@ sidecar_sources += files(
   'CloudMachinesScreen.cpp',
   'CloudPreviews.cpp',
   'CloudSetupScreen.cpp',
+  'CloudParts.cpp',
   'CloudWords.cpp',
   'ComputeArea.cpp',
   'ComputePreviews.cpp',
@@ -39,6 +40,7 @@ sidecar_sources += files(
 sidecar_test_sources += files(
   '../../../../tests/SidecarCloudUncheckedTest.cpp',
   '../../../../tests/SidecarBotAgentEndTest.cpp',
+  '../../../../tests/SidecarCloudLinkTest.cpp',
   '../../../../tests/SidecarCloudSignInTest.cpp',
   '../../../../tests/SidecarProviderKeysTest.cpp',
   '../../../../tests/SidecarProviderNoticesTest.cpp',
