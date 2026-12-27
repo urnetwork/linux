@@ -124,6 +124,10 @@ std::string SearchEngineNote(const std::vector<urnet::SidecarModelSearchEngineRo
     return Format(
         T_("models_search_engine_team_off", "Your team doesn't allow searches with {}."),
         InSentence(name));
+  if (row.state_id == urnet::SidecarModelSearchEngineTierOff)
+    return Format(T_("models_search_engine_tier_off",
+                     "{} gets no searches while its privacy tier is off."),
+                  InSentence(name));
   // nor can one be chosen that is off for a reason this version doesn't know
   if (!row.state_id.empty())
     return Format(T_("models_search_engine_not_offered", "{} isn't offered now."),

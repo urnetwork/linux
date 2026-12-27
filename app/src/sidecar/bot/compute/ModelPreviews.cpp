@@ -161,12 +161,13 @@ urnet::SidecarModelSettingsSnapshot ModelSettingsOf() {
   return sample;
 }
 
-// The Team allows one company alone, and the other isn't offered: neither can be chosen.
+// The Team doesn't allow one company, and the other's privacy tier is off: neither can be
+// chosen.
 urnet::SidecarModelSettingsSnapshot SearchOffOf() {
   urnet::SidecarModelSettingsSnapshot sample = ModelSettingsOf();
   sample.search_engine = "kagi";  // of a newer app
   sample.search_engines->at(1).state_id = urnet::SidecarModelSearchEngineTeamOff;
-  sample.search_engines->at(2).state_id = urnet::SidecarModelSearchEngineNotOffered;
+  sample.search_engines->at(2).state_id = urnet::SidecarModelSearchEngineTierOff;
   sample.error_act = urnet::SidecarModelActSearch;
   sample.error_id = urnet::SidecarModelErrorRefused;
   return sample;

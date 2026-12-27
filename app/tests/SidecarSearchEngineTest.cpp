@@ -43,6 +43,13 @@ UR_TEST(SidecarSearchEngine_OneThatIsOffCantBeChosen) {
       "void ModelSettingsScreen::DrawSearch(");
   UR_EXPECT_TRUE(wiring::Contains(
       draws, "row.set_sensitive(snapshot.can_change && engine.state_id.empty());"));
+  // and which switch to turn on is said, not that it isn't offered
+  const std::string note = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/bot/compute/ModelWords.cpp"), "std::string SearchEngineNote(");
+  UR_EXPECT_TRUE(wiring::Before(note, "SidecarModelSearchEngineTierOff",
+                                "\"models_search_engine_tier_off\""));
+  UR_EXPECT_TRUE(wiring::Before(note, "\"models_search_engine_tier_off\"",
+                                "\"models_search_engine_not_offered\""));
   // no row with an older service
   UR_EXPECT_TRUE(wiring::Contains(draws, "searchTitle_->set_visible(!engines.empty());"));
 }
