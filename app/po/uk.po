@@ -34800,8 +34800,8 @@ msgstr "Не вдалося прочитати його DNS-записи."
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "Сайти й пошта цього домену перестануть працювати."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "Усе, що використовує цей домен, перестане працювати, наприклад сайти, пошта та вхід через нього."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

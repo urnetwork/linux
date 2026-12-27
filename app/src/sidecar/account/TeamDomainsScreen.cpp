@@ -234,7 +234,8 @@ class TeamDomainsScreen : public ControllerScreen<Controller, Snapshot> {
     removal_.column().append(*MakeParagraph(
         failed ? RefusalText(removal->error_id, removal->error_message)
                : T_("team_domain_remove_effect",
-                    "This domain’s sites and mail stop working.")));
+                    "Everything that uses this domain stops working, such as sites, mail and "
+                    "sign-in through it.")));
   }
 
   HeadRead read_;

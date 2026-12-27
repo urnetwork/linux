@@ -34800,8 +34800,8 @@ msgstr "Její záznamy DNS se nepodařilo načíst."
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "Weby a pošta této domény přestanou fungovat."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "Vše, co tuto doménu používá, přestane fungovat, například weby, pošta a přihlašování přes ni."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

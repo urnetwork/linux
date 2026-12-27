@@ -34689,8 +34689,8 @@ msgstr "Rekodi zake za DNS hazikuweza kusomwa."
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "Tovuti na barua pepe za kikoa hiki zitaacha kufanya kazi."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "Kila kitu kinachotumia kikoa hiki kitaacha kufanya kazi, kama vile tovuti, barua pepe na kuingia kupitia kikoa hiki."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

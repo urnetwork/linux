@@ -34578,8 +34578,8 @@ msgstr "Không đọc được bản ghi DNS của tên miền này."
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "Trang web và thư của tên miền này sẽ ngừng hoạt động."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "Mọi thứ dùng tên miền này sẽ ngừng hoạt động, chẳng hạn trang web, thư và việc đăng nhập qua tên miền này."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

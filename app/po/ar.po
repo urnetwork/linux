@@ -37934,8 +37934,8 @@ msgstr "تعذّرت قراءة سجلات DNS الخاصة به."
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "ستتوقف مواقع هذا النطاق وبريده عن العمل."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "سيتوقف كل ما يستخدم هذا النطاق عن العمل، مثل المواقع والبريد وتسجيل الدخول عبره."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

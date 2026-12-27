@@ -34689,8 +34689,8 @@ msgstr "De DNS-records konden niet worden gelezen."
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "De sites en e-mail van dit domein werken dan niet meer."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "Alles wat dit domein gebruikt, werkt dan niet meer, zoals sites, e-mail en inloggen via dit domein."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

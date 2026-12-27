@@ -34689,8 +34689,8 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των εγγραφών
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "Οι ιστότοποι και η αλληλογραφία αυτού του τομέα σταματούν να λειτουργούν."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "Ό,τι χρησιμοποιεί αυτόν τον τομέα σταματά να λειτουργεί, όπως ιστότοποι, αλληλογραφία και σύνδεση μέσω αυτού."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

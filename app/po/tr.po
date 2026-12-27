@@ -34689,8 +34689,8 @@ msgstr "DNS kayıtları okunamadı."
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "Bu alan adının siteleri ve e-postası çalışmaz olur."
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "Bu alan adını kullanan her şey çalışmaz olur; örneğin siteler, e-posta ve bu alan adı üzerinden oturum açma."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"

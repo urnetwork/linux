@@ -37374,8 +37374,8 @@ msgstr "无法读取其 DNS 记录。"
 
 #. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "This domain’s sites and mail stop working."
-msgstr "此域名的网站和邮件将停止工作。"
+msgid "Everything that uses this domain stops working, such as sites, mail and sign-in through it."
+msgstr "使用此域名的一切都将停止工作，例如网站、邮件以及通过此域名登录。"
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"
