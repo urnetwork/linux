@@ -28,6 +28,7 @@
 #include "sidecar/ListBesidePage.hpp"
 #include "sidecar/Navigation.hpp"
 #include "sidecar/Notices.hpp"
+#include "sidecar/ScreenWindow.hpp"
 #include "sidecar/SectionTabs.hpp"
 #include "sidecar/Unlock.hpp"
 
@@ -100,6 +101,7 @@ class ShellFrame {
   Screen* ScreenInSight();
   void DropClosed(Place& place);
   void OpenFrom(const Route& from, Route route);
+  void OpenOver(Route first, const std::string& title);
   void Back();
   void Show();
   void ShowState();
@@ -133,6 +135,7 @@ class ShellFrame {
   sigc::connection textConnection_;
   sigc::connection dropping_;
   std::vector<std::shared_ptr<void>> followers_;
+  std::unique_ptr<ScreenWindow> over_;  // a page that came by itself
 };
 
 }  // namespace urnw::sidecar

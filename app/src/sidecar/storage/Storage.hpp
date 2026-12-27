@@ -14,6 +14,12 @@ inline constexpr const char* kMoveForTeam = "team";
 inline constexpr const char* kMoveForPro = "pro";
 // The page of the readable copy of everything. No route says what is copied, or where to.
 inline constexpr const char* kTakeout = "ST21";
+// This computer's own files, and an export's, into the storage in use, and the devices that
+// keep all of it too.
+inline constexpr const char* kStorageJoin = "storage_join";
+inline constexpr const char* kStorageJoinFirst = "first";  // opened by itself
+inline constexpr const char* kStorageBringBack = "storage_bring_back";
+inline constexpr const char* kStorageCopies = "storage_copies";
 
 void AddStorageHome(Areas& areas);       // ST2 to ST5
 void AddStorageMove(Areas& areas);       // ST7 to ST16
@@ -21,5 +27,8 @@ void AddPairedDevices(Areas& areas);     // ST18
 void AddOldVersions(Areas& areas);       // ST19
 void AddStorageConflicts(Areas& areas);  // ST20
 void AddTakeout(Areas& areas);           // ST21
+void AddStorageJoin(Areas& areas);
+void AddStorageBringBack(Areas& areas);
+void AddStorageCopies(Areas& areas);
 
 }  // namespace urnw::sidecar::storage

@@ -139,7 +139,8 @@ std::vector<std::string> About(const Snapshot& storage) {
                            InSentence(DayText(ends))));
   if (storage.can_pair)
     lines.push_back(T_("storage_devices_own",
-                       "Each of your devices keeps its own. Pair them to reach one from another."));
+                       "Each of your devices keeps its own. Pair them, or keep everything on one "
+                       "of them."));
   return lines;
 }
 
@@ -171,16 +172,16 @@ std::string NotOpenText(const std::string& id) {
             "Your storage couldn’t be opened on this device. We keep trying.");
 }
 
-// Why this device keeps a storage of its own beside the network's: nothing is lost by it.
-std::string ApartText(const std::string& id) {
-  if (id == urnet::SidecarStorageApartKeeps)
-    return T_("storage_apart_keeps_own",
-              "This device keeps its own storage. Its files can’t move to your network’s storage "
-              "yet, so your other devices don’t show them.");
-  if (id == urnet::SidecarStorageApartOutside)
-    return T_("storage_apart_outside",
-              "This device keeps its own storage. It can’t join your network’s storage yet, so "
-              "your other devices don’t show what you save here.");
+// How far this device's own files are on their way into the network's storage, in one line.
+std::string JoinLine(const std::string& id) {
+  if (id == urnet::SidecarStorageJoinLooking)
+    return T_("storage_join_looking", "Reading your network’s storage");
+  if (id == urnet::SidecarStorageJoinBringing)
+    return T_("storage_join_bringing", "Bringing your files in");
+  if (id == urnet::SidecarStorageJoinDeclined)
+    return T_("storage_join_declined",
+              "This device keeps its own storage. Your other devices don’t show its files.");
+  // whether all of it came stands on the page, as does what it asks and where the storage is
   return {};
 }
 
@@ -401,8 +402,6 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                   row.OnPress([this] { context().open(Route{"CL10"}); });
                 });
     std::vector<std::string> about = storage.where ? About(storage) : std::vector<std::string>{};
-    const std::string apart = ApartText(storage.apart_id);
-    if (!apart.empty()) about.insert(about.begin(), apart);
     if (about != aboutShown_) {
       aboutShown_ = about;
       while (auto* child = about_.get_first_child()) about_.remove(*child);
@@ -443,10 +442,13 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     std::vector<std::string> keys = {"versions"};
     // what is only on this device stands first
     if (0 < storage.conflict_count) keys.insert(keys.begin(), "unsent");
+    if (!storage.join_state_id.empty()) keys.insert(keys.begin(), "join");
     if (storage.can_move_to_hosted) keys.push_back("move");
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
+    if (storage.can_keep_copies) keys.push_back("copies");
     if (storage.can_export) keys.push_back("export");
+    if (storage.can_bring_back) keys.push_back("back");
     // on every plan, and after one has ended
     keys.push_back("takeout");
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
@@ -458,6 +460,26 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                             CountText(storage.conflict_count)));
         row.SetGo();
         row.OnPress([this] { context().open(Route{"ST20"}); });
+      } else if (keys[index] == "join") {
+        row.SetTitle(T_("storage_join_title", "Bring this device’s files in"));
+        row.SetNoteLines(-1);
+        row.SetNote(JoinLine(storage.join_state_id));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{kStorageJoin}); });
+      } else if (keys[index] == "copies") {
+        row.SetTitle(T_("storage_copy_title", "Full copies"));
+        row.SetNoteLines(-1);
+        row.SetNote(storage.copy_count <= 0
+                        ? T_("storage_copy_none", "Your files are on one device only.")
+                        : Format(TN_("storage_copy_count", "{} full copy", "{} full copies",
+                                     storage.copy_count),
+                                 CountText(storage.copy_count)));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{kStorageCopies}); });
+      } else if (keys[index] == "back") {
+        row.SetTitle(T_("storage_back_title", "Bring files back"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{kStorageBringBack}); });
       } else if (keys[index] == "versions") {
         row.SetTitle(T_("old_versions_title", "Old versions of files"));
         row.SetNoteLines(-1);
@@ -933,7 +955,8 @@ void AddPreviews(Areas& areas) {
   newRepository("storage-repository-taken", git, "notes");
 
   Snapshot apart = island;
-  apart.apart_id = urnet::SidecarStorageApartOutside;
+  apart.join_state_id = urnet::SidecarStorageJoinCompare;
+  apart.can_bring_back = apart.can_keep_copies = true;
   apart.conflict_count = 3;
   add("storage-apart", MakesSample<StorageScreen>(apart));
   apart.not_open_id = urnet::SidecarStorageNotOpenHeld;

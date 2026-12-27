@@ -1,0 +1,273 @@
+// "Full copies": which of the network's devices keep everything it stores beside the one that
+// holds the storage, how far each is, and one of them taking its place once that is lost. A row
+// says until when a copy has everything and never more than that. What each row offers is the
+// sdk's.
+// SPDX-License-Identifier: MPL-2.0
+#include <string>
+#include <vector>
+
+#include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/storage/Storage.hpp"
+#include "sidecar/storage/StorageBrought.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::storage {
+namespace {
+
+using Controller = urnet::SidecarStorageCopiesViewController;
+using Snapshot = urnet::SidecarStorageCopiesSnapshot;
+using Copy = urnet::SidecarStorageCopyRow;
+
+std::string StateText(const Copy& copy) {
+  const std::string& id = copy.state_id;
+  const std::string until = InSentence(MomentText(copy.current_at_millis));
+  if (id == urnet::SidecarStorageCopyAsked)
+    return Format(T_("storage_copy_asked", "Starts when {} is online"),
+                  DeviceIn(copy.device_name));
+  if (id == urnet::SidecarStorageCopyCopying)
+    return Format(T_("storage_copy_copying", "Copying, {0} of {1}"),
+                  SizeInSentence(copy.done_byte_count), SizeInSentence(copy.total_byte_count));
+  if (id == urnet::SidecarStorageCopyCurrent)
+    return Format(T_("storage_copy_current", "Has everything until {}"), until);
+  if (id == urnet::SidecarStorageCopyBehind)
+    return Format(T_("storage_copy_behind", "Catching up. Has everything until {}"), until);
+  if (id == urnet::SidecarStorageCopyFull)
+    return Format(T_("storage_copy_full", "No room left on {}"), DeviceIn(copy.device_name));
+  if (id == urnet::SidecarStorageCopyDamaged)
+    return T_("storage_copy_damaged", "Part of it is damaged and is copied again");
+  if (id == urnet::SidecarStorageCopyLeaving) return T_("storage_copy_leaving", "Being deleted");
+  return {};
+}
+
+class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
+ public:
+  explicit StorageCopiesScreen(const ScreenContext& context)
+      : ControllerScreen(context, T_("storage_copy_title", "Full copies")) {
+    ShowsNetwork();
+    column().AddCard(notice_);
+    read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
+    column().AddBlock(read_);
+    about_ = MakeParagraph({});
+    column().AddBlock(*about_);
+    holder_ = column().AddNote({});
+    work_.AddBlock(progress_);
+    column().AddCard(work_);
+    column().AddCard(copies_);
+    otherTitle_ = column().AddTitle(T_("remote_harnesses_devices", "Your other devices"));
+    column().AddCard(other_);
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openStorageCopiesViewController(api);
+    });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    const ReadView view = ReadViewFor(
+        snapshot, {T_("storage_unread", "Your storage couldn’t be read."),
+                   T_("storage_unread", "Your storage couldn’t be read.")});
+    read_.Show(view);
+    const Snapshot now = view.body == ReadBody::Content ? *snapshot : Snapshot{};
+    notice_.Show(snapshot ? NoticeText(snapshot->notice_id, snapshot->notice_text) : "",
+                 Action{T_("dismiss", "Dismiss"),
+                        [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
+    PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
+    const std::string holder = DeviceIn(now.holder_name);
+    Set(*about_, view.body == ReadBody::Content
+                     ? Format(T_("storage_copy_about",
+                                 "A full copy on another device keeps your files if {} is lost."),
+                              holder)
+                     : std::string());
+    Set(*holder_, now.holder_removed
+                      ? Format(T_("storage_copy_removed", "{} is no longer in your network."),
+                               holder)
+                  : 0 < now.away_since_millis
+                      ? Format(T_("storage_copy_away", "{0} hasn’t been online since {1}."),
+                               holder, InSentence(MomentText(now.away_since_millis)))
+                      : std::string());
+    DrawTakeOver(now);
+    DrawRows(now);
+  }
+
+ private:
+  static void Set(Gtk::Label& label, const std::string& text) {
+    label.set_text(text);
+    label.set_visible(!text.empty());
+  }
+
+  void DrawTakeOver(const Snapshot& now) {
+    const std::string& id = now.take_over_id;
+    work_.set_visible(!id.empty());
+    if (id.empty()) return;
+    const std::string device = DeviceIn(now.take_over_name);
+    if (id == urnet::SidecarStorageTakeOverDone) {
+      progress_.Show(ProgressOfCount(1, 0, 1),
+                     Format(T_("storage_copy_took_over", "Your network’s storage is on {} now."),
+                            device));
+      return;
+    }
+    ShowBringing(progress_, now, now.take_over_name,
+                 Format(T_("storage_copy_taking_over", "{} is taking over your storage"), device));
+  }
+
+  void DrawRows(const Snapshot& now) {
+    std::vector<Copy> copies, others;
+    for (const Copy& row : ValuesOf(now.rows))
+      (row.group_id == urnet::SidecarStorageCopyGroupCopies ? copies : others).push_back(row);
+    otherTitle_->set_visible(!others.empty());
+    ShowGroup(copies_, copies, now);
+    ShowGroup(other_, others, now);
+  }
+
+  void ShowGroup(KeyedGroup& group, const std::vector<Copy>& rows, const Snapshot& now) {
+    std::vector<std::string> keys;
+    for (const Copy& row : rows) keys.push_back(row.key);
+    group.Show(keys, [&](Row& row, size_t at) { DrawCopy(row, rows[at], now); });
+  }
+
+  void DrawCopy(Row& row, const Copy& copy, const Snapshot& now) {
+    row.ShowWhole();
+    row.SetTitle(copy.device_name.empty() ? T_("remote_harnesses_unnamed", "Unnamed device")
+                                          : account::Outside(copy.device_name));
+    row.SetPill(copy.this_device
+                    ? std::optional<Pill>(Pill{T_("manage_devices_this_device", "This device")})
+                    : std::nullopt);
+    row.SetNoteLines(-1);
+    std::string note = StateText(copy);
+    if (0 < copy.unread_count)
+      note += (note.empty() ? "" : "\n") +
+              Format(TN_("storage_copy_unread",
+                         "{} repository isn’t copied, since this device can’t read it",
+                         "{} repositories aren’t copied, since this device can’t read them",
+                         copy.unread_count),
+                     CountText(copy.unread_count));
+    row.SetNote(note);
+    const std::string key = copy.key;
+    const Action remove{T_("storage_copy_remove", "Remove copy"),
+                        [this, key, name = copy.device_name] { AskRemove(key, name); }, true};
+    if (!now.act_id.empty()) {
+      row.SetValue({});
+    } else if (copy.action_id == urnet::SidecarStorageCopyActionAdd) {
+      row.SetAction({T_("storage_copy_add", "Keep a copy"),
+                     [this, key] { Act([key](const Controller& c) { c.add(key); }); }});
+    } else if (copy.action_id == urnet::SidecarStorageCopyActionTakeOver) {
+      const Action takeOver{T_("storage_copy_take_over", "Use this copy"),
+                            [this, copy, holder = now.holder_name] { AskTakeOver(copy, holder); },
+                            true};
+      if (copy.can_remove) {
+        row.SetMenu({takeOver, remove});
+      } else {
+        row.SetAction(takeOver);
+      }
+    } else if (copy.action_id == urnet::SidecarStorageCopyActionRemove) {
+      row.SetAction(remove);
+    } else {
+      row.SetValue({});
+    }
+    row.SetBusy(!now.act_id.empty() && now.act_key == copy.key);
+  }
+
+  void AskRemove(const std::string& key, const std::string& name) {
+    Confirm(*this,
+            {Format(T_("storage_copy_remove_title", "Remove the copy on {}?"), DeviceIn(name)),
+             T_("storage_copy_remove_body", "Your files stay in your network’s storage."),
+             T_("storage_copy_remove", "Remove copy"), true},
+            [this, key] { Act([key](const Controller& c) { c.remove(key); }); });
+  }
+
+  // What was saved only on the holder after the copy's time is gone with this.
+  void AskTakeOver(const Copy& copy, const std::string& holder) {
+    const std::string device = DeviceIn(copy.device_name);
+    Confirm(*this,
+            {Format(T_("storage_copy_take_over_title", "Use the copy on {}?"), device),
+             Format(T_("storage_copy_take_over_body",
+                       "{0} keeps your network’s storage from now on. The copy has everything "
+                       "until {1}. What was saved only on {2} after that is gone, and {2} can’t "
+                       "be used for storage again."),
+                    device, InSentence(MomentText(copy.current_at_millis)), DeviceIn(holder)),
+             T_("storage_copy_take_over", "Use this copy"), true},
+            [this, key = copy.key] { Act([key](const Controller& c) { c.takeOver(key); }); });
+  }
+
+  MessageCard notice_;
+  HeadRead read_;
+  Gtk::Label* about_ = nullptr;
+  Gtk::Label* holder_ = nullptr;
+  Group work_;
+  Progress progress_;
+  KeyedGroup copies_;
+  Gtk::Label* otherTitle_ = nullptr;
+  KeyedGroup other_;
+};
+
+#ifdef UR_DEVELOPER_SHELL
+Copy SampleCopy(const char* key, const char* group, const char* name, const char* state,
+                const char* action) {
+  Copy copy;
+  copy.key = key;
+  copy.group_id = group;
+  copy.device_name = name;
+  copy.state_id = state;
+  copy.action_id = action;
+  copy.current_at_millis = 1'766'000'000'000;
+  return copy;
+}
+
+Snapshot Sample() {
+  Snapshot now;
+  now.read = SampleRead<urnet::SidecarReadState>("content");
+  now.offered = true;
+  now.holder_kind_id = urnet::SidecarStorageHolderDevice;
+  now.holder_name = "nas";
+  constexpr const char* kCopies = urnet::SidecarStorageCopyGroupCopies;
+  constexpr const char* kOther = urnet::SidecarStorageCopyGroupOther;
+  constexpr const char* kRemove = urnet::SidecarStorageCopyActionRemove;
+  std::vector<Copy> rows = {
+      SampleCopy("1", kCopies, "sam-laptop", urnet::SidecarStorageCopyCurrent, kRemove),
+      SampleCopy("2", kCopies, "studio", urnet::SidecarStorageCopyCopying, kRemove),
+      SampleCopy("3", kCopies, "travel-laptop-with-a-long-name", urnet::SidecarStorageCopyFull,
+                 kRemove),
+      SampleCopy("4", kOther, "office-desktop", urnet::SidecarStorageCopyNone,
+                 urnet::SidecarStorageCopyActionAdd)};
+  rows[0].this_device = true;
+  rows[0].unread_count = 2;
+  rows[1].done_byte_count = 1'200'000'000;
+  rows[1].total_byte_count = 3'000'000'000;
+  now.rows = rows;
+  now.copy_count = 1;
+  return now;
+}
+
+void AddPreviews(Areas& areas) {
+  const auto add = [&areas](const std::string& name, const Snapshot& sample) {
+    areas.AddPreview(name, {Section::Account, {}, MakesSample<StorageCopiesScreen>(sample)});
+  };
+  add("storage-copies", Sample());
+  Snapshot lost = Sample();
+  lost.away_since_millis = 1'766'000'000'000;
+  lost.rows->at(0).action_id = urnet::SidecarStorageCopyActionTakeOver;
+  lost.rows->at(0).can_remove = true;
+  add("storage-copies-lost", lost);
+  lost.away_since_millis = 0;
+  lost.holder_removed = true;
+  lost.take_over_id = urnet::SidecarStorageTakeOverRunning;
+  lost.take_over_name = "sam-laptop";
+  lost.done_byte_count = 1'000'000'000;
+  lost.total_byte_count = 3'000'000'000;
+  add("storage-copies-taking-over", lost);
+  lost.take_over_id = urnet::SidecarStorageTakeOverDone;
+  add("storage-copies-took-over", lost);
+}
+#endif
+
+}  // namespace
+
+void AddStorageCopies(Areas& areas) {
+  areas.AddScreen(kStorageCopies, MakesScreen<StorageCopiesScreen>());
+#ifdef UR_DEVELOPER_SHELL
+  AddPreviews(areas);
+#endif
+}
+
+}  // namespace urnw::sidecar::storage

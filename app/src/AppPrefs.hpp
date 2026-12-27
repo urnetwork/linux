@@ -33,6 +33,8 @@
 //                             string   the network whose sign-in ended because it was
 //                                    deleted, until its data is erased here
 //                                    (sidecar/account/DeletedNetwork.hpp)
+//   "storage_join_shown"      string   the network whose page "Bring this device's
+//                                    files in" already opened by itself here
 //   "dns_settings_mirrored:<host>/<env>"
 //                             bool   one network space's dns settings mirror
 //                                    holds every write since it last matched
@@ -64,6 +66,8 @@ namespace urnw::prefs {
 // It governs the NEXT launch only. Nothing reads it after startup, so turning
 // it on connects nothing now.
 inline constexpr const char* kConnectOnLaunchKey = "connect_on_launch";
+
+inline constexpr const char* kStorageJoinShownKey = "storage_join_shown";
 
 // Whether the traffic dns settings the GUI keeps in one network space's
 // LocalState hold every write this app made since they last matched the

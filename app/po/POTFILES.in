@@ -318,7 +318,11 @@ src/sidecar/storage/LeftStorage.cpp
 src/sidecar/storage/OldVersionsScreen.cpp
 src/sidecar/storage/Repositories.cpp
 src/sidecar/storage/RepositoryAccess.cpp
+src/sidecar/storage/StorageBringBackScreen.cpp
+src/sidecar/storage/StorageBrought.hpp
 src/sidecar/storage/StorageConflictsScreen.cpp
+src/sidecar/storage/StorageCopiesScreen.cpp
+src/sidecar/storage/StorageJoinScreen.cpp
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp

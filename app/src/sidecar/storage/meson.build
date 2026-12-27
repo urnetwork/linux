@@ -5,7 +5,10 @@ sidecar_sources += files(
   'Repositories.cpp',
   'RepositoryAccess.cpp',
   'StorageArea.cpp',
+  'StorageBringBackScreen.cpp',
   'StorageConflictsScreen.cpp',
+  'StorageCopiesScreen.cpp',
+  'StorageJoinScreen.cpp',
   'StorageMoveScreen.cpp',
   'StoragePairScreen.cpp',
   'StorageScreen.cpp',
@@ -15,6 +18,7 @@ sidecar_sources += files(
 sidecar_test_sources += files(
   '../../../tests/SidecarOldVersionsTest.cpp',
   '../../../tests/SidecarStorageConflictsTest.cpp',
+  '../../../tests/SidecarStorageJoinTest.cpp',
   '../../../tests/SidecarStorageStatesTest.cpp',
   '../../../tests/SidecarRepositoriesTest.cpp',
   '../../../tests/SidecarStorageTest.cpp',

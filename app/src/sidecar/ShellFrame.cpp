@@ -212,6 +212,9 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   // a dialog over whatever is open
   if (const auto asks = areas_.FindPart("private_input"))
     content_.append(*asks(content_, ContextFor({})));
+  // and a page that comes once by itself
+  if (const auto first = areas_.FindPart("storage_join_first"))
+    content_.append(*first(content_, ContextFor({})));
 
   // today's pages have no way back of their own: the rail was it
   appBar_.add_css_class("ur-sc-bar");
@@ -266,6 +269,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
 }
 
 ShellFrame::~ShellFrame() {
+  over_.reset();
   followers_.clear();
   stateConnection_.disconnect();
   textConnection_.disconnect();
@@ -320,7 +324,32 @@ ScreenContext ShellFrame::ContextFor(const Route& route) {
   return {host_, notices_, route,
           [this, route](Route next) { OpenFrom(route, std::move(next)); },
           [this](Section section, std::vector<Route> routes) { Follow(section, std::move(routes)); },
-          [this] { Back(); }};
+          [this] { Back(); },
+          [this](Route first, const std::string& title) { OpenOver(std::move(first), title); }};
+}
+
+// One at a time: a second page that comes by itself while the first is open waits in its own
+// place, where the person finds it.
+void ShellFrame::OpenOver(Route first, const std::string& title) {
+  auto* window = dynamic_cast<Gtk::Window*>(content_.get_root());
+  if (!window || over_) return;
+  const std::weak_ptr<bool> alive = alive_;
+  over_ = std::make_unique<ScreenWindow>(
+      *window, host_, areas_, title, std::move(first),
+      [this, alive](Section section, std::vector<Route> routes) {
+        host_.loops().main([this, alive, section, routes = std::move(routes)] {
+          if (alive.expired()) return;
+          over_.reset();
+          Follow(section, routes);
+        });
+      });
+  // after the press that closed it
+  over_->signal_hide().connect([this, alive] {
+    host_.loops().main([this, alive] {
+      if (!alive.expired() && over_ && !over_->get_visible()) over_.reset();
+    });
+  });
+  over_->present();
 }
 
 Screen* ShellFrame::MakeScreen(const Route& route) {

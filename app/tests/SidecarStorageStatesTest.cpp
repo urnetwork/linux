@@ -29,11 +29,17 @@ UR_TEST(SidecarStorageStates_EachReasonThatItIsNotOpenHasItsWords) {
   UR_EXPECT_TRUE(wiring::Contains(page, "notOpen_.Show(snapshot ? NotOpenText("));
 }
 
-UR_TEST(SidecarStorageStates_AStoreOfItsOwnIsSaidAndAnUnknownReasonIsNot) {
-  const std::string words = wiring::FunctionBody(Page(), "std::string ApartText(");
-  UR_EXPECT_TRUE(wiring::Before(words, "SidecarStorageApartKeeps", "\"storage_apart_keeps_own\""));
-  UR_EXPECT_TRUE(wiring::Before(words, "SidecarStorageApartOutside", "\"storage_apart_outside\""));
-  UR_EXPECT_TRUE(wiring::Before(words, "\"storage_apart_outside\"", "return {};"));
+// A store of this device's own has a row that brings its files in, first of all, and no
+// sentence that it can't.
+UR_TEST(SidecarStorageStates_AStoreOfItsOwnHasItsRow) {
+  const std::string page = Page();
+  UR_EXPECT_FALSE(wiring::Contains(page, "apart_id"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "if (!storage.join_state_id.empty()) keys.insert(keys.begin(), \"join\");"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "context().open(Route{kStorageJoin});"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "if (storage.can_keep_copies) keys.push_back(\"copies\");"));
+  UR_EXPECT_TRUE(wiring::Before(page, "if (storage.can_export) keys.push_back(\"export\");",
+                                "if (storage.can_bring_back) keys.push_back(\"back\");"));
 }
 
 UR_TEST(SidecarStorageStates_KeptOfflineShowsTheSnapshot) {
