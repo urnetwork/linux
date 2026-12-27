@@ -326,12 +326,16 @@ class QuickLogin::Window : public Gtk::Window {
 
   // The chosen row stays in sight as Up and Down go through the list.
   void Reveal(Row& row) {
-    Glib::signal_idle().connect_once([this, alive = std::weak_ptr<bool>(alive_), &row] {
-      if (alive.expired() || row.get_parent() != rows_) return;
-      const auto place = row.compute_bounds(*rows_);
-      if (!place) return;
-      scroller_.get_vadjustment()->clamp_page(place->get_y(),
-                                              place->get_y() + place->get_height());
+    // held until then: the next letter can take the row away first
+    GtkWidget* const widget = GTK_WIDGET(g_object_ref(row.gobj()));
+    Glib::signal_idle().connect_once([this, alive = std::weak_ptr<bool>(alive_), widget] {
+      graphene_rect_t place;
+      if (!alive.expired() && gtk_widget_is_ancestor(widget, GTK_WIDGET(rows_->gobj())) &&
+          gtk_widget_compute_bounds(widget, GTK_WIDGET(rows_->gobj()), &place)) {
+        scroller_.get_vadjustment()->clamp_page(place.origin.y,
+                                                place.origin.y + place.size.height);
+      }
+      g_object_unref(widget);
     });
   }
 

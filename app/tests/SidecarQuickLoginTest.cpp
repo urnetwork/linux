@@ -48,3 +48,22 @@ UR_TEST(QuickLoginKeepsNoSecretAndTypesNone) {
   // the person's own switch, off where it was never pressed
   UR_EXPECT_TRUE(shortcut.find("prefs::Get(kPref, false)") != std::string::npos);
 }
+
+// The page of a saved passkey opens the login's own site through the app's one launcher,
+// and leads to the browsers where none is connected.
+UR_TEST(PasskeyPageOpensItsSiteInTheBrowser) {
+  const std::string page = wiring::ReadCode("sidecar/burner/PasskeyScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "openPasskeyUseViewController(api, entry)"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "url_ = content ? snapshot->url : std::string();"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "ext_launch::OpenUri(url_)"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "open({place::kBrowsers})"));
+  const std::string category = wiring::ReadCode("sidecar/burner/CategoryScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(category, "place::kPasskey"));
+}
+
+// The browser's own process answers before the app has a window, a log or its instance.
+UR_TEST(NativeHostComesBeforeEverythingElse) {
+  const std::string entry = wiring::FunctionBody(wiring::ReadCode("main.cpp"), "int main(");
+  UR_EXPECT_TRUE(wiring::Before(entry, "native_host::RunIfStarted(argc, argv)", "setlocale("));
+  UR_EXPECT_TRUE(wiring::Before(entry, "native_host::RunIfStarted(argc, argv)", "Gtk::Application::create("));
+}
