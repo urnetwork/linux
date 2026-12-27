@@ -434,9 +434,10 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
   PasswordRefused(join_->state == urnet::SidecarSessionJoinEnded &&
                   join_->error_id == urnet::SidecarUnlockNotInstalled);
   joined_.ShowNote(join_->state == urnet::SidecarSessionJoinLive ? T_("bot_sessions_join_scope",
-                                                                      "Watch messages and send "
-                                                                      "prompts. If the agent is "
-                                                                      "busy, your prompt waits.")
+                                                                      "Watch messages and "
+                                                                      "send prompts. If the "
+                                                                      "session is busy, your "
+                                                                      "prompt waits.")
                                                                  : "");
   // the draft goes once its prompt arrived, and stays where it didn't, or where the
   // person typed on

@@ -942,10 +942,10 @@ msgctxt "agent_prefs_add"
 msgid "Add folder"
 msgstr "Aggiungi cartella"
 
-#. Android T34, Agents settings for instructions, personal defaults and open work. When a harness session is busy
+#. Android T34, Agents settings for instructions, personal defaults and open work. When a session of a harness is busy
 msgctxt "agent_prefs_busy"
-msgid "When a harness session is busy"
-msgstr "Quando una sessione dell’agente è occupata"
+msgid "When a session is busy"
+msgstr "Quando una sessione è occupata"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.
 msgctxt "agent_prefs_busy_help"
@@ -1197,8 +1197,8 @@ msgstr "Cancella tutto"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.
 msgctxt "amp_erase_all_body"
-msgid "Your agents start without it. This can’t be undone."
-msgstr "I tuoi agenti partiranno senza questa memoria. L’operazione non può essere annullata."
+msgid "Your sessions start without it. This can’t be undone."
+msgstr "Le tue sessioni partiranno senza questa memoria. L’operazione non può essere annullata."
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.
 msgctxt "amp_erase_all_title"
@@ -2849,10 +2849,10 @@ msgctxt "approval_field_weight"
 msgid "Share of connections (weight)"
 msgstr "Quota di connessioni (peso)"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the session is already working.
 msgctxt "approval_field_when_busy"
-msgid "If the agent is busy"
-msgstr "Se l’agente è occupato"
+msgid "If the session is busy"
+msgstr "Se la sessione è occupata"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.
 msgctxt "approval_field_why"
@@ -3174,10 +3174,10 @@ msgctxt "approval_note_check_asks"
 msgid "This wasn’t approved automatically."
 msgstr "Non è stato approvato automaticamente."
 
-#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open in a harness, for example Claude Code, on one of the person’s devices.
 msgctxt "approval_note_check_attached"
-msgid "It gives work to an agent app on one of your devices."
-msgstr "Affida un lavoro a un’app di agenti su uno dei tuoi dispositivi."
+msgid "It gives work to a session on one of your devices."
+msgstr "Affida un lavoro a una sessione su uno dei tuoi dispositivi."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Budget = the most the work may spend.
 msgctxt "approval_note_check_budget"
@@ -3421,8 +3421,8 @@ msgstr "Le email a questo dominio vengono inviate anche se il suo server non pu�
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.
 msgctxt "approval_note_does_manage_agents"
-msgid "This device can give tasks to the agents there, steer them and stop them. They spend their sponsor’s budget. It can’t start new agents or open a shell."
-msgstr "Questo dispositivo potrà dare compiti agli agenti lì, guidarli e fermarli. Spendono il budget del loro sponsor. Non potrà avviare nuovi agenti né aprire una shell."
+msgid "This device can give tasks to the sessions there, steer them and stop them. They spend their sponsor’s budget. It can’t start new sessions or open a shell."
+msgstr "Questo dispositivo potrà dare compiti alle sessioni lì, guidarle e fermarle. Spendono il budget del loro sponsor. Non potrà avviare nuove sessioni né aprire una shell."
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.
 msgctxt "approval_note_does_move_tag"
@@ -4024,7 +4024,7 @@ msgctxt "approval_word_invited"
 msgid "Invited accounts"
 msgstr "Account invitati"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the software on that device chooses to wait or to start a new session.
 msgctxt "approval_word_it_decides"
 msgid "The other device decides"
 msgstr "Decide l’altro dispositivo"
@@ -4074,7 +4074,7 @@ msgctxt "approval_word_network_members"
 msgid "Members of your network"
 msgstr "I membri della tua rete"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the task starts a new session.
 msgctxt "approval_word_new_session"
 msgid "New session"
 msgstr "Nuova sessione"
@@ -4389,7 +4389,7 @@ msgctxt "approval_word_visitors_required"
 msgid "Required"
 msgstr "Obbligatorio"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy.
 msgctxt "approval_word_waits"
 msgid "The task waits"
 msgstr "L’attività aspetta"
@@ -6304,8 +6304,8 @@ msgstr "Qui non c’è nulla che corrisponda."
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.
 msgctxt "bot_agents_none_active"
-msgid "No agents are active"
-msgstr "Nessun agente attivo"
+msgid "No sessions are active"
+msgstr "Nessuna sessione attiva"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when sending failed for every agent; the message stays in the box.
 msgctxt "bot_agents_not_sent"
@@ -6778,8 +6778,8 @@ msgstr "Pronto"
 
 #. Harnesses (T2).
 msgctxt "bot_harnesses_search"
-msgid "Search harnesses and agents"
-msgstr "Cerca harness e agenti"
+msgid "Search harnesses and sessions"
+msgstr "Cerca harness e sessioni"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The screen's title.
 msgctxt "bot_harnesses_title"
@@ -7213,8 +7213,8 @@ msgstr "Impossibile leggere questo avviso qui"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.
 msgctxt "bot_run_open_failed"
-msgid "This device couldn’t get ready to run agents"
-msgstr "Impossibile preparare il dispositivo per eseguire agenti"
+msgid "This device couldn’t get ready to run sessions"
+msgstr "Impossibile preparare il dispositivo per eseguire sessioni"
 
 #. The Bot’s run (T1): the title of a tool’s whole output.
 msgctxt "bot_run_output"
@@ -7448,8 +7448,8 @@ msgstr "Continua"
 
 #. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
 msgctxt "bot_session_stop_unsure"
-msgid "The agent may not have stopped. If it’s still working, stop it again."
-msgstr "L’agente potrebbe non essersi fermato. Se è ancora al lavoro, fermalo di nuovo."
+msgid "The session may not have stopped. If it’s still working, stop it again."
+msgstr "La sessione potrebbe non essersi fermata. Se è ancora al lavoro, fermala di nuovo."
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).
 msgctxt "bot_sessions_another_device"
@@ -7508,8 +7508,8 @@ msgstr "In uso su {}"
 
 #. Android Bot T9 and T2. Explain the limited actions on this session and what happens while busy.
 msgctxt "bot_sessions_join_scope"
-msgid "Watch messages and send prompts. If the agent is busy, your prompt waits."
-msgstr "Leggi i messaggi e invia istruzioni. Se l’agente è occupato, la tua istruzione resterà in attesa."
+msgid "Watch messages and send prompts. If the session is busy, your prompt waits."
+msgstr "Leggi i messaggi e invia istruzioni. Se la sessione è occupata, la tua istruzione resterà in attesa."
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md). Last activity detail for a session result. {time} is a localized date and time.
 msgctxt "bot_sessions_last_active"
@@ -7528,8 +7528,8 @@ msgstr "Impossibile leggere le sessioni."
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown while this device's harness is not open yet (the run screen opens it).
 msgctxt "bot_sessions_no_harness"
-msgid "Sessions show here once this device is ready to run agents."
-msgstr "Le sessioni compariranno qui quando questo dispositivo sarà pronto a eseguire agenti."
+msgid "Sessions show here once this device is ready to run them."
+msgstr "Le sessioni compariranno qui quando questo dispositivo sarà pronto a eseguirle."
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md). Complete local search returned no matches.
 msgctxt "bot_sessions_no_matches"
@@ -7608,8 +7608,8 @@ msgstr "Questo dispositivo la riprende dal suo ultimo messaggio e la sua cronolo
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.
 msgctxt "bot_sessions_switch_live"
-msgid "Its agent is still at work, so it can’t be switched into until it stops."
-msgstr "Il suo agente sta ancora lavorando, quindi non puoi passarci finché non si ferma."
+msgid "This session is still at work, so it can’t be switched into until it stops."
+msgstr "Questa sessione sta ancora lavorando, quindi non puoi passarci finché non si ferma."
 
 #. The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.
 msgctxt "bot_sessions_switch_live_on"
@@ -7618,8 +7618,8 @@ msgstr "È al lavoro su {}. Potrai passarci quando sarà inattiva."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.
 msgctxt "bot_sessions_switch_live_unknown"
-msgid "Whether its agent is still at work couldn’t be read, so it can’t be switched into now."
-msgstr "Non è stato possibile sapere se il suo agente sta ancora lavorando, quindi ora non puoi passarci."
+msgid "Whether this session is still at work couldn’t be read, so it can’t be switched into now."
+msgstr "Non è stato possibile sapere se questa sessione sta ancora lavorando, quindi ora non puoi passarci."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown when the session's model can't run on this device. {model} is a model's name, such as gemma-4-12b, never translated.
 msgctxt "bot_sessions_switch_model_elsewhere"
@@ -23312,8 +23312,8 @@ msgstr "Nome di rete non disponibile"
 
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_explained"
-msgid "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
-msgstr "I dispositivi abbinati accedono ai servizi e agli agenti reciproci e leggono la posta dal dispositivo che la riceve. Ciascuno conserva il proprio spazio di archiviazione."
+msgid "Paired devices reach each other’s services and sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgstr "I dispositivi abbinati accedono ai servizi e alle sessioni reciproci e leggono la posta dal dispositivo che la riceve. Ciascuno conserva il proprio spazio di archiviazione."
 
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_indexer"
@@ -32689,8 +32689,8 @@ msgstr "Sposta su URnetwork"
 
 #. On the second device, near the end of its part: what it had is put together with what is there already.
 msgctxt "storage_move_together"
-msgid "Bringing your sessions, agents and mail together"
-msgstr "Unione delle tue sessioni, dei tuoi agenti e della posta"
+msgid "Bringing your sessions and mail together"
+msgstr "Unione delle tue sessioni e della posta"
 
 #. On the second device, while its part runs. {names} is a list.
 msgctxt "storage_move_trash"
@@ -32892,10 +32892,10 @@ msgctxt "storage_pair_ended"
 msgid "Pairing ended"
 msgstr "Abbinamento terminato"
 
-#. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
+#. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
 msgctxt "storage_pair_intro"
-msgid "Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
-msgstr "I dispositivi abbinati accedono ai rispettivi servizi e agenti e leggono la posta dal dispositivo che la riceve. Ognuno mantiene il proprio spazio di archiviazione. Tieni aperta l’app su entrambi."
+msgid "Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
+msgstr "I dispositivi abbinati accedono ai rispettivi servizi e sessioni e leggono la posta dal dispositivo che la riceve. Ognuno mantiene il proprio spazio di archiviazione. Tieni aperta l’app su entrambi."
 
 #. Paired devices: under the name of the device that receives the network's mail
 msgctxt "storage_pair_mail"
@@ -32954,8 +32954,8 @@ msgstr "Dissocia"
 
 #. Paired devices: what follows from unpairing, before the person confirms
 msgctxt "storage_pair_unpair_body"
-msgid "After that, neither device reaches the other’s services, agents or mail. Each keeps its own storage."
-msgstr "Dopo, nessuno dei due dispositivi raggiunge servizi, agenti o posta dell’altro. Ciascuno tiene il proprio spazio di archiviazione."
+msgid "After that, neither device reaches the other’s services, sessions or mail. Each keeps its own storage."
+msgstr "Dopo, nessuno dei due dispositivi raggiunge servizi, sessioni o posta dell’altro. Ciascuno tiene il proprio spazio di archiviazione."
 
 #. Paired devices: asks before unpairing {device}
 msgctxt "storage_pair_unpair_title"
@@ -34827,8 +34827,8 @@ msgstr "Chiavi dei provider personali dei membri"
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.
 msgctxt "team_own_keys_about"
-msgid "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
-msgstr "I membri possono usare agenti con una chiave del proprio account presso un provider. In quel caso il provider addebita i costi a loro, non al team."
+msgid "Members can run sessions on a key from their own account at a provider. The provider then bills them, not the team."
+msgstr "I membri possono usare sessioni con una chiave del proprio account presso un provider. In quel caso il provider addebita i costi a loro, non al team."
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.
 msgctxt "team_own_keys_elsewhere"
@@ -34837,8 +34837,8 @@ msgstr "Un amministratore può cambiarlo su un altro dispositivo."
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.
 msgctxt "team_own_keys_off_effect"
-msgid "An agent that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
-msgstr "Un agente che usa la chiave di un membro si ferma prima della sua prossima richiesta a un modello. I membri conservano le chiavi e potranno usarle di nuovo quando riattiverai questa opzione."
+msgid "A session that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
+msgstr "Una sessione che usa la chiave di un membro si ferma prima della sua prossima richiesta a un modello. I membri conservano le chiavi e potranno usarle di nuovo quando riattiverai questa opzione."
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.
 msgctxt "team_own_keys_off_title"

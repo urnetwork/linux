@@ -132,7 +132,7 @@ inline Words MovePhaseWords(std::string_view phase) {
             "This device is changing over, which takes about a minute. You can read everything. "
             "What you write now is saved here and sent afterwards."};
   if (phase == "together")
-    return {"storage_move_together", "Bringing your sessions, agents and mail together"};
+    return {"storage_move_together", "Bringing your sessions and mail together"};
   return {nullptr, nullptr};
 }
 

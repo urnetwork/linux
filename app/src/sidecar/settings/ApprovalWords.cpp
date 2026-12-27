@@ -148,7 +148,7 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "member") return T_("approval_field_member", "Member");
   if (label == "device") return T_("approval_field_device", "Device");
   if (label == "mode") return T_("approval_field_mode", "How it starts");
-  if (label == "when_busy") return T_("approval_field_when_busy", "If the agent is busy");
+  if (label == "when_busy") return T_("approval_field_when_busy", "If the session is busy");
   if (label == "folder") return T_("approval_field_folder", "Folder");
   if (label == "file") return T_("approval_field_file", "File");
   if (label == "file_text") return T_("approval_field_file_text", "Text of the file");
@@ -421,7 +421,7 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_check_asks", "This wasn’t approved automatically.");
   if (id == "check_attached")
     return T_("approval_note_check_attached",
-              "It gives work to an agent app on one of your devices.");
+              "It gives work to a session on one of your devices.");
   if (id == "check_budget")
     return T_("approval_note_check_budget",
               "Its budget is above what can be approved automatically.");
@@ -563,8 +563,9 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "in between could read it.");
   if (id == "does_manage_agents")
     return T_("approval_note_does_manage_agents",
-              "This device can give tasks to the agents there, steer them and stop them. They "
-              "spend their sponsor’s budget. It can’t start new agents or open a shell.");
+              "This device can give tasks to the sessions there, steer them and stop them. "
+              "They spend their sponsor’s budget. It can’t start new sessions or open a "
+              "shell.");
   if (id == "does_move_tag")
     return T_("approval_note_does_move_tag", "This push moves a tag that the git host has now.");
   if (id == "does_open_address")

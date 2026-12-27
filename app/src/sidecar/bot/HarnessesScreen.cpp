@@ -57,7 +57,7 @@ HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
 
   head_.AddTitle(T_("remote_harnesses_devices", "Your other devices"));
   search_ = MakeSearch(
-      T_("bot_harnesses_search", "Search harnesses and agents"), [this](const std::string& query) {
+      T_("bot_harnesses_search", "Search harnesses and sessions"), [this](const std::string& query) {
         query_ = query;
         Act([filter = filter_, query](const Controller& c) { c.search(filter, query); });
       });

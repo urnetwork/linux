@@ -26,17 +26,14 @@ std::string SessionName(const std::string& label, const std::string& key) {
 std::string SessionErrorWords(const std::string& errorId, const std::string& other) {
   if (errorId == urnet::SidecarSessionErrorNoHarness)
     return T_("bot_sessions_no_harness",
-              "Sessions show here once this "
-              "device is ready to run agents.");
+              "Sessions show here once this device is ready to run them.");
   if (errorId == urnet::SidecarSessionErrorLive)
     return T_("bot_sessions_switch_live",
-              "Its agent is still at work, so it "
-              "can’t be switched into until it "
-              "stops.");
+              "This session is still at work, so it can’t be switched into until it stops.");
   if (errorId == urnet::SidecarSessionErrorLiveUnknown) {
     return T_("bot_sessions_switch_live_unknown",
-              "Whether its agent is still at work couldn’t be read, so it can’t be switched "
-              "into now.");
+              "Whether this session is still at work couldn’t be read, so it can’t be "
+              "switched into now.");
   }
   if (errorId == urnet::SidecarSessionErrorNotHeld)
     return T_("bot_sessions_switch_not_held",

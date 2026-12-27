@@ -136,9 +136,9 @@ void AgentSettingsScreen::MakeDefaults() {
                        "copy of the model, and the first to answer is kept. You pay for both. "
                        "Auto does this only while you’re watching the run."));
 
-  defaults_.AddTitle(T_("agent_prefs_busy", "When a harness session is busy"));
+  defaults_.AddTitle(T_("agent_prefs_busy", "When a session is busy"));
   busy_ = Gtk::make_managed<Choice>(
-      T_("agent_prefs_busy", "When a harness session is busy"),
+      T_("agent_prefs_busy", "When a session is busy"),
       std::vector<Option>{
           {urnet::SidecarAgentWhenBusyAuto, T_("auto", "Auto")},
           {urnet::SidecarAgentWhenBusyNewSession, T_("bot_run_new_session", "New session")},

@@ -290,7 +290,7 @@ void RemoteScreen::DrawHead(const urnet::SidecarThreadSnapshot& snapshot) {
       // until the person has sent one
       : can_.prompt && told_.sent_count == 0
           ? T_("bot_sessions_join_scope",
-               "Watch messages and send prompts. If the agent is busy, your prompt waits.")
+               "Watch messages and send prompts. If the session is busy, your prompt waits.")
           : "");
   SetWords(files_,
            session_.name.empty()
@@ -375,7 +375,7 @@ void RemoteScreen::DrawTelling(const urnet::SidecarThreadSnapshot& snapshot) {
   } else if (told_.failed == urnet::SidecarThreadToldStop && snapshot.running) {
     // an agent that is no longer at work has nothing to stop
     failed = T_("bot_session_stop_unsure",
-                "The agent may not have stopped. If it’s still working, stop it again.");
+                "The session may not have stopped. If it’s still working, stop it again.");
   }
   unsent_.Show(failed);
   // where it takes no message now, what was typed stays to be read and copied

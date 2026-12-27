@@ -426,7 +426,7 @@ void FeedScreen::DrawAgents() {
   if (read) {
     active =
         shown_->active_count == 0
-            ? std::string(T_("bot_agents_none_active", "No agents are active"))
+            ? std::string(T_("bot_agents_none_active", "No sessions are active"))
             : Format(TN_("bot_agents_active", "{} active", "{} active", Many(shown_->active_count)),
                      CountText(shown_->active_count));
   }

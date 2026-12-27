@@ -940,10 +940,10 @@ msgctxt "agent_prefs_add"
 msgid "Add folder"
 msgstr "添加文件夹"
 
-#. Android T34, Agents settings for instructions, personal defaults and open work. When a harness session is busy
+#. Android T34, Agents settings for instructions, personal defaults and open work. When a session of a harness is busy
 msgctxt "agent_prefs_busy"
-msgid "When a harness session is busy"
-msgstr "执行会话忙碌时"
+msgid "When a session is busy"
+msgstr "会话忙碌时"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.
 msgctxt "agent_prefs_busy_help"
@@ -1195,8 +1195,8 @@ msgstr "全部清除"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.
 msgctxt "amp_erase_all_body"
-msgid "Your agents start without it. This can’t be undone."
-msgstr "你的智能体启动时将不再有这些记忆。此操作无法撤销。"
+msgid "Your sessions start without it. This can’t be undone."
+msgstr "你的会话启动时将不再有这些记忆。此操作无法撤销。"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.
 msgctxt "amp_erase_all_title"
@@ -2847,10 +2847,10 @@ msgctxt "approval_field_weight"
 msgid "Share of connections (weight)"
 msgstr "连接占比(权重)"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the session is already working.
 msgctxt "approval_field_when_busy"
-msgid "If the agent is busy"
-msgstr "智能体忙碌时"
+msgid "If the session is busy"
+msgstr "会话忙碌时"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.
 msgctxt "approval_field_why"
@@ -3172,10 +3172,10 @@ msgctxt "approval_note_check_asks"
 msgid "This wasn’t approved automatically."
 msgstr "此请求未获自动批准。"
 
-#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. An agent app = for example Claude Code, connected from one of the person’s devices.
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The session is open in a harness, for example Claude Code, on one of the person’s devices.
 msgctxt "approval_note_check_attached"
-msgid "It gives work to an agent app on one of your devices."
-msgstr "它会把工作交给你某台设备上的智能体应用。"
+msgid "It gives work to a session on one of your devices."
+msgstr "它会把工作交给你某台设备上的会话。"
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Budget = the most the work may spend.
 msgctxt "approval_note_check_budget"
@@ -3419,8 +3419,8 @@ msgstr "即使该域名的服务器无法证明其身份，邮件仍会发送。
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.
 msgctxt "approval_note_does_manage_agents"
-msgid "This device can give tasks to the agents there, steer them and stop them. They spend their sponsor’s budget. It can’t start new agents or open a shell."
-msgstr "此设备可以给那里的智能体分配任务、引导并停止它们。它们花费其赞助者的预算。此设备不能启动新的智能体，也不能打开命令行。"
+msgid "This device can give tasks to the sessions there, steer them and stop them. They spend their sponsor’s budget. It can’t start new sessions or open a shell."
+msgstr "此设备可以给那里的会话分配任务、引导并停止它们。它们花费其赞助者的预算。此设备不能启动新会话，也不能打开命令行。"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.
 msgctxt "approval_note_does_move_tag"
@@ -4022,7 +4022,7 @@ msgctxt "approval_word_invited"
 msgid "Invited accounts"
 msgstr "受邀账户"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the software on that device chooses to wait or to start a new session.
 msgctxt "approval_word_it_decides"
 msgid "The other device decides"
 msgstr "由另一台设备决定"
@@ -4072,7 +4072,7 @@ msgctxt "approval_word_network_members"
 msgid "Members of your network"
 msgstr "你网络中的成员"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy: the task starts a new session.
 msgctxt "approval_word_new_session"
 msgid "New session"
 msgstr "新会话"
@@ -4387,7 +4387,7 @@ msgctxt "approval_word_visitors_required"
 msgid "Required"
 msgstr "必选"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the session is busy.
 msgctxt "approval_word_waits"
 msgid "The task waits"
 msgstr "任务等待"
@@ -6445,8 +6445,8 @@ msgstr "这里没有匹配的内容。"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.
 msgctxt "bot_agents_none_active"
-msgid "No agents are active"
-msgstr "没有活跃的智能体"
+msgid "No sessions are active"
+msgstr "没有活跃的会话"
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when sending failed for every agent; the message stays in the box.
 msgctxt "bot_agents_not_sent"
@@ -6917,8 +6917,8 @@ msgstr "就绪"
 
 #. Harnesses (T2).
 msgctxt "bot_harnesses_search"
-msgid "Search harnesses and agents"
-msgstr "搜索 harness 和智能体"
+msgid "Search harnesses and sessions"
+msgstr "搜索 harness 和会话"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The screen's title.
 msgctxt "bot_harnesses_title"
@@ -7352,8 +7352,8 @@ msgstr "无法在此读取此通知"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.
 msgctxt "bot_run_open_failed"
-msgid "This device couldn’t get ready to run agents"
-msgstr "无法让此设备准备好运行智能体"
+msgid "This device couldn’t get ready to run sessions"
+msgstr "无法让此设备准备好运行会话"
 
 #. The Bot’s run (T1): the title of a tool’s whole output.
 msgctxt "bot_run_output"
@@ -7587,8 +7587,8 @@ msgstr "继续"
 
 #. The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.
 msgctxt "bot_session_stop_unsure"
-msgid "The agent may not have stopped. If it’s still working, stop it again."
-msgstr "智能体可能没有停止。如果它仍在工作，请再次停止。"
+msgid "The session may not have stopped. If it’s still working, stop it again."
+msgstr "会话可能没有停止。如果它仍在工作，请再次停止。"
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).
 msgctxt "bot_sessions_another_device"
@@ -7647,8 +7647,8 @@ msgstr "正在 {} 上使用"
 
 #. Android Bot T9 and T2. Explain the limited actions on this session and what happens while busy.
 msgctxt "bot_sessions_join_scope"
-msgid "Watch messages and send prompts. If the agent is busy, your prompt waits."
-msgstr "查看消息并发送指令。智能体忙碌时，指令会排队等候。"
+msgid "Watch messages and send prompts. If the session is busy, your prompt waits."
+msgstr "查看消息并发送指令。会话忙碌时，指令会排队等候。"
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md). Last activity detail for a session result. {time} is a localized date and time.
 msgctxt "bot_sessions_last_active"
@@ -7667,8 +7667,8 @@ msgstr "无法读取会话。"
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown while this device's harness is not open yet (the run screen opens it).
 msgctxt "bot_sessions_no_harness"
-msgid "Sessions show here once this device is ready to run agents."
-msgstr "此设备准备好运行智能体后，会话会显示在这里。"
+msgid "Sessions show here once this device is ready to run them."
+msgstr "此设备准备好运行会话后，会话会显示在这里。"
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md). Complete local search returned no matches.
 msgctxt "bot_sessions_no_matches"
@@ -7747,8 +7747,8 @@ msgstr "此设备会从最后一条消息继续，历史记录保持不变。"
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.
 msgctxt "bot_sessions_switch_live"
-msgid "Its agent is still at work, so it can’t be switched into until it stops."
-msgstr "它的智能体仍在工作，因此在其停止前无法切换到它。"
+msgid "This session is still at work, so it can’t be switched into until it stops."
+msgstr "此会话仍在工作，因此在其停止前无法切换到它。"
 
 #. The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.
 msgctxt "bot_sessions_switch_live_on"
@@ -7757,8 +7757,8 @@ msgstr "正在 {} 上工作。空闲后即可切换。"
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.
 msgctxt "bot_sessions_switch_live_unknown"
-msgid "Whether its agent is still at work couldn’t be read, so it can’t be switched into now."
-msgstr "无法读取它的智能体是否仍在工作，因此现在无法切换到它。"
+msgid "Whether this session is still at work couldn’t be read, so it can’t be switched into now."
+msgstr "无法读取此会话是否仍在工作，因此现在无法切换到它。"
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown when the session's model can't run on this device. {model} is a model's name, such as gemma-4-12b, never translated.
 msgctxt "bot_sessions_switch_model_elsewhere"
@@ -23401,8 +23401,8 @@ msgstr "网络名称不可用。"
 
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_explained"
-msgid "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
-msgstr "已配对的设备可访问彼此的服务和智能体，并从接收邮件的设备读取邮件。每台设备仍保留自己的存储空间。"
+msgid "Paired devices reach each other’s services and sessions, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgstr "已配对的设备可访问彼此的服务和会话，并从接收邮件的设备读取邮件。每台设备仍保留自己的存储空间。"
 
 #. Paired devices in the desktop app (ST18).
 msgctxt "network_pair_indexer"
@@ -31980,6 +31980,16 @@ msgctxt "site_compute_paygo_refresh"
 msgid "Refresh status"
 msgstr "刷新状态"
 
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It was set up on Stripe’s page with a card that can’t be billed, so the setup isn’t used.
+msgctxt "site_compute_paygo_refused_card"
+msgid "Your last setup in Stripe isn’t used, because its card can’t be billed. Set it up again with another card."
+msgstr "您上次在 Stripe 中的设置未生效，因为无法从该卡扣款。请换一张卡重新设置。"
+
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It was set up on Stripe’s page, and the settings or the plan changed after that page was opened, so the setup isn’t used.
+msgctxt "site_compute_paygo_refused_changed"
+msgid "Your last setup in Stripe isn’t used, because the settings or your plan changed after you opened its page. Set it up again."
+msgstr "您上次在 Stripe 中的设置未生效，因为打开页面后，相关设置或您的方案发生了变化。请重新设置。"
+
 #. Account, compute billing
 msgctxt "site_compute_paygo_return"
 msgid "Check the current status below. Changes can take a moment."
@@ -35293,8 +35303,8 @@ msgstr "移动到 URnetwork"
 
 #. On the second device, near the end of its part: what it had is put together with what is there already.
 msgctxt "storage_move_together"
-msgid "Bringing your sessions, agents and mail together"
-msgstr "正在合并你的会话、智能体和邮件"
+msgid "Bringing your sessions and mail together"
+msgstr "正在合并你的会话和邮件"
 
 #. On the second device, while its part runs. {names} is a list.
 msgctxt "storage_move_trash"
@@ -35501,10 +35511,10 @@ msgctxt "storage_pair_ended"
 msgid "Pairing ended"
 msgstr "配对已结束"
 
-#. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
+#. Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.
 msgctxt "storage_pair_intro"
-msgid "Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
-msgstr "配对设备可以互相访问服务和智能体，还可以从收件设备读取邮件。每台设备仍有自己的存储空间。请在两台设备上保持应用打开。"
+msgid "Paired devices can reach each other’s services and sessions and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
+msgstr "配对设备可以互相访问服务和会话，还可以从收件设备读取邮件。每台设备仍有自己的存储空间。请在两台设备上保持应用打开。"
 
 #. Paired devices: under the name of the device that receives the network's mail
 msgctxt "storage_pair_mail"
@@ -35563,8 +35573,8 @@ msgstr "取消配对"
 
 #. Paired devices: what follows from unpairing, before the person confirms
 msgctxt "storage_pair_unpair_body"
-msgid "After that, neither device reaches the other’s services, agents or mail. Each keeps its own storage."
-msgstr "之后，两台设备都无法访问对方的服务、智能体或邮件。各自的存储保留。"
+msgid "After that, neither device reaches the other’s services, sessions or mail. Each keeps its own storage."
+msgstr "之后，两台设备都无法访问对方的服务、会话或邮件。各自的存储保留。"
 
 #. Paired devices: asks before unpairing {device}
 msgctxt "storage_pair_unpair_title"
@@ -37503,8 +37513,8 @@ msgstr "成员自己的提供商密钥"
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.
 msgctxt "team_own_keys_about"
-msgid "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
-msgstr "成员可以用自己在提供商处的账户密钥运行智能体。此时提供商向成员本人收费，而不是向团队收费。"
+msgid "Members can run sessions on a key from their own account at a provider. The provider then bills them, not the team."
+msgstr "成员可以用自己在提供商处的账户密钥运行会话。此时提供商向成员本人收费，而不是向团队收费。"
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.
 msgctxt "team_own_keys_elsewhere"
@@ -37513,8 +37523,8 @@ msgstr "管理员可以在其他设备上更改此设置。"
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.
 msgctxt "team_own_keys_off_effect"
-msgid "An agent that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
-msgstr "使用成员密钥运行的智能体会在向模型发出下一次请求之前停止。成员仍保留自己的密钥，重新开启后可以继续使用。"
+msgid "A session that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
+msgstr "使用成员密钥运行的会话会在向模型发出下一次请求之前停止。成员仍保留自己的密钥，重新开启后可以继续使用。"
 
 #. Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.
 msgctxt "team_own_keys_off_title"

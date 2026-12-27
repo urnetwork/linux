@@ -887,7 +887,10 @@ class Page : public std::enable_shared_from_this<Page> {
       else Line(StorageKept(mode));
       return;
     }
-    Line(T_("network_pair_explained", "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."));
+    Line(T_("network_pair_explained", "Paired devices reach each other’s services and "
+                                      "sessions, and a device paired with the one that "
+                                      "receives your mail reads it from there. Each still "
+                                      "keeps its own storage."));
     if (failed_) Line(T_("storage_act_refused", "That change didn’t go through."), "error");
     const bool open = PairingOpen(state);
     if (!open) PairButton(state, words_.lookup(networkmenu::kPairText), {PairAct::Open, {}, {}, {}});

@@ -772,7 +772,7 @@ void RunScreen::DrawTranscriptHead() {
     if (runKnown_) {
       view = ReadViewFor(bot_ ? &*bot_ : nullptr,
                          ReadWords{empty, T_("bot_run_open_failed",
-                                             "This device couldn’t get ready to run agents")});
+                                             "This device couldn’t get ready to run sessions")});
     }
     list_->ShowRead(view, retry);
   } else if (agent_.empty()) {

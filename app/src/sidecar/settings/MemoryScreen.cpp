@@ -193,7 +193,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
   void AskEraseAll(const std::string& revision) {
     Confirm(*this,
             {T_("amp_erase_all_title", "Erase everything remembered?"),
-             T_("amp_erase_all_body", "Your agents start without it. This can’t be undone."),
+             T_("amp_erase_all_body", "Your sessions start without it. This can’t be undone."),
              T_("amp_erase_all", "Erase all"), true},
             [this, revision] { Act([revision](const Controller& c) { c.eraseAll(revision); }); });
   }
