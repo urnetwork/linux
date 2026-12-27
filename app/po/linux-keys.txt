@@ -907,6 +907,7 @@ approvals_lasting_ask_body
 approvals_lasting_ask_egress
 approvals_lasting_ask_expose
 approvals_lasting_ask_limit
+approvals_lasting_ask_mail_server
 approvals_lasting_ask_network
 approvals_lasting_asks
 approvals_lasting_cloud
@@ -4250,6 +4251,7 @@ models_search_engine_not_offered
 models_search_engine_one_note
 models_search_engine_price
 models_search_engine_team_off
+models_search_engine_tier_off
 models_seller_prices
 models_speed
 models_team_rule
@@ -5333,6 +5335,7 @@ publish_name_no_enclave
 publish_name_no_link
 publish_name_none
 publish_name_old_device
+publish_name_open_until_ended
 publish_name_opening
 publish_name_own_allow
 publish_name_own_checking
@@ -5356,6 +5359,7 @@ publish_name_stop_title
 publish_name_strangers
 publish_name_title
 publish_name_unknown_service
+publish_name_until_ended
 publish_name_way
 publish_name_way_address
 publish_name_way_address_note
@@ -7170,6 +7174,7 @@ team_wait_refuse_effect
 team_wait_refuse_other
 team_wait_refuse_title
 team_wait_refused
+team_waiting_invited_note
 team_webhook_add
 team_webhook_failing
 team_webhook_remove_effect

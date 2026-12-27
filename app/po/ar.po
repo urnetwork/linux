@@ -4897,6 +4897,11 @@ msgctxt "approvals_lasting_ask_limit"
 msgid "The earlier limit counts again. What was already spent stays spent."
 msgstr "يعود الحد السابق إلى السريان. وما أُنفق يبقى منفقًا."
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.
+msgctxt "approvals_lasting_ask_mail_server"
+msgid "Mail to this domain is sent only when its mail server can be authenticated."
+msgstr "لن يُرسَل البريد إلى هذا النطاق إلا إذا أمكن التحقق من هوية خادم بريده."
+
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.
 msgctxt "approvals_lasting_ask_network"
 msgid "The other network and yours can’t reach each other this way any more."
@@ -24925,11 +24930,6 @@ msgctxt "model_tiers_run_stopped"
 msgid "This model’s privacy tier is off. Pick another model."
 msgstr "مستوى خصوصية هذا النموذج متوقف. اختر نموذجًا آخر."
 
-#. Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.
-msgctxt "model_tiers_search_off"
-msgid "Web search is off, because Not private is off."
-msgstr "البحث على الويب متوقف، لأن «غير خاص» متوقف."
-
 #. Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.
 msgctxt "model_tiers_see"
 msgid "See who can read it"
@@ -25346,6 +25346,11 @@ msgstr "{} لكل بحث"
 msgctxt "models_search_engine_team_off"
 msgid "Your team doesn't allow searches with {}."
 msgstr "لا يسمح فريقك بالبحث باستخدام {}."
+
+#. Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.
+msgctxt "models_search_engine_tier_off"
+msgid "{} gets no searches while its privacy tier is off."
+msgstr "لا يتلقى {} أي عمليات بحث ما دام مستوى خصوصيته متوقفًا."
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
 msgctxt "models_seller_prices"
@@ -31372,6 +31377,11 @@ msgctxt "publish_name_old_device"
 msgid "Update URnetwork on this computer to give its ports public names."
 msgstr "حدّث URnetwork على هذا الكمبيوتر لإعطاء منافذه أسماء عامة."
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that is open and was given with “Until I end it” (publish_name_until_ended). One with an end says “Until {date}” instead.
+msgctxt "publish_name_open_until_ended"
+msgid "Open until you end it"
+msgstr "مفتوح إلى أن تنهيه"
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.
 msgctxt "publish_name_opening"
 msgid "Opening. The certificate can take a few minutes. You can close the app."
@@ -31486,6 +31496,11 @@ msgstr "الأسماء العامة"
 msgctxt "publish_name_unknown_service"
 msgid "Unknown program"
 msgstr "برنامج غير معروف"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.
+msgctxt "publish_name_until_ended"
+msgid "Until I end it"
+msgstr "إلى أن أنهيه"
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses between two kinds of DNS records.
 msgctxt "publish_name_way"
@@ -36318,8 +36333,8 @@ msgstr "بياناتك أنت، منظّمة على جهازك"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
 msgctxt "site_bot_page_search_body"
-msgid "You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
-msgstr "تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان يخصك. تقرأ Brave كل بحث. وإذا تعذّر عليها قبول أحدها، ينتقل إلى Parallel، وتقرؤه أيضًا Vercel التي تستضيف بوابتها. لا تعرف أي منها من سأل، ولا يراه أي خادم من خوادم URnetwork. قد تحتفظ Brave بعمليات البحث 90 يومًا، وقد تحتفظ بها Parallel وتدرّب نماذجها عليها، فلا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. يُدفع ثمن كل بحث من رصيد الحوسبة لديك."
+msgid "You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one and Not private is on, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
+msgstr "تبحث أنت ووكلاؤك في الويب بلا حساب وبلا أي عنوان يخصك. تقرأ Brave كل بحث. وإذا تعذّر عليها قبول أحدها وكان المستوى «غير خاص» مفعّلًا، ينتقل إلى Parallel، وتقرؤه أيضًا Vercel التي تستضيف بوابتها. لا تعرف أي منها من سأل، ولا يراه أي خادم من خوادم URnetwork. قد تحتفظ Brave بعمليات البحث 90 يومًا، وقد تحتفظ بها Parallel وتدرّب نماذجها عليها، فلا تبحث أبدًا عن كلمات مرور أو بيانات شخصية. يُدفع ثمن كل بحث من رصيد الحوسبة لديك."
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A feature card's title (the outbound plan's Q-OB-18).
 msgctxt "site_bot_page_search_title"
@@ -36418,8 +36433,8 @@ msgstr "البحث على الويب"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
 msgctxt "site_bot_page_words_search_what"
-msgid "Goes through URnetwork's network to Brave, which may keep it for 90 days, or to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results."
-msgstr "يمر عبر شبكة URnetwork إلى Brave، التي قد تحتفظ به 90 يومًا، أو إلى Parallel، التي قد تحتفظ به وتدرّب نماذجها عليه. لا تعرف أي منهما من سأل. يحتفظ سجلك بما بحثت عنه، لا بالنتائج."
+msgid "Goes through URnetwork's network to Brave, which may keep it for 90 days, or, only while Not private is on, to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results."
+msgstr "يمر عبر شبكة URnetwork إلى Brave، التي قد تحتفظ به 90 يومًا، أو، فقط ما دام المستوى «غير خاص» مفعّلًا، إلى Parallel، التي قد تحتفظ به وتدرّب نماذجها عليه. لا تعرف أي منهما من سأل. يحتفظ سجلك بما بحثت عنه، لا بالنتائج."
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
 msgctxt "site_bot_page_words_search_who"
@@ -45527,6 +45542,11 @@ msgstr "هل تريد رفض هذا الجهاز؟"
 msgctxt "team_wait_refused"
 msgid "The device is refused. The same person can ask again."
 msgstr "رُفض الجهاز. يمكن للشخص نفسه أن يطلب مجددًا."
+
+#. Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.
+msgctxt "team_waiting_invited_note"
+msgid "Approving this device also lets {0} into the Team as {1}."
+msgstr "الموافقة على هذا الجهاز تسمح أيضًا لـ {0} بدخول الفريق بصفة {1}."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"

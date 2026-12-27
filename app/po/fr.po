@@ -4874,6 +4874,11 @@ msgctxt "approvals_lasting_ask_limit"
 msgid "The earlier limit counts again. What was already spent stays spent."
 msgstr "La limite précédente s’applique à nouveau. Ce qui a déjà été dépensé n’est pas rendu."
 
+#. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.
+msgctxt "approvals_lasting_ask_mail_server"
+msgid "Mail to this domain is sent only when its mail server can be authenticated."
+msgstr "Le courrier vers ce domaine n’est envoyé que si son serveur de messagerie peut être authentifié."
+
 #. Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.
 msgctxt "approvals_lasting_ask_network"
 msgid "The other network and yours can’t reach each other this way any more."
@@ -24328,11 +24333,6 @@ msgctxt "model_tiers_run_stopped"
 msgid "This model’s privacy tier is off. Pick another model."
 msgstr "Le niveau de confidentialité de ce modèle est désactivé. Choisissez un autre modèle."
 
-#. Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.
-msgctxt "model_tiers_search_off"
-msgid "Web search is off, because Not private is off."
-msgstr "La recherche web est désactivée, car « Non privé » est désactivé."
-
 #. Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.
 msgctxt "model_tiers_see"
 msgid "See who can read it"
@@ -24741,6 +24741,11 @@ msgstr "{} par recherche"
 msgctxt "models_search_engine_team_off"
 msgid "Your team doesn't allow searches with {}."
 msgstr "Votre équipe n’autorise pas les recherches avec {}."
+
+#. Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.
+msgctxt "models_search_engine_tier_off"
+msgid "{} gets no searches while its privacy tier is off."
+msgstr "{} ne reçoit aucune recherche tant que son niveau de confidentialité est désactivé."
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
 msgctxt "models_seller_prices"
@@ -30653,6 +30658,11 @@ msgctxt "publish_name_old_device"
 msgid "Update URnetwork on this computer to give its ports public names."
 msgstr "Mettez à jour URnetwork sur cet ordinateur pour donner des noms publics à ses ports."
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that is open and was given with “Until I end it” (publish_name_until_ended). One with an end says “Until {date}” instead.
+msgctxt "publish_name_open_until_ended"
+msgid "Open until you end it"
+msgstr "Ouvert jusqu’à ce que vous y mettiez fin"
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of a name after the approval, while its certificate is ordered.
 msgctxt "publish_name_opening"
 msgid "Opening. The certificate can take a few minutes. You can close the app."
@@ -30767,6 +30777,11 @@ msgstr "Noms publics"
 msgctxt "publish_name_unknown_service"
 msgid "Unknown program"
 msgstr "Programme inconnu"
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.
+msgctxt "publish_name_until_ended"
+msgid "Until I end it"
+msgstr "Jusqu’à ce que j’y mette fin"
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses between two kinds of DNS records.
 msgctxt "publish_name_way"
@@ -41384,6 +41399,11 @@ msgstr "Refuser cet appareil ?"
 msgctxt "team_wait_refused"
 msgid "The device is refused. The same person can ask again."
 msgstr "L’appareil est refusé. La même personne peut refaire une demande."
+
+#. Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.
+msgctxt "team_waiting_invited_note"
+msgid "Approving this device also lets {0} into the Team as {1}."
+msgstr "Approuver cet appareil admet aussi {0} dans l’équipe avec le rôle {1}."
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"
