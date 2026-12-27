@@ -35,6 +35,7 @@ class Repositories {
 
   // Hidden for null, and where this device has no repositories at all.
   void Show(const State* state);
+  void OpenNew();
 
 #ifdef UR_DEVELOPER_SHELL
   // The sheet as it is after `name` was asked for, or before that for "".
@@ -45,7 +46,6 @@ class Repositories {
   class NewSheet;
 
   void DrawRow(Row& row, const urnet::SidecarStorageRepository& repository);
-  void OpenNew();
 
   Gtk::Widget& over_;
   const Acts acts_;
