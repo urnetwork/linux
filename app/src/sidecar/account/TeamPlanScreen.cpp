@@ -406,7 +406,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     DrawUpgrade(now, shown && !seats);
     DrawSeats(now, seats);
     DrawOffer(now);
-    DrawNotes(now, shown && !seats);
+    DrawNotes(now, shown);
     DrawFoot(now, seats);
     manageFailed_->set_visible(now.manage_state == urnet::SidecarComputeActionFailed);
   }
@@ -453,11 +453,11 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
       row.ShowWhole();
       row.SetTitle(TermName(term.term_id));
       // where a store bills the first seats, only further ones are bought here
-      row.SetNote(now.plan_on ? std::string()
-                              : JoinFacts({Exact(term.first_seats_nano_usd),
-                                           Format(T_("team_plan_first_seats",
-                                                     "The first {} seats together"),
-                                                  CountText(term.first_seats))}));
+      row.SetNote(0 < term.first_seats
+                      ? JoinFacts({Exact(term.first_seats_nano_usd),
+                                   Format(T_("team_plan_first_seats", "The first {} seats together"),
+                                          CountText(term.first_seats))})
+                      : std::string());
       row.SetNoteLines(-1);
       row.SetChoice(term.chosen);
       row.OnPress([this, id = term.term_id] {
@@ -542,15 +542,16 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
 
     std::vector<std::pair<const Subscription*, bool>> rows;  // its term, and who bills it
     std::vector<std::string> keys;
-    for (const Subscription& subscription : subscriptions) {
-      if (!shows) break;
+    // a plan that runs out and the one bought after it are both billed on ur.io
+    for (size_t index = 0; shows && index < subscriptions.size(); ++index) {
+      const Subscription& subscription = subscriptions[index];
       if (!TermName(subscription.term_id).empty()) {
         rows.push_back({&subscription, false});
-        keys.push_back("term " + subscription.market);
+        keys.push_back("term " + std::to_string(index));
       }
       if (!BilledBy(subscription.market).empty()) {
         rows.push_back({&subscription, true});
-        keys.push_back("billed " + subscription.market);
+        keys.push_back("billed " + std::to_string(index));
       }
     }
     subscriptions_.Show(keys, [&](Row& row, size_t index) {
@@ -1045,6 +1046,7 @@ void AddPreviews(Areas& areas) {
   Snapshot store = SampleOffer(urnet::SidecarTeamTermMonth);
   const Snapshot stored = SampleSeats();
   store.notes.reset();
+  for (Term& term : *store.terms) term.first_seats = term.first_seats_nano_usd = 0;
   store.team = store.plan_on = true;
   store.seats = stored.seats;
   store.subscriptions = stored.subscriptions;
@@ -1054,6 +1056,16 @@ void AddPreviews(Areas& areas) {
   store.button->act = urnet::SidecarTeamActSeats;
   store.buy_seats = store.buy_seats_least = 7;
   add("team-seats-store", store);
+  // ur.io ended the plan, and sells it again while its paid time runs out
+  Snapshot ended = SampleOffer(urnet::SidecarTeamTermMonth);
+  ended.notes.reset();
+  ended.team = ended.plan_on = true;
+  ended.seats = stored.seats;
+  ended.subscriptions = stored.subscriptions;
+  ended.subscriptions->front().renews = false;
+  ended.subscriptions->front().next_seats = ended.seats->next = 0;
+  ended.seats->add_reason_id = ended.seats->remove_reason_id = urnet::SidecarTeamReasonCheckout;
+  add("team-seats-ended", ended);
   add("team-seats-more", SampleChange(urnet::SidecarTeamStepConfirm, 8, 2'145));
   add("team-seats-fewer", SampleChange(urnet::SidecarTeamStepConfirm, 4, 0));
   add("team-seats-changed", SampleChange(urnet::SidecarTeamStepDone, 4, 0));
