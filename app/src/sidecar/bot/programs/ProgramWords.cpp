@@ -370,4 +370,63 @@ std::string RunWayWords(const std::string& wayId) {
   return {};
 }
 
+std::string RepositoryProblemWords(const urnet::SidecarTemplateRepositoryProblem& problem) {
+  const std::string& id = problem.id;
+  const std::string name = Within(problem.name);
+  if (id == urnet::SidecarTemplateRepositoryConnect)
+    return T_("templates_repository_connect",
+              "None of your connections reads this repository. Connect its git host, then try "
+              "again.");
+  if (id == urnet::SidecarTemplateRepositoryTwoConnections)
+    return Format(T_("templates_repository_two_connections",
+                     "{0} and {1} both read this repository. Turn one of them off for service "
+                     "calls first."),
+                  name, Within(problem.other));
+  if (id == urnet::SidecarTemplateRepositoryModels)
+    return Format(T_("templates_repository_models",
+                     "{} lets only some models read what it answers, so a template can’t work on "
+                     "its repositories."),
+                  name);
+  if (id == urnet::SidecarTemplateRepositoryWrite)
+    return Format(T_("templates_repository_write",
+                     "{} can’t write to this repository. Allow it to write first."),
+                  name);
+  if (id == urnet::SidecarTemplateRepositoryRead)
+    return Format(T_("templates_repository_read", "{} can’t read this repository’s files."), name);
+  if (id == urnet::SidecarTemplateRepositoryHost)
+    return T_("templates_repository_host",
+              "A template opens draft pull requests, and this repository’s host can’t take one "
+              "from here.");
+  if (id == urnet::SidecarTemplateRepositoryRenamed)
+    return Format(
+        T_("templates_repository_renamed", "Its host calls this repository {} now."), name);
+  if (id == urnet::SidecarTemplateRepositoryEnclave)
+    return Format(T_("templates_repository_enclave",
+                     "{} can’t write to this repository. Give it access as a writer first."),
+                  name);
+  if (id == urnet::SidecarTemplateRepositoryEmpty)
+    return T_("templates_repository_empty",
+              "This repository has no files on its main branch. Add some first.");
+  if (id == urnet::SidecarTemplateRepositoryLarge)
+    return T_("templates_repository_large",
+              "This repository is larger than a template can read.");
+  if (id == urnet::SidecarTemplateRepositoryName)
+    return T_("templates_repository_name",
+              "Pick a repository of yours, or type the owner and name of one on your git host, as "
+              "in acme/api.");
+  if (id == urnet::SidecarTemplateRepositoryBrowser)
+    return T_("templates_repository_browser",
+              "A repository on a git host needs the app or ur. Here you can pick one in your "
+              "storage.");
+  return {};
+}
+
+std::string RepositoryWayWords(const std::string& wayId) {
+  if (wayId == urnet::SidecarTemplateRepositoryWayConnections)
+    return T_("templates_repository_connections", "Open Connections");
+  if (wayId == urnet::SidecarTemplateRepositoryWayAccess)
+    return T_("templates_repository_access", "Change who can write");
+  return {};
+}
+
 }  // namespace urnw::sidecar::bot

@@ -97,6 +97,18 @@ urnet::SidecarTemplatesSnapshot TemplateFormOf() {
   return shown;
 }
 
+urnet::SidecarTemplatesSnapshot TemplateRepositoryOf() {
+  urnet::SidecarTemplatesSnapshot shown = TemplateFormOf();
+  shown.form->repository = "acme/api";
+  auto& problem = shown.form->repository_problem.emplace();
+  problem.id = urnet::SidecarTemplateRepositoryTwoConnections;
+  problem.way_id = urnet::SidecarTemplateRepositoryWayConnections;
+  problem.name = "GitHub";
+  problem.other = "GitHub, work";
+  shown.review->problem = urnet::SidecarReviewProblemRefused;
+  return shown;
+}
+
 urnet::SidecarTemplatesSnapshot TemplatePlanOf() {
   urnet::SidecarTemplatesSnapshot shown = TemplateFormOf();
   shown.review = ReviewAt(urnet::SidecarReviewStageReview);

@@ -2,6 +2,7 @@
 // it and its cap, and a sealed copy in a folder of the person's.
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
+#include <utility>
 
 #include "I18n.hpp"
 #include "Ui.hpp"
@@ -33,6 +34,13 @@ using TakeoutController = urnet::SidecarTakeoutViewController;
 using TakeoutSnapshot = urnet::SidecarTakeoutSnapshot;
 using AccessController = urnet::SidecarTeamProjectsViewController;
 using Repository = urnet::SidecarStorageRepository;
+
+// The key of the repository that a route opens the page for, "" for none.
+std::string OneOf(const std::string& argument) {
+  const std::string mark = kOneRepository;
+  return argument.compare(0, mark.size(), mark) == 0 ? argument.substr(mark.size())
+                                                     : std::string();
+}
 
 bool IsStore(const urnet::SidecarStoragePart& part) {
   return part.id == urnet::SidecarStoragePartStore;
@@ -335,7 +343,11 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     if (opensExport_ && shown_ && shown_->can_export) page_ = Page::Export;
     if (shown_) opensExport_ = false;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
-    if (page_ == Page::Repository && !OpenRepository()) page_ = Page::Home;
+    if (!wanted_.empty()) OpenWanted();
+    if (page_ == Page::Repository && !OpenRepository()) {
+      page_ = Page::Home;
+      cameToIt_ = false;
+    }
     ShowPage();
   }
 
@@ -576,12 +588,29 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       OpenInner("export", T_("programs_export", "Export"), [this] { Go(Page::Home); });
     } else if (repository) {
       ShowFoot({});
-      OpenInner("repository " + repository->key, RepositoryName(*repository),
-                [this] { Go(Page::Home); });
+      OpenInner("repository " + repository->key, RepositoryName(*repository), [this] {
+        // back to the page that led to this one, and else to the list
+        const auto back = cameToIt_ ? context().back : nullptr;
+        if (back) {
+          back();
+        } else {
+          Go(Page::Home);
+        }
+      });
     } else {
       ShowFoot({});
       CloseInner();
     }
+  }
+
+  // The repository that the page was opened for, once its list is here: it stays the list
+  // where the repository isn't in it.
+  void OpenWanted() {
+    if (!shown_ || !shown_->repositories || !shown_->repositories->read) return;
+    if (shown_->repositories->read->state == urnet::SidecarReadLoading) return;
+    repository_ = std::exchange(wanted_, {});
+    cameToIt_ = OpenRepository() != nullptr;
+    if (cameToIt_) page_ = Page::Repository;
   }
 
   // The finished repository whose page is open, null where it is gone.
@@ -775,6 +804,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   Page page_ = Page::Home;
   bool opensNew_ = route().argument == kNewRepository;
   bool opensExport_ = route().argument == kExport;  // what the page was opened for
+  std::string wanted_ = OneOf(route().argument);
+  bool cameToIt_ = false;  // to the open repository, from a page that led here
   PlanEndCard planEnd_{[this](const Route& route) { OpenAction(context(), route); }};
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
