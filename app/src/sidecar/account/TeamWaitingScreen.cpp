@@ -66,17 +66,6 @@ std::string Reads(const std::string& id) {
   return {};
 }
 
-// That a yes to an invited person's first device lets the person in too, and as what
-// (decision 1575). "" where they are in the Team, and for any other device.
-std::string LetsIn(const Device& device) {
-  if (!device.invited || device.in_team) return {};
-  return Format(T_("team_waiting_invited_note",
-                   "Approving this device also lets {0} into the Team as {1}."),
-                InSentence(PersonName(device.invited_email.empty() ? device.member_email
-                                                                   : device.invited_email)),
-                InSentence(TeamRole(device.gives_role_id)));
-}
-
 // What a browser lets the site's code do once it is let in, "" for any other device. In this
 // app's words, and in the sdk's English where it has none for the id.
 std::string BrowserNote(const Request& request) {
@@ -168,7 +157,7 @@ class RequestParts {
     const std::string number =
         shown && !mismatch && !Refuses(*request) ? NumberLines(ValuesOf(request->safety_number)) : std::string();
     ShowSafetyNumber(*number_, number);
-    const std::string letsIn = offered ? LetsIn(device) : std::string();
+    const std::string letsIn = offered ? LetsPersonIn(device) : std::string();
     Set(*letsIn_, letsIn);
     const std::string browser = offered ? BrowserNote(*request) : std::string();
     Set(*browser_, browser);

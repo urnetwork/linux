@@ -305,6 +305,7 @@ std::string RequestOf(const Detail& detail) {
     add(ApprovalDigest(ApprovalSentencesOf(event.warnings)));
   }
   for (const auto& worker : ValuesOf(detail.workers)) add(worker.device_id);
+  add(account::LetsPersonIn(detail));
   return request;
 }
 
@@ -352,6 +353,9 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     workersTitle_ = inner().AddTitle(T_("approval_old_devices", "Devices to remove"));
     inner().AddCard(workers_);
     inner().AddBlock(reasons_);
+    // the last over the buttons: the yes is for the person too
+    letsIn_ = MakeParagraph({});
+    inner().AddBlock(*letsIn_);
     idsTitle_ = inner().AddTitle(T_("approval_for_support", "For support"));
     inner().AddCard(ids_);
     SetFootRequestEnd(*idsTitle_);
@@ -474,6 +478,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     text_.Show(detail.worded ? std::string() : SanitizeExternalDisplayText(detail.text));
     ShowEvents(detail, idle);
     ShowWorkers(ValuesOf(detail.workers));
+    const std::string letsIn =
+        detail.offers_approve ? account::LetsPersonIn(detail) : std::string();
+    letsIn_->set_text(letsIn);
+    letsIn_->set_visible(!letsIn.empty());
     const std::vector<ApprovalLine> ids = IdsOf(detail);
     ids_.Show(ids);
     idsTitle_->set_visible(!ids.empty());
@@ -692,6 +700,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   Gtk::Label* workersTitle_ = nullptr;
   KeyedGroup workers_;
   ApprovalSentences reasons_{true};
+  Gtk::Label* letsIn_ = nullptr;
   Gtk::Label* idsTitle_ = nullptr;
   ApprovalLinesCard ids_;
 };
@@ -949,6 +958,9 @@ void AddPreviews(Areas& areas) {
       "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
   admission.detail->claimed_device_name = "sam-laptop";
   admission.detail->claimed_member_email = "sam@example.com";
+  admission.detail->invited = true;
+  admission.detail->invited_email = "sam@example.com";
+  admission.detail->gives_role_id = urnet::SidecarTeamRoleMember;
   admission.detail->asks_compare = true;
   admission.detail->can_approve = false;
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";

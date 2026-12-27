@@ -111,6 +111,12 @@ std::string DayAndTime(int64_t atMillis) {
   return atMillis <= 0 ? std::string() : InOwnDigits(LocalDateTime(atMillis / 1000));
 }
 
+std::string LetsPersonIn(const std::string& email, const std::string& roleId) {
+  return Format(T_("team_waiting_invited_note",
+                   "Approving this device also lets {0} into the Team as {1}."),
+                InSentence(PersonName(email)), InSentence(TeamRole(roleId)));
+}
+
 std::string NumberLines(const std::vector<std::string>& groups) {
   constexpr size_t kPerLine = 4;
   std::string lines;

@@ -55,4 +55,14 @@ std::string NumberLines(const std::vector<std::string>& groups);
 // A day and a time, "" for 0.
 std::string DayAndTime(int64_t atMillis);
 
+// That a yes to the first device of a person who was invited lets the person into the Team
+// too, and as what (decision 1575).
+std::string LetsPersonIn(const std::string& email, const std::string& roleId);
+// Of a request; "" where the person is in the Team already, and for any other device.
+template <class Asked>
+std::string LetsPersonIn(const Asked& asked) {
+  return asked.invited && !asked.in_team ? LetsPersonIn(asked.invited_email, asked.gives_role_id)
+                                         : std::string();
+}
+
 }  // namespace urnw::sidecar::account

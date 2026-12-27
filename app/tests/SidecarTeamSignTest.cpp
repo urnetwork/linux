@@ -215,12 +215,17 @@ UR_TEST(SidecarTeamSign_ABrowserIsLetInAfterItsSentence) {
 // the request another id where any of it changes.
 UR_TEST(SidecarTeamSign_AnInvitedPersonsDeviceLetsThePersonIn) {
   const std::string code = wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp");
-  const std::string lets = wiring::FunctionBody(code, "std::string LetsIn(");
-  UR_EXPECT_TRUE(wiring::Contains(lets, "if (!device.invited || device.in_team) return {};"));
-  UR_EXPECT_TRUE(wiring::Contains(lets, "TeamRole(device.gives_role_id)"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamWords.hpp"),
+                                  "asked.invited && !asked.in_team ? LetsPersonIn("));
   UR_EXPECT_TRUE(wiring::Before(code, "column.AddBlock(*letsIn_);", "column.AddBlock(*browser_);"));
   const std::string parts = wiring::FunctionBody(
       code, "void Show(const Request* request, const std::string& notRefused)");
   UR_EXPECT_TRUE(wiring::Before(parts, "Set(*letsIn_, letsIn);", "asked_ = offered"));
   UR_EXPECT_TRUE(wiring::Contains(parts, "+ letsIn +"));
+
+  // and where it is approved under Pending approvals
+  const std::string approvals = wiring::ReadCode("sidecar/settings/ApprovalsScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Before(approvals, "inner().AddBlock(*letsIn_);", "SetFootRequestEnd("));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(approvals, "std::string RequestOf("),
+                                  "add(account::LetsPersonIn(detail));"));
 }
