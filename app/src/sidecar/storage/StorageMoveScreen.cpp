@@ -682,6 +682,12 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
            "Turn these on first, for a few minutes, or remove those that won’t come back."));
     head().AddBlock(*turnOnSays_);
     head().AddCard(turnOn_);
+    // a plan that isn't paid keeps nobody from their own things
+    takeOut_ = MakeButton(ButtonKind::Text, {T_("takeout_title", "Take everything out"), [this] {
+                                               this->context().open(Route{kTakeout});
+                                             }});
+    takeOut_->set_halign(Gtk::Align::START);
+    head().AddBlock(*takeOut_);
     // where one that won't come back is removed
     others_ = MakeButton(ButtonKind::Text, {T_("other_device_title", "Other devices"), [this] {
                                               this->context().open(Route{"other_devices"});
@@ -967,6 +973,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     ShowChoices();
     SetLines(notes_, notesShown_, move ? NotesOf(*move) : std::vector<std::string>{});
     ShowLost();
+    takeOut_->set_visible(move &&
+                          move->waits_for_id == urnet::SidecarStorageMoveWaitsForPayment);
     ShowNames();
     ShowRemoved();
     ShowDevices();
@@ -1355,6 +1363,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
 
   Gtk::Label* turnOnSays_ = nullptr;
   Gtk::Button* others_ = nullptr;
+  Gtk::Button* takeOut_ = nullptr;
   KeyedGroup turnOn_;
   Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;

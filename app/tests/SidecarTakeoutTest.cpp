@@ -76,6 +76,14 @@ UR_TEST(SidecarTakeout_TheFoldersErrorEndsWithTheNextAct) {
   UR_EXPECT_TRUE(wiring::Before(foot, "noPath_ = noPath_ && picks;", "ErrorText(noPath_"));
 }
 
+// Where the app says that a plan isn't paid, the way to one's own things stands beside it.
+UR_TEST(SidecarTakeout_AnUnpaidPlanLeadsToIt) {
+  const std::string move = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(move, "open(Route{kTakeout})"));
+  UR_EXPECT_TRUE(wiring::Before(move, "takeOut_->set_visible(move &&",
+                                "SidecarStorageMoveWaitsForPayment);"));
+}
+
 UR_TEST(SidecarTakeout_LoginsAreOffEachTimeThePageOpens) {
   const std::string page = Page();
   UR_EXPECT_TRUE(wiring::Before(page, "c.setLogins(false);", "c.measure();"));
