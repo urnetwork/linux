@@ -79,9 +79,6 @@ ScreenContext ScreenWindow::ContextFor(const Route& route) {
           },
           [this, alive] {
             if (!alive.expired()) GoBack();
-          },
-          [this, alive](Route next, const std::string&) {
-            if (!alive.expired()) Open(next);
           }};
 }
 

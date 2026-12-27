@@ -452,6 +452,7 @@ void Host::ReadShell(bool ask) {
         state.settingsRows = read.settingsRows;
         state.bar = read.bar;
         state.updateRequired = read.updateRequired;
+        state.opensStorageJoin = read.opensStorageJoin;
         state.deviceLimit = read.deviceLimit;
         SetOpen(std::move(state), open);
       }

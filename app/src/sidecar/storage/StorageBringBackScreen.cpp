@@ -193,7 +193,7 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
             ? T_("storage_back_bringing", "Bringing files back")
             : std::string();
     work_.set_visible(!work.empty());
-    if (!work.empty()) ShowBringing(progress_, now_, {}, work);
+    if (!work.empty()) ShowBringing(progress_, now_, now_.holder_name, work);
   }
 
   void DrawParts() {

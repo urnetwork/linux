@@ -51,9 +51,6 @@ struct ScreenContext {
   // Follows a link into another section.
   std::function<void(Section, std::vector<Route>)> follow;
   std::function<void()> back;
-  // Opens a screen in a window of its own over whatever is on show, where the person is
-  // again once they close it: for a page that comes by itself. `title` is the window's.
-  std::function<void(Route, const std::string& title)> over = {};
 };
 
 class Areas {

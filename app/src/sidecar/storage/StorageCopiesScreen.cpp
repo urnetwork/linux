@@ -55,7 +55,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     work_.AddBlock(progress_);
     column().AddCard(work_);
     column().AddCard(copies_);
-    otherTitle_ = column().AddTitle(T_("remote_harnesses_devices", "Your other devices"));
+    otherTitle_ = column().AddTitle(T_("other_device_title", "Other devices"));
     column().AddCard(other_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageCopiesViewController(api);

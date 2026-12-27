@@ -13,6 +13,7 @@
 #include "sidecar/storage/Repositories.hpp"
 #include "sidecar/storage/RepositoryAccess.hpp"
 #include "sidecar/storage/Storage.hpp"
+#include "sidecar/storage/StorageBrought.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "sidecar/storage/Takeout.hpp"
 #include "urnetwork_sdk.hpp"
@@ -172,17 +173,15 @@ std::string NotOpenText(const std::string& id) {
             "Your storage couldn’t be opened on this device. We keep trying.");
 }
 
-// How far this device's own files are on their way into the network's storage, in one line.
-std::string JoinLine(const std::string& id) {
+// Where bringing this computer's files in stands, as its page says it.
+std::string JoinLine(const Snapshot& storage) {
+  const std::string& id = storage.join_state_id;
   if (id == urnet::SidecarStorageJoinLooking)
     return T_("storage_join_looking", "Reading your network’s storage");
   if (id == urnet::SidecarStorageJoinBringing)
     return T_("storage_join_bringing", "Bringing your files in");
-  if (id == urnet::SidecarStorageJoinDeclined)
-    return T_("storage_join_declined",
-              "This device keeps its own storage. Your other devices don’t show its files.");
-  // whether all of it came stands on the page, as does what it asks and where the storage is
-  return {};
+  return JoinText(id, storage.join_holder_kind_id, storage.join_holder_name,
+                  storage.join_some_stays);
 }
 
 class StorageScreen : public ControllerScreen<Controller, Snapshot> {
@@ -463,7 +462,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       } else if (keys[index] == "join") {
         row.SetTitle(T_("storage_join_title", "Bring this device’s files in"));
         row.SetNoteLines(-1);
-        row.SetNote(JoinLine(storage.join_state_id));
+        row.SetNote(JoinLine(storage));
         row.SetGo();
         row.OnPress([this] { context().open(Route{kStorageJoin}); });
       } else if (keys[index] == "copies") {

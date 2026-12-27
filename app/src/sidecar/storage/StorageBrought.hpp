@@ -21,25 +21,50 @@ inline std::string DeviceIn(const std::string& name) {
                                  : account::Outside(name));
 }
 
-// "3 repositories". "" for a kind this build has no words for.
+// Where bringing this computer's files in stands: what is asked, or what became of it. ""
+// while it works, which a bar says.
+inline std::string JoinText(const std::string& id, const std::string& holderKind,
+                            const std::string& holderName, bool someStays) {
+  const std::string holder = DeviceIn(holderName);
+  if (id == urnet::SidecarStorageJoinAway)
+    return Format(T_("storage_join_away",
+                     "Your network’s storage is on {}, which isn’t online."),
+                  holder);
+  if (id == urnet::SidecarStorageJoinCompare || id == urnet::SidecarStorageJoinAsk)
+    return holderKind == urnet::SidecarStorageHolderHosted
+               ? T_("storage_join_about_hosted",
+                    "This device has files of its own. Your network’s storage is with URnetwork. "
+                    "Bring them in, and all your devices show them.")
+               : Format(T_("storage_join_about",
+                           "This device has files of its own. Your network’s storage is on {}. "
+                           "Bring them in, and all your devices show them."),
+                        holder);
+  if (id == urnet::SidecarStorageJoinLetIn)
+    return Format(T_("storage_join_let_in",
+                     "Now let this device in on {}. It shows the same number."),
+                  holder);
+  if (id == urnet::SidecarStorageJoinDone)
+    return someStays ? T_("storage_join_done_some", "The rest is in your network’s storage.")
+                     : T_("storage_join_done", "Everything is in your network’s storage.");
+  if (id == urnet::SidecarStorageJoinDeclined)
+    return T_("storage_join_declined",
+              "This device keeps its own storage. Your other devices don’t show its files.");
+  return {};
+}
+
+// "3 repositories": the only kind that is counted. "" for one this build has no words for.
 inline std::string BroughtText(const std::string& kind, int64_t count) {
-  const std::string many = CountText(count);
   if (kind == urnet::SidecarStorageBroughtRepositories)
     return Format(TN_("storage_brought_repositories", "{} repository", "{} repositories", count),
-                  many);
-  if (kind == urnet::SidecarStorageBroughtMail)
-    return Format(TN_("storage_brought_mail", "{} message", "{} messages", count), many);
+                  CountText(count));
+  if (kind == urnet::SidecarStorageBroughtMail) return T_("storage_brought_mail", "Mail");
   if (kind == urnet::SidecarStorageBroughtAddresses)
-    return Format(TN_("storage_brought_addresses", "{} mail address", "{} mail addresses", count),
-                  many);
+    return T_("storage_brought_addresses", "Mail addresses");
   if (kind == urnet::SidecarStorageBroughtVault)
     return T_("storage_brought_vault", "Logins, secrets and sessions");
-  if (kind == urnet::SidecarStorageBroughtAgents)
-    return Format(TN_("storage_brought_agents", "{} agent", "{} agents", count), many);
-  if (kind == urnet::SidecarStorageBroughtPrograms)
-    return Format(TN_("storage_brought_programs", "{} program", "{} programs", count), many);
+  if (kind == urnet::SidecarStorageBroughtAgents) return T_("storage_brought_agents", "Agents");
   if (kind == urnet::SidecarStorageBroughtSettings)
-    return T_("storage_brought_settings", "Device names and rules");
+    return T_("storage_brought_settings", "Device names");
   return {};
 }
 
@@ -93,6 +118,9 @@ inline std::string StaysText(const std::string& id) {
     return T_("storage_stays_rules", "Your network’s rules don’t allow it.");
   if (id == urnet::SidecarStorageStaysDiffers)
     return T_("storage_stays_differs", "It can’t be combined with the one that’s there.");
+  if (id == urnet::SidecarStorageStaysAccess)
+    return T_("storage_stays_access",
+              "It says who may do what. Add it in your network’s rules if you want it there.");
   if (id == urnet::SidecarStorageStaysLeftOut)
     return T_("storage_stays_left_out", "You left it out.");
   return {};

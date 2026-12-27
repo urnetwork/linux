@@ -17,7 +17,6 @@ inline constexpr const char* kTakeout = "ST21";
 // This computer's own files, and an export's, into the storage in use, and the devices that
 // keep all of it too.
 inline constexpr const char* kStorageJoin = "storage_join";
-inline constexpr const char* kStorageJoinFirst = "first";  // opened by itself
 inline constexpr const char* kStorageBringBack = "storage_bring_back";
 inline constexpr const char* kStorageCopies = "storage_copies";
 

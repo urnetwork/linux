@@ -1,5 +1,5 @@
 // The three pages that bring files into the storage in use and keep copies of it: the
-// person's answer names the number they saw, the page that opens by itself does so once, the
+// person's answer names the number they saw, the page opens by itself where the sdk says, the
 // 12 words are wiped, and a copy is never called more than it is. They need GTK and the SDK,
 // so they are read as text here.
 // SPDX-License-Identifier: MPL-2.0
@@ -27,17 +27,14 @@ UR_TEST(SidecarStorageJoin_TheAnswerNamesTheNumberThatWasShown) {
   UR_EXPECT_TRUE(wiring::Contains(page, "now.can_answer && state == urnet::SidecarStorageJoinAsk"));
 }
 
-UR_TEST(SidecarStorageJoin_ItOpensByItselfOnce) {
-  const std::string first = wiring::FunctionBody(Join(), "void Ask()");
-  UR_EXPECT_TRUE(wiring::Contains(first, "if (!asks_ || asked_ || !get_mapped()) return;"));
-  UR_EXPECT_TRUE(wiring::Before(first, "prefs::kStorageJoinShownKey, \"\") == network) return;",
-                                "prefs::Set(prefs::kStorageJoinShownKey, network);"));
-  UR_EXPECT_TRUE(wiring::Before(first, "prefs::Set(prefs::kStorageJoinShownKey, network);",
-                                "context_.over("));
-  // put off, it is not answered
-  const std::string foot = wiring::FunctionBody(Join(), "void DrawFoot(");
+// It comes by itself where the sdk says so, and the sdk alone remembers that it did.
+UR_TEST(SidecarStorageJoin_TheShellOpensItWhereTheSdkSaysSo) {
+  const std::string frame = wiring::ReadCode("sidecar/ShellFrame.cpp");
   UR_EXPECT_TRUE(wiring::Contains(
-      foot, "T_(\"not_now\", \"Not now\"), [this] { context().back(); }"));
+      frame, "if (state.opensStorageJoin && content_.get_mapped()) OpenStorageJoin();"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(frame, "void ShellFrame::OpenStorageJoin()"),
+                                  "if (!window || over_) return;"));
+  UR_EXPECT_FALSE(wiring::Contains(Join(), "prefs::"));
 }
 
 UR_TEST(SidecarStorageJoin_EachReaderIsAnsweredByItsKey) {

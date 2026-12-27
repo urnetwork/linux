@@ -8,9 +8,7 @@
 #include <utility>
 #include <vector>
 
-#include "AppPrefs.hpp"
 #include "I18n.hpp"
-#include "sidecar/Following.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/AccountParts.hpp"
@@ -24,37 +22,6 @@ namespace {
 using Controller = urnet::SidecarStorageJoinViewController;
 using Snapshot = urnet::SidecarStorageJoinSnapshot;
 using Readers = urnet::SidecarStorageReaderRow;
-
-// What the page asks or says for its state. "" for one that has no line.
-std::string StateText(const Snapshot& now) {
-  const std::string& id = now.state_id;
-  const std::string holder = DeviceIn(now.holder_name);
-  if (id == urnet::SidecarStorageJoinAway)
-    return Format(T_("storage_join_away",
-                     "Your network’s storage is on {}, which isn’t online."),
-                  holder);
-  if (id == urnet::SidecarStorageJoinCompare || id == urnet::SidecarStorageJoinAsk)
-    return now.holder_kind_id == urnet::SidecarStorageHolderHosted
-               ? T_("storage_join_about_hosted",
-                    "This device has files of its own. Your network’s storage is with URnetwork. "
-                    "Bring them in, and all your devices show them.")
-               : Format(T_("storage_join_about",
-                           "This device has files of its own. Your network’s storage is on {}. "
-                           "Bring them in, and all your devices show them."),
-                        holder);
-  if (id == urnet::SidecarStorageJoinLetIn)
-    return Format(T_("storage_join_let_in",
-                     "Now let this device in on {}. It shows the same number."),
-                  holder);
-  if (id == urnet::SidecarStorageJoinDone)
-    return ValuesOf(now.stays).empty()
-               ? T_("storage_join_done", "Everything is in your network’s storage.")
-               : T_("storage_join_done_some", "The rest is in your network’s storage.");
-  if (id == urnet::SidecarStorageJoinDeclined)
-    return T_("storage_join_declined",
-              "This device keeps its own storage. Your other devices don’t show its files.");
-  return {};
-}
 
 std::string ReadersText(const Readers& row) {
   std::string people;
@@ -123,7 +90,8 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const Snapshot now = shown ? *snapshot : Snapshot{};
-    Set(*line_, StateText(now));
+    Set(*line_, JoinText(now.state_id, now.holder_kind_id, now.holder_name,
+                         !ValuesOf(now.stays).empty()));
     Set(*compare_, now.state_id == urnet::SidecarStorageJoinCompare
                        ? Format(T_("storage_join_compare",
                                    "Compare this number with the one on {}. If they match, your "
@@ -268,10 +236,6 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
                        [this] { Act([](const Controller& c) { c.askAgain(); }); }, false, !acts},
                       now.act_id == urnet::SidecarStorageJoinActAskAgain});
     }
-    // opened by itself, the page can be put off without an answer
-    if (state == urnet::SidecarStorageJoinCompare && context().route.argument == kStorageJoinFirst)
-      foot.insert(foot.begin(), {ButtonKind::Secondary,
-                                 {T_("not_now", "Not now"), [this] { context().back(); }}});
     ShowFoot(foot);
   }
 
@@ -293,59 +257,6 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup stays_;
 };
 
-// Opens that page by itself, over whatever is on show, the first time the storage says that
-// this computer's own files can come in. Which network it was shown for is kept on this
-// computer, so it never comes a second time.
-class JoinFirst : public Gtk::Box {
- public:
-  explicit JoinFirst(const ScreenContext& context)
-      : context_(context),
-        storage_(std::make_unique<Storage>(
-            context.host,
-            [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-              return sidecar.openStorageViewController(api);
-            },
-            [this](const urnet::SidecarStorageSnapshot* now) {
-              asks_ = now && now->join_first;
-              Ask();
-            })) {
-    // while the window is hidden nobody would see it
-    signal_map().connect([this] { Ask(); });
-  }
-
- private:
-  using Storage = Following<urnet::SidecarStorageViewController, urnet::SidecarStorageSnapshot>;
-
-  void Ask() {
-    if (!asks_ || asked_ || !get_mapped()) return;
-    asked_ = true;
-    const Loops loops = context_.host.loops();
-    loops.worker([this, loops, member = context_.host.member(),
-                  alive = std::weak_ptr<bool>(alive_)] {
-      const auto who = member();
-      loops.main([this, alive, network = who ? who->networkId : std::string()] {
-        if (alive.expired()) return;
-        // not known yet: the next snapshot asks again
-        if (network.empty()) {
-          asked_ = false;
-          return;
-        }
-        storage_.reset();
-        if (prefs::Get<std::string>(prefs::kStorageJoinShownKey, "") == network) return;
-        prefs::Set(prefs::kStorageJoinShownKey, network);
-        context_.over(Route{kStorageJoin, kStorageJoinFirst},
-                      T_("storage_join_title", "Bring this device’s files in"));
-      });
-    });
-  }
-
-  const ScreenContext context_;
-  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
-  bool asks_ = false;
-  bool asked_ = false;
-  std::unique_ptr<Storage> storage_;
-};
-
 #ifdef UR_DEVELOPER_SHELL
 Snapshot Sample(const char* state) {
   Snapshot now;
@@ -364,10 +275,10 @@ Snapshot Sample(const char* state) {
     parts.push_back(made);
   };
   part(urnet::SidecarStorageBroughtRepositories, 3, 1'100'000'000);
-  part(urnet::SidecarStorageBroughtMail, 214, 140'000'000);
-  part(urnet::SidecarStorageBroughtAddresses, 1, 0);
+  part(urnet::SidecarStorageBroughtMail, 0, 140'000'000);
+  part(urnet::SidecarStorageBroughtAddresses, 0, 0);
   part(urnet::SidecarStorageBroughtVault, 0, 0);
-  part(urnet::SidecarStorageBroughtAgents, 2, 0);
+  part(urnet::SidecarStorageBroughtAgents, 0, 0);
   part(urnet::SidecarStorageBroughtSettings, 0, 0);
   now.parts = parts;
   urnet::SidecarStorageBroughtName name;
@@ -428,10 +339,6 @@ void AddPreviews(Areas& areas) {
 
 void AddStorageJoin(Areas& areas) {
   areas.AddScreen(kStorageJoin, MakesScreen<StorageJoinScreen>());
-  areas.AddPart("storage_join_first",
-                [](Gtk::Widget&, const ScreenContext& context) -> Gtk::Widget* {
-                  return Gtk::make_managed<JoinFirst>(context);
-                });
 #ifdef UR_DEVELOPER_SHELL
   AddPreviews(areas);
 #endif

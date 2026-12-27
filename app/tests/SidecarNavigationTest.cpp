@@ -71,6 +71,7 @@ struct SdkShell {
   std::optional<std::vector<SdkRow>> settings_rows;
   std::optional<SdkBar> bar;
   bool update_required = false;
+  bool opens_storage_join = false;
 };
 
 }  // namespace
@@ -526,6 +527,13 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state.updateRequired && state != before);
   shell.update_required = false;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state == before);
+  // and a page that is to open by itself, until it did
+  shell.opens_storage_join = true;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state.opensStorageJoin && state != before);
+  shell.opens_storage_join = false;
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state == before);
   // the dot comes beside the work, and is a change of its own

@@ -101,7 +101,7 @@ class ShellFrame {
   Screen* ScreenInSight();
   void DropClosed(Place& place);
   void OpenFrom(const Route& from, Route route);
-  void OpenOver(Route first, const std::string& title);
+  void OpenStorageJoin();
   void Back();
   void Show();
   void ShowState();
