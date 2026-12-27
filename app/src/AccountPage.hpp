@@ -281,6 +281,10 @@ class AccountPage : public Gtk::Box {
   std::function<void()> on_open_sessions;
   // the API keys row: the window navigates to the API keys page
   std::function<void()> on_open_api_keys;
+  // the Custom domain row, there while the sdk lists it for this network: a Team's stands in
+  // Team
+  std::function<void()> on_open_domains;
+  void SetDomainsRow(bool shown);
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen
   std::function<void()> on_back_up_bittensor_key;
@@ -522,6 +526,7 @@ class AccountPage : public Gtk::Box {
   Gtk::ToggleButton* appearanceAuto_ = nullptr;
   bool applyingAppearance_ = false;
   Gtk::Button* sendResetButton_ = nullptr;
+  Gtk::Button* domainsRow_ = nullptr;
 
   // ---- pane B: security ------------------------------------------------------
   Gtk::Box* authMethodsPanel_ = nullptr;

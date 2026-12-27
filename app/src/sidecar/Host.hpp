@@ -228,6 +228,9 @@ class Host {
     // and the page that saves them.
     std::function<void(std::function<void(bool atRisk)> then)> keyAtRisk;
     std::function<void()> backUpKey;
+    // The rows of the person's own pages that come and go, by the sdk's ids: those on the page
+    // Account, which reads nothing of a sidecar itself. None while they aren't known.
+    std::function<void(const std::vector<std::string>& ids)> accountPageRows;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }

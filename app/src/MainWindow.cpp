@@ -3256,6 +3256,12 @@ void MainWindow::BuildHome() {
     sections_->Follow(sidecar::Section::Account,
                       {sidecar::Route{"account"}, sidecar::Route{sidecar::storage::kTakeout}});
   };
+  accountPage_->on_open_domains = [this] {
+    if (!sections_) return;
+    // Back leads to the page it was opened from
+    sections_->Follow(sidecar::Section::Account,
+                      {sidecar::Route{"account"}, sidecar::Route{sidecar::account::kTeamDomains}});
+  };
   accountPage_->on_deletion_sent = [this] {
     deletingHere_ = true;
     heldSignOut_.reset();
@@ -3448,7 +3454,12 @@ void MainWindow::BuildHome() {
                              claims ? claims->NetworkId.value_or(std::string()) : std::string(),
                              std::move(then));
                        },
-                       [this] { PostToMain([this] { OpenEarningsKeyScreen(); }); }});
+                       [this] { PostToMain([this] { OpenEarningsKeyScreen(); }); },
+                       [this](const std::vector<std::string>& ids) {
+                         accountPage_->SetDomainsRow(
+                             std::find(ids.begin(), ids.end(), urnet::SidecarAccountRowDomains) !=
+                             ids.end());
+                       }});
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();
 #endif

@@ -234,7 +234,7 @@ class TeamDomainsScreen : public ControllerScreen<Controller, Snapshot> {
     removal_.column().append(*MakeParagraph(
         failed ? RefusalText(removal->error_id, removal->error_message)
                : T_("team_domain_remove_effect",
-                    "The team stops using this domain, and its sites and mail stop working.")));
+                    "This domain’s sites and mail stop working.")));
   }
 
   HeadRead read_;
@@ -302,6 +302,11 @@ void AddPreviews(Areas& areas) {
                                    MakesSample<TeamDomainsScreen>(Sample()),
                                    {},
                                    {Route{kTeamDomains, "northwind.example"}}});
+  // a person's own network: the list may be short, and all of it can be changed
+  Snapshot own = Sample();
+  own.whole = false;
+  own.domains->erase(own.domains->begin() + 1);
+  add("own-domains", own);
   Snapshot adds = Sample();
   adds.form = Form{};
   adds.form->id = 1;

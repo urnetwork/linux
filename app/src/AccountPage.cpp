@@ -4096,6 +4096,23 @@ void AccountPage::BuildProfileGroup(Gtk::Box& host) {
     });
     host.append(*row.root);
   }
+
+  // 8. Custom domain: a personal network's own domains, on the page that a Team has in
+  //    Team. Hidden until the sdk lists it.
+  {
+    auto row = kit::MakePaneTwoLineRowButton(T_("team_custom_domain", "Custom domain"), {},
+                                             kRowTall, RowIcon(MdiGlyph::DeviceWeb));
+    row.root->signal_clicked().connect([this] {
+      if (on_open_domains) on_open_domains();
+    });
+    row.root->set_visible(false);
+    domainsRow_ = row.root;
+    host.append(*row.root);
+  }
+}
+
+void AccountPage::SetDomainsRow(bool shown) {
+  if (domainsRow_) domainsRow_->set_visible(shown);
 }
 
 void AccountPage::BuildSecurityGroup(Gtk::Box& host) {

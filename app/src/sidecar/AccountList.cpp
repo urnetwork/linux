@@ -194,6 +194,11 @@ void AccountList::Give(bool mayBeAnothers) {
 void AccountList::Draw(const Snapshot* snapshot) {
   const Snapshot without =
       snapshot ? Snapshot() : WithoutController(context().host.state().developer);
+  std::vector<std::string> pages;
+  if (snapshot)
+    for (const RowState& page : ValuesOf(snapshot->page_rows))
+      if (page.enabled) pages.push_back(page.id);
+  if (const auto& tell = context().host.window().accountPageRows) tell(pages);
   drawn_.clear();
   std::vector<std::pair<std::string, std::vector<const RowState*>>> groups;
   for (const RowState& row : ValuesOf((snapshot ? *snapshot : without).rows)) {
