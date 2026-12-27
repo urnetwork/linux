@@ -57,6 +57,12 @@ Screen* MakeRules(const ScreenContext& context);
 // `link` is what the Bot's screens share: the plans offer the network's own machine there.
 Screen* MakeIndexer(const ScreenContext& context, const std::shared_ptr<bot::BotLink>& link);
 Screen* MakeRecords(const ScreenContext& context);
+// The page of the web browsers, and the question over any page before one may ask Burner.
+Screen* MakeBrowsers(const ScreenContext& context);
+std::shared_ptr<void> FollowBrowsers(Host& host, Notices& notices);
+#ifdef UR_DEVELOPER_SHELL
+void AddBrowserPreviews(Areas& areas);
+#endif
 Screen* MakeSearchScreen(const ScreenContext& context);
 Screen* MakeCleanup(const ScreenContext& context);
 Screen* MakeBlocked(const ScreenContext& context);

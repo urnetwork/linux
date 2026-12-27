@@ -30,6 +30,7 @@ void AddBurner(Areas& areas) {
     burner::ClearMailFiles(host);
     return nullptr;
   });
+  areas.AddFollower(burner::FollowBrowsers);
   areas.AddScreen("B1", [suggests = bot::BurnerSuggestion(areas)](const ScreenContext& context) {
     return burner::MakeHome(context, suggests);
   });
@@ -58,6 +59,10 @@ void AddBurner(Areas& areas) {
     return burner::MakeIndexer(context, link);
   });
   areas.AddScreen(place::kRecords, burner::MakeRecords);
+  areas.AddScreen(place::kBrowsers, burner::MakeBrowsers);
+#ifdef UR_DEVELOPER_SHELL
+  burner::AddBrowserPreviews(areas);
+#endif
   areas.AddScreen(place::kSearch, burner::MakeSearchScreen);
   for (const char* senders : {place::kCleanup, place::kBlockSender, place::kChangeSender}) {
     areas.AddScreen(senders, burner::MakeCleanup);

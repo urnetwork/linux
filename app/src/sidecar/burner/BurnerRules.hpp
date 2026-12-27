@@ -45,6 +45,7 @@ inline constexpr const char* kGroup = "B16";      // address
 inline constexpr const char* kMailTools = "B18";  // address, and a group's repo
 inline constexpr const char* kRules = "B18-rules";
 inline constexpr const char* kRecords = "B21";
+inline constexpr const char* kBrowsers = "browsers";
 inline constexpr const char* kCleanup = "B23";  // "spam" for the senders of Spam
 inline constexpr const char* kBlocked = "B25";  // the filter it opens on
 inline constexpr const char* kBlockSender = "B26";          // a message's id

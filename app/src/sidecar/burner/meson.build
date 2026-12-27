@@ -1,6 +1,7 @@
 sidecar_sources += files(
   'AllowedDomains.cpp',
   'BlockedScreen.cpp',
+  'BrowsersScreen.cpp',
   'BurnerArea.cpp',
   'BurnerParts.cpp',
   'CategoryScreen.cpp',
@@ -32,6 +33,7 @@ if developer_shell
 endif
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
+  '../../../tests/SidecarBrowsersTest.cpp',
   '../../../tests/SidecarBurnerTest.cpp',
   '../../../tests/SidecarMailIndexerTest.cpp',
 )
