@@ -53,6 +53,9 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
     if (shown_ && shown_->facts)
       this->context().open(AmplifiersRoute(shown_->facts->open_agent_id));
   });
+  access_.emplace(*this, content_, name_, [this](std::function<void(const AgentAccess::Controller&)> act) {
+    if (accessHolder_) accessHolder_->Act(std::move(act));
+  });
   // apart from what it has, and the last
   content_.AddCard(end_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
@@ -67,6 +70,13 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
   Open([name = name_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openAgentViewController(api, name);
   });
+  // whether the team may use it, by the same name
+  accessHolder_ = &Hold<AgentAccess::Controller, AgentAccess::Snapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openTeamAgentsViewController(api);
+      },
+      [this](const AgentAccess::Snapshot* access) { access_->Show(access); },
+      [name = name_](const AgentAccess::Controller& c) { c.openPage(name); });
   // the rows' times
   minute_ = Glib::signal_timeout().connect_seconds(
       [this] {
@@ -390,11 +400,13 @@ void AgentScreen::DrawThread() {
 }
 
 #ifdef UR_DEVELOPER_SHELL
-void AgentScreen::ShowSample(const Snapshot& sample, const std::string& part) {
+void AgentScreen::ShowSample(const Snapshot& sample, const std::string& part,
+                             const AgentAccess::Snapshot* access) {
   ShowsWithoutSidecar();
   urnet::SidecarAgentSnapshot page = sample;
   page.open_thread_key.clear();
   Draw(&page);
+  if (access) access_->Show(access);
   if (!part.empty()) OpenPart(part);
   if (sample.open_thread_key.empty()) return;
   // over a window that is there

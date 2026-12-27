@@ -90,6 +90,23 @@ class ThreadSample {
   urnet::SidecarTextEditList texts_;
 };
 
+// Two teammates: one who only looks, and one the session works for now.
+std::vector<urnet::SidecarTeamAgentAccess> GuestsOf() {
+  urnet::SidecarTeamAgentAccess looks;
+  looks.key = "g1";
+  looks.device_name = "ben-laptop";
+  looks.level_id = urnet::SidecarAgentLevelLook;
+  looks.until_millis = 1'798'300'000'000;
+  urnet::SidecarTeamAgentAccess tasks = looks;
+  tasks.key = "g2";
+  tasks.person_name = "ana@example.com";
+  tasks.level_id = urnet::SidecarAgentLevelPrompt;
+  tasks.spent_text = "$1.20";
+  tasks.limit_text = "$10.00";
+  tasks.is_working = true;
+  return {looks, tasks};
+}
+
 urnet::SidecarThreadSnapshot ShortThread() {
   ThreadSample thread;
   thread.Person("The limiter lets a burst through right after a restart. Find out why and fix it.");
@@ -850,6 +867,24 @@ void AddBotPreviews(Areas& areas) {
                  return screen;
                }});
   };
+  const auto shared = [&areas](const char* name,
+                               std::function<void(urnet::SidecarTeamAgentPage&)> set) {
+    areas.AddPreview(
+        name, {Section::Bot, {}, [set = std::move(set)](ScreenContext context) -> Screen* {
+                 const urnet::SidecarAgentSnapshot sample = AgentOf();
+                 context.route = AgentRoute(sample.name);
+                 auto* screen =
+                     Gtk::make_managed<AgentScreen>(context, std::make_shared<BotLink>());
+                 urnet::SidecarTeamAgentsSnapshot access;
+                 auto& page = access.page.emplace();
+                 page.name = sample.name;
+                 page.read_id = urnet::SidecarReadContent;
+                 page.can_manage = page.can_show = true;
+                 set(page);
+                 screen->ShowSample(sample, "", &access);
+                 return screen;
+               }});
+  };
 
   run("bot-run", [] { return Running(ShortThread()); });
   run("bot-run-mail", [] { return Running(MailThread()); });
@@ -1257,6 +1292,66 @@ void AddBotPreviews(Areas& areas) {
     sample.open_thread_key = "thread1";
     sample.thread = ThreadOf();
     return sample;
+  });
+  // what the team may do with it, and the answers that wait for the person's word
+  shared("bot-agent-team-off", [](urnet::SidecarTeamAgentPage&) {});
+  shared("bot-agent-team-shown", [](urnet::SidecarTeamAgentPage& page) { page.shown = true; });
+  shared("bot-agent-team-people", [](urnet::SidecarTeamAgentPage& page) {
+    page.shown = true;
+    page.access = GuestsOf();
+  });
+  shared("bot-agent-team-elsewhere", [](urnet::SidecarTeamAgentPage& page) {
+    page.can_manage = page.can_show = false;
+    page.answered_on_name = "studio";
+  });
+  shared("bot-agent-team-harness", [](urnet::SidecarTeamAgentPage& page) {
+    page.can_show = false;
+    page.harness_name = "Claude Code";
+    page.show_reason_id = urnet::SidecarAgentShowHarness;
+  });
+  const auto answered = [&shared](const char* name, const std::string& text,
+                                  std::function<void(urnet::SidecarTeamAgentWaitingAnswer&)> set) {
+    shared(name, [text, set](urnet::SidecarTeamAgentPage& page) {
+      page.shown = true;
+      page.access = GuestsOf();
+      urnet::SidecarTeamAgentWaitingAnswer answer;
+      answer.id = "a1";
+      answer.agent_name = page.name;
+      answer.person_name = "ana@example.com";
+      answer.task_text = "Why does the front page load twice?";
+      answer.text = text;
+      answer.until_millis = 1'798'300'000'000;
+      answer.can_send = true;
+      set(answer);
+      page.answers = std::vector<urnet::SidecarTeamAgentWaitingAnswer>{answer};
+    });
+  };
+  const std::string said = "The script is named in two places. I removed the second one.";
+  std::string longer;
+  for (int line = 1; line <= 80; ++line)
+    longer += std::to_string(line) + ". A line of a long answer, as it was written.\n";
+  answered("bot-agent-answer", said, [](urnet::SidecarTeamAgentWaitingAnswer&) {});
+  answered("bot-agent-answer-whole", longer, [](urnet::SidecarTeamAgentWaitingAnswer&) {});
+  answered("bot-agent-answer-long", longer, [](urnet::SidecarTeamAgentWaitingAnswer& answer) {
+    answer.can_send = false;
+    answer.blocked_id = urnet::SidecarAgentBlockedLong;
+  });
+  answered("bot-agent-answer-ended", said, [](urnet::SidecarTeamAgentWaitingAnswer& answer) {
+    answer.can_send = false;
+    answer.blocked_id = urnet::SidecarAgentBlockedEnded;
+  });
+  answered("bot-agent-answer-sending", said, [](urnet::SidecarTeamAgentWaitingAnswer& answer) {
+    answer.is_sending = true;
+  });
+  run("bot-run-teammate", [] {
+    ThreadSample thread;
+    thread.Person("Read the notes, then wait.");
+    thread.Answer("Done. I wait for the next task.");
+    auto& guest = thread.Add(urnet::SidecarThreadUser,
+                             "Why does the front page load twice?\nSee https://example.com/ too.");
+    guest.untrusted = guest.is_guest = true;
+    guest.guest_name = "ana@example.com";
+    return Running(thread.Take());
   });
   // it was stopped, its end was asked for, and it has ended
   agent("bot-agent-stopped", "", [] {

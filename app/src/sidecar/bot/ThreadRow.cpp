@@ -61,7 +61,7 @@ void OfferRedactOn(GrowingText& text, ThreadLinks& links) {
 }
 
 // The person's own words stand out by their mark and weight; a program's or another
-// agent's say what they are by standing back.
+// agent's say what they are by standing back, and a teammate's by the name over them.
 class PromptPart : public RowPart {
  public:
   explicit PromptPart(ThreadLinks& links) : links_(links) {
@@ -76,6 +76,16 @@ class PromptPart : public RowPart {
     // the same place for text that goes on, without the mark
     mark_.set_text("›");
     mark_.set_opacity(row.continues ? 0 : 1);
+    const std::string from = !row.is_guest || row.continues ? std::string()
+                             : row.guest_name.empty()
+                                 ? std::string(T_("agent_access_from_teammate", "From a teammate"))
+                                 : Format(T_("agent_access_from", "From {}"),
+                                          InSentence(SanitizeExternalDisplayText(row.guest_name)));
+    if (!from_ && !from.empty()) prepend(*(from_ = MakeWords({}, "ur-sc-detail")));
+    if (from_) {
+      from_->set_text(from);
+      from_->set_visible(!from.empty());
+    }
     if (!text_ || person_ != row.person) {
       if (text_) line_.remove(*text_);
       person_ = row.person;
@@ -92,6 +102,7 @@ class PromptPart : public RowPart {
 
  private:
   ThreadLinks& links_;
+  Gtk::Label* from_ = nullptr;  // the teammate who wrote it, for one that did
   Gtk::Box line_;
   Gtk::Label mark_;
   GrowingText* text_ = nullptr;

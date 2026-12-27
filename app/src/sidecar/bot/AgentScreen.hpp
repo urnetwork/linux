@@ -10,6 +10,7 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/bot/AgentAccess.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/FeedParts.hpp"
 #include "sidecar/bot/RunOpener.hpp"
@@ -24,7 +25,9 @@ class AgentScreen final
   ~AgentScreen() override;
 
 #ifdef UR_DEVELOPER_SHELL
-  void ShowSample(const urnet::SidecarAgentSnapshot& sample, const std::string& part);
+  // `access`: what the team may do with it, null for nothing said of that.
+  void ShowSample(const urnet::SidecarAgentSnapshot& sample, const std::string& part,
+                  const urnet::SidecarTeamAgentsSnapshot* access = nullptr);
 #endif
 
  protected:
@@ -60,6 +63,8 @@ class AgentScreen final
   Row* reviewer_ = nullptr;
   Row* amplifiers_ = nullptr;
   bool runsFailed_ = false;
+  std::optional<AgentAccess> access_;
+  ControllerHolder<AgentAccess::Controller, AgentAccess::Snapshot>* accessHolder_ = nullptr;
   KeyedGroup end_;
 
   std::string part_;  // the one whose page is open, "" for none
