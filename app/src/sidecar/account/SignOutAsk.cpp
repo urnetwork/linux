@@ -11,6 +11,7 @@
 #include "sidecar/Kit.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/Screen.hpp"
+#include "sidecar/account/InboxLoss.hpp"
 
 namespace urnw::sidecar::account {
 namespace {
@@ -187,7 +188,13 @@ Face FaceOf(const Snapshot& now, const Acts& acts) {
                        "Changes that aren’t in your storage yet couldn’t be counted. Signing out "
                        "deletes them.")
                   : "",
-              WhereItStays(now)});
+              WhereItStays(now),
+              now.losses_unread
+                  ? T_("sign_out_losses_unknown",
+                       "This device can’t tell whether shared inboxes or projects would lose "
+                       "their keys with it.")
+                  : ""});
+    for (const std::string& loss : InboxLossLines(now.lost_inboxes)) face.Say({loss});
     face.act = {T_("sign_out", "Sign out"), acts.signOut, true};
     face.act.approves = true;
   } else if (step == urnet::SidecarSignOutStepStorage) {

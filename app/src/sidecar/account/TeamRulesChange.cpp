@@ -230,6 +230,48 @@ void AddRecords(Gtk::Box& words, const char* title, const char* about,
   words.append(*MakeFacts(facts));
 }
 
+// What the save does to the addresses of the Team's devices. One that moves connects again.
+void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& addresses) {
+  if (addresses.state_id == urnet::SidecarTeamAddressesTurnOn)
+    words.append(*MakeParagraph(
+        T_("team_role_moves_save",
+           "From this save on, a device’s address moves with its first role. This can’t be "
+           "turned off again.")));
+  if (addresses.state_id == urnet::SidecarTeamAddressesStay) {
+    const auto& updates = ValuesOf(addresses.updates);
+    words.append(*MakeParagraph(
+        updates.empty()
+            ? T_("team_role_moves_unknown",
+                 "Devices keep their addresses. Whether every device can move yet isn’t known "
+                 "here.")
+            : T_("team_role_moves_update",
+                 "Devices keep their addresses until these are updated:")));
+    if (!updates.empty()) {
+      auto* card = Gtk::make_managed<Group>();
+      for (const auto& device : updates) AddLine(*card, SubjectTitle(device));
+      words.append(*card);
+    }
+    if (addresses.more_updates) words.append(*MakeNote(T_("team_role_moves_more", "And more")));
+  }
+  const auto& moves = ValuesOf(addresses.moves);
+  if (moves.empty()) return;
+  words.append(*MakeSectionTitle(
+      T_("sheet_fact_reconnects", "Get a new address and reconnect")));
+  auto* card = Gtk::make_managed<Group>();
+  for (const auto& move : moves) {
+    const std::string role = !move.role_id.empty() ? TeamRole(move.role_id) : Outside(move.role);
+    AddLine(*card, move.device ? SubjectTitle(*move.device) : move.address,
+            JoinFacts({move.address, role, move.range}) +
+                (move.waits ? "\n" + std::string(T_("team_role_moves_room",
+                                                     "Moves once the range has room"))
+                            : std::string()));
+  }
+  words.append(*card);
+  if (const int64_t more = addresses.move_count - static_cast<int64_t>(moves.size()); 0 < more)
+    words.append(*MakeNote(Format(
+        T_("team_rules_effects_more", "Not all of them are listed. {} more"), CountText(more))));
+}
+
 void AddItem(Gtk::Box& words, const urnet::SidecarTeamRulesChangeItem& item) {
   words.append(*MakeSectionTitle(MarkWords(item.mark_id)));
   if (!item.email.empty()) {
@@ -362,6 +404,7 @@ void RulesChangeSheet::FillAsked(const Change& change) {
                                 CountText(person.device_count))}));
     words.append(*card);
   }
+  if (change.addresses) AddAddresses(words, *change.addresses);
   if (0 < change.repo_count)
     words.append(*MakeNote(Format(
         T_("team_rules_repos", "Repositories that other devices can read after this: {}"),

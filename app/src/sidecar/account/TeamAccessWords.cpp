@@ -4,6 +4,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/InboxLoss.hpp"
 #include "sidecar/account/TeamOwnRoleParts.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
@@ -355,6 +356,7 @@ std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& chang
                              DayAndTime(change.enclave_ends_millis)));
   }
   if (change.needs_owner) notes.push_back(OwnerSigns());
+  for (std::string& line : InboxLossLines(change.inbox_keys)) notes.push_back(std::move(line));
   const bool code = change.change_id == urnet::SidecarTeamChangeRecoveryCode;
   if (code) {
     notes.push_back(change.replaces

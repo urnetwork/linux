@@ -35,6 +35,8 @@ class RoleChangeSheet {
   using Change = urnet::SidecarTeamRoleChange;
   struct Acts {
     std::function<void(int64_t id, const std::string& roleId)> choose;
+    // the yes to what may be lost with it
+    std::function<void(int64_t id, bool loses)> lose;
     std::function<void(int64_t id)> confirm;
     std::function<void(int64_t id)> cancel;
   };

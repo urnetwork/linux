@@ -3,6 +3,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/account/InboxLoss.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
@@ -90,7 +91,9 @@ void RoleChangeSheet::Show(const std::optional<Change>& change) {
   ActSheet::Face face;
   face.id = id;
   // each role is a question of its own, whose end has to be seen
-  face.phase = told ? step : (asks ? "confirm " : "choose " + step + " ") + change->to_role_id;
+  face.phase = told ? step
+                    : (asks ? "confirm " : "choose " + step + " ") + change->to_role_id +
+                          InboxLossMark(change->inbox_keys);
   face.title = change->email.empty() ? T_("team_role_change", "Change role")
                                      : PersonName(change->email);
   if (!told) {
@@ -163,6 +166,10 @@ void RoleChangeSheet::Fill(const Change& change, bool told) {
                   "Admins who must sign: {}, including you. Nothing changes until they have."),
                CountText(change.signatures_needed))));
   if (change.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
+  AddInboxLoss(words, change.inbox_keys,
+              {change.asks_lose_keys, change.loses_keys,
+               T_("team_role_change_anyway", "I read this. Change it anyway."),
+               [this, id = change.id](bool loses) { acts_.lose(id, loses); }});
   if (change.ends_invites)
     words.append(*MakeParagraph(
         T_("team_role_change_invites", "Open invites they sent end too.")));
