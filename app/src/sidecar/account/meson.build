@@ -65,6 +65,7 @@ sidecar_test_sources += files(
   '../../../tests/SidecarEnclaveInternetTest.cpp',
   '../../../tests/SidecarFileLinksTest.cpp',
   '../../../tests/SidecarInboxLossTest.cpp',
+  '../../../tests/SidecarLostKeysTest.cpp',
   '../../../tests/SidecarNamesTest.cpp',
   '../../../tests/SidecarNetworkSharesTest.cpp',
   '../../../tests/SidecarNotUnlockedTest.cpp',
