@@ -58,8 +58,8 @@ UR_TEST(ProFeaturesNotice_ThePromptsShareNoLine) {
 }
 
 // Hosted proxies as a whole need Pro: until when the network's work, in both
-// cases of it, and afterwards that they are part of Pro. Each names the Embed
-// plan below; the prompts from before name neither a date nor the plan.
+// cases of it, and afterwards that they are part of Pro. Each has the line for
+// special proxy needs below; the prompts from before have neither a date nor it.
 UR_TEST(ProFeaturesNotice_HostedProxiesArePartOfPro) {
   const pf::Notice stoppedGrace = pf::NoticeFor(pf::Prompt::StoppedGrace);
   UR_EXPECT_TRUE(stoppedGrace.shows && stoppedGrace.dated && stoppedGrace.asksProxyNeeds);

@@ -11925,7 +11925,7 @@ msgstr "¡Lamentamos verte ir!"
 #. One line under a notice that hosted proxies are part of Pro (hosted_proxies_grace, hosted_proxies_pro_required_message, pro_features_stopped_grace_message): someone whose needs go beyond the plans can write to us about what they want to do with proxies. {address} is "support@ur.io", an email address and a mail link where the screen can; never translate it. The line names no plan and no price, and promises nothing. Never shown in the iPhone, Mac App Store or Android apps.
 msgctxt "special_proxy_needs"
 msgid "Special proxy needs? Tell us about your use case: {}"
-msgstr "¿Tienes necesidades especiales de proxies? Cuéntanos tu caso de uso: {}"
+msgstr "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: {}"
 
 #. A label displaying the number of split rules. The argument is the count of split rules.
 msgctxt "split_rule_count"
