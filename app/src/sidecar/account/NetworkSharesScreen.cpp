@@ -57,7 +57,6 @@ std::string BlockedText(const std::string& id) {
     return T_("netshare_blocked_device", "This device only shows shares. Use another device.");
   if (id == urnet::SidecarNetworkSharesBlockedPlan)
     return T_("netshare_blocked_plan", "Your plan doesn’t include sharing with other networks.");
-  if (id == urnet::SidecarNetworkSharesBlockedBetaOff) return T_("coming_soon", "Coming soon");
   return T_("sidecar_state_unavailable", "Not available right now");
 }
 
@@ -236,12 +235,12 @@ std::string NoticeText(const std::string& id) {
 std::string ServersLearnText(const std::string& id) {
   if (id == urnet::SidecarNetworkShareServersLearnTurnOn)
     return T_("netshare_servers_turn_on",
-              "URnetwork’s servers learn that the two networks share, from which of your devices, "
-              "and until when. They don’t learn what is shared.");
+              "URnetwork’s servers learn that your two networks share, which of your devices "
+              "take part and until when. They never learn what is shared.");
   if (id == urnet::SidecarNetworkShareServersLearnUse)
     return T_("netshare_servers_use",
-              "URnetwork’s servers learn that this device uses something the other network "
-              "shares, and until when. They don’t learn what it is.");
+              "URnetwork’s servers learn that this device uses it and until when. They never "
+              "learn what is shared.");
   return {};
 }
 
