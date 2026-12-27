@@ -94,9 +94,10 @@ bool SaysAccess(const Detail& detail, const Field& field) {
   if (!IsNamed(detail)) return false;
   if (field.label_id == urnet::SidecarApprovalFieldAccess)
     return !account::RepoAccessText(detail.access->access_id).empty();
-  for (const char* label :
-       {urnet::SidecarApprovalFieldTarget, urnet::SidecarApprovalFieldFor,
-        urnet::SidecarApprovalFieldUntil, urnet::SidecarApprovalFieldReason}) {
+  // a device's name doesn't say whose it is: the person's id stays, which nothing else has then
+  if (field.label_id == urnet::SidecarApprovalFieldFor) return !detail.access->person_name.empty();
+  for (const char* label : {urnet::SidecarApprovalFieldTarget, urnet::SidecarApprovalFieldUntil,
+                            urnet::SidecarApprovalFieldReason}) {
     if (field.label_id == label) return true;
   }
   return false;
