@@ -19,6 +19,7 @@ struct SidecarProgramReviewAgent;
 struct SidecarProgramRow;
 struct SidecarProgramRunRefusal;
 struct SidecarProgramTimes;
+struct SidecarTemplateRepositoryProblem;
 struct SidecarWorkStatus;
 struct SidecarWorkWait;
 }  // namespace urnet
@@ -82,5 +83,9 @@ void ShowStepState(Row& row, const std::string& state);
 // Why a run didn't start, and what its button does about it: "" where the form itself has it.
 std::string RunRefusedWords(const urnet::SidecarProgramRunRefusal& refusal);
 std::string RunWayWords(const std::string& wayId);
+// Why a template gets no plan for its repository, "" for a reason that has no sentence here,
+// and what its button does about it, "" for none.
+std::string RepositoryProblemWords(const urnet::SidecarTemplateRepositoryProblem& problem);
+std::string RepositoryWayWords(const std::string& wayId);
 
 }  // namespace urnw::sidecar::bot

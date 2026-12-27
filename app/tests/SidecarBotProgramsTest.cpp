@@ -163,6 +163,48 @@ UR_TEST(TheSharePageAsksWhomItsLinkIsForTwice) {
   UR_EXPECT_TRUE(wiring::CountOf(page, "c.share(") == 1);
 }
 
+// Why a template gets no plan for its repository stands under the repository, once, with at most
+// one button; a reason that this version has no sentence for leaves the review's own line.
+UR_TEST(ARepositoryWithoutAPlanSaysWhyUnderItself) {
+  const std::string words = wiring::ReadCode("sidecar/bot/programs/ProgramWords.cpp");
+  const std::string says =
+      wiring::FunctionBody(words, "std::string RepositoryProblemWords(");
+  for (const char* id : {"Connect", "TwoConnections", "Models", "Write", "Read", "Host", "Renamed",
+                         "Enclave", "Empty", "Large", "Name", "Browser"}) {
+    UR_EXPECT_TRUE(wiring::CountOf(says, "id == urnet::SidecarTemplateRepository" +
+                                             std::string(id) + ")") == 1);
+  }
+  UR_EXPECT_TRUE(wiring::CountOf(says, "T_(\"templates_repository_") == 12);
+  // the names are somebody else's text
+  UR_EXPECT_TRUE(wiring::CountOf(says, "problem.name") ==
+                 wiring::CountOf(says, "Within(problem.name)"));
+  UR_EXPECT_TRUE(wiring::CountOf(says, "problem.other") ==
+                 wiring::CountOf(says, "Within(problem.other)"));
+  UR_EXPECT_TRUE(wiring::Contains(says, "return {};"));
+
+  const std::string page = wiring::ReadCode("sidecar/bot/programs/TemplatesScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "if (review && !RepositoryWhy(*snapshot).empty()) review->problem.clear();"));
+  UR_EXPECT_TRUE(wiring::Before(page, "review->problem.clear();", "foot_.Show(review"));
+  // the form is there while the page of the button is open over it
+  UR_EXPECT_TRUE(
+      wiring::Contains(wiring::FunctionBody(page, "void TemplatesScreen::DrawRepositoryWhy("),
+                       "context().open(to)"));
+}
+
+// The button leads to who may write to that one repository, and to the list where the
+// repository isn't known or isn't there.
+UR_TEST(StorageOpensAtTheRepositoryThatAPageNames) {
+  const std::string routes = wiring::ReadCode("sidecar/storage/Storage.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      routes, "key.empty() ? Route{\"ST3\"} : Route{\"ST3\", kOneRepository + key}"));
+  const std::string page = wiring::ReadCode("sidecar/storage/StorageScreen.cpp");
+  const std::string opens = wiring::FunctionBody(page, "void OpenWanted(");
+  UR_EXPECT_TRUE(
+      wiring::Before(opens, "urnet::SidecarReadLoading) return;", "std::exchange(wanted_"));
+  UR_EXPECT_TRUE(wiring::Contains(opens, "if (cameToIt_) page_ = Page::Repository;"));
+}
+
 // A skill's text is its whole file, so no score of its report is named by it.
 UR_TEST(EachScoreOfASkillIsNamedByItsPlace) {
   const char* const keys[] = {"templates_without_skill", "templates_with_skill",

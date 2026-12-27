@@ -177,6 +177,7 @@ void AddProgramPreviews(Areas& areas) {
   };
   templates("bot-templates", TemplatesRoute(), TemplatesOf);
   templates("bot-template-choices", TemplatesRoute(), TemplateFormOf);
+  templates("bot-template-repository", TemplatesRoute(), TemplateRepositoryOf);
   templates("bot-template-plan", TemplatesRoute(), TemplatePlanOf);
   templates("bot-template-blocked", TemplatesRoute(), TemplateBlockedOf);
   // its sheet opens over a window that is there

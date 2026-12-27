@@ -13,6 +13,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/KitControls.hpp"
+#include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/programs/FormParts.hpp"
 #include "sidecar/bot/programs/ReviewPanel.hpp"
@@ -41,6 +42,7 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   void MakeForm();
   void DrawList();
   void DrawForm();
+  void DrawRepositoryWhy();
   void DrawPlan();
   void MakeWhat(const urnet::SidecarTemplatePlan& plan);
   void MakeTeach(const urnet::SidecarTemplatePlan& plan);
@@ -71,6 +73,11 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   Choice* teaches_ = nullptr;
   Gtk::Label* teachLine_ = nullptr;
   FormField* repository_ = nullptr;
+  // why the repository gets no plan, and the way out of it
+  Gtk::Box repositoryWhy_{Gtk::Orientation::VERTICAL, 8};
+  FailedLine repositoryProblem_;
+  Gtk::Box repositoryWay_{Gtk::Orientation::VERTICAL, 0};
+  std::string wayShown_;
   FormField* library_ = nullptr;
   KeyedGroup fixed_;
   Gtk::Widget* whenTitle_ = nullptr;

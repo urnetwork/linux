@@ -14,6 +14,7 @@ urnet::SidecarTemplatesSnapshot TemplatesOf();
 // One chosen; all it will do; why another can't be installed; one of its files open; and
 // what was made.
 urnet::SidecarTemplatesSnapshot TemplateFormOf();
+urnet::SidecarTemplatesSnapshot TemplateRepositoryOf();
 urnet::SidecarTemplatesSnapshot TemplatePlanOf();
 urnet::SidecarTemplatesSnapshot TemplateBlockedOf();
 urnet::SidecarTemplatesSnapshot TemplateFileOf();

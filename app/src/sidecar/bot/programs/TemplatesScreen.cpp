@@ -7,6 +7,7 @@
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/FeedParts.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
+#include "sidecar/storage/Storage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -79,6 +80,21 @@ template <typename Each>
 bool HasDrafts(const Each& each, const std::string& change) {
   return change == urnet::SidecarTemplateDrafts || !each.draft_model.empty() ||
          (each.template_ && each.template_->can_draft);
+}
+
+// Why the repository of the form gets no plan, "" where the review's own line has to say it.
+std::string RepositoryWhy(const Snapshot& shown) {
+  const bool chooses = shown.form && !shown.plan && !shown.receipt;
+  return chooses && shown.form->repository_problem
+             ? RepositoryProblemWords(*shown.form->repository_problem)
+             : std::string();
+}
+
+// The page of the way out: the connections, or who may write to the repository.
+Route RepositoryWay(const urnet::SidecarTemplateRepositoryProblem& problem) {
+  if (problem.way_id == urnet::SidecarTemplateRepositoryWayAccess)
+    return storage::RepositoryRoute(problem.repository_key);
+  return Route{"connected_services"};
 }
 
 }  // namespace
@@ -170,6 +186,10 @@ void TemplatesScreen::MakeForm() {
         Act([path](const Controller& c) { c.setRepository(path); });
       });
   form_.AddBlock(*repository_);
+  repositoryWhy_.append(repositoryProblem_);
+  repositoryWhy_.append(repositoryWay_);
+  repositoryWhy_.set_visible(false);
+  if (installs_) form_.AddBlock(repositoryWhy_);
   library_ = Gtk::make_managed<FormField>(
       T_("templates_teach_library", "Library, command or internal tool"),
       [this](const std::string& library) {
@@ -177,6 +197,8 @@ void TemplatesScreen::MakeForm() {
       });
   form_.AddBlock(*library_);
   form_.AddCard(fixed_);
+  // an installed program's repository is one of these
+  if (!installs_) form_.AddBlock(repositoryWhy_);
   whenTitle_ = form_.AddTitle(T_("programs_when", "When"));
   every_ = Gtk::make_managed<Choice>(
       T_("programs_when", "When"),
@@ -240,8 +262,11 @@ void TemplatesScreen::Draw(const Snapshot* snapshot) {
 
   // what is only proposed or can't run has nothing to agree to
   const bool blocked = planned && !snapshot->plan->blocked.empty();
-  foot_.set_visible(foot_.Show(
-      formed && !made && !blocked && snapshot->review ? &*snapshot->review : nullptr, ActWords()));
+  std::optional<urnet::SidecarReview> review;
+  if (formed && !made && !blocked) review = snapshot->review;
+  // it stands under the repository then, and once
+  if (review && !RepositoryWhy(*snapshot).empty()) review->problem.clear();
+  foot_.set_visible(foot_.Show(review ? &*review : nullptr, ActWords()));
   open_.set_visible(made);
   feet_.set_visible(foot_.get_visible() || made);
   HandOver();
@@ -263,6 +288,24 @@ void TemplatesScreen::DrawList() {
     row.SetSelected(each.key == open);
     row.OnPress([this, key = each.key] { Act([key](const Controller& c) { c.choose(key); }); });
   });
+}
+
+// What was typed stays, also while the page of the button is open over this one.
+void TemplatesScreen::DrawRepositoryWhy() {
+  const std::string why = RepositoryWhy(*shown_);
+  repositoryProblem_.Show(why);
+  repositoryWhy_.set_visible(!why.empty());
+  const auto& problem = shown_->form->repository_problem;
+  const std::string way = why.empty() ? std::string() : RepositoryWayWords(problem->way_id);
+  const std::string shows = way.empty() ? way : way + "\n" + problem->repository_key;
+  if (std::exchange(wayShown_, shows) != shows) {
+    while (auto* child = repositoryWay_.get_first_child()) repositoryWay_.remove(*child);
+    if (!way.empty())
+      repositoryWay_.append(*MakeButton(
+          ButtonKind::Secondary,
+          {way, [this, to = RepositoryWay(*problem)] { this->context().open(to); }}));
+  }
+  repositoryWay_.set_visible(!way.empty());
 }
 
 void TemplatesScreen::DrawForm() {
@@ -312,6 +355,7 @@ void TemplatesScreen::DrawForm() {
                          : T_("programs_repository", "Repository"));
     row.SetNote(Shown(library ? form.library : form.repository));
   });
+  DrawRepositoryWhy();
 
   const bool timed = form.when && !drafting;
   for (Gtk::Widget* part : {whenTitle_, static_cast<Gtk::Widget*>(every_),

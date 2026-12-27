@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string>
+
 #include "sidecar/Areas.hpp"
 
 namespace urnw::sidecar::storage {
@@ -19,6 +21,11 @@ inline constexpr const char* kMoveToDevice = "device";
 inline constexpr const char* kExport = "export";
 // The same with the sheet of a new repository open.
 inline constexpr const char* kNewRepository = "new_repository";
+// The same with the page of one repository open: who may use it. "" is its list alone.
+inline constexpr const char* kOneRepository = "repository\n";
+inline Route RepositoryRoute(const std::string& key) {
+  return key.empty() ? Route{"ST3"} : Route{"ST3", kOneRepository + key};
+}
 // The page of the readable copy of everything. No route says what is copied, or where to.
 inline constexpr const char* kTakeout = "ST21";
 // This computer's own files, and an export's, into the storage in use, and the devices that
