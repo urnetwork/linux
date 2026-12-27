@@ -22,6 +22,7 @@ struct Page {
   std::vector<uint64_t> looks;
   std::vector<uint64_t> erases;
   std::vector<std::string> erased_ids;  // of the last call
+  std::vector<std::string> stayed;  // the networks left out of it
   int erased = 0;
   LeftDataFlow flow{{[this](uint64_t call) { looks.push_back(call); },
                      [this](uint64_t call, std::vector<std::string> ids) {
@@ -29,7 +30,10 @@ struct Page {
                        erased_ids = std::move(ids);
                      },
                      [] {},
-                     [this] { ++erased; }}};
+                     [this](const std::vector<std::string>& left) {
+                       ++erased;
+                       stayed = left;
+                     }}};
 
   // as after a sign-out: the page comes, and something is left
   void Offered() {
@@ -41,6 +45,7 @@ struct Page {
   static LeftHere Two() {
     LeftNetwork first;
     first.id = "a/1";
+    first.networkId = "1";
     LeftNetwork second;
     second.id = "a/2";
     return {{first, second}};
@@ -142,6 +147,8 @@ UR_TEST(SidecarLeftData_ANetworkLeftOutStays) {
   UR_EXPECT_TRUE(page.erased_ids == std::vector<std::string>{"a/2"});
   UR_EXPECT_FALSE(page.flow.left().networks[0].chosen);
   page.flow.OnErased(page.erases.back(), true, false);
+  // so what the app keeps of that network stays too
+  UR_EXPECT_TRUE(page.stayed == std::vector<std::string>{"1"});
   const size_t looks = page.looks.size();
   page.flow.Cancel();
   UR_EXPECT_EQ(looks + 1, page.looks.size());

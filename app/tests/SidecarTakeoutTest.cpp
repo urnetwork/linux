@@ -48,7 +48,8 @@ UR_TEST(SidecarTakeout_BeginsForTheFolderThatWasPicked) {
 UR_TEST(SidecarTakeout_OnlyThePressBegins) {
   const std::string page = Page();
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.begin("));
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.choosePlace("));
+  // the second is for whoever sees, over the typed word, that it is the wrong folder
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "c.choosePlace("));
   UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "c.goOn("));
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void BeginWithPicked("),
                                 "if (!picked_) return;", "c.begin(word)"));

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/account/LeftData.hpp"
 
+#include <algorithm>
 #include <exception>
 #include <string>
 #include <utility>
@@ -122,8 +123,11 @@ LeftDataOffer::LeftDataOffer(Loops loops, std::function<urnet::SidecarDaemon()> 
       flow_({[this](uint64_t call) { AskLeft(call); },
              [this](uint64_t call, const std::vector<std::string>& ids) { AskErase(call, ids); },
              [this] { Draw(); },
-             // the page of a deleted network has nothing left to offer either
-             [] { KeepDeletedNetwork({}); }}) {
+             // the page of a deleted network has nothing left to offer either, once that one went
+             [](const std::vector<std::string>& stayed) {
+               if (std::find(stayed.begin(), stayed.end(), KeptDeletedNetwork().id) == stayed.end())
+                 KeepDeletedNetwork({});
+             }}) {
   EnsureKitCss();
   button_ = Gtk::make_managed<Gtk::Button>(T_("left_data_erase", "Erase this device’s data"));
   button_->add_css_class("ur-quiet-link");

@@ -40,8 +40,9 @@ class LeftDataFlow {
     std::function<void(uint64_t call)> look;
     std::function<void(uint64_t call, std::vector<std::string> ids)> erase;
     std::function<void()> changed;
-    // what was chosen went: what the app keeps beside it goes too
-    std::function<void()> erased;
+    // what was chosen went: what the app keeps beside it goes too, but for the networks that
+    // the person left out
+    std::function<void(const std::vector<std::string>& stayed)> erased;
   };
   explicit LeftDataFlow(Calls calls) : calls_(std::move(calls)) {}
 
@@ -104,7 +105,10 @@ class LeftDataFlow {
   void OnErased(uint64_t call, bool ok, bool inUse) {
     if (call != call_ || phase_ != Phase::Erasing) return;
     if (ok) {
-      calls_.erased();
+      std::vector<std::string> stayed;
+      for (const LeftNetwork& network : left_.networks)
+        if (!network.chosen) stayed.push_back(network.networkId);
+      calls_.erased(stayed);
       Set(Phase::Done);
     } else if (inUse) {
       // somebody has it: whether anything is left is asked again

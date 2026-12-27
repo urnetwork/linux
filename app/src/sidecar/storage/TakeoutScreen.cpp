@@ -378,7 +378,17 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
         why = Format(T_("takeout_no_room",
                         "There isn’t enough room there. The copy needs {0}, and {1} is free."),
                      SizeInSentence(now_.need_byte_count), SizeInSentence(now_.free_byte_count));
-      ShowFoot({{ButtonKind::Primary,
+      std::vector<FootButton> buttons;
+      if (HasPlaceForWord())
+        buttons.push_back({ButtonKind::Secondary,
+                           {T_("storage_export_choose", "Choose a folder"),
+                            [this] {
+                              PickFolder([this](const std::string& path) {
+                                Press([path](const Controller& c) { c.choosePlace(path, ""); });
+                              });
+                            },
+                            false, rests}});
+      buttons.push_back({ButtonKind::Primary,
                  {T_("takeout_begin", "Take everything out"),
                   [this] {
                     if (HasPlaceForWord()) {
@@ -393,8 +403,8 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
                     });
                   },
                   false, now_.state_id == "ready" && rests && HasWord()},
-                 !rests}},
-               why);
+                 !rests});
+      ShowFoot(buttons, why);
     } else if (face_ == TakeoutFace::Running) {
       ShowFoot({{ButtonKind::Secondary,
                  {T_("cancel", "Cancel"),

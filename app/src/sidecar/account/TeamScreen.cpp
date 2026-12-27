@@ -388,8 +388,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     const auto& change = keys.change;
     std::string note =
         T_("team_own_keys_about",
-           "Members can run agents on a key from their own account at a provider. The provider "
-           "then bills them, not the team.");
+           "Members can run sessions on a key from their own account at a provider. The "
+           "provider then bills them, not the team.");
     if (keys.some && keys.reason_id != urnet::SidecarTeamNotUnread)
       note += "\n" + std::string(T_("team_own_keys_some",
                                     "Your team’s rules allow keys of some providers only."));
@@ -427,8 +427,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     if (ownKeys_.Show(face)) {
       ownKeys_.column().append(*MakeParagraph(
           T_("team_own_keys_off_effect",
-             "An agent that runs on a member’s own key stops before its next request to a model. "
-             "Members keep their keys, and can use them again once you turn this on.")));
+             "A session that runs on a member’s own key stops before its next request to a "
+             "model. Members keep their keys, and can use them again once you turn this on.")));
     }
   }
 
