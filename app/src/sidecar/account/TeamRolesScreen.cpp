@@ -31,12 +31,6 @@ using RolePage = urnet::SidecarTeamAccessRolePage;
 using Rule = urnet::SidecarTeamAccessRuleRow;
 using Holder = urnet::SidecarTeamAccessHolderRow;
 
-// Only a large list has a search over it, which stays while something is searched.
-template <typename List>
-bool WantsSearch(const std::optional<List>& list, const std::string& query) {
-  return !query.empty() || (list && KitSettings().mediumCount < list->total_count);
-}
-
 std::string DeviceStateWords(const std::string& id) {
   if (id == urnet::SidecarTeamAccessDeviceSuspended) return T_("bridge_device_suspended", "Device suspended");
   if (id == urnet::SidecarTeamAccessDeviceParked) return T_("waiting_for_approval", "Waiting for approval");
@@ -135,6 +129,7 @@ class RoleParts {
     std::function<void(const std::string& key)> rules;   // every rule of the role with the key
     std::function<void(const std::string& key)> people;  // who is in the group
     std::function<void(const std::string& key)> rights;  // what an own role's people may manage
+    std::function<void()> follows;                       // which group a role follows
   };
   RoleParts(std::function<void(const std::string& query)> onSearch, Opens opens)
       : opens_(std::move(opens)),
@@ -142,6 +137,7 @@ class RoleParts {
         manages_(head_, T_("team_role_manages", "Can manage")),
         owners_(head_, T_("team_role_tag_owners", "Who may give this tag")) {
     head_.AddCard(rights_);
+    head_.AddCard(follows_);
     head_.SetUnder(12);
     holdersTitle_ = head_.AddTitle({});
     search_ = MakeSearch(T_("team_people_search", "Search people"), std::move(onSearch));
@@ -196,6 +192,13 @@ class RoleParts {
                    row.OnPress([this] { opens_.rights(key_); });
                  });
     owners_.Show(PolicyNames(page.owners));
+    follows_.Show(page.can_follow ? std::vector<std::string>{"follows"}
+                                  : std::vector<std::string>{},
+                  [this](Row& row, size_t) {
+                    row.SetTitle(T_("team_groups_follow", "Follows a group"));
+                    row.SetGo();
+                    row.OnPress([this] { opens_.follows(); });
+                  });
 
     holdersTitle_->set_visible(has);
     holdersTitle_->set_text(tag     ? T_("team_role_tag_devices", "Devices with this tag")
@@ -251,6 +254,7 @@ class RoleParts {
   NameLine manages_;
   NameLine owners_;
   KeyedGroup rights_;
+  KeyedGroup follows_;
   KeyedGroup people_;
   Gtk::Label* holdersTitle_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
@@ -269,7 +273,8 @@ class TeamRolesScreen : public ListScreen<Controller, Snapshot, RoleRow> {
              [this](const std::string& key) { this->context().open(Route{kTeamGroup, key}); },
              [this](const std::string& key) {
                this->context().open(Route{kTeamRoleRights, key});
-             }}),
+             },
+             [this] { this->context().open(Route{kTeamGroupRoles}); }}),
         change_(*this, RulesChangeSheet::CallsOf<Editor>(
                            [this](std::function<void(const Editor&)> action) {
                              Edit(std::move(action));

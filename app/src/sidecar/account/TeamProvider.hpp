@@ -31,6 +31,32 @@ struct ProviderRights {
 void ShowProviders(KeyedGroup& group, const std::vector<urnet::SidecarTeamProviderRow>& providers,
                    bool required, ProviderRights rights, const ProviderActs& acts);
 
+// The Team's key for a provider that asks for a signed one: on the page, and in the form under
+// the method that needs it, since a provider asks for the key before it gives a client id. Its
+// private half is never here.
+class KeyBlock : public Gtk::Box {
+ public:
+  using Keys = urnet::SidecarTeamSignInKeys;
+  using Key = urnet::SidecarTeamSignInKey;
+  struct Acts {
+    std::function<void()> make;   // at once, with no question
+    std::function<void()> renew;  // the other two ask first (ProviderChangeSheet)
+    std::function<void(const std::string& id)> use;
+  };
+  explicit KeyBlock(Acts acts);
+  // Hidden without any.
+  void Show(const std::optional<Keys>& keys, const std::optional<ProviderChange>& change);
+
+ private:
+  const Acts acts_;
+  Gtk::Label* none_ = nullptr;
+  Gtk::Label* addressText_ = nullptr;
+  KeyedGroup rows_;
+  Why why_;
+};
+// Why a change of a key was refused, "" for a refusal of every page's.
+std::string KeyRefusal(const std::string& errorId);
+
 // "Member · Ended Dec 20, 2026", and who it is where they have no address.
 std::string LateLine(const LatePerson& person);
 

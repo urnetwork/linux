@@ -65,6 +65,12 @@ const std::vector<T>& ValuesOf(const std::optional<std::vector<T>>& list) {
   return list ? *list : none;
 }
 
+// Only a large list has a search over it, which stays while something is searched.
+template <typename List>
+bool WantsSearch(const std::optional<List>& list, const std::string& query) {
+  return !query.empty() || (list && KitSettings().mediumCount < list->total_count);
+}
+
 // ---- parts ---------------------------------------------------------------------
 
 // A card whose rows are set again with each snapshot: the row of a key stays the

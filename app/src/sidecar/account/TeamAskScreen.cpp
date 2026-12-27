@@ -38,6 +38,9 @@ class TeamAskScreen : public ControllerScreen<Controller, Snapshot> {
     LeadsIntoNetwork();
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
+    refused_ = column().AddNote(
+        T_("device_key_refused",
+           "This key no longer lets devices in. Somebody has to approve this device."));
     stands_ = MakeParagraph({});
     column().AddBlock(*stands_);
     compare_ = column().AddNote(
@@ -87,6 +90,7 @@ class TeamAskScreen : public ControllerScreen<Controller, Snapshot> {
       invite_.Clear();
       JoinedInvite::Held().Drop();
     }
+    refused_->set_visible(shown && !in && snapshot->key_refused);
     stands_->set_visible(shown);
     const std::string stands =
         in      ? T_("team_ask_in", "This device is in the team’s network.")
@@ -141,6 +145,7 @@ class TeamAskScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   HeadRead read_;
+  Gtk::Label* refused_ = nullptr;
   Gtk::Label* stands_ = nullptr;
   Gtk::Label* number_ = nullptr;
   Gtk::Label* compare_ = nullptr;

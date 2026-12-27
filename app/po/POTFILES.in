@@ -274,6 +274,7 @@ src/sidecar/account/ConnectedAppsScreen.cpp
 src/sidecar/account/DeletedNetwork.cpp
 src/sidecar/account/FileLinks.cpp
 src/sidecar/account/LeftData.cpp
+src/sidecar/account/LetIn.hpp
 src/sidecar/account/LostKeysScreen.cpp
 src/sidecar/account/NetworkSharesScreen.cpp
 src/sidecar/account/PublicNamesScreen.cpp
@@ -291,6 +292,7 @@ src/sidecar/account/TeamAuditScreen.cpp
 src/sidecar/account/TeamCheckPart.cpp
 src/sidecar/account/TeamDelete.cpp
 src/sidecar/account/TeamDomainsScreen.cpp
+src/sidecar/account/TeamGroupRolesScreen.cpp
 src/sidecar/account/TeamGroupScreen.cpp
 src/sidecar/account/TeamInvitesScreen.cpp
 src/sidecar/account/TeamJoinScreen.cpp

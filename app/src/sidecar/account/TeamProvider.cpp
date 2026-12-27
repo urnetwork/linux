@@ -44,6 +44,23 @@ ActWords WordsFor(const ProviderChange& change) {
             T_("team_provider_not_require_effect",
                "People can sign in to the Team their own way again."),
             T_("done", "Done")};
+  if (act == urnet::SidecarTeamSignInNewKey)
+    return {T_("team_key_new_title", "Make a new key?"), T_("team_key_new", "New key"),
+            T_("team_key_new_text",
+               "Sign-ins stay on the key in use. You switch once your provider has the new one."),
+            T_("team_key_new_done", "The new key is at your key address.")};
+  if (act == urnet::SidecarTeamSignInUseKey) {
+    std::string text = T_("team_key_use_text",
+                          "Your provider must have the new key first. If it doesn't, nobody can "
+                          "sign in through it. The old key stays readable for a day.");
+    if (change.key_fresh)
+      text += "\n\n" + std::string(T_("team_key_use_fresh",
+                                      "This key is less than a day old. A provider that reads "
+                                      "your key address may still have the old one."));
+    return {T_("team_key_use_title", "Use the new key?"),
+            T_("team_key_use", "Use the new key"), text,
+            T_("team_key_use_done", "Sign-ins use the new key.")};
+  }
   if (act == urnet::SidecarTeamSignInReadmit)
     return {T_("team_late_confirm", "Let these people back in?"),
             T_("team_late_let_in", "Let back in"),
@@ -56,6 +73,99 @@ ActWords WordsFor(const ProviderChange& change) {
 }
 
 }  // namespace
+
+std::string KeyRefusal(const std::string& id) {
+  if (id == urnet::SidecarTeamErrorKeyGone)
+    return T_("team_key_error_gone", "This key is no longer there. The list was read again.");
+  if (id == urnet::SidecarTeamErrorKeyWaits)
+    return T_("team_key_error_waits", "There is a new key already. Use that one first.");
+  return {};
+}
+
+KeyBlock::KeyBlock(Acts acts) : Gtk::Box(Gtk::Orientation::VERTICAL, 8), acts_(std::move(acts)) {
+  append(*MakeSectionTitle(T_("team_key_title", "Sign-in key")));
+  none_ = MakeNote(T_("team_key_none",
+                      "This way needs a key of your Team. We keep its private half, and your "
+                      "provider gets the public one."));
+  append(*none_);
+  append(rows_);
+  addressText_ = MakeNote(T_("team_key_address_text",
+                             "Give your provider this address. If it takes the key itself, copy "
+                             "the public key."));
+  append(*addressText_);
+  append(why_);
+  set_visible(false);
+}
+
+void KeyBlock::Show(const std::optional<Keys>& keys, const std::optional<ProviderChange>& change) {
+  set_visible(keys.has_value());
+  if (!keys) return;
+  const auto& all = ValuesOf(keys->keys);
+  const bool can = keys->reason_id.empty();
+  none_->set_visible(all.empty());
+  addressText_->set_visible(!keys->url.empty());
+
+  // the address first, then each key with what can be done with it under it
+  struct Line {
+    char what;
+    const Key* key;
+  };
+  std::vector<Line> lines;
+  std::vector<std::string> ids;
+  const auto put = [&](char what, const Key* key) {
+    lines.push_back({what, key});
+    ids.push_back(std::string(1, what) + (key ? key->id : ""));
+  };
+  if (can && (keys->can_make || keys->making)) put('m', nullptr);
+  if (!keys->url.empty()) put('a', nullptr);
+  for (const Key& key : all) {
+    put('k', &key);
+    if (can && key.can_use) put('u', &key);
+  }
+  if (can && keys->can_new) put('n', nullptr);
+  rows_.Show(ids, [&](Row& row, size_t i) {
+    const auto& [what, key] = lines[i];
+    if (what == 'a') {
+      ShowCopyRow(row, T_("team_key_address", "Key address"), keys->url, keys->url, false);
+      return;
+    }
+    if (what == 'k') {
+      const std::string made = Format(T_("team_key_made", "Made {}"),
+                                      InSentence(DayText(key->made_millis)));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetTitle(key->state_id == urnet::SidecarTeamKeyUsed ? T_("team_key_used", "In use")
+                   : key->state_id == urnet::SidecarTeamKeyNext
+                       ? T_("team_key_next", "New, not in use")
+                       : Format(T_("team_key_past", "Old, readable until {}"),
+                                InSentence(DayAndTime(key->end_millis))));
+      row.SetNote(made);
+      row.SetAction({T_("team_key_copy", "Copy public key"),
+                     [&row, pem = key->pem] { CopyText(row, pem); }});
+      return;
+    }
+    if (what == 'm') {
+      row.SetTitle(T_("team_key_make", "Make the key"));
+      row.SetGo();
+      row.SetBusy(keys->making);
+      row.OnPress(acts_.make);
+      return;
+    }
+    row.SetTitle(what == 'u' ? T_("team_key_use", "Use the new key") : T_("team_key_new", "New key"));
+    row.SetGo();
+    row.OnPress(what == 'u' ? std::function<void()>([this, id = key->id] { acts_.use(id); })
+                            : acts_.renew);
+  });
+  // that the first one couldn't be made is said here, where it was asked for
+  const bool failed = change && change->act_id == urnet::SidecarTeamSignInMakeKey &&
+                      change->state_id == urnet::SidecarTeamStepFailed;
+  std::string why = TeamReason(keys->reason_id);
+  if (failed) {
+    why = KeyRefusal(change->error_id);
+    if (why.empty()) why = RefusalText(change->error_id, change->error_message);
+  }
+  why_.Show(why);
+}
 
 void ShowProviders(KeyedGroup& group, const std::vector<urnet::SidecarTeamProviderRow>& providers,
                    bool required, ProviderRights rights, const ProviderActs& acts) {
@@ -119,6 +229,7 @@ std::string ProviderChangeSheet::Refusal(const ProviderChange& change) const {
   if (change.error_id == urnet::SidecarTeamErrorProviderGone ||
       change.error_id == urnet::SidecarTeamErrorNoProvider)
     return T_("team_provider_error_gone", "The provider is already removed.");
+  if (const std::string key = KeyRefusal(change.error_id); !key.empty()) return key;
   return RefusalText(change.error_id, change.error_message);
 }
 

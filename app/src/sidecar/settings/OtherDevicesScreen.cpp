@@ -12,6 +12,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/account/LetIn.hpp"
 #include "sidecar/settings/RemovedAccess.hpp"
 #include "sidecar/settings/RemovedDeletions.hpp"
 #include "sidecar/settings/Settings.hpp"
@@ -246,6 +247,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
       : ListScreen(context, T_("other_device_title", "Other devices")),
         plan_(ListWindow::Newest::Top, T_("other_device_title", "Other devices")) {
     head().AddCard(outcome_);
+    head().AddCard(thisDevice_);
     waitingTitle_ = head().AddTitle(T_("waiting_for_approval", "Waiting for approval"));
     head().AddCard(waiting_);
     head().AddCard(waitingError_);
@@ -267,6 +269,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
                                  "removal of it came first."),
                               InSentence(DeviceName(device.name)));
       }
+      if (const std::string in = account::LetInText(device.let_in); !in.empty()) note += "\n" + in;
       row.SetNote(note);
       row.SetNoteLines(-1);
       const std::string state =
@@ -399,6 +402,14 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     }
     ShowRows(snapshot, {T_("other_devices_none", "No other devices."),
                         T_("manage_devices_load_failed", "Couldn't load your devices.")});
+    const std::string in =
+        snapshot ? account::LetInText(snapshot->this_let_in) : std::string();
+    thisDevice_.Show(in.empty() ? std::vector<std::string>{} : std::vector<std::string>{"this"},
+                     [&in](Row& row, size_t) {
+                       row.SetTitle(T_("manage_devices_this_device", "This device"));
+                       row.SetNoteLines(-1);
+                       row.SetNote(in);
+                     });
     std::string outcome =
         snapshot ? OutcomeWords(snapshot->outcome_id, snapshot->outcome_name) : std::string();
     if (const std::string kept = outcome.empty() ? std::string() : KeptWords(*snapshot);
@@ -747,6 +758,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   bool drawnRevoking_ = false;
 
   MessageCard outcome_;
+  KeyedGroup thisDevice_;  // what let this one in
   KeyedGroup access_;
   RemovedDeletionsRow deletions_;
   Gtk::Label* waitingTitle_ = nullptr;
