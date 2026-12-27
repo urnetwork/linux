@@ -12359,7 +12359,7 @@ msgctxt "client_limit_upgrade_message"
 msgid "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgstr "免費計劃可同時連接的裝置數量有限。升級至 UR Pro 以連接更多裝置，或在另一部裝置上中斷 URnetwork。"
 
-#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
+#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
 msgctxt "client_limit_upgrade_message_count"
 msgid "Your free plan connects {} device at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgid_plural "Your free plan connects {} devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
@@ -21663,6 +21663,231 @@ msgctxt "licenses_software_header"
 msgid "Open source software"
 msgstr "開源軟件"
 
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Everything that was let in by itself is one entry, a device among them.
+msgctxt "limit_fact_access"
+msgid "Entries in your network’s access list: {0} of {1}."
+msgstr "你網絡存取清單中的項目：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A public address is a name such as demo.acme.ur.network that opens a program on the person's computer. Addresses on their own domain count only in a network's first seven days.
+msgctxt "limit_fact_addresses"
+msgid "Public addresses in use: {0} of {1}."
+msgstr "使用中的公開地址：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_changes"
+msgid "Changes so far: {0} of {1}."
+msgstr "目前的更改次數：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_credit"
+msgid "Your compute credit doesn’t cover this."
+msgstr "你的算力餘額不足以支付此項。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_data"
+msgid "Your data is used up."
+msgstr "你的數據已用完。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are numbers of devices. A device counts once, with everything that runs on it.
+msgctxt "limit_fact_devices"
+msgid "Devices connected: {0} of {1}."
+msgstr "已連接的裝置：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Entries of the network's DNS zone, addresses on the person's own domains among them.
+msgctxt "limit_fact_dns"
+msgid "DNS entries: {0} of {1}."
+msgstr "DNS 記錄：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses"
+msgid "Mail addresses: {0} of {1}."
+msgstr "電郵地址：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses_day"
+msgid "Mail addresses created today: {0} of {1}."
+msgstr "今日建立的電郵地址：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_burst"
+msgid "Emails sent in a short time: {0} of {1}."
+msgstr "短時間內傳送的電郵：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_day"
+msgid "Emails sent today: {0} of {1}."
+msgstr "今日已傳送電郵：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. What helps is limit_help_new_mail, for a network in its first seven days. Keep URnetwork.
+msgctxt "limit_fact_mail_outside"
+msgid "Your network can’t send mail to addresses outside URnetwork yet."
+msgstr "你的網絡暫時未能向 URnetwork 以外的地址傳送郵件。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people"
+msgid "People in this email: {0}, at most {1}."
+msgstr "此電郵的收件人數：{0}，最多 {1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people_day"
+msgid "People emailed today: {0} of {1}."
+msgstr "今日電郵收件人數：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size"
+msgid "Size of this email: {0}, at most {1}."
+msgstr "此電郵的大小：{0}，最大 {1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size_day"
+msgid "Mail sent today: {0} of {1}."
+msgstr "今日已傳送電郵大小：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A limit with no words of its own.
+msgctxt "limit_fact_other"
+msgid "Your network has reached one of its limits."
+msgstr "你的網絡已達到一項上限。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.  Shown only where the app sells that itself.
+msgctxt "limit_fact_plan"
+msgid "Your plan doesn’t include this."
+msgstr "你的計劃不包含此功能。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Requests to be let in to something, which another person answers.
+msgctxt "limit_fact_requests"
+msgid "Access requests: {0} of {1}."
+msgstr "存取要求：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A person looks at a name before it may stand on a public address.
+msgctxt "limit_fact_review"
+msgid "Someone at URnetwork checks this name first."
+msgstr "URnetwork 的職員會先審核此名稱。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_rules"
+msgid "Rules: {0} of {1}."
+msgstr "規則：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_storage"
+msgid "Storage used: {0} of {1}."
+msgstr "已用儲存空間：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_cap"
+msgid "Space on the device that keeps your files: {0} of {1}."
+msgstr "保存你檔案的裝置上的空間：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_disk"
+msgid "The device that keeps your files is almost full."
+msgstr "保存你檔案的裝置差不多已滿。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_uploads"
+msgid "Uploads today: {0} of {1}."
+msgstr "今日上載：{0}/{1}。"
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_verify"
+msgid "This needs a verified email address or phone number."
+msgstr "這需要已驗證的電郵地址或電話號碼。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_credit"
+msgid "Add credit, then try again."
+msgstr "請增值，然後再試一次。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork.
+msgctxt "limit_help_disconnect"
+msgid "Disconnect URnetwork on another device, then try again."
+msgstr "請在另一部裝置上中斷 URnetwork 的連線，然後再試一次。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork. Shown only where the app sells that itself.
+msgctxt "limit_help_disconnect_plan"
+msgid "Disconnect URnetwork on another device, or change to a bigger plan."
+msgstr "請在另一部裝置上中斷 URnetwork 的連線，或轉用更大的計劃。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_later"
+msgid "Try again later."
+msgstr "請稍後再試。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. A network in its first seven days. {date} is the day they end.
+msgctxt "limit_help_new"
+msgid "Your network is new. To prevent abuse, this limit is lower until {}. To add another before that, remove one."
+msgstr "你的網絡是新建立的。為防止濫用，此上限在 {} 之前較低。如要在此之前加入，請先移除另一項。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Mail to addresses outside URnetwork, from a network in its first seven days. {date} is the day it may.
+msgctxt "limit_help_new_mail"
+msgid "To prevent abuse, a new network waits until {}."
+msgstr "為防止濫用，新網絡需要等到 {}。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_plan"
+msgid "A bigger plan includes it."
+msgstr "更大的計劃包含此功能。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_remove"
+msgid "Remove one you don’t need, then try again."
+msgstr "請移除一項不需要的內容，然後再試一次。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_remove_plan"
+msgid "Remove one you don’t need, or change to a bigger plan."
+msgstr "請移除一項不需要的內容，或轉用更大的計劃。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. The check of a name by a person at URnetwork.
+msgctxt "limit_help_review"
+msgid "Try again once that’s done."
+msgstr "請在審核完成後再試一次。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email.
+msgctxt "limit_help_smaller"
+msgid "Make it smaller, or send it to fewer people."
+msgstr "請縮小郵件，或傳送給較少的人。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email. Shown only where the app sells that itself.
+msgctxt "limit_help_smaller_plan"
+msgid "Make it smaller, send it to fewer people, or change to a bigger plan."
+msgstr "請縮小郵件、傳送給較少的人，或轉用更大的計劃。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_space"
+msgid "Delete files or mail you don’t need, then try again."
+msgstr "請刪除不需要的檔案或郵件，然後再試一次。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_space_plan"
+msgid "Delete files or mail you don’t need, or change to a bigger plan."
+msgstr "請刪除不需要的檔案或郵件，或轉用更大的計劃。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each.
+msgctxt "limit_help_stop"
+msgid "Stop one, then try again."
+msgstr "請停止其中一個，然後再試一次。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each. Shown only where the app sells that itself.
+msgctxt "limit_help_stop_plan"
+msgid "Stop one, or change to a bigger plan."
+msgstr "請停止其中一個，或轉用更大的計劃。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email address or a phone number.
+msgctxt "limit_help_verify"
+msgid "Verify one in your account, then try again."
+msgstr "請在你的帳戶中驗證其中一項，然後再試一次。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time.
+msgctxt "limit_help_wait"
+msgid "You can go on from {}."
+msgstr "你可以由 {} 起繼續。"
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time. Shown only where the app sells that itself.
+msgctxt "limit_help_wait_plan"
+msgid "You can go on from {}, or now with a bigger plan."
+msgstr "你可以由 {} 起繼續；轉用更大的計劃則可即時繼續。"
+
 #. A description of the add auth sheet.
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
@@ -22132,7 +22357,7 @@ msgctxt "manage_devices_connecting"
 msgid "Connecting this device…"
 msgstr "正在連接此裝置…"
 
-#. Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.
+#. Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.
 msgctxt "manage_devices_help"
 msgid "Each connected device or proxy uses a slot of your plan. Remove one you no longer use to free its slot."
 msgstr "每部已連接的裝置或代理都會佔用你計劃的一個名額。移除不再使用的裝置或代理即可釋放名額。"

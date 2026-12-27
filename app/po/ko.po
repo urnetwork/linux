@@ -12359,7 +12359,7 @@ msgctxt "client_limit_upgrade_message"
 msgid "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgstr "무료 요금제는 동시에 연결할 수 있는 기기 수가 제한됩니다. 더 많이 연결하려면 UR Pro로 업그레이드하거나 다른 기기에서 URnetwork 연결을 해제하세요."
 
-#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
+#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
 msgctxt "client_limit_upgrade_message_count"
 msgid "Your free plan connects {} device at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgid_plural "Your free plan connects {} devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
@@ -21663,6 +21663,231 @@ msgctxt "licenses_software_header"
 msgid "Open source software"
 msgstr "오픈 소스 소프트웨어"
 
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Everything that was let in by itself is one entry, a device among them.
+msgctxt "limit_fact_access"
+msgid "Entries in your network’s access list: {0} of {1}."
+msgstr "네트워크 접근 목록의 항목: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A public address is a name such as demo.acme.ur.network that opens a program on the person's computer. Addresses on their own domain count only in a network's first seven days.
+msgctxt "limit_fact_addresses"
+msgid "Public addresses in use: {0} of {1}."
+msgstr "사용 중인 공개 주소: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_changes"
+msgid "Changes so far: {0} of {1}."
+msgstr "지금까지의 변경: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_credit"
+msgid "Your compute credit doesn’t cover this."
+msgstr "컴퓨팅 크레딧이 부족합니다."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_data"
+msgid "Your data is used up."
+msgstr "데이터를 모두 사용했습니다."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are numbers of devices. A device counts once, with everything that runs on it.
+msgctxt "limit_fact_devices"
+msgid "Devices connected: {0} of {1}."
+msgstr "연결된 기기: {1}대 중 {0}대."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Entries of the network's DNS zone, addresses on the person's own domains among them.
+msgctxt "limit_fact_dns"
+msgid "DNS entries: {0} of {1}."
+msgstr "DNS 항목: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses"
+msgid "Mail addresses: {0} of {1}."
+msgstr "메일 주소: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_addresses_day"
+msgid "Mail addresses created today: {0} of {1}."
+msgstr "오늘 만든 메일 주소: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_burst"
+msgid "Emails sent in a short time: {0} of {1}."
+msgstr "짧은 시간에 보낸 이메일: {1}통 중 {0}통."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_day"
+msgid "Emails sent today: {0} of {1}."
+msgstr "오늘 보낸 이메일: {1}통 중 {0}통."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. What helps is limit_help_new_mail, for a network in its first seven days. Keep URnetwork.
+msgctxt "limit_fact_mail_outside"
+msgid "Your network can’t send mail to addresses outside URnetwork yet."
+msgstr "이 네트워크에서는 아직 URnetwork 외부 주소로 메일을 보낼 수 없습니다."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people"
+msgid "People in this email: {0}, at most {1}."
+msgstr "이 이메일의 받는 사람: {0}명, 최대 {1}명."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_mail_people_day"
+msgid "People emailed today: {0} of {1}."
+msgstr "오늘 이메일을 보낸 사람: {1}명 중 {0}명."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size"
+msgid "Size of this email: {0}, at most {1}."
+msgstr "이 이메일의 크기: {0}, 최대 {1}."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 MB.
+msgctxt "limit_fact_mail_size_day"
+msgid "Mail sent today: {0} of {1}."
+msgstr "오늘 보낸 메일 용량: {1} 중 {0}."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A limit with no words of its own.
+msgctxt "limit_fact_other"
+msgid "Your network has reached one of its limits."
+msgstr "네트워크가 한도 중 하나에 도달했습니다."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.  Shown only where the app sells that itself.
+msgctxt "limit_fact_plan"
+msgid "Your plan doesn’t include this."
+msgstr "현재 요금제에는 포함되어 있지 않습니다."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. Requests to be let in to something, which another person answers.
+msgctxt "limit_fact_requests"
+msgid "Access requests: {0} of {1}."
+msgstr "접근 요청: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. A person looks at a name before it may stand on a public address.
+msgctxt "limit_fact_review"
+msgid "Someone at URnetwork checks this name first."
+msgstr "URnetwork 담당자가 먼저 이 이름을 확인합니다."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_rules"
+msgid "Rules: {0} of {1}."
+msgstr "규칙: {1}개 중 {0}개."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_storage"
+msgid "Storage used: {0} of {1}."
+msgstr "사용한 저장 공간: {1} 중 {0}."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_cap"
+msgid "Space on the device that keeps your files: {0} of {1}."
+msgstr "파일을 보관하는 기기의 공간: {1} 중 {0}."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. The person's network keeps its files on one of their own devices.
+msgctxt "limit_fact_store_disk"
+msgid "The device that keeps your files is almost full."
+msgstr "파일을 보관하는 기기가 거의 가득 찼습니다."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text. {used} and {limit} are sizes, such as 9.8 GB.
+msgctxt "limit_fact_uploads"
+msgid "Uploads today: {0} of {1}."
+msgstr "오늘 업로드: {1} 중 {0}."
+
+#. The first of two sentences a person reads where a limit of their network refuses something: which limit, and how much of it is used. The second is a limit_help_ text.
+msgctxt "limit_fact_verify"
+msgid "This needs a verified email address or phone number."
+msgstr "인증된 이메일 주소나 전화번호가 필요합니다."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_credit"
+msgid "Add credit, then try again."
+msgstr "크레딧을 추가한 다음 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork.
+msgctxt "limit_help_disconnect"
+msgid "Disconnect URnetwork on another device, then try again."
+msgstr "다른 기기에서 URnetwork 연결을 끊은 다음 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Keep URnetwork. Shown only where the app sells that itself.
+msgctxt "limit_help_disconnect_plan"
+msgid "Disconnect URnetwork on another device, or change to a bigger plan."
+msgstr "다른 기기에서 URnetwork 연결을 끊거나 더 큰 요금제로 변경하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_later"
+msgid "Try again later."
+msgstr "나중에 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. A network in its first seven days. {date} is the day they end.
+msgctxt "limit_help_new"
+msgid "Your network is new. To prevent abuse, this limit is lower until {}. To add another before that, remove one."
+msgstr "새 네트워크입니다. 악용을 막기 위해 {}까지 이 한도가 더 낮습니다. 그 전에 추가하려면 다른 항목을 제거하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. Mail to addresses outside URnetwork, from a network in its first seven days. {date} is the day it may.
+msgctxt "limit_help_new_mail"
+msgid "To prevent abuse, a new network waits until {}."
+msgstr "악용을 막기 위해 새 네트워크는 {}까지 기다려야 합니다."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_plan"
+msgid "A bigger plan includes it."
+msgstr "더 큰 요금제에는 포함되어 있습니다."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_remove"
+msgid "Remove one you don’t need, then try again."
+msgstr "필요 없는 항목을 제거한 다음 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_remove_plan"
+msgid "Remove one you don’t need, or change to a bigger plan."
+msgstr "필요 없는 항목을 제거하거나 더 큰 요금제로 변경하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. The check of a name by a person at URnetwork.
+msgctxt "limit_help_review"
+msgid "Try again once that’s done."
+msgstr "확인이 끝나면 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email.
+msgctxt "limit_help_smaller"
+msgid "Make it smaller, or send it to fewer people."
+msgstr "크기를 줄이거나 더 적은 사람에게 보내세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email. Shown only where the app sells that itself.
+msgctxt "limit_help_smaller_plan"
+msgid "Make it smaller, send it to fewer people, or change to a bigger plan."
+msgstr "크기를 줄이거나, 더 적은 사람에게 보내거나, 더 큰 요금제로 변경하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.
+msgctxt "limit_help_space"
+msgid "Delete files or mail you don’t need, then try again."
+msgstr "필요 없는 파일이나 메일을 삭제한 다음 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text.  Shown only where the app sells that itself.
+msgctxt "limit_help_space_plan"
+msgid "Delete files or mail you don’t need, or change to a bigger plan."
+msgstr "필요 없는 파일이나 메일을 삭제하거나 더 큰 요금제로 변경하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each.
+msgctxt "limit_help_stop"
+msgid "Stop one, then try again."
+msgstr "하나를 중지한 다음 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. One of the public addresses; Stop is the button beside each. Shown only where the app sells that itself.
+msgctxt "limit_help_stop_plan"
+msgid "Stop one, or change to a bigger plan."
+msgstr "하나를 중지하거나 더 큰 요금제로 변경하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. An email address or a phone number.
+msgctxt "limit_help_verify"
+msgid "Verify one in your account, then try again."
+msgstr "계정에서 둘 중 하나를 인증한 다음 다시 시도하세요."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time.
+msgctxt "limit_help_wait"
+msgid "You can go on from {}."
+msgstr "{}부터 계속할 수 있습니다."
+
+#. The second of two sentences a person reads where a limit of their network refuses something: what helps. The first is a limit_fact_ text. {time} is a day with its time. Shown only where the app sells that itself.
+msgctxt "limit_help_wait_plan"
+msgid "You can go on from {}, or now with a bigger plan."
+msgstr "{}부터 계속할 수 있고, 더 큰 요금제에서는 지금 바로 계속할 수 있습니다."
+
 #. A description of the add auth sheet.
 msgctxt "link_another_way_to_sign_in_to"
 msgid "Link another way to sign in to your account."
@@ -22132,7 +22357,7 @@ msgctxt "manage_devices_connecting"
 msgid "Connecting this device…"
 msgstr "이 기기를 연결하는 중…"
 
-#. Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.
+#. Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.
 msgctxt "manage_devices_help"
 msgid "Each connected device or proxy uses a slot of your plan. Remove one you no longer use to free its slot."
 msgstr "연결된 기기나 프록시는 각각 요금제의 자리를 하나씩 사용합니다. 더 이상 사용하지 않는 것을 제거하면 자리가 비워집니다."
