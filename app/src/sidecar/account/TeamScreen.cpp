@@ -664,6 +664,8 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddBlock(read_);
     column().AddCard(refused_);
     column().AddCard(networks_);
+    more_ = column().AddNote(
+        T_("team_network_more", "You have more networks than are shown here."));
     closedTitle_ = column().AddTitle(T_("team_networks_closed", "Closed to you for now"));
     column().AddCard(closed_);
     Open([](const urnet::Sidecar& sidecar,
@@ -714,6 +716,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
       });
       row.set_sensitive(!going);
     });
+    more_->set_visible(view.body == ReadBody::Content && snapshot->networks_more);
     ShowRefusal(change, going);
     ShowClosed(view.body == ReadBody::Content ? ValuesOf(snapshot->networks_closed)
                                               : std::vector<Closed>{},
@@ -826,6 +829,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   MessageCard refused_;
   KeyedGroup networks_;
+  Gtk::Label* more_ = nullptr;
   Gtk::Label* closedTitle_ = nullptr;
   KeyedGroup closed_;
   bool repairs_ = false;  // its window was opened for the act that is there now

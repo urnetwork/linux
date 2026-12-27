@@ -172,6 +172,8 @@ urnet::SidecarComputePlansSnapshot InvoiceOf() {
   purchase.state = urnet::SidecarComputePurchaseInvoice;
   purchase.credits = 25;
   purchase.method = "btc";
+  purchase.choose_another = urnet::SidecarComputeButtonReady;
+  sample.payment_only = true;
   sample.button->act = urnet::SidecarComputeActCheck;
   return sample;
 }
@@ -609,6 +611,11 @@ void AddComputePreviews(Areas& areas) {
   AddSheet(areas, "compute-credits", [] { return PlansOf(urnet::SidecarComputeSheetCredits); });
   AddSheet(areas, "compute-invoice", InvoiceOf);
   AddSheet(areas, "compute-unsettled", UnsettledOf);
+  AddSheet(areas, "compute-page-left", [] {
+    auto sample = PlansOf(urnet::SidecarComputeSheetPlans);
+    sample.page_left = true;
+    return sample;
+  });
   AddSheet(areas, "compute-paid", PaidOf);
   AddSheet(areas, "compute-sign-in-first", [] { return SignInFirstOf(false); });
   AddSheet(areas, "compute-sign-in-asked", [] { return SignInFirstOf(true); });

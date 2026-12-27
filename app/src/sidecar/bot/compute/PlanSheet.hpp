@@ -77,7 +77,7 @@ class PlanSheet : public LiveSheet {
   void MakeBody();
   void MakeFoot();
   void DrawStorage(const Snapshot& snapshot);
-  void DrawUnsettled(const Snapshot& snapshot, bool shows);
+  void DrawPayment(const Snapshot& snapshot, bool shows);
   void DrawChoice(const Snapshot& snapshot, bool shows);
   void DrawComparison(const Snapshot& snapshot, bool shows);
   void DrawUpgrade(const Snapshot& snapshot, bool shows);
@@ -94,9 +94,10 @@ class PlanSheet : public LiveSheet {
   FactsCard storage_;
   Gtk::Label* storageNote_ = nullptr;
   LaunchBody launch_;
-  KeyedGroup unsettled_;
+  KeyedGroup payment_;
   KeyedGroup balance_;
   HeadRead read_;
+  Gtk::Label* pageLeft_ = nullptr;
   Gtk::Label* why_ = nullptr;
   Gtk::Label* includes_ = nullptr;
   KeyedGroup plans_;
