@@ -134,6 +134,6 @@ UR_TEST(SidecarTeamRuleEdit_ASaveSaysWhichRepositoriesItMoves) {
   UR_EXPECT_TRUE(wiring::Contains(asked, "ValuesOf(change.closed_enclaves)"));
   UR_EXPECT_TRUE(wiring::Contains(asked, "\"team_rules_closed_enclaves_why\""));
   const std::string repos = wiring::FunctionBody(sheet, "void AddRepos(");
-  for (const char* count : {"added_count", "removed_count", "unseated_count"})
+  for (const char* count : {"added_count", "removed_count"})
     UR_EXPECT_TRUE_MSG(count, wiring::Contains(repos, std::string("add(repo.") + count));
 }

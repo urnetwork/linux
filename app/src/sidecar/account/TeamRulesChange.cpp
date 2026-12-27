@@ -239,7 +239,7 @@ void AddRecords(Gtk::Box& words, const char* title, const char* about,
 
 }  // namespace
 
-// The first repositories whose readers the save moves, and those without a place for a device.
+// The first repositories whose readers the save moves.
 void AddRepos(Gtk::Box& words, const std::optional<urnet::SidecarTeamRulesRepoList>& repos) {
   if (ValuesOf(repos).empty()) return;
   words.append(*MakeSectionTitle(T_("team_rules_repos_moved", "Repositories this changes")));
@@ -255,10 +255,6 @@ void AddRepos(Gtk::Box& words, const std::optional<urnet::SidecarTeamRulesRepoLi
     add(repo.removed_count,
         Format(T_("team_rules_repo_loses", "Devices that can’t read it any more: {}"),
                CountText(repo.removed_count)));
-    add(repo.unseated_count,
-        Format(T_("team_rules_repo_unseated",
-                  "Devices that may read it and get no key, because all its places are taken: {}"),
-               CountText(repo.unseated_count)));
     AddLine(*card, {}, note)->SetExact(repo.repo_id);
   }
   words.append(*card);
