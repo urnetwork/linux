@@ -27,6 +27,14 @@ UR_TEST(SidecarStorageJoin_TheAnswerNamesTheNumberThatWasShown) {
   UR_EXPECT_TRUE(wiring::Contains(page, "now.can_answer && state == urnet::SidecarStorageJoinAsk"));
 }
 
+// A copy whose changes are nowhere else is deleted by the question's yes alone.
+UR_TEST(SidecarStorageCopies_ACopyWithChangesOfItsOwnIsDeletedAfterAQuestion) {
+  const std::string page = Copies();
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.delete_(key)"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void AskDelete("),
+                                "\"storage_copy_delete_body\"", "c.delete_(key)"));
+}
+
 // It comes by itself where the sdk says so, and the sdk alone remembers that it did.
 UR_TEST(SidecarStorageJoin_TheShellOpensItWhereTheSdkSaysSo) {
   const std::string frame = wiring::ReadCode("sidecar/ShellFrame.cpp");

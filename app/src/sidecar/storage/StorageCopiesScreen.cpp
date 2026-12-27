@@ -187,12 +187,31 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
       } else {
         row.SetAction(takeOver);
       }
+    } else if (copy.action_id == urnet::SidecarStorageCopyActionDelete) {
+      const Action erase{T_("storage_copy_delete", "Delete this copy"),
+                         [this, key, name = copy.device_name] { AskDelete(key, name); }, true};
+      if (copy.can_remove) {
+        row.SetMenu({erase, remove});
+      } else {
+        row.SetAction(erase);
+      }
     } else if (copy.action_id == urnet::SidecarStorageCopyActionRemove) {
       row.SetAction(remove);
     } else {
       row.SetValue({});
     }
     row.SetBusy(!now.act_id.empty() && now.act_key == copy.key);
+  }
+
+  // This device's own, whose changes the network's storage lacks: nothing brings them back.
+  void AskDelete(const std::string& key, const std::string& name) {
+    Confirm(*this,
+            {Format(T_("storage_copy_delete_title", "Delete the copy on {}?"), DeviceIn(name)),
+             T_("storage_copy_delete_body",
+                "This copy has changes that your network’s storage doesn’t have. They may be "
+                "nowhere else, and nobody can bring them back."),
+             T_("storage_copy_delete", "Delete this copy"), true},
+            [this, key] { Act([key](const Controller& c) { c.delete_(key); }); });
   }
 
   void AskRemove(const std::string& key, const std::string& name) {
@@ -326,7 +345,8 @@ void AddPreviews(Areas& areas) {
   hosted.holder_name.clear();
   hosted.rows = std::vector<Copy>{SampleCopy("1", urnet::SidecarStorageCopyGroupCopies,
                                              "sam-laptop", urnet::SidecarStorageCopyAhead,
-                                             urnet::SidecarStorageCopyActionNone)};
+                                             urnet::SidecarStorageCopyActionDelete)};
+  hosted.rows->front().this_device = true;
   add("storage-copies-ahead", hosted);
   Snapshot lost = Sample();
   lost.away_since_millis = 1'766'000'000'000;
