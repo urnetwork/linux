@@ -54,6 +54,9 @@ Screen* MakeGroup(const ScreenContext& context);
 Screen* MakeNewGroup(const ScreenContext& context);
 Screen* MakeMailTools(const ScreenContext& context);
 Screen* MakeRules(const ScreenContext& context);
+Screen* MakeSpam(const ScreenContext& context);
+// What looks for spam, as the row that opens that page says it.
+std::string SpamChosenWords(const urnet::SidecarMailSpamSnapshot& snapshot);
 // `link` is what the Bot's screens share: the plans offer the network's own machine there.
 Screen* MakeIndexer(const ScreenContext& context, const std::shared_ptr<bot::BotLink>& link);
 Screen* MakeRecords(const ScreenContext& context);

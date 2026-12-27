@@ -55,6 +55,7 @@ void AddBurner(Areas& areas) {
   areas.AddScreen(place::kNewGroup, burner::MakeNewGroup);
   areas.AddScreen(place::kMailTools, burner::MakeMailTools);
   areas.AddScreen(place::kRules, burner::MakeRules);
+  areas.AddScreen(place::kSpam, burner::MakeSpam);
   areas.AddScreen(place::kIndexer, [link = areas.bot](const ScreenContext& context) {
     return burner::MakeIndexer(context, link);
   });

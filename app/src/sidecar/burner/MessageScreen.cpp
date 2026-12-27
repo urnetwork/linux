@@ -122,6 +122,9 @@ class MessageScreen : public Screen {
     notice_->onDismiss = [this](int64_t number) {
       Act([number](const Mail& mail) { mail.dismissNotice(number); });
     };
+    notice_->onReport = [this](int64_t number, bool report) {
+      Act([number, report](const Mail& mail) { mail.answerSpamReport(number, report); });
+    };
     foot_.append(*notice_);
     bar_.set_homogeneous(true);
     foot_.append(bar_);
@@ -335,7 +338,9 @@ class MessageScreen : public Screen {
   // receiver's own words.
   void DrawStanding(const urnet::SidecarMailMessage& message) {
     spam_->set_visible(message.in_spam);
-    spam_->SetNote(SpamText(message.spam_reason, message.spam_percent));
+    spam_->SetNote(JoinFacts(
+        {SpamText(message.spam_reason, message.spam_percent, message.spam_model_name),
+         message.spam_reported ? T_("burner_spam_reported", "Reported to URnetwork") : ""}));
     trash_->set_visible(message.in_trash);
     standing_->set_visible(message.in_spam || message.in_trash);
     const Line label = LabelWords(message.label);

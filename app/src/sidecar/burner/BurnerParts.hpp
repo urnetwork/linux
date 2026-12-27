@@ -314,12 +314,17 @@ class NoticeBar : public Gtk::Box {
   ~NoticeBar() override;
   std::function<void(int64_t)> onUndo;
   std::function<void(int64_t)> onDismiss;
+  // The person's answer to whether this spam is reported to URnetwork. A sheet that is
+  // closed answers nothing.
+  std::function<void(int64_t, bool)> onReport;
   // Whether there is one to see.
   bool Show(const std::optional<urnet::SidecarMailNotice>& notice);
 
  private:
   void Wait();
+  void AskReport();
 
+  std::unique_ptr<Sheet> report_;
   Gtk::Label words_;
   Gtk::Label more_;
   Gtk::Button* undo_ = nullptr;
@@ -329,7 +334,7 @@ class NoticeBar : public Gtk::Box {
 };
 
 // Why a message is in Spam, "" for one that is not (SidecarMailSpam*).
-std::string SpamText(const std::string& reason, int64_t percent);
+std::string SpamText(const std::string& reason, int64_t percent, const std::string& model);
 
 // What became of a thing the person asked of their mail (SidecarMailTask*): what is told
 // of it, "" where nothing needs saying. `refused` gives the words by the refusal's id;

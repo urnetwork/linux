@@ -27,6 +27,7 @@ sidecar_sources += files(
   'RulesScreen.cpp',
   'SearchScreen.cpp',
   'SentBody.cpp',
+  'SpamScreen.cpp',
 )
 if developer_shell
   sidecar_sources += files('BurnerPreviews.cpp', 'PagePreviews.cpp')
