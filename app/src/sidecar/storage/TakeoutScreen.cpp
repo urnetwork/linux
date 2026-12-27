@@ -265,7 +265,7 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
   void DrawLogins(Row& row) {
     row.SetSwitch(now_.logins, [this, &row](bool include) {
       DrawLogins(row);
-      Act([include](const Controller& c) { c.setLogins(include); });
+      Press([include](const Controller& c) { c.setLogins(include); });
     });
     row.set_sensitive(!IsBeginning());
   }
@@ -359,7 +359,11 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
   // ---- the buttons ----
 
   void DrawFoot() {
-    // one on a phone or a server that has no path here can't be written to
+    // one on a phone or a server that has no path here can't be written to, where one is picked
+    const bool movable = now_.error_id == "folder_gone" || now_.error_id == "folder_other";
+    const bool picks =
+        face_ == TakeoutFace::Ask || (face_ == TakeoutFace::Stopped && movable);
+    noPath_ = noPath_ && picks;
     const std::string error = ErrorText(noPath_ ? std::string("folder") : now_.error_id);
     const bool rests = !IsBeginning();
     if (face_ == TakeoutFace::Ask) {
@@ -373,7 +377,7 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
                   [this] {
                     PickFolder([this](const std::string& path) {
                       picked_ = Picked{path, now_.version};
-                      Act([path](const Controller& c) { c.choosePlace(path); });
+                      Press([path](const Controller& c) { c.choosePlace(path, ""); });
                     });
                   },
                   false, now_.state_id == "ready" && rests && HasWord()},
@@ -382,7 +386,7 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (face_ == TakeoutFace::Running) {
       ShowFoot({{ButtonKind::Secondary,
                  {T_("cancel", "Cancel"),
-                  [this] { Act([](const Controller& c) { c.cancel(); }); }, false,
+                  [this] { Press([](const Controller& c) { c.cancel(); }); }, false,
                   now_.can_cancel && rests},
                  now_.act_id == "cancel"}},
                error);
@@ -390,15 +394,15 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
       std::vector<FootButton> buttons;
       buttons.push_back({ButtonKind::Secondary,
                          {T_("takeout_start_over", "Start a new copy"),
-                          [this] { Act([](const Controller& c) { c.clearStopped(); }); }, false,
+                          [this] { Press([](const Controller& c) { c.clearStopped(); }); }, false,
                           rests}});
-      if (now_.error_id == "folder_gone" || now_.error_id == "folder_other")
+      if (movable)
         buttons.push_back({ButtonKind::Secondary,
                            {T_("storage_export_choose", "Choose a folder"),
                             [this] {
                               PickFolder([this](const std::string& path) {
-                                Act([path, word = Word()](const Controller& c) {
-                                  c.goOn(path, word);
+                                Press([path, word = Word()](const Controller& c) {
+                                  c.goOn(path, "", word);
                                 });
                               });
                             },
@@ -406,7 +410,7 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
       buttons.push_back({ButtonKind::Primary,
                          {T_("takeout_go_on", "Go on"),
                           [this] {
-                            Act([word = Word()](const Controller& c) { c.goOn("", word); });
+                            Press([word = Word()](const Controller& c) { c.goOn("", "", word); });
                           },
                           false, now_.can_go_on && rests && HasWord()},
                          now_.act_id == "go_on"});
@@ -415,7 +419,7 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
       std::vector<FootButton> buttons;
       buttons.push_back({ButtonKind::Secondary,
                          {T_("done", "Done"),
-                          [this] { Act([](const Controller& c) { c.clearDone(); }); }}});
+                          [this] { Press([](const Controller& c) { c.clearDone(); }); }}});
       if (now_.done && Glib::path_is_absolute(now_.done->folder))
         buttons.push_back({ButtonKind::Primary,
                            {T_("takeout_open_folder", "Open the folder"),
@@ -442,7 +446,13 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
     if (start == TakeoutStart::Wait) return;
     picked_.reset();
     if (start == TakeoutStart::Begin)
-      Act([word = Word()](const Controller& c) { c.begin(word); });
+      Press([word = Word()](const Controller& c) { c.begin(word); });
+  }
+
+  // Whatever the person does next, the folder that had no path here is a thing of the past.
+  void Press(std::function<void(const Controller&)> act) {
+    noPath_ = false;
+    Act(std::move(act));
   }
 
   // The person's press alone opens it, and what they choose there goes to `then`.

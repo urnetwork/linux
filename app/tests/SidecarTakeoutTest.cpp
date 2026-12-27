@@ -62,6 +62,17 @@ UR_TEST(SidecarTakeout_OnlyThePressBegins) {
   UR_EXPECT_TRUE(!wiring::Contains(page, "context.route"));
 }
 
+// A folder without a path here is said until the person's next act, whatever that is: it
+// never stands before what the core says of that act.
+UR_TEST(SidecarTakeout_TheFoldersErrorEndsWithTheNextAct) {
+  const std::string page = Page();
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void Press("), "noPath_ = false;",
+                                "Act(std::move(act));"));
+  const std::string foot = wiring::FunctionBody(page, "void DrawFoot(");
+  UR_EXPECT_FALSE(wiring::Contains(foot, " Act("));
+  UR_EXPECT_TRUE(wiring::Before(foot, "noPath_ = noPath_ && picks;", "ErrorText(noPath_"));
+}
+
 UR_TEST(SidecarTakeout_LoginsAreOffEachTimeThePageOpens) {
   const std::string page = Page();
   UR_EXPECT_TRUE(wiring::Before(page, "c.setLogins(false);", "c.measure();"));

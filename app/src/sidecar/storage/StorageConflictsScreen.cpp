@@ -180,7 +180,8 @@ std::optional<Question> QuestionOf(const Conflict& conflict, const Choice& choic
 // question over this one goes with it.
 class ConflictCard : public KeyedGroup {
  public:
-  std::string said;  // the last thing that went wrong
+  bool compared = false;  // its texts were asked for
+  std::string said;       // the last thing that went wrong
 };
 
 class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
@@ -285,16 +286,20 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
     const auto reads = [](const std::optional<Version>& version) {
       return version && version->text_state_id == urnet::SidecarStorageConflictTextReading;
     };
-    // a text that wasn't asked for, or that may be there at the next try
-    const auto isToAsk = [](const std::optional<Version>& version) {
-      return version && !version->removed &&
-             (version->text_state_id == urnet::SidecarStorageConflictTextNone ||
-              version->text_state_id == urnet::SidecarStorageConflictTextFailed);
+    if (reads(conflict.mine) || reads(conflict.theirs)) card.compared = true;
+    // a text that wasn't asked for, or that may be there at the next try. One that is still
+    // without a word after it was asked for has none to show
+    const auto isToAsk = [&card](const std::optional<Version>& version) {
+      if (!version || version->removed) return false;
+      const std::string& state = version->text_state_id;
+      return state == urnet::SidecarStorageConflictTextFailed ||
+             (state == urnet::SidecarStorageConflictTextNone && !card.compared);
     };
     const auto version = [&](const char* key, const Version& each, const std::string& who) {
       const std::string& state = each.text_state_id;
       std::string note;
-      if (state == urnet::SidecarStorageConflictTextOther)
+      if (state == urnet::SidecarStorageConflictTextOther ||
+          (state == urnet::SidecarStorageConflictTextNone && card.compared && !each.removed))
         note = T_("unsent_text_other", "This version can’t be shown here.");
       if (state == urnet::SidecarStorageConflictTextFailed)
         note = T_("unsent_text_failed", "This version couldn’t be read.");
@@ -341,7 +346,7 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
     const std::string key = conflict.key;
     if (conflict.can_save && (isToAsk(conflict.mine) || isToAsk(conflict.theirs)))
       press("compare", T_("unsent_compare", "Show what they say"), {}, false, false, [this, key] {
-        Act([key](const Controller& c) { c.compareConflict(key); });
+        Settle([key](const Controller& c) { c.compareConflict(key); });
       });
 
     const std::string error = ErrorText(
@@ -396,13 +401,21 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
             const std::string& take, const std::optional<Question>& question) {
     const auto settle = [this, alive = alive(), key, versionKey, take] {
       if (alive.expired()) return;
-      Act([key, versionKey, take](const Controller& c) { c.settleConflict(key, versionKey, take); });
+      Settle([key, versionKey, take](const Controller& c) {
+        c.settleConflict(key, versionKey, take);
+      });
     };
     if (question) {
       Confirm(card, *question, settle);
     } else {
       settle();
     }
+  }
+
+  // Whatever the person does next, the folder that had no path here is a thing of the past.
+  void Settle(std::function<void(const Controller&)> act) {
+    noPath_.clear();
+    Act(std::move(act));
   }
 
   void ChooseFolder(const std::string& key) {
