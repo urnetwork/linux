@@ -85,7 +85,7 @@ std::string CloudSizeWords(const std::string& size) {
   return counts ? Format(T_("cloud_size_cpus", "{} vCPU"), size.substr(kPrefix)) : Shown(size);
 }
 
-std::string CloudDiskWords(int64_t gib) { return StoredSize(gib << 30); }
+std::string CloudDiskWords(int64_t gib) { return StoredSize(gib * 1'000'000'000); }
 
 std::string CloudMoney(int64_t micros) { return MoneyText(micros * 1000, Money::Balance); }
 
