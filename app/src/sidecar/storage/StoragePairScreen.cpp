@@ -87,6 +87,8 @@ class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
     notice_.Show(snapshot ? NoticeText(snapshot->notice_id, snapshot->notice_text) : "",
                  Action{T_("dismiss", "Dismiss"),
                         [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
+    // letting a device in asks for this computer's password
+    PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
     intro_->set_visible(snapshot != nullptr);
     open_->set_visible(snapshot && snapshot->open);
     if (!snapshot) {

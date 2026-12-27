@@ -54,6 +54,7 @@ sidecar_test_sources += files(
   '../../../tests/SidecarFileLinksTest.cpp',
   '../../../tests/SidecarLostKeysTest.cpp',
   '../../../tests/SidecarNetworkSharesTest.cpp',
+  '../../../tests/SidecarNotUnlockedTest.cpp',
   '../../../tests/SidecarPublicNamesTest.cpp',
   '../../../tests/SidecarRepoAccessTest.cpp',
   '../../../tests/SidecarRestoreTest.cpp',

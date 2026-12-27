@@ -8,6 +8,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamWords.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -91,6 +92,10 @@ std::string NotRefused(const Request& request) {
 
 std::string WentWrong(const Request* request) {
   if (!request) return {};
+  // the yes takes this computer's own unlock: why that didn't come, in the approvals' words
+  if (const std::string kind = urnet::sidecarUnlockKindOf(request->error_id);
+      !kind.empty() && kind != urnet::SidecarUnlockKindQuiet)
+    return settings::ApprovalUnlockWords(request->error_id);
   return RefusalFailed(*request) ? NotRefused(*request)
                                  : RefusalText(request->error_id, request->error_message);
 }
@@ -284,6 +289,7 @@ class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
     ShowApproved(approved_, snapshot ? snapshot->approved_id : "", snapshot && snapshot->refused);
     const Request* request = snapshot && snapshot->request ? &*snapshot->request : nullptr;
     request_.Show(request, snapshot ? snapshot->refuse_reason_id : std::string());
+    PasswordRefused(request && request->error_id == urnet::SidecarUnlockNotInstalled);
     SetFootRequest(request_.asked());
     // the request that is drawn: another one of the device has another id
     const int64_t id = request ? request->id : 0;
@@ -349,6 +355,7 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
     }
     read_.Show(view);
     request_.Show(request, snapshot ? snapshot->refuse_reason_id : std::string());
+    PasswordRefused(request && request->error_id == urnet::SidecarUnlockNotInstalled);
     SetFootRequest(request_.asked());
     const auto leave = [this] {
       if (!left_) context().back();
@@ -447,6 +454,10 @@ void AddPreviews(Areas& areas) {
   failed.request->refusing = true;
   failed.request->error_id = urnet::SidecarTeamErrorWaitingSettled;
   add("team-request-refuse-failed", failed);
+  failed.request->refusing = false;
+  failed.request->can_approve = true;
+  failed.request->error_id = urnet::SidecarUnlockTooMany;
+  add("team-request-not-unlocked", failed);
   Snapshot refused = Sample();
   refused.refused = true;
   add("team-waiting-refused", refused);

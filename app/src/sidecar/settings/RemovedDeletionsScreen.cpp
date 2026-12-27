@@ -41,9 +41,11 @@ std::string RefusedText(const std::string& errorId) {
   // the person closed the prompt
   if (kind == urnet::SidecarUnlockKindQuiet) return {};
   // the unlock's own words, but for those that speak of a saved login
-  if (errorId == urnet::SidecarUnlockNoAgent)
-    return T_("unlock_unsupported",
-              "URnetwork can’t ask for an unlock on this computer, so it can’t show this here.");
+  if (errorId == urnet::SidecarUnlockNoAgent || errorId == urnet::SidecarUnlockNotInstalled ||
+      errorId == urnet::SidecarUnlockUnsupported)
+    return T_("approval_unlock_unsupported",
+              "URnetwork can’t ask for an unlock on this computer. Approve it on another of your "
+              "devices.");
   if (kind == urnet::SidecarUnlockKindCannotAsk || errorId == urnet::SidecarUnlockStillOpen ||
       errorId == urnet::SidecarUnlockTooMany) {
     if (const Words why = burner::UnlockWords(errorId); why.key)
