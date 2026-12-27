@@ -799,11 +799,11 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
           R"(,"storage_full":true,"receiver_problem":true,"mailbox_task":{"state":"refused","error_id":"indexer_pending"})"));
   add("indexer-review", indexer, PreviewIndexer,
       Standing(
-          R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true},"notice":)" +
+          R"(,"review":{"number":4,"kind":"mailbox","on":true,"readers":"cathedral","enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true},"notice":)" +
           RentedNotice(R"(,"receiving":true)")));
   // the provider's notice is longer than the sheet: Allow waits for the end of it
   std::string longNotice = Standing(
-      R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","can_confirm":true})");
+      R"(,"review":{"number":4,"kind":"mailbox","on":true,"readers":"cathedral","enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","can_confirm":true})");
   const std::string notice = "It can see when it runs and how much it stores.";
   std::string longer;
   for (int at = 0; at < 24; ++at) longer += notice + " ";

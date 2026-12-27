@@ -70,15 +70,22 @@ UR_TEST(SidecarMailIndexer_GotItIsForTheNoticeThatWasRead) {
 UR_TEST(SidecarMailIndexer_EveryMemberHasTheirOwnSwitch) {
   const std::string page = wiring::ReadCode(kPage);
   const std::string saved = wiring::FunctionBody(page, "void DrawSaved(");
-  UR_EXPECT_TRUE(wiring::Contains(saved, "indexer.reviewMailbox(on)"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "indexer.reviewMailbox(on)"));
   // it hangs on no computer in the list and on no right to change one
   UR_EXPECT_FALSE(wiring::Contains(saved, "machines"));
-  UR_EXPECT_FALSE(wiring::Contains(saved, "can_change"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(saved, "held_.can_change)"));
+  // but what was let in is taken back also while nobody can say who reads it there
+  UR_EXPECT_TRUE(
+      wiring::Contains(saved, "can = held_.can_share_mail || (shared && held_.can_change);"));
+  // the press alone never shows it as given or taken back
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void SetSavedSwitch("),
+                                "SetSavedSwitch(row, shared);", "indexer.reviewMailbox(on)"));
   // both ways are asked first, and the warning is in the question that lets it in
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "indexer.confirm(number)"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "lets && held_.notice ? held_.notice->readers"));
+  // by the question's own word, also where the notice couldn't be read
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "class ReviewSheet"),
-                                  "MakeReadersWarning(readers)"));
+                                  "MakeReadersWarning(review.readers)"));
+  UR_EXPECT_FALSE(wiring::Contains(page, "notice->readers"));
 }
 
 UR_TEST(SidecarMailIndexer_TheStartWarnsAndSaysWhatIsMissing) {

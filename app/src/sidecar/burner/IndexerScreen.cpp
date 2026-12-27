@@ -203,19 +203,19 @@ class ReviewSheet : public Sheet {
              danger});
   }
 
-  // `readers`: who could read the mail there (SidecarMailReaders*), right under the first line.
-  void Show(const urnet::SidecarMailIndexerReview& review, const std::vector<std::string>& lines,
-            const std::string& readers) {
+  // Who could read the mail there stands right under the first line, by the review's own word:
+  // the notice that says it too may be missing.
+  void Show(const urnet::SidecarMailIndexerReview& review, const std::vector<std::string>& lines) {
     number_ = review.number;
     std::vector<std::string> said = lines;
-    if (const std::string warns = ReadersText(readers); !warns.empty())
+    if (const std::string warns = ReadersText(review.readers); !warns.empty())
       said.insert(said.begin() + (said.empty() ? 0 : 1), warns);
     if (drawn_.Changes(said)) {
       while (auto* child = body_->get_first_child()) body_->remove(*child);
       for (size_t at = 0; at < lines.size(); ++at) {
         AddNoteTo(*body_, lines[at]);
         if (at > 0) continue;
-        if (auto* warning = MakeReadersWarning(readers)) body_->append(*warning);
+        if (auto* warning = MakeReadersWarning(review.readers)) body_->append(*warning);
       }
     }
     const std::string why =
@@ -511,6 +511,7 @@ class IndexerScreen : public Screen {
       const bool busy = Running(held_.mailbox_task);
       rows.push_back({"saved",
                       (shared ? "1" : "0") + std::string(held_.can_share_mail ? "c" : "") +
+                          std::string(held_.can_change ? "t" : "") +
                           (busy ? "b" : "") + task + std::to_string(held_.version),
                       [this, shared, task, busy](Row& row) {
                         row.SetTitle(shared ? T_("burner_indexer_mail_shared",
@@ -520,14 +521,22 @@ class IndexerScreen : public Screen {
                         row.ShowWhole();
                         row.SetNoteLines(-1);
                         row.SetNote(task);
-                        row.SetSwitch(shared, [this](bool on) {
-                          Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); });
-                        });
+                        SetSavedSwitch(row, shared);
                         row.SetBusy(busy);
-                        row.set_sensitive(held_.can_share_mail && !busy);
+                        // it is let in only where it is known who can read it there, and taken
+                        // back without that
+                        const bool can = held_.can_share_mail || (shared && held_.can_change);
+                        row.set_sensitive(can && !busy);
                       }});
     }
     saved_->Show(rows);
+  }
+
+  void SetSavedSwitch(Row& row, bool shared) {
+    row.SetSwitch(shared, [this, &row, shared](bool on) {
+      SetSavedSwitch(row, shared);
+      Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); });
+    });
   }
 
   void DrawMachines() {
@@ -718,9 +727,7 @@ class IndexerScreen : public Screen {
                                 "{} is already set aside for it. This doesn’t change that."),
                              MoneyText(review.commitment_nano_usd, Money::Price)));
     }
-    // who could read it all is said wherever it is let in, whoever set the computer up
-    const bool lets = !stop && !remove && !keeper && review.on;
-    review_.get()->Show(review, lines, lets && held_.notice ? held_.notice->readers : "");
+    review_.get()->Show(review, lines);
   }
 
   ControllerHolder<Indexer, IndexerSnapshot>* indexer_ = nullptr;
