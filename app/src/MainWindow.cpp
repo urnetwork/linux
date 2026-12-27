@@ -3277,17 +3277,28 @@ void MainWindow::BuildHome() {
   // which would end `ur`'s way to ask the server whether it is gone (D-UI-141)
   accountPage_->on_erase_deleted = [this](const std::string& networkId,
                                           std::function<void()> then) {
-    const auto finish = [this, networkId, then = std::move(then)](const std::string& code) {
-      deletingHere_ = false;
-      heldSignOut_.reset();
-      if (signedIn_ && sidecar::SaysSomethingStayed(code)) {
-        g_warning("account: the deleted network wasn't erased from this computer (%s)",
-                  code.c_str());
-        signInNotice_.ArmEraseFailed();
-        // so its page can offer it again
-        const auto claims = host_.ParseByJwt();
-        sidecar::account::KeepDeletedNetwork(
-            {networkId, claims ? claims->NetworkName : std::string()});
+    const auth_logout::Report signIn = host_.SignInNow("deleted network erased");
+    const auto claims = host_.ParseByJwt();
+    const sidecar::account::KeptNetwork deleted{networkId,
+                                                claims ? claims->NetworkName : std::string()};
+    // somebody else has signed in since the deletion was sent: they erase nothing
+    if (claims && claims->NetworkId && *claims->NetworkId != networkId) {
+      then();
+      return;
+    }
+    const auto finish = [this, signIn, deleted, then = std::move(then)](const std::string& code) {
+      // the answer takes a while. Whoever signed in meanwhile has their own notice, their own
+      // sign-out that waits, and a network that is there
+      if (host_.SignsOut(signIn)) {
+        deletingHere_ = false;
+        heldSignOut_.reset();
+        if (sidecar::SaysSomethingStayed(code)) {
+          g_warning("account: the deleted network wasn't erased from this computer (%s)",
+                    code.c_str());
+          signInNotice_.ArmEraseFailed();
+          // so its page can offer it again
+          sidecar::account::KeepDeletedNetwork(deleted);
+        }
       }
       then();
     };
