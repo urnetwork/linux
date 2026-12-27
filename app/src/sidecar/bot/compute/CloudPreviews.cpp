@@ -156,6 +156,33 @@ urnet::SidecarCloudMachinesSnapshot UncheckedOf(bool open) {
   return sample;
 }
 
+// What a machine has at its cloud, and what of it a delete left there.
+urnet::SidecarCloudPartList PartsOf(bool left) {
+  const char* state = left ? urnet::SidecarCloudPartMaybe : urnet::SidecarCloudPartThere;
+  urnet::SidecarCloudPartList parts;
+  parts.push_back({urnet::SidecarCloudPartVm, "ur-7f3a", state, true, {}});
+  parts.push_back({urnet::SidecarCloudPartDisk, "ur-7f3a-data", state, true,
+                   left ? "https://console.cloud.example/" : ""});
+  parts.push_back({urnet::SidecarCloudPartNetwork, "ur", state, false, {}});
+  if (left) parts.erase(parts.begin());
+  return parts;
+}
+
+// Open, after a delete that left something, and with what an unfinished one can still take.
+urnet::SidecarCloudMachinesSnapshot PartedOf(bool left) {
+  urnet::SidecarCloudMachinesSnapshot sample = CloudMachinesOf();
+  if (!left) {
+    sample.machine->parts = PartsOf(false);
+    return sample;
+  }
+  sample.machine.reset();
+  sample.machine_key.clear();
+  sample.left = PartsOf(true);
+  sample.left_cloud_id = urnet::SidecarCloudGoogle;
+  sample.left_indexer = true;
+  return sample;
+}
+
 }  // namespace
 
 void AddCloudPreviews(Areas& areas) {
@@ -187,6 +214,33 @@ void AddCloudPreviews(Areas& areas) {
   ended("compute-cloud-sign-in-again", true);
   AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
       areas, "compute-cloud-machines", Section::Account, CloudMachinesOf);
+  AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
+      areas, "compute-cloud-parts", Section::Account, [] { return PartedOf(false); });
+  AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
+      areas, "compute-cloud-emptied", Section::Account, [] {
+        auto sample = PartedOf(true);
+        sample.machine = CloudMachineOf(urnet::SidecarCloudMachineEmptied);
+        sample.machine_key = sample.machine->key;
+        sample.machine->parts = std::exchange(sample.left, std::nullopt);
+        sample.left_cloud_id.clear();
+        sample.can_finish_delete = sample.finish_signs_in = true;
+        return sample;
+      });
+  AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
+      areas, "compute-cloud-left", Section::Account, [] { return PartedOf(true); });
+  // a test version makes no machine, and the link of AWS's page handed in by hand
+  AddPage<CloudSetupScreen, Setup>(areas, "compute-cloud-test-version", Section::Account, [] {
+    Setup sample = CloudSetupOf(urnet::SidecarCloudSetupPlace);
+    sample.missing_id = urnet::SidecarCloudMissingTestVersion;
+    return sample;
+  });
+  AddPage<CloudSetupScreen, Setup>(areas, "compute-cloud-link", Section::Account, [] {
+    Setup sample = CloudSetupOf(urnet::SidecarCloudSetupMaking);
+    sample.choice->cloud_id = urnet::SidecarCloudAmazon;
+    sample.waits_for_approval = false;
+    sample.waits_for_console = sample.can_paste_link = true;
+    return sample;
+  });
   AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
       areas, "compute-cloud-unchecked", Section::Account, [] { return UncheckedOf(false); });
   AddPage<CloudMachinesScreen, urnet::SidecarCloudMachinesSnapshot>(
