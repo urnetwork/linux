@@ -52,8 +52,10 @@ UR_TEST(SidecarTakeout_OnlyThePressBegins) {
   UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "c.goOn("));
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void BeginWithPicked("),
                                 "if (!picked_) return;", "c.begin(word)"));
-  // it is picked in the button's own press, and given up as the page leaves the screen
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "picked_ = Picked{"));
+  // it is picked in the button's own press, and given up as the page leaves the screen. A
+  // computer that asks for a word asks once the folder is there: the next press is for that one
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "picked_ = Picked{"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "return !now_.asks_word.empty() && !now_.place.empty() && now_.can_begin;"));
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void DrawFoot("), "\"takeout_begin\"",
                                 "picked_ = Picked{"));
   UR_EXPECT_TRUE(wiring::Contains(page, "signal_unmap().connect([this] { picked_.reset(); });"));

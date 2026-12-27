@@ -245,6 +245,7 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
     if (KnowsRoom() && now_.has_room)
       whole = Format(T_("takeout_needs", "Needs {0}. {1} is free there."),
                      SizeInSentence(now_.need_byte_count), SizeInSentence(now_.free_byte_count));
+    if (HasPlaceForWord()) whole = SanitizeExternalDisplayText(now_.place) + "\n" + whole;
     whole_->set_text(whole);
     whole_->set_visible(!whole.empty());
     DrawLeft();
@@ -328,6 +329,11 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
     wordField_->set_sensitive(!IsBeginning());
   }
 
+  // The folder that was picked stays while a word is typed for it, and is named meanwhile.
+  bool HasPlaceForWord() const {
+    return !now_.asks_word.empty() && !now_.place.empty() && now_.can_begin;
+  }
+
   std::string Word() const { return wordField_ ? wordField_->text() : std::string(); }
   bool HasWord() const { return now_.asks_word.empty() || !Word().empty(); }
 
@@ -375,6 +381,12 @@ class TakeoutScreen : public ControllerScreen<Controller, Snapshot> {
       ShowFoot({{ButtonKind::Primary,
                  {T_("takeout_begin", "Take everything out"),
                   [this] {
+                    if (HasPlaceForWord()) {
+                      // the word was asked for once the folder had been picked, a press ago
+                      picked_ = Picked{now_.place, now_.version};
+                      BeginWithPicked();
+                      return;
+                    }
                     PickFolder([this](const std::string& path) {
                       picked_ = Picked{path, now_.version};
                       Press([path](const Controller& c) { c.choosePlace(path, ""); });
