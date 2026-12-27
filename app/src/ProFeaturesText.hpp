@@ -1,7 +1,7 @@
 // The Pro features notice between the sdk and a widget: the sdk's values as
-// ProFeaturesNotice.hpp's, the body with its date filled in, and the Embed
-// plan's link under it. The Connect page's notice and the device list's
-// (ManageDevicesSheet) both come through here.
+// ProFeaturesNotice.hpp's, the body with its date filled in, and the mail link
+// for special proxy needs under it. The Connect page's notice and the device
+// list's (ManageDevicesSheet) both come through here.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -16,6 +16,7 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "ProFeaturesNotice.hpp"
+#include "SupportContact.hpp"
 
 namespace urnw {
 namespace pro_features {
@@ -48,13 +49,13 @@ inline std::string BodyText(const Notice& notice, int64_t endTimeMillis) {
   return Format(T_(notice.body.key, notice.body.english), LocalMediumDate(endTimeMillis / 1000));
 }
 
-// The Embed plan's line, a link to its page in the browser (ExternalLaunch.hpp
-// opens a label's links). Hidden until a notice names the plan.
-inline Gtk::Label* MakeEmbedPlanLink() {
-  const std::string address = urnet::HostedProxiesEmbedAddress;
+// The line for special proxy needs, a mail link to the support address
+// (ExternalLaunch.hpp opens a label's links). Hidden until a notice asks.
+inline Gtk::Label* MakeProxyNeedsLink() {
   auto* link = Gtk::make_managed<Gtk::Label>();
-  link->set_markup("<a href=\"https://" + Glib::Markup::escape_text(address) + "\">" +
-                   Glib::Markup::escape_text(Format(T_(kEmbedPlan.key, kEmbedPlan.english), address)) +
+  link->set_markup(Glib::ustring("<a href=\"") + support::kSupportEmailUrl + "\">" +
+                   Glib::Markup::escape_text(Format(T_(kProxyNeeds.key, kProxyNeeds.english),
+                                                    std::string(support::kSupportEmail))) +
                    "</a>");
   link->set_xalign(0);
   link->set_wrap(true);

@@ -62,23 +62,23 @@ UR_TEST(ProFeaturesNotice_ThePromptsShareNoLine) {
 // plan below; the prompts from before name neither a date nor the plan.
 UR_TEST(ProFeaturesNotice_HostedProxiesArePartOfPro) {
   const pf::Notice stoppedGrace = pf::NoticeFor(pf::Prompt::StoppedGrace);
-  UR_EXPECT_TRUE(stoppedGrace.shows && stoppedGrace.dated && stoppedGrace.namesEmbedPlan);
+  UR_EXPECT_TRUE(stoppedGrace.shows && stoppedGrace.dated && stoppedGrace.asksProxyNeeds);
   UR_EXPECT_TRUE(SameText(stoppedGrace.title, pf::kStoppedTitle));
   UR_EXPECT_TRUE(SameText(stoppedGrace.body, pf::kStoppedGraceBody));
 
   const pf::Notice grace = pf::NoticeFor(pf::Prompt::HostedGrace);
-  UR_EXPECT_TRUE(grace.shows && grace.dated && grace.namesEmbedPlan);
+  UR_EXPECT_TRUE(grace.shows && grace.dated && grace.asksProxyNeeds);
   UR_EXPECT_TRUE(SameText(grace.title, pf::kHostedTitle));
   UR_EXPECT_TRUE(SameText(grace.body, pf::kHostedGraceBody));
 
   const pf::Notice required = pf::NoticeFor(pf::Prompt::HostedProRequired);
-  UR_EXPECT_TRUE(required.shows && !required.dated && required.namesEmbedPlan);
+  UR_EXPECT_TRUE(required.shows && !required.dated && required.asksProxyNeeds);
   UR_EXPECT_TRUE(SameText(required.title, pf::kHostedTitle));
   UR_EXPECT_TRUE(SameText(required.body, pf::kHostedProRequiredBody));
 
   for (const pf::Prompt before : {pf::Prompt::None, pf::Prompt::Upgrade, pf::Prompt::Stopped}) {
     UR_EXPECT_FALSE(pf::NoticeFor(before).dated);
-    UR_EXPECT_FALSE(pf::NoticeFor(before).namesEmbedPlan);
+    UR_EXPECT_FALSE(pf::NoticeFor(before).asksProxyNeeds);
   }
 }
 
@@ -132,5 +132,5 @@ UR_TEST(ProFeaturesNotice_TheWordsAreTheStoresKeys) {
   UR_EXPECT_TRUE(std::string(pf::kHostedGraceBody.key) == "hosted_proxies_grace");
   UR_EXPECT_TRUE(std::string(pf::kHostedProRequiredBody.key) == "hosted_proxies_pro_required_message");
   UR_EXPECT_TRUE(std::string(pf::kHostedProRequiredNote.key) == "hosted_proxies_pro_required");
-  UR_EXPECT_TRUE(std::string(pf::kEmbedPlan.key) == "embed_plan_many_proxies");
+  UR_EXPECT_TRUE(std::string(pf::kProxyNeeds.key) == "special_proxy_needs");
 }

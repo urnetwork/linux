@@ -1078,9 +1078,9 @@ void ConnectPage::BuildPaneA() {
     proFeaturesBody_->set_wrap(true);
     CapNatural(proFeaturesBody_, 20);
     proFeaturesAlert_->append(*proFeaturesBody_);
-    proFeaturesEmbedPlan_ = pro_features::MakeEmbedPlanLink();
-    CapNatural(proFeaturesEmbedPlan_, 20);
-    proFeaturesAlert_->append(*proFeaturesEmbedPlan_);
+    proFeaturesProxyNeeds_ = pro_features::MakeProxyNeedsLink();
+    CapNatural(proFeaturesProxyNeeds_, 20);
+    proFeaturesAlert_->append(*proFeaturesProxyNeeds_);
     auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     actions->set_homogeneous(true);
     auto* upgrade = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
@@ -2657,7 +2657,7 @@ void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice, int
   proFeaturesAlert_->set_visible(notice.shows);
   proFeaturesTitle_->set_text(T_(notice.title.key, notice.title.english));
   proFeaturesBody_->set_text(pro_features::BodyText(notice, endTimeMillis));
-  proFeaturesEmbedPlan_->set_visible(notice.namesEmbedPlan);
+  proFeaturesProxyNeeds_->set_visible(notice.asksProxyNeeds);
 }
 
 void ConnectPage::ApplyProEndingNotice(bool shows, const std::string& endDate) {
