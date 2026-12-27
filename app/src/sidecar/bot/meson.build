@@ -22,6 +22,7 @@ sidecar_sources += files(
   'LeftOpenScreen.cpp',
   'QuestionParts.cpp',
   'RemoteScreen.cpp',
+  'RunActs.cpp',
   'RunCards.cpp',
   'RunComposer.cpp',
   'RunDeadline.cpp',

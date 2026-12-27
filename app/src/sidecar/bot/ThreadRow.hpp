@@ -56,6 +56,12 @@ struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
   // The cards of the events that a step proposed (CalendarOffers), managed. Without this the
   // step names them.
   std::function<Gtk::Widget*(const std::string& offer)> offers;
+  // A job that can be stopped: null for one that can't be. `stopping`: it was asked to.
+  struct Job {
+    bool stopping = false;
+    std::function<void()> stop;
+  };
+  std::function<Job(const std::string& jobId)> job;
   std::set<std::string> unfolded;  // the rows shown whole, by key
 };
 

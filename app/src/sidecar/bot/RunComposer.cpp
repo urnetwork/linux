@@ -272,7 +272,6 @@ RunFoot::RunFoot(Actions actions)
   local_.set_visible(false);
   append(local_);
 
-  waiting_.set_visible(false);
   append(waiting_);
   commands_.set_visible(false);
   append(commands_);
@@ -299,6 +298,11 @@ void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
                goOn);
   ShowNotice(snapshot);
   ShowHold(snapshot);
+  acts_ = snapshot.acts;
+  // the message's text is in the composer again, where the person goes on with it
+  const int64_t returned = acts_ ? acts_->returned_count : 0;
+  if (returned > returned_) composer_.FocusField();
+  returned_ = returned;
   ShowCommands(ValuesOf(snapshot.commands));
   tooLong_.set_visible(snapshot.draft_over_byte_count > 0);
   const std::string name = snapshot.session ? snapshot.session->name : "";
@@ -387,25 +391,7 @@ void RunFoot::ShowThread(const urnet::SidecarThreadSnapshot* thread) {
   const bool away = thread && thread->follow == urnet::SidecarThreadReconnecting;
   if (away && !offline_.get_visible()) Announce(*this, offline_.get_text());
   offline_.set_visible(away);
-  std::vector<std::string> waits;
-  if (thread) {
-    waits = ValuesOf(thread->steering);
-    const auto& later = ValuesOf(thread->follow_up);
-    waits.insert(waits.end(), later.begin(), later.end());
-  }
-  if (waits == waits_) return;
-  waits_ = waits;
-  while (auto* child = waiting_.get_first_child()) waiting_.remove(*child);
-  waiting_.set_visible(!waits.empty());
-  for (const std::string& text : waits) {
-    auto* line = MakeWords(Format(T_("bot_run_waiting_to_go", "Waiting to go: {}"), Shown(text)),
-                           "ur-sc-detail");
-    line->add_css_class("ur-bot-faint");
-    line->set_ellipsize(Pango::EllipsizeMode::END);
-    line->set_lines(1);
-    line->set_tooltip_text(Shown(text));
-    waiting_.append(*line);
-  }
+  waiting_.Show(thread ? thread->queued : std::nullopt, acts_);
 }
 
 }  // namespace urnw::sidecar::bot

@@ -168,6 +168,11 @@ void RunScreen::MakeParts() {
   };
   links_->plan = [this] { context().open(PlanRoute(agent_, run_)); };
   links_->model = open("T4");
+  links_->job = [this](const std::string& id) {
+    return ThreadLinks::Job{bot_ && IsStoppingJob(bot_->acts, id), [this, id] {
+                              ActRun([id](const auto& c) { c.stopJob(id); });
+                            }};
+  };
   links_->files = [this](const std::string& text, std::function<void()> came) {
     return files_.Of(text, agent_, std::move(came));
   };
@@ -372,6 +377,9 @@ void RunScreen::MakeParts() {
   };
   foot.queue = [this] { ActRun([](const auto& c) { c.queue(); }); };
   foot.stop = [this] { ActRun([](const auto& c) { c.stopTurn(); }); };
+  foot.takeBack = [this](const std::string& id) {
+    ActRun([id](const auto& c) { c.takeBack(id); });
+  };
   foot_ = std::make_unique<RunFoot>(std::move(foot));
   foot_->composer().onDraft = [this](const std::string& text) {
     told_->SetDraft(text);
@@ -591,6 +599,13 @@ void RunScreen::DrawRun(const urnet::SidecarBotRunSnapshot* snapshot) {
   secrets_->SetRun(run_, SessionName());
   FollowDraft();
   DrawAll();
+  // the row of a job says that it is being stopped
+  std::vector<std::string> stops;
+  if (bot_ && bot_->acts) stops = ValuesOf(bot_->acts->stopping_job_ids);
+  if (stops != jobStops_) {
+    jobStops_ = std::move(stops);
+    list_->rows().RedrawRows();
+  }
   if (!snapshot) return;
   if (snapshot->open) {
     // said first: what opens may take this screen out of sight

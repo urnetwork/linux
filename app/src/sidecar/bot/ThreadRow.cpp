@@ -400,6 +400,16 @@ class ToolPart : public FoldingPart {
              &head_, &mail_, line_, &notAdded_, &diff_, folded_, &whole_}) {
       column_.append(*part);
     }
+    stopping_.set_text(T_("run_act_stopping", "Stopping…"));
+    stopping_.add_css_class("ur-sc-detail");
+    stopping_.set_xalign(0);
+    stopJob_ = MakeButton(ButtonKind::Text, {T_("run_act_stop_job", "Stop this job"), [this] {
+                            if (!links_.job) return;
+                            if (const auto job = links_.job(tool_.job_id); job.stop) job.stop();
+                          }});
+    stopJob_->set_halign(Gtk::Align::START);
+    column_.append(stopping_);
+    column_.append(*stopJob_);
     card_.AddBlock(column_);
     append(card_);
     TogglesFrom(head_);
@@ -428,6 +438,7 @@ class ToolPart : public FoldingPart {
                    parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
                    tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);
+    ShowJob();
     ShowNotAdded();
     ShowSearch();
     Draw();
@@ -626,6 +637,17 @@ class ToolPart : public FoldingPart {
     found_.push_back(&row);
   }
 
+  // A job that waits or runs in the background. The run itself goes on without it.
+  void ShowJob() {
+    const bool runs = tool_.state == urnet::SidecarThreadToolQueued ||
+                      tool_.state == urnet::SidecarThreadToolBackground;
+    const ThreadLinks::Job job = runs && !tool_.job_id.empty() && links_.job
+                                     ? links_.job(tool_.job_id)
+                                     : ThreadLinks::Job{};
+    stopping_.set_visible(job.stopping);
+    stopJob_->set_visible(!job.stopping && job.stop);
+  }
+
   // The whole of an output that was cut, on a page of its own.
   void ShowAll() {
     const bool more =
@@ -648,6 +670,8 @@ class ToolPart : public FoldingPart {
   Gtk::Label summary_;
   Gtk::Box state_{Gtk::Orientation::HORIZONTAL, 0};
   std::string stateId_ = "none yet";
+  Gtk::Label stopping_;
+  Gtk::Button* stopJob_ = nullptr;
   Gtk::Box mail_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box notAdded_{Gtk::Orientation::VERTICAL, 2};
   std::string offer_;  // whose cards stand in it
