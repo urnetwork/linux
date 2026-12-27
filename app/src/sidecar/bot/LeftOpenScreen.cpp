@@ -110,10 +110,13 @@ std::string BlockedWords(const urnet::SidecarLeftOpenReview& review) {
     return T_("bot_thr_blocked_session", "Its run isn’t open on this device.");
   if (blocked == "run_busy")
     return T_("bot_thr_blocked_busy", "Its run isn’t open here, or it’s working.");
-  if (blocked == "open_harness") {
+  // a device's name, which may not be known here
+  const std::string device =
+      review.blocked_text.empty() ? T_("burner_provider_other_device", "another device")
+                                  : InSentence(Shown(review.blocked_text));
+  if (blocked == "open_harness")
     return Format(T_("bot_thr_blocked_harness", "No harness with URnetwork is open on {}."),
-                  InSentence(Shown(review.blocked_text)));
-  }
+                  device);
   if (blocked == "practice") {
     return review.can_set_practice
                ? T_("bot_thr_blocked_practice", "Choose how this repository’s work is finished.")
@@ -130,12 +133,12 @@ std::string BlockedWords(const urnet::SidecarLeftOpenReview& review) {
   if (blocked == "returning")
     return Format(T_("bot_thr_blocked_returning",
                      "It’s on its way back to {}, which goes on with it by itself."),
-                  where);
+                  device);
   if (blocked == "enclave")
     return Format(T_("bot_thr_blocked_enclave", "The enclave {} can’t be reached now."), where);
   if (blocked == "other_device")
     return Format(T_("bot_thr_blocked_other_device", "Only {} can restore this. Do it there."),
-                  where);
+                  device);
   if (blocked == "needs_branch")
     return Format(T_("bot_thr_blocked_needs_branch",
                      "The changes in {} aren’t on a branch of their own, so they can’t be merged "
