@@ -45,6 +45,10 @@ inline constexpr const char* kSessionRevoked = "session_revoked";
 // deleted from another device or by somebody else.
 inline constexpr const char* kNetworkDeleted = "network_deleted";
 
+// The sdk's SidecarErrorErasePending, asserted there too: the erase after a deletion goes on by
+// itself, and what it leaves goes at `ur`'s next start.
+inline constexpr const char* kErasePending = "erase_pending";
+
 // One sign-out the sdk reported: the cause its listener read, and the sign-in
 // it was heard in (Tracker; 0 when heard while signed out).
 struct Report {
@@ -135,6 +139,10 @@ inline constexpr Text kNetworkDeletedText{"deleted_network_either",
 // After a deletion confirmed on this computer, where something of it stayed here.
 inline constexpr Text kEraseFailedText{
     "deleted_network_failed", "Something couldn’t be erased. You can’t open it any more."};
+// ...and where that goes by itself.
+inline constexpr Text kEraseWaitsText{
+    "deleted_network_waits",
+    "Something couldn’t be erased yet. It goes the next time URnetwork starts."};
 
 // The Notice step's words (REVOKE-UI-FINAL.md §5): "Sign in again to manage
 // sessions.", after "This session was signed out from another device." only
@@ -158,8 +166,10 @@ class SignInNotice {
             : cause == kNetworkDeleted ? &kNetworkDeletedText
                                        : nullptr;
   }
-  // The deletion was confirmed here, and not all of it could be erased.
-  void ArmEraseFailed() { text_ = &kEraseFailedText; }
+  // The deletion was confirmed here, and not all of it was erased, by the erase's own code.
+  void ArmEraseFailed(const std::string& code) {
+    text_ = code == kErasePending ? &kEraseWaitsText : &kEraseFailedText;
+  }
 
   // What to say now, or none; never again for the same sign-out.
   std::optional<Text> Take() {
