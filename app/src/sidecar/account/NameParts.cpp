@@ -210,7 +210,7 @@ void NameBanner::Draw(const urnet::SidecarNamePageSnapshot* snapshot) {
   card_.Show(Format(T_("name_notice_title",
                        "Someone claimed {}"), InSentence(Outside(notice.name))) + "\n" +
                  NameNoticeText(notice),
-             Action{T_("sn_status_open", "Open"), open_});
+             Action{T_("migration_bar_open", "Open"), open_});
 }
 
 }  // namespace urnw::sidecar::account

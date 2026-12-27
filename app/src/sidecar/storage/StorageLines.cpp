@@ -205,10 +205,6 @@ constexpr LineWords kWords[] = {
     {"storage_move_blocked_room",
      "Free up {} on this device first. The move needs the space for a short time.",
      nullptr, "B"},
-    {"storage_move_blocked_session",
-     "A session in this browser is still answering: {}. Wait until it’s done or stop it, then "
-     "try again.",
-     nullptr, "N"},
     {"storage_move_blocked_update",
      "Update URnetwork on {} first.",
      nullptr, "N"},
