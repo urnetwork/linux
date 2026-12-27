@@ -31,6 +31,9 @@ class ProgramRunSheet : public LiveSheet {
   struct Acts {
     std::function<void(const std::string& name, const std::string& value)> input;
     std::function<void(int64_t atMillis)> due;  // 0 for the program's own
+    std::function<void(const std::string& key)> place;
+    // out of a refusal, by its way
+    std::function<void(const urnet::SidecarProgramRunRefusal& refusal)> way;
     std::function<void()> start;
   };
   ProgramRunSheet(Gtk::Widget& over, Acts acts, std::function<void()> left);
@@ -40,8 +43,11 @@ class ProgramRunSheet : public LiveSheet {
   struct Field {
     std::string name;
     FormField* line = nullptr;  // for a file or a day; a text has room to grow
+    Gtk::Widget* box = nullptr;
   };
   void ShowFields(const urnet::SidecarProgramSnapshot& snapshot);
+  void ShowPlaces(const urnet::SidecarProgramRunForm& form, bool starting);
+  void ShowRefusal(const urnet::SidecarProgramSnapshot& snapshot);
 
   const Acts acts_;
   Gtk::Label* untrusted_ = nullptr;
@@ -52,8 +58,13 @@ class ProgramRunSheet : public LiveSheet {
   Gtk::Button* own_ = nullptr;
   int64_t dueAt_ = 0;
   std::unique_ptr<DueSheet> dueSheet_;
+  Gtk::Label* placesTitle_ = nullptr;
+  KeyedGroup places_;
   Gtk::Box footBox_{Gtk::Orientation::VERTICAL, 8};
   FailedLine failed_;
+  Gtk::Box way_{Gtk::Orientation::VERTICAL, 0};
+  std::string wayShown_;
+  std::string refused_;  // which refusal was brought into view
   Foot foot_;
 };
 

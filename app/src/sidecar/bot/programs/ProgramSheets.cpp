@@ -32,7 +32,11 @@ ProgramRunSheet::ProgramRunSheet(Gtk::Widget& over, Acts acts, std::function<voi
                     {T_("programs_due_own", "The program’s own"), [this] { acts_.due(0); }});
   own_->set_halign(Gtk::Align::START);
   column().append(*own_);
+  placesTitle_ = MakeSectionTitle(T_("programs_run_where", "Where it runs"));
+  column().append(*placesTitle_);
+  column().append(places_);
   footBox_.append(failed_);
+  footBox_.append(way_);
   footBox_.append(foot_);
   SetFoot(footBox_);
 }
@@ -48,14 +52,65 @@ void ProgramRunSheet::Show(const urnet::SidecarProgramSnapshot& snapshot) {
                                          : ClockText(form.due_at_millis));
   dueRow_->SetNote(form.due_fits ? "" : T_("programs_due_passed", "That time has passed."));
   dueRow_->set_sensitive(!starting);
-  own_->set_visible(form.due_at_millis != 0);
+  // a run in an enclave has the program's own deadline
+  due_.set_visible(form.can_run_by);
+  own_->set_visible(form.can_run_by && form.due_at_millis != 0);
   own_->set_sensitive(!starting);
-  failed_.Show(snapshot.failed == urnet::SidecarProgramActRun
-                   ? T_("connected_apps_unconfirmed", "Couldn’t confirm the change")
-                   : "");
+  ShowPlaces(form, starting);
+  ShowRefusal(snapshot);
   foot_.Show({{ButtonKind::Primary,
                {T_("programs_run", "Run"), acts_.start, false, form.can_start},
                starting}});
+}
+
+// This device or one of the person's enclaves, where there is a choice.
+void ProgramRunSheet::ShowPlaces(const urnet::SidecarProgramRunForm& form, bool starting) {
+  const auto& places = ValuesOf(form.places);
+  std::vector<std::string> keys;
+  for (const auto& place : places) keys.push_back(place.key + "\n");
+  placesTitle_->set_visible(!keys.empty());
+  places_.set_sensitive(!starting);
+  places_.Show(keys, [&](Row& row, size_t at) {
+    const auto& place = places[at];
+    row.SetTitle(place.this_ ? std::string(T_("programs_place_this_device",
+                                              "This device")) : Shown(place.name));
+    row.SetChoice(place.key == form.place_key);
+    row.OnPress([this, key = place.key] { acts_.place(key); });
+  });
+}
+
+// Why nothing started and the way out of it, under what the person typed, which stays.
+void ProgramRunSheet::ShowRefusal(const urnet::SidecarProgramSnapshot& snapshot) {
+  const bool failed = snapshot.failed == urnet::SidecarProgramActRun;
+  const auto* refusal = failed && snapshot.refusal ? &*snapshot.refusal : nullptr;
+  failed_.Show(refusal  ? RunRefusedWords(*refusal)
+               : failed ? T_("connected_apps_unconfirmed", "Couldn’t confirm the change")
+                        : "");
+  const std::string words = refusal ? RunWayWords(refusal->way_id) : std::string();
+  if (words != wayShown_) {
+    wayShown_ = words;
+    while (auto* child = way_.get_first_child()) way_.remove(*child);
+    if (!words.empty())
+      way_.append(*MakeButton(ButtonKind::Secondary, {words, [this, refused = *refusal] {
+                                                        acts_.way(refused);
+                                                      }}));
+  }
+  way_.set_visible(!words.empty());
+  // the field that it is about comes into view, once for each refusal
+  const std::string about = refusal ? refusal->way_id + "\n" + refusal->input : std::string();
+  if (about == refused_) return;
+  refused_ = about;
+  if (!refusal) return;
+  if (refusal->way_id == urnet::SidecarProgramRunWayInputs) {
+    for (const Field& field : held_) {
+      if (field.name == refusal->input && field.box)
+        field.box->child_focus(Gtk::DirectionType::TAB_FORWARD);
+    }
+  } else if (refusal->way_id == urnet::SidecarProgramRunWayDue) {
+    dueRow_->grab_focus();
+  } else if (refusal->way_id == urnet::SidecarProgramRunWayPlace) {
+    places_.child_focus(Gtk::DirectionType::TAB_FORWARD);
+  }
 }
 
 void ProgramRunSheet::ShowFields(const urnet::SidecarProgramSnapshot& snapshot) {
@@ -80,10 +135,12 @@ void ProgramRunSheet::ShowFields(const urnet::SidecarProgramSnapshot& snapshot) 
         text->Set(input.value);
         box->append(*text);
         fields_.append(*box);
+        field.box = box;
       } else {
         field.line = Gtk::make_managed<FormField>(question, changed);
         field.line->Set(input.value);
         fields_.append(*field.line);
+        field.box = field.line;
       }
       held_.push_back(field);
     }

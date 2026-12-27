@@ -11,6 +11,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/HandedFile.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Screen.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/FeedParts.hpp"
@@ -134,6 +135,12 @@ class CalendarOffers::Card : public Gtk::Box {
   bool unfolded_ = false;
 };
 
+// The days of the events are those of this computer's own zone.
+void TellZone(const urnet::SidecarCalendarOfferViewController& controller) {
+  const Zone zone = LocalZone();
+  controller.setTimeZone(zone.name, zone.offsetSeconds);
+}
+
 // ---- all of a step -------------------------------------------------------------------
 
 CalendarOffers::CalendarOffers(Host& host, const std::string& offer)
@@ -141,9 +148,14 @@ CalendarOffers::CalendarOffers(Host& host, const std::string& offer)
       offers_(
           host,
           [offer](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-            return sidecar.openCalendarOfferViewController(api, offer);
+            auto controller = sidecar.openCalendarOfferViewController(api, offer);
+            if (controller) TellZone(controller);
+            return controller;
           },
-          [this](const Snapshot* snapshot) { Draw(snapshot); }) {}
+          [this](const Snapshot* snapshot) { Draw(snapshot); }) {
+  // the computer may have come to another zone meanwhile
+  signal_map().connect([this] { offers_.Act(TellZone); });
+}
 
 CalendarOffers::~CalendarOffers() = default;
 

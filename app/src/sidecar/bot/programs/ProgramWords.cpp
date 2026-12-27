@@ -300,4 +300,79 @@ void ShowStepState(Row& row, const std::string& state) {
   }
 }
 
+std::string RunRefusedWords(const urnet::SidecarProgramRunRefusal& refusal) {
+  const std::string& id = refusal.reason_id;
+  const std::string agent = InSentence(Shown(refusal.agent));
+  const std::string input = InSentence(Shown(refusal.input));
+  const std::string model = InSentence(Shown(refusal.model));
+  const std::string place = InSentence(Shown(refusal.place));
+  if (id == urnet::SidecarProgramRunRefusedInput)
+    return Format(T_("programs_run_refused_input",
+                     "Check “{}”: the program can’t use what stands there."), input);
+  if (id == urnet::SidecarProgramRunRefusedNothing)
+    return T_("programs_run_refused_nothing",
+              "This program doesn’t say what its agents should do, so there is nothing to run.");
+  if (id == urnet::SidecarProgramRunRefusedProfile)
+    return Format(T_("programs_run_refused_profile",
+                     "{} runs only in an enclave, not on this device."), agent);
+  if (id == urnet::SidecarProgramRunRefusedProfileHere)
+    return Format(T_("programs_run_refused_profile_here",
+                     "{} runs only on one of your own devices, not in an enclave."), agent);
+  if (id == urnet::SidecarProgramRunRefusedModel)
+    return Format(T_("programs_run_refused_model",
+                     "Your rules or your plan don’t let {0} use {1}."), agent, model);
+  if (id == urnet::SidecarProgramRunRefusedDisclosure)
+    return T_("programs_run_refused_disclosure",
+              "First read who can see what this run sends, and accept it.");
+  if (id == urnet::SidecarProgramRunRefusedTools)
+    return Format(T_("programs_run_refused_tools",
+                     "{0} asks for tools that it can’t have here, or for more than {1} can "
+                     "take."), agent, model);
+  if (id == urnet::SidecarProgramRunRefusedBudget)
+    return Format(T_("programs_run_refused_budget",
+                     "{} asks for a larger budget than you allow an agent."), agent);
+  if (id == urnet::SidecarProgramRunRefusedImport)
+    return T_("programs_run_refused_import",
+              "This program is a skill that runs apart from your others. You talk to it on its "
+              "own page.");
+  if (id == urnet::SidecarProgramRunRefusedDue)
+    return T_("programs_run_refused_due",
+              "The time that it must end by has passed. Choose a later one.");
+  if (id == urnet::SidecarProgramRunRefusedPlace)
+    return Format(T_("programs_run_refused_place",
+                     "{} can’t be reached now, so nothing was started. Choose another place, "
+                     "or start that enclave."), place);
+  if (id == urnet::SidecarProgramRunRefusedPlaceOfSkill)
+    return Format(T_("programs_run_refused_place_of_skill",
+                     "{} belongs to a skill and runs nothing else. Choose another place."), place);
+  if (id == urnet::SidecarProgramRunRefusedTier)
+    return Format(T_("programs_run_refused_tier",
+                     "You turned off the kind of computer that {} runs on. Choose another "
+                     "place."), place);
+  if (id == urnet::SidecarProgramRunRefusedChanged)
+    return T_("programs_run_refused_changed",
+              "The program was changed meanwhile. Look at it again, then start it.");
+  if (id == urnet::SidecarProgramRunRefusedUnsure)
+    return T_("programs_run_refused_unsure",
+              "The answer didn’t come. It may have started, so look at its runs before you "
+              "start it again.");
+  return T_("programs_run_refused_failed", "The run didn’t start. Try again.");
+}
+
+std::string RunWayWords(const std::string& wayId) {
+  if (wayId == urnet::SidecarProgramRunWayBudget)
+    return T_("programs_run_way_budget", "See your budgets");
+  if (wayId == urnet::SidecarProgramRunWayDisclosure)
+    return T_("programs_run_way_disclosure", "Read it");
+  if (wayId == urnet::SidecarProgramRunWayEnclave)
+    return T_("programs_run_way_enclave", "Create an enclave");
+  if (wayId == urnet::SidecarProgramRunWayImport)
+    return T_("programs_run_way_import", "Open its page");
+  if (wayId == urnet::SidecarProgramRunWayModel)
+    return T_("programs_run_way_model", "Choose another model");
+  if (wayId == urnet::SidecarProgramRunWayModels)
+    return T_("programs_run_way_models", "See your rules for models");
+  return {};
+}
+
 }  // namespace urnw::sidecar::bot

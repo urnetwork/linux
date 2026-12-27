@@ -78,4 +78,8 @@ std::string PullWords(const std::string& ci);
 // A step's or an item's state at the end of its row.
 void ShowStepState(Row& row, const std::string& state);
 
+// Why a run didn't start, and what its button does about it: "" where the form itself has it.
+std::string RunRefusedWords(const urnet::SidecarProgramRunRefusal& refusal);
+std::string RunWayWords(const std::string& wayId);
+
 }  // namespace urnw::sidecar::bot

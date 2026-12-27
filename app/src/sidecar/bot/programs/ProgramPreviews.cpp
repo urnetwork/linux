@@ -76,6 +76,16 @@ void AddProgramPreviews(Areas& areas) {
   programs("bot-program-run", [](ProgramsScreen& screen) {
     screen.ShowSample(ProgramsOf(), ProgramSheetOf(urnet::SidecarProgramSheetRun));
   });
+  programs("bot-program-run-refused", [](ProgramsScreen& screen) {
+    auto program = ProgramSheetOf(urnet::SidecarProgramSheetRun);
+    program.failed = urnet::SidecarProgramActRun;
+    auto& refusal = program.refusal.emplace();
+    refusal.reason_id = urnet::SidecarProgramRunRefusedModel;
+    refusal.way_id = urnet::SidecarProgramRunWayModels;
+    refusal.agent = "writer";
+    refusal.model = "claude-opus-5";
+    screen.ShowSample(ProgramsOf(), program);
+  });
   programs("bot-program-trust", [](ProgramsScreen& screen) {
     screen.ShowSample(ProgramsOf(), ProgramSheetOf(urnet::SidecarProgramSheetTrust));
   });

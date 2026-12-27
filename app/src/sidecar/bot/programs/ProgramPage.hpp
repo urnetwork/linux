@@ -71,6 +71,8 @@ class ProgramPage {
   void OpenGraph();
   void OpenRun(const std::string& run, const std::string& name);
   void AskStop();
+  void LeaveRun(const urnet::SidecarProgramRunRefusal& refusal);
+  void BackToRun();
   void AskAttempts(bool on);
   // Its model, mentor and fallback, which are picked together.
   void OpenModels();
@@ -126,6 +128,8 @@ class ProgramPage {
   KeyedGroup about_;
 
   std::unique_ptr<ProgramRunSheet> runSheet_;
+  Gtk::Label* apart_ = nullptr;
+  bool runLeft_ = false;  // the person went to another page out of it, and comes back to it
   std::unique_ptr<ProgramTrustSheet> trustSheet_;
   std::unique_ptr<ProgramRefineSheet> refineSheet_;
   RunOpener opener_;

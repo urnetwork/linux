@@ -315,6 +315,9 @@ urnet::SidecarProgramSnapshot ProgramSheetOf(const std::string& sheet) {
     auto& form = program.form.emplace();
     form.untrusted = true;
     form.due_fits = true;
+    form.can_run_by = true;
+    form.places = urnet::SidecarProgramRunPlaceList{{"", "", true},
+                                                    {"enclave:builds", "builds", false}};
     form.inputs = urnet::SidecarProgramInputList{
         {"folder", "Which folder holds the tests?", urnet::SidecarProgramInputFile,
          "services/limiter", true},
