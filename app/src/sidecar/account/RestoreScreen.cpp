@@ -347,7 +347,14 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
     otherDevice_->set_visible(restores);
 
     noneLeft_.Show(restores ? std::vector<std::string>{"none"} : std::vector<std::string>{},
-                   [this](Row& row, size_t) {
+                   [this, ends = picked.sign_out_hint_id == urnet::SidecarSignOutHintEnds](
+                       Row& row, size_t) {
+                     row.SetNoteLines(-1);
+                     row.SetNote(ends ? T_("storage_restore_none_left_signs_out",
+                                           "Their apps are also signed out of URnetwork. VPN and "
+                                           "providing stop on them until you sign in there "
+                                           "again.")
+                                      : "");
                      row.SetTitle(T_("storage_restore_none_left",
                                      "I have no other device left. These lose their access."));
                      row.ShowWhole();

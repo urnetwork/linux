@@ -36,6 +36,14 @@ constexpr LineWords kWords[] = {
     {"not_now",
      "Not now",
      nullptr, ""},
+    {"other_device_signs_out",
+     "It’s also signed out of URnetwork. Its VPN and providing stop until you sign in there "
+     "again.",
+     nullptr, ""},
+    {"other_device_signs_out_unless",
+     "It’s also signed out of URnetwork, unless you’ve set up Sidecar there again. Its VPN and "
+     "providing then stop until you sign in there again.",
+     nullptr, ""},
     {"plan",
      "Plan",
      nullptr, ""},

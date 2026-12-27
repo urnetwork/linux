@@ -10,6 +10,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageBrought.hpp"
 #include "urnetwork_sdk.hpp"
@@ -115,10 +116,12 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                  row.ShowWhole();
                  row.SetNoteLines(-1);
                  row.SetTitle(Format(T_("storage_copy_lost_remove", "Remove {}"), old));
+                 const std::string signs = settings::SignsOutText(now.sign_out_hint_id);
                  row.SetNote(Format(T_("storage_copy_lost_stays",
                                        "{} still has access to your network. Remove it so that "
                                        "it can’t bring old files back."),
-                                    old));
+                                    old) +
+                             (signs.empty() ? "" : "\n" + signs));
                  row.OnPress([this] { Act([](const Controller& c) { c.removeLost(); }); });
                  row.set_sensitive(now.act_id.empty());
                  row.SetBusy(now.act_id == urnet::SidecarStorageCopyActionRemoveLost);
@@ -202,6 +205,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
 
   // What the copy doesn't have is gone with this, so all of it stands over the button, and
   // another list is another question.
+  // What a yes signs out may be read after the rest: the words are then made anew.
   void DrawQuestion(const Snapshot& now) {
     if (!now.take_over_question) {
       question_.Show(std::nullopt);
@@ -212,7 +216,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     const std::string old = DeviceIn(asked.old_name);
     account::ActSheet::Face face;
     face.id = asked.question_version;
-    face.phase = "asks";
+    face.phase = "asks " + now.sign_out_hint_id;
     face.title = Format(T_("storage_copy_take_over_title", "Use the copy on {}?"), device);
     face.act = Action{T_("storage_copy_take_over", "Use this copy"),
                       [this, version = asked.question_version] {
@@ -228,6 +232,8 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                   "{0} keeps your network’s storage from now on, and {1} loses its access to your "
                   "network."),
                device, old)));
+    if (const std::string signs = settings::SignsOutText(now.sign_out_hint_id); !signs.empty())
+      words.append(*MakeParagraph(signs));
     words.append(*MakeParagraph(
         0 < asked.current_at_millis
             ? Format(T_("storage_copy_take_over_time",
