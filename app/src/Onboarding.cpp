@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <random>
+#include <utility>
 
 #include <graphene.h>
 
@@ -357,10 +358,19 @@ OnboardingWindow::OnboardingWindow(Gtk::Window& parent, SdkHost& host,
   set_resizable(false);
   add_css_class("ur-sheet");
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  Dismissal dismissal;
+  dismissal.close = [this] { CloseEarly(); };
+  CloseOnDismiss(*this, std::move(dismissal));
+  // the window's x closes it the same way
+  signal_close_request().connect(
+      [this]() -> bool {
+        CloseEarly();
+        return true;
+      },
+      false);
   signal_hide().connect([this] {
     balancePoll_.disconnect();
-    if (on_finished) on_finished();
+    if (finished_ && !standalone_ && on_finished) on_finished();
   });
   BuildUi();
 }
@@ -376,6 +386,7 @@ OnboardingWindow::~OnboardingWindow() {
 void OnboardingWindow::Open() {
   step_ = 0;  // no page yet: the first ShowStep completes nothing
   standalone_ = false;
+  finished_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
   planPaywallShown_ = false;
@@ -445,6 +456,7 @@ void OnboardingWindow::OpenAt(int step) {
 void OnboardingWindow::OpenOffer(const std::string& entryPoint, const std::string& offerSurface) {
   step_ = 0;
   standalone_ = true;
+  finished_ = false;
   standaloneEntryPoint_ = entryPoint;
   standaloneOfferSurface_ = offerSurface;
   offerEnabled_ = true;
@@ -482,7 +494,31 @@ void OnboardingWindow::Skip() {
 }
 
 void OnboardingWindow::Finish() {
+  finished_ = true;
   hide();
+}
+
+// The decline: finishes exactly as Skip used to, and is never re-offered.
+void OnboardingWindow::KeepFreePlan() {
+  host_.events().OfferDeclined("continue_free", StepElapsedMs());
+  host_.events().OnboardingStepCompleted(OnboardingStepName(step_), step_, StepElapsedMs());
+  Finish();
+}
+
+void OnboardingWindow::CloseEarly() {
+  if (step_ == kOnboardingStepOffer) {
+    // who has paid here, or has an invoice open, declines nothing
+    const crypto_pay::InvoiceStage invoice = crypto_pay::StageOf(host_.CryptoInvoice().State());
+    if (balance_.IsPro() || balance_.IsPolling() || invoice == crypto_pay::InvoiceStage::Open ||
+        invoice == crypto_pay::InvoiceStage::Paid) {
+      Finish();
+    } else {
+      KeepFreePlan();
+    }
+    return;
+  }
+  hide();
+  if (on_closed) on_closed();
 }
 
 int64_t OnboardingWindow::StepElapsedMs() const {
@@ -589,7 +625,7 @@ void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
   // the flow steps aside for the conversion its owner opens, which goes on to
   // the upgrade once a sign-in is added (GuestUpgradeContinuation)
   if (balance_.SignsInFirst()) {
-    hide();
+    Finish();
     if (on_guest_sign_in_required) on_guest_sign_in_required();
     return;
   }
@@ -598,7 +634,7 @@ void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
     // the server refused the checkout for a guest network: the flow steps
     // aside for the conversion its owner opens
     checkout_->on_guest_sign_in_required = [this] {
-      hide();
+      Finish();
       if (on_guest_sign_in_required) on_guest_sign_in_required();
     };
   }
@@ -1116,12 +1152,7 @@ void OnboardingWindow::BuildOffer() {
   keepFree->add_css_class("flat");
   keepFree->set_halign(Gtk::Align::CENTER);
   keepFree->set_margin_top(8);
-  // the decline: finishes exactly as Skip used to, and is never re-offered
-  keepFree->signal_clicked().connect([this] {
-    host_.events().OfferDeclined("continue_free", StepElapsedMs());
-    host_.events().OnboardingStepCompleted(OnboardingStepName(step_), step_, StepElapsedMs());
-    Finish();
-  });
+  keepFree->signal_clicked().connect([this] { KeepFreePlan(); });
   page->append(*keepFree);
   stack_.add(*WrapPage(*page), "offer");
 }

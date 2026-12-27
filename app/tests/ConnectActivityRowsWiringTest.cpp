@@ -245,6 +245,28 @@ UR_TEST(ConnectActivity_TheFilterRowsSitOverTheList) {
                                    "ApplyConnectionsList(/*resetScroll=*/true);"}));
 }
 
+// The Provide, connection type and verdict rows sit in narrow panes: a longer
+// language's words end in "…" there, and the tooltip and the screen reader have
+// them whole (kit::MakeSegment).
+UR_TEST(ConnectActivity_ANarrowRowsChoicesKeepTheirWords) {
+  const std::string page = ReadActivitySource("ConnectPage.cpp");
+  for (const char* segment :
+       {"provideAuto_ = kit::MakeSegment(T_(\"auto\", \"Auto\"));",
+        "provideAlways_ = kit::MakeSegment(T_(\"always\", \"Always\"));",
+        "provideNetwork_ = kit::MakeSegment(T_(\"network\", \"Network\"));",
+        "provideNever_ = kit::MakeSegment(T_(\"never\", \"Never\"));",
+        "modeAuto_ = kit::MakeSegment(T_(\"window_type_auto\", \"Auto\"));",
+        "modeWeb_ = kit::MakeSegment(T_(\"window_type_quality\", \"Web\"));",
+        "modeStreaming_ = kit::MakeSegment(T_(\"window_type_speed\", \"Streaming\"));",
+        "slot = kit::MakeSegment(text);"}) {
+    UR_EXPECT_TRUE_MSG(segment, Mentions(page, segment));
+  }
+  UR_EXPECT_TRUE(InSequence(
+      ActivityBody(ReadActivitySource("PaneKit.cpp"), "Gtk::ToggleButton* MakeSegment("),
+      {"label->set_ellipsize(Pango::EllipsizeMode::END);", "segment->set_tooltip_text(text);",
+       "SetAccessibleLabel(*segment, text);"}));
+}
+
 // The filter runs over the cached feed inside the one pass, before the cap,
 // and a filter change reads its result from the top.
 UR_TEST(ConnectActivity_TheFilterRunsInsideTheReconcile) {

@@ -15,7 +15,7 @@ LocationOverrideGuide::LocationOverrideGuide(Gtk::Window& parent,
   set_modal(true);
   set_default_size(460, 560);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);

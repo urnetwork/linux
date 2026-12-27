@@ -51,6 +51,29 @@ UR_TEST(ApiAuthorization_TheStoredUserJwtGoesBack) {
   UR_EXPECT_FALSE(Contains(restore, "setByJwt("));
 }
 
+// setByJwt drops the store the jwt is renewed in (the SDK's
+// setLoginNetworkByJwtWithLock), and without a device nothing names it again,
+// so a network change and a teardown that install a stored sign-in name it
+// right after. A launch doesn't: a renewal the server refuses could report its
+// sign-out before the window hears one (MainWindow's SetAuthInvalidHandler).
+UR_TEST(ApiAuthorization_AStoredSignInIsRenewedWithoutADevice) {
+  const std::string host = ReadCode("SdkHost.cpp");
+  struct Site {
+    const char* signature;
+    const char* installed;
+  };
+  for (const Site& site : {Site{"bool SdkHost::ApplyNetworkServer(", "if (!stored.byJwt.empty())"},
+                           Site{"void SdkHost::RestoreApiAuthorizationLocked()",
+                                "networkSpace_->restoreApiAuthorization(); if (stored)"}}) {
+    const std::string body = Squeezed(FunctionBody(host, site.signature));
+    UR_EXPECT_TRUE_MSG(std::string(site.signature) + " names the store after the jwt",
+                       Contains(body, std::string(site.installed) +
+                                          " api_->setNetworkCredentialStore(*localState_);"));
+  }
+  UR_EXPECT_FALSE(Contains(FunctionBody(host, "bool SdkHost::Initialize("),
+                           "setNetworkCredentialStore("));
+}
+
 // Every teardown that leaves the person signed in puts it back, right after.
 UR_TEST(ApiAuthorization_EveryStaleOrFailedDeviceTeardownRestoresIt) {
   const std::string host = ReadCode("SdkHost.cpp");

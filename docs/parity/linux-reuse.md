@@ -162,14 +162,14 @@ gate expression and the guest fork verbatim.
 4. **Fixed IP row**: `fixed_ip` → "Fixed IP" + Switch. Insensitive while Auto; Auto forces it off.
 5. **Strong Anonymization row**: `strong_anonymization` → "Strong Anonymization" + Switch,
    default ON (nil profile → allow_direct false; the switch is the *inverted* `allow_direct`).
-6. **Post Quantum Encryption row**: `post_quantum_encryption` → "Post Quantum Encryption" + Switch, default on (the SDK default profile).
+6. **Post Quantum Encryption** is the Advanced editor's last row (`post_quantum_encryption` + Switch, default on), the sdk's `AdvancedSettingsViewController`'s; the group has the Advanced row that opens the editor.
 7. **Kill switch row**: `kill_switch` → "Kill switch" + Switch. NOT part of the profile:
    handler (echo-guarded by `updatingKillSwitch_`) calls `host_.SetRouteLocal(!active)`;
    `RefreshKillSwitch()` reads `!host_.GetRouteLocal()`. GUI persists to LocalState and applies
    live over device RPC; with the tunnel down it restores at next start.
 
 **Write path (`ApplyControls`, guarded by `updatingControls_`):** always writes a **whole**
-`urnet::PerformanceProfile` — `allow_direct = !anon`, `post_quantum_encryption = pqe`;
+`urnet::PerformanceProfile` — `allow_direct = !anon`, `post_quantum_encryption` as saved (the sdk's build reads it);
 Auto → `window_type = urnet::WindowTypeAuto`, no window size; Web/Streaming →
 `WindowTypeQuality`/`WindowTypeSpeed` + `WindowSizeSettings{min,max}` = `{1,1}` fixed else
 `{2,4}` → `host_.SetPerformanceProfile(profile)`. Read path maps
@@ -178,7 +178,7 @@ and min==max==1.
 
 **Lands:** Home Pane A — the selected-provider row (→ LocationChooserSheet) and the
 connect-options group exactly as §7.7 lists them: mode segmented Auto/Web/Streaming + toggle
-rows fixed_ip / strong_anonymization / post_quantum_encryption / block_ads_and_trackers (the
+rows fixed_ip / strong_anonymization / the Advanced row / block_ads_and_trackers (the
 blocker card joins this group, see 2.7). The kill-switch row RELOCATES to Settings → VPN &
 privacy (§7.11) with its explanation notes; semantics caveat in flag 6.
 **Verdict:** RELOCATE + RESTYLE (card rows → 40px pane rows; segmented control keeps 4-signal

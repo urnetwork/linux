@@ -35,8 +35,8 @@ std::string ChangeText(const std::string& highlight) {
   }
   if (highlight == urnet::ReengageHighlightPostQuantum) {
     return T_("email_re_highlight_post_quantum",
-              "Post Quantum Encryption is in the app. Turn it on in the connection options on the "
-              "Connect screen to seal your session between your device and the provider.");
+              "Post Quantum Encryption is on by default in the app. It seals your session between "
+              "your device and the provider.");
   }
   return std::string();
 }
@@ -69,7 +69,7 @@ WelcomeBackSheet::WelcomeBackSheet(Gtk::Window& parent) {
   set_resizable(false);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
   root->set_margin(kInset);

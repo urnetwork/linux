@@ -57,7 +57,8 @@ Ground rules (all final unless the owner says otherwise):
 7. **Product tiering (owner decision 2026-08-08):** mobile = simple floor; desktop = advanced.
    Linux, like Windows, ships an app-wide persisted **Advanced Mode** toggle (Portmaster-style,
    inline on every page — "same pages, deeper view", NOT a separate destination), read AND
-   write, including the ~34-knob SDK reliability tuning surface and fault injection.
+   write. The SDK reliability switches and fault injection it once had were removed on
+   2026-12-25: such values belong in the SDK with their tests.
 8. **License: MPL-2.0 throughout** (the windows: repo is MPL-2.0 end to end, including the
    split-tunnel driver with its PROVENANCE.md). Keep this repo MPL-2.0 — it satisfies
    Flathub's redistribution requirement and fills the `License:` fields .deb/.rpm metadata
@@ -481,8 +482,10 @@ credential inside the RPC.
 `ProviderEgress/IngressContractStatsChanged`, `ProviderEgress/IngressContractDetailsChanged`,
 `NetworkPeersChanged`, `HttpResponse`.
 
-**Fault-injection / advanced-mode surface the app calls** (fork sdk `beta/custom-server` only —
-NOT on upstream main; wrapper `urnetwork_sdk.hpp` ~10785-10824 on DeviceRemote):
+**Fault-injection / reliability surface of the SDK.** Of it the app calls only `getExits`,
+`getDestinationExits`, `getReliabilitySettings` (nullopt = not connected),
+`getReliabilityMetrics`, `resetReliabilityMetrics` and `getRemoteConnected`; since 2026-12-25 it
+overrides nothing (`DeveloperActionsWiringTest`). The whole surface on DeviceRemote:
 `bool dropExit(exit_client_id)`, `bool stallExit(exit_client_id, stalled)`,
 `void shuffleExits()`, `int64_t probeAllExits()` (count), `int64_t migrateExit(exit_client_id)`
 (migrated-flow count; **-1 = not-found sentinel, not a count** — 0 is a real result),
@@ -1310,7 +1313,7 @@ switch** (`MainWindow.xaml.cpp` ~463), with per-destination thresholds inside it
 | Account | ≥1500 | ≥900 | <900 (folds plan pane) | plan 360 / account * / codes 380 |
 | Settings | ≥1400 | ≥900 | <900 | three equal star columns |
 | Support | wide ≥1000: cap 1080 + side column beside form; narrow: cap 560, stacked | | | |
-| Developer | wide: cap 1800 + overrides beside measurements; narrow: cap 1000, stacked | | | |
+| Developer | wide: cap 1800; narrow: cap 1000 | | | |
 | Login | wide ≥1000: art pane star + form column fixed 544 (512 content), carousel host REPARENTED into the art pane; narrow: single centered MaxWidth-512 column | | | |
 | Status strip | wide: captions visible; narrow: captions hidden (still a11y names); the 4 Advanced fields drop entirely below 1000 | | | |
 
@@ -1338,7 +1341,7 @@ Window default 1120×820 dip (opens wide of the breakpoint), min 400×480.
   `MainWindow::ApplyAdvancedMode(bool)` (`MainWindow.xaml.cpp:1024`) — the same path a
   disk-restored value takes, so toggle-now and on-at-launch cannot render differently; a
   re-entrancy guard stops the echo. Settings copy: "Advanced mode" / "Show raw values,
-  identifiers, the connection inspector and the reliability tuning surface across the app."
+  identifiers and the connection inspector across the app."
 - Origin: `LiveStats.rawConnectionStatus`/`rawConnected` (see through the rpc-only clamp) —
   Advanced Mode is "see through the simplification" applied app-wide.
 
@@ -1479,7 +1482,8 @@ dangerous, not merely ugly).
   4-item segmented control **Auto/Always/Network/Never**; "device_discoverable" row; "N
   clients connected" stats row (collapses when empty).
 - Connect options: connection-mode segmented control Auto/Web/Streaming; toggle rows
-  "fixed_ip", "strong_anonymization", "post_quantum_encryption", "block_ads_and_trackers".
+  "fixed_ip", "strong_anonymization", "block_ads_and_trackers"; the "advanced" row, whose editor
+  has "post_quantum_encryption" last.
 - Network peers: count line (dot amber at 0) + peers list; "peer_discovery_disabled" state.
 
 **Pane B — ACTIVITY** (star; Advanced/width-gated): header carries live ↓/↑ throughput; 60 s
@@ -1576,21 +1580,16 @@ beside it (wide) a "reach a human" card with support@ur.io + Discord as real inl
 (`if_the_problem_persists_contact_us_at_support_ur`); snackbar "thanks_for_the_feedback"
 (times out) / "error_sending_feedback" (persists).
 
-### 7.13 Developer / reliability destination (Advanced-only, ~50 controls, works over RPC with no tunnel)
+### 7.13 Developer destination (Advanced-only, a readout; works over RPC with no tunnel)
 
-Intro card (`dev_intro`, `dev_actions_are_requests`) + session-less actions: Check for updates
-now, Simulate network change, Sync. Two full-width tables: **Exits** (7 cols: client id,
-window, tier, flows, dials, state, per-row Migrate button; **identity-keyed rebuild** so 5 s
-polls rewrite cells, not rows) and **Destinations** (destination, exit, flows). Measurements
-card + detection/observability/placement/recovery/probing override sections: **34 boolean
-toggles + numeric boxes bound field-by-field to ReliabilitySettings; every edit is a
-read-modify-write of the WHOLE struct from a FRESH read; a nil settings read = "nothing in
-force" — NEVER write back zeros**; effective-value labels, zero-meaning labels. D6 fault
-injection: Drop/Stall/Unstall per exit, Shuffle exits, probe suite start/stop + per-target
-result table (kind, dns, connect, ttfb, total, outcome) — immediate-or-nothing, never
-queued/retried; the last-action report line is the only record. The 5 s poll runs only while
-destination selected AND window presenting AND Advanced on; all RPC on one serial FIFO bridge
-thread.
+Intro card (`dev_intro`) + session-less actions: Refresh, Check for updates. Two full-width
+tables: **Exits** (6 cols: client id, window, tier, flows, failed dials, state;
+**identity-keyed rebuild** so 5 s polls rewrite cells, not rows) and **Destinations**
+(destination, exit, flows). The session log (Follow, Copy, Save). The Measurements card with
+Reset measurements. The page overrides none of the SDK's reliability settings and acts on no
+exit: the switches, the fault injection and the probe suite were removed on 2026-12-25. The 5 s
+poll runs only while destination selected AND window presenting AND Advanced on; all RPC on one
+serial FIFO bridge thread.
 
 ### 7.14 Dialogs & sheets catalogue (all modal, `#151515`, one at a time via a window-level sheetOpen guard)
 

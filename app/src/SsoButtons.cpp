@@ -3,8 +3,6 @@
 
 #include <gtk/gtk.h>
 
-#include <algorithm>
-
 #include "BrandIcons.hpp"
 #include "I18n.hpp"
 
@@ -44,33 +42,62 @@ Gtk::Button* MakeSsoButton(sso::Provider provider) {
   return button;
 }
 
+Glib::ustring SsoOffLine(sso::Provider provider) {
+  return Format(T_("sign_in_method_off",
+                   "Sign-in with {} is off right now. Use another sign-in of your account, or "
+                   "write to support@ur.io."),
+                sso::ProviderName(provider));
+}
+
+namespace {
+
+// Greys the button of a service the server switched off, or ends that. It stays
+// sensitive, and a screen reader hears why it is grey.
+void SetSsoOff(Gtk::Button& button, sso::Provider provider, bool off) {
+  GtkAccessible* accessible = GTK_ACCESSIBLE(button.gobj());
+  if (off) {
+    button.add_css_class("ur-sso-off");
+    gtk_accessible_update_property(accessible, GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
+                                   SsoOffLine(provider).c_str(), -1);
+  } else {
+    button.remove_css_class("ur-sso-off");
+    gtk_accessible_reset_property(accessible, GTK_ACCESSIBLE_PROPERTY_DESCRIPTION);
+  }
+}
+
+}  // namespace
+
 SsoButtonStack::SsoButtonStack(int spacing) : Gtk::Box(Gtk::Orientation::VERTICAL, spacing) {
   for (const sso::Provider provider : sso::kStackOrder) {
     Gtk::Button* button = MakeSsoButton(provider);
     button->signal_clicked().connect([this, provider] {
-      if (on_press) on_press(provider);
+      const std::optional<sso::Row> row = sso::RowOf(rows_, provider);
+      const auto& press = row && row->off ? on_off_press : on_press;
+      if (press) press(provider);
     });
     append(*button);
     buttons_.emplace_back(provider, button);
   }
 }
 
-void SsoButtonStack::Apply(const std::vector<std::string>& stack) {
-  const std::vector<sso::Provider> shown = sso::StackProviders(stack);
+void SsoButtonStack::Apply(const std::vector<sso::Row>& rows) {
+  rows_ = rows;
   // the shown buttons in the stack's order, each after the one before it
   GtkWidget* previous = nullptr;
-  for (const sso::Provider provider : shown) {
+  for (const sso::Row& row : rows_) {
     for (const auto& entry : buttons_) {
-      if (entry.first != provider) continue;
+      if (entry.first != row.provider) continue;
       GtkWidget* widget = GTK_WIDGET(entry.second->gobj());
       gtk_box_reorder_child_after(gobj(), widget, previous);
       previous = widget;
     }
   }
   for (const auto& entry : buttons_) {
-    entry.second->set_visible(std::find(shown.begin(), shown.end(), entry.first) != shown.end());
+    const std::optional<sso::Row> row = sso::RowOf(rows_, entry.first);
+    entry.second->set_visible(row.has_value());
+    SetSsoOff(*entry.second, entry.first, row && row->off);
   }
-  set_visible(!shown.empty());
+  set_visible(!rows_.empty());
 }
 
 std::vector<Gtk::Button*> SsoButtonStack::Buttons() const {

@@ -50,6 +50,7 @@ class BittensorKeyScreen : public Gtk::Window {
   void ApplyConfirm(const urnet::BittensorLocalKeyScreen& screen);
   void ApplyCountdown();
   void ApplyWordCheck();
+  void ApplySigning(bool signing);
   void OnReveal();
   void OnCopy();
   void OnSubmit();
@@ -67,6 +68,11 @@ class BittensorKeyScreen : public Gtk::Window {
   bool authenticating_ = false;
   sigc::connection countdown_;
   sigc::connection copiedReset_;
+  bool signing_ = false;
+  sigc::connection slowTimer_;
+
+  // "Still working…", in the signing notice and under the two words' button
+  std::array<Gtk::Label*, 2> stillWorking_{};
 
   // the three steps, one shown at a time
   Gtk::Box* mainPage_ = nullptr;

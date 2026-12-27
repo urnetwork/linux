@@ -737,10 +737,11 @@ class AccountAddAuthSheet : public Gtk::Window {
             if (result && result->error && session_limit::Refused(result->error->code)) {
               // the account's session cap refused the session the verification mints
               error = T_(session_limit::kSignedInBody.key, session_limit::kSignedInBody.english);
-            } else if (err || !result || result->error) {
-              error = FirstMessage(
-                  result && result->error ? result->error->message : std::string(), err);
-              if (error.empty()) error = T_("something_went_wrong", "Something went wrong.");
+            } else if (const ApiLine line = AddedSignInVerifyLine(result, err); line.key[0] != '\0') {
+              if (err) {
+                g_message("account: a verify failed: %s", logtext::WithoutAddresses(*err).c_str());
+              }
+              error = T_(line.key, line.english);
             }
             PostToMain([epoch, seen, done, error] {
               if (*epoch == seen) done(error);
@@ -762,7 +763,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");  // sheets sit ABOVE the page: #151515
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     // ---- page 1: the sign-in to add ----
     // The same options as every app (AddSignInFlow.hpp): Google, Apple,
@@ -778,13 +779,16 @@ class AccountAddAuthSheet : public Gtk::Window {
     heading->set_xalign(0);
     box->append(*heading);
 
-    auto* methods = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
-    methods->add_css_class("linked");
-    kit::SetAccessibleLabel(*methods, T_("method", "Method"));
-    Gtk::ToggleButton* group = nullptr;
+    // two columns of radios, as Windows: six names are too wide for one row
+    Gtk::FlowBox* methods = kit::MakeChoiceFlow(T_("method", "Method"));
+    methods->set_homogeneous(true);
+    methods->set_min_children_per_line(2);
+    methods->set_max_children_per_line(2);
+    methods->set_row_spacing(4);
+    methods->set_column_spacing(12);
+    Gtk::CheckButton* group = nullptr;
     for (const addsignin::Method method : addsignin::Methods()) {
-      auto* toggle = Gtk::make_managed<Gtk::ToggleButton>(Tr(addsignin::MethodLabel(method)));
-      toggle->set_hexpand(true);
+      auto* toggle = Gtk::make_managed<Gtk::CheckButton>(Tr(addsignin::MethodLabel(method)));
       if (group) toggle->set_group(*group);
       else group = toggle;
       toggle->signal_toggled().connect([this, toggle, method] {
@@ -793,7 +797,7 @@ class AccountAddAuthSheet : public Gtk::Window {
         providerError_.clear();
         Render();
       });
-      methods->append(*toggle);
+      kit::AppendChoice(*methods, *toggle);
       methodButtons_.emplace_back(method, toggle);
     }
     box->append(*methods);
@@ -880,6 +884,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     auth_->add_css_class("ur-input");
     kit::SetAccessibleLabel(*auth_, T_("your_email", "Your email"));
     auth_->signal_changed().connect([this] { Render(); });
+    KeepDraft(*this, "add-sign-in", *auth_);
     emailPage->append(*auth_);
 
     auto* passwordLabel = Gtk::make_managed<Gtk::Label>(T_("password_label", "Password"));
@@ -1057,7 +1062,7 @@ class AccountAddAuthSheet : public Gtk::Window {
       const std::optional<sso::Provider> provider =
           sso::ProviderFromId(std::string(addsignin::SsoProvider(method)));
       const bool shown = provider.has_value() && sso::StackShows(stack, *provider);
-      entry.second->set_visible(shown);
+      entry.second->get_parent()->set_visible(shown);  // its place in the flow
       if (!shown && method_ == method && !providerBusy_) {
         SelectMethod(addsignin::kDefaultMethod);
       }
@@ -1238,7 +1243,7 @@ class AccountAddAuthSheet : public Gtk::Window {
   Gtk::Stack stack_;
   // the sign-in page's method (AddSignInFlow.hpp) and its pages
   addsignin::Method method_ = addsignin::kDefaultMethod;
-  std::vector<std::pair<addsignin::Method, Gtk::ToggleButton*>> methodButtons_;
+  std::vector<std::pair<addsignin::Method, Gtk::CheckButton*>> methodButtons_;
   Gtk::Stack methodStack_;
   std::vector<Gtk::Button*> providerButtons_;
   // a single sign-on or wallet add in flight (the browser or the wallet has it)
@@ -1272,7 +1277,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
@@ -1486,7 +1491,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     // ---- page 1: the new address ----
     auto* addressPage = MakePage();
@@ -1504,6 +1509,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
       Render();
     });
     newEmail_->signal_activate().connect([this] { SendCodes(); });
+    KeepDraft(*this, "email-change", *newEmail_);
     addressPage->append(*newEmail_);
     addressError_ = MakeErrorLine();
     addressPage->append(*addressError_);
@@ -2091,7 +2097,7 @@ class AccountDeleteSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
@@ -2884,6 +2890,7 @@ void AccountPage::ConfirmShowRecoveryPhrase() {
       }),
       new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -4705,7 +4712,7 @@ void AccountPage::ConfirmRemoveAuth(const std::string& authType, const Glib::ust
   // window-manager close that DESTROYED it would leave that pointer dangling
   confirmDialog_->set_hide_on_close(true);
   confirmDialog_->add_css_class("ur-sheet");
-  AddEscapeToClose(*confirmDialog_);
+  CloseOnDismiss(*confirmDialog_);
   WireSheet(*confirmDialog_);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
@@ -5016,7 +5023,7 @@ void AccountPage::ConfirmResetExtenders() {
   confirmDialog_->set_resizable(false);
   confirmDialog_->set_hide_on_close(true);
   confirmDialog_->add_css_class("ur-sheet");
-  AddEscapeToClose(*confirmDialog_);
+  CloseOnDismiss(*confirmDialog_);
   WireSheet(*confirmDialog_);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
@@ -5164,6 +5171,7 @@ void AccountPage::ShowKeySignOutWarning() {
       }),
       new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

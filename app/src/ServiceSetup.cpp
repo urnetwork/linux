@@ -133,7 +133,7 @@ class ServiceSetup::Dialog : public Gtk::Window {
     set_hide_on_close(true);
     add_css_class("ur-sheet");
     add_css_class("ur-service-dialog");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
     hides_ = signal_hide().connect([this] { setup_.Dismiss(); });
 
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);

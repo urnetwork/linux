@@ -20,7 +20,7 @@ NetworkServerSheet::NetworkServerSheet(Gtk::Window& parent, SdkHost& sdk) : sdk_
   set_default_size(440, -1);
   set_resizable(false);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);
@@ -85,6 +85,10 @@ NetworkServerSheet::NetworkServerSheet(Gtk::Window& parent, SdkHost& sdk) : sdk_
   field(connectBox_, T_("network_api_connect_url_label", "Connect URL (optional)"),
         T_("network_api_connect_url_help", "Use wss:// for secure custom connect servers."),
         current_.configuredConnectUrl);
+
+  KeepDraft(*this, "network-server-host", *hostBox_);
+  KeepDraft(*this, "network-server-api", *apiBox_);
+  KeepDraft(*this, "network-server-connect", *connectBox_);
 
   // AMBER, not danger: this line is ADVISORY — Apply goes ahead with an
   // http:// or ws:// endpoint (a self-hosted deployment behind a local

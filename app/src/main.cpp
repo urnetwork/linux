@@ -36,6 +36,7 @@
 #include "GuiScope.hpp"
 #include "MainWindow.hpp"
 #include "NativeHost.hpp"
+#include "NativeCrashHandler.hpp"
 #include "NetworkMenuPresentation.hpp"
 #include "NetworkMenuProgress.hpp"
 #include "TrayDestination.hpp"
@@ -192,6 +193,9 @@ int main(int argc, char** argv) {
   // glibmm on core24 (the 2.68 ABI series) has no Glib::get_user_state_dir wrapper;
   // call the C g_get_user_state_dir() (glib 2.72+) directly for XDG_STATE_HOME.
   const std::string logDir = EnsureDir(g_get_user_state_dir(), "urnetwork");
+  // a crash of the app's own code from here on is kept there, for the next
+  // start's question (CrashReportPrompt.hpp)
+  urnw::native_crash::Install(logDir);
 
   std::shared_ptr<urnw::MainWindow> window;
   std::shared_ptr<urnw::Tray> tray;

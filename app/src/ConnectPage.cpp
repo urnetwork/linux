@@ -110,6 +110,16 @@ button.ur-pane-row.ur-advanced-row { min-height: 43px; padding-top: 8px; padding
   padding: 3px 8px; border-radius: 10px; background-color: $chipFill; color: $info;
 }
 flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0; min-height: 0; }
+/* the Optimize row (OptimizeRow.hpp): muted text with no chrome, its mark
+   under the headline's first letter and its hover fill 8px outside that, only
+   while a tap acts */
+stack.ur-optimize { margin: 0 -8px; }
+button.ur-optimize-line, button.ur-optimize-line:hover, button.ur-optimize-line:active {
+  background: none; border: none; box-shadow: none; min-height: 28px; padding: 0 8px;
+  border-radius: 6px; font-family: "PP Neue Montreal"; font-size: 12px; font-weight: normal;
+  color: $textMuted;
+}
+button.ur-optimize-line.ur-optimize-tap:hover { background-color: $liftHover; color: $text; }
 )CSS";
 
 void EnsurePageCss() {
@@ -640,11 +650,49 @@ void ConnectPage::BuildPaneA() {
         T_("post_quantum_no_exits_turn_off", "Turn off post-quantum"));
     turnOff->add_css_class("ur-pane-secondary");
     turnOff->set_halign(Gtk::Align::START);
-    turnOff->signal_clicked().connect([this] { TurnOffPostQuantum(); });
+    turnOff->signal_clicked().connect([this] { host_.TurnOffPostQuantum(); });
     postQuantumNoticeActions_->append(*turnOff);
   }
   postQuantumNoticeActions_->set_visible(false);
   statusColumn->append(*postQuantumNoticeActions_);
+  // The Optimize row (owner, 2026-12-26: "a subtle "optimize" button under
+  // "connected to N providers" on the connect screen"), in this pane at every
+  // width, so a run's ring never changes panes. Over it the provider count,
+  // while the statistics pane that carries it is folded (ApplyFold): the same
+  // sentence never shows twice. Both boxes are there in every state, empty or
+  // not, so the hero under them never moves.
+  providerCountSlot_ = Gtk::make_managed<Gtk::Stack>();
+  providerCountSlot_->set_vhomogeneous(true);
+  providerCountSlot_->set_hhomogeneous(false);
+  providerCountSlot_->set_transition_type(Gtk::StackTransitionType::NONE);
+  {
+    auto* empty = Gtk::make_managed<Gtk::Box>();
+    providerCountSlot_->add(*empty, "empty");
+    statusCountLine_ = Gtk::make_managed<Gtk::Button>();
+    statusCountLine_->add_css_class("ur-quiet-link");
+    statusCountLine_->set_has_frame(false);
+    statusCountLine_->set_halign(Gtk::Align::START);
+    auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+    statusCountText_ = Gtk::make_managed<Gtk::Label>();
+    statusCountText_->set_xalign(0);
+    statusCountText_->set_ellipsize(Pango::EllipsizeMode::END);
+    CapNatural(statusCountText_, 40);
+    content->append(*statusCountText_);
+    auto* chevron = Gtk::make_managed<Gtk::Image>();
+    chevron->set_from_icon_name("pan-end-symbolic");
+    chevron->set_pixel_size(12);
+    chevron->set_valign(Gtk::Align::CENTER);
+    kit::MarkDecorative(*chevron);
+    content->append(*chevron);
+    statusCountLine_->set_child(*content);
+    statusCountLine_->signal_clicked().connect([this] { OpenProviderLocations(); });
+    providerCountSlot_->add(*statusCountLine_, "line");
+    providerCountSlot_->set_visible_child("empty");
+  }
+  statusColumn->append(*providerCountSlot_);
+  optimizeRow_ = Gtk::make_managed<OptimizeRow>();
+  optimizeRow_->on_optimize = [this] { host_.StartOptimize(); };
+  statusColumn->append(*optimizeRow_);
   // The device clock message (DeviceClock.hpp; owner 2026-12-18), under the
   // status it explains: how far off this computer's clock is and how to set
   // it right, then what puts a dual-booted computer or a virtual machine whole
@@ -1174,17 +1222,16 @@ void ConnectPage::BuildPaneA() {
     auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
     segmented->add_css_class("linked");
     segmented->set_hexpand(true);
-    provideAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("auto", "Auto"));
-    provideAlways_ = Gtk::make_managed<Gtk::ToggleButton>(T_("always", "Always"));
-    provideNetwork_ = Gtk::make_managed<Gtk::ToggleButton>(T_("network", "Network"));
-    provideNever_ = Gtk::make_managed<Gtk::ToggleButton>(T_("never", "Never"));
+    provideAuto_ = kit::MakeSegment(T_("auto", "Auto"));
+    provideAlways_ = kit::MakeSegment(T_("always", "Always"));
+    provideNetwork_ = kit::MakeSegment(T_("network", "Network"));
+    provideNever_ = kit::MakeSegment(T_("never", "Never"));
     provideAlways_->set_group(*provideAuto_);
     provideNetwork_->set_group(*provideAuto_);
     provideNever_->set_group(*provideAuto_);
     provideNever_->set_active(true);  // providing is opt-in
     for (Gtk::ToggleButton* button :
          {provideAuto_, provideAlways_, provideNetwork_, provideNever_}) {
-      button->set_hexpand(true);
       segmented->append(*button);
       button->signal_toggled().connect([this, button] {
         if (button->get_active()) ApplyProvideControlMode();
@@ -1480,14 +1527,13 @@ void ConnectPage::BuildPaneA() {
     auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
     segmented->add_css_class("linked");
     segmented->set_hexpand(true);
-    modeAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("window_type_auto", "Auto"));
-    modeWeb_ = Gtk::make_managed<Gtk::ToggleButton>(T_("window_type_quality", "Web"));
-    modeStreaming_ = Gtk::make_managed<Gtk::ToggleButton>(T_("window_type_speed", "Streaming"));
+    modeAuto_ = kit::MakeSegment(T_("window_type_auto", "Auto"));
+    modeWeb_ = kit::MakeSegment(T_("window_type_quality", "Web"));
+    modeStreaming_ = kit::MakeSegment(T_("window_type_speed", "Streaming"));
     modeWeb_->set_group(*modeAuto_);
     modeStreaming_->set_group(*modeAuto_);
     modeAuto_->set_active(true);  // a nil profile IS Auto
     for (Gtk::ToggleButton* button : {modeAuto_, modeWeb_, modeStreaming_}) {
-      button->set_hexpand(true);
       segmented->append(*button);
       button->signal_toggled().connect([this, button] {
         // one push per SELECTION, not per member toggling off
@@ -1515,7 +1561,7 @@ void ConnectPage::BuildPaneA() {
     moreOptionsHost_->append(*row.root);
     return toggle;
   };
-  // The three PerformanceProfile toggles ride ONE writer
+  // The two PerformanceProfile toggles ride ONE writer
   // (PushPerformanceProfile): SdkHost::GetPerformanceProfile and
   // SetPerformanceProfile are the accessors.
   // a Fixed IP window keeps its one exit for the session (connect stickyExit)
@@ -1530,8 +1576,6 @@ void ConnectPage::BuildPaneA() {
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_ = addToggleRow(T_("strong_anonymization", "Strong Anonymization"), true,
                              [this](bool) { PushPerformanceProfile(); });
-  pqeToggle_ = addToggleRow(T_("post_quantum_encryption", "Post Quantum Encryption"), false,
-                            [this](bool) { PushPerformanceProfile(); });
   SetConnectOptionsSensitive(false);  // the rows' defaults, not a reading yet
   // Advanced (owner 2026-12-07; design1207 Drawer.dc.html): the row under
   // the provider controls that opens the Advanced editor, with a chip for each
@@ -1791,12 +1835,7 @@ void ConnectPage::BuildPaneB() {
     segmented->set_valign(Gtk::Align::CENTER);
     auto segment = [this, segmented](Gtk::ToggleButton*& slot, const char* text,
                                      connection_filter::Verdict verdict) {
-      slot = Gtk::make_managed<Gtk::ToggleButton>();
-      auto* label = Gtk::make_managed<Gtk::Label>(text);
-      label->set_ellipsize(Pango::EllipsizeMode::END);
-      slot->set_child(*label);
-      slot->set_hexpand(true);
-      kit::SetAccessibleLabel(*slot, text);
+      slot = kit::MakeSegment(text);
       if (slot != verdictAll_) slot->set_group(*verdictAll_);
       Gtk::ToggleButton* button = slot;
       button->signal_toggled().connect([this, button, verdict] {
@@ -2831,14 +2870,16 @@ void ConnectPage::ApplyLiveStatsGroup() {
   const bool connecting = ConnectingNow();
   const bool show = connected || connecting;
   liveStatsGroup_->set_visible(show);
-  kit::SetTextOrCollapse(
-      *providerCountText_,
+  const Glib::ustring count =
       connected ? Glib::ustring(Format(TN_("connected_provider_count", "Connected to {} provider",
                                            "Connected to {} providers",
                                            static_cast<unsigned long>(stats_.providerCount)),
                                        stats_.providerCount))
-      : connecting ? Glib::ustring(T_("connecting_status_indicator", "Connecting to providers"))
-                   : Glib::ustring());
+                : Glib::ustring();
+  kit::SetTextOrCollapse(
+      *providerCountText_,
+      connecting ? Glib::ustring(T_("connecting_status_indicator", "Connecting to providers"))
+                 : count);
   if (providerCountLine_) {
     kit::SetAccessibleLabel(*providerCountLine_, providerCountText_->get_text());
     // A row that cannot act must not claim it can: with the callback
@@ -2847,11 +2888,38 @@ void ConnectPage::ApplyLiveStatsGroup() {
     // than swallowing the click.
     providerCountLine_->set_sensitive(show && on_open_provider_locations != nullptr);
   }
+  if (statusCountLine_) {
+    // pane A's count line, under the headline that already says "Connecting to
+    // providers": only the count, its box empty until there is one
+    if (connected) {
+      statusCountText_->set_text(count);
+      kit::SetAccessibleLabel(*statusCountLine_, count);
+    }
+    statusCountLine_->set_sensitive(connected && on_open_provider_locations != nullptr);
+    providerCountSlot_->set_visible_child(connected ? "line" : "empty");
+  }
   if (foldDoorGlobe_) {
     // pane A's second door to the globe follows the same rule
     foldDoorGlobe_->set_visible(show);
     foldDoorGlobe_->set_sensitive(show && on_open_provider_locations != nullptr);
   }
+}
+
+// The Optimize row from the sdk's snapshot, whole: it decides everything the
+// row shows (OptimizePresentation.hpp).
+void ConnectPage::ApplyOptimize() {
+  if (!optimizeRow_) return;
+  const urnet::OptimizeSnapshot snapshot = host_.Optimize();
+  optimize::Snapshot row;
+  row.shown = snapshot.Shown;
+  row.state = snapshot.State;
+  row.canTap = snapshot.CanTap;
+  row.progress = snapshot.Progress;
+  row.automatic = snapshot.Automatic;
+  row.result = snapshot.Result;
+  row.removedCount = static_cast<int64_t>(snapshot.RemovedCount);
+  row.textKey = snapshot.TextKey;
+  optimizeRow_->Apply(row);
 }
 
 // ---- pane B: the routing-decision list ----------------------------------------
@@ -3269,6 +3337,7 @@ void ConnectPage::ResetForSignOut() {
   // account's id, and a menu would rule on its connection
   quickToast_.Dismiss();
   if (rowMenu_) rowMenu_->popdown();
+  if (dnsSheet_) dnsSheet_->ForgetEdits();
   selectedConnectionId_.clear();
   OnConnectionsClearFilters();
   // what the service did to the leaving account's session is not the next one's
@@ -4386,15 +4455,15 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
 
 void ConnectPage::SetConnectOptionsSensitive(bool sensitive) {
   for (Gtk::Widget* option : std::initializer_list<Gtk::Widget*>{
-           modeAuto_, modeWeb_, modeStreaming_, fixedIpToggle_, anonToggle_, pqeToggle_}) {
+           modeAuto_, modeWeb_, modeStreaming_, fixedIpToggle_, anonToggle_}) {
     option->set_sensitive(sensitive);
   }
 }
 
 void ConnectPage::SeedConnectControls() {
-  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
+  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_) return;
   auto profile = host_.GetPerformanceProfile();
-  // The four options are saved as one profile. One that was not read yet
+  // The options are saved as one profile. One that was not read yet
   // (the host's lock was taken) takes no change: it would save the defaults
   // shown here over the options the user has. The page's clock reads again.
   controlsSeeded_ = host_.PerformanceProfileRead();
@@ -4414,7 +4483,6 @@ void ConnectPage::SeedConnectControls() {
   }
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_->set_active(!(profile && profile->allow_direct));
-  pqeToggle_->set_active(profile && profile->post_quantum_encryption);
   // the sdk says whether a profile keeps one exit (the advanced settings can
   // add a backup to it), and whether the selected window type can
   fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
@@ -4446,18 +4514,19 @@ std::string ConnectPage::SelectedWindowType() const {
 
 void ConnectPage::PushPerformanceProfile() {
   if (updatingControls_) return;
-  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
+  if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_) return;
   if (!controlsSeeded_) return;  // the options show no reading yet
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
   // (allow direct, post quantum encryption) persist and apply in every mode.
   // The sdk builds it from these and the Advanced settings (the provider
-  // range, residential, the carrier, Fixed IP's backup), and it is saved and
-  // applied on the command queue; the drawer's Profile event, held while the
-  // queue is busy, reads it back once it has settled. Fixed IP rides along
-  // wherever the sdk says the window type can keep one exit, Auto included.
+  // range, residential, the carrier, Fixed IP's backup, post-quantum
+  // encryption), and it is saved and applied on the command queue; the
+  // drawer's Profile event, held while the queue is busy, reads it back once
+  // it has settled. Fixed IP rides along wherever the sdk says the window type
+  // can keep one exit, Auto included.
   const std::string windowType = SelectedWindowType();
   host_.SetConnectOptions(windowType, SdkHost::CanUseFixedIp(windowType) && fixedIpToggle_->get_active(),
-                          !anonToggle_->get_active(), pqeToggle_->get_active());
+                          !anonToggle_->get_active());
 }
 
 void ConnectPage::RefreshAdvancedRow() {
@@ -4507,6 +4576,9 @@ void ConnectPage::RefreshAdvancedRow() {
       case advanced::ChipKind::FixedIpBackup:
         text = T_("advanced_fixed_ip_backup", "Fixed IP backup");
         break;
+      case advanced::ChipKind::PostQuantumOff:
+        text = T_("advanced_chip_post_quantum_off", "Post-quantum off");
+        break;
     }
     auto* label = Gtk::make_managed<Gtk::Label>(text);
     label->add_css_class("ur-advanced-chip");
@@ -4517,18 +4589,6 @@ void ConnectPage::RefreshAdvancedRow() {
   advancedChips_->set_visible(advancedChips_->get_first_child() != nullptr);
   // one name for the row: the title and what it says
   kit::SetAccessibleLabel(*advancedRow_, name);
-}
-
-// The no-post-quantum-exits notice's second choice: post-quantum off, through
-// the option's own switch and the one profile writer, which saves it to the
-// app's state and the device. Quietly flipped, pushed once, as
-// OnConnectionModeChanged moves Fixed IP.
-void ConnectPage::TurnOffPostQuantum() {
-  if (!pqeToggle_ || !pqeToggle_->get_active()) return;
-  updatingControls_ = true;
-  pqeToggle_->set_active(false);
-  updatingControls_ = false;
-  PushPerformanceProfile();
 }
 
 // ---- pane A: the selected provider and the network peers -----------------------
@@ -4695,6 +4755,8 @@ void ConnectPage::RefreshFeeds(bool force) {
   // when something pushes. Cheap: ReadConnectReading takes no lock and reads
   // getters the stats feed already reads many times a second.
   ApplyConnectReading(host_.CurrentConnectReading());
+  // the Optimize row, whose controller comes and goes with the device
+  ApplyOptimize();
   // the extender network: no event fires when the device goes, so a device
   // arriving or leaving is re-read here; the panel drops an unchanged reading.
   // A forced refresh (a device arriving or leaving, a re-show, the build)
@@ -5040,6 +5102,9 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // MainWindow's sheet)
       RefreshAdvancedRow();
       break;
+    case DrawerEvent::Optimize:
+      // OnOptimizeEvent, which waits for no command
+      break;
     case DrawerEvent::SplitRules:
       // the split rules controller: pane C's rules, the open sheet, and the
       // inspector's quick actions, which read the rules in force
@@ -5187,6 +5252,8 @@ void ConnectPage::ApplyFold(bool force) {
   PlaceSlowPill(panes);
   // exactly one set of doors to pane C's sheets: its own, or pane A's
   if (foldDoorsHost_) foldDoorsHost_->set_visible(connect_fold::FoldDoorsShown(panes));
+  // and one provider count: pane C's row, or pane A's line over Optimize
+  if (providerCountSlot_) providerCountSlot_->set_visible(connect_fold::FoldDoorsShown(panes));
   if (two) {
     paneA_.root->set_size_request(kPaneAWidth, -1);
     paneA_.root->set_hexpand(false);

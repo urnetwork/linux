@@ -1,10 +1,11 @@
 // The Advanced editor (owner, 2026-12-07; design1207 AdvancedEditor.dc.html),
 // opened from the connect options' Advanced row: Providers (the fewest and
 // the most, with steppers), Exit type (Pro: Residential exits only, Unique
-// IP, and the exit filter's status under them), Speed check (test the
+// IP with its New address button, and the exit filter's status under them),
+// Speed check (test the
 // connected providers, a row for each, remove the slow ones), Mobile carrier,
-// Excluded locations (Settings' list), Fixed IP backup, then Reset to
-// defaults and Done.
+// Excluded locations (Settings' list), Fixed IP backup, Post Quantum
+// Encryption, then Reset to defaults and Done.
 //
 // The sheet draws one controller of the sdk's, AdvancedSettingsViewController
 // (sdk 654649d9; connect CODESTYLE, SDK), and calls its actions: its snapshot
@@ -13,8 +14,9 @@
 // greyed, the exit filter's status and the speed check, each row with what it
 // draws. A control calls an action (SdkHost::AdvancedPanelAction), and the
 // sheet shows the snapshot the controller reads back at the next
-// DrawerEvent::AdvancedPanel. The controller is open with the presentation
-// (the connect options' row draws its chips); the carriers are asked for only
+// DrawerEvent::AdvancedPanel. The controller is open with the presentation, or
+// with no device over the space's saved settings (the connect options' row
+// draws its chips); the carriers are asked for only
 // while the carrier picker shows (SetCarriersWanted). The sheet keeps its
 // drawing, its words and the plan's gate: a non-Pro tap on an exit type switch
 // takes the existing upgrade flow (on_upgrade).
@@ -92,6 +94,7 @@ class AdvancedSheet : public Gtk::Window {
   };
 
   void BuildUi();
+  // A card of the form under its caption; none for an empty caption.
   Gtk::Box* MakeSection(Gtk::Box& form, const Glib::ustring& caption, bool proBadge = false);
   Stepper MakeStepperRow(Gtk::Box& card, const Glib::ustring& label,
                          std::function<void(int delta)> step);
@@ -104,6 +107,8 @@ class AdvancedSheet : public Gtk::Window {
   // The snapshot drawn: the settings, the line under Exit type, the speed check.
   void ApplySettings();
   void ApplyStatus();
+  // New address under Unique IP, while that is on: the button and its line.
+  void ApplyNewAddress();
   void ApplySpeedCheck();
   // The carrier and Fixed IP backup rows as the sdk says: whether each picks,
   // and the note under a greyed one saying why.
@@ -130,6 +135,11 @@ class AdvancedSheet : public Gtk::Window {
   Stepper max_;
   Gtk::Switch* residential_ = nullptr;
   Gtk::Switch* uniqueIp_ = nullptr;
+  // New address, under Unique IP while it is on: the button, and one line that
+  // says where the change stands
+  Gtk::Box* newAddress_ = nullptr;
+  Gtk::Button* newAddressButton_ = nullptr;
+  Gtk::Label* newAddressNote_ = nullptr;
   Gtk::Box* statusLine_ = nullptr;
   Gtk::Label* statusText_ = nullptr;
   Gtk::Button* statusGetPro_ = nullptr;
@@ -154,6 +164,8 @@ class AdvancedSheet : public Gtk::Window {
   // is for
   Gtk::Label* carrierReason_ = nullptr;
   Gtk::Label* backupNote_ = nullptr;
+  Gtk::Box* postQuantumCard_ = nullptr;
+  Gtk::Switch* postQuantum_ = nullptr;
 };
 
 }  // namespace urnw

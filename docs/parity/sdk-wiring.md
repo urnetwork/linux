@@ -203,6 +203,9 @@ Same SDK feeds as the chooser sheet, second consumer. Every row of 2.2's chooser
 | `Sdk().device().uploadLogs(feedbackId, ...)` — ONLY after the server accepted the report, ONLY when the box is ticked, keyed by the SERVER's feedback id; silent-failure is deliberate here and only here; `Sdk().hasDevice()` guard | Device (throws synchronously on C-call failure) | via `device()` accessor + `hasDevice()` | yes | EXISTS (consider a wrapped `UploadLogs(feedbackId)` on Linux SdkHost for the lock discipline) |
 | Snackbars: `thanks_for_the_feedback` (Success, auto-dismiss 4000 ms) / `error_sending_feedback` (Error, persists) | — | app-side | n/a | APP-SIDE |
 
+> Since 2026-12-25 the Developer page only reads: of the calls below, `ReadReliability`, the reset
+> of the measurements and the update check remain.
+
 ## 2.8 WIRING TABLE — Developer destination (DeveloperPage.cpp; Advanced-only; all RPC on one serial FIFO bridge thread; 5 s poll only while destination selected AND presenting AND Advanced)
 
 | Windows call | Underlying | Linux | hpp | Class |

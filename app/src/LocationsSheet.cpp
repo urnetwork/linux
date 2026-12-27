@@ -118,7 +118,7 @@ LocationsSheet::LocationsSheet(Gtk::Window& parent, SdkHost& host)
   set_modal(true);
   set_default_size(480, 600);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   root->set_margin(16);
@@ -129,6 +129,7 @@ LocationsSheet::LocationsSheet(Gtk::Window& parent, SdkHost& host)
       T_("search_providers_input_placeholder", "Search countries, states, cities..."));
   searchEntry_.signal_search_changed().connect(
       sigc::mem_fun(*this, &LocationsSheet::OnSearchChanged));
+  DismissOnStopSearch(searchEntry_);
   root->append(searchEntry_);
 
   statusLabel_.add_css_class("dim-label");

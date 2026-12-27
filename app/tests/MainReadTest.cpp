@@ -233,7 +233,8 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       // the connect options' profile build, and every action of the Advanced
       // panel's controller (sdk AdvancedSettingsViewController: the editor's
       // writes, the carriers wanted, the speed check and a row's remove icon)
-      "void SdkHost::SetConnectOptions(", "void SdkHost::AdvancedPanelAction("};
+      "void SdkHost::SetConnectOptions(", "void SdkHost::TurnOffPostQuantum(",
+      "void SdkHost::AdvancedPanelAction("};
   for (const char* signature : setters) {
     const std::string body = wiring::FunctionBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());
@@ -271,12 +272,11 @@ UR_TEST(MainReadWiring_TheDeveloperBridgeHoldsTheLockOverTheDevice) {
   const std::string page = wiring::ReadCode("DeveloperPage.cpp");
   UR_EXPECT_FALSE(wiring::Contains(page, "host_.device()"));
   UR_EXPECT_FALSE(wiring::Contains(page, "host_.hasDevice()"));
-  UR_EXPECT_EQ(6, int(wiring::CountOf(page, "host_.LockedDevice(deviceLock)")));
+  UR_EXPECT_EQ(2, int(wiring::CountOf(page, "host_.LockedDevice(deviceLock)")));
   // a block's lock ends before the snapshot takes it again
-  UR_EXPECT_EQ(4, int(wiring::CountOf(page, "if (std::unique_lock<std::mutex> deviceLock;")));
   UR_EXPECT_TRUE(wiring::Before(
-      wiring::FunctionBody(page, "void DeveloperPage::EditSettings(std::function<void(urnet::ReliabilitySettings&)> mutate) {"),
-      "if (deviceLock.owns_lock()) deviceLock.unlock();", "const Snapshot snap = ReadSnapshot();"));
+      wiring::FunctionBody(page, "void DeveloperPage::ResetMeasurements() {"),
+      "if (std::unique_lock<std::mutex> deviceLock;", "const Snapshot snap = ReadSnapshot();"));
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   UR_EXPECT_TRUE(wiring::Before(
       wiring::FunctionBody(host, "urnet::DeviceRemote* SdkHost::LockedDevice(std::unique_lock<std::mutex>& lock) {"),

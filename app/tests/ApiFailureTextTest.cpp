@@ -56,3 +56,17 @@ UR_TEST(ApiFailureText_EachSignInFailureKindHasItsLine) {
   UR_EXPECT_TRUE(urnw::SignInFailureKindLine(k::kFailed).key[0] == '\0');
   UR_EXPECT_TRUE(urnw::SignInFailureKindLine("").key[0] == '\0');
 }
+
+// The code of a sign-in added to the account: a refused code, a code that was
+// not checked and why, and any other failure each have their line, all but the
+// last the verify page's.
+UR_TEST(ApiFailureText_EachFailedVerifyHasItsLine) {
+  namespace k = urnw::sign_in_failure;
+  UR_EXPECT_TRUE(std::string(urnw::VerifyFailureLine("code").key) == "verify_input_invalid");
+  UR_EXPECT_TRUE(std::string(urnw::VerifyFailureLine(k::kTooManyTries).key) == "account_too_many_tries");
+  UR_EXPECT_TRUE(std::string(urnw::VerifyFailureLine(k::kUnreachable).key) == "site_payment_error_network");
+  UR_EXPECT_TRUE(Same(urnw::kApiBusy, urnw::VerifyFailureLine(k::kBusy)));
+  for (const char* kind : {k::kFailed, "session_limit", "", "a_newer_kind"}) {
+    UR_EXPECT_TRUE_MSG(kind, std::string(urnw::VerifyFailureLine(kind).key) == "something_went_wrong");
+  }
+}

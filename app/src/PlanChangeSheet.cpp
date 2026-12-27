@@ -80,7 +80,7 @@ PlanChangeSheet::PlanChangeSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   set_default_size(400, -1);
   set_resizable(false);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
   root->set_margin(24);

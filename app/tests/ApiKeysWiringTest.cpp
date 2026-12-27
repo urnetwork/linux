@@ -201,16 +201,17 @@ UR_TEST(ApiKeysWiring_CopyCopiesTheWholeKey) {
   UR_EXPECT_TRUE(Contains(copy, "createFlow_.EndCopied();"));
 }
 
-// The sheet stays while its request is out (Escape, Cancel and the window
-// manager are refused), so the key has somewhere to show; a sign-out closes
-// it anyway, after its request is released.
+// The sheet stays while its request is out (Escape, a click outside, Cancel
+// and the window manager are refused), so the key has somewhere to show, for
+// kCreateHoldMs at most; a sign-out closes it anyway, after its request is
+// released.
 UR_TEST(ApiKeysWiring_TheCreateSheetStaysWhileItsRequestIsOut) {
   const std::string page = ReadCode("ApiKeysPage.cpp");
   const std::string open = FunctionBody(page, "void ApiKeysPage::OpenCreateSheet()");
   UR_EXPECT_TRUE(Contains(open, "[this]() -> bool { return !createFlow_.CanClose(); }, false);"));
-  UR_EXPECT_TRUE(Contains(open, "CloseCreateSheet(false);"));
+  UR_EXPECT_TRUE(Contains(open, "dismissal.close = [this] { CloseCreateSheet(false); };"));
   UR_EXPECT_TRUE(Contains(open, "createDialog_->set_modal(true);"));
-  UR_EXPECT_FALSE(Contains(open, "AddEscapeToClose(*createDialog_)"));
+  UR_EXPECT_TRUE(Contains(open, "CloseOnDismiss(*createDialog_, std::move(dismissal));"));
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void ApiKeysPage::CloseCreateSheet(bool force)"),
                           "if (!force && !createFlow_.CanClose()) return;"));
   const std::string reset = FunctionBody(page, "void ApiKeysPage::ResetForSignOut()");
@@ -218,6 +219,7 @@ UR_TEST(ApiKeysWiring_TheCreateSheetStaysWhileItsRequestIsOut) {
   // Create sends the name once, through the flow
   const std::string submit = FunctionBody(page, "void ApiKeysPage::SubmitCreate()");
   UR_EXPECT_TRUE(Before(submit, "createFlow_.Submit(", "binding_.Create(*name,"));
+  UR_EXPECT_TRUE(Before(submit, "createFlow_.Waited();", "api_keys::kCreateHoldMs);"));
   // the entry takes no more than the server stores
   UR_EXPECT_TRUE(Contains(open, "sheet_.name->set_max_length(static_cast<int>(api_keys::kMaxNameCharacters));"));
 }
@@ -240,7 +242,7 @@ UR_TEST(ApiKeysWiring_EveryDeleteIsConfirmedFirst) {
   UR_EXPECT_TRUE(Contains(confirm, "cancel->set_receives_default(true);"));
   UR_EXPECT_TRUE(Contains(confirm, "confirmDialog_->set_default_widget(*cancel);"));
   UR_EXPECT_TRUE(Contains(confirm, "confirmDialog_->set_modal(true);"));
-  UR_EXPECT_TRUE(Contains(confirm, "AddEscapeToClose(*confirmDialog_);"));
+  UR_EXPECT_TRUE(Contains(confirm, "CloseOnDismiss(*confirmDialog_);"));
   UR_EXPECT_TRUE(Before(confirm, "const std::optional<std::string> keyId = deleteFlow_.Confirm();",
                         "if (keyId) binding_.Delete(*keyId);"));
   UR_EXPECT_TRUE(Contains(confirm, "deleteFlow_.Cancel();\n        EndSheet();\n        RestoreFocus(keyId);"));

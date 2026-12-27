@@ -146,19 +146,13 @@ LicensesSheet::LicensesSheet(Gtk::Window& parent) {
 
   // Escape steps back before it closes: from an entry's detail it returns to
   // the list (the way the detail's back button does), from the list it closes.
-  auto keys = Gtk::EventControllerKey::create();
-  keys->signal_key_pressed().connect(
-      [this](guint keyval, guint, Gdk::ModifierType) -> bool {
-        if (keyval != GDK_KEY_Escape) return false;
-        if (stack_.get_visible_child_name() == "detail") {
-          ShowList();
-        } else {
-          set_visible(false);
-        }
-        return true;
-      },
-      false);
-  add_controller(keys);
+  Dismissal dismissal;
+  dismissal.step_back = [this] {
+    if (stack_.get_visible_child_name() != "detail") return false;
+    ShowList();
+    return true;
+  };
+  CloseOnDismiss(*this, std::move(dismissal));
 
   stack_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
   stack_.set_hexpand(true);

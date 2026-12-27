@@ -78,8 +78,11 @@ class OnboardingWindow : public Gtk::Window {
   // or to its timed-out state. Without it a purchase made from these pages
   // never finished on screen.
   void OnBalanceChanged();
-  // the flow ended (skip, or Get connected): the owner clears the pending flag
+  // the introduction ended (its last page, or Skip): the owner clears the
+  // pending flag. The offer page alone never says so.
   std::function<void()> on_finished;
+  // the introduction was closed before its end: the owner brings it back once
+  std::function<void()> on_closed;
   // the flow's checkout is for a legacy guest network, which buys nothing:
   // the balance said so at the tap, or the server refused the checkout
   // (guest_sign_in_required). The flow hid, and the owner opens the
@@ -98,6 +101,10 @@ class OnboardingWindow : public Gtk::Window {
   void ShowStep(int step);
   void Skip();
   void Finish();
+  // the offer page's way out: the offer is declined, the flow finished
+  void KeepFreePlan();
+  // Escape, a click outside and the window's x
+  void CloseEarly();
   void RefreshBalance();
   void RefreshReferral();
   // the plan cards and the offer texts from the balance store's tier/offer
@@ -147,6 +154,7 @@ class OnboardingWindow : public Gtk::Window {
   bool planPaywallShown_ = false;
   bool offerPaywallShown_ = false;
   bool standalone_ = false;    // OpenOffer: the offer page alone
+  bool finished_ = false;      // this opening reached its end
   // OpenOffer's paywall entry point and offer.screen.shown surface
   std::string standaloneEntryPoint_;
   std::string standaloneOfferSurface_;

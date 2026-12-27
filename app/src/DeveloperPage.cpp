@@ -4,10 +4,9 @@
 #include <adwaita.h>
 #include <glib.h>
 
-#include <algorithm>
-#include <cmath>
 #include <cstdio>
 #include <exception>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,15 +32,9 @@ namespace {
 constexpr int kPollIntervalMs = 5000;  // iOS ReliabilityStore.pollInterval parity
 constexpr int kWideCapDip = 1800;
 constexpr int kNarrowCapDip = 1000;
-// Six star columns 2/2/1/1/2/2 plus a FIXED trailing actions cell. The fixed
-// width comes off the top before the stars divide, so the four row buttons
-// keep their width at 1100 dip AND maximized.
 const std::vector<int> kExitColumns{2, 2, 1, 1, 2, 2};
-constexpr int kExitActionsWidthPx = 270;
 const std::vector<int> kDestinationColumns{3, 2, 1};
-const std::vector<int> kProbeColumns{3, 1, 1, 1, 1, 1, 2};
 constexpr int kTableRowHeight = 36;
-constexpr int kExitRowHeight = 48;  // four buttons ride this row
 
 // ---- the session log card ---------------------------------------------------
 // time | source | text. ALL THREE read left as text (textColumns = 3): a log
@@ -65,203 +58,6 @@ constexpr int kLogScrollerMaxHeight = 420;
 // android's (a unit, "machine" for "phone") keeps a desktop key of its own. A
 // metric's composed value format has a key of its own (dev_*_value).
 std::string DetailKey(const char* key) { return std::string(key) + "_detail"; }
-
-// ---- the override rows (spec §2.10) ----------------------------------------
-// Section order in code is Detection, Placement, Recovery, Probing,
-// Observability — Observability LAST, carrying the reset button (doc §7.13
-// disagrees; code wins). `order` is the row's position WITHIN its section:
-// bool and number rows interleave, so the two tables are merged by it at build
-// time. 12 toggles + 22 number boxes = 34 rows.
-enum class Section { Detection, Placement, Recovery, Probing, Observability };
-
-struct BoolSpec {
-  Section section;
-  int order;
-  const char* key;
-  const char* label;
-  const char* detail;
-  bool urnet::ReliabilitySettings::*field;
-};
-
-struct NumSpec {
-  Section section;
-  int order;
-  const char* key;
-  const char* label;
-  const char* detail;
-  bool millis;          // duration formatting for the effective label
-  const char* zeroKey;  // nullptr => 0 renders through the normal formatter
-  const char* zeroLabel;
-  int64_t urnet::ReliabilitySettings::*i64;  // exactly one of i64/i32 is set
-  int32_t urnet::ReliabilitySettings::*i32;
-};
-
-const BoolSpec kBoolSpecs[] = {
-    // Detection — how an exit is judged to be failing, and how fast
-    {Section::Detection, 1, "dev_probe_stalled_exits",
-     "Probe stalled exits before dropping",
-     "When an exit stalls, ping it once before convicting. A congested but alive exit "
-     "answers and keeps its flows; a dead one is still dropped",
-     &urnet::ReliabilitySettings::BusyProbe},
-    {Section::Detection, 7, "dev_soft_verdict", "Demote before removing",
-     "Ambiguous verdicts bench an exit instead of tearing down its flows; removal needs "
-     "sustained evidence or an empty exit",
-     &urnet::ReliabilitySettings::SoftVerdictDemote},
-    // Placement — which exit a flow lands on, and how the pool is shaped
-    {Section::Placement, 0, "dev_effective_tier", "Live tier demotion",
-     "Failing dials and survived verdicts push a provider down the ranking within a "
-     "second; promotion back needs clean minutes and a proven connect",
-     &urnet::ReliabilitySettings::EffectiveTierSelection},
-    {Section::Placement, 2, "dev_sticky_site_affinity", "Sticky site affinity",
-     "A site's new connections stay on the exit its earlier ones already use, even past "
-     "the flow cap, so a busy site keeps one egress IP",
-     &urnet::ReliabilitySettings::AffinityStickyPastCap},
-    {Section::Placement, 3, "dev_follow_benched_exits", "Follow benched exits",
-     "A quarantined exit keeps its own sites' new connections through the early bench, "
-     "when the verdict is least proven. New sites still avoid it",
-     &urnet::ReliabilitySettings::QuarantineGroupFollow},
-    {Section::Placement, 7, "dev_standing_reserve", "Keep a spare exit warm",
-     "Size each window one exit beyond its target so a replacement is already connected. "
-     "Off waits until a loss to backfill",
-     &urnet::ReliabilitySettings::StandingReserve},
-    {Section::Placement, 10, "dev_cluster_affinity", "Group IPs by site",
-     "Keeps a site on one exit when its hostname is not visible",
-     &urnet::ReliabilitySettings::ClusterAffinityFallback},
-    {Section::Placement, 11, "dev_server_name_bridge", "Converge late-named flows",
-     "Moves later connections onto the exit the first one already uses",
-     &urnet::ReliabilitySettings::ServerNameAffinityBridge},
-    // Recovery — getting a flow moving again after its exit fails
-    {Section::Recovery, 0, "dev_quic_rebind", "Rebind QUIC on exit loss",
-     "Re-pin established QUIC flows to a live exit inside the removal instead of tearing "
-     "them down",
-     &urnet::ReliabilitySettings::QuicRebindOnExitLoss},
-    {Section::Recovery, 1, "dev_dial_failure_rerace",
-     "Retry refused connects elsewhere",
-     "When a provider can't reach a site, move the connection to another exit instead of "
-     "letting it hang",
-     &urnet::ReliabilitySettings::DialFailureRerace},
-    {Section::Recovery, 2, "dev_udp_teardown", "Signal UDP teardown",
-     "Tells DNS and QUIC the path is gone instead of going silent",
-     &urnet::ReliabilitySettings::UdpTeardownSignal},
-    // Probing — proving an exit can actually reach real destinations
-    {Section::Probing, 0, "dev_probe_providers", "Probe providers",
-     "Qualify exits by dialing real sites through them. An answer proves the exit; "
-     "silence never counts against it",
-     &urnet::ReliabilitySettings::ProviderProbe},
-};
-
-const NumSpec kNumSpecs[] = {
-    // Detection
-    {Section::Detection, 0, "dev_drop_stalled_exits_fast", "Drop stalled exits fast",
-     "How long an exit may stop delivering before it is dropped, in ms. Off waits 30s",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::SendStallTimeoutMillis, nullptr},
-    {Section::Detection, 2, "dev_busy_probe_wait", "Busy probe wait",
-     "How long the stall probe waits for an answer before convicting, in ms. Off derives "
-     "half the stall bar",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::BusyProbeBudgetMillis, nullptr},
-    {Section::Detection, 3, "dev_suspend_detector", "Suspend detector",
-     "How much timer overshoot reads as the machine being suspended rather than an exit "
-     "stalling, in ms, so a resumed machine does not convict every exit at once. Off "
-     "disables it",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::SchedulerPauseToleranceMillis,
-     nullptr},
-    {Section::Detection, 4, "dev_suspend_recovery_window", "Suspend recovery window",
-     "How long verdicts stay held after a detected suspend, in ms, giving transports time "
-     "to re-register. Off uses the built-in 5s",
-     true, nullptr, nullptr,
-     &urnet::ReliabilitySettings::SchedulerPauseRecoveryTimeoutMillis, nullptr},
-    {Section::Detection, 5, "dev_cut_dead_connects_early", "Cut dead connects early",
-     "Drop an exit that has established nothing sooner when two sibling exits are "
-     "receiving, in ms. Off waits the full 30s connect bar",
-     true, nullptr, nullptr,
-     &urnet::ReliabilitySettings::BlackholeConnectComparativeTimeoutMillis, nullptr},
-    {Section::Detection, 6, "dev_keep_quiet_providers_longer", "Keep quiet providers longer",
-     "How long a provider still acknowledging traffic may return nothing before it is "
-     "dropped, in ms. Off keeps them until they stop acknowledging",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::BlackholeReceiveTimeoutMillis,
-     nullptr},
-    // Placement
-    {Section::Placement, 1, "dev_max_flows_per_exit", "Max connections per exit",
-     "Losing an exit kills every connection on it. Lower spreads the damage; a site may "
-     "then use more than one exit IP",
-     false, "dev_unlimited", "Unlimited", nullptr,
-     &urnet::ReliabilitySettings::MaxFlowsPerExit},
-    {Section::Placement, 4, "dev_follow_window", "Follow window",
-     "How long into a bench a site's new connections keep following their exit, in ms. "
-     "Off scatters immediately",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::GroupFollowWindowMillis, nullptr},
-    {Section::Placement, 5, "dev_removal_storm_limit", "Removal storm limit",
-     "How many verdict removals are allowed per window before the rest are deferred; a "
-     "burst is more likely one local cause than many failures",
-     false, "off", "Off", nullptr, &urnet::ReliabilitySettings::RemovalBudgetCount},
-    {Section::Placement, 6, "dev_removal_storm_window", "Removal storm window",
-     "The window the removal limit is counted over, in ms. Off (like a limit of 0) turns "
-     "the breaker off",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::RemovalBudgetWindowMillis, nullptr},
-    {Section::Placement, 8, "dev_load_corroboration", "Load corroboration",
-     "Extra silent destinations required per this many flows before a busy exit can be "
-     "benched on soft evidence: a 24-flow exit at 8 needs 3 silent sites, not 2. Off keeps "
-     "the flat minimum",
-     false, "off", "Off", nullptr,
-     &urnet::ReliabilitySettings::BlackholeLoadCorroboration},
-    {Section::Placement, 9, "dev_corroborate_silent_exits", "Corroborate silent exits",
-     "How many distinct destinations must be silent before an exit is convicted on "
-     "no-receive, so one dead site cannot remove a working exit",
-     false, "off", "Off", nullptr, &urnet::ReliabilitySettings::MinBlackholeDestinations},
-    // Recovery
-    {Section::Recovery, 3, "dev_release_stuck_retransmits", "Release stuck retransmits",
-     "How long retransmits are held before one is released, in ms. Off waits 30s", true,
-     nullptr, nullptr, &urnet::ReliabilitySettings::TcpCollapseMaxHoldMillis, nullptr},
-    {Section::Recovery, 4, "dev_longer_tcp_idle_timeout", "Longer TCP idle timeout",
-     "How long a TCP connection may sit idle, in ms. Off uses the UDP bound", true, nullptr,
-     nullptr, &urnet::ReliabilitySettings::TcpSequenceIdleTimeoutMillis, nullptr},
-    {Section::Recovery, 5, "dev_udp_idle_timeout_desktop", "UDP idle timeout",
-     "How long a non-TCP flow may sit idle before it is reaped, in ms", true, nullptr,
-     nullptr, &urnet::ReliabilitySettings::SequenceIdleTimeoutMillis, nullptr},
-    {Section::Recovery, 6, "dev_uplink_silence_gate", "Uplink silence gate",
-     "How long the whole tunnel may be silent before provider verdicts are held as "
-     "inadmissible, in ms. 0 convicts as before",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::UplinkStalenessGateMillis, nullptr},
-    {Section::Recovery, 7, "dev_fast_first_exit_poll", "Fast first-exit poll",
-     "How often a connecting flow re-checks an empty window, in ms, so the first request "
-     "leaves right after the first exit lands. Off waits the 2s retry pace",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::FormationPollTimeoutMillis,
-     nullptr},
-    // Probing
-    {Section::Probing, 1, "dev_probe_wait", "Probe wait",
-     "How long a qualification probe waits for an answer, in ms. Off uses the built-in 4s. "
-     "It only bounds waiting for proof, it never convicts",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::ProbeTimeoutMillis, nullptr},
-    {Section::Probing, 2, "dev_probe_sample_hosts", "Probe hosts per pass",
-     "How many health sites one qualification pass dials through an exit. 0 probes the "
-     "entire embedded list; a smaller number rotates through it in blocks",
-     false, "dev_all", "All", nullptr, &urnet::ReliabilitySettings::ProbeSampleHostCount},
-    {Section::Probing, 3, "dev_probe_silence_streak", "Probe silence streak",
-     "How many consecutive probe passes an exit may answer with total silence before it is "
-     "warned out of new-flow placement. Placement only",
-     false, "off", "Off", nullptr, &urnet::ReliabilitySettings::ProbeSilenceWarnStreak},
-    {Section::Probing, 4, "dev_evaluation_pool", "Candidates evaluated per slot",
-     "How many providers a window expansion pings and ranks per slot it needs, keeping the "
-     "best. 1 evaluates exactly what it needs",
-     false, "dev_one_min", "1 (min)", nullptr,
-     &urnet::ReliabilitySettings::EvaluationPoolMultiple},
-    // Observability — what the session writes to the log
-    {Section::Observability, 0, "dev_state_heartbeat", "State heartbeat",
-     "How often one line summarizing live state is written to the log for later forensics, "
-     "in ms. Off silences it",
-     true, nullptr, nullptr, &urnet::ReliabilitySettings::HeartbeatIntervalMillis, nullptr},
-};
-
-constexpr size_t kBoolSpecCount = sizeof(kBoolSpecs) / sizeof(kBoolSpecs[0]);
-constexpr size_t kNumSpecCount = sizeof(kNumSpecs) / sizeof(kNumSpecs[0]);
-// The spec's inventory, pinned: 12 toggles + 22 number boxes = 34 override
-// rows. ReliabilitySettings also carries SharedFateMinExits,
-// SharedFateWindowMillis, ScoredPlacement, PlacementHysteresisPct,
-// PlacementDemoteConsecutive, RewardInstrumentation and QuarantineDampening,
-// which this UI deliberately does NOT expose — the whole-struct
-// read-modify-write round-trips them untouched.
-static_assert(kBoolSpecCount == 12, "12 toggles (spec §2.10)");
-static_assert(kNumSpecCount == 22, "22 number boxes (spec §2.10)");
 
 // ---- the 13 measurement rows (spec §2.6) -----------------------------------
 // Row order IS the apply-index order in ApplyMetrics — never reorder one side
@@ -315,10 +111,9 @@ std::string FormatOneDecimal(double value) {
   return buffer;
 }
 
-// 0 -> "Off"; < 1s -> "{n}ms"; < 1m -> seconds (one decimal unless whole);
+// < 1s -> "{n}ms"; < 1m -> seconds (one decimal unless whole);
 // otherwise integer minutes.
 std::string FormatDurationMillis(int64_t ms) {
-  if (ms == 0) return T_("off", "Off");
   if (ms < 1000) return std::to_string(ms) + "ms";
   if (ms < 60000) {
     if (ms % 1000 == 0) return std::to_string(ms / 1000) + "s";
@@ -405,22 +200,10 @@ Gtk::Button* MakeActionButton(const Glib::ustring& text) {
   return button;
 }
 
-// The destructive twin: fault injection is destructive and is coloured as such
-// (danger #F8523B), with NO confirm modal — Advanced Mode's audience acts
-// deliberately, and the report line plus the log naming the exit are the record.
-Gtk::Button* MakeDangerButton(const Glib::ustring& text) {
-  auto* button = Gtk::make_managed<Gtk::Button>();
-  button->set_valign(Gtk::Align::CENTER);
-  button->add_css_class("destructive-action");
-  button->add_css_class("flat");
-  button->set_label(text);
-  return button;
-}
-
 // ---- the card-body setting row (windows MakeSettingRow) --------------------
 // Title + a WRAPPING 11px faint explanation + a trailing control slot. The kit
 // has no card-body row species: MakePaneTwoLineRow trims its note to one line
-// (this screen's explanations ARE its documentation and must wrap) and
+// (this page's explanations must wrap) and
 // MakeSettingsCard brings its own card, which inside a section card would read
 // as two edges 16px apart. This is the windows row, built from kit typography.
 struct SettingRow {
@@ -449,22 +232,6 @@ SettingRow MakeSettingRow(const Glib::ustring& label, const Glib::ustring& detai
   row.root->append(*row.trailing);
   return row;
 }
-
-// MakePaneRow/MakePaneTableRow return a bordered host; content lives in its
-// inset first child.
-Gtk::Box* RowInner(Gtk::Widget* host) {
-  auto* box = dynamic_cast<Gtk::Box*>(host);
-  return box ? dynamic_cast<Gtk::Box*>(box->get_first_child()) : nullptr;
-}
-
-// RAII echo guard: ~46 property writes sit between set and clear, and an
-// exception must not leave the flag stuck — a stuck flag makes the whole
-// surface silently read-only.
-struct ScopedFlag {
-  explicit ScopedFlag(bool& flag) : flag_(flag) { flag_ = true; }
-  ~ScopedFlag() { flag_ = false; }
-  bool& flag_;
-};
 
 struct ScopedAtomicFlag {
   explicit ScopedAtomicFlag(std::atomic<bool>& flag) : flag_(flag) {}
@@ -515,8 +282,7 @@ std::string FormatStampIso(int64_t unixMs) {
 // The reliability stream: `[rel] event=<name> key=value` plus the session
 // banner the Windows README points at ("read the session banner in the log").
 // Matching the "[rel]" tag rather than the full "[rel] event=" prefix on
-// purpose — the banner and the event lines share the tag, and this is the
-// stream the Advanced-Mode knobs are supposed to prove themselves in.
+// purpose — the banner and the event lines share the tag.
 bool LineIsReliability(const std::string& text) {
   return text.find("[rel]") != std::string::npos;
 }
@@ -537,14 +303,6 @@ bool LineIsFailure(const std::string& text) {
   }
   return false;
 }
-
-// The outcome of one action, carried from the bridge thread to the UI thread.
-struct ActionOutcome {
-  bool issued = false;    // false: no device, or the rpc threw
-  bool declined = false;  // the SDK's negative not-found sentinel
-  bool hasCount = false;  // MigrateExit / ProbeAllExits answer with a count
-  int64_t count = 0;      // 0 is a REAL answer ("nothing needed moving")
-};
 
 }  // namespace
 
@@ -624,9 +382,8 @@ DeveloperPage::DeveloperPage(SdkHost& host)
   adw_clamp_set_child(ADW_CLAMP(clampWidget_), GTK_WIDGET(column_.gobj()));
   column_.set_margin(24);  // the card-page gutter
 
-  // Row 0: the intro card, full composition width. Row 1: the three tables,
-  // also full width at every size (a 7-column table in half a column is a
-  // column of ellipses). Row 2: measurements | overrides.
+  // The intro card, the tables and the session log, then the measurements, each
+  // at the full composition width.
   column_.append(topStack_);
   tablesStack_.set_margin_top(16);
   column_.append(tablesStack_);
@@ -634,23 +391,7 @@ DeveloperPage::DeveloperPage(SdkHost& host)
   mainStack_.set_hexpand(true);
   mainStack_.set_margin_top(16);
   mainStack_.set_margin_bottom(24);
-  // wide: measurements and the overrides split the cap evenly (windows: star +
-  // a 1* side column). A hidden child takes no share, so the same homogeneous
-  // row is also the narrow single column.
-  columnsRow_.set_homogeneous(true);
-  columnsRow_.append(mainStack_);
-  sideHostWide_.set_hexpand(true);
-  sideHostWide_.set_visible(false);  // narrow by default; ApplyBreakpoint re-places
-  columnsRow_.append(sideHostWide_);
-  column_.append(columnsRow_);
-  column_.append(narrowHost_);
-
-  // default narrow placement (the code-applied margins, not the markup default)
-  sideStack_.set_valign(Gtk::Align::START);
-  sideStack_.set_hexpand(true);
-  sideStack_.set_margin_top(16);
-  sideStack_.set_margin_bottom(24);
-  narrowHost_.append(sideStack_);
+  column_.append(mainStack_);
 
   scroller_.set_child(*Glib::wrap(clampWidget_));
   append(scroller_);
@@ -698,7 +439,7 @@ void DeveloperPage::SetPresenting(bool presenting) {
 void DeveloperPage::SetSelected(bool selected) {
   if (selected_ == selected) return;
   selected_ = selected;
-  if (selected_) EnsureBuilt();  // ~40 controls: a user who never opens it pays nothing
+  if (selected_) EnsureBuilt();  // a user who never opens it pays nothing
   ReconcilePoll();
 }
 
@@ -707,28 +448,9 @@ void DeveloperPage::ApplyBreakpoint(int widthDip) {
   if (wide_ == wide) return;  // no-op unless the boolean flips
   wide_ = wide;
 
-  // One gate moves the cap and the overrides' position together: wide puts the
-  // override sections BESIDE measurements ("change a threshold on the right,
-  // watch a count on the left"); narrow stacks them below.
   adw_clamp_set_maximum_size(ADW_CLAMP(clampWidget_), wide ? kWideCapDip : kNarrowCapDip);
   adw_clamp_set_tightening_threshold(ADW_CLAMP(clampWidget_),
                                      wide ? kWideCapDip : kNarrowCapDip);
-
-  // sideStack_ is a member widget, so the C++ wrapper keeps it alive across the
-  // remove/append reparenting.
-  if (auto* parent = dynamic_cast<Gtk::Box*>(sideStack_.get_parent())) {
-    parent->remove(sideStack_);
-  }
-  sideStack_.set_margin_start(wide ? 20 : 0);
-  sideStack_.set_margin_top(16);
-  sideStack_.set_margin_end(0);
-  sideStack_.set_margin_bottom(24);
-  sideHostWide_.set_visible(wide);
-  if (wide) {
-    sideHostWide_.append(sideStack_);
-  } else {
-    narrowHost_.append(sideStack_);
-  }
 }
 
 // ---- construction of the cards ---------------------------------------------
@@ -762,12 +484,7 @@ void DeveloperPage::EnsureBuilt() {
   BuildMeasurementsCard();
   BuildExitsCard();
   BuildDestinationsCard();
-  BuildProbeSuiteCard();
-  // Between the probe suite and the override sections, per the spec: it needs
-  // the full-width tables lane, and it is what you scroll to AFTER acting on a
-  // knob to see whether the knob did anything.
   BuildSessionLogCard();
-  BuildOverrideSections();
 
   // Render the no-session state immediately: with no jwt and no device every
   // read below degrades, and the page must open in a real state rather than an
@@ -779,15 +496,13 @@ void DeveloperPage::BuildIntroCard() {
   DevCard card = MakeDevCard(T_("dev_developer", "Developer"));
 
   card.body->append(*MakeTextLine(
-      T_("dev_intro",
-         "Tools for diagnosing connection freezes. These act on the live connection."),
-      13, &kUrTextMuted));
+      T_("dev_intro", "Tools for diagnosing connection freezes."), 13, &kUrTextMuted));
   card.body->append(*MakeTextLine(
       Glib::ustring(T_("dev_app_version", "App version")) + " " + UR_APP_VERSION, 11,
       &kUrTextFaint));
 
   // THREE distinguishable absent-states (§2.4): a diagnostic screen must not
-  // collapse them. Visible iff no override is in force.
+  // collapse them. Visible iff there is no live connection to read.
   connectHint_ = MakeTextLine({}, 14, nullptr);
   connectHint_->set_visible(false);
   card.body->append(*connectHint_);
@@ -799,21 +514,6 @@ void DeveloperPage::BuildIntroCard() {
   auto* refresh = MakeActionButton(T_("dev_refresh", "Refresh"));
   refresh->signal_clicked().connect([this] { SubmitPoll(); });
   actions->append(*refresh);
-
-  simulateBtn_ = MakeActionButton(
-      T_("dev_simulate_network_change", "Simulate network change"));
-  simulateBtn_->set_sensitive(false);  // enabled iff the snapshot has a device
-  simulateBtn_->signal_clicked().connect([this] {
-    RunAction(Action::SimulateNetworkChange,
-              T_("dev_simulate_network_change", "Simulate network change"));
-  });
-  actions->append(*simulateBtn_);
-
-  syncBtn_ = MakeActionButton(T_("dev_sync", "Sync"));
-  syncBtn_->set_sensitive(false);
-  syncBtn_->signal_clicked().connect(
-      [this] { RunAction(Action::Sync, T_("dev_sync", "Sync")); });
-  actions->append(*syncBtn_);
 
   // Check for updates — NEVER gated on windows (an unauthenticated HTTP GET
   // needs no session, device or service).
@@ -840,20 +540,14 @@ void DeveloperPage::BuildIntroCard() {
   actions->append(*checkUpdatesBtn_);
   card.body->append(*actions);
 
-  // The action report line and the update-check line: collapsed until they have
-  // something to say.
+  // The session log's report line (Copy, Save) and the update-check line:
+  // collapsed until they have something to say.
   lastAction_ = MakeTextLine({}, 12, &kUrTextMuted);
   lastAction_->set_visible(false);
   card.body->append(*lastAction_);
   updateCheckText_ = MakeTextLine({}, 12, &kUrTextMuted);
   updateCheckText_->set_visible(false);
   card.body->append(*updateCheckText_);
-
-  card.body->append(*MakeTextLine(
-      T_("dev_actions_are_requests",
-         "Actions are requests: confirm them in the measurements and exit rows, which "
-         "refresh underneath."),
-      11, &kUrTextFaint));
 
   topStack_.append(*card.root);
 
@@ -936,9 +630,7 @@ void DeveloperPage::BuildMeasurementsCard() {
   }
 
   auto* reset = MakeActionButton(T_("dev_reset_measurements", "Reset measurements"));
-  reset->signal_clicked().connect([this] {
-    RunAction(Action::ResetMetrics, T_("dev_reset_measurements", "Reset measurements"));
-  });
+  reset->signal_clicked().connect([this] { ResetMeasurements(); });
   card.body->append(*reset);
 
   mainStack_.append(*card.root);
@@ -949,37 +641,17 @@ void DeveloperPage::BuildExitsCard() {
   DevCard card = MakeDevCard(T_("dev_exits", "Exits"));
 
   // Header and rows share the SAME width array (a per-row Auto would size per
-  // row and misalign the columns), plus the fixed trailing actions cell.
+  // row and misalign the columns).
   auto* header = kit::MakePaneTableHeader(
       kExitColumns,
       {T_("dev_col_exit", "Exit"), T_("dev_col_window", "Window"),
        T_("dev_col_tier", "Tier"), T_("dev_col_flows", "Flows"),
        T_("dev_col_failed_dials", "Failed dials"), T_("dev_col_state", "State")},
       1);
-  if (auto* headerBox = dynamic_cast<Gtk::Box*>(header)) {
-    auto* actionsHeader = Gtk::make_managed<Gtk::Label>(T_("dev_col_actions", "Actions"));
-    actionsHeader->add_css_class("ur-col-header");
-    actionsHeader->set_xalign(0);
-    actionsHeader->set_hexpand(false);
-    actionsHeader->set_size_request(kExitActionsWidthPx, -1);
-    headerBox->append(*actionsHeader);
-  }
   card.body->append(*header);
 
   exitsBody_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   card.body->append(*exitsBody_);
-
-  card.body->append(*MakeTextLine(
-      T_("dev_exits_actions_detail",
-         "Drop, Stall and Shuffle degrade the live connection on purpose, immediately. "
-         "Nothing here is queued or retried — an action that misses is reported, not "
-         "replayed."),
-      12, &kUrTextMuted));
-
-  // Shuffle acts on the whole window, so it lives under the table, not in a row.
-  auto* shuffle = MakeActionButton(T_("dev_shuffle_exits", "Shuffle all exits"));
-  shuffle->signal_clicked().connect([this] { RunShuffleExits(); });
-  card.body->append(*shuffle);
 
   tablesStack_.append(*card.root);
   deviceCards_.push_back(card.root);
@@ -1006,50 +678,10 @@ void DeveloperPage::BuildDestinationsCard() {
   deviceCards_.push_back(card.root);
 }
 
-void DeveloperPage::BuildProbeSuiteCard() {
-  DevCard card = MakeDevCard(T_("dev_probe_suite", "Probe suite"));
-  card.body->append(*MakeTextLine(
-      T_("dev_probe_suite_detail",
-         "Dials real targets through the live connection and times each stage. Runs with "
-         "the SDK's own default configuration."),
-      11, &kUrTextFaint));
-
-  probeState_ = MakeTextLine(T_("dev_probe_suite_idle", "Not running."), 13, &kUrTextMuted);
-  card.body->append(*probeState_);
-
-  // The pair reads as one control: half of two always-live buttons would no-op.
-  auto* controls = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  probeStartBtn_ = MakeActionButton(T_("dev_probe_suite_start", "Start probe suite"));
-  probeStartBtn_->signal_clicked().connect([this] { RunProbeSuite(true); });
-  controls->append(*probeStartBtn_);
-  probeStopBtn_ = MakeActionButton(T_("dev_probe_suite_stop", "Stop"));
-  probeStopBtn_->set_sensitive(false);
-  probeStopBtn_->signal_clicked().connect([this] { RunProbeSuite(false); });
-  controls->append(*probeStopBtn_);
-  card.body->append(*controls);
-
-  card.body->append(*kit::MakePaneTableHeader(
-      kProbeColumns,
-      {T_("dev_col_target", "Target"), T_("dev_col_kind", "Kind"),
-       T_("dev_col_dns", "DNS"), T_("dev_col_connect", "Connect"),
-       T_("dev_col_ttfb", "TTFB"), T_("dev_col_total", "Total"),
-       T_("dev_col_outcome", "Outcome")},
-      1));
-
-  probeBody_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
-  card.body->append(*probeBody_);
-
-  tablesStack_.append(*card.root);
-  deviceCards_.push_back(card.root);
-}
-
 // ---- the session log card ---------------------------------------------------
-// The read half of the Advanced-Mode workflow: the write half (the ~34 knobs
-// below) already shipped, and the Windows README states the loop outright —
-// flip a knob, then read the session banner in the log to see whether it did
-// anything. On Linux the DeviceLocal that emits those lines lives in
-// urnetworkd, whose log directory is 0700 root-owned, so this card is the only
-// way this process can show them.
+// The DeviceLocal that writes the reliability lines lives in urnetworkd, whose
+// log directory is 0700 root-owned, so this card is the only way this process
+// can show them.
 //
 // DELIBERATELY NOT IN deviceCards_. Every other card on this page folds when
 // there is no session; this one must not. The moment you most need the log is
@@ -1059,8 +691,8 @@ void DeveloperPage::BuildSessionLogCard() {
 
   card.body->append(*MakeTextLine(
       T_("dev_session_log_detail",
-         "What the daemon has written since it started. The reliability lines ([rel] "
-         "event=...) are how a knob below proves it changed something."),
+         "What the daemon has written since it started. The reliability lines are marked "
+         "[rel]."),
       11, &kUrTextFaint));
 
   auto* controls = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
@@ -1147,131 +779,11 @@ void DeveloperPage::BuildSessionLogCard() {
   // NOT pushed into deviceCards_ — see the note above.
 }
 
-void DeveloperPage::BuildOverrideSections() {
-  struct SectionSpec {
-    Section section;
-    const char* key;
-    const char* label;
-  };
-  const SectionSpec sections[] = {
-      {Section::Detection, "dev_section_detection", "Detection"},
-      {Section::Placement, "dev_section_placement", "Placement"},
-      {Section::Recovery, "dev_section_recovery", "Recovery"},
-      {Section::Probing, "dev_section_probing", "Probing"},
-      {Section::Observability, "dev_section_observability", "Observability"},
-  };
-
-  for (const SectionSpec& section : sections) {
-    DevCard card = MakeDevCard(T_(section.key, section.label));
-
-    // Merge the two spec tables by the in-section order so a section reads in
-    // the windows build order however its rows are typed.
-    struct PlanRow {
-      int order;
-      bool boolean;
-      size_t index;
-    };
-    std::vector<PlanRow> plan;
-    for (size_t index = 0; index < kBoolSpecCount; ++index) {
-      if (kBoolSpecs[index].section == section.section) {
-        plan.push_back(PlanRow{kBoolSpecs[index].order, true, index});
-      }
-    }
-    for (size_t index = 0; index < kNumSpecCount; ++index) {
-      if (kNumSpecs[index].section == section.section) {
-        plan.push_back(PlanRow{kNumSpecs[index].order, false, index});
-      }
-    }
-    std::sort(plan.begin(), plan.end(),
-              [](const PlanRow& a, const PlanRow& b) { return a.order < b.order; });
-    for (const PlanRow& row : plan) {
-      if (row.boolean) {
-        AddBoolRow(card.body, row.index);
-      } else {
-        AddNumRow(card.body, row.index);
-      }
-    }
-
-    if (section.section == Section::Probing) {
-      auto* probeAll =
-          MakeActionButton(T_("dev_probe_all_exits_now", "Probe all exits now"));
-      probeAll->signal_clicked().connect([this] {
-        RunAction(Action::ProbeAllExits, T_("dev_probed_exits", "Probed exits"));
-      });
-      card.body->append(*probeAll);
-    }
-    if (section.section == Section::Observability) {
-      auto* reset = MakeActionButton(
-          T_("dev_reset_to_shipped_defaults", "Reset to shipped defaults"));
-      reset->signal_clicked().connect([this] {
-        RunAction(Action::ResetSettings,
-                  T_("dev_reset_to_shipped_defaults", "Reset to shipped defaults"));
-      });
-      card.body->append(*reset);
-    }
-
-    sideStack_.append(*card.root);
-    // The override sections are their OWN visibility group: they show only
-    // while a settings read is in force. Gating the device cards on settings
-    // instead once hid a perfectly readable exits table.
-    settingsCards_.push_back(card.root);
-  }
-}
-
-void DeveloperPage::AddBoolRow(Gtk::Box* body, size_t specIndex) {
-  const BoolSpec& spec = kBoolSpecs[specIndex];
-  SettingRow row = MakeSettingRow(T_(spec.key, spec.label),
-                                  T_(DetailKey(spec.key).c_str(), spec.detail));
-  auto* toggle = Gtk::make_managed<Gtk::Switch>();
-  toggle->set_valign(Gtk::Align::CENTER);
-  toggle->set_halign(Gtk::Align::END);
-  // A switch with no name is the stated failure mode of this row species.
-  kit::SetAccessibleLabel(*toggle, T_(spec.key, spec.label));
-  const size_t uiIndex = boolRows_.size();
-  toggle->property_active().signal_changed().connect(
-      [this, uiIndex] { OnBoolToggled(uiIndex); });
-  row.trailing->append(*toggle);
-  body->append(*row.root);
-  boolRows_.push_back(BoolRowUi{specIndex, toggle});
-}
-
-void DeveloperPage::AddNumRow(Gtk::Box* body, size_t specIndex) {
-  const NumSpec& spec = kNumSpecs[specIndex];
-  SettingRow row = MakeSettingRow(T_(spec.key, spec.label),
-                                  T_(DetailKey(spec.key).c_str(), spec.detail));
-
-  auto* effective = Gtk::make_managed<Gtk::Label>();
-  effective->add_css_class("ur-caption");
-  effective->set_xalign(1);
-  effective->set_size_request(72, -1);
-  row.trailing->append(*effective);
-
-  // Without a maximum a typed value above INT32_MAX wraps NEGATIVE through the
-  // cast into the live reliability stack; 1e12 ms is ~35 years, past meaning and
-  // short of double->int64 UB.
-  const double maximum = spec.i64 ? 1e12 : 2147483647.0;
-  auto adjustment = Gtk::Adjustment::create(0.0, 0.0, maximum, 1.0, 100.0, 0.0);
-  auto* box = Gtk::make_managed<Gtk::SpinButton>(adjustment, 1.0, 0);
-  box->set_numeric(true);
-  // A rejected edit snaps back to the value in force rather than showing an
-  // unapplied number (windows ValidationMode InvalidInputOverwritten).
-  box->set_update_policy(Gtk::SpinButton::UpdatePolicy::IF_VALID);
-  box->set_size_request(120, -1);
-  box->set_valign(Gtk::Align::CENTER);
-  kit::SetAccessibleLabel(*box, T_(spec.key, spec.label));
-  const size_t uiIndex = numRows_.size();
-  box->signal_value_changed().connect([this, uiIndex] { OnNumChanged(uiIndex); });
-  row.trailing->append(*box);
-
-  body->append(*row.root);
-  numRows_.push_back(NumRowUi{specIndex, box, effective});
-}
-
 // ---- polling (spec §2.13) ---------------------------------------------------
 
 void DeveloperPage::ReconcilePoll() {
   // All four gates ANDed, reconciled on every change. What Advanced Mode buys
-  // here is that the poll (seven synchronous rpcs into the service per tick)
+  // here is that the poll (synchronous rpcs into the service on every tick)
   // stops when the destination is unreachable.
   const bool on = advanced_ && selected_ && presenting_ && built_;
   if (on == pollTimer_.connected()) return;
@@ -1315,8 +827,7 @@ void DeveloperPage::SubmitPoll() {
 DeveloperPage::Snapshot DeveloperPage::ReadSnapshot() {
   // ONE consistent read: the parts must not disagree about which session they
   // describe. Every getter is guarded on its own — a throwing getter costs its
-  // field, not the whole snapshot — and the list getters are null-guarded (a
-  // suite that never ran answers with a nil slice).
+  // field, not the whole snapshot — and the list getters are null-guarded.
   Snapshot snap;
 
   // The session log comes from the CONTROL SOCKET, not from a DeviceRemote, so
@@ -1356,9 +867,11 @@ DeveloperPage::Snapshot DeveloperPage::ReadSnapshot() {
   snap.remoteConnected =
       ReadGuarded<bool>("getRemoteConnected", [&] { return device.getRemoteConnected(); },
                         false);
-  snap.settings = ReadGuarded<std::optional<urnet::ReliabilitySettings>>(
-      "getReliabilitySettings", [&] { return device.getReliabilitySettings(); },
-      std::nullopt);
+  // null while there is no multi client behind the device, which is while it is
+  // not connected
+  snap.connected = ReadGuarded<bool>(
+      "getReliabilitySettings",
+      [&] { return device.getReliabilitySettings().has_value(); }, false);
   snap.metrics = ReadGuarded<std::optional<urnet::ReliabilityMetrics>>(
       "getReliabilityMetrics", [&] { return device.getReliabilityMetrics(); }, std::nullopt);
   const auto exits = ReadGuarded<std::optional<urnet::ExitList>>(
@@ -1367,39 +880,28 @@ DeveloperPage::Snapshot DeveloperPage::ReadSnapshot() {
   const auto destinations = ReadGuarded<std::optional<urnet::DestinationExitList>>(
       "getDestinationExits", [&] { return device.getDestinationExits(); }, std::nullopt);
   if (destinations) snap.destinationExits = *destinations;
-  snap.probeSuiteRunning = ReadGuarded<bool>(
-      "probeSuiteRunning", [&] { return device.probeSuiteRunning(); }, false);
-  const auto results = ReadGuarded<std::optional<urnet::ProbeResultList>>(
-      "getProbeResults", [&] { return device.getProbeResults(); }, std::nullopt);
-  if (results) snap.probeResults = *results;
   return snap;
 }
 
 // ---- apply ------------------------------------------------------------------
 
 void DeveloperPage::ApplySnapshot(const Snapshot& snap) {
-  // Two INDEPENDENT visibility groups, because the things behind them fail
-  // independently (spec §2.5).
   for (Gtk::Widget* card : deviceCards_) card->set_visible(snap.haveDevice);
-  for (Gtk::Widget* card : settingsCards_) card->set_visible(snap.settings.has_value());
 
-  ApplySettings(snap);
+  ApplyConnection(snap);
   // An absent metrics object renders zeros with the no-failures line: the "not
   // loaded at all" story is carried by the hint and the device-card gate, never
   // by dashes.
   ApplyMetrics(snap.metrics.value_or(urnet::ReliabilityMetrics{}));
   ApplyExits(snap.exits);
   ApplyDestinations(snap.destinationExits);
-  ApplyProbeSuite(snap);
-  // Last, and OUTSIDE both visibility groups: the log card renders in every
-  // state this page can be in, including the no-session one the two loops above
-  // just folded everything else for.
+  // Last, and OUTSIDE the visibility group: the log card renders in every state
+  // this page can be in, including the no-session one the loop above just
+  // folded everything else for.
   ApplySessionLog(snap);
 }
 
-void DeveloperPage::ApplySettings(const Snapshot& snap) {
-  const bool inForce = snap.settings.has_value();
-
+void DeveloperPage::ApplyConnection(const Snapshot& snap) {
   // The three absent-states, in the order a session reaches them.
   Glib::ustring hint;
   if (!snap.haveDevice) {
@@ -1408,51 +910,10 @@ void DeveloperPage::ApplySettings(const Snapshot& snap) {
     hint = T_("dev_service_detached",
               "The URnetwork service is not attached, so the live connection cannot be "
               "read.");
-  } else if (!inForce) {
-    hint = T_("dev_nothing_in_force",
-              "No reliability override is in force, so the settings sections are hidden "
-              "rather than shown at zero. The measurements and exit readout below are "
-              "live.");
+  } else if (!snap.connected) {
+    hint = T_("developer_disconnected", "Connect to use these tools.");
   }
-  // Visibility rule: the hint shows iff NO override is in force — which is
-  // exactly when one of the three sentences above is non-empty, so the one
-  // text+visibility call carries it (one writer per surface).
   SetLineOrCollapse(connectHint_, hint, 14, nullptr);
-
-  // Enabled iff there is a device — NOT gated on settings being in force.
-  if (simulateBtn_) simulateBtn_->set_sensitive(snap.haveDevice);
-  if (syncBtn_) syncBtn_->set_sensitive(snap.haveDevice);
-
-  if (!inForce) return;  // nil means "nothing is in force": write NOTHING back
-
-  // Echo guard: without it every 5s refresh would write every value back to the
-  // device (~34 rpcs a poll) and race the user's edits.
-  ScopedFlag guard(applying_);
-  const urnet::ReliabilitySettings& settings = *snap.settings;
-
-  for (const BoolRowUi& row : boolRows_) {
-    const BoolSpec& spec = kBoolSpecs[row.specIndex];
-    row.control->set_active(settings.*(spec.field));
-  }
-  for (const NumRowUi& row : numRows_) {
-    const NumSpec& spec = kNumSpecs[row.specIndex];
-    const int64_t value =
-        spec.i64 ? settings.*(spec.i64) : static_cast<int64_t>(settings.*(spec.i32));
-    // A focused box is never overwritten by the poll — a 5s tick must not stomp
-    // an in-progress edit; the effective label still updates.
-    if (!row.control->has_focus()) {
-      row.control->set_value(static_cast<double>(value));
-    }
-    Glib::ustring effective;
-    if (value == 0 && spec.zeroKey != nullptr) {
-      effective = T_(spec.zeroKey, spec.zeroLabel);
-    } else if (spec.millis) {
-      effective = FormatDurationMillis(value);
-    } else {
-      effective = std::to_string(value);
-    }
-    row.effective->set_text(effective);
-  }
 }
 
 void DeveloperPage::ApplyMetrics(const urnet::ReliabilityMetrics& metrics) {
@@ -1534,7 +995,7 @@ void DeveloperPage::ApplyExits(const std::vector<urnet::Exit>& exits) {
   if (exitsBody_ == nullptr) return;
 
   // Exits with no client id are DROPPED entirely: no stable identity means
-  // nothing to migrate and nothing to name the row with — never mint a label.
+  // nothing to name the row with — never mint a label.
   std::vector<const urnet::Exit*> rows;
   std::string identity;
   for (const urnet::Exit& exit : exits) {
@@ -1558,45 +1019,10 @@ void DeveloperPage::ApplyExits(const std::vector<urnet::Exit>& exits) {
                                               T_("dev_no_exits", "No exits. Connect first.")));
     }
     for (const urnet::Exit* exit : rows) {
-      const std::string clientId = *exit->ClientId;
-      const std::string shortId = ShortId(clientId);
-      kit::PaneTableRow row = kit::MakePaneTableRow(kExitColumns, kExitRowHeight, 1);
+      kit::PaneTableRow row = kit::MakePaneTableRow(kExitColumns, kTableRowHeight, 1);
       PrepCell(*row.cells[0], "ur-mono-13");
-      auto* cluster = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
-      cluster->set_valign(Gtk::Align::CENTER);
-      cluster->set_hexpand(false);
-      cluster->set_size_request(kExitActionsWidthPx, -1);
-
-      // Migrate is NOT destructive — it moves flows off an exit — so it wears
-      // the accent, not danger.
-      auto* migrate = MakeActionButton(T_("dev_migrate", "Migrate"));
-      migrate->set_halign(Gtk::Align::CENTER);
-      kit::SetAccessibleLabel(*migrate,
-                              Glib::ustring(T_("dev_migrate", "Migrate")) + " " + shortId);
-      migrate->signal_clicked().connect([this, clientId, shortId] {
-        RunAction(Action::MigrateExit,
-                  Glib::ustring(T_("dev_migrated_exit", "Migrated exit")) + " " + shortId,
-                  clientId);
-      });
-      cluster->append(*migrate);
-
-      auto addFault = [&](const char* key, const char* english, Fault fault) {
-        auto* button = MakeDangerButton(T_(key, english));
-        kit::SetAccessibleLabel(*button, Glib::ustring(T_(key, english)) + " " + shortId);
-        button->signal_clicked().connect(
-            [this, fault, clientId] { RunFaultAction(fault, clientId); });
-        cluster->append(*button);
-      };
-      addFault("dev_drop_exit", "Drop", Fault::Drop);
-      // Stall and Unstall are BOTH always shown and enabled: urnet::Exit
-      // carries no stalled flag, so the client cannot know which one is
-      // meaningful, and a toggle would have to lie about its state.
-      addFault("dev_stall_exit", "Stall", Fault::Stall);
-      addFault("dev_unstall", "Unstall", Fault::Unstall);
-
-      if (auto* inner = RowInner(row.root)) inner->append(*cluster);
       exitsBody_->append(*row.root);
-      exitRows_.push_back(ExitRowUi{clientId, row.cells});
+      exitRows_.push_back(ExitRowUi{*exit->ClientId, row.cells});
     }
   }
 
@@ -1691,74 +1117,6 @@ void DeveloperPage::ApplyDestinations(
   }
 }
 
-void DeveloperPage::ApplyProbeSuite(const Snapshot& snap) {
-  if (probeState_ != nullptr) {
-    SetLineOrCollapse(probeState_,
-                      snap.probeSuiteRunning
-                          ? T_("dev_probe_suite_running", "Running.")
-                          : T_("dev_probe_suite_idle", "Not running."),
-                      13, snap.probeSuiteRunning ? &kUrAccent : &kUrTextMuted);
-  }
-  if (probeStartBtn_) probeStartBtn_->set_sensitive(!snap.probeSuiteRunning);
-  if (probeStopBtn_) probeStopBtn_->set_sensitive(snap.probeSuiteRunning);
-  if (probeBody_ == nullptr) return;
-
-  // A target legitimately appears once per probe kind, so the identity is
-  // Name + "/" + Kind — a repeating suite rewrites its latencies in place.
-  std::string identity;
-  for (const urnet::ProbeResult& result : snap.probeResults) {
-    identity += result.Name + "/" + result.Kind + ";";
-  }
-  if (!probeIdentity_ || *probeIdentity_ != identity) {
-    probeIdentity_ = identity;
-    probeRows_.clear();
-    RemoveAllChildren(*probeBody_);
-    if (snap.probeResults.empty()) {
-      probeBody_->append(*kit::MakeEmptyState(
-          "system-search-symbolic",
-          T_("dev_no_probe_results", "No probe results yet. Start the suite.")));
-    }
-    for (size_t index = 0; index < snap.probeResults.size(); ++index) {
-      kit::PaneTableRow row = kit::MakePaneTableRow(kProbeColumns, kTableRowHeight, 1);
-      PrepCell(*row.cells[0], "ur-mono-13");
-      probeBody_->append(*row.root);
-      probeRows_.push_back(LabelRowUi{row.cells});
-    }
-  }
-
-  if (probeRows_.size() != snap.probeResults.size()) return;
-  for (size_t index = 0; index < snap.probeResults.size(); ++index) {
-    const urnet::ProbeResult& result = snap.probeResults[index];
-    const std::vector<Gtk::Label*>& cells = probeRows_[index].cells;
-    WriteCell(*cells[0], result.Name, 13, nullptr);
-    WriteCell(*cells[1], result.Kind, 12, &kUrTextMuted);
-    // A zero stage means "did not happen / not measured" — an HTTP probe handed
-    // an address records no DNS time, and rendering 0ms would claim a
-    // measurement that was never taken.
-    auto stage = [](int64_t ms) {
-      return ms <= 0 ? std::string("—") : std::to_string(ms) + "ms";
-    };
-    WriteCell(*cells[2], stage(result.DnsMillis), 12, &kUrTextMuted);
-    WriteCell(*cells[3], stage(result.ConnectMillis), 12, &kUrTextMuted);
-    WriteCell(*cells[4], stage(result.TtfbMillis), 12, &kUrTextMuted);
-    WriteCell(*cells[5], stage(result.TotalMillis), 12, &kUrTextMuted);
-    if (result.Ok) {
-      Glib::ustring outcome = T_("dev_probe_ok", "ok");
-      if (result.ByteCount > 0) {
-        outcome += " · " + FormatByteCountCompact(result.ByteCount);
-      }
-      WriteCell(*cells[6], outcome, 12, &kUrTextMuted);
-    } else {
-      // the SDK error VERBATIM when it has one: new go-side failures render
-      // without an app update
-      WriteCell(*cells[6],
-                result.Error.empty() ? Glib::ustring(T_("dev_probe_failed", "failed"))
-                                     : Glib::ustring(result.Error),
-                12, &kUrDanger);
-    }
-  }
-}
-
 void DeveloperPage::SetLastAction(const Glib::ustring& text) {
   SetLineOrCollapse(lastAction_, text, 12, &kUrTextMuted);
 }
@@ -1800,7 +1158,7 @@ void DeveloperPage::AppendSessionLogRow(const ctl::LogLine& line) {
 
   const ThemedRgba* messageColor = &kUrTextMuted;
   if (LineIsReliability(line.text)) {
-    messageColor = &kUrAccent;  // the stream the knobs above are judged by
+    messageColor = &kUrAccent;
   } else if (LineIsFailure(line.text)) {
     messageColor = &kUrDanger;
   }
@@ -1986,330 +1344,29 @@ void DeveloperPage::SaveSessionLog() {
   g_object_unref(dialog);
 }
 
-// ---- actions (spec §2.12) ---------------------------------------------------
+// ---- the counters' reset ----------------------------------------------------
 
-void DeveloperPage::RunAction(Action action, const Glib::ustring& described,
-                              const std::string& exitClientId) {
-  auto alive = alive_;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  bridge_.Submit([this, alive, epoch, seen, action, described, exitClientId] {
-    ActionOutcome outcome;
-    // the lock ends with this block, before ReadSnapshot takes it again
-    if (std::unique_lock<std::mutex> deviceLock;
-        urnet::DeviceRemote* const lockedDevice = host_.LockedDevice(deviceLock)) {
-      urnet::DeviceRemote& device = *lockedDevice;
-      try {
-        switch (action) {
-          case Action::ResetMetrics:
-            device.resetReliabilityMetrics();
-            outcome.issued = true;
-            break;
-          case Action::ResetSettings:
-            device.resetReliabilitySettings();
-            outcome.issued = true;
-            break;
-          case Action::SimulateNetworkChange:
-            device.simulateNetworkChange();
-            outcome.issued = true;
-            break;
-          case Action::Sync:
-            device.sync();
-            outcome.issued = true;
-            break;
-          case Action::ProbeAllExits: {
-            const int64_t count = device.probeAllExits();
-            outcome.issued = true;
-            // A NEGATIVE return is the SDK's not-found sentinel, NOT a count
-            // (the first windows version rendered "affected -1"); 0 IS a real
-            // answer, so the test is < 0 and never <= 0.
-            outcome.declined = count < 0;
-            outcome.hasCount = !outcome.declined;
-            outcome.count = count;
-            break;
-          }
-          case Action::MigrateExit: {
-            if (exitClientId.empty()) break;  // empty id = skip
-            const int64_t count = device.migrateExit(exitClientId);
-            outcome.issued = true;
-            outcome.declined = count < 0;
-            outcome.hasCount = !outcome.declined;
-            outcome.count = count;
-            break;
-          }
-        }
-      } catch (const std::exception& e) {
-        g_warning("developer: action threw: %s", e.what());
-        outcome = ActionOutcome{};
-      } catch (...) {
-        g_warning("developer: action threw");
-        outcome = ActionOutcome{};
-      }
-    }
-    // Every action path re-reads the snapshot and reapplies it BEFORE
-    // reporting, so the report lands under a readout that already moved.
-    const Snapshot snap = ReadSnapshot();
-    PostToMain([this, alive, epoch, seen, snap, outcome, described] {
-      if (!*alive || *epoch != seen) return;
-      ApplySnapshot(snap);
-      // The OUTCOME is reported after the fact — never "Requested: X" before
-      // submission, which with no session rendered a request line under "No
-      // session…".
-      Glib::ustring report;
-      if (!outcome.issued) {
-        report = T_("dev_not_issued", "Not issued: there is no live session to act on.");
-      } else if (outcome.declined) {
-        report = T_("dev_action_declined", "No change: the SDK declined that action.");
-      } else if (outcome.hasCount) {
-        report = described + ": " + T_("dev_count_affected", "affected") + " " +
-                 std::to_string(outcome.count);
-      } else {
-        report = Glib::ustring(T_("dev_requested", "Requested:")) + " " + described;
-      }
-      SetLastAction(report);
-    });
-  });
-}
-
-void DeveloperPage::RunFaultAction(Fault fault, const std::string& clientId) {
-  if (clientId.empty()) return;  // immediate-or-nothing: nothing to aim at
-  auto alive = alive_;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  const std::string shortId = ShortId(clientId);
-  bridge_.Submit([this, alive, epoch, seen, fault, clientId, shortId] {
-    bool issued = false;
-    bool ok = false;
-    // the lock ends with this block, before ReadSnapshot takes it again
-    if (std::unique_lock<std::mutex> deviceLock;
-        urnet::DeviceRemote* const lockedDevice = host_.LockedDevice(deviceLock)) {
-      urnet::DeviceRemote& device = *lockedDevice;
-      try {
-        // ONE call, no client-side retry, nothing queued into sync state: a
-        // drop replayed after an RPC reconnect hits a different, healthy exit
-        // (the SDK pins this with
-        // TestDeviceRemoteAdvancedModeActionsAreNeverQueued). No confirm modal
-        // either — the report line and the log naming the exit are the record.
-        switch (fault) {
-          case Fault::Drop:
-            ok = device.dropExit(clientId);
-            break;
-          case Fault::Stall:
-            ok = device.stallExit(clientId, true);
-            break;
-          case Fault::Unstall:
-            ok = device.stallExit(clientId, false);
-            break;
-        }
-        issued = true;
-      } catch (const std::exception& e) {
-        g_warning("developer: fault action threw: %s", e.what());
-      } catch (...) {
-        g_warning("developer: fault action threw");
-      }
-    }
-    const Snapshot snap = ReadSnapshot();
-    PostToMain([this, alive, epoch, seen, snap, fault, issued, ok, shortId] {
-      if (!*alive || *epoch != seen) return;
-      ApplySnapshot(snap);
-      Glib::ustring report;
-      if (!issued) {
-        report = T_("dev_not_issued", "Not issued: there is no live session to act on.");
-      } else if (!ok) {
-        // "the SDK did it" is separated from "the SDK declined": an action
-        // aimed at an exit that left the window says so instead of claiming
-        // success.
-        report = Glib::ustring(T_("dev_declined_exit",
-                                  "No change: the SDK declined that exit")) +
-                 " " + shortId;
-      } else {
-        switch (fault) {
-          case Fault::Drop:
-            report = Glib::ustring(T_("dev_dropped_exit", "Dropped exit")) + " " + shortId;
-            break;
-          case Fault::Stall:
-            report = Glib::ustring(T_("dev_stalled_exit", "Stalled exit")) + " " + shortId;
-            break;
-          case Fault::Unstall:
-            report = Glib::ustring(T_("dev_unstalled_exit", "Cleared stall on exit")) + " " +
-                     shortId;
-            break;
-        }
-      }
-      SetLastAction(report);
-    });
-  });
-}
-
-void DeveloperPage::RunShuffleExits() {
+void DeveloperPage::ResetMeasurements() {
   auto alive = alive_;
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   bridge_.Submit([this, alive, epoch, seen] {
-    bool issued = false;
     // the lock ends with this block, before ReadSnapshot takes it again
     if (std::unique_lock<std::mutex> deviceLock;
         urnet::DeviceRemote* const lockedDevice = host_.LockedDevice(deviceLock)) {
       try {
-        lockedDevice->shuffleExits();
-        issued = true;
+        lockedDevice->resetReliabilityMetrics();
       } catch (const std::exception& e) {
-        g_warning("developer: shuffleExits threw: %s", e.what());
+        g_warning("developer: resetReliabilityMetrics threw: %s", e.what());
       } catch (...) {
-        g_warning("developer: shuffleExits threw");
+        g_warning("developer: resetReliabilityMetrics threw");
       }
     }
     const Snapshot snap = ReadSnapshot();
-    PostToMain([this, alive, epoch, seen, snap, issued] {
+    PostToMain([this, alive, epoch, seen, snap] {
       if (!*alive || *epoch != seen) return;
       ApplySnapshot(snap);
-      // shuffleExits is void on both Device forms, so "requested" is the
-      // ceiling; the exits table above is where the reshuffle is visible.
-      SetLastAction(issued
-                        ? Glib::ustring(T_("dev_requested", "Requested:")) + " " +
-                              T_("dev_shuffle_exits", "Shuffle all exits")
-                        : Glib::ustring(T_("dev_not_issued",
-                                           "Not issued: there is no live session to act "
-                                           "on.")));
     });
-  });
-}
-
-void DeveloperPage::RunProbeSuite(bool start) {
-  auto alive = alive_;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  bridge_.Submit([this, alive, epoch, seen, start] {
-    bool issued = false;
-    bool started = false;
-    // the lock ends with this block, before ReadSnapshot takes it again
-    if (std::unique_lock<std::mutex> deviceLock;
-        urnet::DeviceRemote* const lockedDevice = host_.LockedDevice(deviceLock)) {
-      urnet::DeviceRemote& device = *lockedDevice;
-      try {
-        if (start) {
-          // NEVER a default-constructed ProbeSuiteConfig — that is a suite with
-          // zero concurrency and zero timeout, the same bug class as writing a
-          // zeroed ReliabilitySettings. The SDK's own defaults or nothing.
-          started = device.startProbeSuite(urnet::getDefaultProbeSuiteConfig());
-        } else {
-          device.stopProbeSuite();
-        }
-        issued = true;
-      } catch (const std::exception& e) {
-        g_warning("developer: probe suite call threw: %s", e.what());
-      } catch (...) {
-        g_warning("developer: probe suite call threw");
-      }
-    }
-    // Running state and results come back on the ordinary poll (one consistent
-    // read), not from the action.
-    const Snapshot snap = ReadSnapshot();
-    PostToMain([this, alive, epoch, seen, snap, start, issued, started] {
-      if (!*alive || *epoch != seen) return;
-      ApplySnapshot(snap);
-      Glib::ustring report;
-      if (!issued) {
-        report = T_("dev_not_issued", "Not issued: there is no live session to act on.");
-      } else if (!start) {
-        report = T_("dev_probe_suite_stopped", "Probe suite stopped");
-      } else if (started) {
-        report = T_("dev_probe_suite_started", "Probe suite started");
-      } else {
-        report = T_("dev_probe_suite_not_started",
-                    "Probe suite did not start: no live session, or one is already "
-                    "running.");
-      }
-      SetLastAction(report);
-    });
-  });
-}
-
-// ---- edit semantics (spec §2.11) --------------------------------------------
-
-void DeveloperPage::EditSettings(std::function<void(urnet::ReliabilitySettings&)> mutate) {
-  auto alive = alive_;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  bridge_.Submit([this, alive, epoch, seen, mutate] {
-    std::unique_lock<std::mutex> deviceLock;
-    urnet::DeviceRemote* const lockedDevice = host_.LockedDevice(deviceLock);
-    const bool haveDevice = lockedDevice != nullptr;
-    bool applied = false;
-    if (haveDevice) {
-      urnet::DeviceRemote& device = *lockedDevice;
-      try {
-        // Read-modify-write of the WHOLE struct from a FRESH read: an edit
-        // never writes from the snapshot on screen (one poll interval stale —
-        // it would revert concurrent changes), and the seven fields this UI
-        // never exposes round-trip untouched.
-        std::optional<urnet::ReliabilitySettings> current = device.getReliabilitySettings();
-        if (current) {
-          mutate(*current);
-          device.setReliabilitySettings(current);
-          applied = true;
-        }
-        // nullopt => NO-OP. Never substitute a default-constructed struct on
-        // the write path: a zeroed struct installs an all-zero override that
-        // disables the entire reliability stack, and sync() latches it.
-      } catch (const std::exception& e) {
-        g_warning("developer: settings edit threw: %s", e.what());
-      } catch (...) {
-        g_warning("developer: settings edit threw");
-      }
-    }
-    // the lock ends here, before ReadSnapshot takes it again
-    if (deviceLock.owns_lock()) deviceLock.unlock();
-    // Re-read what the device APPLIED, not what was asked.
-    const Snapshot snap = ReadSnapshot();
-    PostToMain([this, alive, epoch, seen, snap, haveDevice, applied] {
-      if (!*alive || *epoch != seen) return;
-      ApplySnapshot(snap);
-      if (applied) return;
-      // Never a silent spring-back: a write that could not happen says which
-      // of the two reasons it was.
-      SetLastAction(haveDevice
-                        ? T_("dev_not_applied",
-                             "Not applied: there is no reliability override in force to "
-                             "change.")
-                        : T_("dev_not_issued",
-                             "Not issued: there is no live session to act on."));
-    });
-  });
-}
-
-void DeveloperPage::OnBoolToggled(size_t uiIndex) {
-  if (applying_) return;  // echo guard: a snapshot is writing the controls
-  if (uiIndex >= boolRows_.size()) return;
-  const BoolRowUi& row = boolRows_[uiIndex];
-  const BoolSpec& spec = kBoolSpecs[row.specIndex];
-  const bool value = row.control->get_active();
-  auto field = spec.field;
-  EditSettings([field, value](urnet::ReliabilitySettings& settings) {
-    settings.*field = value;
-  });
-}
-
-void DeveloperPage::OnNumChanged(size_t uiIndex) {
-  if (applying_) return;
-  if (uiIndex >= numRows_.size()) return;
-  const NumRowUi& row = numRows_[uiIndex];
-  const NumSpec& spec = kNumSpecs[row.specIndex];
-  const double raw = row.control->get_value();
-  // A cleared box or a negative number writes NOTHING.
-  if (std::isnan(raw) || raw < 0.0) return;
-  // Clamp BEFORE the cast: a typed 1e30 cast straight to an integer is UB, not
-  // a big number.
-  const double maximum = spec.i64 ? 1e12 : 2147483647.0;
-  const int64_t value = static_cast<int64_t>(raw > maximum ? maximum : raw);
-  auto i64 = spec.i64;
-  auto i32 = spec.i32;
-  EditSettings([i64, i32, value](urnet::ReliabilitySettings& settings) {
-    if (i64 != nullptr) {
-      settings.*i64 = value;
-    } else if (i32 != nullptr) {
-      settings.*i32 = static_cast<int32_t>(value);
-    }
   });
 }
 

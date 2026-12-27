@@ -51,6 +51,8 @@ class DnsSheet : public Gtk::Window {
   // Loads the current settings and presents. Returns false (and does not
   // present) when no settings are available.
   bool Open();
+  // The account signed out: the next Open starts without its edits.
+  void ForgetEdits() { dismissed_ = false; }
 
   // Field-wise equality of two resolver settings, the selection (PresetId and
   // PresetPersonalId) included (nullopt server lists compare equal to empty
@@ -89,7 +91,8 @@ class DnsSheet : public Gtk::Window {
     Gtk::Switch* toggle = nullptr;
   };
   // What a re-seed does with an edit in progress: a pick or a profile id
-  // saved drops it; Fast DNS on connect, saved beside it, keeps it.
+  // saved drops it; Fast DNS on connect, saved beside it, keeps it, and so does
+  // the Open after the sheet was dismissed.
   enum class Edits { Drop, Keep };
   // What a written save does: a pick stays on the sheet to show what it
   // selected, Custom's Update closes it as the editor always did.
@@ -215,6 +218,7 @@ class DnsSheet : public Gtk::Window {
   std::string pendingPersonal_;
   // the profile id field's text, kept across a rebuild of its row
   std::string personalInput_;
+  bool dismissed_ = false;  // closed by Escape or a click outside
 
   // fixed widgets
   Gtk::ScrolledWindow* scroller_ = nullptr;

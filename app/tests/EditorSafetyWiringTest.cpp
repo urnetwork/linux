@@ -43,7 +43,8 @@ UR_TEST(EditorSafety_TheDnsUpdateIsACompareAndSet) {
                                   "Write(draft_, AfterWrite::Close, Edits::Drop);"));
   // unknown settings open no editor
   const std::string open = wiring::FunctionBody(sheet, "bool DnsSheet::Open() {");
-  UR_EXPECT_TRUE(wiring::Before(open, "if (!settings) return false;", "Seed(*settings, Edits::Drop);"));
+  UR_EXPECT_TRUE(wiring::Before(open, "if (!settings) return false;",
+                                "Seed(*settings, keep ? Edits::Keep : Edits::Drop);"));
 }
 
 UR_TEST(EditorSafety_TheTransportUpdateIsACompareAndSet) {

@@ -44,6 +44,8 @@ class ControlDohSection : public Gtk::Box {
   // Reads the space's servers into the box (again: every Load reads what the
   // SDK stores now).
   void Load();
+  // The box, whose draft the sheet keeps.
+  Gtk::TextView& Box() { return *urls_; }
 
  private:
   void UseChinaResolvers();

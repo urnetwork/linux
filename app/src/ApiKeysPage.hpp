@@ -152,6 +152,7 @@ class ApiKeysPage : public Gtk::Box {
   std::unique_ptr<Gtk::Window> createDialog_;
   CreateSheet sheet_;
   sigc::connection copiedTimer_;
+  sigc::connection createHold_;  // the end of the sheet's hold on a create that hangs
   std::unique_ptr<Gtk::Window> confirmDialog_;
 };
 

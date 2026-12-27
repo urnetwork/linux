@@ -479,7 +479,7 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   if (auto* window = dynamic_cast<Gtk::Window*>(over.get_root())) set_transient_for(*window);
   set_modal(true);
   set_default_size(kSheetWidth, -1);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
   // the heading says the title; the bar over it has the button that closes
   auto* bar = Gtk::make_managed<Gtk::HeaderBar>();
   bar->set_title_widget(*Gtk::make_managed<Gtk::Box>());

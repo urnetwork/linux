@@ -71,6 +71,8 @@ namespace {
 constexpr const char* kPreviewServiceVersion = "URNETWORK_PREVIEW_SERVICE_VERSION";
 #endif
 constexpr const char* kOnboardingPendingKey = "onboarding_pending";
+// the pending introduction was closed before its end, once
+constexpr const char* kOnboardingClosedOnceKey = "onboarding_closed_once";
 // the auth code sign-in's line for a sign-in whose outcome is unknown
 constexpr ApiLine kCodeSignInUnconfirmedLine{
     "auth_code_outcome_unknown",
@@ -235,8 +237,10 @@ Glib::ustring DaemonAuthRefusalCopy(DaemonAuthOutcome outcome, const std::string
 
 }  // namespace
 
-MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*this, host) {
+MainWindow::MainWindow(SdkHost& host)
+    : host_(host), balance_(host), reengage_(*this, host), crashReportPrompt_(*this, host) {
   set_title("URnetwork");
+  IgnoreDismissalEcho(*this);
   // A link that could not be opened after its launch began (the portal found
   // no handler and there is no systemd-run, or systemd-run could not make its
   // scope): said here, as a refused launch is said where it was asked
@@ -297,10 +301,17 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   reengage_.on_turn_on_auto_connect = [this] {
     if (settingsPage_) settingsPage_->TurnOnAutoConnect();
   };
-  reengage_.sheet_showing = [this] {
+  const auto sheetShowing = [this] {
     return sheetOpen_ || (onboarding_ && onboarding_->get_visible()) ||
            (computePage_ && computePage_->get_visible()) ||
            (namePage_ && namePage_->get_visible());
+  };
+  // one question at a time, whichever comes first
+  reengage_.sheet_showing = [this, sheetShowing] {
+    return sheetShowing() || crashReportPrompt_.IsOpen();
+  };
+  crashReportPrompt_.sheet_showing = [this, sheetShowing] {
+    return sheetShowing() || reengage_.SheetOpen();
   };
   // The product-updates prompt opens over Connect only, and its Open Settings
   // opens Settings at the product-updates row for a visit whose tick records
@@ -397,6 +408,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     if (windowVisible_) drawerEventsOwed_ = true;
     balance_.SetWindowVisible(windowVisible_);
     UpdateCarouselRunning();
+    UpdateSignInMethods();
     if (connectPage_) connectPage_->SetPresentationActive(windowVisible_);
     if (earningsPage_) earningsPage_->SetPresentationActive(windowVisible_);
     // the Sessions controller's foreground (its visibility is the page's map)
@@ -418,6 +430,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // the welcome back (once per run), then the product-updates prompt
     // (ReengageHost)
     reengage_.SetPresenting(windowVisible_);
+    // the first showing asks whether to send what a crash left
+    crashReportPrompt_.SetPresenting(windowVisible_);
     if (windowVisible_) {
       // The reading is RE-READ, never replayed, but not here: the queued
       // SetPresentationActive(true) above hands on the reading its own
@@ -445,6 +459,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // to finish whenever it shows
   stack_.property_visible_child_name().signal_changed().connect([this] {
     UpdateCarouselRunning();
+    UpdateSignInMethods();
     if (stack_.get_visible_child_name() == "login") {
       RefreshFinishSigningIn();
       ShowDeletedNetwork();
@@ -701,6 +716,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       if (event == DrawerEvent::AdvancedSettings) {
         if (connectPage_) connectPage_->OnHostEvent(event);
         if (host_.CommandsBusy()) drawerEventsOwed_ = true;
+        return;
+      }
+      // The Optimize row draws what its listener told and reads nothing under
+      // the device's state lock, so its ring moves on while a command runs.
+      if (event == DrawerEvent::Optimize) {
+        if (windowVisible_ && connectPage_) connectPage_->OnOptimizeEvent();
         return;
       }
       // While commands are outstanding the re-reads below would wait on the
@@ -1228,11 +1249,12 @@ void MainWindow::BuildLogin() {
   finishSignInNotice_->set_visible(false);
   pillGroup->append(*finishSignInNotice_);
   pillGroup->append(*finishSignInBtn_);
-  // the single sign-on stack: the sdk's with no api list (no read when the
-  // screen opens, owner 2026-12-07)
+  // the single sign-on stack: every button until the step shows, then the
+  // sdk's rows (UpdateSignInMethods)
   ssoStack_ = Gtk::make_managed<SsoButtonStack>(12);
   ssoStack_->on_press = [this](sso::Provider provider) { OnSso(sso::ProviderId(provider)); };
-  ssoStack_->Apply(SdkHost::DefaultSignInStack());
+  ssoStack_->on_off_press = [this](sso::Provider provider) { SetLoginError(SsoOffLine(provider)); };
+  ssoStack_->Apply(sso::BuildRows());
   pillGroup->append(*ssoStack_);
   auto* instant =
       MakeUrButton(T_("create_instant_account", "Create Instant Account"), false);
@@ -1366,9 +1388,10 @@ void MainWindow::BuildLogin() {
       loginError_.set_text("");
       loginUserAuth_.clear();
       RefreshConnectionRegionControl();  // the new space's own region
-      // the single sign-on stack is the sdk's, whatever the api: no read
-      if (ssoStack_) ssoStack_->Apply(SdkHost::DefaultSignInStack());
+      // the new space's own sign-in buttons
+      signInMethods_.Close();
       stack_.set_visible_child("login");
+      UpdateSignInMethods();
     };
     networkServerSheet_->present();
   });
@@ -2207,6 +2230,14 @@ void MainWindow::FinishSignIn(const std::function<void(std::function<void(AuthRe
 void MainWindow::UpdateCarouselRunning() {
   if (!carousel_) return;
   carousel_->SetActive(windowVisible_ && stack_.get_visible_child_name() == "login");
+}
+
+void MainWindow::UpdateSignInMethods() {
+  if (!windowVisible_ || host_.IsLoggedIn()) {
+    signInMethods_.Close();
+  } else if (stack_.get_visible_child_name() == "login") {
+    signInMethods_.Show();
+  }
 }
 
 // The signed-out Hero Bloom (motion-overhaul spec §2.1): the hero springs
@@ -3761,6 +3792,7 @@ void MainWindow::ShowGuestSignIn() {
                      if (g_strcmp0(response, "add") == 0) window->OpenGuestSignIn();
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3811,6 +3843,7 @@ void MainWindow::AskBeforeSignOut(std::function<void()> signOut) {
       }),
       new Ctx{this, guestSignInSession_, *guestSignInSession_, std::move(signOut)},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3906,6 +3939,7 @@ void MainWindow::OnUseCode() {
       }),
       new Ctx{this, field},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3934,6 +3968,7 @@ void MainWindow::OnSolanaChooser() {
                      }
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -4171,11 +4206,7 @@ void MainWindow::HandleOnboardingLink(const std::string& url) {
       break;
     case OnboardingLink::Offer:
       if (balance_.OfferActive()) {
-        if (!onboarding_) {
-          onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
-          onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
-          onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
-        }
+        EnsureOnboarding();
         onboarding_->OpenOffer();
       } else {
         OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK, "");
@@ -4223,20 +4254,32 @@ void MainWindow::OpenTop200Claim() {
   earningsPage_->OpenTop200Screen();
 }
 
+void MainWindow::EnsureOnboarding() {
+  if (onboarding_) return;
+  onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
+  onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
+  const auto keep = [](const OnboardingPending& now) {
+    prefs::SetAll({{kOnboardingPendingKey, now.pending}, {kOnboardingClosedOnceKey, now.closedOnce}});
+  };
+  onboarding_->on_finished = [keep] { keep({}); };
+  onboarding_->on_closed = [this, keep] {
+    onboardingClosed_ = true;
+    keep(OnboardingAfterClose({prefs::Get<bool>(kOnboardingPendingKey, false),
+                               prefs::Get<bool>(kOnboardingClosedOnceKey, false)}));
+  };
+}
+
 void MainWindow::OpenOnboardingIfPending() {
   if (!prefs::Get<bool>(kOnboardingPendingKey, false)) return;
   Glib::signal_timeout().connect_once([this] {
     if (!prefs::Get<bool>(kOnboardingPendingKey, false)) return;
     // A repeated logged-in transition (the session reconnecting, a second auth
     // event) must not restart a flow that is already on screen: Open() resets
-    // it to page 1. The persisted pending pref is the only gate; it is cleared
-    // when the flow hides for any reason (Get connected, Skip, Escape, close).
-    if (onboarding_ && onboarding_->get_visible()) return;
-    if (!onboarding_) {
-      onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
-      onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
-      onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
-    }
+    // it to page 1. The persisted pending pref is the gate: cleared at the
+    // flow's end (Get connected, Skip), kept once when it is closed before
+    // that, which brings it back at the next start and not before.
+    if (onboardingClosed_ || (onboarding_ && onboarding_->get_visible())) return;
+    EnsureOnboarding();
     onboarding_->Open();
   }, 600);
 }
@@ -4476,6 +4519,10 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // sign-out before it finished must not show it to the next account signed
     // in (each network starts fresh).
     prefs::Set(kOnboardingPendingKey, false);
+    prefs::Set(kOnboardingClosedOnceKey, false);
+    onboardingClosed_ = false;
+    // and what the departed account had typed into a dialog
+    ForgetDrafts();
     // sign-out lands back on the initial step with a clean login flow
     loginUserAuth_.clear();
     password_.set_text("");
@@ -4995,6 +5042,7 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
                                    nullptr);
   adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "close");
   adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -5055,11 +5103,7 @@ void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) 
 }
 
 void MainWindow::OpenOutOfDataOffer() {
-  if (!onboarding_) {
-    onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_, computeBar_);
-    onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
-    onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
-  }
+  EnsureOnboarding();
   // the offer page on its own, as the email's offer link opens it: no intro
   // step, no issue of its own, its impressions from out_of_data
   onboarding_->OpenOffer(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, plan_alerts::kOfferSurfaceOutOfData);
@@ -5101,6 +5145,7 @@ void MainWindow::ShowOutOfDataProDialog() {
                      }
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -5929,7 +5974,10 @@ void MainWindow::OpenFromReengageReminder(const Glib::VariantBase& target) {
   present();
 }
 
-void MainWindow::NoteAppEnding() { reengage_.Ending(); }
+void MainWindow::NoteAppEnding() {
+  reengage_.Ending();
+  crashReportPrompt_.Ending();
+}
 
 namespace {
 // The clock the balance store stamps its fetches with. It runs through a
