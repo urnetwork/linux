@@ -95,7 +95,7 @@ void RoleChangeSheet::Show(const std::optional<Change>& change) {
                                      : PersonName(change->email);
   if (!told) {
     face.act = Action{T_("team_role_change", "Change role"), [this, id] { acts_.confirm(id); },
-                      false, step == urnet::SidecarTeamStepConfirm};
+                      false, change->can_confirm};
     face.act->approves = asks;
     face.busy = sending;
   }

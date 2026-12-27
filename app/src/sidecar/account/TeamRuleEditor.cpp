@@ -254,8 +254,7 @@ void RuleEditorPart::OpenField(const std::string& id) {
              });
   } else if (id == urnet::SidecarTeamRuleFieldMaxDuration) {
     std::vector<Option> options;
-    for (const int64_t lasts :
-         LastsOptions(editor_.max_duration_millis, urnet::SidecarTeamRuleNoEnd))
+    for (const int64_t lasts : ValuesOf(editor_.max_duration_choices))
       options.push_back({std::to_string(lasts), LastsText(lasts)});
     OpenPick(FieldTitle(id), options, std::to_string(editor_.max_duration_millis),
              [this](const std::string& lasts) {

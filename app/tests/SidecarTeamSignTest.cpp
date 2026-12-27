@@ -6,82 +6,39 @@
 
 #include <string>
 
-#include "sidecar/account/TeamSignRules.hpp"
-
 namespace {
 
 namespace wiring = urnw::testing::wiring;
-using urnw::sidecar::account::MissingAfter;
-using urnw::sidecar::account::SignSteps;
-using Open = SignSteps::Open;
 
 }  // namespace
 
-UR_TEST(SidecarTeamSign_IsOpenedOnceForWhatTheChangeSays) {
-  SignSteps steps;
-  UR_EXPECT_TRUE(!steps.Opens("", "", nullptr));
-  UR_EXPECT_TRUE(steps.Opens("1", "ana: member to admin", nullptr));
-  UR_EXPECT_TRUE(!steps.Opens("1", "ana: member to admin", nullptr));
-  const Open open{7, "1"};
-  UR_EXPECT_TRUE(!steps.Opens("1", "ana: member to admin", &open));
-  // it says something else now
-  UR_EXPECT_TRUE(steps.Opens("1", "ana: member to owner", &open));
-  // the page was left and is open again
-  UR_EXPECT_TRUE(!steps.Opens("", "", &open));
-  UR_EXPECT_TRUE(steps.Opens("1", "ana: member to owner", &open));
-}
-
-UR_TEST(SidecarTeamSign_AFailedTryIsOfferedAgainAndAFailedOpeningIsNot) {
-  SignSteps steps;
-  steps.Opens("1", "a", nullptr);
-  Open open{7, "1", false, true};
-  // never opened: another ask would fail the same way, without an end
-  UR_EXPECT_TRUE(!steps.Opens("1", "a", &open));
-  steps.Confirmed(7);
-  UR_EXPECT_TRUE(steps.Opens("1", "a", &open));
-  UR_EXPECT_TRUE(!steps.Opens("1", "a", &open));
-}
-
-UR_TEST(SidecarTeamSign_WhatMayBeSignedIsNotOfferedAgainAtOnce) {
-  SignSteps steps;
-  steps.Opens("1", "a", nullptr);
-  steps.Confirmed(7);
-  const Open open{7, "1", false, true, true};
-  UR_EXPECT_TRUE(!steps.Opens("1", "a", &open));
-  // the page was left, and the list was looked at
-  UR_EXPECT_TRUE(!steps.Opens("", "", &open));
-  UR_EXPECT_TRUE(steps.Opens("1", "a", &open));
-}
-
-UR_TEST(SidecarTeamSign_WhatIsOnItsWayIsLeftAlone) {
-  SignSteps steps;
-  steps.Opens("1", "a", nullptr);
-  const Open sending{7, "1", true};
-  UR_EXPECT_TRUE(!steps.Opens("1", "b", &sending));
-  UR_EXPECT_TRUE(!steps.Closes("", &sending));
-}
-
-UR_TEST(SidecarTeamSign_LeavingItsPageLetsGoOnce) {
-  SignSteps steps;
-  const Open open{7, "1"};
-  UR_EXPECT_TRUE(!steps.Closes("1", &open));
-  UR_EXPECT_TRUE(steps.Closes("", &open));
-  UR_EXPECT_TRUE(!steps.Closes("", &open));
-  const Open next{8, "1"};
-  UR_EXPECT_TRUE(steps.Closes("2", &next));
-  UR_EXPECT_TRUE(!steps.Closes("2", nullptr));
-}
-
-UR_TEST(SidecarTeamSign_CountsWhatIsMissingAfterThisOne) {
-  UR_EXPECT_TRUE(MissingAfter(3, 1) == 1);
-  UR_EXPECT_TRUE(MissingAfter(2, 1) == 0);
-  UR_EXPECT_TRUE(MissingAfter(2, 2) == 0);
+// The sdk says why a change can't be signed, and only one without a reason has the button.
+UR_TEST(SidecarTeamSign_OnlyAChangeWithoutAReasonHasTheButton) {
+  const std::string page = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
+  const std::string sign = wiring::FunctionBody(page, "void ShowSign(");
+  UR_EXPECT_TRUE(wiring::Contains(
+      sign, "const bool may = found && found->reason_id.empty() && became_.empty();"));
+  UR_EXPECT_TRUE(wiring::Before(sign, "if (!may) {", "c.confirmSign(id)"));
+  // a question for each thing the change says, and a new one after a try that failed
+  UR_EXPECT_TRUE(wiring::Contains(sign, "bool asks = may && asked_ != request;"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.openSign(key)"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.cancelSign(id)"));
+  // the count is the sdk's
+  UR_EXPECT_TRUE(wiring::Contains(sign, "sign->missing_after"));
+  const std::string reason = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/TeamAccessWords.cpp"), "std::string ChangeReason(");
+  for (const char* id :
+       {"SidecarTeamChangeSigned", "SidecarTeamChangeNotCounted", "SidecarTeamChangeNotShown",
+        "SidecarTeamChangeSuperseded", "SidecarTeamChangeAllAdmins", "SidecarTeamChangeNoDevice",
+        "SidecarTeamChangeOwnerFirst", "SidecarTeamChangeOnApprovals", "SidecarTeamChangeNoAnswer",
+        "SidecarTeamErrorAddressUnconfirmed"})
+    UR_EXPECT_TRUE_MSG(id, wiring::Contains(reason, id));
 }
 
 UR_TEST(SidecarTeamSign_NothingIsSignedBeforeItsEndWasSeen) {
   const std::string rules = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
   UR_EXPECT_TRUE(wiring::CountOf(rules, "c.confirmSign(") == 1);
-  UR_EXPECT_TRUE(wiring::Contains(rules, "sign.approves = true;"));
+  UR_EXPECT_TRUE(wiring::Contains(rules, "act.approves = true;"));
   UR_EXPECT_TRUE(wiring::Contains(rules, "SetFootRequest(may ? request : std::string());"));
   const std::string role = wiring::ReadCode("sidecar/account/TeamRoleChange.cpp");
   UR_EXPECT_TRUE(wiring::Contains(role, "face.act->approves = asks;"));
@@ -113,7 +70,7 @@ UR_TEST(SidecarTeamSign_SaysWhereAnOwnerHasToSign) {
   UR_EXPECT_TRUE(wiring::Contains(words, "if (change.needs_owner) notes.push_back(OwnerSigns());"));
   // "still missing: 0" is no answer where an Owner's signature is
   const std::string rules = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(rules, "else if (0 < missing)"));
+  UR_EXPECT_TRUE(wiring::Contains(rules, "else if (sign && 0 < sign->missing_after)"));
 }
 
 // Further seats of a Team whose first ones a store sold are bought without a note, and a button

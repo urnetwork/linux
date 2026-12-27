@@ -564,7 +564,6 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   // Each opening of the sheet has a controller of its own.
   void OpenLeaving(const std::string& team) {
     EndLeaving();
-    leavesTeam_ = team;
     leave_.Open(team, keyAtRisk_);
     StartLeaving();
   }
@@ -608,29 +607,22 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     leaving_.reset();
   }
 
-  // Sent once: the window keeps the sign-in it is sent by, and ends that one alone.
+  // Sent once. The sdk's host hears that they left, and ends this sign-in alone.
   void Leave(int64_t id) {
-    const auto& begin = this->context().host.window().leaveTeam;
-    if (!begin || !leaving_) return;
-    leaving_->Act([id, left = begin(leavesTeam_)](const Leaving& c) { c.confirm(id, left); });
+    if (leaving_) leaving_->Act([id](const Leaving& c) { c.confirm(id, {}); });
   }
 
   void ShowDeletion(const std::optional<urnet::SidecarTeamDeletion>& deletion) {
     deletion_.Show(deletion, keyAtRisk_);
     if (!deletion) deleting_ = 0;
-    if (deletion && deletion->id == deleting_ &&
-        deletion->state_id == urnet::SidecarTeamStepFailed && deletionFailed_)
-      std::exchange(deletionFailed_, {})();
   }
 
-  // Sent once: the window keeps the sign-in it is sent by, and ends that one alone.
+  // Sent once. The sdk's host hears that the Team is gone, clears this computer of it, and ends
+  // this sign-in alone.
   void Delete(int64_t id) {
-    const auto& begin = this->context().host.window().deleteTeam;
-    if (!begin || deleting_ == id) return;
+    if (deleting_ == id) return;
     deleting_ = id;
-    auto told = begin();
-    deletionFailed_ = std::move(told.failed);
-    Act([id, gone = std::move(told.gone)](const Controller& c) { c.confirmDeletion(id, gone); });
+    Act([id](const Controller& c) { c.confirmDeletion(id, {}); });
   }
 
   HeadRead read_;
@@ -654,11 +646,10 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   ActSheet ownKeys_;
   TeamLeaveSheet leave_;
   std::unique_ptr<ControllerHolder<Leaving, TeamLeaveSheet::Snapshot>> leaving_;
-  std::string leavesTeam_;  // the Team that is being left, by its name
+
   TeamDeleteSheet deletion_;
   bool keyAtRisk_ = false;
   int64_t deleting_ = 0;  // the deletion that was confirmed
-  std::function<void()> deletionFailed_;
 };
 
 // ---- the person's networks (A3) --------------------------------------------------------

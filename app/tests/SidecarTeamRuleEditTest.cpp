@@ -14,7 +14,6 @@
 namespace {
 
 namespace wiring = urnw::testing::wiring;
-using urnw::sidecar::account::LastsOptions;
 using urnw::sidecar::account::RecordWords;
 using urnw::sidecar::account::RuleActs;
 using urnw::sidecar::account::RuleActsOf;
@@ -49,18 +48,6 @@ UR_TEST(SidecarTeamRuleEdit_AMarkSaysWhatCanBeDone) {
   // a rule that the person wanted gone is nothing to keep
   const RuleActs gone = RuleActsOf(true, "conflict", "removed");
   UR_EXPECT_TRUE(gone.undo && !gone.keep && !gone.edit);
-}
-
-UR_TEST(SidecarTeamRuleEdit_WhatARuleSaysIsAmongTheChoices) {
-  const std::vector<int64_t> usual = LastsOptions(8 * kHour, kNoEnd);
-  UR_EXPECT_EQ(size_t{7}, usual.size());
-  UR_EXPECT_EQ(kNoEnd, usual.back());
-  const std::vector<int64_t> own = LastsOptions(3 * kHour, kNoEnd);
-  UR_EXPECT_EQ(size_t{8}, own.size());
-  UR_EXPECT_TRUE(std::is_sorted(own.begin(), own.end()));
-  UR_EXPECT_TRUE(std::find(own.begin(), own.end(), 3 * kHour) != own.end());
-  // one that says nothing yet adds nothing
-  UR_EXPECT_EQ(size_t{7}, LastsOptions(0, kNoEnd).size());
 }
 
 // A save without an answer may have gone through, so nobody is told that it didn't.

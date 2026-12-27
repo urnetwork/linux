@@ -13,6 +13,8 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
+#include "sidecar/account/TeamRoleChange.hpp"
+#include "sidecar/account/TeamRulesChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -109,6 +111,15 @@ ActWords WordsFor(const Change& change) {
             {T_("team_groups_take_effect",
                 "They lose what the role lets them reach and manage.")}};
   return {};
+}
+
+std::string FailedText(const Change& change) {
+  if (change.error_id == urnet::SidecarTeamGroupErrorPolicy)
+    return T_("team_groups_error_policy",
+              "The access rules don’t allow this change. Open them to see why.");
+  if (change.error_id == urnet::SidecarTeamErrorPresence)
+    return SignatureError(change.error_id, change.presence_id);
+  return RefusalText(change.error_id, change.error_message);
 }
 
 class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGroup> {
@@ -309,7 +320,8 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
     const int64_t id = face.id = change->id;
     face.phase = done || failed ? change->state_id : "confirm";
     face.title = words.title;
-    if (!done && !failed) {
+    const bool known = KnowsRulesWarnings(change->warnings);
+    if (!done && !failed && known) {
       face.act = Action{words.act,
                         [this, id] { Act([id](const Controller& c) { c.confirmChange(id); }); },
                         change->act_id == urnet::SidecarTeamGroupTake, change->can_send};
@@ -319,16 +331,30 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
     if (!change_.Show(face)) return;
     Gtk::Box& column = change_.column();
     if (failed) {
-      column.append(*MakeParagraph(RefusalText(change->error_id, change->error_message)));
+      column.append(*MakeParagraph(FailedText(*change)));
       return;
     }
     if (done) {
-      column.append(*MakeParagraph(change->waits
+      column.append(*MakeParagraph(
+          change->pending ? T_("team_sign_pending",
+                               "Signed on this device. We couldn’t confirm that it arrived, so "
+                               "it’s sent again once you’re online.")
+          : change->waits
                                        ? T_("team_groups_waits", "Waiting for the other signatures.")
                                        : T_("done", "Done")));
       return;
     }
+    if (!known) {
+      column.append(*MakeParagraph(T_("team_change_not_shown",
+                                      "This app can’t show all of this change, so you can’t agree "
+                                      "to it here. Update the app.")));
+      return;
+    }
     for (const std::string& line : words.effect) column.append(*MakeParagraph(line));
+    AddRulesWarnings(column, change->warnings, change->needs_understood, change->understood,
+                     [this, id](bool on) {
+                       Act([id, on](const Controller& c) { c.setChangeUnderstood(id, on); });
+                     });
     // by name and whole: the press is a yes to each of them
     if (!ValuesOf(change->people).empty()) {
       auto* card = Gtk::make_managed<Group>();

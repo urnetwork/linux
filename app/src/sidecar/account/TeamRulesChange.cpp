@@ -167,10 +167,7 @@ bool SaysAll(const Change& change) {
       if (EffectWords(effect).empty()) return false;
     }
   }
-  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(change.warnings)) {
-    if (WarningWords(warning).empty()) return false;
-  }
-  return true;
+  return KnowsRulesWarnings(change.warnings);
 }
 
 std::string CheckWords(const urnet::SidecarTeamRulesFailedCheck& failed) {
@@ -345,21 +342,8 @@ void RulesChangeSheet::FillAsked(const Change& change) {
   if (const std::string turns = SwitchWords(change); !turns.empty())
     words.append(*MakeParagraph(turns));
 
-  Group* warned = nullptr;
-  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(change.warnings)) {
-    if (!warned) {
-      warned = Gtk::make_managed<Group>();
-      words.append(*warned);
-    }
-    AddLine(*warned, WarningWords(warning))->SetIcon("dialog-warning-symbolic");
-  }
-  if (change.needs_understood) {
-    auto* card = Gtk::make_managed<Group>();
-    AddLine(*card, T_("bot_run_understand", "I understand"))
-        ->SetSwitch(change.understood,
-                    [this, id = change.id](bool on) { calls_.understand(id, on); });
-    words.append(*card);
-  }
+  AddRulesWarnings(words, change.warnings, change.needs_understood, change.understood,
+                   [this, id = change.id](bool on) { calls_.understand(id, on); });
 
   AddEffects(words, T_("team_rules_gains", "Who gets access"), change.gains);
   AddEffects(words, T_("team_rules_loses", "Who loses access"), change.loses);
@@ -420,6 +404,32 @@ std::vector<FootButton> DraftFoot(Gtk::Widget& over, int64_t edits,
             }}},
           {ButtonKind::Primary,
            {T_("bot_thr_review", "Review"), std::move(review), false, reviewReasonId.empty()}}};
+}
+
+bool KnowsRulesWarnings(const std::optional<urnet::SidecarTeamRulesWarningList>& warnings) {
+  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(warnings)) {
+    if (WarningWords(warning).empty()) return false;
+  }
+  return true;
+}
+
+void AddRulesWarnings(Gtk::Box& words,
+                      const std::optional<urnet::SidecarTeamRulesWarningList>& warnings,
+                      bool needsUnderstood, bool understood,
+                      std::function<void(bool understood)> understand) {
+  Group* warned = nullptr;
+  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(warnings)) {
+    if (!warned) {
+      warned = Gtk::make_managed<Group>();
+      words.append(*warned);
+    }
+    AddLine(*warned, WarningWords(warning))->SetIcon("dialog-warning-symbolic");
+  }
+  if (!needsUnderstood) return;
+  auto* card = Gtk::make_managed<Group>();
+  AddLine(*card, T_("bot_run_understand", "I understand"))
+      ->SetSwitch(understood, std::move(understand));
+  words.append(*card);
 }
 
 }  // namespace urnw::sidecar::account

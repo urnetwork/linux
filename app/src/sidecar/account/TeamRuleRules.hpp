@@ -22,18 +22,6 @@ inline Words RecordWords(const std::string& id) {
   return {"team_rules_left_other", "Other settings"};
 }
 
-// How long an approved request may last at most: what is offered, with what the rule says now
-// among it, the shortest first. `noEnd` is the controller's value for no end.
-inline std::vector<int64_t> LastsOptions(int64_t now, int64_t noEnd) {
-  constexpr int64_t kHour = 60 * 60 * 1000;
-  std::vector<int64_t> options = {kHour,           4 * kHour,       8 * kHour, 24 * kHour,
-                                  7 * 24 * kHour, 30 * 24 * kHour, noEnd};
-  if (0 < now && std::find(options.begin(), options.end(), now) == options.end())
-    options.push_back(now);
-  std::sort(options.begin(), options.end());
-  return options;
-}
-
 // What a rule's page offers, by its mark in the draft ("added", "changed", "removed", "moved",
 // "conflict") and what the person wanted of a conflict.
 struct RuleActs {

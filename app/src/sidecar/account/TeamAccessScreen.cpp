@@ -58,11 +58,11 @@ std::string LetsInReason(const std::string& id) {
   return TeamReason(id);
 }
 
-std::vector<Option> DayOptions(const std::vector<int64_t>& days, int64_t most) {
+// How long it is good for: the controller's choices, in seconds or in days.
+std::vector<Option> DayOptions(const std::vector<int64_t>& choices, int64_t secondsEach) {
   std::vector<Option> options;
-  for (const int64_t each : days) {
-    if (each <= most) options.push_back({std::to_string(each), DaysText(each)});
-  }
+  for (const int64_t each : choices)
+    options.push_back({std::to_string(each), DaysText(each * secondsEach / kDaySeconds)});
   return options;
 }
 
@@ -147,7 +147,7 @@ class FormFields : public Gtk::Box {
     email_->onLeave = [this] { send_([](const Controller& c, int64_t id) { c.leaveEmail(id); }); };
     append(*email_);
     append(roles_);
-    MakeDays({1, 7, 30}, form.max_expire_days,
+    MakeDays(ValuesOf(form.expire_days_choices), kDaySeconds,
              [](const Controller& c, int64_t id, int64_t days) { c.setExpireDays(id, days); });
     append(*MakeNote(T_("team_invite_send",
                         "You send the invitation yourself. Their first device waits for "
@@ -222,10 +222,10 @@ class FormFields : public Gtk::Box {
       append(*uses_);
     }
     // one that lets devices in may not run as long as another
-    MakeDays({1, 30, 90},
-             0 < form.max_expire_seconds ? form.max_expire_seconds / kDaySeconds : 90, [](const Controller& c, int64_t id, int64_t days) {
-      c.setExpireSeconds(id, days * kDaySeconds);
-    });
+    MakeDays(ValuesOf(form.expire_seconds_choices), 1,
+             [](const Controller& c, int64_t id, int64_t seconds) {
+               c.setExpireSeconds(id, seconds);
+             });
     append(ephemeral_);
     if (name_) {
       append(letsIn_);
@@ -237,13 +237,13 @@ class FormFields : public Gtk::Box {
     append(*stillWaits_);
   }
 
-  void MakeDays(const std::vector<int64_t>& days, int64_t most,
+  void MakeDays(const std::vector<int64_t>& choices, int64_t secondsEach,
                 std::function<void(const Controller&, int64_t, int64_t)> set) {
     days_ = Gtk::make_managed<Choice>(
-        T_("expires", "Expires"), DayOptions(days, most),
+        T_("expires", "Expires"), DayOptions(choices, secondsEach),
         [this, set = std::move(set)](const std::string& chosen) {
-          send_([set, days = std::stoll(chosen)](const Controller& c, int64_t id) {
-            set(c, id, days);
+          send_([set, value = std::stoll(chosen)](const Controller& c, int64_t id) {
+            set(c, id, value);
           });
         });
     append(*days_);
@@ -659,6 +659,7 @@ Snapshot SampleForm(const char* way, const char* step = urnet::SidecarTeamStepCo
   form.role_id = urnet::SidecarTeamRoleMember;
   form.expire_days = 7;
   form.max_expire_days = 30;
+  form.expire_days_choices = std::vector<int64_t>{1, 7, 30};
   form.uses = 1;
   form.expire_seconds = 30 * kDaySeconds;
   if (std::string(way) == urnet::SidecarTeamWayOauthClient) {
@@ -691,6 +692,8 @@ void AddPreviews(Areas& areas) {
   add("team-invite-made", SampleForm(urnet::SidecarTeamWayInvite, urnet::SidecarTeamStepDone));
   Snapshot key = SampleForm(urnet::SidecarTeamWayAuthKey);
   key.form->max_expire_seconds = 90 * kDaySeconds;
+  key.form->expire_seconds_choices =
+      std::vector<int64_t>{kDaySeconds, 30 * kDaySeconds, 90 * kDaySeconds};
   key.form->key_roles =
       std::vector<urnet::SidecarTeamAccessChoice>{SampleTag("build"), SampleTag("kiosk")};
   key.form->pre_approved_reason_id = urnet::SidecarTeamKeyNeedsRole;

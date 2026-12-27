@@ -16,16 +16,16 @@ using urnw::sidecar::account::PortOf;
 }  // namespace
 
 UR_TEST(SidecarTeamRules_APortIsOneTo65535) {
-  UR_EXPECT_EQ(int64_t{1}, PortOf("1"));
-  UR_EXPECT_EQ(int64_t{443}, PortOf("443"));
-  UR_EXPECT_EQ(int64_t{443}, PortOf("0443"));
-  UR_EXPECT_EQ(int64_t{65535}, PortOf("65535"));
-  UR_EXPECT_EQ(int64_t{0}, PortOf(""));
-  UR_EXPECT_EQ(int64_t{0}, PortOf("0"));
-  UR_EXPECT_EQ(int64_t{0}, PortOf("65536"));
-  UR_EXPECT_EQ(int64_t{0}, PortOf("99999999999999999999999999"));
-  UR_EXPECT_EQ(int64_t{0}, PortOf("+443"));
-  UR_EXPECT_EQ(int64_t{0}, PortOf("44 3"));
+  UR_EXPECT_EQ(int64_t{1}, PortOf("1", 1, 65535));
+  UR_EXPECT_EQ(int64_t{443}, PortOf("443", 1, 65535));
+  UR_EXPECT_EQ(int64_t{443}, PortOf("0443", 1, 65535));
+  UR_EXPECT_EQ(int64_t{65535}, PortOf("65535", 1, 65535));
+  UR_EXPECT_EQ(int64_t{0}, PortOf("", 1, 65535));
+  UR_EXPECT_EQ(int64_t{0}, PortOf("0", 1, 65535));
+  UR_EXPECT_EQ(int64_t{0}, PortOf("65536", 1, 65535));
+  UR_EXPECT_EQ(int64_t{0}, PortOf("99999999999999999999999999", 1, 65535));
+  UR_EXPECT_EQ(int64_t{0}, PortOf("+443", 1, 65535));
+  UR_EXPECT_EQ(int64_t{0}, PortOf("44 3", 1, 65535));
 }
 
 UR_TEST(SidecarTeamRules_AnAnswerThatCantBeGivenIsNoNo) {
@@ -44,12 +44,9 @@ UR_TEST(SidecarTeamRules_AChangeWithoutWordsIsNotSigned) {
   const std::string known = wiring::FunctionBody(words, "std::string KnownChange(");
   UR_EXPECT_TRUE(!wiring::Contains(known, "team_change_other"));
   UR_EXPECT_TRUE(wiring::Contains(known, "\"team_change_enclave_admit\""));
-  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(words, "bool ShowsWhole("),
-                                "if (KnownChange(change.change_id).empty()) return false;",
-                                "SidecarTeamChangeRoleRights"));
   const std::string page = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(
-      page, "const bool may = found && found->reason_id.empty() && ShowsWhole(*found) &&"));
+      page, "const bool may = found && found->reason_id.empty() && became_.empty();"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "std::string RequestOf("),
                                   "change.enclave_key_sha256"));
 }

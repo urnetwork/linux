@@ -344,7 +344,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
         column().AddNote(T_("compute_manage_failed", "That page didn’t open. Try again."));
 
     // a guest adds a sign-in first
-    account_ = context.host.signal_account().connect([this] {
+    account_ = context.host.signal_guest().connect([this] {
       Act([guest = PlanGuest(this->context())](const Controller& c) { c.setGuest(guest); });
     });
     seen_ = signal_map().connect([this] {
@@ -1064,7 +1064,7 @@ void AddPreviews(Areas& areas) {
 }  // namespace
 
 std::string PlanGuest(const ScreenContext& context) {
-  const auto guest = context.host.account().guest;
+  const auto guest = context.host.guest();
   return !guest   ? urnet::SidecarComputeGuestUnknown
          : *guest ? urnet::SidecarComputeGuestYes
                   : urnet::SidecarComputeGuestNo;

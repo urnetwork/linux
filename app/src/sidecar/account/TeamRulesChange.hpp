@@ -19,6 +19,15 @@ namespace urnw::sidecar::account {
 // What keeps the switch for people's own Bot sessions from being changed here.
 std::string OwnSessionsReason(const std::string& id);
 
+// What to think of twice before a change of who reaches what, and the person's yes to it
+// where the sdk asks for one: on the rules' own sheet, and where a role follows a group.
+void AddRulesWarnings(Gtk::Box& words,
+                      const std::optional<urnet::SidecarTeamRulesWarningList>& warnings,
+                      bool needsUnderstood, bool understood,
+                      std::function<void(bool understood)> understand);
+// Whether this version has words for each of them. Nobody confirms another here.
+bool KnowsRulesWarnings(const std::optional<urnet::SidecarTeamRulesWarningList>& warnings);
+
 class RulesChangeSheet {
  public:
   // The controller's five calls, each with the change's id.

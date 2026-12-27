@@ -18,6 +18,10 @@ std::string KeyOf(const std::optional<urnet::SidecarTeamAccessChoice>& choice) {
   return choice ? choice->key : std::string();
 }
 
+int64_t TypedPort(const std::string& typed) {
+  return PortOf(typed, urnet::SidecarPortMin, urnet::SidecarPortMax);
+}
+
 }  // namespace
 
 // ---- the list to choose from ---------------------------------------------------------
@@ -119,7 +123,7 @@ TeamCheckPart::TeamCheckPart(Act act)
   AddBlock(protocol_);
   AddBlock(port_);
   port_.onEdit = [this](const std::string& typed) {
-    const int64_t port = PortOf(typed);
+    const int64_t port = TypedPort(typed);
     if (port != check_.port) act_([port](const Controller& c) { c.setPort(port); });
     ShowPort();
   };
@@ -162,7 +166,7 @@ void TeamCheckPart::Show(const urnet::SidecarTeamAccessCheck& check) {
 
 void TeamCheckPart::ShowPort() {
   const std::string typed = port_.text();
-  port_.SetWrong(portLeft_ && !typed.empty() && PortOf(typed) == 0,
+  port_.SetWrong(portLeft_ && !typed.empty() && TypedPort(typed) == 0,
                  T_("vless_error_port_invalid", "Enter a port from 1 to 65535."));
 }
 
