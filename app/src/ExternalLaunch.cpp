@@ -250,6 +250,21 @@ bool OpenUri(const std::string& uri) {
   return Open({uri, logtext::LinkName(uri)});
 }
 
+bool StartAppFromBrowser() {
+  std::string self;
+  if (gchar* link = g_file_read_link("/proc/self/exe", nullptr)) {
+    self = link;
+    g_free(link);
+  }
+  const std::string program = OwnProgram(EnvValue("APPIMAGE"), self, FindProgram("urnetwork"));
+  if (program.empty()) return false;
+  // systemd-run becomes the program, so without setsid it would stay in the group of
+  // processes that the browser ends
+  const std::string setsid = FindProgram("setsid");
+  if (setsid.empty()) return SpawnInNewScope({program}, "the app", true);
+  return SpawnInNewScope({setsid, program}, "the app", true);
+}
+
 bool OpenSignInPage(const std::string& url) {
   if (!IsSignInPage(url)) {
     g_warning("external launch: refused a sign-in's page that is no https address");
