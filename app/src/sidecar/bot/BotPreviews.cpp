@@ -1309,44 +1309,34 @@ void AddBotPreviews(Areas& areas) {
     page.can_manage = page.can_show = false;
     page.answered_on_name = "studio";
   });
-  const auto waysOf = [](urnet::SidecarTeamAgentPage& page, const char* bound) {
-    page.harness_name = "Claude Code";
-    std::vector<urnet::SidecarTeamAgentWay> ways;
-    for (const char* id : {urnet::SidecarAgentWayCopy, urnet::SidecarAgentWayProgram}) {
-      urnet::SidecarTeamAgentWay way;
-      way.id = id;
-      way.harness_name = page.harness_name;
-      way.bound_id = id == std::string(urnet::SidecarAgentWayCopy)
-                         ? urnet::SidecarAgentBoundSpend
-                         : bound;
-      way.task_count = 20;
-      way.task_minutes = 30;
-      ways.push_back(way);
-    }
-    page.ways = std::move(ways);
-    page.can_choose_way = true;
-    page.way_id = urnet::SidecarAgentWayProgram;
+  // a session of another maker's harness: before it is shown, without a folder, while the copy
+  // is made, and once it is there
+  const auto copied = [&shared](const char* name,
+                                std::function<void(urnet::SidecarTeamAgentPage&)> set) {
+    shared(name, [set](urnet::SidecarTeamAgentPage& page) {
+      page.is_copied = true;
+      page.harness_name = "Claude Code";
+      page.folder =
+          "/home/ana/projects/customers/northwind/warehouse-planning-and-forecasting/service";
+      set(page);
+    });
   };
-  shared("bot-agent-team-ways", [waysOf](urnet::SidecarTeamAgentPage& page) {
-    waysOf(page, urnet::SidecarAgentBoundProgram);
+  copied("bot-agent-team-copy", [](urnet::SidecarTeamAgentPage&) {});
+  copied("bot-agent-team-copy-no-folder", [](urnet::SidecarTeamAgentPage& page) {
+    page.folder.clear();
+    page.harness_name.clear();
   });
-  shared("bot-agent-team-ways-time", [waysOf](urnet::SidecarTeamAgentPage& page) {
-    waysOf(page, urnet::SidecarAgentBoundTime);
-  });
-  shared("bot-agent-team-way-shown", [waysOf](urnet::SidecarTeamAgentPage& page) {
-    waysOf(page, urnet::SidecarAgentBoundTime);
-    page.can_choose_way = false;
+  copied("bot-agent-team-copy-making",
+         [](urnet::SidecarTeamAgentPage& page) { page.is_changing = true; });
+  copied("bot-agent-team-copy-shown", [](urnet::SidecarTeamAgentPage& page) {
     page.shown = true;
-    page.access = GuestsOf();
-    for (auto& access : *page.access) {
-      access.bound_id = urnet::SidecarAgentBoundTime;
-      access.task_count = 20;
-      access.task_used_count = 3;
-    }
+    page.copied_file_count = 1284;
   });
-  shared("bot-agent-team-way-changed", [waysOf](urnet::SidecarTeamAgentPage& page) {
-    waysOf(page, urnet::SidecarAgentBoundProgram);
-    page.shown = page.way_changed = true;
+  copied("bot-agent-team-copy-left-out", [](urnet::SidecarTeamAgentPage& page) {
+    page.shown = true;
+    page.copied_file_count = 1284;
+    page.left_out_file_count = 3;
+    page.access = GuestsOf();
   });
   const auto answered = [&shared](const char* name, const std::string& text,
                                   std::function<void(urnet::SidecarTeamAgentWaitingAnswer&)> set) {

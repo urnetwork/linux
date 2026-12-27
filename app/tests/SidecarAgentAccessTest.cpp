@@ -147,24 +147,20 @@ UR_TEST(SidecarAgentAccess_NoTextSaysAgent) {
   }
 }
 
-// Showing a session agrees to how it is worked on: each way and the bound stand over the switch
-// whole, and what was agreed to and no longer holds is agreed to anew by its own press.
-UR_TEST(SidecarAgentAccess_AWayIsReadBeforeItIsAgreedTo) {
-  const std::string part = wiring::ReadCode("sidecar/bot/AgentAccess.cpp");
-  const std::string ways = wiring::FunctionBody(part, "void AgentAccess::ShowWays(");
-  UR_EXPECT_TRUE(wiring::Contains(ways, "row.ShowWhole();"));
-  UR_EXPECT_TRUE(wiring::Contains(ways, "row.SetNoteLines(-1);"));
-  UR_EXPECT_TRUE(wiring::Contains(ways, "AgentProgramTerms(way.harness_name)"));
-  UR_EXPECT_TRUE(wiring::Contains(ways, "AgentBound(*picked)"));
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(part, "c.setWay(id)"));
-  UR_EXPECT_TRUE(wiring::Before(part, "into.AddCard(ways_);", "into.AddCard(shown_);"));
-  UR_EXPECT_TRUE(wiring::Before(part, "bound_ = into.AddNote(", "into.AddCard(shown_);"));
-}
-
-UR_TEST(SidecarAgentAccess_TheApprovalSaysWhatLimitsTheTasks) {
-  const std::string page = wiring::ReadCode("sidecar/settings/ApprovalsScreen.cpp");
-  const std::string terms =
-      wiring::FunctionBody(page, "std::vector<ApprovalSentence> SessionTermsOf(");
-  UR_EXPECT_TRUE(wiring::Before(terms, "AgentBound(*agent.way)", "AgentProgramTerms("));
-  UR_EXPECT_TRUE(wiring::Before(terms, "AgentProgramTerms(", "AgentCantYours()"));
+// Which folder is copied, and that an answer can quote the conversation, is read before the
+// session is shown; and what is worked on in a copy is said to both sides.
+UR_TEST(SidecarAgentAccess_ACopyIsReadBeforeItIsMade) {
+  const std::string part = Own();
+  const std::string shown = wiring::FunctionBody(part, "void AgentAccess::ShowShown(");
+  UR_EXPECT_TRUE(wiring::Contains(shown, "if (can && page->is_copied) {"));
+  UR_EXPECT_TRUE(wiring::Contains(shown, "AgentCopyYours(page->harness_name, page->folder)"));
+  UR_EXPECT_TRUE(wiring::Before(part, "into.AddCard(shown_);", "copied_ = into.AddNote("));
+  const std::string words = wiring::ReadCode("sidecar/account/AgentAccessWords.cpp");
+  const std::string yours = wiring::FunctionBody(words, "std::string AgentCopyYours(");
+  // whole: neither cut nor made one line of
+  UR_EXPECT_TRUE(wiring::Contains(yours, "Outside(folder)"));
+  UR_EXPECT_TRUE(!wiring::Contains(yours, "OneLineOf(folder)"));
+  const std::string terms = wiring::FunctionBody(Approvals(), "SessionTermsOf(const SessionAsk&");
+  UR_EXPECT_TRUE(wiring::Before(terms, "AgentCopyAsked(agent.harness_name)", "AgentCantYours()"));
+  UR_EXPECT_TRUE(wiring::CountOf(Team(), "AgentCopyTheirs(") == 2);
 }

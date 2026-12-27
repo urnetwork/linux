@@ -59,46 +59,53 @@ std::string AgentCant(const std::string& person, const std::string& device) {
                 AgentPerson(person, device));
 }
 
+namespace {
+
+// The program that a session is in, within a sentence.
+std::string HarnessIn(const std::string& harness) {
+  const std::string name = OneLineOf(harness);
+  return name.empty() ? T_("agent_access_other_harness", "another program") : InSentence(name);
+}
+
+}  // namespace
+
+std::string AgentCopyTheirs(const std::string& person, const std::string& device,
+                            const std::string& harness) {
+  return Format(T_("agent_access_copy_theirs",
+                   "What you ask for is worked on by URnetwork's harness, on a copy of this "
+                   "session. It doesn't know what {0} did in {1} after the copy was made."),
+                AgentPerson(person, device), HarnessIn(harness));
+}
+
+std::string AgentCopyAsked(const std::string& harness) {
+  return Format(T_("agent_access_copy_asked",
+                   "Their tasks are worked on by URnetwork's harness, on a copy of your session "
+                   "in {}. Your session and your files stay as they are."),
+                HarnessIn(harness));
+}
+
+std::string AgentCopyYours(const std::string& harness, const std::string& folder) {
+  return Format(T_("agent_access_copy_yours",
+                   "What teammates ask for is worked on by URnetwork's harness, on a copy that "
+                   "is made when you show this session: the conversation so far, which it can "
+                   "quote in an answer. It doesn't use {}, and your session and your files stay "
+                   "as they are."),
+                HarnessIn(harness)) +
+         "\n" +
+         (folder.empty()
+              ? T_("agent_access_copy_no_folder",
+                   "No files are copied: this device knows no folder of the session.")
+              : Format(T_("agent_access_copy_folder",
+                          "The files that git tracks in {} are copied too."),
+                       InSentence(Outside(folder))));
+}
+
 std::string AgentCantYours() {
   return T_("agent_access_cant_yours",
             "For them it can't run shell commands, open web pages, read your mail or "
             "calendar, use your other sessions, or change what others in the team can read. "
             "It can read and change the files it works with, also ones that you or your "
             "sessions run later. You read its answer first and decide whether they get it.");
-}
-
-std::string AgentBound(const urnet::SidecarTeamAgentWay& way) {
-  if (way.bound_id == urnet::SidecarAgentBoundSpend)
-    return T_("agent_access_bound_spend",
-              "Limited in dollars, counted on this device: once the limit you approve is "
-              "reached, nothing more is done.");
-  if (way.bound_id == urnet::SidecarAgentBoundProgram)
-    return Format(T_("agent_access_bound_program",
-                     "Limited in dollars, as {0} counts them, and to {1} tasks of up to {2} "
-                     "minutes. What it costs you there can differ."),
-                  InSentence(OneLineOf(way.harness_name)), CountText(way.task_count),
-                  CountText(way.task_minutes));
-  if (way.bound_id == urnet::SidecarAgentBoundTime)
-    return Format(T_("agent_access_bound_time",
-                     "Limited to {0} tasks of up to {1} minutes. What they cost is not "
-                     "measured."),
-                  CountText(way.task_count), CountText(way.task_minutes));
-  return {};
-}
-
-std::string AgentTasksYours(const urnet::SidecarTeamAgentWay& way) {
-  if (way.bound_id != urnet::SidecarAgentBoundProgram &&
-      way.bound_id != urnet::SidecarAgentBoundTime)
-    return {};
-  return Format(T_("agent_access_tasks_yours", "Up to {0} tasks of up to {1} minutes"),
-                CountText(way.task_count), CountText(way.task_minutes));
-}
-
-std::string AgentProgramTerms(const std::string& harness) {
-  return Format(T_("agent_access_way_program_terms",
-                   "You agree that {} works for teammates with your sign-in there. The terms "
-                   "of a personal plan may not allow work for other people: check them first."),
-                InSentence(OneLineOf(harness)));
 }
 
 std::string AgentOnlyOn(const std::string& device) {

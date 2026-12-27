@@ -177,13 +177,11 @@ void AddSession(std::vector<ApprovalLine>& lines, const SessionAsk& agent) {
           level.empty() ? Name(agent.level_id) : level);
   if (!agent.limit_text.empty()) {
     ApprovalLine limit{T_("agent_access_limit", "Spending limit"),
-                       {ApprovalLine::Value{Name(agent.limit_text)}}};
-    // where the session's own harness counts, SessionTermsOf says what that means
-    if (!agent.way || agent.way->bound_id != urnet::SidecarAgentBoundProgram)
-      limit.values.push_back(ApprovalLine::Value{
-          T_("agent_access_limit_note_yours",
-             "Only AI models that you pay for by use cost money here. Models on your plans "
-             "aren't used for them.")});
+                       {ApprovalLine::Value{Name(agent.limit_text)},
+                        ApprovalLine::Value{T_("agent_access_limit_note_yours",
+                                               "Only AI models that you pay for by use cost "
+                                               "money here. Models on your plans aren't used "
+                                               "for them.")}}};
     limit.under = true;
     lines.push_back(std::move(limit));
   }
@@ -206,13 +204,7 @@ std::vector<ApprovalSentence> SessionTermsOf(const SessionAsk& agent) {
                                "replaces it."),
                             InSentence(account::DayAndTime(agent.replaces_until_millis))),
                      {}});
-  if (agent.way) {
-    if (const std::string bound = account::AgentBound(*agent.way); !bound.empty())
-      terms.push_back({bound, {}});
-    if (agent.way->bound_id == urnet::SidecarAgentBoundProgram ||
-        agent.way->bound_id == urnet::SidecarAgentBoundTime)
-      terms.push_back({account::AgentProgramTerms(agent.way->harness_name), {}});
-  }
+  if (agent.is_copied) terms.push_back({account::AgentCopyAsked(agent.harness_name), {}});
   if (agent.level_id != urnet::SidecarAgentLevelLook)
     terms.push_back({account::AgentCantYours(), {}});
   return terms;

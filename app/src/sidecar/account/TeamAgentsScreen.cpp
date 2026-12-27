@@ -72,7 +72,7 @@ std::string StateText(const Agent& agent) {
 
 // Why the session did nothing more for this person. One that this version doesn't know is
 // said too: it stopped.
-std::string HeldText(const std::string& id, const std::string& harness) {
+std::string HeldText(const std::string& id) {
   if (id.empty()) return {};
   if (id == urnet::SidecarAgentHeldLimit)
     return T_("agent_access_held_limit",
@@ -87,19 +87,6 @@ std::string HeldText(const std::string& id, const std::string& harness) {
   if (id == urnet::SidecarAgentHeldTool)
     return T_("agent_access_held_tool",
               "It needed something that it can't do for you, for example a shell command.");
-  if (id == urnet::SidecarAgentHeldTasks)
-    return T_("agent_access_held_tasks",
-              "All tasks of your access are used. Ask again if you need more.");
-  if (id == urnet::SidecarAgentHeldTime)
-    return T_("agent_access_held_time", "The task took longer than it may, so it was ended.");
-  if (id == urnet::SidecarAgentHeldProgram && !harness.empty())
-    return Format(T_("agent_access_held_program",
-                     "{} couldn't be started there in a way that keeps the limits, so nothing "
-                     "was done."),
-                  InSentence(OneLineOf(harness)));
-  if (id == urnet::SidecarAgentHeldTerms)
-    return T_("agent_access_held_terms",
-              "The person it belongs to has to look at how this session is shared first.");
   return T_("agent_access_held", "It stopped and does no more for you now.");
 }
 
@@ -334,7 +321,6 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
                 });
     const auto& limits = ValuesOf(ask->limit_choices);
     limit_->set_visible(!limits.empty());
-    asked_->set_visible(agent.other_harness);
     ShowNumbers(*limits_, limits, ask->limit_usd,
                 [](int64_t usd) { return MoneyText(usd * kNanoUsd, Money::Exact); },
                 [this, id](int64_t usd) {
@@ -351,9 +337,12 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
     replaces_->set_text(replaces);
     replaces_->set_visible(!replaces.empty());
     // of every level but the one that gives nothing to do
-    const std::string cant = ask->level_id == urnet::SidecarAgentLevelLook
-                                 ? std::string()
-                                 : AgentCant(agent.person_name, agent.device_name);
+    std::string cant = ask->level_id == urnet::SidecarAgentLevelLook
+                           ? std::string()
+                           : AgentCant(agent.person_name, agent.device_name);
+    if (agent.is_copied)
+      cant += (cant.empty() ? "" : "\n") +
+              AgentCopyTheirs(agent.person_name, agent.device_name, agent.harness_name);
     cant_->set_text(cant);
     cant_->set_visible(!cant.empty());
     const std::string why = ask->state_id == urnet::SidecarTeamStepFailed
@@ -405,12 +394,6 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
     limit_->append(*MakeNote(T_("agent_access_limit_note",
                                 "The most that your tasks may cost the person it belongs to, "
                                 "until your access ends.")));
-    // with another maker's harness, who answers sees what limits the tasks
-    asked_ = MakeNote(Format(T_("agent_access_way_asked",
-                                "{} chose how tasks are worked on in this session, and sees "
-                                "what limits yours before approving."),
-                             AgentPerson(agent.person_name, agent.device_name)));
-    limit_->append(*asked_);
     form_->append(*limit_);
     const Glib::ustring reason = T_("repo_access_reason", "Why you need it (they read this)");
     form_->append(*MakeSectionTitle(reason));
@@ -435,6 +418,7 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
   void MakeUse() {
     inner().AddCard(useNotice_);
     where_ = inner().AddNote({});
+    useCopy_ = inner().AddNote({});
     inner().AddCard(given_);
     inner().AddBlock(useRead_);
     inner().AddCard(state_);
@@ -480,6 +464,10 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
     const std::string whose = OneLineOf(agent.person_name);
     where_->set_text(where + (where.empty() || whose.empty() ? "" : "\n") + whose);
     where_->set_visible(!where_->get_text().empty());
+    useCopy_->set_text(agent.is_copied ? AgentCopyTheirs(agent.person_name, agent.device_name,
+                                                         agent.harness_name)
+                                       : std::string());
+    useCopy_->set_visible(agent.is_copied);
     const bool prompts = agent.level_id == urnet::SidecarAgentLevelPrompt;
     FactsCard::Facts facts;
     const auto add = [&facts](const char* name, const std::string& value) {
@@ -488,27 +476,14 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
     add(T_("approval_field_access", "Access"), AgentLevelText(agent.level_id));
     add(T_("approval_field_until", "Until"),
         agent.until_millis > 0 ? InSentence(DayAndTime(agent.until_millis)) : std::string());
-    if (prompts) {
-      const std::string tasks = use->way ? AgentTasksYours(*use->way) : std::string();
-      const std::string limit =
-          use->way && use->way->bound_id == urnet::SidecarAgentBoundTime
-              ? std::string()
-              : Outside(agent.limit_text);
-      if (limit.empty()) {
-        add(T_("bot_agent_task", "Task"), tasks);
-      } else {
-        add(T_("agent_access_limit", "Spending limit"),
-            limit + (tasks.empty() ? "" : "\n") + tasks);
-      }
-    }
+    if (prompts) add(T_("agent_access_limit", "Spending limit"), Outside(agent.limit_text));
     given_.Show(facts);
     ReadView view;
     view.body = now == urnet::SidecarAgentUseLoading ? ReadBody::Loading : ReadBody::Content;
     useRead_.Show(view);
     ShowState(*use, prompts);
     ShowAnswer(use->answer ? &*use->answer : nullptr, agent);
-    const std::string held =
-        HeldText(use->held_id, use->way ? use->way->harness_name : agent.harness_name);
+    const std::string held = HeldText(use->held_id);
     if (!held.empty() && held != held_->get_text().raw()) Announce(*this, held);
     held_->set_text(held);
     held_->set_visible(!held.empty());
@@ -646,7 +621,6 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup* levels_ = nullptr;
   KeyedGroup* hours_ = nullptr;
   Gtk::Box* limit_ = nullptr;
-  Gtk::Label* asked_ = nullptr;
   KeyedGroup* limits_ = nullptr;
   bot::AnswerField* reason_ = nullptr;
   Why* tooLong_ = nullptr;
@@ -671,6 +645,7 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* taskTitle_ = nullptr;
   bot::AnswerField* task_ = nullptr;
   Gtk::Label* useCant_ = nullptr;
+  Gtk::Label* useCopy_ = nullptr;
   KeyedGroup askMore_;
   KeyedGroup leave_;
   StepSheet giveUp_;
